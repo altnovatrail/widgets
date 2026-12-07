@@ -19,7 +19,9 @@ import {
   type Engine,
   engines,
   launch,
+  type Placed,
   parts as partsOf,
+  pointIn,
   quiet,
   messages as sentBy,
   type TestHost,
@@ -61,6 +63,18 @@ export function playable<V extends { readonly start?: unknown }>(folder: URL): R
     .filter(({ vector }) => vector.start !== undefined);
 }
 
+/**
+ * The vectors an engine plays of a kind's: every one in Chromium, and beyond it the sample, whose
+ * vectors between them draw each thing any vector draws, so that what an engine adds of its own —
+ * its way with the drawing or with a touch — shows on each thing once.
+ */
+export const playedIn = <V>(
+  engine: Engine,
+  vectors: Read<V>,
+  sample: readonly string[],
+): Read<V> =>
+  engine === "chromium" ? vectors : vectors.filter(({ file }) => sample.includes(file));
+
 /** The scene vector of a file among the vectors given. */
 export const namedIn =
   <V>(vectors: Read<V>) =>
@@ -73,9 +87,12 @@ export const centre = (box: Box | undefined) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
 
-/** Clicks the centre of a box. */
-export async function click(page: Tab, box: Box | undefined): Promise<void> {
-  const { x, y } = centre(box);
+/**
+ * Clicks a part where a touch lands on it: the centre of its box, or within its outline where it
+ * reports one, as `pointIn` of the harness gives.
+ */
+export async function click(page: Tab, part: Placed | undefined): Promise<void> {
+  const { x, y } = pointIn(part);
   await page.mouse.click(x, y);
 }
 
@@ -86,6 +103,23 @@ export async function drag(page: Tab, from: Box | undefined, to: Box | undefined
   await page.mouse.down();
   await page.mouse.move(b.x, b.y, { steps: 8 });
   await page.mouse.up();
+}
+
+/**
+ * A move no gesture makes — a lesson's fork plays it by its option, the tutor by its handle — made
+ * as the handle's call at the version the widget last reported, a batch of its own; it fails unless
+ * the call is done.
+ */
+export async function byHandle(page: Tab, handle: string, args: unknown): Promise<void> {
+  const reported = (await sentBy(page)).filter((m) => m.method === "state").at(-1);
+  const version = (reported?.params?.version as number | undefined) ?? 0;
+  const answer = await page.evaluate(
+    (params) => (globalThis as unknown as Page).host.request("call", params),
+    { handle, arguments: args, version, batch: version + 1 },
+  );
+  if ((answer as { result?: { outcome?: string } }).result?.outcome !== "done") {
+    throw new Error(`the call of ${handle} was not done: ${JSON.stringify(answer)}`);
+  }
 }
 
 /**
@@ -106,18 +140,60 @@ export async function open(
 ): Promise<Message> {
   if (options.reduced_motion === false)
     throw new Error("a scene with its motion opens by openMoving");
+  return opened(tab, { scene, ...options });
+}
+
+async function opened(tab: Tab, params: Record<string, unknown>): Promise<Message> {
   const ready = (await tab.evaluate((params) => (globalThis as unknown as Page).host.open(params), {
-    scene,
     mode: "grown_up",
     seed: "0",
     language: "en",
     theme: "light",
     reduced_motion: true,
-    ...options,
+    ...params,
   })) as Message;
   await quiet(tab);
   return ready;
 }
+
+/**
+ * Opens a lesson's segment — its scenes by name and its steps — at its first step, with reduced
+ * motion and the options given, a mode among them, and waits until the widget is quiet.
+ */
+export async function openSegment(
+  tab: Tab,
+  segment: Record<string, unknown>,
+  options: Record<string, unknown> = {},
+): Promise<Message> {
+  return opened(tab, { ...options, segment });
+}
+
+/**
+ * Lays the view of a lesson's step, with the fork's option it plays where one is named, as the host
+ * notifies it, and waits until the widget is quiet.
+ */
+export async function viewStep(tab: Tab, step: number, option?: number): Promise<void> {
+  await tab.evaluate(
+    (view) => (globalThis as unknown as Page).host.notify("view", view),
+    option === undefined ? { step } : { step, option },
+  );
+  await quiet(tab);
+}
+
+/** The undo's chord on the widget's document, in a layout whose letter there is not Latin. */
+export async function undoKeys(tab: Tab): Promise<void> {
+  await (await widgetFrame(tab))
+    .locator("body")
+    .dispatchEvent("keydown", { key: "я", code: "KeyZ", ctrlKey: true });
+}
+
+/** Lays the widget's iframe at a width of CSS, as a narrower panel has it, and gives the one it had. */
+export const frameWidth = (tab: Tab, to: string): Promise<string> =>
+  tab.locator("#widget iframe").evaluate((el: { style: { width: string } }, to: string) => {
+    const was = el.style.width;
+    el.style.width = to;
+    return was;
+  }, to);
 
 /**
  * Waits for the widget's state at a version and gives it; what was made before it names a failure.
@@ -149,6 +225,24 @@ export async function stateAt(
     ?.state as Json;
 }
 
+/** Opens a scene with its motion on a page with the clock, paused once the widget is ready. */
+export async function openPaused(page: Tab, scene: unknown, seed = "0"): Promise<void> {
+  await page.clock.resume();
+  await page.evaluate((params) => (globalThis as unknown as Page).host.open(params), {
+    scene,
+    mode: "grown_up",
+    seed,
+    language: "en",
+    theme: "light",
+    reduced_motion: false,
+  });
+  await quiet(page);
+  // A jump of the clock fires a frame once: the frames that follow it run by runFor.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.clock.runFor(2000);
+  await stood(page);
+}
+
 /** Waits on a page with the clock until the widget's last parts stand still. */
 export async function stood(page: Tab): Promise<void> {
   await page.waitForFunction(
@@ -166,6 +260,8 @@ export async function stood(page: Tab): Promise<void> {
 
 /** What a test of a kind's bundle reaches in one engine, once the browser is open. */
 export interface OnHost {
+  /** The engine the tests run in. */
+  readonly engine: Engine;
   /** The test host's tab, the browser's for the file's tests in the engine. */
   readonly tab: Tab;
   /** Opens a browser of its own on the bundle, in the same engine. */
@@ -173,7 +269,7 @@ export interface OnHost {
   /** Opens a scene with reduced motion, as `open` does, and gives the widget's answer. */
   open(scene: unknown, options?: Record<string, unknown>): Promise<Message>;
   /** The boxes of the parts the widget last reported. */
-  parts(): Promise<Map<string, Box>>;
+  parts(): Promise<Map<string, Placed>>;
   /** The widget's state at a version, as `stateAt` waits for it. */
   stateAt(version: number, made?: string): Promise<Json>;
   /** What the widget's line of status says. */
@@ -201,6 +297,7 @@ export function bundleInEngines(kind: string, body: (on: OnHost) => void): void 
   describe.each(engines())(`the bundle of ${kind} in %s`, (engine: Engine) => {
     const tab = hostOf(kind, engine, () => built);
     body({
+      engine,
       get tab() {
         return tab();
       },
@@ -246,6 +343,142 @@ export async function laysSettings(
   return { light, dark: await background() };
 }
 
+/**
+ * The style of the outline the engine draws round the panel that holds the keys' focus, an SVG, in
+ * the widget's frame: "none" where the look takes it off, since the cursor is the panel's own mark;
+ * empty where no panel holds the focus.
+ */
+export async function focusOutline(tab: Tab): Promise<string> {
+  const frame = await widgetFrame(tab);
+  return frame.evaluate(() => {
+    const page = globalThis as unknown as {
+      getComputedStyle(element: unknown): { outlineStyle: string };
+      document: { activeElement: { tagName: string } | null };
+    };
+    const focused = page.document.activeElement;
+    return focused?.tagName === "svg" ? page.getComputedStyle(focused).outlineStyle : "";
+  });
+}
+
+/** A panel of one SVG and a part a tap acts on, as `pressing` plays it. */
+export interface Presses {
+  /** The class of the panel's element, `main.<panel>`. */
+  readonly panel: string;
+  readonly scene: unknown;
+  /**
+   * The part, and a selector of what the panel lays once it is tapped; null where the tap plays a
+   * move, read by the state the widget sends.
+   */
+  readonly part: string;
+  readonly mark: string | null;
+}
+
+/** A panel of one SVG with a part a tap chooses for the next tap, as `choosing` plays it. */
+export interface Chooses extends Presses {
+  /** A scene where a tap on the part chooses it and plays no move. */
+  readonly scene: unknown;
+  /** The part a tap chooses, and a selector of what the panel lays for it while it is chosen. */
+  readonly part: string;
+  readonly mark: string;
+  /**
+   * Another part a tap acts on, past the first in the keys' order, and the state a tap on it with
+   * nothing chosen plays to, null where it plays none.
+   */
+  readonly next: { readonly part: string; readonly state: Json | null };
+}
+
+/**
+ * The tests of a panel of one SVG with a part chosen, in each engine of `bundleInEngines`: the keys'
+ * cursor stays where it stood after a touch that is no tap; a lesson's step that lays the state
+ * that stood lets the part chosen go, so the next tap is the new step's; a click leaves no outline
+ * of the engine's round the panel; and the presses `pressing` takes.
+ */
+export function choosing(on: OnHost, c: Chooses): void {
+  const slow = { timeout: 60_000 };
+  const svg = async () => (await widgetFrame(on.tab)).locator(`main.${c.panel} > svg`);
+  const mark = async () => (await widgetFrame(on.tab)).locator(c.mark).first();
+  const states = async () => (await sentBy(on.tab)).filter((m) => m.method === "state");
+
+  test("keeps the keys' cursor where it stood after a touch that is no tap", slow, async () => {
+    await on.open(c.scene);
+    await (await svg()).focus();
+    await on.tab.keyboard.press("Home");
+    const first = await on.status();
+    const at = await on.parts();
+    // Pressed on the part chosen and lifted on another: no tap, so no cursor there.
+    await drag(on.tab, at.get(c.part), at.get(c.next.part));
+    await on.tab.keyboard.press("ArrowRight");
+    await on.tab.keyboard.press("ArrowLeft");
+    expect(await on.status()).toBe(first);
+    expect(await (await mark()).count()).toBe(0);
+    expect(await states()).toHaveLength(0);
+  });
+
+  test(
+    "lets the part chosen go at a lesson's step that lays the state that stood, and leaves no outline of the engine's after a click",
+    slow,
+    async () => {
+      const step = { scene: "s", moves: [] };
+      await openSegment(on.tab, { scenes: { s: c.scene }, steps: [step, step] });
+      await click(on.tab, (await on.parts()).get(c.part));
+      await (await mark()).waitFor();
+      expect(await focusOutline(on.tab)).toBe("none");
+      await viewStep(on.tab, 1);
+      await (await mark()).waitFor({ state: "detached" });
+      // The tap is the new step's own, not one the old step's choice reads.
+      const before = (await states()).length;
+      await click(on.tab, (await on.parts()).get(c.next.part));
+      await quiet(on.tab);
+      if (c.next.state === null) expect(await states()).toHaveLength(before);
+      else
+        await expect.poll(async () => (await states()).at(-1)?.params?.state).toEqual(c.next.state);
+    },
+  );
+
+  pressing(on, c);
+}
+
+/**
+ * The test of a panel of one SVG, in each engine of `bundleInEngines`: a press taps the part only
+ * where it is the main button's, and not once its own pointer's cancel or its leaving the panel
+ * ended it; another finger's cancel keeps it.
+ */
+export function pressing(on: OnHost, c: Presses): void {
+  test("takes a press of the main button alone, ends it at its own pointer's cancel and as it leaves the panel, and keeps it at another finger's cancel", {
+    timeout: 60_000,
+  }, async () => {
+    await on.open(c.scene);
+    const frame = await widgetFrame(on.tab);
+    const panel = frame.locator(`main.${c.panel} > svg`);
+    const mark = c.mark;
+    const tapped = async () =>
+      mark === null
+        ? (await sentBy(on.tab)).filter((m) => m.method === "state").length
+        : await frame.locator(mark).count();
+    const box = (await on.tab.locator("#widget iframe").boundingBox()) as Box;
+    const p = pointIn((await on.parts()).get(c.part));
+    const at = { clientX: p.x - box.x, clientY: p.y - box.y };
+    const press = (type: string, pointerId: number, button = 0) =>
+      panel.dispatchEvent(type, { ...at, pointerId, isPrimary: pointerId === 1, button });
+    for (const button of [2, 1]) {
+      await press("pointerdown", 1, button);
+      await press("pointerup", 1, button);
+    }
+    for (const end of ["pointercancel", "pointerleave"]) {
+      await press("pointerdown", 1);
+      await press(end, 1);
+      await press("pointerup", 1);
+    }
+    await quiet(on.tab);
+    expect(await tapped()).toBe(0);
+    await press("pointerdown", 1);
+    await press("pointerdown", 2);
+    await press("pointercancel", 2);
+    await press("pointerup", 1);
+    await expect.poll(tapped).toBeGreaterThan(0);
+  });
+}
+
 /** The files of the shares, `vectors-<n>.engines.test.ts` beside the module at `url`, in order. */
 export function sharesBeside(url: string): string[] {
   return readdirSync(new URL(".", url))
@@ -277,16 +510,21 @@ export function deal<T extends { readonly file: string }>(
 }
 
 /**
- * How long a vector's plays take, as a count: its moves, each waited on, and an opening for each
- * of its sequences, which waits as long, times the openings of each sequence; and the first
- * opening, where the scene is first opened as given.
+ * How long a vector's plays take, as a count: its moves, each waited on — as many taps as a move
+ * is made by, where `taps` counts them —, and an opening for each of its sequences, which waits as
+ * long, times the openings of each sequence; and the first opening, where the scene is first
+ * opened as given.
  */
-export function weightOf(
-  vector: Pick<Played<unknown, unknown>, "sequences">,
+export function weightOf<Scene, Move>(
+  vector: Pick<Played<Scene, Move>, "sequences"> & { readonly scene?: Scene },
   openings = 1,
   first = false,
+  taps: (move: Move, scene?: Scene) => number = () => 1,
 ): number {
-  const moves = vector.sequences.flat().filter((step) => step.state !== undefined).length;
+  const moves = vector.sequences
+    .flat()
+    .filter((step) => step.state !== undefined)
+    .reduce((sum, step) => sum + taps(step.move, vector.scene), 0);
   return (moves + vector.sequences.length) * openings + (first ? 1 : 0);
 }
 
@@ -305,6 +543,12 @@ export interface Plays<Scene, Move> {
   readonly sample: readonly string[];
   /** A move as the learner makes it on the widget. */
   readonly touch: (tab: Tab, vector: Played<Scene, Move>, move: Move) => Promise<void>;
+  /**
+   * How many taps, each a move and a version of its own, the learner makes a move by, where it is
+   * more than one — a clock turned by several hours a tap an hour, a peg by weeks and days, as its
+   * scene has the buttons —; one where this is left out.
+   */
+  readonly taps?: (move: Move, scene?: Scene) => number;
   /** How each sequence of a vector's file is opened, each opening played in turn. */
   readonly openings: (file: string) => readonly Opening<Played<Scene, Move>>[];
   /** Whether the scene is first opened as given, once, before its sequences. */
@@ -317,6 +561,51 @@ export interface Plays<Scene, Move> {
     /** How long the clock runs after each move, in milliseconds. */
     readonly run: number;
     readonly named: (file: string) => string;
+    /** Whether a vector's scene moves at all: every one does where this is left out. */
+    readonly moves?: (file: string) => boolean;
+  };
+}
+
+/**
+ * The plays of a kind whose panel is one SVG, for the module of its plays at `beside`: how long a
+ * vector's plays take, as a count — its moves, each waited on, an opening for each sequence, and
+ * the first opening, which lays the scene as given —; the files of the shares,
+ * `vectors-<n>.engines.test.ts` beside the module, in order; and the plays of the share of the file
+ * at a URL — each vector's scene opened as given, then its moves played by touch with reduced
+ * motion, and each state held to the vector's, in Chromium every vector, in WebKit and Firefox the
+ * sample —, which give how many vectors the share plays in Chromium. Where the panel moves, `run`
+ * is how long the clock runs after each move as the sample is played again with its motion.
+ */
+export function stillPlays<Scene, Move>(
+  beside: string,
+  plays: Pick<Plays<Scene, Move>, "kind" | "vectors" | "sample" | "touch" | "taps"> & {
+    readonly run?: number;
+  },
+) {
+  const { run, ...played } = plays;
+  return {
+    weight: (vector: Pick<Played<Scene, Move>, "sequences"> & { readonly scene?: Scene }): number =>
+      weightOf(vector, 1, true, plays.taps),
+    shares: (): string[] => sharesBeside(beside),
+    playShare: (url: string): number =>
+      playShare(url, {
+        ...played,
+        openings: () => [asGiven],
+        first: true,
+        named: (file) => `plays ${file}'s taps by touch and reports its states`,
+        ...(run === undefined
+          ? {}
+          : {
+              motion: {
+                openings: [
+                  (page: Tab, vector: Played<Scene, Move>) =>
+                    openPaused(page, vector.scene, vector.seed),
+                ],
+                run,
+                named: (file: string) => `plays ${file}'s taps with their motion`,
+              },
+            }),
+      }),
   };
 }
 
@@ -337,10 +626,12 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
   const share = files.indexOf(basename(fileURLToPath(url)));
   if (share < 0) throw new Error(`${url} is no file of a share of the vectors`);
   const mine = (list: typeof vectors, count: (file: string) => number) =>
-    deal(list, files.length, ({ file, vector }) => weightOf(vector, count(file), plays.first))[
-      share
-    ] ?? [];
-  const sampled = vectors.filter(({ file }) => sample.includes(file));
+    deal(list, files.length, ({ file, vector }) =>
+      weightOf(vector, count(file), plays.first, plays.taps),
+    )[share] ?? [];
+  const sampled = vectors.filter(
+    ({ file }) => sample.includes(file) && motion?.moves?.(file) !== false,
+  );
   const opened = (file: string) => openings(file).length;
 
   let built: Bundle;
@@ -372,7 +663,7 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
 
       // A test of its own for each vector, so that the time allowed holds for one vector, not for
       // all of them, whose count grows with every operation.
-      for (const { file, vector } of mine(engine === "chromium" ? vectors : sampled, opened)) {
+      for (const { file, vector } of mine(playedIn(engine, vectors, sample), opened)) {
         test(plays.named(file), async () => {
           const tab = tabOf();
           if (plays.first === true) await asGiven(tab, vector);
@@ -384,7 +675,7 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
                 if (step.state === undefined) continue;
                 const made = `${file}: ${JSON.stringify(step.move)}`;
                 await touch(tab, vector, step.move);
-                version += 1;
+                version += plays.taps?.(step.move, vector.scene) ?? 1;
                 const state = await stateAt(tab, version, made);
                 await quiet(tab);
                 expect(canonicalKey(state), made).toBe(canonicalKey(step.state));
@@ -406,7 +697,7 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
                 if (step.state === undefined) continue;
                 const made = `${file}: ${JSON.stringify(step.move)}`;
                 await touch(page, vector, step.move);
-                version += 1;
+                version += plays.taps?.(step.move, vector.scene) ?? 1;
                 const state = await stateAt(page, version, made, POLL);
                 expect(canonicalKey(state), made).toBe(canonicalKey(step.state));
                 await page.clock.runFor(motion.run);

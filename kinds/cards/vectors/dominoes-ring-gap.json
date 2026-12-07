@@ -1,0 +1,96 @@
+{
+  "description": "dominoes-ring-gap: the ring 4|2, 2|6, ?|?, 3|4, clockwise from the top-left corner; the gap needs 6 and 3: C 6|3.",
+  "scene": {
+    "groups": [
+      {
+        "id": "ring",
+        "layout": "ring",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [4, 2]
+          },
+          {
+            "id": "t2",
+            "tile": [2, 6]
+          },
+          {
+            "id": "gap",
+            "tile": ["?", "?"]
+          },
+          {
+            "id": "t4",
+            "tile": [3, 4]
+          }
+        ]
+      },
+      {
+        "id": "options",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [2, 3]
+          },
+          {
+            "id": "B",
+            "tile": [6, 4]
+          },
+          {
+            "id": "C",
+            "tile": [6, 3]
+          },
+          {
+            "id": "D",
+            "tile": [1, 3]
+          },
+          {
+            "id": "E",
+            "tile": [6, 6]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "fits"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["C"],
+    "asks": "parts",
+    "witness": {
+      "gap": "gap",
+      "left": 6,
+      "right": 3,
+      "rows": [
+        {
+          "card": "A",
+          "fits": false
+        },
+        {
+          "card": "B",
+          "fits": false
+        },
+        {
+          "card": "C",
+          "fits": true
+        },
+        {
+          "card": "D",
+          "fits": false
+        },
+        {
+          "card": "E",
+          "fits": false
+        }
+      ]
+    }
+  }
+}

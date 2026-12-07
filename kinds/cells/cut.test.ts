@@ -115,7 +115,7 @@ describe("the nodes and sides of the grid", () => {
         path: "/sheet/node_marks/v9:h0",
         message: "off the sheet, or beside holes alone: a mark on nothing",
       },
-      { path: "/sheet/node_marks/A1", message: "a colour, a number, or both" },
+      { path: "/sheet/node_marks/A1", message: "a colour, a number, a sign, or more than one" },
       { path: "/sheet/node_marks/A1", message: "a node's name, as v1:h1" },
       { path: "/sheet/side_marks/v0:A/color", message: "one of red, blue, green, yellow" },
       {
@@ -357,5 +357,133 @@ describe("the size of a cut's graph", () => {
     expect(graph(2, 5, "part")).toBe(650);
     expect(graph(3, 3, "part")).toBe(320);
     expect(graph(3, 4, "part")).toBe("limit");
+  });
+});
+
+describe("a sketch", () => {
+  const bar = { rows: 3, cols: 4 };
+  const sketch = { sheet: bar, operations: { cut: { sketch: true } } };
+  // A sheet of 2 by 3 whose walls part its left column from the rest.
+  const walled = {
+    rows: 2,
+    cols: 3,
+    walls: [
+      ["A1", "A2"],
+      ["B1", "B2"],
+    ],
+  };
+  const beside = (goal: unknown, sheet: unknown = walled) => ({
+    sheet,
+    operations: { cut: { sketch: true } },
+    goal,
+  });
+
+  test("keeps the sides the learner cuts, in the sheet's order, and gives the search none to try", () => {
+    const scene = read(sketch);
+    const cut = cutting(scene, "h1:3", "h1:4", "v2:B", "h2:1", "h2:2");
+    expect(cut).toEqual({ marks: {}, cut: ["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"] });
+    expect(reason(scene, cut, { cut: { side: "v2:B" } })).toBe("cut");
+    expect(cells.moves(scene, cells.start(scene))).toEqual([]);
+    expect(cells.moves(scene, cut)).toEqual([]);
+    // The cut's own graph of 3 by 4 passes the limit; a sketch's is the scene's start alone.
+    expect(states({ sheet: bar, operations: { cut: {} } })).toBe("limit");
+    expect(states(sketch)).toBe(1);
+  });
+
+  test("is no state of the scene's graph: the solver is given the sheet as the scene starts it", () => {
+    const scene = read(sketch);
+    expect(cells.graphState?.(scene, cutting(scene, "v1:A"))).toEqual(cells.start(scene));
+    const given = read({ sheet: bar, operations: { cut: { sketch: true, sides: ["h1:1"] } } });
+    expect(cells.start(given).cut).toEqual(["h1:1"]);
+    expect(cells.graphState?.(given, cutting(given, "v1:A")).cut).toEqual(["h1:1"]);
+    // A cut a goal reads stays the state's own.
+    const plain = read({ sheet: bar, operations: { cut: {} } });
+    const state = cutting(plain, "v1:A");
+    expect(cells.graphState?.(plain, state)).toBe(state);
+  });
+
+  test("is read by no goal: the parts, the nodes and the sides are those of the sheet uncut", () => {
+    const alone = (goal: unknown, sheet: unknown = walled) => ({ sheet, operations: {}, goal });
+    for (const goal of [
+      { parts: {} },
+      { largest_part: {} },
+      { nodes: { edge: true } },
+      { sides: { edge: true } },
+    ]) {
+      expect(key(beside(goal)), JSON.stringify(goal)).toEqual(key(alone(goal)));
+    }
+    expect(key(beside({ parts: {} }))).toBe(2);
+    expect(key(beside({ largest_part: {} }))).toBe(4);
+    expect(states(beside({ parts: {} }))).toBe(1);
+    // A sheet whose own cuts pass the limit is still read every way it parts.
+    expect(key(beside({ parts_alike_cells: { parts: 2 } }, bar))).toBe(6);
+    // A state cut all over still meets the goal, and measures the walls' parts alone.
+    const scene = read(beside({ parts: {} }));
+    const cut = cutting(scene, "v2:A", "v2:B", "h1:1", "h1:2", "h1:3");
+    expect(cells.meets(scene, cut)).toBe(true);
+    const asked = cells.asks?.(scene) as { measure: (state: State) => number };
+    expect(asked.measure(cut)).toBe(2);
+  });
+
+  test("is refused by a goal that asks cuts, named as a sketch", () => {
+    const message =
+      "the scene's cut is a sketch, which no goal reads, so the goal's sheet is never cut";
+    const square = { rows: 2, cols: 2 };
+    expect(errors(beside({ cells_apart: {} }, square))).toEqual([
+      { path: "/goal/cells_apart", message },
+    ]);
+    expect(errors(beside({ cut_ways: { parts: 2 } }, square))).toEqual([
+      { path: "/goal/cut_ways", message },
+    ]);
+    // Parts alike ask cuts too, the learner's or an option's: a sketch is neither's.
+    expect(errors(beside({ parts_alike: { parts: 2 } }, square))).toEqual([
+      { path: "/goal/parts_alike", message },
+    ]);
+    const options = [
+      { id: "a", operations: { cut: { sides: ["v1:A", "v1:B"], sketch: true } } },
+      { id: "b", operations: { cut: { sides: ["h1:1", "h1:2"] } } },
+    ];
+    expect(
+      errors({ sheet: square, operations: {}, options, goal: { parts_alike: { parts: 2 } } }),
+    ).toEqual([{ path: "/goal/parts_alike", message: `with the option a, ${message}` }]);
+  });
+
+  test("stands beside a task's options, whose cuts the goal reads in its place", () => {
+    const option = (id: string, ...sides: string[]) => ({ id, operations: { cut: { sides } } });
+    const task = {
+      sheet: bar,
+      operations: { cut: { sketch: true } },
+      options: [
+        option("a", "v2:A", "v2:B", "v2:C"),
+        option("b", "v2:B", "h1:3", "h1:4", "h2:1", "h2:2"),
+        option("c", "v3:B", "h1:4", "h2:1", "h2:2", "h2:3"),
+      ],
+      goal: { parts_alike: { parts: 2, flip: false } },
+    };
+    expect(errors(task)).toEqual([{ path: "/options", message: expect.stringMatching(/a, b/) }]);
+    const things = {
+      ...task,
+      sheet: { ...bar, things: { nut: { picture: "nut" } }, holds: { A2: "nut", C2: "nut" } },
+      goal: { parts_alike: { parts: 2, flip: false, things: true } },
+    };
+    expect(key(things)).toEqual(["option-b"]);
+    expect(states(things)).toBe(4);
+    const scene = read(things);
+    const cut = cutting(scene, "h1:3", "h1:4", "v2:B", "h2:1", "h2:2");
+    expect(cut).toEqual({
+      marks: {},
+      cut: ["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"],
+      option: null,
+    });
+    expect(cells.meets(scene, cut)).toBe(false);
+    expect(cells.moves(scene, cut)).toEqual(["a", "b", "c"].map((id) => ({ option: id })));
+  });
+
+  test("is true or left out, and lies on the flat panel", () => {
+    expect(errors({ sheet: bar, operations: { cut: { sketch: false } } })).toEqual([
+      { path: "/operations/cut/sketch", message: "true, or left out" },
+    ]);
+    expect(read({ ...sketch, view: "flat" }).view).toBe("flat");
+    expect(read({ sheet: bar, view: "flat", operations: { cut: {} } }).operations).toHaveLength(1);
   });
 });

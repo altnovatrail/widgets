@@ -1,0 +1,56 @@
+{
+  "description": "The task matchsticks-pair-of-squares-sticks, a task of the lesson's own work: two squares side by side, the stick between them a side of both. The sticks that lie are 7, counted as the task's solution counts them: four lying across, three standing upright. The choice of 8, four for each square, does not meet the goal.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "goal": {
+      "count": {
+        "of": "sticks"
+      }
+    },
+    "box": [2, 4, 6, 7, 8],
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "chosen": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "chosen": 7
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "across": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1"],
+      "upright": ["0.0-0.1", "1.0-1.1", "2.0-2.1"]
+    }
+  }
+}

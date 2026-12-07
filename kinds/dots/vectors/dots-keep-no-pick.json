@@ -1,0 +1,23 @@
+{
+  "description": "Copies kept on a scene that shades no piece: refused at the operation, by the schema too.",
+  "scene": {
+    "paper": {
+      "across": 2,
+      "down": 1
+    },
+    "operations": {
+      "keep": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/keep",
+        "message": "the operation pick, whose pieces shaded a copy keeps"
+      }
+    ]
+  }
+}

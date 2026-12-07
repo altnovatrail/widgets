@@ -1,0 +1,113 @@
+{
+  "description": "Hana's note of pairs, the third a smudge and a circle, which only I ends with: SHIP, of SHOP, SHIP, PIHS, HIPS and SIP.",
+  "scene": {
+    "signs": {
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "triangle-purple": {
+        "shape": "triangle",
+        "color": "purple"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "square-green": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "key": [
+      {
+        "value": "S",
+        "code": ["circle-blue", "triangle-purple"]
+      },
+      {
+        "value": "H",
+        "code": ["triangle-purple", "triangle-purple"]
+      },
+      {
+        "value": "I",
+        "code": ["star-yellow", "circle-blue"]
+      },
+      {
+        "value": "P",
+        "code": ["circle-blue", "square-green"]
+      },
+      {
+        "value": "O",
+        "code": ["triangle-purple", "square-green"]
+      }
+    ],
+    "note": [
+      ["circle-blue", "triangle-purple"],
+      ["triangle-purple", "triangle-purple"],
+      ["?", "circle-blue"],
+      ["circle-blue", "square-green"]
+    ],
+    "box": [
+      {
+        "id": "shop",
+        "text": "SHOP"
+      },
+      {
+        "id": "ship",
+        "text": "SHIP"
+      },
+      {
+        "id": "pihs",
+        "text": "PIHS"
+      },
+      {
+        "id": "hips",
+        "text": "HIPS"
+      },
+      {
+        "id": "sip",
+        "text": "SIP"
+      }
+    ],
+    "goal": {
+      "could-be": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-ship"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3", "key-4"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-4", "key-5"],
+          "left": ["key-3"]
+        },
+        {
+          "at": "note-4",
+          "lost": ["key-1", "key-2", "key-3", "key-5"],
+          "left": ["key-4"]
+        }
+      ]
+    }
+  }
+}

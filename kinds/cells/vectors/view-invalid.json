@@ -1,0 +1,26 @@
+{
+  "description": "A view that is none: a scene names flat or no view. The kind names the view alone, and refuses no operation for it.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "view": "table",
+    "operations": {
+      "paint": {
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/view",
+        "message": "\"flat\", the one view a scene names"
+      }
+    ]
+  }
+}

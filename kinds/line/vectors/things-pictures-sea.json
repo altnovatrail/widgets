@@ -1,0 +1,65 @@
+{
+  "description": "The drawing's gallery of pictures, the dog, the lion, the animals of the sea, the ladybird, the lorry, the aeroplane, the gloves and the socks the sheets of the topics of positions and rows and columns hold. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "dog": {
+          "picture": "dog"
+        },
+        "lion": {
+          "picture": "lion"
+        },
+        "dolphin": {
+          "picture": "dolphin"
+        },
+        "octopus": {
+          "picture": "octopus"
+        },
+        "whale": {
+          "picture": "whale"
+        },
+        "ladybird": {
+          "picture": "ladybird"
+        },
+        "lorry": {
+          "picture": "lorry"
+        },
+        "aeroplane": {
+          "picture": "aeroplane"
+        },
+        "gloves": {
+          "picture": "gloves"
+        },
+        "socks": {
+          "picture": "socks"
+        }
+      },
+      "holds": [
+        "dog",
+        "lion",
+        "dolphin",
+        "octopus",
+        "whale",
+        "ladybird",
+        "lorry",
+        "aeroplane",
+        "gloves",
+        "socks"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

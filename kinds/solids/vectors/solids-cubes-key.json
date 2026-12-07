@@ -1,0 +1,93 @@
+{
+  "description": "The key of the lesson of cubes and dice, its third step: the building on five squares, three behind and two in front on the right, the back row 2, 2 and 1 cubes, the front row none, 1 and 1; the panel keeps room for the plan, laid from the fourth step. The bottom cube of the back middle tower is hidden: 7 cubes. Pip's box 1, 2, 3, 5, 6 and 7, six cards; 6, the trap counted-only-seen, and 5, the squares counted, meet nothing, and 7 meets the goal.",
+  "scene": {
+    "building": {
+      "rows": [[2, 2, 1], [0, 1, 1]]
+    },
+    "ground": ["back-1", "back-2", "back-3", "front-2", "front-3"],
+    "box": [
+      {
+        "number": 1
+      },
+      {
+        "number": 2
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 7
+      }
+    ],
+    "room": ["plan"],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "5",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "7",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "towers": {
+        "back-1": 2,
+        "back-2": 2,
+        "back-3": 1,
+        "front-2": 1,
+        "front-3": 1
+      },
+      "hidden": ["back-2-1"]
+    }
+  }
+}

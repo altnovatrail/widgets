@@ -1,0 +1,158 @@
+{
+  "description": "The lesson's key, step 2: the goal fill with 5 tried in the \"?\", every other brick to fill the sum of the two under it — the middle row 7 and 12 — and the top 15 left as given, though 7 and 12 make 19. The state the step expects meets it, step 4's fill does not; the trap 11, which the box lacks, is refused.",
+  "scene": {
+    "wall": [[15], [null, null], [2, "?", 7]],
+    "box": [2, 3, 4, 5, 6, 7, 9, 10, 12],
+    "goal": {
+      "fill": {
+        "brick-1-2": 5
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 5,
+            "brick-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-2",
+            "number": 11
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-2",
+            "number": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 5,
+            "brick-2-1": 7,
+            "brick-2-2": 12
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 3,
+            "brick-2-1": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-2",
+            "number": 10
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 3,
+            "brick-2-1": 5,
+            "brick-2-2": 10
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [5, 7, 12],
+    "asks": "values",
+    "witness": {
+      "places": ["brick-1-2", "brick-2-1", "brick-2-2"],
+      "steps": [
+        {
+          "place": "brick-1-2",
+          "lost": [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [5],
+          "by": ["try"]
+        },
+        {
+          "place": "brick-2-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [7],
+          "by": ["brick-2-1"]
+        },
+        {
+          "place": "brick-2-2",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [12],
+          "by": ["brick-2-2"]
+        }
+      ]
+    }
+  }
+}

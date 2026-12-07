@@ -1,0 +1,69 @@
+{
+  "description": "The drawing's gallery of pictures, the clothes, the toys, the cat, the mouse and the onion the balances of the topic balance weigh. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 11,
+      "first": 1,
+      "things": {
+        "hat": {
+          "picture": "hat"
+        },
+        "boot": {
+          "picture": "boot"
+        },
+        "scarf": {
+          "picture": "scarf"
+        },
+        "rocket": {
+          "picture": "rocket"
+        },
+        "nesting-doll": {
+          "picture": "nesting-doll"
+        },
+        "guitar": {
+          "picture": "guitar"
+        },
+        "basketball": {
+          "picture": "basketball"
+        },
+        "brick": {
+          "picture": "brick"
+        },
+        "cat": {
+          "picture": "cat"
+        },
+        "mouse": {
+          "picture": "mouse"
+        },
+        "onion": {
+          "picture": "onion"
+        }
+      },
+      "holds": [
+        "hat",
+        "boot",
+        "scarf",
+        "rocket",
+        "nesting-doll",
+        "guitar",
+        "basketball",
+        "brick",
+        "cat",
+        "mouse",
+        "onion"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

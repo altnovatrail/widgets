@@ -1,0 +1,158 @@
+{
+  "description": "The fork of the lesson compare-groups: tree A of six birds and tree B of four, aligned; two fly from A to B, and B has 2 more. Each of the fork's options is played from the scene: two birds added to B make 6 and 6, the condition ignored; two flown from B to A make 8 and 2, the way reversed; two flown from A to B make 4 and 6 and alone meet the goal. No options: the fork's tries are the lesson's.",
+  "scene": {
+    "bars": {
+      "things": {
+        "bird": {
+          "picture": "bird"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "tree",
+          "label": "A",
+          "items": {
+            "bird": 6
+          }
+        },
+        {
+          "id": "b",
+          "holder": "tree",
+          "label": "B",
+          "items": {
+            "bird": 4
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "b",
+          "thing": "bird"
+        }
+      ],
+      "move": [
+        {
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "from": "b",
+          "to": "a"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "b"
+        },
+        "b": {
+          "in": "a"
+        },
+        "after": [
+          {
+            "move": {
+              "from": "a",
+              "to": "b",
+              "count": 2
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "a": {
+          "bird": 6
+        },
+        "b": {
+          "bird": 4
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "b",
+            "thing": "bird",
+            "count": 2
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "bird": 6
+            },
+            "b": {
+              "bird": 6
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "b",
+            "to": "a",
+            "count": 2
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "bird": 8
+            },
+            "b": {
+              "bird": 2
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 2
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "bird": 4
+            },
+            "b": {
+              "bird": 6
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "a": ["b-1", "b-2", "b-3", "b-4", "b-5", "b-6"],
+      "b": ["a-1", "a-2", "a-3", "a-4"]
+    }
+  }
+}

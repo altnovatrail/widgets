@@ -1,0 +1,70 @@
+{
+  "description": "Options of clear cards the kind refuses: option b's picture shows a number, which no clear card shows, so the goal cannot compare it.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "overlay": {
+        "cards": [
+          {
+            "marks": {
+              "A2": {
+                "color": "blue"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 1,
+          "cols": 2,
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 1,
+          "cols": 2,
+          "marks": {
+            "A1": {
+              "number": 1
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "overlay_seen": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options/1/sheet",
+        "message": "a picture with numbers: a clear card shows colours alone"
+      }
+    ]
+  }
+}

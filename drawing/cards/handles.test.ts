@@ -1,9 +1,11 @@
 // The handles of cards through the shell, in Node with a panel that lays nothing: the file keeps
-// the schema of handles and leads with the shell's own; choose plays every scene vector's taps as
-// the rules do; show_answer gives the panel the answer read off the scene; and on a task's scene in
-// child mode the shell's handles pass while the kind's, of the class solve, are refused.
+// the schema of handles and leads with the shell's own; choose and count play every scene vector's
+// taps as the rules do; show_answer gives the panel the answer read off the scene, numbered on a
+// goal of counts; and on a task's scene in child mode the shell's handles pass while the kind's, of
+// the class solve, are refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { canonicalKey } from "../../cores/key.ts";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/cards/cards.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/cards/kind.ts";
@@ -19,6 +21,7 @@ import type {
 import { fileOfHandles, openShell, playEveryVector, vectorsWithStart } from "../handles.fixture.ts";
 import { cardsHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
+import { isDrawn } from "./sample.ts";
 import { type AnswerShown, panelParts, type Showings } from "./showing.ts";
 import { cardsWidget } from "./widget.ts";
 
@@ -75,16 +78,38 @@ async function opened(params: Record<string, unknown>) {
   return { ...widget, stand: () => stand as Stand };
 }
 
-// The handle that plays a tap: choose, its part the move's. A move that is no tap no handle makes.
-function handleOf(move: Move): { readonly name: string; readonly args: Json } {
-  const keys = Object.keys(move);
-  if (keys.length !== 1 || typeof move.choose !== "string") return { name: "", args: {} };
-  return { name: "choose", args: { part: move.choose } };
+/** The key of a value as JSON, none where it is no JSON a key takes. */
+function keyOf(value: unknown): string | undefined {
+  try {
+    return canonicalKey(value as Json);
+  } catch {
+    return undefined;
+  }
+}
+
+// The handle that plays a tap: choose, its part the move's; count, its part the scene's option
+// that names the move's count; place, turn and try, their arguments the move's own. A move that is
+// no tap, or a count no option names, no handle makes.
+function handleOf(move: Move, scene: Json): { readonly name: string; readonly args: Json } {
+  const none = { name: "", args: {} };
+  if (Object.keys(move).length !== 1) return none;
+  const { choose, count } = move as { readonly choose?: unknown; readonly count?: unknown };
+  if (typeof choose === "string") return { name: "choose", args: { part: choose } };
+  for (const name of ["place", "turn", "try"] as const) {
+    const args = (move as Readonly<Record<string, unknown>>)[name];
+    if (args !== undefined) return { name, args: args as Json };
+  }
+  if (count === undefined) return none;
+  const options = (scene as { readonly options?: readonly { id: string; count?: unknown }[] })
+    .options;
+  const key = keyOf(count);
+  const option = options?.find((o) => key !== undefined && keyOf(o.count) === key);
+  return option === undefined ? none : { name: "count", args: { part: option.id } };
 }
 
 const vectors = vectorsWithStart<Scene, State, Move>(
   new URL("../../kinds/cards/vectors/", import.meta.url),
-);
+).filter(({ vector }) => isDrawn(vector));
 const scene = (name: string): Json => {
   const found = vectors.find((v) => v.name === name);
   if (found === undefined) throw new Error(`no scene vector ${name}`);
@@ -98,13 +123,31 @@ fileOfHandles("cards", file, new Handles(cardsWidget(() => new Stand())).list(),
 describe("the arguments of the handles of cards", () => {
   test("name a card or an option as the kind's schema does", () => {
     const defs = kindSchema.$defs as { id: { pattern: string } };
-    const part = (specs.find((h) => h.name === "choose")?.inputSchema.properties as Node)?.part;
-    expect(part).toMatchObject({ type: "string", pattern: defs.id.pattern });
+    for (const [name, members] of [
+      ["choose", ["part"]],
+      ["count", ["part"]],
+      ["place", ["at", "card"]],
+      ["turn", ["at"]],
+      ["try", ["card"]],
+    ] as const) {
+      const properties = specs.find((h) => h.name === name)?.inputSchema.properties as Node;
+      expect(Object.keys(properties), name).toEqual(members);
+      for (const member of members) {
+        expect(properties[member], `${name} ${member}`).toMatchObject({
+          type: "string",
+          pattern: defs.id.pattern,
+        });
+      }
+    }
   });
 
-  test("are a tap and the answer shown, both of the class solve", () => {
+  test("are a tap, a count, a tile laid, turned and tried, and the answer shown, all of the class solve", () => {
     expect(cardsHandles.map((h) => [h.name, h.class])).toEqual([
       ["choose", "solve"],
+      ["count", "solve"],
+      ["place", "solve"],
+      ["turn", "solve"],
+      ["try", "solve"],
       ["show_answer", "solve"],
     ]);
   });
@@ -112,14 +155,32 @@ describe("the arguments of the handles of cards", () => {
 
 describe("the handles of cards through the shell", () => {
   test("play every scene vector's taps as the rules do, in grown-up mode", async () => {
-    const played = await playEveryVector(vectors, () => cardsWidget(() => new Stand()), handleOf);
+    const made = new Map<string, number>();
+    const counting = (move: Move, scene: Json) => {
+      const handle = handleOf(move, scene);
+      made.set(handle.name, (made.get(handle.name) ?? 0) + 1);
+      return handle;
+    };
+    const played = await playEveryVector(vectors, () => cardsWidget(() => new Stand()), counting);
     expect(played).toBeGreaterThan(10);
+    // The fork's counts and those of the panel's vectors go through count, and the tiles laid,
+    // turned and tried through their handles, none skipped unseen.
+    expect(made.get("count")).toBeGreaterThanOrEqual(4);
+    for (const name of ["place", "turn", "try"]) {
+      expect(made.get(name), name).toBeGreaterThanOrEqual(3);
+    }
   });
 
   test("on a task's scene in child mode, pass the shell's handles and refuse the kind's", async () => {
     const widget = await opened({ scene: scene("riddle.json"), mode: "child" });
+    const argsOf: Readonly<Record<string, Json>> = {
+      show_answer: {},
+      place: { at: "C", card: "C" },
+      turn: { at: "C" },
+      try: { card: "C" },
+    };
     for (const handle of cardsHandles) {
-      const args: Json = handle.name === "choose" ? { part: "C" } : {};
+      const args = argsOf[handle.name] ?? { part: "C" };
       expect(await widget.call(handle.name, args, 0), handle.name).toMatchObject({
         outcome: "refused",
         version: 0,
@@ -159,6 +220,135 @@ describe("the handles of cards through the shell", () => {
     });
   });
 
+  test("lay the count an option names, take it back by a second count, and refuse a part that names none", async () => {
+    const widget = await opened({ scene: scene("lesson-count-fork.json") });
+    const kinds = { by: "kinds", sign: "kind", of: { sign: "family", is: "fruit" } };
+    expect(await widget.call("count", { part: "kinds" }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { chosen: [], counted: kinds },
+    });
+    expect(await widget.call("count", { part: "kinds" }, 1)).toMatchObject({
+      outcome: "done",
+      version: 2,
+      state: { chosen: [] },
+    });
+    for (const [part, reason] of [
+      ["n3", "not-countable"],
+      ["g-lemon-2", "not-countable"],
+      ["nothing", "no-part"],
+    ] as const) {
+      expect(await widget.call("count", { part }, 2), part).toMatchObject({
+        outcome: "refused",
+        reason,
+      });
+    }
+    expect(await widget.call("count", { part: "a:b" }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+  });
+
+  test("show the answer of a count: the cards it counts numbered in order and the option of its number ringed", async () => {
+    const widget = await opened({ scene: scene("lesson-count-key.json") });
+    expect(await widget.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
+    const fruits = ["A-apple-1", "A-apple-2", "A-apple-3", "A-banana-1"];
+    expect(widget.stand().shown.at(-1)).toEqual({
+      parts: ["n7"],
+      numbers: [...fruits, "B-pear-1", "B-pear-2", "B-pear-3"].map((id, i) => ({ id, n: i + 1 })),
+      cells: [],
+    });
+    // A count of kinds numbers the first card of each kind and rings the number of kinds.
+    const fork = await opened({ scene: scene("lesson-count-fork.json") });
+    await fork.call("show_answer", {}, 0);
+    expect(fork.stand().shown.at(-1)).toEqual({
+      parts: ["n3"],
+      numbers: ["g-strawberry-1", "g-lemon-1", "g-pear-1"].map((id, i) => ({ id, n: i + 1 })),
+      cells: [],
+    });
+    // A group with the most counts afresh in each basket and rings the basket's option.
+    const riddle = await opened({ scene: scene("lesson-count-riddle.json") });
+    await riddle.call("show_answer", {}, 0);
+    const b = ["B-apple-1", "B-apple-2", "B-apple-3", "B-lemon-1"];
+    expect(riddle.stand().shown.at(-1)).toEqual({
+      parts: ["b"],
+      numbers: [
+        { id: "A-pear-1", n: 1 },
+        { id: "A-pear-2", n: 2 },
+        ...b.map((id, i) => ({ id, n: i + 1 })),
+      ],
+      cells: [],
+    });
+  });
+
+  test("lay, turn and try a tile as the taps do, and refuse a gap, a tile or a try amiss", async () => {
+    const widget = await opened({ scene: scene("lesson-dominoes-key.json") });
+    expect(await widget.call("place", { at: "gap", card: "C" }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { chosen: [], laid: { gap: { card: "C", turned: false } } },
+    });
+    expect(await widget.call("turn", { at: "gap" }, 1)).toMatchObject({
+      outcome: "done",
+      version: 2,
+      state: { chosen: [], laid: { gap: { card: "C", turned: true } } },
+    });
+    for (const [name, args, reason] of [
+      ["place", { at: "t1", card: "C" }, "not-a-gap"],
+      ["place", { at: "gap", card: "t3" }, "not-in-box"],
+      ["place", { at: "gap", card: "Z" }, "no-part"],
+      ["turn", { at: "t1" }, "not-a-gap"],
+      ["try", { card: "C" }, "not-triable"],
+      ["place", { at: "gap" }, "bad-arguments"],
+      ["turn", { at: "a:b" }, "bad-arguments"],
+    ] as const) {
+      expect(await widget.call(name, args, 2), `${name} ${JSON.stringify(args)}`).toMatchObject({
+        outcome: "refused",
+        reason,
+      });
+    }
+    const fork = await opened({ scene: scene("lesson-dominoes-fork.json") });
+    expect(await fork.call("turn", { at: "gap" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "not-placeable",
+    });
+    expect(await fork.call("try", { card: "A" }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { chosen: [], tried: "A" },
+    });
+    expect(await fork.call("try", { card: "A" }, 1)).toMatchObject({
+      outcome: "done",
+      version: 2,
+      state: { chosen: [] },
+    });
+  });
+
+  test("show the answer of tiles: the tile that fills the gap laid the right way round, the dots of a hidden half", async () => {
+    const widget = await opened({ scene: scene("lesson-dominoes-key.json") });
+    expect(await widget.call("show_answer", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
+    expect(widget.stand().shown.at(-1)).toEqual({
+      parts: ["C"],
+      numbers: [],
+      cells: [],
+      laid: { gap: "gap", card: "C", turned: true },
+    });
+    const clouds = await opened({ scene: scene("dominoes-two-clouds.json") });
+    await clouds.call("show_answer", {}, 0);
+    expect(clouds.stand().shown.at(-1)).toEqual({
+      parts: [],
+      numbers: [],
+      cells: [],
+      dots: [
+        { half: "half:t1:2", dots: 3 },
+        { half: "half:t3:1", dots: 3 },
+      ],
+    });
+    const most = await opened({ scene: scene("dominoes-most-dots-fatima.json") });
+    await most.call("show_answer", {}, 0);
+    expect(most.stand().shown.at(-1)).toEqual({ parts: ["C"], numbers: [], cells: [] });
+  });
+
   test("refuse the answer where the scene has no goal, and a tap on no part", async () => {
     const widget = await opened({ scene: scene("no-goal.json") });
     expect(await widget.call("show_answer", {}, 0)).toMatchObject({
@@ -192,7 +382,7 @@ describe("the handles of cards through the shell", () => {
       state: { chosen: ["C"] },
     });
     expect(await widget.call("show_answer", {}, 1)).toMatchObject({ outcome: "done", version: 1 });
-    expect(widget.stand().shown).toEqual([{ parts: ["C"], cells: [] }]);
+    expect(widget.stand().shown).toEqual([{ parts: ["C"], numbers: [], cells: [] }]);
     expect(await widget.call("reset", {}, 1)).toMatchObject({
       outcome: "done",
       version: 2,

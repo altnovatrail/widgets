@@ -1,0 +1,145 @@
+{
+  "description": "The task sum-answer-fix: the sum 4 + 5 = 6 laid with sticks is not true, and one stick moved makes a true one. Its five options laid as Pip's box of sums, each a thing by an ID, in the task's order, their spaces left out. The lower left stick of the 6 moved to its upper right makes a 9 and the sum 4+5=9, the task's key. No stick is put on a place of another number or of a sign. The sum chosen meets the goal; 4+5=8, which is not true, does not.",
+  "scene": {
+    "text": "4+5=6",
+    "box": [
+      {
+        "id": "s1",
+        "sum": "1+5=6"
+      },
+      {
+        "id": "s2",
+        "sum": "4+5=9"
+      },
+      {
+        "id": "s3",
+        "sum": "4+2=6"
+      },
+      {
+        "id": "s4",
+        "sum": "3+3=6"
+      },
+      {
+        "id": "s5",
+        "sum": "4+5=8"
+      }
+    ],
+    "operations": {
+      "move": {},
+      "choose": {}
+    },
+    "goal": {
+      "move-one": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "symbols": {
+        "s1": ["lower-right", "middle", "upper-left", "upper-right"],
+        "s2": ["across", "upright"],
+        "s3": ["bottom", "lower-right", "middle", "top", "upper-left"],
+        "s4": ["lower", "upper"],
+        "s5": ["bottom", "lower-left", "lower-right", "middle", "top", "upper-left"]
+      },
+      "moves": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s5:lower-left",
+            "to": "s5:upper-right"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s2": ["across", "upright"],
+            "s3": ["bottom", "lower-right", "middle", "top", "upper-left"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"]
+          },
+          "moves": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "s2"
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s2": ["across", "upright"],
+            "s3": ["bottom", "lower-right", "middle", "top", "upper-left"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"]
+          },
+          "moves": 1,
+          "chosen": "s2"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s5:lower-left",
+            "to": "s1:top"
+          }
+        },
+        "refused": "other-number"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:upright",
+            "to": "s1:top"
+          }
+        },
+        "refused": "other-number"
+      },
+      {
+        "move": {
+          "choose": "s5"
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s2": ["across", "upright"],
+            "s3": ["bottom", "lower-right", "middle", "top", "upper-left"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-left", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 0,
+          "chosen": "s5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "s6"
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-s2"],
+    "asks": "parts",
+    "witness": {
+      "move": {
+        "from": "s5:lower-left",
+        "to": "s5:upper-right"
+      },
+      "text": "4+5=9"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "description": "A scene whose taps lay tiles, its goal how many dots the hidden half has, which no tap lays or chooses.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [1, 2]
+          },
+          {
+            "id": "gap",
+            "tile": ["?", "?"]
+          },
+          {
+            "id": "t3",
+            "tile": [3, 4]
+          }
+        ]
+      },
+      {
+        "id": "other",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "u1",
+            "tile": [5, "?"]
+          },
+          {
+            "id": "u2",
+            "tile": [2, 6]
+          }
+        ]
+      },
+      {
+        "id": "options",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [2, 3]
+          },
+          {
+            "id": "B",
+            "tile": [1, 1]
+          }
+        ]
+      }
+    ],
+    "place": {
+      "box": "options"
+    },
+    "goal": {
+      "domino": "half",
+      "among": ["other"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "a goal whose answer a tap chooses or lays in the gap"
+      }
+    ]
+  }
+}

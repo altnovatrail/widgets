@@ -1,0 +1,571 @@
+// A scene of the kind dots: a drawing of points and straight lines, or a sheet of squared paper
+// read into one, with the pieces the lines cut, or in their place a lattice of pegs with the bands
+// stretched on it, a lattice of points with sticks on its sides, or a text of digits and signs laid
+// with sticks; Pip's box of whole numbers, or of sums beside a sum; the operations it plays, by
+// their names — pick, a tap on a piece that shades it, keep, a tap on the empty copy that keeps the
+// pieces shaded as a copy, check, which lays the sides and the square corners of bands, lay, a tap
+// on an empty place that lays a stick there, move, which lifts a stick of a digit and puts it on
+// another place of its number, and choose, a tap on a thing of the box —; and the goal: how many
+// triangles or squares the drawing holds, how many of the bands are one, how many sticks lie, how
+// many a row of squares takes and how many squares the sticks make, which thing of the box one
+// stick moved makes, or the fewest moves to another text. The reading finds no answer: the count
+// and the thing are the kind's.
+import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
+import type { Read, SceneError } from "../../cores/kind.js";
+import { idPattern, maxIdLength } from "../line/things.js";
+import { type Band, type Lattice, readBands } from "./bands.js";
+import { maxKeptPieces } from "./copies.js";
+import {
+  type Digits,
+  type Layout,
+  maxSymbols,
+  readTarget,
+  readText,
+  sumPattern,
+} from "./digits.js";
+import { readPaper } from "./paper.js";
+import { type Drawing, readDrawing, type Shape, shapes } from "./pieces.js";
+import { growsTo, maxRow, minRow, readSticks, rowOf, type Sticks } from "./sticks.js";
+
+/**
+ * The least and the greatest number of Pip's box: the numbers of a first year, which the answers
+ * and the traps of the tasks of sticks reach and do not pass.
+ */
+export const minNumber = 0;
+export const maxNumber = 20;
+
+/** The fewest and the most things of Pip's box. */
+export const minBox = 2;
+export const maxBox = 6;
+
+/**
+ * The operations a scene may play, in the order of the state's members; the solver tries the
+ * moves of each in this order, and none of check.
+ */
+export const operationNames = ["pick", "keep", "check", "lay", "move", "choose"] as const;
+export type OperationName = (typeof operationNames)[number];
+
+/** What a goal counts: figures of a shape, or sticks. */
+export const counts = [...shapes, "sticks"] as const;
+
+/** What a goal asks, by the name of its one member. */
+export const goalNames = ["count", "move-one", "reach"] as const;
+
+/**
+ * A count: how many figures of a shape the drawing holds, how many of the bands are one, or how
+ * many squares the sticks make; or how many sticks lie, or with a row how many sticks a row of
+ * that many squares side by side takes.
+ */
+export type Count = { readonly of: Shape } | { readonly of: "sticks"; readonly row: number | null };
+
+/**
+ * The goal: a count; or, on a text, which thing of the box one stick moved makes; or the layout
+ * of another text, reached in the fewest moves.
+ */
+export type Goal =
+  | Count
+  | { readonly of?: undefined; readonly moveOne: true }
+  | { readonly of?: undefined; readonly reach: Layout };
+
+/** A sum of Pip's box: a thing by its ID, and its text. */
+export interface Sum {
+  readonly id: string;
+  readonly sum: string;
+}
+
+export interface Scene {
+  /** The drawing of lines or of a sheet of paper; of no point and no piece on a lattice or a text. */
+  readonly drawing: Drawing;
+  /** The lattice of pegs of a scene of bands, and null on any other. */
+  readonly lattice: Lattice | null;
+  /** The bands, in the scene's order; none on any other scene. */
+  readonly bands: readonly Band[];
+  /** The lattice of points of a scene of sticks with its sticks, and null on any other. */
+  readonly sticks: Sticks | null;
+  /** The text of a scene of digits with its symbols, and null on any other. */
+  readonly digits: Digits | null;
+  /** Pip's box, its numbers in the order it shows them; empty where the scene has none, or sums. */
+  readonly box: readonly number[];
+  /** Pip's box of sums, in the order it shows them; empty where the scene has none, or numbers. */
+  readonly sums: readonly Sum[];
+  /** The operations the scene plays. */
+  readonly plays: ReadonlySet<OperationName>;
+  readonly goal: Goal | null;
+  /** Whether the panel writes the tally under the squares of the row the goal asks. */
+  readonly tally: boolean;
+}
+
+/** The part of a thing of Pip's box, a number or a sum by its ID, as line names the things of its box. */
+export const boxPart = (thing: number | string): string => `box-${thing}`;
+
+/** The part of a piece. */
+export const piecePart = (piece: number): string => `piece-${piece}`;
+
+type Box = Pick<Scene, "box" | "sums">;
+
+function readNumbers(items: readonly unknown[], errors: SceneError[]): number[] | undefined {
+  const box: number[] = [];
+  for (const [i, item] of items.entries()) {
+    const number = integer(item, pointer("/box", i), errors, minNumber, maxNumber);
+    if (number === undefined) return undefined;
+    if (box.includes(number)) {
+      errors.push({ path: pointer("/box", i), message: "a number the box holds once" });
+      return undefined;
+    }
+    box.push(number);
+  }
+  return box;
+}
+
+/** A string no longer than its limit, or undefined, for a reader that names what it should be. */
+const within = (value: unknown, limit: number): unknown =>
+  typeof value === "string" && value.length <= limit ? value : undefined;
+
+function readSums(items: readonly unknown[], errors: SceneError[]): Sum[] | undefined {
+  const sums: Sum[] = [];
+  for (const [i, item] of items.entries()) {
+    const at = pointer("/box", i);
+    const members = object(item, at, errors, ["id", "sum"]);
+    if (members === undefined) return undefined;
+    const id = string(
+      within(members.id, maxIdLength),
+      pointer(at, "id"),
+      errors,
+      idPattern,
+      `an ID in kebab-case, at most ${maxIdLength} characters`,
+    );
+    const sum = string(
+      within(members.sum, maxSymbols),
+      pointer(at, "sum"),
+      errors,
+      new RegExp(sumPattern),
+      `a sum of at most ${maxSymbols} symbols with its =, as "5+2=7"`,
+    );
+    if (id === undefined || sum === undefined) return undefined;
+    for (const [name, taken] of [
+      ["id", sums.some((one) => one.id === id)],
+      ["sum", sums.some((one) => one.sum === sum)],
+    ] as const) {
+      if (taken) {
+        errors.push({ path: pointer(at, name), message: `${name} the box holds once` });
+        return undefined;
+      }
+    }
+    sums.push({ id, sum });
+  }
+  return sums;
+}
+
+/** Pip's box: numbers, or sums where its things are objects, never the two together. */
+function readBox(value: unknown, errors: SceneError[]): Box | undefined {
+  const items = array(value, "/box", errors, minBox, maxBox);
+  if (items === undefined) return undefined;
+  if (items.some(isObject)) {
+    if (!items.every(isObject)) {
+      errors.push({ path: "/box", message: 'numbers, or sums each {"id", "sum"}, never both' });
+      return undefined;
+    }
+    const sums = readSums(items, errors);
+    return sums === undefined ? undefined : { box: [], sums };
+  }
+  const box = readNumbers(items, errors);
+  return box === undefined ? undefined : { box, sums: [] };
+}
+
+function readOperations(value: unknown, errors: SceneError[]): Set<OperationName> | undefined {
+  const members = object(value, "/operations", errors, [], operationNames);
+  if (members === undefined) return undefined;
+  const plays = new Set<OperationName>();
+  for (const name of operationNames) {
+    if (!Object.hasOwn(members, name)) continue;
+    // An operation has no parameter yet: its member is an empty object.
+    if (object(members[name], pointer("/operations", name), errors, []) !== undefined) {
+      plays.add(name);
+    }
+  }
+  return plays;
+}
+
+/**
+ * What a scene draws on: a lattice with bands, a lattice with sticks, a lattice that says neither,
+ * which is refused as such and told nothing that holds of one of the two alone, a text of digits
+ * and signs, or a drawing of pieces.
+ */
+type Ground = "bands" | "sticks" | "lattice" | "text" | "drawing";
+
+/** A scene with no piece, as an operation of pieces is told of it. */
+const noPieces = {
+  bands: "a scene of bands",
+  sticks: "a scene of sticks",
+  lattice: "a scene on a lattice",
+  text: "a scene of digits",
+} as const;
+
+/**
+ * A count of a scene: on a scene of bands it names them, `"in": "bands"`, and on any other it
+ * names nothing to count in; sticks are counted on a scene of sticks or of digits alone, the first
+ * of which counts no triangle and the second no figure, and a row is of a count of sticks on a
+ * lattice.
+ */
+function readCount(value: unknown, ground: Ground, errors: SceneError[]): Count | undefined {
+  const before = errors.length;
+  const count = object(value, "/goal/count", errors, ["of"], ["in", "row"]);
+  if (count === undefined) return undefined;
+  const of = string(count.of, "/goal/count/of", errors, counts, `one of ${counts.join(", ")}`);
+  const named = Object.hasOwn(count, "in");
+  if (named && count.in !== "bands") {
+    errors.push({ path: "/goal/count/in", message: '"bands", where the bands are counted' });
+  } else if (named && ground !== "bands" && ground !== "lattice") {
+    errors.push({ path: "/goal/count/in", message: "the scene's bands, which a lattice holds" });
+  } else if (!named && ground === "bands") {
+    errors.push({
+      path: "/goal/count",
+      message: 'the member "in", "bands": a scene of bands counts them',
+    });
+  }
+  if (of === "sticks" && (ground === "bands" || ground === "drawing")) {
+    errors.push({
+      path: "/goal/count/of",
+      message: "the scene's sticks, which a lattice or a text holds",
+    });
+  } else if (of === "triangle" && ground === "sticks") {
+    errors.push({
+      path: "/goal/count/of",
+      message: "sticks or square: sticks on the sides of a lattice make no triangle",
+    });
+  } else if (of !== undefined && of !== "sticks" && ground === "text") {
+    errors.push({
+      path: "/goal/count/of",
+      message: "sticks: the symbols of a text make no figure",
+    });
+  }
+  let row: number | null | undefined = null;
+  if (Object.hasOwn(count, "row") && of !== undefined && of !== "sticks") {
+    // No number makes a row of a count of figures, so the row is told that alone.
+    errors.push({ path: "/goal/count/row", message: "a count of sticks, whose row it is" });
+  } else if (Object.hasOwn(count, "row") && ground === "text") {
+    errors.push({ path: "/goal/count/row", message: "a lattice, whose squares make a row" });
+  } else if (Object.hasOwn(count, "row")) {
+    row = integer(count.row, "/goal/count/row", errors, minRow, maxRow);
+  }
+  if (of === undefined || row === undefined || errors.length > before) return undefined;
+  return of === "sticks" ? { of, row } : { of: of as Shape };
+}
+
+/**
+ * The goal of a scene, by its one member: a count; or, on a text alone, which thing of the box
+ * one stick moved makes, with no member, or the text to reach. The text's digits are undefined
+ * where they were not read, and null on any other scene.
+ */
+function readGoal(
+  value: unknown,
+  ground: Ground,
+  digits: Digits | null | undefined,
+  errors: SceneError[],
+): Goal | undefined {
+  const goal = object(value, "/goal", errors, [], goalNames);
+  if (goal === undefined) return undefined;
+  const [name, ...more] = goalNames.filter((one) => Object.hasOwn(goal, one));
+  if (name === undefined || more.length > 0) {
+    errors.push({
+      path: "/goal",
+      message: `one member: ${goalNames.map((one) => `"${one}"`).join(", ")}`,
+    });
+    return undefined;
+  }
+  if (name === "count") return readCount(goal.count, ground, errors);
+  const path = pointer("/goal", name);
+  const members = object(goal[name], path, errors, name === "reach" ? ["text"] : []);
+  if (ground !== "text") {
+    errors.push({ path, message: "the scene's text, a stick of which the goal moves" });
+    return undefined;
+  }
+  if (members === undefined || digits === undefined || digits === null) return undefined;
+  if (name === "move-one") return Object.keys(members).length === 0 ? { moveOne: true } : undefined;
+  const reach = readTarget(digits, members.text, pointer(path, "text"), errors);
+  return reach === undefined ? undefined : { reach };
+}
+
+/** The members a scene draws by, unless a sheet of squared paper, a lattice or a text stands in their place. */
+const drawn = ["points", "lines"] as const;
+
+/** The members of a scene of bands, which stand in place of every other way to draw. */
+const banded = ["lattice", "bands"] as const;
+
+/** The members of a scene of sticks, which stand in place of every other way to draw. */
+const sticked = ["lattice", "sticks"] as const;
+
+/**
+ * What a scene draws on, by the members it names, well formed or not: bands where it names them;
+ * sticks where it names them or empty places and no bands; a lattice that says neither; a text
+ * where it names one and no lattice; a drawing otherwise.
+ */
+function groundOf(root: Readonly<Record<string, unknown>>): Ground {
+  const has = (name: string) => Object.hasOwn(root, name);
+  if (has("bands")) return "bands";
+  if (has("sticks") || has("empty")) return "sticks";
+  if (has("lattice")) return "lattice";
+  return has("text") ? "text" : "drawing";
+}
+
+/** The drawing of a scene on a lattice or of a text: no point, no line and no piece. */
+const noDrawing: Drawing = { points: [], byName: new Map(), lines: [], stretches: [], pieces: [] };
+
+type Drawn = Pick<Scene, "drawing" | "lattice" | "bands" | "sticks" | "digits">;
+
+/** What a scene of no drawing, no bands, no sticks and no text holds of each. */
+const undrawn: Drawn = { drawing: noDrawing, lattice: null, bands: [], sticks: null, digits: null };
+
+/** Whether the scene has every member of a group, each one it lacks named missing at the scene. */
+function present(
+  root: Readonly<Record<string, unknown>>,
+  group: readonly string[],
+  errors: SceneError[],
+): boolean {
+  const missing = group.filter((name) => !Object.hasOwn(root, name));
+  for (const name of missing) {
+    errors.push({ path: "", message: `the member "${name}" is missing` });
+  }
+  return missing.length === 0;
+}
+
+/** Each member of a scene that draws another way than the scene does, refused at its place. */
+function alone(
+  root: Readonly<Record<string, unknown>>,
+  others: readonly string[],
+  message: string,
+  errors: SceneError[],
+): void {
+  for (const name of others.filter((other) => Object.hasOwn(root, other))) {
+    errors.push({ path: pointer("", name), message });
+  }
+}
+
+/**
+ * What the scene draws: its lattice and bands, both there, with nothing beside them; or its
+ * lattice and sticks, likewise; or its text, alone; or the drawing of its sheet of squared paper,
+ * with no points and lines beside it; or of its points and lines, both there.
+ */
+function readDrawn(
+  root: Readonly<Record<string, unknown>>,
+  errors: SceneError[],
+): Drawn | undefined {
+  const ground = groundOf(root);
+  const others = [...drawn, "paper", "text"];
+  if (ground === "lattice") {
+    alone(root, others, "no member beside a lattice and its bands or sticks", errors);
+    errors.push({ path: "", message: 'the member "bands" or "sticks" is missing' });
+    return undefined;
+  }
+  if (ground === "bands") {
+    alone(root, [...others, "sticks", "empty"], "no member beside a lattice and its bands", errors);
+    const read = present(root, banded, errors)
+      ? readBands(root.lattice, root.bands, errors)
+      : undefined;
+    return read === undefined ? undefined : { ...undrawn, ...read };
+  }
+  if (ground === "sticks") {
+    alone(root, others, "no member beside a lattice and its sticks", errors);
+    const sticks = present(root, sticked, errors)
+      ? readSticks(root.lattice, root.sticks, root.empty, errors)
+      : undefined;
+    return sticks === undefined ? undefined : { ...undrawn, sticks };
+  }
+  if (ground === "text") {
+    alone(root, [...drawn, "paper"], "no member beside a text", errors);
+    const digits = readText(root.text, "/text", errors);
+    return digits === undefined ? undefined : { ...undrawn, digits };
+  }
+  let drawing: Drawing | undefined;
+  if (Object.hasOwn(root, "paper")) {
+    alone(root, drawn, "no member beside a sheet of paper", errors);
+    drawing = readPaper(root.paper, errors);
+  } else if (present(root, drawn, errors)) {
+    drawing = readDrawing(root.points, root.lines, errors);
+  }
+  return drawing === undefined ? undefined : { ...undrawn, drawing };
+}
+
+/** What an operation needs of the scene, which the reading names at the operation where it lacks it. */
+function checkOperations(
+  root: Readonly<Record<string, unknown>>,
+  plays: ReadonlySet<OperationName>,
+  drawing: Drawing | undefined,
+  goal: Goal | null | undefined,
+  errors: SceneError[],
+): void {
+  const refuse = (name: OperationName, message: string) =>
+    errors.push({ path: pointer("/operations", name), message });
+  const ground = groundOf(root);
+  // Whether the scene names pick, well formed or not: one refused is told so at its own place.
+  const picks = isObject(root.operations) && Object.hasOwn(root.operations, "pick");
+  if (ground !== "drawing") {
+    // Each operation of pieces is told that, and a keep nothing of the pick it would need.
+    for (const name of (["pick", "keep"] as const).filter((one) => plays.has(one))) {
+      refuse(name, `the pieces of a drawing or of a sheet of paper: ${noPieces[ground]} has none`);
+    }
+  } else if (plays.has("keep") && !picks) {
+    refuse("keep", "the operation pick, whose pieces shaded a copy keeps");
+  }
+  if (plays.has("keep") && drawing !== undefined && drawing.pieces.length > maxKeptPieces) {
+    refuse(
+      "keep",
+      `a drawing of at most ${maxKeptPieces} pieces, a copy of which is a part by its ID`,
+    );
+  }
+  if (plays.has("check") && ground !== "bands" && ground !== "lattice") {
+    refuse("check", "the scene's bands, whose sides and corners the operation lays");
+  } else if (plays.has("check") && goal?.of === "triangle") {
+    // What a check lays tells a square: beside a count of triangles it would ring a triangle.
+    refuse("check", "a goal of squares, or none: a check lays what makes a band a square");
+  }
+  const laysOn = ground === "text" || (ground === "sticks" && root.empty !== undefined);
+  if (plays.has("lay") && ground !== "lattice" && !laysOn) {
+    refuse("lay", "the scene's empty places or its text, on a place of which the operation lays");
+  }
+  if (plays.has("move") && ground !== "text") {
+    refuse("move", "the scene's text, a stick of whose digits the operation moves");
+  }
+  if (plays.has("choose") && root.box === undefined) {
+    refuse("choose", "the scene's box, whose things the operation takes");
+  }
+  // A text to reach with no stick to move or lay is a goal no tap meets.
+  if (goal && "reach" in goal && !plays.has("move") && !plays.has("lay")) {
+    errors.push({
+      path: "/goal/reach",
+      message: "the operation move or lay, by which the sticks come to read as the text",
+    });
+  }
+}
+
+/**
+ * The row a goal asks grows from the sticks the scene gives: they are a row of squares side by
+ * side, one square or more and no more than the row asked, so that the picture is of the question.
+ * Where the scene lays sticks, they can grow the row to the one asked: a scene whose empty places
+ * lack a place of it, by a slip of its author, would have a learner lay every stick and never
+ * make the row.
+ */
+function checkRow(
+  sticks: Sticks | null,
+  goal: Goal | null,
+  plays: ReadonlySet<OperationName> | undefined,
+  errors: SceneError[],
+): void {
+  if (sticks === null || goal?.of !== "sticks" || goal.row === null) return;
+  const squares = rowOf(sticks.lying);
+  if (squares === null || squares > goal.row) {
+    errors.push({
+      path: "/goal/count/row",
+      message: `the scene's sticks as a row of 1 to ${goal.row} squares side by side, which the row asked grows from`,
+    });
+  } else if (plays?.has("lay") && !growsTo(sticks, goal.row)) {
+    errors.push({
+      path: "/operations/lay",
+      message: `a row shorter than the ${goal.row} squares asked, and empty places that hold every place it still lacks: sticks laid grow the row`,
+    });
+  }
+}
+
+/**
+ * What a box of sums and the goal of one stick moved need of the scene. Sums stand beside a sum
+ * alone, a text with its =, and beside no count, whose answer is a number. One stick moved makes a number of a text of digits alone, and a sum of
+ * a sum, so the goal is of one of the two, beside a box, of sums beside a sum.
+ */
+function checkThings(
+  digits: Digits | null,
+  goal: Goal | null | undefined,
+  things: Box | undefined,
+  errors: SceneError[],
+): void {
+  const sum = digits?.text.includes("=") ?? false;
+  if (things !== undefined && things.sums.length > 0 && !sum) {
+    errors.push({ path: "/box", message: "numbers: sums stand beside a text that is a sum" });
+  } else if (things !== undefined && things.sums.length > 0 && goal?.of !== undefined) {
+    errors.push({ path: "/box", message: "numbers: a count is a number of the box" });
+  }
+  if (digits === null || !goal || !("moveOne" in goal)) return;
+  if (!sum && digits.symbols.some((symbol) => symbol.number === null)) {
+    errors.push({
+      path: "/goal/move-one",
+      message: "a text of digits alone, or a sum with its =: one stick moved makes one of the two",
+    });
+  } else if (things !== undefined && things.box.length + things.sums.length === 0) {
+    errors.push({
+      path: "/goal/move-one",
+      message: "the scene's box, a thing of which one stick moved makes",
+    });
+  } else if (things !== undefined && sum && things.sums.length === 0) {
+    errors.push({ path: "/box", message: 'sums, each {"id", "sum"}: one stick moved makes a sum' });
+  }
+}
+
+/**
+ * The tally a scene asks: only true, and only beside a goal that asks a row of sticks, under whose
+ * squares the panel writes it as they are laid. Undefined with its error added where it is
+ * refused, or where the goal was not read, which is told its own errors; false where it is left
+ * out.
+ */
+function readTally(
+  root: Readonly<Record<string, unknown>>,
+  goal: Goal | null | undefined,
+  errors: SceneError[],
+): boolean | undefined {
+  if (!Object.hasOwn(root, "tally")) return false;
+  if (root.tally !== true) {
+    errors.push({ path: "/tally", message: "true, or left out" });
+    return undefined;
+  }
+  if (goal === undefined) return undefined;
+  if (goal?.of !== "sticks" || goal.row === null) {
+    errors.push({
+      path: "/tally",
+      message: "a goal that asks a row of sticks, under whose squares the tally stands",
+    });
+    return undefined;
+  }
+  return true;
+}
+
+/**
+ * A scene read by the kind's schema, and refused where the schema cannot say it: what the drawing
+ * refuses, as kinds/dots/pieces.ts lists it, the sheet of paper, as kinds/dots/paper.ts does, the
+ * bands, as kinds/dots/bands.ts does, the sticks, as kinds/dots/sticks.ts does, and a text to
+ * reach, as kinds/dots/digits.ts does; copies kept on a drawing of more pieces than a copy's part
+ * names; a row asked of sticks that are no row of squares, or a longer one than asked; sticks
+ * laid under a row asked that no laying makes; and an ID or a sum that two sums of a box have.
+ */
+export function readScene(input: unknown): Read<Scene> {
+  const errors: SceneError[] = [];
+  const root = object(
+    input,
+    "",
+    errors,
+    [],
+    [...drawn, "paper", ...banded, "sticks", "empty", "text", "box", "operations", "goal", "tally"],
+  );
+  if (root === undefined) return { ok: false, errors };
+  const read = readDrawn(root, errors);
+  const things: Box | undefined =
+    root.box === undefined ? { box: [], sums: [] } : readBox(root.box, errors);
+  const plays =
+    root.operations === undefined
+      ? new Set<OperationName>()
+      : readOperations(root.operations, errors);
+  const goal =
+    root.goal === undefined ? null : readGoal(root.goal, groundOf(root), read?.digits, errors);
+  if (plays !== undefined) checkOperations(root, plays, read?.drawing, goal, errors);
+  if (read !== undefined && goal !== undefined) checkRow(read.sticks, goal, plays, errors);
+  if (read !== undefined) checkThings(read.digits, goal, things, errors);
+  const tally = readTally(root, goal, errors);
+  if (
+    read === undefined ||
+    tally === undefined ||
+    things === undefined ||
+    plays === undefined ||
+    goal === undefined ||
+    errors.length > 0
+  ) {
+    return { ok: false, errors };
+  }
+  return { ok: true, scene: { ...read, ...things, plays, goal, tally } };
+}

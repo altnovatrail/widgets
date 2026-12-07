@@ -1,0 +1,235 @@
+{
+  "description": "The task coins-drum-fewest: a drum of 12 paid exactly from a purse of 5, 5, 2, 2, 2, 1, 1, the fewest coins 3 — 5, 5 and 2; the options the key and its traps; one payment in any order of taps is one state; five coins, 5, 2, 2, 2 and 1, pay too.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "purse",
+          "look": "purse",
+          "coins": [5, 5, 2, 2, 2, 1, 1]
+        }
+      ],
+      "goods": [
+        {
+          "id": "drum",
+          "picture": "drum",
+          "price": 12
+        }
+      ],
+      "tray": 7
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      }
+    ],
+    "moves": ["take", "choose"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "good": "drum"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [5]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 5]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 5, 2]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 5, 2]
+          },
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 5, 2]
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [5]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 2, 2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.5"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 2, 2, 2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.6"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 2, 2, 2, 1]
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "take": "purse.1"
+        },
+        {
+          "take": "purse.1"
+        },
+        {
+          "take": "purse.3"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "purse": [5, 5, 2]
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "description": "The task enumeration-pet-photos: one pet of four with one thing to wear of three, 12 photos, the topic's widest tree; the options the key and its traps.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "dog": {
+        "picture": "dog"
+      },
+      "rabbit": {
+        "picture": "rabbit"
+      },
+      "mouse": {
+        "picture": "mouse"
+      },
+      "hat": {
+        "picture": "hat"
+      },
+      "cap": {
+        "picture": "cap"
+      },
+      "glasses": {
+        "picture": "glasses"
+      }
+    },
+    "levels": [
+      {
+        "things": ["cat", "dog", "rabbit", "mouse"]
+      },
+      {
+        "things": ["hat", "cap", "glasses"]
+      }
+    ],
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "grown": ["root"],
+          "chosen": "7"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "mouse"
+        },
+        "state": {
+          "grown": ["mouse", "root"],
+          "chosen": "7"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "grown": ["mouse", "root"],
+          "chosen": "12"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "cat.hat",
+        "cat.cap",
+        "cat.glasses",
+        "dog.hat",
+        "dog.cap",
+        "dog.glasses",
+        "rabbit.hat",
+        "rabbit.cap",
+        "rabbit.glasses",
+        "mouse.hat",
+        "mouse.cap",
+        "mouse.glasses"
+      ]
+    }
+  }
+}

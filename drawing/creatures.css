@@ -1,0 +1,130 @@
+/* The look of a creature of the cards' picture, shared by every kind that lays one: its body in the
+   colour of its sign with a shade, its pattern, eyes, horns, hat, legs and tail, in the light theme
+   and the dark one. A kind's look imports it from `../creatures.css` on a line of its own, and its
+   bundle lays it in that place. */
+:root {
+  --creature-blue: #69a9f2;
+  --creature-blue-shade: #4782c8;
+  --creature-pink: #f290b5;
+  --creature-pink-shade: #cc6a8f;
+  --creature-yellow: #f4c95d;
+  --creature-yellow-shade: #cfa136;
+  --creature-purple: #a98cf2;
+  --creature-purple-shade: #8366cc;
+  --creature-green: #6cc47f;
+  --creature-green-shade: #4b9c5e;
+  --creature-orange: #f5a35b;
+  --creature-orange-shade: #cf7e38;
+  --creature-red: #ec5f57;
+  --creature-red-shade: #c2403b;
+  --creature-plain: #c3c7cd;
+  --creature-plain-shade: #9a9fa6;
+  --pattern: rgba(0, 0, 0, 0.2);
+  --ground: rgba(0, 0, 0, 0.12);
+  --eye: #ffffff;
+  --eye-line: rgba(0, 0, 0, 0.16);
+  --pupil: #1d1d1f;
+  --horn: #8b6a48;
+  --hat: #2c2c2e;
+  --hat-edge: transparent;
+  --hat-band: #c93a10;
+}
+:root[data-theme="dark"] {
+  --creature-blue: #5b95d8;
+  --creature-blue-shade: #3d6fab;
+  --creature-pink: #d97aa0;
+  --creature-pink-shade: #ad587a;
+  --creature-yellow: #d9b04c;
+  --creature-yellow-shade: #a9862d;
+  --creature-purple: #9479db;
+  --creature-purple-shade: #6c54ad;
+  --creature-green: #5aab6c;
+  --creature-green-shade: #3d814d;
+  --creature-orange: #d98c4a;
+  --creature-orange-shade: #a8672d;
+  --creature-red: #d2534b;
+  --creature-red-shade: #a13832;
+  --creature-plain: #8d939a;
+  --creature-plain-shade: #686d73;
+  --pattern: rgba(0, 0, 0, 0.24);
+  --ground: rgba(0, 0, 0, 0.35);
+  --eye: #f4f4f4;
+  --eye-line: rgba(0, 0, 0, 0.3);
+  --pupil: #141414;
+  --horn: #b58d63;
+  --hat: #121413;
+  --hat-edge: rgba(255, 255, 255, 0.45);
+  --hat-band: #e0532d;
+}
+/* A creature's colour sets its body and its shade; the legs and the tail stand in the shade. */
+.creature.blue {
+  --body: var(--creature-blue);
+  --body-shade: var(--creature-blue-shade);
+}
+.creature.pink {
+  --body: var(--creature-pink);
+  --body-shade: var(--creature-pink-shade);
+}
+.creature.yellow {
+  --body: var(--creature-yellow);
+  --body-shade: var(--creature-yellow-shade);
+}
+.creature.purple {
+  --body: var(--creature-purple);
+  --body-shade: var(--creature-purple-shade);
+}
+.creature.green {
+  --body: var(--creature-green);
+  --body-shade: var(--creature-green-shade);
+}
+.creature.orange {
+  --body: var(--creature-orange);
+  --body-shade: var(--creature-orange-shade);
+}
+.creature.red {
+  --body: var(--creature-red);
+  --body-shade: var(--creature-red-shade);
+}
+.creature.plain {
+  --body: var(--creature-plain);
+  --body-shade: var(--creature-plain-shade);
+}
+.creature .ground {
+  fill: var(--ground);
+}
+.creature .leg,
+.creature .tail,
+.creature .shade {
+  fill: var(--body-shade);
+}
+.creature .body {
+  fill: var(--body);
+}
+.creature .pattern {
+  fill: var(--pattern);
+}
+.creature .eye {
+  fill: var(--eye);
+  stroke: var(--eye-line);
+  stroke-width: 1;
+}
+.creature .pupil {
+  fill: var(--pupil);
+}
+.creature .mouth {
+  fill: none;
+  stroke: var(--pupil);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.creature .horn {
+  fill: var(--horn);
+}
+.creature .hat {
+  fill: var(--hat);
+  stroke: var(--hat-edge);
+  stroke-width: 1;
+}
+.creature .band {
+  fill: var(--hat-band);
+}

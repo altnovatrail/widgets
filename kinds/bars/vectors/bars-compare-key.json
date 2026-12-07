@@ -1,0 +1,97 @@
+{
+  "description": "Steps 1 to 3 of the key of the lesson compare-groups: seven rabbit guests and four cupcakes on a plate under them, aligned, the plate keeping room for seven; how many more cupcakes Pip must bake is the guests with no cupcake, 3. The options are the brief's four numbers. No button: step 4 adds it.",
+  "scene": {
+    "bars": {
+      "things": {
+        "rabbit": {
+          "picture": "rabbit"
+        },
+        "cupcake": {
+          "picture": "cupcake"
+        }
+      },
+      "groups": [
+        {
+          "id": "guests",
+          "items": {
+            "rabbit": 7
+          }
+        },
+        {
+          "id": "cupcakes",
+          "holder": "plate",
+          "items": {
+            "cupcake": 4
+          },
+          "room": 7
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "11",
+          "label": "11"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "guests"
+        },
+        "b": {
+          "in": "cupcakes"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "a": ["guests-1", "guests-2", "guests-3", "guests-4", "guests-5", "guests-6", "guests-7"],
+      "b": ["cupcakes-1", "cupcakes-2", "cupcakes-3", "cupcakes-4"]
+    }
+  }
+}

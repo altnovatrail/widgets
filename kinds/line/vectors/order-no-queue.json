@@ -1,0 +1,46 @@
+{
+  "description": "Clues no queue fits: Ann is given first, and Bo, the one name hidden, stands in front of her — so the goal, which finds the queues that fit by the core of constraints, is refused.",
+  "scene": {
+    "line": {
+      "places": 2,
+      "first": 1,
+      "things": {
+        "ann": {
+          "picture": "girl",
+          "name": "Ann"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        }
+      },
+      "holds": ["ann", "?"],
+      "box": ["bo"],
+      "clues": [
+        {
+          "id": "bo-ann",
+          "before": ["bo", "ann"]
+        }
+      ]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "order": {
+        "who": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/order",
+        "message": "clues that some queue fits"
+      }
+    ]
+  }
+}

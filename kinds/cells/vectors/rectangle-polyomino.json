@@ -1,0 +1,31 @@
+{
+  "description": "An invalid scene of the rectangle: a sheet that lays figures and draws a rectangle too. The drag, the taps and Shift and Enter that would draw the rectangle lay a figure there, so the learner could not draw it; the kind names the error at the rectangle and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 6
+    },
+    "operations": {
+      "polyomino": {
+        "cells": 2
+      },
+      "rectangle": {}
+    },
+    "goal": {
+      "rectangle_area_perimeter": {
+        "square": false
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/rectangle",
+        "message": "the scene allows polyomino beside rectangle: the drag, the taps and Shift and Enter that would draw a rectangle lay a figure, so a learner could not draw one"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "description": "Options the kind refuses: two of one ID.",
+  "scene": {
+    "things": {
+      "bus": {
+        "picture": "bus"
+      },
+      "kite": {
+        "picture": "kite"
+      }
+    },
+    "levels": [
+      {
+        "things": ["bus"]
+      },
+      {
+        "things": ["kite"]
+      }
+    ],
+    "options": [
+      {
+        "id": "1",
+        "label": "one"
+      },
+      {
+        "id": "1",
+        "label": "One"
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options/1/id",
+        "message": "an option's ID of its own"
+      }
+    ]
+  }
+}

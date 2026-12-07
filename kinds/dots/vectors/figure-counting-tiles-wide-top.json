@@ -1,0 +1,138 @@
+{
+  "description": "The task figure-counting-tiles-wide-top, \"Freya laid square tiles in this shape. Small and big squares count. How many squares can you find?\" A sheet of four cells across and two down, the two places at the bottom right left out: six cells, numbered down each column from the left, each a square, and the four at the left one big square; further right a tile is missing under the top row. Its answer slot's key and traps laid as Pip's box: three tiles round the missing one shaded and kept, a copy that is no figure and is kept all the same; a trap chosen, the small ones alone, then the key, which meets the goal. The key is the count, read on the graph of picks, its witness each figure by its pieces and its corners, by size and then by its pieces.",
+  "scene": {
+    "paper": {
+      "across": 4,
+      "down": 2,
+      "out": [[2, 1], [3, 1]]
+    },
+    "box": [5, 6, 7, 8, 9],
+    "operations": {
+      "pick": {},
+      "keep": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "kept": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [3],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 4
+        },
+        "state": {
+          "picked": [3, 4],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 5
+        },
+        "state": {
+          "picked": [3, 4, 5],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[3, 4, 5]],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "picked": [],
+          "kept": [],
+          "chosen": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "picked": [],
+          "kept": [],
+          "chosen": 7
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A0", "A1", "B1", "B0"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B0", "B1", "C1", "C0"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["A1", "A2", "B2", "B1"]
+        },
+        {
+          "pieces": [4],
+          "corners": ["B1", "B2", "C2", "C1"]
+        },
+        {
+          "pieces": [5],
+          "corners": ["A2", "A3", "B3", "B2"]
+        },
+        {
+          "pieces": [6],
+          "corners": ["A3", "A4", "B4", "B3"]
+        },
+        {
+          "pieces": [1, 2, 3, 4],
+          "corners": ["A0", "A2", "C2", "C0"]
+        }
+      ]
+    }
+  }
+}

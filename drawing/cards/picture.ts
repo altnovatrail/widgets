@@ -1,6 +1,6 @@
 // What a card of cards shows, worked out from the scene alone: a creature drawn from the signs it
-// knows — its body in its colour with a shade, a pattern, its eyes, horns, a hat, its legs — as
-// shapes in a square of 100 by 100, the values of every other sign written under it as words; a
+// knows — its body in its colour with a shade, a pattern, its eyes, horns, a hat, its legs, a tail —
+// as shapes in a square of 100 by 100, the values of every other sign written under it as words; a
 // card of a task, its statement's text alone in a frame; and the boxes of both at an iPad's width
 // and a phone's. Nothing here names the DOM: the shapes and the lines are laid by the drawing.
 
@@ -17,7 +17,7 @@ export function device(width: number): Device {
 }
 
 /** The colours a creature's body takes, each a token of the look in either theme. */
-export const COLOURS = ["blue", "pink", "yellow", "purple", "green", "orange"] as const;
+export const COLOURS = ["blue", "pink", "yellow", "purple", "green", "orange", "red"] as const;
 
 /** A body's colour; plain where the card gives no colour the picture knows. */
 export type Colour = (typeof COLOURS)[number] | "plain";
@@ -26,6 +26,7 @@ export type Colour = (typeof COLOURS)[number] | "plain";
 export type Look =
   | "ground"
   | "leg"
+  | "tail"
   | "horn"
   | "shade"
   | "body"
@@ -70,7 +71,8 @@ const KNOWN: ReadonlyMap<string, readonly string[]> = new Map<string, readonly s
   ["eyes", ["1", "2", "3"]],
   ["horns", ["no", "yes"]],
   ["hat", ["no", "yes"]],
-  ["legs", ["2", "3"]],
+  ["legs", ["2", "3", "4"]],
+  ["tail", ["no", "yes"]],
 ]);
 
 /** A creature: its colour, its shapes back to front, and the words of what they do not show. */
@@ -103,7 +105,21 @@ const rect = (look: Look, x: number, y: number, width: number, height: number, r
 // The body's ellipse and its shade's, a little larger and lower, so the shade shows as a crescent
 // under it; every stripe and spot lies within the body at its height.
 const BODY = { cx: 50, cy: 57, rx: 30, ry: 25.5 } as const;
-const LEGS: Readonly<Record<string, readonly number[]>> = { "2": [34, 56], "3": [28.5, 45, 61.5] };
+// The legs by their left sides: four are narrower and start higher under the body, so that the
+// outer two join it where it curves up and a gap still shows between two at a phone's size.
+const LEGS: Readonly<
+  Record<string, { readonly at: readonly number[]; readonly width: number; readonly top: number }>
+> = {
+  "2": { at: [34, 56], width: 10, top: 78 },
+  "3": { at: [28.5, 45, 61.5], width: 10, top: 78 },
+  "4": { at: [25, 39, 53, 67], width: 8, top: 74 },
+};
+// A tail from behind the body out to its side and up, its end past the body at every size.
+const TAIL: Shape = {
+  shape: "path",
+  look: "tail",
+  d: "M68 75Q99 77 96 46Q95 35 88 37Q84 39 86 46Q89 64 68 62Z",
+};
 const EYES: Readonly<Record<string, readonly number[]>> = {
   "1": [50],
   "2": [41, 59],
@@ -132,13 +148,16 @@ const HAT: readonly Shape[] = [
 ];
 
 /** The value a card gives a sign the picture knows, where the picture knows that value too. */
-function known(card: Card, sign: string): string | undefined {
+function known(card: Pick<Card, "signs">, sign: string): string | undefined {
   const value = card.signs.get(sign);
   return value !== undefined && KNOWN.get(sign)?.includes(value) ? value : undefined;
 }
 
-/** The creature a card of the scene shows. */
-export function creature(scene: Scene, card: Card): Creature {
+/**
+ * The creature a card of the scene shows, read off the scene's signs and the card's values of
+ * them alone, so that a kind whose cards are creatures by the same signs draws them by it.
+ */
+export function creature(scene: Pick<Scene, "signs">, card: Pick<Card, "signs">): Creature {
   const words: string[] = [];
   for (const sign of scene.signs) {
     const value = card.signs.get(sign.id);
@@ -150,8 +169,13 @@ export function creature(scene: Scene, card: Card): Creature {
   const colour = (known(card, "colour") ?? "plain") as Colour;
   const pattern = known(card, "pattern");
   const shapes: Shape[] = [ellipse("ground", 50, 94, 26, 3.5)];
-  for (const x of LEGS[known(card, "legs") ?? ""] ?? [])
-    shapes.push(rect("leg", x, 78, 10, 16, 4.5));
+  const legs = LEGS[known(card, "legs") ?? ""];
+  if (legs !== undefined) {
+    const round = Math.min(4.5, legs.width / 2);
+    for (const x of legs.at)
+      shapes.push(rect("leg", x, legs.top, legs.width, 94 - legs.top, round));
+  }
+  if (known(card, "tail") === "yes") shapes.push(TAIL);
   if (known(card, "horns") === "yes") shapes.push(...HORNS);
   shapes.push(ellipse("shade", BODY.cx, BODY.cy + 3, BODY.rx + 1, BODY.ry + 1.5));
   shapes.push(ellipse("body", BODY.cx, BODY.cy, BODY.rx, BODY.ry));
@@ -165,9 +189,24 @@ export function creature(scene: Scene, card: Card): Creature {
   return { colour, shapes, words };
 }
 
-/** What a card says to a screen reader: its ID and its values' labels, or a task's text. */
+/**
+ * A thing's label, the word the tutor and a screen reader take: its value's label of the scene's
+ * first sign, "apple", or its picture's name where the scene names no sign.
+ */
+export function thingLabel(scene: Scene, card: Card): string {
+  const sign = scene.signs[0];
+  const value = sign === undefined ? undefined : card.signs.get(sign.id);
+  const label = sign?.values.find((v) => v.id === value)?.label;
+  return label ?? card.picture ?? card.id;
+}
+
+/**
+ * What a card says to a screen reader: its ID and its values' labels, a task's text, or a thing's
+ * word, "apple".
+ */
 export function describe(scene: Scene, card: Card): string {
   if (card.text !== null) return card.text;
+  if (card.picture !== null) return thingLabel(scene, card);
   const values = scene.signs.flatMap((sign) => {
     const value = card.signs.get(sign.id);
     const label = sign.values.find((v) => v.id === value)?.label;
@@ -211,26 +250,55 @@ const PAD_TOP = 5;
 const PAD_BOTTOM = 7;
 const GAP = 2;
 /** The room a card leaves beside its lines of words, in CSS px. */
-const MARGIN = 2;
+export const CARD_MARGIN = 2;
 
-// How wide a character is reckoned, in its type's size: a little more than the widest of its class
-// in the system's faces in the three engines at the weights of a card's lines (measurements 8.1).
-const NARROW = new Set(Array.from("iljtfr.,:;'!|()[]-"));
-const WIDE = new Set(Array.from("mwMW@%&"));
-const CYRILLIC_WIDE = new Set(Array.from("ЖМШЩЫЮФ"));
+/** A class of characters reckoned alike: its name, its characters and its width. */
+export interface TypeClass {
+  readonly name: string;
+  readonly characters: string;
+  /** In the type's size: a little more than the widest of the class in the faces measured. */
+  readonly reckoned: number;
+}
+
+/**
+ * The classes a character is reckoned by, a little wider than the widest of each in the system's
+ * faces at the weights and sizes of a card's lines, in the three engines and on an iPhone, an iPad
+ * and an Android phone (measurements 8.1, 8.2): Apple's own face, the widest, sets most. Each lists
+ * every character it holds, but the last two, which hold every character of no class above, the
+ * basic plane's and those past it, and list a few to measure; any other character is reckoned
+ * wider than every letter. The page that measures a device's faces measures these very characters.
+ */
+export const TYPE_CLASSES: readonly TypeClass[] = [
+  { name: "space", characters: " ", reckoned: 0.34 },
+  { name: "narrow", characters: "iljtfr.,:;'!|()[]-", reckoned: 0.52 },
+  { name: "Latin lower case", characters: "abcdeghknopqsuvxyz", reckoned: 0.68 },
+  { name: "wide Latin", characters: "mwMW@%&", reckoned: 1.07 },
+  {
+    name: "Latin upper case and digits",
+    characters: "ABCDEFGHIJKLNOPQRSTUVXYZ0123456789?",
+    reckoned: 0.82,
+  },
+  { name: "Cyrillic lower case", characters: "абвгдеёжзийклмнопрстуфхцчшщъыьэюя", reckoned: 0.95 },
+  { name: "Cyrillic upper case", characters: "АБВГДЕЁЗИЙКЛНОПРСТУХЦЧЪЬЭЯ", reckoned: 0.86 },
+  { name: "wide Cyrillic", characters: "ЖМШЩЫЮФ", reckoned: 1.1 },
+  { name: "others", characters: "—…«»✓✗", reckoned: 1.12 },
+  { name: "past the basic plane", characters: "🍎🐱🎈🌟", reckoned: 1.5 },
+];
+
+const LISTED = TYPE_CLASSES.length - 2;
+const RECKONED = new Map(
+  TYPE_CLASSES.slice(0, LISTED).flatMap((c) =>
+    Array.from(c.characters, (character) => [character, c.reckoned] as const),
+  ),
+);
 
 /** How wide a character is reckoned, in its type's size. */
 export function advance(character: string): number {
-  if (character === " ") return 0.34;
-  if (NARROW.has(character)) return 0.36;
-  if (WIDE.has(character)) return 0.86;
-  if (/^[a-z]$/.test(character)) return 0.58;
-  if (/^[A-Z0-9?]$/.test(character)) return 0.7;
-  if (CYRILLIC_WIDE.has(character)) return 1;
-  if (/^[а-яё]$/.test(character)) return 0.86;
-  if (/^[А-ЯЁ]$/.test(character)) return 0.82;
+  const listed = RECKONED.get(character);
+  if (listed !== undefined) return listed;
   // A character past the basic plane, as an emoji, is reckoned wider than any letter.
-  return (character.codePointAt(0) ?? 0) > 0xffff ? 1.3 : 1.04;
+  const past = (character.codePointAt(0) ?? 0) > 0xffff;
+  return (TYPE_CLASSES[past ? LISTED + 1 : LISTED] as TypeClass).reckoned;
 }
 
 /** How wide a text is reckoned, in its type's size. */
@@ -290,7 +358,7 @@ export function cardBox(size: CardSize, words: readonly string[], id: string | n
   const lines: TextLine[] = [];
   const x = size.width / 2;
   let y = PAD_TOP + size.picture + GAP;
-  const inner = size.width - 2 * MARGIN;
+  const inner = size.width - 2 * CARD_MARGIN;
   const lay = (look: "id" | "words", text: string, type: number) => {
     for (const piece of wrap(text, inner, type)) {
       const height = type * LEADING;
@@ -320,6 +388,17 @@ const TASK: Readonly<Record<Device, { readonly size: number; readonly pad: numbe
   ipad: { size: 15, pad: 12 },
   phone: { size: 11.5, pad: 6 },
 };
+
+/** Every size of type a card's lines are laid at, a card's ID, its words and a task's text, in CSS px. */
+export function typeSizes(): number[] {
+  const sizes = [
+    ...Object.values(CARD_SIZES).flatMap((d) =>
+      Object.values(d).flatMap((s) => [s.label, s.words]),
+    ),
+    ...Object.values(TASK).map((t) => t.size),
+  ];
+  return [...new Set(sizes)].sort((a, b) => a - b);
+}
 
 /**
  * The box of a card of a task as wide as the panel gives it, a large creature's card at least,

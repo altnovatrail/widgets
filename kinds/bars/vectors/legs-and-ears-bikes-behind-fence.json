@@ -1,0 +1,238 @@
+{
+  "description": "The task legs-and-ears-bikes-behind-fence: bikes hidden behind a fence, 14 wheels seen under it, 2 to a bike. The goal reach asks how many of the thing the group takes to make the whole, 7. The scene lets them join, as a task of Сам lets the child add them; the options are the task's key and its four trap values. The things added one by one make the whole and meet the goal; a trap chosen then meets none, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "bike": {
+          "picture": "bicycle",
+          "parts": 2,
+          "part": "wheel"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {}
+        }
+      ],
+      "whole": 14,
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "14",
+          "label": "14"
+        }
+      ]
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "fence",
+          "thing": "bike"
+        }
+      ]
+    },
+    "goal": {
+      "reach": {
+        "thing": "bike",
+        "to": "fence"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "fence": {
+          "bike": 0
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "bike",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "bike": 1
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "bike",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "bike": 2
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "bike",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "bike": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "bike",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "bike": 4
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "bike",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "bike": 5
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "bike",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "bike": 6
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "bike",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "bike": 7
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "14"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "bike": 7
+            }
+          },
+          "chosen": "14"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "bike": 7
+            }
+          },
+          "chosen": "7"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "things": [],
+      "each": [],
+      "left": 14,
+      "steps": [2, 4, 6, 8, 10, 12, 14]
+    }
+  }
+}

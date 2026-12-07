@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { registry } from "../kinds/cells/registry.ts";
 import { registry as lineRegistry } from "../kinds/line/registry.ts";
@@ -16,6 +17,7 @@ import {
   documentOf,
   kinds,
   kindVersion,
+  lookOf,
   outputFolder,
   policy,
 } from "./bundle.ts";
@@ -29,7 +31,22 @@ const cells = async () => {
 
 describe("a kind's bundle", () => {
   test("is built for each folder of drawing/ with its entry", () => {
-    expect(kinds()).toEqual(["cards", "cells", "line"]);
+    expect(kinds()).toEqual([
+      "balance",
+      "bars",
+      "boxes",
+      "cards",
+      "cells",
+      "cipher",
+      "cycle",
+      "dots",
+      "expr",
+      "line",
+      "logic",
+      "solids",
+      "sums",
+      "tree",
+    ]);
   });
 
   test("is one document that loads nothing: one script and one look, inline", async () => {
@@ -57,6 +74,20 @@ describe("a kind's bundle", () => {
       );
       expect(selectors, kind).toContain(":root:not([data-theme])");
       expect(selectors, kind).toContain(":root:not([data-theme]) body");
+    }
+  });
+
+  // A token a shared look paints with and the kind's look leaves undefined paints nothing, with no
+  // error in any engine: an empty slot's dashed ring would vanish.
+  test("defines every token its look and the shared looks it imports paint with", () => {
+    for (const kind of kinds()) {
+      const look = lookOf(fileURLToPath(new URL(`../drawing/${kind}/`, import.meta.url)));
+      const defined = new Set([...look.matchAll(/(--[a-z0-9-]+)\s*:/g)].map(([, name]) => name));
+      const used = new Set([...look.matchAll(/var\((--[a-z0-9-]+)/g)].map(([, name]) => name));
+      expect(
+        [...used].filter((name) => !defined.has(name)),
+        kind,
+      ).toEqual([]);
     }
   });
 
@@ -147,6 +178,45 @@ describe("a kind's bundle", () => {
     }
   });
 
+  test("lays a shared look it imports in its place, and refuses an import of another form", () => {
+    const repository = mkdtempSync(join(tmpdir(), "widgets-look-"));
+    try {
+      const folder = join(repository, "dice");
+      mkdirSync(folder);
+      writeFileSync(join(repository, "things.css"), "/* shared */\r\n.thing{fill:red}\r\n");
+      writeFileSync(
+        join(folder, "style.css"),
+        '/* own */\n@import "../things.css";\na{color:red}\n',
+      );
+      expect(lookOf(folder)).toBe("/* own */\n/* shared */\n.thing{fill:red}\na{color:red}");
+      for (const other of ['@import url("../things.css");', '@import "./things.css";']) {
+        writeFileSync(join(folder, "style.css"), `${other}\na{}\n`);
+        expect(() => lookOf(folder), other).toThrow(/imports by a form it may not/);
+      }
+    } finally {
+      rmSync(repository, { recursive: true, force: true });
+    }
+  });
+
+  test("of line and of balance hold the shared look of a thing", async () => {
+    const shared = readFileSync(new URL("../drawing/things.css", import.meta.url), "utf8").trim();
+    for (const kind of ["line", "balance"]) {
+      expect(
+        lookOf(fileURLToPath(new URL(`../drawing/${kind}/`, import.meta.url))),
+        kind,
+      ).toContain(shared);
+    }
+  });
+
+  test("of cards holds the shared look of a creature after that of a thing, and no import", async () => {
+    const look = lookOf(fileURLToPath(new URL("../drawing/cards/", import.meta.url)));
+    const shared = (name: string) =>
+      readFileSync(new URL(`../drawing/${name}.css`, import.meta.url), "utf8").trim();
+    expect(look).toContain(shared("creatures"));
+    expect(look.indexOf(shared("creatures"))).toBeGreaterThan(look.indexOf(shared("things")));
+    expect(look).not.toContain("@import");
+  });
+
   test("goes to a folder inside the repository alone", () => {
     expect(outputFolder("dist", "/r")).toBe("/r/dist");
     expect(outputFolder("/r/out/a", "/r")).toBe("/r/out/a");
@@ -173,6 +243,12 @@ describe("the author's page", () => {
       const widget = await fetch(`http://127.0.0.1:${port}/cells.html`);
       expect(widget.headers.get("content-security-policy")).toContain("default-src 'none'");
       expect((await fetch(`http://127.0.0.1:${port}/other`)).status).toBe(404);
+      // The page that measures a card's characters, under the policy of its own.
+      const type = await fetch(`http://127.0.0.1:${port}/type`);
+      expect(await type.text()).toContain("<title>Card type widths</title>");
+      expect(type.headers.get("content-security-policy")).toMatch(
+        /^default-src 'none'; script-src/,
+      );
       // The misbehaving widgets are the tests', never a person's.
       for (const path of ["/conformance/silent.html", "/rogue/neighbour.html"]) {
         expect((await fetch(`http://127.0.0.1:${port}${path}`)).status).toBe(404);

@@ -1,0 +1,87 @@
+{
+  "description": "A drawing that holds no figure of the shape asked, on a scene that keeps copies: a long shape with no line in it, one piece. The count of squares is 0, and no copies are not every square: the scene as given meets nothing, nor does the long shape kept. 0 chosen meets the goal.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [6, 0],
+      "C": [6, 3],
+      "D": [0, 3]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"]],
+    "box": [0, 1, 2],
+    "operations": {
+      "pick": {},
+      "keep": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "kept": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "drop": [1]
+        },
+        "state": {
+          "picked": [],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 0
+        },
+        "state": {
+          "picked": [],
+          "kept": [],
+          "chosen": 0
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 0,
+    "asks": "value",
+    "witness": {
+      "figures": []
+    }
+  }
+}

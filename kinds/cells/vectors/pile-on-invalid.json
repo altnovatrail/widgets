@@ -1,0 +1,73 @@
+{
+  "description": "Pairs of leaves the kind refuses: a leaf the pile lacks, a leaf on itself, two leaves named together twice, the second time the other way, two leaves whose boxes share no cell, and a pair of one leaf.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3
+    },
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "a",
+            "shape": "rectangle",
+            "color": "red",
+            "from": "A1",
+            "to": "B1"
+          },
+          {
+            "id": "b",
+            "shape": "rectangle",
+            "color": "blue",
+            "from": "A1",
+            "to": "A2"
+          },
+          {
+            "id": "c",
+            "shape": "rectangle",
+            "color": "green",
+            "from": "B3",
+            "to": "B3"
+          }
+        ],
+        "on": [["a", "z"], ["a", "a"], ["b", "a"], ["a", "b"], ["c", "a"], ["b"]]
+      }
+    },
+    "goal": {
+      "pile_at": {
+        "place": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/pile/on/0",
+        "message": "two leaves of the pile, by their IDs"
+      },
+      {
+        "path": "/operations/pile/on/1",
+        "message": "a leaf on itself"
+      },
+      {
+        "path": "/operations/pile/on/3",
+        "message": "two leaves named together twice"
+      },
+      {
+        "path": "/operations/pile/on/4",
+        "message": "two leaves whose boxes share no cell, so neither lies on the other"
+      },
+      {
+        "path": "/operations/pile/on/5",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/goal/pile_at",
+        "message": "parameters the kind cannot read"
+      }
+    ]
+  }
+}

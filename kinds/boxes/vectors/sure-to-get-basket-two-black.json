@@ -1,0 +1,128 @@
+{
+  "description": "The task sure-to-get-basket-two-black, its bag played by the bag: 5 balls drawn do not make it sure, 6 do.",
+  "scene": {
+    "bag": {
+      "look": "basket",
+      "balls": [
+        {
+          "color": "yellow",
+          "count": 4
+        },
+        {
+          "color": "black",
+          "count": 3
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 2,
+        "of": "black"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 5
+        },
+        "state": {
+          "out": {
+            "yellow": 4,
+            "black": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "yellow": 4,
+            "black": 2
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 6
+        },
+        "state": {
+          "out": {
+            "yellow": 4,
+            "black": 2
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "black"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "black"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "yellow": 4,
+          "black": 2
+        }
+      }
+    ]
+  }
+}

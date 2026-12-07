@@ -1,0 +1,35 @@
+{
+  "description": "A peg that stands still, on the very date a goal counts to: the scene plays no hop, so the peg makes no count and the goal is kept, its key read off the page; a hop is refused.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "mon",
+      "length": 30,
+      "start": 9
+    },
+    "goal": { "date-after": { "from": 2, "days": 7 } }
+  },
+  "seed": "0",
+  "start": { "state": {}, "goal": false },
+  "sequences": [[{ "move": { "hop": { "by": 1 } }, "refused": "op-not-in-scene" }]],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "from": 2,
+      "by": 7,
+      "lands": [3, 4, 5, 6, 7, 8, 9],
+      "date": 9,
+      "start": 9,
+      "hops": 0
+    }
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "description": "The task who-has-what-creature-hat-stripes: Nell, Juno and Esra each drew one of three orange creatures, A with a hat, B with stripes, C with neither; Nell's wears a hat, Juno's has stripes. The goal asks who drew C, Esra, the box the task's options in their order. A tap on Nell meets nothing, on Esra the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "nell",
+        "name": "Nell"
+      },
+      {
+        "id": "juno",
+        "name": "Juno"
+      },
+      {
+        "id": "esra",
+        "name": "Esra"
+      }
+    ],
+    "what": {
+      "signs": [
+        {
+          "id": "colour",
+          "label": "colour",
+          "values": [
+            {
+              "id": "orange",
+              "label": "orange"
+            }
+          ]
+        },
+        {
+          "id": "pattern",
+          "label": "pattern",
+          "values": [
+            {
+              "id": "plain",
+              "label": "plain"
+            },
+            {
+              "id": "stripes",
+              "label": "stripes"
+            },
+            {
+              "id": "spots",
+              "label": "spots"
+            }
+          ]
+        },
+        {
+          "id": "eyes",
+          "label": "eyes",
+          "values": [
+            {
+              "id": "1",
+              "label": "one eye"
+            },
+            {
+              "id": "2",
+              "label": "two eyes"
+            },
+            {
+              "id": "3",
+              "label": "three eyes"
+            }
+          ]
+        },
+        {
+          "id": "horns",
+          "label": "horns",
+          "values": [
+            {
+              "id": "no",
+              "label": "no horns"
+            },
+            {
+              "id": "yes",
+              "label": "horns"
+            }
+          ]
+        },
+        {
+          "id": "hat",
+          "label": "hat",
+          "values": [
+            {
+              "id": "no",
+              "label": "no hat"
+            },
+            {
+              "id": "yes",
+              "label": "a hat"
+            }
+          ]
+        },
+        {
+          "id": "legs",
+          "label": "legs",
+          "values": [
+            {
+              "id": "2",
+              "label": "two legs"
+            },
+            {
+              "id": "4",
+              "label": "four legs"
+            }
+          ]
+        },
+        {
+          "id": "tail",
+          "label": "tail",
+          "values": [
+            {
+              "id": "no",
+              "label": "no tail"
+            },
+            {
+              "id": "yes",
+              "label": "a tail"
+            }
+          ]
+        }
+      ],
+      "cards": [
+        {
+          "id": "a",
+          "name": "A",
+          "signs": {
+            "colour": "orange",
+            "pattern": "plain",
+            "eyes": "2",
+            "horns": "no",
+            "hat": "yes",
+            "legs": "2",
+            "tail": "no"
+          }
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "signs": {
+            "colour": "orange",
+            "pattern": "stripes",
+            "eyes": "2",
+            "horns": "no",
+            "hat": "no",
+            "legs": "2",
+            "tail": "no"
+          }
+        },
+        {
+          "id": "c",
+          "name": "C",
+          "signs": {
+            "colour": "orange",
+            "pattern": "plain",
+            "eyes": "2",
+            "horns": "no",
+            "hat": "no",
+            "legs": "2",
+            "tail": "no"
+          }
+        }
+      ]
+    },
+    "clues": [
+      {
+        "id": "nell-hat",
+        "who": "nell",
+        "signs": {
+          "sign": "hat",
+          "is": "yes"
+        }
+      },
+      {
+        "id": "juno-stripes",
+        "who": "juno",
+        "signs": {
+          "sign": "pattern",
+          "is": "stripes"
+        }
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nobody"
+    },
+    "box": ["nell", "untold", "esra", "juno", "none"],
+    "goal": {
+      "match": {
+        "whose": "c"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "nell"
+        },
+        "state": {
+          "chosen": "nell"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "esra"
+        },
+        "state": {
+          "chosen": "esra"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-esra"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "nell",
+          "lost": ["b", "c"],
+          "left": ["a"],
+          "by": ["nell-hat"]
+        },
+        {
+          "name": "juno",
+          "lost": ["a", "c"],
+          "left": ["b"],
+          "by": ["juno-stripes"]
+        },
+        {
+          "name": "esra",
+          "lost": ["a", "b"],
+          "left": ["c"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

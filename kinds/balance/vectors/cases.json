@@ -1,0 +1,195 @@
+{
+  "description": "One balance with the panel's every tap, the test host's first scene: a kite on the left pan, a bus on the right, which is lower; \"Which is the heaviest?\" with a fork's supposition and a row of two places. A tap on a thing's option supposes it, the kite broken by the balance and the bus by none; a word's option is chosen and, chosen again, let go; a thing goes on a place and another in its place; a tap on a thing's option there supposes, so no tap chooses the answer, which the pen circles. An option the scene lacks and a place past the row are refused.",
+  "scene": {
+    "things": {
+      "kite": {
+        "picture": "kite",
+        "name": "kite"
+      },
+      "bus": {
+        "picture": "bus",
+        "name": "bus"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "kite"
+          }
+        ],
+        "right": [
+          {
+            "thing": "bus"
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["kite", "bus", "same", "untold"],
+    "words": {
+      "same": "They weigh the same",
+      "untold": "It cannot be told"
+    },
+    "order": {
+      "places": 2
+    },
+    "suppose": true,
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "order": {},
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "thing": "kite"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "order": {},
+          "supposed": "kite"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "thing": "bus"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "order": {},
+          "supposed": "bus"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "same"
+        },
+        "state": {
+          "chosen": "same",
+          "order": {},
+          "supposed": "bus"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "same"
+        },
+        "state": {
+          "chosen": null,
+          "order": {},
+          "supposed": "bus"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "order": {
+            "at": 1,
+            "thing": "bus"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "order": {
+            "1": "bus"
+          },
+          "supposed": "bus"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "order": {
+            "at": 2,
+            "thing": "bus"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "order": {
+            "1": "bus",
+            "2": "bus"
+          },
+          "supposed": "bus"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "order": {
+            "at": 2,
+            "thing": "kite"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "order": {
+            "1": "bus",
+            "2": "kite"
+          },
+          "supposed": "bus"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold",
+          "order": {
+            "1": "bus",
+            "2": "kite"
+          },
+          "supposed": "bus"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "plane"
+        },
+        "refused": "not-an-option"
+      },
+      {
+        "move": {
+          "order": {
+            "at": 3,
+            "thing": "kite"
+          }
+        },
+        "refused": "no-place"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-bus"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "bus",
+          "than": ["kite"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "description": "The task figure-counting-four-cells-long-line, \"A square is cut into four small squares. A line goes from its top left corner to the bottom right. How many triangles are there?\" Six pieces: the line cuts two of the four cells in two. Four small triangles, and the two halves of the big square, each of three pieces. Its answer slot's key and traps laid as Pip's box: the largest figure shaded piece by piece and its first piece let go, which meets nothing; a trap chosen, then the key, which meets the goal. The key is the count, read on the graph of picks, its witness each figure by its pieces and its corners, by size and then by its pieces.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [2, 0],
+      "C": [4, 0],
+      "D": [0, 2],
+      "E": [2, 2],
+      "F": [4, 2],
+      "G": [0, 4],
+      "H": [2, 4],
+      "I": [4, 4]
+    },
+    "lines": [
+      ["A", "B", "C"],
+      ["D", "E", "F"],
+      ["G", "H", "I"],
+      ["A", "D", "G"],
+      ["B", "E", "H"],
+      ["C", "F", "I"],
+      ["A", "E", "I"]
+    ],
+    "box": [2, 4, 5, 6, 8],
+    "operations": {
+      "pick": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "triangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [3],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 5
+        },
+        "state": {
+          "picked": [3, 5],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 6
+        },
+        "state": {
+          "picked": [3, 5, 6],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [5, 6],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "picked": [],
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "picked": [],
+          "chosen": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A", "E", "D"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["A", "B", "E"]
+        },
+        {
+          "pieces": [4],
+          "corners": ["E", "I", "H"]
+        },
+        {
+          "pieces": [6],
+          "corners": ["E", "F", "I"]
+        },
+        {
+          "pieces": [1, 2, 4],
+          "corners": ["A", "I", "G"]
+        },
+        {
+          "pieces": [3, 5, 6],
+          "corners": ["A", "C", "I"]
+        }
+      ]
+    }
+  }
+}

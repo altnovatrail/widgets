@@ -1,0 +1,44 @@
+{
+  "description": "What the kind refuses as it reads: a colour twice, a choice with no options, a goal on a scene that plays no out.",
+  "scene": {
+    "bag": {
+      "look": "jar",
+      "balls": [
+        {
+          "color": "red",
+          "count": 12
+        },
+        {
+          "color": "red",
+          "count": 12
+        }
+      ]
+    },
+    "moves": ["choose"],
+    "goal": {
+      "unlucky": {
+        "k": 1,
+        "of": "blue"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bag/balls/1/color",
+        "message": "a colour no other balls have"
+      },
+      {
+        "path": "/moves",
+        "message": "choose only where the scene lays options"
+      },
+      {
+        "path": "/goal/unlucky",
+        "message": "unlucky only where the scene plays out"
+      }
+    ]
+  }
+}

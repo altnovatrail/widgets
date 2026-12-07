@@ -1,0 +1,124 @@
+{
+  "description": "A pile of three leaves on a table of 2 by 2, b on a and c on b, a box given by its corners in either order: c was put down third. The taps refused: no leaf named, a leaf the pile lacks; a tap on c meets the goal, and again lets it go.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "a",
+            "shape": "rectangle",
+            "color": "white",
+            "from": "A2",
+            "to": "A1"
+          },
+          {
+            "id": "b",
+            "shape": "square",
+            "color": "brown",
+            "from": "A2",
+            "to": "B2"
+          },
+          {
+            "id": "c",
+            "shape": "hexagon",
+            "color": "purple",
+            "from": "B2",
+            "to": "B1"
+          }
+        ],
+        "on": [["b", "a"], ["c", "b"]]
+      }
+    },
+    "goal": {
+      "pile_at": {
+        "place": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pile": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pile": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pile": {
+            "leaf": "z"
+          }
+        },
+        "refused": "no-leaf"
+      },
+      {
+        "move": {
+          "pile": {
+            "leaf": "c"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": "c"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pile": {
+            "leaf": "c"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["leaf-c"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "leaf": "a",
+          "lost": [3],
+          "left": [1, 2],
+          "by": ["b-on-a"]
+        },
+        {
+          "leaf": "b",
+          "lost": [1, 3],
+          "left": [2],
+          "by": ["b-on-a", "c-on-b"]
+        },
+        {
+          "leaf": "a",
+          "lost": [2],
+          "left": [1],
+          "by": ["b-on-a"]
+        },
+        {
+          "leaf": "c",
+          "lost": [1, 2],
+          "left": [3],
+          "by": ["c-on-b"]
+        }
+      ]
+    }
+  }
+}

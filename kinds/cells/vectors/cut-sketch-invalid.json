@@ -1,0 +1,28 @@
+{
+  "description": "A cut that is a sketch beside a goal that asks cuts is refused at the goal: no goal reads a sketch, so the sheet of every cell apart would never be cut; and a sketch is true or left out.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "goal": {
+      "cells_apart": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/cells_apart",
+        "message": "the scene's cut is a sketch, which no goal reads, so the goal's sheet is never cut"
+      }
+    ]
+  }
+}

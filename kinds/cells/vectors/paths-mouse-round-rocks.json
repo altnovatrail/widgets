@@ -1,0 +1,211 @@
+{
+  "description": "The task paths-mouse-round-rocks: a board of 4 by 4, the mouse a step on C1, the cheese on C4 and rocks on B2, B3, C3 and D3. Going right meets rocks; the short way goes up two, right three and down two: 7 steps, the fewest, the task's key. A step right then onto the rock on C3 is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "cheese": {
+          "picture": "cheese"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "C4": "cheese",
+        "B2": "rock",
+        "B3": "rock",
+        "C3": "rock",
+        "D3": "rock"
+      }
+    },
+    "operations": {
+      "step": {
+        "cell": "C1"
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "C4"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "C1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C3"
+          }
+        },
+        "refused": "stone"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "path": [
+        {
+          "step": {
+            "to": "B1"
+          }
+        },
+        {
+          "step": {
+            "to": "A1"
+          }
+        },
+        {
+          "step": {
+            "to": "A2"
+          }
+        },
+        {
+          "step": {
+            "to": "A3"
+          }
+        },
+        {
+          "step": {
+            "to": "A4"
+          }
+        },
+        {
+          "step": {
+            "to": "B4"
+          }
+        },
+        {
+          "step": {
+            "to": "C4"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "step_at": "C4"
+      }
+    ]
+  }
+}

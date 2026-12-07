@@ -1,0 +1,23 @@
+{
+  "description": "A box beside a count of a text's sticks holds the count: the 18 is nine sticks.",
+  "scene": {
+    "text": "18",
+    "box": [7, 8],
+    "goal": {
+      "count": {
+        "of": "sticks"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds the count"
+      }
+    ]
+  }
+}

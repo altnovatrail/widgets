@@ -1,0 +1,21 @@
+{
+  "description": "A sheet of squared paper with every place left out: no cell is left to draw, refused at the places.",
+  "scene": {
+    "paper": {
+      "across": 2,
+      "down": 1,
+      "out": [[0, 0], [1, 0]]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/paper/out",
+        "message": "a sheet with a cell: not every place left out"
+      }
+    ]
+  }
+}

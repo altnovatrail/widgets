@@ -1,0 +1,62 @@
+{
+  "description": "Dice against the schema: a face of 7 dots, a die seen from above alone with a front too, a flat face of a face in sight, a supposition that is not true, and a goal of dice that is not true.",
+  "scene": {
+    "dice": [
+      {
+        "id": "a",
+        "top": 7,
+        "front": 2,
+        "right": 3
+      },
+      {
+        "id": "b",
+        "face": 1,
+        "front": 2
+      }
+    ],
+    "faces": [
+      {
+        "id": "x",
+        "of": "b",
+        "face": "top",
+        "label": "top"
+      }
+    ],
+    "box": [
+      {
+        "number": 1
+      }
+    ],
+    "suppose": false,
+    "goal": {
+      "seen": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/seen",
+        "message": "true"
+      },
+      {
+        "path": "/suppose",
+        "message": "true"
+      },
+      {
+        "path": "/dice/0/top",
+        "message": "a whole number from 1 to 6"
+      },
+      {
+        "path": "/dice/1/front",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/faces/0/face",
+        "message": "bottom, back or left"
+      }
+    ]
+  }
+}

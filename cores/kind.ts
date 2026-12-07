@@ -76,6 +76,14 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
    * works on. A kind that leaves it out, or gives 0, keeps nothing so.
    */
   implied?(scene: Scene, state: State): number;
+  /**
+   * The state the scene's graph holds in place of a state: the same but for a showing made a move —
+   * a member no goal reads and no move listed here writes, as a count shown from an end —, set back
+   * as the scene starts it, so that the solver answers at a state that holds such a showing as at
+   * the one without. It gives the state itself where it holds none; a kind with no such move
+   * leaves it out.
+   */
+  graphState?(scene: Scene, state: State): State;
   hasGoal(scene: Scene): boolean;
   /** Whether the state meets the scene's goal; never true for a scene with no goal. */
   meets(scene: Scene, state: State): boolean;
@@ -102,10 +110,30 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
  *   apart, and the search throws on one as a fault of the kind;
  * - parts — which of the scene's parts meet the goal, by their IDs, none where none does, read off
  *   the scene with no search, and the witness that shows it, of the kind's own form: a kind whose
- *   answer is no number gives them, and its states meet the goal where they hold that answer. The
- *   proof's key gives each ID once, sorted by UTF-16 code units, whatever order the kind gives.
- * Where no state meets the goal, the key is "unreachable", whatever the goal asks but parts, whose
- * key is the parts whatever states the moves reach.
+ *   answer is no number gives them, and its states meet the goal where they hold that answer, or,
+ *   where a move works the answer out, where they hold its working and no other answer, as a
+ *   clock turned by the hours asked. The proof's key gives each ID once, sorted by UTF-16 code
+ *   units, whatever order the kind gives;
+ * - value — a whole number read off the scene with no search of its graph, as the number a row's
+ *   rule puts at its "?", how many of a thing the row holds once its rule fills it, what a box of
+ *   a number machine adds, its sign the operation's, or how many figures a drawing holds, which
+ *   its kind counts on a graph of its own, and the witness that shows it, of the kind's own form;
+ *   its states meet the goal where they hold that answer. The kind's schema bounds it under
+ *   $defs/key, from 0 where no goal of the kind asks a sign;
+ * - values — whole numbers read off the scene so, at least one, in the order the goal gives them,
+ *   as the hour and the minutes of the time a clock shows, and the witness that shows them, of the
+ *   kind's own form: an answer that is no one number and that no state need hold. The kind's
+ *   schema bounds each under $defs/key;
+ * - untold — the scene's clues leave the answer open, as "It cannot be told": two of their
+ *   solutions answer apart, read off the scene with no search, and the witness that shows it, of
+ *   the kind's own form; its states meet the goal where they hold that answer;
+ * - game — the fewest moves to the goal against every answer of an adversary, the value of the
+ *   game the kind lays on the core of games from the scene's start, with its line, or
+ *   "unreachable" with the game's layers: the kind hands the core's proof over as it is, its end a
+ *   state of the kind, and its states meet the goal where they hold what it wants.
+ * Where no state meets the goal, the key is "unreachable", whatever the goal asks but parts, value,
+ * values, untold and game, whose key is read off the scene or its game whatever states the moves
+ * reach.
  */
 export type Ask<State> =
   | { readonly key: "fewest" }
@@ -117,7 +145,33 @@ export type Ask<State> =
       readonly key: "parts";
       readonly parts: readonly string[];
       readonly witness: { readonly [member: string]: Json };
-    };
+    }
+  | {
+      readonly key: "value";
+      readonly value: number;
+      readonly witness: { readonly [member: string]: Json };
+    }
+  | {
+      readonly key: "values";
+      readonly values: readonly number[];
+      readonly witness: { readonly [member: string]: Json };
+    }
+  | { readonly key: "untold"; readonly witness: { readonly [member: string]: Json } }
+  | { readonly key: "game"; readonly game: GameKey<State> };
+
+/**
+ * The key of a game from the scene's start, as the core of games proves it: the fewest moves
+ * against every answer, with the unluckiest line and the state it ends in; "unreachable", with the
+ * count of the game's states in each of its layers; or a game past the core's limits.
+ */
+export type GameKey<State> =
+  | {
+      readonly key: number;
+      readonly line: readonly GameStep[];
+      readonly end: State;
+    }
+  | { readonly key: "unreachable"; readonly layers: readonly number[] }
+  | { readonly undecided: "limit" };
 
 /**
  * Why a scene gives no proof: limit, its state graph passes the kind's limit of states or of
@@ -129,22 +183,36 @@ export type Undecided =
   | { readonly undecided: "invalid"; readonly errors: readonly SceneError[] }
   | { readonly undecided: "no-goal" };
 
+/** A step of a game's line: the child's move and the adversary's answer to it, as the kind names it. */
+export interface GameStep {
+  readonly move: Json;
+  readonly answer: Json;
+}
+
 /**
  * A proof as JSON, as the scene vectors and a module's build take it. The key is a whole number,
- * or "unreachable", whose witness is the whole state graph, given by the count of states in each
- * of its layers. A number with no member asks is the fewest moves to the goal, a path of them its
- * witness; asks names any other key and its witness: count, a path to each state counted — one of
+ * or "unreachable", whose witness is the whole state graph — of a game against an adversary, the
+ * game's graph —, given by the count of states in each of its layers, or "untold", where the
+ * scene's clues leave the answer open, with the kind's own witness and no ends. A number with no
+ * member asks and a path its witness is the fewest moves to the goal; asks names any other key and its witness: count, a path to each state counted — one of
  * each class where the scene gives symmetries — in the graph's order; paths, the first of the
  * ways counted; max or min, the path to the first state of that measure; measures, the path to the
- * first state that meets the goal, whose measures the key is; parts, the sorted IDs of
- * the parts that meet the goal, with the kind's own witness and no ends. The ends are the states
- * the witness ends in, each meeting the goal. The member witness names its form, so that a core
- * whose witness is no path adds its own.
+ * first state that meets the goal, whose measures the key is; parts, the sorted IDs of the parts
+ * that meet the goal, value, a whole number read off the scene, and values, whole numbers read off
+ * it in the goal's order, each with the kind's own witness and no ends. A number whose witness is
+ * a line is the fewest moves against every answer of an adversary, by the core of games: the
+ * child's move and the adversary's answer at each step of the unluckiest line. The ends are the
+ * states the witness ends in, each meeting the goal. The member witness names its form.
  */
 export type ProofJson =
   | {
       readonly key: number;
       readonly witness: { readonly path: readonly Json[] };
+      readonly ends: readonly Json[];
+    }
+  | {
+      readonly key: number;
+      readonly witness: { readonly line: readonly GameStep[] };
       readonly ends: readonly Json[];
     }
   | {
@@ -171,8 +239,19 @@ export type ProofJson =
       readonly witness: { readonly [member: string]: Json };
     }
   | {
+      readonly key: number;
+      readonly asks: "value";
+      readonly witness: { readonly [member: string]: Json };
+    }
+  | {
+      readonly key: readonly number[];
+      readonly asks: "values";
+      readonly witness: { readonly [member: string]: Json };
+    }
+  | {
       readonly key: "unreachable";
       readonly witness: { readonly layers: readonly number[] };
       readonly ends: readonly [];
     }
+  | { readonly key: "untold"; readonly witness: { readonly [member: string]: Json } }
   | Undecided;

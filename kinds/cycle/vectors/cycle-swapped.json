@@ -1,0 +1,41 @@
+{
+  "description": "Clocks only to choose, on a face of quarters: a at 6 o'clock with its hands swapped, the short one at 12 and the long one at 6, which shows no time; b at half past 12; c at 12:20, a minute a clock to choose may show; and a clock with a \"?\" to look at. The goal asks which shows half past 12: b alone, since hands swapped are the picture of no time.",
+  "scene": {
+    "dial": {
+      "face": "quarters",
+      "clocks": [
+        { "id": "a", "time": "6:00", "swapped": true },
+        { "id": "b", "time": "12:30" },
+        { "id": "c", "time": "12:20", "swapped": false },
+        { "id": "n", "time": "?", "label": "next" }
+      ],
+      "rows": [["a", "b", "c"], ["n"]]
+    },
+    "operations": { "choose": { "among": ["a", "b", "c"] } },
+    "goal": { "which": { "time": "12:30" } }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": "a" }, "state": { "chosen": "a" }, "goal": false },
+      { "move": { "choose": "c" }, "state": { "chosen": "c" }, "goal": false },
+      { "move": { "choose": "n" }, "refused": "not-choosable" },
+      { "move": { "choose": "b" }, "state": { "chosen": "b" }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": ["b"],
+    "asks": "parts",
+    "witness": {
+      "time": [12, 30],
+      "long": 6,
+      "short": [12, 1],
+      "clocks": [
+        { "id": "a", "shows": null },
+        { "id": "b", "shows": [12, 30] },
+        { "id": "c", "shows": [12, 20] }
+      ]
+    }
+  }
+}

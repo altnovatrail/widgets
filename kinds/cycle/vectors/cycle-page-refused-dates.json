@@ -1,0 +1,38 @@
+{
+  "description": "Dates and days a page refuses, each at its place, which the schema cannot say: on a month of 30 days a mark, a blot, a date asked and a start on the 31st, a day of the 1st and a name hidden that are no days of the page, and a name hidden twice, which the schema says too.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "noday",
+      "length": 30,
+      "marks": { "31": "fish" },
+      "blots": [30, 31, 30],
+      "ask": 31,
+      "askDays": ["sun", "holiday", "sun"],
+      "start": 31
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/page/first", "message": "a day of the page" },
+      { "path": "/page/marks/31", "message": "a date of the page" },
+      { "path": "/page/blots/1", "message": "a whole number from 1 to 30" },
+      { "path": "/page/blots/2", "message": "a date under one blot alone" },
+      { "path": "/page/ask", "message": "a whole number from 1 to 30" },
+      { "path": "/page/askDays/1", "message": "a day of the page" },
+      { "path": "/page/askDays/2", "message": "a day hidden once" },
+      { "path": "/page/start", "message": "a whole number from 1 to 30" }
+    ]
+  }
+}

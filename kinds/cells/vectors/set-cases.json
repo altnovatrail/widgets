@@ -1,0 +1,177 @@
+{
+  "description": "A set of two figures, a domino and an L of three, each laid once, turned and turned over, on a row of tiles of 2 by 3 with B3 painted, beside no goal: the domino laid, a second domino is refused as laid, the L laid beside it, and the domino lifted and laid again; then the domino along the top, the second refused below it, and the L laid over the tile on B3, as a figure lies over paint.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "marks": {
+        "B3": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "d",
+            "cells": ["A1", "A2"]
+          },
+          {
+            "id": "l",
+            "cells": ["A1", "B1", "B2"]
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "B3": {
+          "color": "red"
+        }
+      },
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "B1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "red"
+            }
+          },
+          "polyomino": [["A1", "B1"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "A3"]
+            }
+          }
+        },
+        "refused": "laid"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "A3", "B2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "red"
+            }
+          },
+          "polyomino": [["A1", "B1"], ["A2", "A3", "B2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "A1"
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "red"
+            }
+          },
+          "polyomino": [["A2", "A3", "B2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "A1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "red"
+            }
+          },
+          "polyomino": [["A1", "B1"], ["A2", "A3", "B2"]]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "red"
+            }
+          },
+          "polyomino": [["A1", "A2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "B2"]
+            }
+          }
+        },
+        "refused": "laid"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "B3", "B2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "red"
+            }
+          },
+          "polyomino": [["A1", "A2"], ["A3", "B2", "B3"]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

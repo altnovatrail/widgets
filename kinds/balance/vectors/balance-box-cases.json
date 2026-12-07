@@ -1,0 +1,249 @@
+{
+  "description": "Every move and refusal of the box on a scene with no goal: row 1, two red circles + 5 = a circle + 5 + 4; row 2, a green star = the star; Pip's box 4 and 5. A circle off each side of row 1, then a second where the right holds none, not-level; the star off row 2, which would leave both sides empty, empty-pan; the star off row 1, which holds none, no-thing, and a number taken, no-thing; 5 supposed off the right side of row 1, the same again leaving it, then the star off a side that holds none, no-thing; 4 written in the star, which lies on a row, and 6 in it, not-in-box; a number chosen and let go, and a word, not-in-box; a swap of a level balance, not-a-move. The scene has nothing to prove.",
+  "scene": {
+    "things": {
+      "circle": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "star": {
+        "shape": "star",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "circle",
+            "count": 2
+          },
+          {
+            "number": 5
+          }
+        ],
+        "right": [
+          {
+            "thing": "circle"
+          },
+          {
+            "number": 5
+          },
+          {
+            "number": 4
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "star"
+          }
+        ],
+        "right": [
+          {
+            "thing": "star"
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [4, 5],
+    "suppose": true
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {},
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "thing": "circle",
+            "row": 1
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {
+            "1": {
+              "circle": 1
+            }
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "thing": "circle",
+            "row": 1
+          }
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "take": {
+            "thing": "star",
+            "row": 2
+          }
+        },
+        "refused": "empty-pan"
+      },
+      {
+        "move": {
+          "take": {
+            "thing": "star",
+            "row": 1
+          }
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "take": {
+            "thing": 5,
+            "row": 1
+          }
+        },
+        "refused": "no-thing"
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "take": 5,
+            "from": "right",
+            "row": 1
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {},
+          "supposed": {
+            "take": 5,
+            "from": "right",
+            "row": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "take": 5,
+            "from": "right",
+            "row": 1
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {},
+          "supposed": {
+            "take": 5,
+            "from": "right",
+            "row": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "take": "star",
+            "from": "left",
+            "row": 1
+          }
+        },
+        "refused": "no-thing"
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": {
+            "shape": "star",
+            "number": 4
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "star": 4
+          },
+          "taken": {},
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "star",
+            "number": 6
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5,
+          "values": {
+            "star": 4
+          },
+          "taken": {},
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "star": 4
+          },
+          "taken": {},
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "swap": "circle",
+          "balance": 1,
+          "by": 2
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -5,21 +5,31 @@
 // scene does not name, a card that leaves a sign out — may still match it.
 import type { Json } from "../../cores/kind.js";
 import {
+  countForms,
+  dominoForms,
+  hidden,
+  holders,
+  layouts,
   maxCards,
+  maxChain,
   maxColumns,
+  maxDots,
+  maxEach,
   maxGroups,
   maxJoined,
   maxLabel,
+  maxNumber,
   maxOptions,
   maxSigns,
   maxText,
   maxValues,
+  minRing,
   nameId,
   partId,
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.0";
+export const version = "1.2";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -44,29 +54,43 @@ const groupIds = (description: string): Schema => ({
   uniqueItems: true,
 });
 
-const sign = (description: string): Schema => ({ description, $ref: "#/$defs/name" });
+/**
+ * The names under $defs of a sign's and a value's ID and of a condition, so that a kind whose
+ * scene holds cards of signs, as logic's, takes the definitions under names of its own.
+ */
+export interface SignDefs {
+  readonly name: string;
+  readonly condition: string;
+}
+
+const cardsDefs: SignDefs = { name: "name", condition: "condition" };
+
+const sign = (description: string, defs = cardsDefs): Schema => ({
+  description,
+  $ref: `#/$defs/${defs.name}`,
+});
 
 /** A sign and one of its values, as a literal of a condition and a column of the table give them. */
-const literal = (what: string): Schema[] => [
+const literal = (what: string, defs = cardsDefs): Schema[] => [
   {
     description: `${what} where a card gives the sign this value.`,
     properties: {
-      sign: sign("The sign, by its ID."),
-      is: { description: "The value, by its ID.", $ref: "#/$defs/name" },
+      sign: sign("The sign, by its ID.", defs),
+      is: sign("The value, by its ID.", defs),
     },
     required: ["sign", "is"],
   },
   {
     description: `${what} where a card gives the sign any value but this one.`,
     properties: {
-      sign: sign("The sign, by its ID."),
-      not: { description: "The value, by its ID.", $ref: "#/$defs/name" },
+      sign: sign("The sign, by its ID.", defs),
+      not: sign("The value, by its ID.", defs),
     },
     required: ["sign", "not"],
   },
 ];
 
-const joined = (join: "all" | "any", description: string): Schema => ({
+const joined = (join: "all" | "any", description: string, defs: SignDefs): Schema => ({
   description,
   properties: {
     [join]: {
@@ -74,7 +98,7 @@ const joined = (join: "all" | "any", description: string): Schema => ({
       type: "array",
       items: {
         description: "A condition.",
-        $ref: "#/$defs/condition",
+        $ref: `#/$defs/${defs.condition}`,
         unevaluatedProperties: false,
       },
       minItems: 1,
@@ -84,18 +108,102 @@ const joined = (join: "all" | "any", description: string): Schema => ({
   required: [join],
 });
 
+/** The definition of a sign ID, of a value's too: kebab-case, with no colon. */
+export const signIdSchema: Schema = {
+  description: "The ID of a sign, a value or a column, in kebab-case.",
+  type: "string",
+  pattern: nameId.source,
+};
+
+/** The definition of a sign, its label and its values. */
+export const signSchema = (defs = cardsDefs): Schema => ({
+  description: "A sign, its label and its values.",
+  type: "object",
+  properties: {
+    id: sign("The sign's ID, each once in the scene.", defs),
+    label: label("The sign's name, as colour."),
+    values: {
+      description: "The values a card may give the sign.",
+      type: "array",
+      items: {
+        description: "A value.",
+        type: "object",
+        properties: {
+          id: sign("The value's ID, each once in its sign.", defs),
+          label: label("The value's words, as blue or two eyes."),
+        },
+        required: ["id", "label"],
+        unevaluatedProperties: false,
+      },
+      minItems: 1,
+      maxItems: maxValues,
+    },
+  },
+  required: ["id", "label", "values"],
+});
+
+/** The definition of a condition of signs, literals joined by all or any. */
+export const conditionSchema = (defs = cardsDefs): Schema => ({
+  description:
+    "A condition of signs: a sign has a value, or any other; or conditions joined, all of them or any.",
+  type: "object",
+  oneOf: [
+    ...literal("A literal that holds", defs),
+    joined("all", "Every condition holds.", defs),
+    joined("any", "At least one condition holds.", defs),
+  ],
+});
+
+/** A member present, named under properties beside required, as a strict validator asks. */
+const has = (...names: string[]): Schema => ({
+  properties: Object.fromEntries(
+    names.map((name) => [name, { description: `The member ${name}.` }]),
+  ),
+  required: names,
+});
+
+/** Not two of the members together, each pair a not of its own. */
+const apart = (names: readonly string[]): Schema[] =>
+  names.flatMap((a, i) =>
+    names.slice(i + 1).map((b) => ({ description: `Not ${a} and ${b} together.`, not: has(a, b) })),
+  );
+
+const condition = (description: string): Schema => ({
+  description,
+  $ref: "#/$defs/condition",
+  unevaluatedProperties: false,
+});
+
+/** The members of a goal of counts and what each asks. */
+const countGoals: Readonly<Record<(typeof countForms)[number], string>> = {
+  count: "A condition: the key is how many cards of the range meet it.",
+  kinds:
+    "A sign, by its ID: the key is how many of its values the cards of the range give, of those that meet the condition of, where it names one.",
+  parts:
+    "A sign, by its ID: the key is the sum over the cards of the range of the number each names for the card's value, a value it does not name counting none.",
+  most: "A sign, by its ID: the key is the option that names the values the most cards of the range give, of those that meet the condition of, where it names one.",
+  fewest:
+    "A sign, by its ID: the key is the option that names the values the fewest cards of the range give, of those that meet the condition of, where it names one, a value no card gives left out.",
+  "group-most":
+    "A condition: the key is the option that names the groups of the range with the most cards that meet it.",
+  "group-fewest":
+    "A condition: the key is the option that names the groups of the range with the fewest cards that meet it.",
+  "group-holds":
+    "A condition: the key is the option that names the groups of the range with exactly number cards that meet it, none where no group has.",
+};
+
 export function cardsSchema(): Schema {
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: schemaId(version),
     title: "A scene of the widget kind cards",
     description:
-      "Cards in groups, each giving a value to every sign the scene names; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; and at most one goal, whose answer is the cards that meet it. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "Cards in groups, each giving a value to every sign the scene names, or domino tiles laid in a row, a chain or a ring; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; where a tap lays a tile in a gap; and at most one goal, whose answer is the cards that meet it, a count of them or what the tiles' dots tell. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       signs: {
         description:
-          "The signs the cards give values to, each with its values: a colour, a pattern, eyes, a hat, or any other the scene names.",
+          "The signs the cards give values to, each with its values: a colour, a pattern, eyes, a hat, or any other the scene names; none where left out, as for tiles.",
         type: "array",
         items: {
           description: "A sign.",
@@ -119,7 +227,7 @@ export function cardsSchema(): Schema {
       },
       options: {
         description:
-          "Options to choose among that are no cards, each a label, as an answer that the learner does not know yet; a tap chooses them wherever the scene lets a tap choose.",
+          "Options to choose among that are no cards, each a label, as an answer that the learner does not know yet; a tap chooses them wherever the scene lets a tap choose, but an option that lays a count, which a tap lays. An option may name the answer it is: a number, groups or values of a sign, as a goal of counts finds its key.",
         type: "array",
         items: {
           description: "An option.",
@@ -127,8 +235,43 @@ export function cardsSchema(): Schema {
           properties: {
             id: { description: "The option's ID, its part's.", $ref: "#/$defs/id" },
             label: label("The option's words."),
+            number: {
+              description: "The whole number the option names, as a count's answer.",
+              type: "integer",
+              minimum: 0,
+              maximum: maxNumber,
+            },
+            groups: {
+              ...groupIds(
+                "The groups the option names, as the answer of a goal of groups: none, as none of them, or every one, as they all hold the same.",
+              ),
+              minItems: 0,
+            },
+            sign: sign("The sign whose values the option names, by its ID."),
+            values: {
+              description:
+                "The values of the sign the option names, as the answer of a goal of the most or the fewest: one, or every one that ties.",
+              type: "array",
+              items: { description: "A value, by its ID.", $ref: "#/$defs/name" },
+              minItems: 1,
+              maxItems: maxValues,
+              uniqueItems: true,
+            },
+            count: {
+              description:
+                "The count a tap on the option lays on the cards, in place of choosing it.",
+              $ref: "#/$defs/count",
+              unevaluatedProperties: false,
+            },
+            try: {
+              description:
+                "A tile of a row of tiles that show their dots, by its card's ID, which a tap on the option tries in the one gap of the scene, faded, in place of choosing it: the way round its first half meets the half on the gap's left where one way does, else as it lies. A tile is tried by one option at most, and not where a tap lays tiles.",
+              $ref: "#/$defs/id",
+            },
           },
           required: ["id", "label"],
+          dependentRequired: { sign: ["values"], values: ["sign"] },
+          allOf: apart(["number", "groups", "values", "count", "try"]),
           unevaluatedProperties: false,
         },
         minItems: 1,
@@ -144,9 +287,22 @@ export function cardsSchema(): Schema {
               "Whether a tap adds to what is chosen; where false or left out, a tap chooses one and lets the one before go.",
             type: "boolean",
           },
-          from: groupIds(
-            "The groups whose cards a tap chooses; every group where left out. The options are chosen whatever it names.",
-          ),
+          from: {
+            ...groupIds(
+              "The groups whose cards a tap chooses; every group where left out, and none where empty, so that a tap chooses only the options. The options are chosen whatever it names, unless options is false.",
+            ),
+            minItems: 0,
+          },
+          number: {
+            description:
+              "Whether the panel writes on each card chosen its number in the scene's order, group by group; false where left out. A scene whose options lay a count takes none.",
+            type: "boolean",
+          },
+          options: {
+            description:
+              "Whether a tap chooses the options that lay no count; true where left out, and false to leave them for the pen.",
+            type: "boolean",
+          },
         },
         unevaluatedProperties: false,
       },
@@ -179,7 +335,7 @@ export function cardsSchema(): Schema {
       },
       goal: {
         description:
-          "What a card is to meet, over the cards of the groups it ranges over: a condition of signs, the values every card of a group shares, or a difference from every other card by the signs named. The answer is the cards that meet it, and a state meets the goal where it holds them chosen.",
+          "What a card is to meet, over the cards of the groups it ranges over: a condition of signs, the values every card of a group shares, or a difference from every other card by the signs named. The answer is the cards that meet it, and a state meets the goal where it holds them chosen. Or a count of the cards of the range, its answer a whole number, the cards counted held chosen or numbered by a count laid; or a value of a sign or groups the count finds, its answer the option that names them, held chosen.",
         type: "object",
         properties: {
           signs: {
@@ -201,19 +357,143 @@ export function cardsSchema(): Schema {
             maxItems: maxSigns,
             uniqueItems: true,
           },
+          ...Object.fromEntries(
+            countForms.map((form) => [
+              form,
+              form === "kinds" || form === "parts" || form === "most" || form === "fewest"
+                ? sign(countGoals[form])
+                : condition(countGoals[form]),
+            ]),
+          ),
+          of: condition(
+            "The condition a card of the range meets to be counted, for a goal of kinds, of the most or of the fewest; every card where left out.",
+          ),
+          each: {
+            description:
+              "For a goal of parts, the number each value of its sign counts for, by the value's ID, as 2 for a hen's legs.",
+            type: "object",
+            propertyNames: { description: "A value's ID.", $ref: "#/$defs/name" },
+            additionalProperties: {
+              description: "The number the value counts for.",
+              type: "integer",
+              minimum: 1,
+              maximum: maxEach,
+            },
+            minProperties: 1,
+          },
+          number: {
+            description: "For a goal of a group that holds so many, how many.",
+            type: "integer",
+            minimum: 0,
+            maximum: maxNumber,
+          },
+          domino: {
+            description:
+              "A goal of tiles, read off their dots: most or fewest, the tiles of the range with the most or the fewest dots; odd-total, the tiles whose total no other tile of the range shares; half, the dots of the one hidden half of the range, by the half of a chain or a ring it touches, a whole number; fits, the tiles of the range that fill the one gap either way round; cloud, the dots under one cloud, by the total of every tile of the range, a whole number.",
+            enum: [...dominoForms],
+          },
+          total: {
+            description:
+              "For a goal of a cloud, the dots of every tile of the range together, the hidden ones too.",
+            type: "integer",
+            minimum: 0,
+            maximum: maxNumber,
+          },
+          same: {
+            description:
+              "For a goal of a cloud, whether every cloud hides as many dots, as it must where more than one does; false where left out.",
+            type: "boolean",
+          },
           among: groupIds(
-            "The groups whose cards the goal ranges over; where left out, every group but the one it learns from.",
+            "The groups whose cards the goal ranges over; where left out, every group but the one it learns from, and for a goal of tiles every group, or for fits every row of tiles.",
           ),
         },
-        oneOf: (["signs", "like", "differs"] as const).map((form) => ({
+        oneOf: (["signs", "like", "differs", ...countForms, "domino"] as const).map((form) => ({
           description: `A goal of the form ${form}.`,
           properties: { [form]: { description: `The goal's ${form}.` } },
           required: [form],
         })),
+        dependentRequired: {
+          total: ["domino"],
+          same: ["total"],
+          each: ["parts"],
+          parts: ["each"],
+          number: ["group-holds"],
+          "group-holds": ["number"],
+        },
+        allOf: (
+          [
+            "signs",
+            "like",
+            "differs",
+            "count",
+            "parts",
+            "group-most",
+            "group-fewest",
+            "group-holds",
+            "domino",
+          ] as const
+        )
+          .map(
+            (form): Schema => ({
+              description: `No condition of beside the goal's ${form}: only a goal of kinds, of the most or of the fewest names one.`,
+              not: has("of", form),
+            }),
+          )
+          .concat([
+            {
+              description: "A goal of a cloud names its total.",
+              anyOf: [
+                {
+                  description: "No goal of a cloud.",
+                  not: {
+                    properties: { domino: { description: "A cloud.", const: "cloud" } },
+                    required: ["domino"],
+                  },
+                },
+                { description: "Its total.", ...has("total") },
+              ],
+            },
+            {
+              description: "No other goal of tiles names a total.",
+              not: {
+                properties: {
+                  domino: {
+                    description: "Another goal of tiles.",
+                    enum: dominoForms.filter((form) => form !== "cloud"),
+                  },
+                  total: { description: "A total." },
+                },
+                required: ["domino", "total"],
+              },
+            },
+          ]),
+        unevaluatedProperties: false,
+      },
+      place: {
+        description:
+          'Where a tap lays a tile in a gap of a chain or a ring, a tile of two halves of "?": the row of tiles it takes them from, Pip\'s box, each tile showing its dots; a tap then turns the tile laid round. None where left out.',
+        type: "object",
+        properties: {
+          box: { description: "The row of tiles, by its group's ID.", $ref: "#/$defs/id" },
+        },
+        required: ["box"],
         unevaluatedProperties: false,
       },
     },
-    required: ["signs", "groups"],
+    required: ["groups"],
+    not: {
+      description: "No tile tried where a tap lays tiles.",
+      properties: {
+        place: { description: "A box to lay from." },
+        options: {
+          description: "Options, one of them a try.",
+          // A try, said as no option without one, so the item is no place a schema closes.
+          contains: { description: "A try.", not: { description: "No try.", not: has("try") } },
+        },
+      },
+      required: ["place", "options"],
+    },
     unevaluatedProperties: false,
     $defs: {
       id: {
@@ -222,58 +502,66 @@ export function cardsSchema(): Schema {
         type: "string",
         pattern: partId.source,
       },
-      name: {
-        description: "The ID of a sign, a value or a column, in kebab-case.",
-        type: "string",
-        pattern: nameId.source,
-      },
-      sign: {
-        description: "A sign, its label and its values.",
-        type: "object",
-        properties: {
-          id: { description: "The sign's ID, each once in the scene.", $ref: "#/$defs/name" },
-          label: label("The sign's name, as colour."),
-          values: {
-            description: "The values a card may give the sign.",
-            type: "array",
-            items: {
-              description: "A value.",
-              type: "object",
-              properties: {
-                id: { description: "The value's ID, each once in its sign.", $ref: "#/$defs/name" },
-                label: label("The value's words, as blue or two eyes."),
-              },
-              required: ["id", "label"],
-              unevaluatedProperties: false,
-            },
-            minItems: 1,
-            maxItems: maxValues,
-          },
-        },
-        required: ["id", "label", "values"],
+      name: signIdSchema,
+      sign: signSchema(),
+      half: {
+        description:
+          "A half of a tile: its dots, 0 for a blank half, or hidden, as ? or under a cloud.",
+        oneOf: [
+          { description: "Its dots.", type: "integer", minimum: 0, maximum: maxDots },
+          { description: "Hidden.", enum: [...hidden] },
+        ],
       },
       card: {
         description:
-          "A card: a creature drawn from its signs, or the card of a task, its statement's text.",
+          "A card: a creature drawn from its signs, the card of a task, its statement's text, a thing, its picture, or a domino tile, its two halves.",
         type: "object",
         properties: {
           id: { description: "The card's ID, its part's.", $ref: "#/$defs/id" },
           text: label("The statement of a task, drawn in place of a creature.", maxText),
+          picture: {
+            description:
+              "A thing's picture, by its name in the set of pictures the kinds share, drawn small with no ID under it; a name the set lacks draws no picture.",
+            $ref: "#/$defs/name",
+          },
+          tile: {
+            description:
+              "A domino tile: its halves, left then right, or top then bottom where it stands; a tile of two halves of ? in a chain or a ring is a gap.",
+            type: "array",
+            items: { description: "A half.", $ref: "#/$defs/half" },
+            minItems: 2,
+            maxItems: 2,
+          },
           signs: {
-            description: "The value the card gives each sign of the scene, every one, by its ID.",
+            description:
+              "The value the card gives each sign of the scene, every one, by its ID; left out in a scene of no signs.",
             type: "object",
             propertyNames: { description: "A sign's ID.", $ref: "#/$defs/name" },
             additionalProperties: { description: "The value's ID.", $ref: "#/$defs/name" },
           },
         },
-        required: ["id", "signs"],
+        required: ["id"],
+        allOf: apart(["text", "picture", "tile"]),
       },
       group: {
-        description: "A group of cards, with its heading where it has one.",
+        description: "A group of cards, with its heading and its holder where it has them.",
         type: "object",
         properties: {
           id: { description: "The group's ID, its part's.", $ref: "#/$defs/id" },
-          label: label("The group's heading, as Bips."),
+          label: label("The group's heading, as Bips or A."),
+          holder: {
+            description:
+              "What the group's things stand in, drawn behind them; none where left out.",
+            enum: [...holders],
+          },
+          layout: {
+            description: `How a group of tiles lays them, every card a tile: apart in a row, as where left out; end to end in a chain, 2 to ${maxChain} tiles; or end to end round a ring, ${minRing} to ${maxChain} tiles, each tile's first half the one met first going round, the last tile's second half touching the first tile's first.`,
+            enum: [...layouts],
+          },
+          upright: {
+            description: "Whether a row of tiles stands them up; false where left out.",
+            type: "boolean",
+          },
           cards: {
             description: "The group's cards, in the order they are drawn.",
             type: "array",
@@ -287,27 +575,147 @@ export function cardsSchema(): Schema {
           },
         },
         required: ["id", "cards"],
+        allOf: [
+          {
+            description: "Every card a tile, or none, and a layout only of tiles.",
+            anyOf: [
+              {
+                description: "Tiles.",
+                properties: {
+                  cards: {
+                    description: "Every card a tile.",
+                    items: {
+                      description: "A tile.",
+                      not: { description: "No tile.", not: has("tile") },
+                    },
+                  },
+                },
+              },
+              {
+                description: "No tiles, and no layout.",
+                properties: {
+                  cards: {
+                    description: "No card a tile.",
+                    items: { description: "No tile.", not: has("tile") },
+                  },
+                },
+                not: { description: "A layout.", anyOf: [has("layout"), has("upright")] },
+              },
+            ],
+          },
+          {
+            description: "Tiles upright only in a row.",
+            not: {
+              properties: {
+                upright: { description: "Upright.", const: true },
+                layout: { description: "A chain or a ring.", enum: ["chain", "ring"] },
+              },
+              required: ["upright", "layout"],
+            },
+          },
+          ...(["chain", "ring"] as const).map(
+            (layout): Schema => ({
+              description: `The tiles of a ${layout}.`,
+              anyOf: [
+                {
+                  description: `No ${layout}.`,
+                  not: {
+                    properties: { layout: { description: `A ${layout}.`, const: layout } },
+                    required: ["layout"],
+                  },
+                },
+                {
+                  description: `${layout === "ring" ? minRing : 2} to ${maxChain} tiles.`,
+                  properties: {
+                    cards: {
+                      description: "The tiles.",
+                      minItems: layout === "ring" ? minRing : 2,
+                      maxItems: maxChain,
+                    },
+                  },
+                },
+              ],
+            }),
+          ),
+        ],
       },
-      condition: {
+      condition: conditionSchema(),
+      count: {
         description:
-          "A condition of signs: a sign has a value, or any other; or conditions joined, all of them or any.",
+          "A count laid on the cards of every group: running numbers on each card that meets the condition of, every card where left out; or, by kinds, on the first card of each value of the sign among them, the others of that value faded.",
         type: "object",
+        properties: {
+          by: {
+            description: "What is counted: things, or kinds of the sign.",
+            enum: ["things", "kinds"],
+          },
+          sign: sign("The sign whose kinds are counted, by its ID; only by kinds."),
+          of: condition("The condition a card meets to be counted."),
+        },
+        required: ["by"],
         oneOf: [
-          ...literal("A literal that holds"),
-          joined("all", "Every condition holds."),
-          joined("any", "At least one condition holds."),
+          {
+            description: "By things, with no sign.",
+            properties: { by: { description: "By things.", const: "things" } },
+            not: has("sign"),
+          },
+          {
+            description: "By kinds of the sign.",
+            properties: {
+              by: { description: "By kinds.", const: "kinds" },
+              sign: { description: "The sign." },
+            },
+            required: ["sign"],
+          },
         ],
       },
       move: {
-        description: "A tap on a card or an option, by its ID.",
+        description:
+          "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; or a tile an option tries in the gap.",
         type: "object",
         properties: {
           choose: { description: "The card or the option, by its ID.", $ref: "#/$defs/id" },
+          count: {
+            description: "The count, as the option names it.",
+            $ref: "#/$defs/count",
+            unevaluatedProperties: false,
+          },
+          place: {
+            description: "The gap and the tile of the box laid there, by their IDs.",
+            type: "object",
+            properties: {
+              at: { description: "The gap.", $ref: "#/$defs/id" },
+              card: { description: "The tile of the box.", $ref: "#/$defs/id" },
+            },
+            required: ["at", "card"],
+            unevaluatedProperties: false,
+          },
+          turn: {
+            description: "The gap whose tile is turned round, by its ID.",
+            type: "object",
+            properties: { at: { description: "The gap.", $ref: "#/$defs/id" } },
+            required: ["at"],
+            unevaluatedProperties: false,
+          },
+          try: {
+            description: "The tile tried, by its card's ID.",
+            type: "object",
+            properties: { card: { description: "The tile.", $ref: "#/$defs/id" } },
+            required: ["card"],
+            unevaluatedProperties: false,
+          },
         },
-        required: ["choose"],
+        oneOf: [
+          { description: "A tap that chooses.", ...has("choose") },
+          { description: "A tap that counts.", ...has("count") },
+          { description: "A tap that lays a tile.", ...has("place") },
+          { description: "A tap that turns a tile.", ...has("turn") },
+          { description: "A tap that tries a tile.", ...has("try") },
+        ],
       },
       state: {
-        description: "What is chosen.",
+        description:
+          "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; and the tile tried where one is.",
         type: "object",
         properties: {
           chosen: {
@@ -316,15 +724,47 @@ export function cardsSchema(): Schema {
             items: { description: "A card or an option, by its ID.", $ref: "#/$defs/id" },
             uniqueItems: true,
           },
+          counted: {
+            description: "The count laid, as the option names it; left out where none is.",
+            $ref: "#/$defs/count",
+            unevaluatedProperties: false,
+          },
+          laid: {
+            description:
+              "The tile of the box laid in each gap that holds one, by the gap's ID; left out where none is.",
+            type: "object",
+            propertyNames: { description: "A gap's ID.", $ref: "#/$defs/id" },
+            additionalProperties: {
+              description: "The tile laid and whether it is turned round, its halves swapped.",
+              type: "object",
+              properties: {
+                card: { description: "The tile of the box, by its ID.", $ref: "#/$defs/id" },
+                turned: { description: "Whether it is turned round.", type: "boolean" },
+              },
+              required: ["card", "turned"],
+              unevaluatedProperties: false,
+            },
+            minProperties: 1,
+          },
+          tried: {
+            description: "The tile tried in the gap, by its card's ID; left out where none is.",
+            $ref: "#/$defs/id",
+          },
         },
         required: ["chosen"],
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once; none where no card meets it.",
-        type: "array",
-        items: { description: "A card, by its ID.", $ref: "#/$defs/id" },
-        uniqueItems: true,
+          "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer; for a goal of tiles, the tiles it chooses, or the dots of a hidden half or a cloud.",
+        oneOf: [
+          {
+            description: "The cards that meet the goal, or the option that names the answer.",
+            type: "array",
+            items: { description: "A card or an option, by its ID.", $ref: "#/$defs/id" },
+            uniqueItems: true,
+          },
+          { description: "A count's whole number.", type: "integer", minimum: 0 },
+        ],
       },
     },
   };

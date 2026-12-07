@@ -1,0 +1,98 @@
+{
+  "description": "The task views-two-rows-walk-behind: Two rows, the back row 1, 0 and 3 cubes, the front row 2, 1 and 1, from behind: from the front 2, 1 and 3, swapped from behind, 3, 1 and 2, E. A, the view from the front, meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "scene": {
+    "building": {
+      "rows": [[1, 0, 3], [2, 1, 1]]
+    },
+    "views": [
+      {
+        "id": "q",
+        "from": "back",
+        "ask": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [2, 1, 3]
+      },
+      {
+        "id": "b",
+        "shows": [3, 0, 1]
+      },
+      {
+        "id": "c",
+        "shows": [3, 1, 3]
+      },
+      {
+        "id": "d",
+        "top": [[1, 0, 1], [1, 1, 1]]
+      },
+      {
+        "id": "e",
+        "shows": [3, 1, 2]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "back": "From behind"
+    },
+    "goal": {
+      "view": "back"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "e"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "e",
+          "eye": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "e"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-e"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["back-3", "front-2", "front-1"],
+      "others": ["back-1", "front-3"]
+    }
+  }
+}

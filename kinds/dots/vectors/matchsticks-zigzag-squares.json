@@ -1,0 +1,69 @@
+{
+  "description": "The task matchsticks-zigzag-squares: two squares in the top row and two in the bottom row, one step to the right: 4, and no big square, since each block of four cells lacks a corner.",
+  "scene": {
+    "lattice": {
+      "across": 4,
+      "down": 3
+    },
+    "sticks": [
+      "0.0-1.0",
+      "1.0-2.0",
+      "0.1-1.1",
+      "1.1-2.1",
+      "2.1-3.1",
+      "1.2-2.2",
+      "2.2-3.2",
+      "0.0-0.1",
+      "1.0-1.1",
+      "1.1-1.2",
+      "2.0-2.1",
+      "2.1-2.2",
+      "3.1-3.2"
+    ],
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    },
+    "box": [2, 3, 4, 5, 13],
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "chosen": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "squares": [["cell-0.0"], ["cell-1.0"], ["cell-1.1"], ["cell-2.1"]]
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "description": "The task paths-bee-flower-strip, which the lesson of paths lays in its practice, seen flat: a board of 4 by 4, the bee on D1 and a strip of five arrows, up, up, right, right, down. The bee passes C1, B1, the mushroom on B2 and the tulip on B3, and lands on the sunflower, C3, the task's key. Four arrows done, the trap of stopping early, meet nothing; the fifth meets the goal, and a sixth is refused, as the strip is done.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "tulip": {
+          "picture": "tulip"
+        },
+        "rose": {
+          "picture": "rose"
+        },
+        "sunflower": {
+          "picture": "sunflower"
+        },
+        "clover": {
+          "picture": "clover"
+        },
+        "mushroom": {
+          "picture": "mushroom"
+        }
+      },
+      "holds": {
+        "B3": "tulip",
+        "C2": "rose",
+        "C3": "sunflower",
+        "D3": "clover",
+        "B2": "mushroom"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "D1",
+        "figure": {
+          "picture": "bee"
+        },
+        "arrows": ["up", "up", "right", "right", "down"]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 5
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "done"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-sunflower"],
+    "asks": "parts",
+    "witness": {
+      "at": "C3",
+      "way": ["D1", "C1", "B1", "B2", "B3"]
+    }
+  }
+}

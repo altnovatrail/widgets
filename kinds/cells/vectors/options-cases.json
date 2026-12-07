@@ -1,0 +1,165 @@
+{
+  "description": "Options on a board of 2 by 3 with a star on A3 and a rock on B2: a, right, right, lands on the star; b, down, steps onto the rock and stops; c, right, stops on A2 short of it. The key is a. A tap names an option by its ID: a number is no move, and an ID no option has is refused; a tap on c, then on a, moves the choice, and a again lets it go. The scene's own operations, paint, play beside the taps.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A3": "star",
+        "B2": "rock"
+      }
+    },
+    "operations": {
+      "paint": {
+        "color": "red"
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right", "right"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "A2",
+            "arrows": ["down"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "star"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "option": "f"
+        },
+        "refused": "not-an-option"
+      },
+      {
+        "move": {
+          "option": "a",
+          "paint": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          },
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "at": "A3",
+          "way": ["A1", "A2"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "at": "A2",
+          "way": [],
+          "stops": "stone"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "at": "A2",
+          "way": ["A1"]
+        }
+      ]
+    }
+  }
+}

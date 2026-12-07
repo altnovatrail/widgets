@@ -1,0 +1,95 @@
+{
+  "description": "The task balance-peach-lemon: two balances. Balance 1, a peach on the left pan, a lemon on the right, which is lower; balance 2, the peach on the left pan, which is lower, a strawberry on the right. The goal asks the lightest, and the key is the strawberry's option, the task's Strawberry. A tap on the peach meets nothing.",
+  "scene": {
+    "things": {
+      "peach": {
+        "picture": "peach"
+      },
+      "lemon": {
+        "picture": "lemon"
+      },
+      "strawberry": {
+        "picture": "strawberry"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "peach"
+          }
+        ],
+        "right": [
+          {
+            "thing": "lemon"
+          }
+        ],
+        "tilt": "right"
+      },
+      {
+        "left": [
+          {
+            "thing": "peach"
+          }
+        ],
+        "right": [
+          {
+            "thing": "strawberry"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["lemon", "peach", "same", "untold", "strawberry"],
+    "goal": {
+      "which": "lightest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "peach"
+        },
+        "state": {
+          "chosen": "peach"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "strawberry"
+        },
+        "state": {
+          "chosen": "strawberry"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-strawberry"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "lemon",
+          "than": ["peach"]
+        },
+        {
+          "balance": 2,
+          "heavier": "peach",
+          "than": ["strawberry"]
+        }
+      ]
+    }
+  }
+}

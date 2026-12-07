@@ -1,0 +1,188 @@
+{
+  "description": "One of each colour of the bag, of the task sure-to-get-pot-of-pencils, the pencils balls: 2 orange and 9 purple; every purple one out, 9.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "orange",
+          "count": 2
+        },
+        {
+          "color": "purple",
+          "count": 9
+        }
+      ]
+    },
+    "moves": ["out"],
+    "goal": {
+      "unlucky": {
+        "each": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "purple": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "purple": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "purple": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "purple": 4
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "purple": 5
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "purple": 6
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "purple": 7
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "purple": 8
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "purple": 9
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "orange"
+        },
+        "state": {
+          "out": {
+            "orange": 1,
+            "purple": 9
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "out": "purple"
+        },
+        {
+          "out": "purple"
+        },
+        {
+          "out": "purple"
+        },
+        {
+          "out": "purple"
+        },
+        {
+          "out": "purple"
+        },
+        {
+          "out": "purple"
+        },
+        {
+          "out": "purple"
+        },
+        {
+          "out": "purple"
+        },
+        {
+          "out": "purple"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "purple": 9
+        }
+      }
+    ]
+  }
+}

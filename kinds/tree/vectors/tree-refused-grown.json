@@ -1,0 +1,61 @@
+{
+  "description": "Nodes grown at the start that the kind refuses: one the tree lacks, a leaf, one whose parent is not grown, one named twice, a node of no text.",
+  "scene": {
+    "things": {
+      "bus": {
+        "picture": "bus"
+      },
+      "car": {
+        "picture": "car"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      },
+      "hat": {
+        "picture": "hat"
+      }
+    },
+    "levels": [
+      {
+        "things": ["bus", "car"]
+      },
+      {
+        "things": ["kite", "drum"]
+      },
+      {
+        "things": ["hat"]
+      }
+    ],
+    "grown": ["ship", "bus.kite.hat", "car.kite", "root", "root", 3]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/grown/0",
+        "message": "a node of the tree"
+      },
+      {
+        "path": "/grown/1",
+        "message": "a node with children to grow, no leaf"
+      },
+      {
+        "path": "/grown/2",
+        "message": "a node whose parent is grown"
+      },
+      {
+        "path": "/grown/4",
+        "message": "a node named once"
+      },
+      {
+        "path": "/grown/5",
+        "message": "a node of the tree"
+      }
+    ]
+  }
+}

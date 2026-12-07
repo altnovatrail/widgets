@@ -11,11 +11,11 @@ import type { Answers, Lesson } from "../../shell/widget.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
 import { layout, ROOM } from "./layout.ts";
 import {
+  answerBadge,
   answerShown,
   cellMark,
   chosenOf,
   chosenTag,
-  cursorSaid,
   markBox,
   panelLines,
   panelMarks,
@@ -23,6 +23,8 @@ import {
   pipTag,
   pipTagged,
   tapped,
+  tilesAnswer,
+  tilesAnswerLaid,
 } from "./showing.ts";
 import { language, refusal, text } from "./text.ts";
 
@@ -81,9 +83,14 @@ describe("the parts", () => {
 });
 
 describe("the marks", () => {
-  test("a tap acts on the card or the option it chooses", () => {
-    expect(tapped({ move: { choose: "C" } })).toEqual(["C"]);
-    expect(tapped({ move: {} as Move })).toEqual([]);
+  test("a tap acts on the card or the option it chooses, or the option of the count it lays", () => {
+    expect(tapped(riddle)({ move: { choose: "C" } })).toEqual(["C"]);
+    expect(tapped(riddle)({ move: {} as Move })).toEqual([]);
+    const fork = named("lesson-count-fork.json");
+    const count = { by: "kinds", sign: "kind", of: { is: "fruit", sign: "family" } };
+    expect(tapped(fork)({ move: { count } })).toEqual(["kinds"]);
+    expect(tapped(fork)({ move: { count: { by: "kinds" } } })).toEqual([]);
+    expect(tapped(fork)({ move: { count: Number.NaN } as unknown as Move })).toEqual([]);
   });
 
   test("come in order: the lesson's parts, its next tap, the answer, the highlights, the cursor", () => {
@@ -94,14 +101,14 @@ describe("the marks", () => {
         shows: ["best_path"],
       },
     } as unknown as Lesson<State, Move>;
-    expect(panelMarks(lesson, ["D"], ["A"], "B")).toEqual([
+    expect(panelMarks(riddle, lesson, ["D"], ["A"], "B")).toEqual([
       { id: "bips", kind: "lesson" },
       { id: "C", kind: "hint" },
       { id: "D", kind: "answer" },
       { id: "A", kind: "highlight" },
       { id: "B", kind: "cursor" },
     ]);
-    expect(panelMarks(undefined, [], [], undefined)).toEqual([]);
+    expect(panelMarks(riddle, undefined, [], [], undefined)).toEqual([]);
   });
 
   test("lie round their part, each kind at a distance of its own", () => {
@@ -120,13 +127,28 @@ describe("the marks", () => {
     expect(markBox(box, "answer").width).toBeLessThan(box.width);
     expect(markBox(box, "ring")).toEqual({ x: 98.5, y: 48.5, width: 107, height: 119, r: 15.5 });
     expect(markBox(box, "ring").width).toBeLessThan(markBox(box, "cursor").width);
-  });
-
-  test("tell a screen reader the part the keys' cursor reaches, and whether it is chosen", () => {
-    const box = { x: 0, y: 0, width: 10, height: 10 };
-    expect(cursorSaid({ id: "A", label: "A: blue", look: "chosen", box })).toBe("A: blue, chosen");
-    expect(cursorSaid({ id: "A", label: "A: blue", look: "", box })).toBe("A: blue");
-    expect(cursorSaid(undefined)).toBe("");
+    // On a tile the answer lies inside its edge, nearer it than on a card: its stroke of 2.5 clear
+    // of the dots, which come within a fifth of a half of the edge, at the least half of 24 too,
+    // and of the chosen ring's stroke of 3 outside, so the cursor, the neighbours 6 away and the
+    // ID under a tile never meet it. Other marks keep their distances.
+    for (const half of [24, 27, 28, 44]) {
+      const tile = { x: 0, y: 0, width: 2 * half, height: half };
+      const answer = markBox(tile, "answer", 5, true);
+      const inner = answer.x + 1.25;
+      const outer = answer.x - 1.25;
+      expect(inner, String(half)).toBeLessThan(0.19 * half);
+      expect(outer, String(half)).toBeGreaterThan(0);
+      expect(markBox(tile, "ring", 5).x + 1.5, String(half)).toBeLessThanOrEqual(0);
+    }
+    const tile = { x: 0, y: 0, width: 56, height: 28 };
+    expect(markBox(tile, "answer", 5, true)).toEqual({
+      x: 2.5,
+      y: 2.5,
+      width: 51,
+      height: 23,
+      r: 2.5,
+    });
+    expect(markBox(tile, "highlight", 5, true)).toEqual(markBox(tile, "highlight", 5));
   });
 
   test("the tag of a card is centred on its top edge, smaller on a phone, within the panel", () => {
@@ -185,8 +207,120 @@ describe("the answer the tutor shows", () => {
       ["cell:E:horns", true],
       ["cell:E:no-hat", false],
     ]);
-    expect(answerShown(riddle)).toEqual({ parts: ["C"], cells: [] });
+    expect(answerShown(riddle)).toEqual({ parts: ["C"], numbers: [], cells: [] });
     expect(answerShown(named("no-goal.json"))).toBeNull();
+  });
+
+  test("on a goal of counts numbers the cards it counts and rings the option of its answer, none where no option names it", () => {
+    const n = (shown: ReturnType<typeof answerShown>) => shown?.numbers.map((c) => [c.id, c.n]);
+    // One by one: the last number is the count, and Pip's number of it ringed.
+    const birds = answerShown(named("lesson-count-solo.json"));
+    expect(birds?.parts).toEqual(["n8"]);
+    expect(birds?.numbers.at(-1)).toEqual({ id: "t2-bird-1", n: 8 });
+    // By the legs of each kind: the last number is the sum, and no option names numbers.
+    const legs = answerShown(named("count-objects-hens-pigs-legs.json"));
+    expect(legs?.parts).toEqual([]);
+    expect(n(legs)).toEqual([
+      ["g-hen-1", 2],
+      ["g-hen-2", 4],
+      ["g-hen-3", 6],
+      ["g-pig-1", 10],
+      ["g-pig-2", 14],
+    ]);
+    // Afresh in each kind compared: each kind's last number is its count.
+    const bees = answerShown(named("count-objects-bees-on-bushes.json"));
+    expect(bees?.parts).toEqual(["bee"]);
+    const last = new Map((bees?.numbers ?? []).map((c) => [c.id.replace(/-\d+$/, ""), c.n]));
+    expect(Object.fromEntries(last)).toMatchObject({ "b1-rose": 5, "b2-butterfly": 5 });
+    expect(bees?.numbers.filter((c) => c.id.includes("-bee-")).at(-1)?.n).toBe(
+      bees?.numbers.filter((c) => c.id.includes("-bee-")).length,
+    );
+    // Afresh in each group compared, its option ringed.
+    const balls = answerShown(named("count-objects-box-most-balls.json"));
+    expect(balls?.parts).toHaveLength(1);
+    expect(balls?.numbers.find((c) => c.id === "B-football-1")?.n).toBe(1);
+    expect(balls?.numbers.find((c) => c.id === "A-football-4")?.n).toBe(4);
+  });
+
+  test("on a goal of tiles lays the tile that fills the gap the right way round and rings it among Pip's", () => {
+    // C 2|5 fills the gap between 5 and 2 turned round; B 3|4 the riddle's between 4 and 3.
+    const keyTiles = named("lesson-dominoes-key.json");
+    const shown = answerShown(keyTiles);
+    expect(shown).toEqual({
+      parts: ["C"],
+      numbers: [],
+      cells: [],
+      laid: { gap: "gap", card: "C", turned: true },
+    });
+    expect(answerShown(named("lesson-dominoes-solo.json"))?.laid).toEqual({
+      gap: "gap",
+      card: "D",
+      turned: false,
+    });
+    // Laid in the gap's own box, its halves turned: 5 on the left, 2 on the right.
+    const l = layout(keyTiles, PHONE_WIDTH);
+    const laid = tilesAnswerLaid(keyTiles, l, shown ?? undefined);
+    const gap = l.cards.find((c) => c.id === "gap")?.tile;
+    expect(laid.tile).toEqual({ box: gap?.box, halves: gap?.halves, shows: [5, 2] });
+    expect(laid.halves).toEqual([]);
+    expect(tilesAnswerLaid(keyTiles, l, undefined)).toEqual({ tile: null, halves: [] });
+  });
+
+  test("on a goal of a hidden half writes its dots on the half, every cloud alike, and rings the option of the number", () => {
+    const clouds = named("dominoes-two-clouds.json");
+    const shown = answerShown(clouds);
+    expect(shown).toEqual({
+      parts: [],
+      numbers: [],
+      cells: [],
+      dots: [
+        { half: "half:t1:2", dots: 3 },
+        { half: "half:t3:1", dots: 3 },
+      ],
+    });
+    const l = layout(clouds, PHONE_WIDTH);
+    const boxes = new Map(panelParts(clouds, { chosen: [] }, l, "en").map((p) => [p.id, p.box]));
+    expect(tilesAnswerLaid(clouds, l, shown ?? undefined)).toEqual({
+      tile: null,
+      halves: [
+        { box: boxes.get("half:t1:2"), dots: 3 },
+        { box: boxes.get("half:t3:1"), dots: 3 },
+      ],
+    });
+    expect(answerShown(named("dominoes-ring-closes.json"))?.dots).toEqual([
+      { half: "half:t4:2", dots: 2 },
+    ]);
+    // Where an option names the number, it is ringed in place of the tiles.
+    const witness = { half: "half:t2:1", touches: "half:t1:2", dots: 2, option: "n2" };
+    expect(tilesAnswer({ form: "half" }, { parts: [], value: 2, option: "n2", witness })).toEqual({
+      parts: ["n2"],
+      numbers: [],
+      cells: [],
+      dots: [{ half: "half:t2:1", dots: 2 }],
+    });
+    // A gap no tile fills lays nothing; the most dots ring their tile alone.
+    expect(
+      tilesAnswer(
+        { form: "fits" },
+        { parts: [], value: null, option: null, witness: { rows: [] } },
+      ),
+    ).toEqual({ parts: [], numbers: [], cells: [] });
+    expect(answerShown(named("dominoes-odd-total.json"))).toEqual({
+      parts: ["D"],
+      numbers: [],
+      cells: [],
+    });
+  });
+
+  test("writes its number over the state's as wide as the wider of the two, in the card's corner", () => {
+    const card = { x: 0, y: 0, width: 28, height: 28 };
+    const alone = answerBadge(card, 3, undefined, "phone");
+    expect(answerBadge(card, 3, 2, "phone")).toEqual(alone);
+    const over = answerBadge(card, 3, 10, "phone");
+    expect(over.box.width).toBeGreaterThan(alone.box.width);
+    expect(over.box.x + over.box.width).toBe(card.width);
+    expect(over.text.text).toBe("3");
+    expect(over.text.x).toBe(over.box.x + over.box.width / 2);
   });
 
   test("draws a tick or a cross about the middle of its cell, within it", () => {
@@ -226,6 +360,12 @@ describe("the solver's lines", () => {
   test("say nothing on a scene only for the pen, which no tap leads to its answer", () => {
     expect(panelLines(key, asked(["distance", "graph"]), () => 0, "en")).toEqual([]);
   });
+
+  test("speak on a scene whose taps only lay counts", () => {
+    const fork = named("lesson-count-fork.json");
+    expect(fork.choosable).toEqual([]);
+    expect(panelLines(fork, asked(["distance"]), () => 0, "en")).toHaveLength(1);
+  });
 });
 
 describe("the words", () => {
@@ -250,6 +390,7 @@ describe("the words", () => {
         said.unreachable,
         said.counted(2),
         said.noneCounted,
+        said.readOff,
         said.best(2),
         said.metShort,
         said.short,

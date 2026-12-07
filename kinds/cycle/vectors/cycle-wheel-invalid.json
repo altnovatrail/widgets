@@ -1,0 +1,50 @@
+{
+  "description": "A wheel the schema refuses, with every error at its place: an ID that starts with a digit, one with a hyphen, the name of the peg, an empty name, a short name of five characters, a today that is no text, a sheet with no tag and one with a tag of 13 characters and a date of 32, dates as a word, a week as a word, a member of the choice and a goal of 21 days.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "1st", "label": "Monday", "short": "Mon" },
+        { "id": "tue-s", "label": "Tuesday", "short": "Tue" },
+        { "id": "peg", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Frida" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": 6,
+      "sheets": [{ "at": "sat" }, { "tag": "the day after", "day": 32 }],
+      "dates": "yes"
+    },
+    "operations": { "hop": { "week": "yes" }, "choose": { "among": ["sat", "sun"] } },
+    "goal": { "after": { "days": 21 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/wheel/days/0/id",
+        "message": "an ID of a letter and up to 11 letters and digits more, none of peg, back, on, week, sheet, asked"
+      },
+      {
+        "path": "/wheel/days/1/id",
+        "message": "an ID of a letter and up to 11 letters and digits more, none of peg, back, on, week, sheet, asked"
+      },
+      {
+        "path": "/wheel/days/2/id",
+        "message": "an ID of a letter and up to 11 letters and digits more, none of peg, back, on, week, sheet, asked"
+      },
+      { "path": "/wheel/days/3/label", "message": "a text of 1 to 24 characters" },
+      { "path": "/wheel/days/4/short", "message": "a text of 1 to 4 characters" },
+      { "path": "/wheel/today", "message": "a day of the wheel" },
+      { "path": "/wheel/sheets/0", "message": "the member \"tag\" is missing" },
+      { "path": "/wheel/sheets/1/tag", "message": "a text of 1 to 12 characters" },
+      { "path": "/wheel/sheets/1/day", "message": "a whole number from 1 to 31" },
+      { "path": "/wheel/dates", "message": "true or false" },
+      { "path": "/operations/hop/week", "message": "true or false" },
+      { "path": "/operations/choose/among", "message": "no member of this name is allowed here" },
+      { "path": "/goal/after/days", "message": "a whole number from 1 to 20" }
+    ]
+  }
+}

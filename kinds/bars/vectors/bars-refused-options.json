@@ -1,0 +1,50 @@
+{
+  "description": "Options none of which is the answer: three cows have 12 legs, and the pills say 3, 4 and 8. Refused at the options.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cow": {
+          "picture": "cow",
+          "parts": 4,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "field",
+          "items": {
+            "cow": 3
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        }
+      ]
+    },
+    "goal": {
+      "parts": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bars/options",
+        "message": "an option whose ID is the answer: the number in figures, or the group"
+      }
+    ]
+  }
+}

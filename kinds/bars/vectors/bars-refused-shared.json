@@ -1,0 +1,54 @@
+{
+  "description": "The goal difference where the two selections share a thing, pond A's ducks among the ducks. Refused at the goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck"
+        },
+        "swan": {
+          "picture": "swan"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "pond",
+          "items": {
+            "duck": 3,
+            "swan": 1
+          }
+        },
+        {
+          "id": "b",
+          "holder": "pond",
+          "items": {
+            "duck": 3
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "of": "duck"
+        },
+        "b": {
+          "in": "a"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/difference",
+        "message": "two selections that share no thing"
+      }
+    ]
+  }
+}

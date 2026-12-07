@@ -1,0 +1,116 @@
+{
+  "description": "The task alternation-ducks-chicks-line: a line of 9 places, a duck, a chick, a duck, a chick, a duck and four empty places, the box of the two. The key is 5, the ducks of the line the part continues to its last place, the task's key, read off the scene; the line filled by the part meets the goal.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "things": {
+        "duck": {
+          "picture": "duck"
+        },
+        "chick": {
+          "picture": "chick"
+        }
+      },
+      "holds": ["duck", "chick", "duck", "chick", "duck", null, null, null, null],
+      "box": ["duck", "chick"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "count": "duck"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 6,
+            "thing": "chick"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "6": "chick"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 7,
+            "thing": "duck"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "6": "chick",
+            "7": "duck"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 8,
+            "thing": "chick"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "6": "chick",
+            "7": "duck",
+            "8": "chick"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 9,
+            "thing": "duck"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "6": "chick",
+            "7": "duck",
+            "8": "chick",
+            "9": "duck"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["duck", "chick"],
+        "copies": [1, 3]
+      },
+      "row": ["duck", "chick", "duck", "chick", "duck", "chick", "duck", "chick", "duck"]
+    }
+  }
+}

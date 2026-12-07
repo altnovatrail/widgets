@@ -1,0 +1,76 @@
+{
+  "description": "The task cubes-and-dice-kofi-three-towers: three towers in one row, 4, 1 and 3 cubes, the ground \"row\": 8 cubes, none hidden. 3, the trap counted-items-not-values, meets nothing; 8 meets the goal.",
+  "scene": {
+    "building": {
+      "rows": [[4, 1, 3]]
+    },
+    "ground": "row",
+    "box": [
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 7
+      },
+      {
+        "number": 8
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "towers": {
+        "front-1": 4,
+        "front-2": 1,
+        "front-3": 3
+      },
+      "hidden": []
+    }
+  }
+}

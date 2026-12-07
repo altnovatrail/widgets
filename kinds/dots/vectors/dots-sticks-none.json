@@ -1,0 +1,70 @@
+{
+  "description": "Three sticks of a square, its fourth side an empty place: no square is whole, a count of 0, which the choice of 0 meets. The stick laid closes the square and changes no key.",
+  "scene": {
+    "lattice": {
+      "across": 2,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "0.1-1.1", "0.0-0.1"],
+    "empty": ["1.0-1.1"],
+    "box": [0, 1],
+    "operations": {
+      "lay": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "laid": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": "1.0-1.1"
+        },
+        "state": {
+          "laid": ["1.0-1.1"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "laid": ["1.0-1.1"],
+          "chosen": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 0
+        },
+        "state": {
+          "laid": ["1.0-1.1"],
+          "chosen": 0
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 0,
+    "asks": "value",
+    "witness": {
+      "squares": []
+    }
+  }
+}

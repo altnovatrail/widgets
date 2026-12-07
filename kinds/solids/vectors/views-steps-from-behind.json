@@ -1,0 +1,98 @@
+{
+  "description": "The task views-steps-from-behind: One row of towers of 1, 2 and 3 cubes like steps, from behind: left and right swap places, so B, columns of 3, 2 and 1. A, the view from the front, is the trap back-not-swapped and meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "scene": {
+    "building": {
+      "rows": [[1, 2, 3]]
+    },
+    "views": [
+      {
+        "id": "q",
+        "from": "back",
+        "ask": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [1, 2, 3]
+      },
+      {
+        "id": "b",
+        "shows": [3, 2, 1]
+      },
+      {
+        "id": "c",
+        "top": [[1, 1, 1]]
+      },
+      {
+        "id": "d",
+        "shows": [3, 2]
+      },
+      {
+        "id": "e",
+        "shows": [3, 3, 1]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "back": "From behind"
+    },
+    "goal": {
+      "view": "back"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "b",
+          "eye": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["front-3", "front-2", "front-1"],
+      "others": []
+    }
+  }
+}

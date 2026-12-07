@@ -1,0 +1,532 @@
+// Where the panel of cipher lays a scene, in CSS pixels, from the scene and the width, top to bottom:
+// the key, its lines in one column or, past three, in two filled down each column, each line its
+// code's signs, an "=" of two hairlines and its value in a cell; past a hairline, the note, its
+// codes from the left with gaps between them, and under each code the row of its slot; the word's
+// letters and the row of a slot under each; past a hairline, Pip's box of words in pills or of
+// strips in cells. The row under the note and the row under the word are kept whether the scene
+// lays slots there or not, and nothing above a section depends on what lies under it, so the steps
+// of a lesson that add slots, the word or the box move no line, code or slot a mark stands on. What
+// a state lays — a slot filled, a supposition, a thing chosen — is shown.ts's. Nothing here names
+// the DOM.
+
+import { codePart, letterPart, linePart, thingPart } from "../../kinds/cipher/goals.js";
+import { readPart, writePart } from "../../kinds/cipher/parts.js";
+import type { Scene } from "../../kinds/cipher/scene.js";
+import { type Device, device } from "../cards/picture.js";
+import type { Stamp } from "../cells/flatThings.js";
+import type { Box, Point } from "../frame.js";
+import { BOX_EDGE } from "../line/box.js";
+import { type Drawn, rect, words } from "../line/shapes.js";
+import { type LaidPill, type PillSizes, pillsUnder } from "../panel.js";
+import { codedFigures } from "./signs.js";
+
+/** The sizes of the panel on a phone and on an iPad, in CSS px. */
+export interface Sizes {
+  /** The room above the key and under all. */
+  readonly top: number;
+  /** A line of the key, the room between two columns and between two lines of a column. */
+  readonly line: { readonly width: number; readonly height: number };
+  readonly columns: number;
+  readonly rows: number;
+  /** A sign of a line's code, the "=" before its value, the value's cell and type, a line's pad. */
+  readonly keySign: number;
+  readonly equals: number;
+  readonly cell: number;
+  readonly type: number;
+  readonly pad: number;
+  /** The room above a hairline and under it. */
+  readonly rule: number;
+  /** A sign of the note's codes or of a code in a slot under the word, by the longest code's signs, 1 to 3. */
+  readonly signs: readonly [number, number, number];
+  /** The most room between two codes of the note or two letters of the word. */
+  readonly gap: number;
+  /** A slot: its least width, its height and its room under what it stands under. */
+  readonly slot: { readonly least: number; readonly height: number; readonly gap: number };
+  /** The height of the word's letters, and the room between the note's slots and the word. */
+  readonly letter: number;
+  readonly section: number;
+  /** A word of Pip's box as a pill. */
+  readonly pill: PillSizes;
+  /** A strip of Pip's box: its cell, the room between two, its signs' least and most, its pad, the room between its codes. */
+  readonly strip: {
+    readonly width: number;
+    readonly height: number;
+    readonly gap: number;
+    readonly least: number;
+    readonly most: number;
+    readonly pad: number;
+    readonly codeGap: number;
+  };
+}
+
+/**
+ * The sizes of the lesson's brief: on a phone of 390 CSS px, whose panel is 298 wide, a key of six
+ * lines in two columns of 140 by 36, its signs 26 and its values 22; a note of four codes of one
+ * sign 32 each with gaps of 16, of two 26 each, of three 22 each, the gaps narrowing to 8 so that
+ * four codes of three take 288; a slot at least 36 by 36; Pip's box of words in pills of 80 by 36,
+ * of strips in cells of 92 by 40, three to a line. On an iPad lines of 200 by 52 and signs of 40.
+ */
+export const SIZES: Readonly<Record<Device, Sizes>> = {
+  phone: {
+    top: 8,
+    line: { width: 140, height: 36 },
+    columns: 8,
+    rows: 4,
+    keySign: 26,
+    equals: 14,
+    cell: 28,
+    type: 22,
+    pad: 6,
+    rule: 8,
+    signs: [32, 26, 22],
+    gap: 16,
+    slot: { least: 36, height: 36, gap: 6 },
+    letter: 32,
+    section: 10,
+    pill: { above: 0, height: 36, least: 80, pad: 10, size: 20, gap: 6 },
+    strip: { width: 92, height: 40, gap: 6, least: 12, most: 20, pad: 4, codeGap: 6 },
+  },
+  ipad: {
+    top: 12,
+    line: { width: 200, height: 52 },
+    columns: 16,
+    rows: 6,
+    keySign: 40,
+    equals: 20,
+    cell: 40,
+    type: 32,
+    pad: 8,
+    rule: 12,
+    signs: [48, 40, 34],
+    gap: 24,
+    slot: { least: 52, height: 52, gap: 8 },
+    letter: 44,
+    section: 14,
+    pill: { above: 0, height: 48, least: 112, pad: 14, size: 28, gap: 12 },
+    strip: { width: 136, height: 56, gap: 12, least: 18, most: 30, pad: 6, codeGap: 8 },
+  },
+};
+
+/** The least side of what a tap acts on. */
+export const TARGET = 24;
+
+/** The most lines of one column of the key; a key of more lies in two. */
+export const COLUMN = 3;
+
+/** A line of the key as laid: its part, its box, each sign of its code, and its value's cell. */
+export interface LaidLine {
+  readonly id: string;
+  readonly box: Box;
+  readonly signs: readonly Box[];
+  readonly cell: Box;
+}
+
+/** A code of the note as laid: its part, the box round its signs, each sign by its part, and the slot under it. */
+export interface LaidCode {
+  readonly id: string;
+  readonly box: Box;
+  readonly signs: readonly { readonly id: string; readonly box: Box }[];
+  /** The slot's part, which the scene lays only where it reads the note, and its box, kept either way. */
+  readonly slot: { readonly id: string; readonly box: Box };
+}
+
+/** A letter of the word as laid: its part, its box and the slot under it, laid or kept. */
+export interface LaidLetter {
+  readonly id: string;
+  readonly box: Box;
+  readonly slot: { readonly id: string; readonly box: Box };
+}
+
+/** A thing of Pip's box as laid: its part, its ID, its pill or cell, which a tap acts on, and its form. */
+export interface LaidThing {
+  readonly id: string;
+  readonly thing: string;
+  readonly box: Box;
+  readonly form: "word" | "strip";
+}
+
+export interface Layout {
+  readonly device: Device;
+  readonly width: number;
+  readonly height: number;
+  readonly key: Box;
+  readonly lines: readonly LaidLine[];
+  /** The box round the note's codes, null where the scene has no note; and its codes. */
+  readonly note: Box | null;
+  readonly codes: readonly LaidCode[];
+  /** The box round the word's letters, null where the scene has no word; and its letters. */
+  readonly word: Box | null;
+  readonly letters: readonly LaidLetter[];
+  /** The box round Pip's things, null where it has none; and its things in its order. */
+  readonly box: Box | null;
+  readonly things: readonly LaidThing[];
+  /** The side of a sign of the note, and of a sign of a code in a slot under the word. */
+  readonly noteSign: number;
+  readonly wordSign: number;
+  /** The type of a value and of a letter. */
+  readonly type: number;
+  /** What no state changes, figures in the panel's pixels and signs as stamps of the look of a thing. */
+  readonly figures: readonly Drawn[];
+  readonly stamps: readonly Stamp[];
+}
+
+const sum = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0);
+
+/** The box round boxes. */
+export function around(boxes: readonly Box[]): Box {
+  const x = Math.min(...boxes.map((b) => b.x));
+  const y = Math.min(...boxes.map((b) => b.y));
+  const right = Math.max(...boxes.map((b) => b.x + b.width));
+  const bottom = Math.max(...boxes.map((b) => b.y + b.height));
+  return { x, y, width: right - x, height: bottom - y };
+}
+
+/**
+ * Where columns of widths lie across a panel, centred within the room its edges keep: as far apart
+ * as the most, nearer where that would pass the room. Each column's left.
+ */
+export function spread(widths: readonly number[], width: number, most: number): number[] {
+  const room = width - 2 * BOX_EDGE;
+  const gaps = Math.max(1, widths.length - 1);
+  const gap = Math.max(0, Math.min(most, (room - sum(widths)) / gaps));
+  let x = (width - sum(widths) - gap * (widths.length - 1)) / 2;
+  return widths.map((w) => {
+    const left = x;
+    x += w + gap;
+    return left;
+  });
+}
+
+/** The side of a sign where the longest code holds a count of signs, 1 to 3. */
+const signAt = (s: Sizes, longest: number): number =>
+  s.signs[Math.min(Math.max(longest, 1), 3) - 1] as number;
+
+/** The stamps of a code's signs from a left, side by side, in the middle of a height. */
+function codeStamps(
+  code: readonly string[],
+  scene: Scene,
+  x: number,
+  middle: number,
+  side: number,
+  look = "thing",
+): Stamp[] {
+  return code.map((id, k) => ({
+    look,
+    box: { x: x + k * side, y: middle - side / 2, width: side, height: side },
+    figures: codedFigures(id, scene.signs),
+  }));
+}
+
+/** A code's stamps centred in a box, its signs as large as the side given and the box allow. */
+export function codeIn(
+  code: readonly string[],
+  scene: Scene,
+  box: Box,
+  side: number,
+  look = "thing",
+): Stamp[] {
+  const fits = Math.min(side, box.width / Math.max(1, code.length), box.height);
+  const left = box.x + (box.width - fits * code.length) / 2;
+  return codeStamps(code, scene, left, box.y + box.height / 2, fits, look);
+}
+
+/** A hairline across the panel at a height, as Pip's box of line draws its own. */
+const hairline = (width: number, y: number): Drawn =>
+  rect("rule", BOX_EDGE + 7, y - 0.5, width - 2 * (BOX_EDGE + 7), 1);
+
+/**
+ * The key's lines from a top: one column, or past COLUMN lines two, filled down the first column
+ * then the second, so that the lines read in the scene's order down each; centred on the panel.
+ * Each line holds its value's cell at its right, the "=" before it, and its code's signs ending at
+ * the "=", so the "=" of every line of a column stand in one upright.
+ */
+function keyLines(
+  scene: Scene,
+  width: number,
+  top: number,
+  s: Sizes,
+): { lines: LaidLine[]; figures: Drawn[]; stamps: Stamp[] } {
+  const count = scene.key.length;
+  const columns = count > COLUMN ? 2 : 1;
+  const rows = Math.ceil(count / columns);
+  const { width: w, height: h } = s.line;
+  const lefts = spread(
+    Array.from({ length: columns }, () => w),
+    width,
+    s.columns,
+  );
+  const figures: Drawn[] = [];
+  const stamps: Stamp[] = [];
+  const lines = scene.key.map((line, i): LaidLine => {
+    const box = {
+      x: lefts[Math.floor(i / rows)] as number,
+      y: top + (i % rows) * (h + s.rows),
+      width: w,
+      height: h,
+    };
+    const middle = box.y + h / 2;
+    const cell = {
+      x: box.x + w - s.pad - s.cell,
+      y: middle - s.cell / 2,
+      width: s.cell,
+      height: s.cell,
+    };
+    const end = cell.x - s.equals;
+    const signs = codeStamps(
+      line.code,
+      scene,
+      end - line.code.length * s.keySign,
+      middle,
+      s.keySign,
+    );
+    stamps.push(...signs);
+    const bar = s.equals / 2;
+    figures.push(
+      rect("equals", end + (s.equals - bar) / 2, middle - 3.5, bar, 1),
+      rect("equals", end + (s.equals - bar) / 2, middle + 2.5, bar, 1),
+      rect("value-cell", cell.x, cell.y, cell.width, cell.height, 4),
+      words("value", cell.x + cell.width / 2, middle, s.type, line.value),
+    );
+    return { id: linePart(i), box, signs: signs.map((sign) => sign.box), cell };
+  });
+  return { lines, figures, stamps };
+}
+
+/**
+ * The note's codes from a top, each in its column, a slot's row under them; and where they end.
+ * A column holds a line's longest code at the word's side too, since a supposition lays a line's
+ * code in the row under a code of fewer signs.
+ */
+function noteCodes(
+  scene: Scene,
+  note: readonly (readonly string[])[],
+  width: number,
+  top: number,
+  sides: { readonly note: number; readonly word: number },
+  s: Sizes,
+): { codes: LaidCode[]; figures: Drawn[]; stamps: Stamp[]; bottom: number } {
+  const side = sides.note;
+  const longest = Math.max(...scene.key.map((line) => line.code.length));
+  const columns = note.map((code) =>
+    Math.max(code.length * side, longest * sides.word, s.slot.least),
+  );
+  const lefts = spread(columns, width, s.gap);
+  const figures: Drawn[] = [];
+  const stamps: Stamp[] = [];
+  const slotTop = top + side + s.slot.gap;
+  const codes = note.map((code, i): LaidCode => {
+    const left = (lefts[i] as number) + ((columns[i] as number) - code.length * side) / 2;
+    const signs = codeStamps(code, scene, left, top + side / 2, side);
+    stamps.push(...signs);
+    const id = codePart(i);
+    const slot = {
+      id: readPart(i),
+      box: {
+        x: lefts[i] as number,
+        y: slotTop,
+        width: columns[i] as number,
+        height: s.slot.height,
+      },
+    };
+    if (scene.read) {
+      figures.push(rect("slot", slot.box.x, slot.box.y, slot.box.width, slot.box.height, 4));
+    }
+    return {
+      id,
+      box: around(signs.map((sign) => sign.box)),
+      signs: signs.map((sign, k) => ({ id: `${id}-${k + 1}`, box: sign.box })),
+      slot,
+    };
+  });
+  return { codes, figures, stamps, bottom: slotTop + s.slot.height };
+}
+
+/** The word's letters from a top, each in a column as wide as the key's longest code, a slot's row under them. */
+function wordLetters(
+  scene: Scene,
+  word: readonly string[],
+  width: number,
+  top: number,
+  side: number,
+  s: Sizes,
+): { letters: LaidLetter[]; figures: Drawn[]; bottom: number } {
+  const longest = Math.max(...scene.key.map((line) => line.code.length));
+  const column = Math.max(longest * side, s.slot.least);
+  const lefts = spread(
+    word.map(() => column),
+    width,
+    s.gap,
+  );
+  const figures: Drawn[] = [];
+  const slotTop = top + s.letter + s.slot.gap;
+  const letters = word.map((letter, i): LaidLetter => {
+    const box = { x: lefts[i] as number, y: top, width: column, height: s.letter };
+    figures.push(words("letter", box.x + column / 2, top + s.letter / 2, s.type, letter));
+    const slot = {
+      id: writePart(i),
+      box: { x: box.x, y: slotTop, width: column, height: s.slot.height },
+    };
+    if (scene.write) {
+      figures.push(rect("slot", slot.box.x, slot.box.y, column, s.slot.height, 4));
+    }
+    return { id: letterPart(i), box, slot };
+  });
+  return { letters, figures, bottom: slotTop + s.slot.height };
+}
+
+/**
+ * The side of a sign of the strips of a box: as large as the brief's cell lets the longest strip's
+ * signs be, between the least and the most; a strip wider at the least widens every cell.
+ */
+export function stripSign(
+  strips: readonly (readonly (readonly string[])[])[],
+  s: Sizes["strip"],
+): { side: number; cell: number } {
+  const signs = (strip: readonly (readonly string[])[]) => sum(strip.map((code) => code.length));
+  const fit = Math.min(
+    ...strips.map(
+      (strip) => (s.width - 2 * s.pad - (strip.length - 1) * s.codeGap) / Math.max(1, signs(strip)),
+    ),
+  );
+  const side = Math.max(s.least, Math.min(s.most, Math.floor(fit)));
+  const widest = Math.max(
+    ...strips.map((strip) => signs(strip) * side + (strip.length - 1) * s.codeGap),
+  );
+  return { side, cell: Math.max(s.width, widest + 2 * s.pad) };
+}
+
+/** Cells of one width in centred lines from a top, as many to a line as the room holds. */
+function cellLines(
+  count: number,
+  cell: number,
+  height: number,
+  gap: number,
+  width: number,
+  top: number,
+): Box[] {
+  const room = width - 2 * BOX_EDGE;
+  const fit = Math.min(cell, room);
+  const perLine = Math.max(1, Math.floor((room + gap) / (fit + gap)));
+  return Array.from({ length: count }, (_, i) => {
+    const line = Math.floor(i / perLine);
+    const inLine = Math.min(perLine, count - line * perLine);
+    const left = (width - inLine * fit - (inLine - 1) * gap) / 2;
+    return {
+      x: left + (i % perLine) * (fit + gap),
+      y: top + line * (height + gap),
+      width: fit,
+      height,
+    };
+  });
+}
+
+/** Pip's box from a top: words as pills, or strips in cells, each strip's codes centred with gaps between them. */
+function boxThings(
+  scene: Scene,
+  width: number,
+  top: number,
+  s: Sizes,
+): { things: LaidThing[]; figures: Drawn[]; stamps: Stamp[]; bottom: number } {
+  const box = scene.box ?? [];
+  const strips = box.flatMap((thing) => ("strip" in thing ? [thing.strip] : []));
+  if (strips.length === 0) {
+    const options = box.map((thing) => ({
+      thing: thing.id,
+      label: "text" in thing ? thing.text : "",
+    }));
+    const { laid, figures, bottom } = pillsUnder(options, width, BOX_EDGE, top, s.pill);
+    return {
+      things: laid.map(({ option, box: pill }: LaidPill<(typeof options)[number]>) => ({
+        id: thingPart(option.thing),
+        thing: option.thing,
+        box: pill,
+        form: "word",
+      })),
+      figures,
+      stamps: [],
+      bottom,
+    };
+  }
+  const st = s.strip;
+  const { side, cell } = stripSign(strips, st);
+  const cells = cellLines(box.length, cell, st.height, st.gap, width, top);
+  const figures: Drawn[] = [];
+  const stamps: Stamp[] = [];
+  const things = strips.map((strip, i): LaidThing => {
+    const at = cells[i] as Box;
+    figures.push(rect("strip", at.x, at.y, at.width, at.height, 4));
+    const widths = strip.map((code) => code.length * side);
+    let x = at.x + (at.width - sum(widths) - (strip.length - 1) * st.codeGap) / 2;
+    for (const [k, code] of strip.entries()) {
+      stamps.push(...codeStamps(code, scene, x, at.y + at.height / 2, side));
+      x += (widths[k] as number) + st.codeGap;
+    }
+    const id = (box[i] as { id: string }).id;
+    return { id: thingPart(id), thing: id, box: at, form: "strip" };
+  });
+  return { things, figures, stamps, bottom: around(cells).y + around(cells).height };
+}
+
+/** The panel laid for a scene at a width. */
+export function layout(scene: Scene, width: number): Layout {
+  const on = device(width);
+  const s = SIZES[on];
+  const key = keyLines(scene, width, s.top, s);
+  const figures: Drawn[] = [...key.figures];
+  const stamps: Stamp[] = [...key.stamps];
+  const keyBox = around(key.lines.map((line) => line.box));
+  let y = keyBox.y + keyBox.height;
+  const longestNote = Math.max(0, ...(scene.note ?? []).map((code) => code.length));
+  const noteSign = signAt(s, longestNote);
+  const wordSign = signAt(s, Math.max(...scene.key.map((line) => line.code.length)));
+  if (scene.note !== null || scene.word !== null) {
+    figures.push(hairline(width, y + s.rule));
+    y += 2 * s.rule;
+  }
+  let codes: LaidCode[] = [];
+  if (scene.note !== null) {
+    const laid = noteCodes(scene, scene.note, width, y, { note: noteSign, word: wordSign }, s);
+    figures.push(...laid.figures);
+    stamps.push(...laid.stamps);
+    codes = laid.codes;
+    y = laid.bottom;
+  }
+  let letters: LaidLetter[] = [];
+  if (scene.word !== null) {
+    if (scene.note !== null) y += s.section;
+    const laid = wordLetters(scene, scene.word, width, y, wordSign, s);
+    figures.push(...laid.figures);
+    letters = laid.letters;
+    y = laid.bottom;
+  }
+  let things: LaidThing[] = [];
+  if (scene.box !== null) {
+    figures.push(hairline(width, y + s.rule));
+    const laid = boxThings(scene, width, y + 2 * s.rule, s);
+    figures.push(...laid.figures);
+    stamps.push(...laid.stamps);
+    things = laid.things;
+    y = laid.bottom;
+  }
+  return {
+    device: on,
+    width,
+    height: y + s.top,
+    key: keyBox,
+    lines: key.lines,
+    note: codes.length === 0 ? null : around(codes.map((code) => code.box)),
+    codes,
+    word: letters.length === 0 ? null : around(letters.map((letter) => letter.box)),
+    letters,
+    box: things.length === 0 ? null : around(things.map((thing) => thing.box)),
+    things,
+    noteSign,
+    wordSign,
+    type: s.type,
+    figures,
+    stamps,
+  };
+}
+
+/** The middle of a box. */
+export const middleOf = (b: Box): Point => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });

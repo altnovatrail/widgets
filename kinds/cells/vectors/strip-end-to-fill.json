@@ -1,0 +1,38 @@
+{
+  "description": "The goal of where a strip's figure lands beside a strip to fill is refused: its arrows are the learner's to write, so the scene tells no cell and the goal would have no key.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "cat": {
+          "picture": "cat"
+        }
+      },
+      "holds": {
+        "A3": "cat"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "arrows": [null, null],
+        "box": ["left", "right"]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_end",
+        "message": "the strip has empty arrows to fill, so the scene tells no cell its figure lands on"
+      }
+    ]
+  }
+}

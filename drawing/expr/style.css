@@ -1,0 +1,231 @@
+/* The panel of expr: the chain's tiles and boxes, a given one framed whole and a place to fill
+   dashed, their numbers and operations, the arrows between them and under them in the turned row,
+   the hairlines and caption of Pip's box and its cards; what a state writes on the places — a card
+   put there in the ink, a supposition's number faded, the "?" asked in the marks' violet —; what
+   the solver's showings lay in its green — a number or an operation on a place, the turned machine
+   in its room, the card that answers on a tint —; the marks over them — the part a supposition
+   breaks at, the card chosen, the place chosen, a lesson's parts and its next tap, the tutor's
+   highlights and the keys' cursor —, in the light theme and the dark one, which init and settings
+   choose by data-theme on the root. No font is fetched: the system's own faces serve. */
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5d6862;
+  --hair: #dadfd6;
+  --frame: #8a948e;
+  --tile: #ffffff;
+  --op: #eef2ec;
+  --violet: #6844d4;
+  --violet-band: rgba(104, 68, 212, 0.12);
+  --blue: #0071e3;
+  --red: #d23f2a;
+  --amber: #d9881a;
+  --green: #1d7a52;
+  --green-band: rgba(29, 122, 82, 0.14);
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --hair: #2d3531;
+  --frame: #7d8882;
+  --tile: #232b27;
+  --op: #2a3430;
+  --violet: #a98cff;
+  --violet-band: rgba(169, 140, 255, 0.18);
+  --blue: #4f9bff;
+  --red: #ff7a5f;
+  --amber: #ffb04a;
+  --green: #3fae7a;
+  --green-band: rgba(63, 174, 122, 0.2);
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms. */
+.expr {
+  display: block;
+}
+.expr svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.expr svg:focus {
+  outline: none;
+}
+.tile {
+  fill: var(--tile);
+  stroke: var(--frame);
+  stroke-width: 1.5px;
+}
+.op {
+  fill: var(--op);
+  stroke: var(--frame);
+  stroke-width: 1.5px;
+}
+.place {
+  stroke-dasharray: 4 3;
+}
+.given,
+.filled,
+.card {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.supposed {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.45;
+}
+.asked {
+  fill: var(--violet);
+  font-weight: 700;
+}
+/* What a showing of the solver writes on a place, in its green: the answer and the turned machine
+   whole, the run's numbers faded, as the way to the answer. */
+.shown {
+  fill: var(--green);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.shown.run {
+  opacity: 0.6;
+}
+.arrow {
+  fill: var(--muted);
+}
+/* The turned machine a showing lays where the scene lays none: its frames dashed, as places are,
+   and its arrows, in the solver's green. */
+.op.laid {
+  fill: none;
+  stroke: var(--green);
+  stroke-dasharray: 4 3;
+}
+.arrow.laid {
+  fill: var(--green);
+}
+.hair {
+  fill: var(--hair);
+}
+.caption {
+  fill: var(--muted);
+  font-weight: 600;
+}
+/* The marks round a part, each kind at its own distance: the card that answers on the solver's
+   green tint, under the ring of the card chosen; the part a supposition breaks at in red, the card
+   chosen ringed in blue, the place chosen in violet on a tint; a lesson's part, its next tap, the
+   tutor's highlight and the keys' cursor. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+}
+.mark.answer {
+  fill: var(--green-band);
+  stroke: var(--green);
+  stroke-width: 2;
+}
+.mark.chosen {
+  stroke: var(--blue);
+  stroke-width: 3;
+}
+.mark.break {
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.mark.picked {
+  fill: var(--violet-band);
+  stroke: var(--violet);
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid; before init the theme is unknown, so the
+   host's page shows through and the shapes suit either. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}

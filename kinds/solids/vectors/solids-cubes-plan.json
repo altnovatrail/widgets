@@ -1,0 +1,250 @@
+{
+  "description": "The key of the lesson of cubes and dice, its fourth step, the plan filled: the third step's building and Pip's box, the plan laid, the goal the plan, met where each square of the ground holds its tower's height, 2, 2 and 1 behind and 1 and 1 in front. The back middle written 1, the trap counted-only-seen, meets nothing until it is written 2. A tap on a card with no square is no move on the plan's scene, which no card answers; the floor's empty square is off the ground; 5 is no tower's height, and 4 no card of the box. The squares written on keep the floor's order; the key is the fewest moves, a card on each square, and the graph, every way of writing 1, 2 or 3 on five squares, 1,024 states.",
+  "scene": {
+    "building": {
+      "rows": [[2, 2, 1], [0, 1, 1]]
+    },
+    "ground": ["back-1", "back-2", "back-3", "front-2", "front-3"],
+    "plan": true,
+    "box": [
+      {
+        "number": 1
+      },
+      {
+        "number": 2
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 7
+      }
+    ],
+    "room": ["plan"],
+    "goal": {
+      "plan": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "front-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "filled": {
+            "front-3": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "back-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "filled": {
+            "back-1": 2,
+            "front-3": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "back-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "filled": {
+            "back-1": 2,
+            "back-2": 1,
+            "front-3": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "back-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "filled": {
+            "back-1": 2,
+            "back-2": 1,
+            "back-3": 1,
+            "front-3": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "front-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "filled": {
+            "back-1": 2,
+            "back-2": 1,
+            "back-3": 1,
+            "front-2": 1,
+            "front-3": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "back-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "filled": {
+            "back-1": 2,
+            "back-2": 2,
+            "back-3": 1,
+            "front-2": 1,
+            "front-3": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "7"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "front-1",
+            "number": 1
+          }
+        },
+        "refused": "not-ground"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "back-1",
+            "number": 5
+          }
+        },
+        "refused": "not-a-height"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "back-1",
+            "number": 4
+          }
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": "back-1",
+            "number": 2
+          }
+        },
+        {
+          "fill": {
+            "at": "back-2",
+            "number": 2
+          }
+        },
+        {
+          "fill": {
+            "at": "back-3",
+            "number": 1
+          }
+        },
+        {
+          "fill": {
+            "at": "front-2",
+            "number": 1
+          }
+        },
+        {
+          "fill": {
+            "at": "front-3",
+            "number": 1
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "filled": {
+          "back-1": 2,
+          "back-2": 2,
+          "back-3": 1,
+          "front-2": 1,
+          "front-3": 1
+        }
+      }
+    ]
+  }
+}

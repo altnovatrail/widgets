@@ -1,0 +1,174 @@
+{
+  "description": "The task paths-duck-bread-strip, which the lesson of paths lays in its practice, seen flat: a board of 3 by 4, the duck on A4, the bread on C2 and rocks on B3 and C4. A steps onto the rock on B3, B ends on B2 above the bread, C steps onto the rock on C4, D ends on C1 left of it; E, left, left, down, down, lands on the bread, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "things": {
+        "bread": {
+          "picture": "bread"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "C2": "bread",
+        "B3": "rock",
+        "C4": "rock"
+      }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "A4",
+            "figure": {
+              "picture": "duck"
+            },
+            "arrows": ["down", "left", "left", "down"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "A4",
+            "figure": {
+              "picture": "duck"
+            },
+            "arrows": ["left", "left", "down"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "A4",
+            "figure": {
+              "picture": "duck"
+            },
+            "arrows": ["down", "down", "left", "left"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "strip": {
+            "from": "A4",
+            "figure": {
+              "picture": "duck"
+            },
+            "arrows": ["left", "left", "left", "down", "down"]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "strip": {
+            "from": "A4",
+            "figure": {
+              "picture": "duck"
+            },
+            "arrows": ["left", "left", "down", "down"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "bread"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option": "b"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {},
+          "option": "e"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-e"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "at": "B4",
+          "way": ["A4"],
+          "stops": "stone"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "at": "B2",
+          "way": ["A4", "A3", "A2"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "at": "B4",
+          "way": ["A4"],
+          "stops": "stone"
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "at": "C1",
+          "way": ["A4", "A3", "A2", "A1", "B1"]
+        },
+        {
+          "option": "e",
+          "fits": true,
+          "at": "C2",
+          "way": ["A4", "A3", "A2", "B2"]
+        }
+      ]
+    }
+  }
+}

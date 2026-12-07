@@ -1,0 +1,102 @@
+{
+  "description": "The task rows-and-columns-vehicles-meet: vehicles in a square of 3 by 3. The goal asks what is where the row of the tractor, B1, meets the column of the ship, C3: the scooter on B3, the task's key. A tap on the helicopter, the task's trap of the ship's row and the tractor's column, meets nothing; a tap on the scooter meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "bus": {
+          "picture": "bus"
+        },
+        "car": {
+          "picture": "car"
+        },
+        "bicycle": {
+          "picture": "bicycle"
+        },
+        "tractor": {
+          "picture": "tractor"
+        },
+        "aeroplane": {
+          "picture": "aeroplane"
+        },
+        "scooter": {
+          "picture": "scooter"
+        },
+        "helicopter": {
+          "picture": "helicopter"
+        },
+        "lorry": {
+          "picture": "lorry"
+        },
+        "ship": {
+          "picture": "ship"
+        }
+      },
+      "holds": {
+        "A1": "bus",
+        "A2": "car",
+        "A3": "bicycle",
+        "B1": "tractor",
+        "B2": "aeroplane",
+        "B3": "scooter",
+        "C1": "helicopter",
+        "C2": "lorry",
+        "C3": "ship"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "row_of": "tractor",
+        "column_of": "ship"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "C1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-scooter"],
+    "asks": "parts",
+    "witness": {
+      "at": "B3",
+      "way": ["B1", "C3"]
+    }
+  }
+}

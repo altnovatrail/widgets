@@ -1,0 +1,24 @@
+{
+  "description": "A scene the schema takes and the kind refuses: the numbers given disagree — 1 with +5 makes 6, not 7 —, so no chain is drawn that lies about its boxes.",
+  "scene": {
+    "chain": {
+      "ops": ["+5"],
+      "tiles": [1, 7]
+    },
+    "box": [6],
+    "goal": {
+      "run": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/chain/tiles",
+        "message": "given numbers the boxes make of one another"
+      }
+    ]
+  }
+}

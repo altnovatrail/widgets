@@ -1,0 +1,180 @@
+{
+  "description": "A sheet of squared paper of three cells by three with its middle left out: a ring of eight cells, each a square, and the place in the middle no piece, though the cells' sides bound it, so a ninth piece is none. The ring whole is no figure, its outline two polygons: no set of the pieces fills the sheet's outer square. The count is 8.",
+  "scene": {
+    "paper": {
+      "across": 3,
+      "down": 3,
+      "out": [[1, 1]]
+    },
+    "box": [8, 9, 10],
+    "operations": {
+      "pick": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 2],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [1, 2, 3],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 4
+        },
+        "state": {
+          "picked": [1, 2, 3, 4],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 5
+        },
+        "state": {
+          "picked": [1, 2, 3, 4, 5],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 6
+        },
+        "state": {
+          "picked": [1, 2, 3, 4, 5, 6],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 7
+        },
+        "state": {
+          "picked": [1, 2, 3, 4, 5, 6, 7],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 8
+        },
+        "state": {
+          "picked": [1, 2, 3, 4, 5, 6, 7, 8],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 9
+        },
+        "refused": "no-piece"
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "picked": [],
+          "chosen": 9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "picked": [],
+          "chosen": 8
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A0", "A1", "B1", "B0"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B0", "B1", "C1", "C0"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["C0", "C1", "D1", "D0"]
+        },
+        {
+          "pieces": [4],
+          "corners": ["A1", "A2", "B2", "B1"]
+        },
+        {
+          "pieces": [5],
+          "corners": ["C1", "C2", "D2", "D1"]
+        },
+        {
+          "pieces": [6],
+          "corners": ["A2", "A3", "B3", "B2"]
+        },
+        {
+          "pieces": [7],
+          "corners": ["B2", "B3", "C3", "C2"]
+        },
+        {
+          "pieces": [8],
+          "corners": ["C2", "C3", "D3", "D2"]
+        }
+      ]
+    }
+  }
+}

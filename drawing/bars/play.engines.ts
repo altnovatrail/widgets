@@ -1,0 +1,120 @@
+// What the engines' tests of bars share: the scene vectors with a start, a move made by touch on
+// the parts the widget reports — things added or heads grown a tap each, a thing moved between rows
+// by a tap on it and one on the row it goes to —,
+// and the plays of the vectors, split into shares, as every kind's are in `drawing/play.engines.ts`:
+// each vector played at once with reduced motion, and the sample again with its motion.
+
+import { countsOf, standing } from "../../kinds/bars/counts.ts";
+import { bars } from "../../kinds/bars/index.ts";
+import type { Move } from "../../kinds/bars/kind.ts";
+import { parts as partsOf, messages as sentBy, widgetFrame } from "../../template/harness.ts";
+import type { Page } from "../../template/host.ts";
+import {
+  click,
+  namedIn,
+  type Played,
+  POLL,
+  playable,
+  stillPlays,
+  type Tab,
+} from "../play.engines.ts";
+import { movedParts } from "./gesture.ts";
+import { CELL_MS } from "./motion.ts";
+import { SAMPLE } from "./sample.ts";
+
+export type Vector = Played<unknown, Move>;
+
+/** The scene vectors of bars with a start, by their files' names. */
+export const vectors = playable<Vector>(new URL("../../kinds/bars/vectors/", import.meta.url));
+
+/** The scene vector of a file. */
+export const named = namedIn(vectors);
+
+/**
+ * How many states a move is made by: one for each thing added, head grown or thing moved — a thing
+ * moved by two taps, the first no move —, a choice one.
+ */
+export const taps = (move: Move): number => {
+  if ("add" in move) return move.add.count;
+  if ("grow" in move) return move.grow.count;
+  if ("move" in move) return move.move.count;
+  return 1;
+};
+
+/** The version of the widget's last reported parts; -1 before any. */
+const partsVersion = (page: Tab): Promise<number> =>
+  page.evaluate(() => {
+    const parts = (globalThis as unknown as Page).host.messages.filter((m) => m.method === "parts");
+    return (parts.at(-1)?.params?.version as number | undefined) ?? -1;
+  });
+
+/** Waits for the parts of a state past the version given, which the widget reports at once. */
+const partsPast = (page: Tab, before: number): Promise<unknown> =>
+  page.waitForFunction(
+    (v) =>
+      (globalThis as unknown as Page).host.messages.some(
+        (m) => m.method === "parts" && (m.params?.version as number) > v,
+      ),
+    before,
+    POLL,
+  );
+
+/**
+ * Things moved between rows as the learner moves them, one at a time: a tap on the last thing of
+ * the row they leave — of the kind the move names, or the row's last, as the kind takes one where
+ * it names none —, read off the state the widget sent last, and a tap on the row they join.
+ */
+async function moveBy(page: Tab, vector: Vector, move: Extract<Move, { move: unknown }>) {
+  const read = bars.read(vector.scene);
+  if (!read.ok) throw new Error("a scene the kind does not take");
+  const { from, to, count, thing } = move.move;
+  for (let i = 0; i < count; i++) {
+    const before = await partsVersion(page);
+    const sent = (await sentBy(page)).filter((m) => m.method === "state");
+    const state = sent.at(-1)?.params?.state ?? (vector.start as { state?: unknown }).state;
+    const last = standing(read.scene, countsOf(read.scene, state))
+      .filter((st) => st.group === from && (thing === undefined || st.thing === thing))
+      .at(-1);
+    const parts = await partsOf(page);
+    await click(page, parts.get(last?.part ?? ""));
+    await (await widgetFrame(page)).locator(".picked").first().waitFor({ timeout: POLL.timeout });
+    await click(page, parts.get(to));
+    if (i + 1 < count) await partsPast(page, before);
+  }
+}
+
+/**
+ * A move as the learner makes it: a tap on its button or its option, once for each thing. A thing
+ * added past its group's room moves what lies under it, the group's own button among them, so
+ * each tap after the first waits for the parts of the state the tap before played and lands where
+ * they stand; the widget reports them at once, before any motion of the bar ends.
+ */
+export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
+  if ("move" in move) return moveBy(page, vector, move);
+  const [id] = movedParts({ move });
+  if (id === undefined) throw new Error(`no tap makes ${JSON.stringify(move)}`);
+  for (let i = 0; i < taps(move); i++) {
+    const before = await partsVersion(page);
+    const part = (await partsOf(page)).get(id);
+    if (part === undefined)
+      throw new Error(`${JSON.stringify(vector.scene).slice(0, 80)}: no part ${id}`);
+    await click(page, part);
+    if (i + 1 < taps(move)) await partsPast(page, before);
+  }
+}
+
+/**
+ * The plays of the panel: how long a vector's plays take, as a count; the files of the shares,
+ * `vectors-<n>.engines.test.ts` beside this module, in order; and the plays of a share of the scene
+ * vectors, in Chromium every vector the panel draws, in WebKit and Firefox the sample `SAMPLE`, and
+ * the sample again with its motion in every engine, the clock run past a thing's cells filling
+ * after each tap.
+ */
+export const { weight, shares, playShare } = stillPlays(import.meta.url, {
+  kind: "bars",
+  vectors,
+  sample: SAMPLE,
+  touch,
+  taps,
+  run: 2 * 4 * CELL_MS,
+});

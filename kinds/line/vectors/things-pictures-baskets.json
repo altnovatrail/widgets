@@ -1,0 +1,73 @@
+{
+  "description": "The drawing's gallery of pictures, the fruit, the food, the rose, the balls and the scooter the cards of the topic of counting are. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "things": {
+        "green-apple": {
+          "picture": "green-apple"
+        },
+        "kiwi": {
+          "picture": "kiwi"
+        },
+        "mango": {
+          "picture": "mango"
+        },
+        "watermelon": {
+          "picture": "watermelon"
+        },
+        "tomato": {
+          "picture": "tomato"
+        },
+        "croissant": {
+          "picture": "croissant"
+        },
+        "doughnut": {
+          "picture": "doughnut"
+        },
+        "rose": {
+          "picture": "rose"
+        },
+        "football": {
+          "picture": "football"
+        },
+        "volleyball": {
+          "picture": "volleyball"
+        },
+        "tennis-ball": {
+          "picture": "tennis-ball"
+        },
+        "scooter": {
+          "picture": "scooter"
+        }
+      },
+      "holds": [
+        "green-apple",
+        "kiwi",
+        "mango",
+        "watermelon",
+        "tomato",
+        "croissant",
+        "doughnut",
+        "rose",
+        "football",
+        "volleyball",
+        "tennis-ball",
+        "scooter"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

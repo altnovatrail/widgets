@@ -6,7 +6,7 @@
 // with no change.
 import { isObject } from "../../cores/json.js";
 import { line } from "../../kinds/line/index.js";
-import { layout } from "./layout.js";
+import { holdsThings, layout, lettered } from "./layout.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -17,10 +17,24 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/line/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "alternation-bracelet-red-white.json",
+  "alternation-crab-shells-from-three.json",
+  "alternation-fork.json",
+  "alternation-gear-column-like-d.json",
+  "alternation-moons-stars-gaps.json",
+  "alternation-six-gears-row.json",
   "cases.json",
-  "gaps-12-d1-5.json",
   "gaps-12-d2-1.json",
   "gaps-12-d4-4.json",
+  "gears-untold.json",
+  "ordering-box.json",
+  "ordering-brick-tower-both-ends.json",
+  "ordering-drum-not-first.json",
+  "ordering-fork.json",
+  "ordering-swing-queue-gus.json",
+  "patterns-fork.json",
+  "patterns-key-notebook.json",
+  "queue-changes.json",
   "ring-cut.json",
   "ring-every.json",
   "ring-jump.json",
@@ -30,6 +44,27 @@ export const SAMPLE: readonly string[] = [
 export const PLAYED_AT = 640;
 
 const members = (value: unknown): Record<string, unknown> => (isObject(value) ? value : {});
+
+/**
+ * The operations and the members of the line that the drawing does not draw or play yet: until it
+ * does, the engines, the sample and the handles' tests leave out every vector whose scene allows
+ * such an operation or names such a member, and its moves have no handle; `just look` and the
+ * author's page still lay such a vector, as a line with none of them. The lists are empty once the
+ * drawing draws every operation of the registry and every member of the line.
+ */
+export const UNDRAWN: readonly string[] = [];
+export const UNDRAWN_MEMBERS: readonly string[] = [];
+
+/** Whether the drawing draws every operation the vector's scene allows and every member of its line. */
+export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
+  const scene = members(vector.scene);
+  const operations = Object.keys(members(scene.operations));
+  const line = members(scene.line);
+  return (
+    operations.every((name) => !UNDRAWN.includes(name)) &&
+    Object.keys(line).every((name) => !UNDRAWN_MEMBERS.includes(name))
+  );
+};
 
 // A member of the line that draws something, beside its count of places: a value other than the
 // one it takes where it is left out.
@@ -44,13 +79,16 @@ const drawn = (name: string, value: unknown): boolean =>
 
 /**
  * What a vector draws and plays, each thing a few words: the line's shape and its members beyond
- * its size; numbers left out where the places lie close; each operation; the goal and each of its
- * parameters; and each move the vector plays to a state — a jump by its way, a cut beside posts by
- * a stroke across the line. A vector the kind does not take, with no start, draws nothing.
+ * its size; things on its places, and their letters, by its shape; a queue's names, or else numbers
+ * left out where the places lie close; the option "It cannot be told"; gears by their shape, a gear
+ * apart, a driver's way untold and the gears' looks; each operation; the goal and
+ * each of its parameters; and each move the vector plays to a state — a jump by its way, a cut
+ * beside posts by a stroke across the line, a supposition and a change by their forms. A vector the
+ * kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined) return found;
+  if (vector.start === undefined || !isDrawn(vector)) return found;
   const read = line.read(vector.scene);
   if (!read.ok) return found;
   const scene = members(vector.scene);
@@ -58,7 +96,18 @@ export function things(vector: Sampled): ReadonlySet<string> {
     if (drawn(name, value)) found.add(`line ${name}`);
   const laid = layout(read.scene.line, PLAYED_AT);
   found.add(`shape ${laid.shape}`);
-  if (laid.labelled.includes(false)) found.add("numbers thinned");
+  if (holdsThings(read.scene.line)) found.add(`things on a ${laid.shape}`);
+  if (lettered(read.scene.line)) found.add(`letters on a ${laid.shape}`);
+  if (laid.names !== undefined) found.add("names under their pictures");
+  else if (laid.labelled.includes(false)) found.add("numbers thinned");
+  if (read.scene.line.untold !== null) found.add("the option untold");
+  const gears = read.scene.line.gears;
+  if (gears !== null) {
+    found.add(`gears on a ${laid.shape}`);
+    if (gears.apart.length > 0) found.add("a gear apart");
+    if (gears.way === null) found.add("a driver's way untold");
+    if (gears.looks !== null) found.add("gears' looks");
+  }
   const operations = Object.keys(members(scene.operations));
   for (const name of operations) found.add(`operation ${name}`);
   for (const [name, options] of Object.entries(members(scene.goal))) {
@@ -68,8 +117,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
   for (const step of vector.sequences.flat()) {
     if (step.state === undefined) continue;
     for (const [name, move] of Object.entries(members(step.move))) {
-      if (typeof move === "string") found.add(`move ${name} ${move}`);
+      if (name === "jump") found.add(`move ${name} ${String(move)}`);
       else if (name === "cut" && operations.includes("post")) found.add("move cut by a stroke");
+      else if (name === "suppose" || name === "change")
+        found.add(`move ${name} ${Object.keys(members(move)).join()}`);
       else found.add(`move ${name}`);
     }
   }

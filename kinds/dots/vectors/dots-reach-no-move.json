@@ -1,0 +1,26 @@
+{
+  "description": "A text is reached by sticks moved or laid: a scene that asks a text to reach and plays neither is refused, as no tap would meet its goal.",
+  "scene": {
+    "text": "2",
+    "box": [2, 3],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "reach": {
+        "text": "3"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/reach",
+        "message": "the operation move or lay, by which the sticks come to read as the text"
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "description": "The task cutting-paper-three-parts: paper of twelve squares, 4 by 4 with C3, C4, D3 and D4 cut out, cut along the lines into three parts of one shape. The goal asks how many squares each part has, 4, the task's key, read off the scene with the first way that parts it so: the three squares of four. Its cuts' graph, sixteen sides, passes the limit of states, so the sheet is only to look at.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "holes": ["C3", "C4", "D3", "D4"]
+    },
+    "operations": {},
+    "goal": {
+      "parts_alike_cells": {
+        "parts": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "cut": ["v2:A", "v2:B", "h2:1", "h2:2"]
+    }
+  }
+}

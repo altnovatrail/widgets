@@ -114,7 +114,7 @@ export function gallery(files: readonly string[], phone = false, kind = "cells")
   const about =
     kind === "cells"
       ? [
-          `Each scene vector of \`kinds/cells/vectors/\` that the kind takes, as given and, with \`+end\`, where its first sequence ends, laid at once; from both places of the canvas's eye, \`-table\` and \`-above\`, and turned off the place above by the learner's drag begun off the sheet, \`-turned\`; in Chromium, WebKit and Firefox, light and dark, the interface in Russian; the iframe ${width}, which sets where the eye first stands.`,
+          `Each scene vector of \`kinds/cells/vectors/\` that the kind takes, as given and, with \`+end\`, where its first sequence ends, laid at once; from both places of the canvas's eye, \`-table\` and \`-above\`, and turned off the place above by the learner's drag begun off the sheet, \`-turned\`, but a scene seen flat, which lies on the flat panel and is shot once, with no place in its name; in Chromium, WebKit and Firefox, light and dark, the interface in Russian; the iframe ${width}, which sets where the eye first stands.`,
           `With motion, \`${MOVING.vector}\`: \`+fold-<ms>-<phase>\`, frames of the fold along ${MOVING.line} from each place, in milliseconds since it began; \`+camera-<ms>\`, frames of the eye's move, named by the place it left.`,
         ]
       : [

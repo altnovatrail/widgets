@@ -1,0 +1,28 @@
+{
+  "description": "What the schema allows and the kind refuses of a count: the back row 1 and 2 cubes, the front row 2 and none, whose back left cube shows no face behind the taller towers in front of it and at its right, and holds up no cube a learner could tell it by.",
+  "scene": {
+    "building": {
+      "rows": [[1, 2], [2, 0]]
+    },
+    "ground": ["back-1", "back-2", "front-1"],
+    "box": [
+      {
+        "number": 5
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/building/rows",
+        "message": "a hidden cube that holds up a cube in sight"
+      }
+    ]
+  }
+}

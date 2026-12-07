@@ -1,0 +1,70 @@
+{
+  "description": "The task clocks-lamb-feeds-row: four clocks in a row show when Nils feeds the lambs — half past 4, half past 6, half past 8 and a \"?\" —, the hours between feeds the same. The key is half past 10, two hours on from half past 8, which the gate maps to the task's option \"10:30\". The scene plays nothing: the row is only to look at, and no state meets the goal.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "a",
+          "time": "4:30"
+        },
+        {
+          "id": "b",
+          "time": "6:30"
+        },
+        {
+          "id": "c",
+          "time": "8:30"
+        },
+        {
+          "id": "d",
+          "time": "?"
+        }
+      ],
+      "rows": [["a", "b", "c", "d"]]
+    },
+    "goal": {
+      "next": {
+        "row": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "d"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "c",
+            "by": 2
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": [10, 30],
+    "asks": "values",
+    "witness": {
+      "asked": "d",
+      "from": "c",
+      "start": [8, 30],
+      "by": 2,
+      "lands": [9, 10],
+      "time": [10, 30],
+      "long": 6,
+      "short": [10, 11]
+    }
+  }
+}

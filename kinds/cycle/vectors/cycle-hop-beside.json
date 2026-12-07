@@ -1,0 +1,45 @@
+{
+  "description": "A clock that turns beside the goal's own: the goal counts 2 hours back from clock A, which stands still, and clock B turns. No hop of B meets the goal or keeps the choice from meeting it: the key is the clock to choose that shows 11 o'clock, q.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "A", "time": "1:00" },
+        { "id": "B", "time": "1:00" },
+        { "id": "p", "time": "3:00" },
+        { "id": "q", "time": "11:00" }
+      ],
+      "rows": [["A", "B"], ["p", "q"]]
+    },
+    "operations": { "hop": { "clocks": ["B"] }, "choose": { "among": ["p", "q"] } },
+    "goal": { "earlier": { "from": "A", "hours": [2] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "B": 0 }, "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "hop": { "clock": "B", "by": -2 } },
+        "state": { "hops": { "B": -2 }, "chosen": null },
+        "goal": false
+      },
+      { "move": { "choose": "q" }, "state": { "hops": { "B": -2 }, "chosen": "q" }, "goal": true },
+      { "move": { "hop": { "clock": "A", "by": -2 } }, "refused": "not-turning" },
+      { "move": { "choose": "p" }, "state": { "hops": { "B": -2 }, "chosen": "p" }, "goal": false }
+    ]
+  ],
+  "proof": {
+    "key": ["q"],
+    "asks": "parts",
+    "witness": {
+      "from": "A",
+      "start": [1, 0],
+      "by": -2,
+      "lands": [12, 11],
+      "time": [11, 0],
+      "long": 12,
+      "short": [11],
+      "clocks": [{ "id": "p", "shows": [3, 0] }, { "id": "q", "shows": [11, 0] }]
+    }
+  }
+}

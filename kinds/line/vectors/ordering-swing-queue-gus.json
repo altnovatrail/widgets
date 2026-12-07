@@ -1,0 +1,194 @@
+{
+  "description": "The task ordering-swing-queue-gus: a queue of four with no picture, the front place 1, Abi, Gus, Yan and Liv hidden in Pip's box. Abi is first, Gus is just in front of Liv, Yan is not last: the goal asks where Gus stands, and the key is 3, the task's; its derivation tries Gus second, as the task's solution does — Liv third, Yan last —, and refuses it. The queue Abi, Yan, Gus, Liv put on the \"?\" meets the goal.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "abi": {
+          "picture": "girl",
+          "name": "Abi"
+        },
+        "gus": {
+          "picture": "boy",
+          "name": "Gus"
+        },
+        "yan": {
+          "picture": "boy",
+          "name": "Yan"
+        },
+        "liv": {
+          "picture": "girl",
+          "name": "Liv"
+        }
+      },
+      "holds": ["?", "?", "?", "?"],
+      "box": ["abi", "gus", "liv", "yan"],
+      "clues": [
+        {
+          "id": "abi-first",
+          "name": "abi",
+          "at": [1]
+        },
+        {
+          "id": "gus-liv",
+          "just-before": ["gus", "liv"]
+        },
+        {
+          "id": "yan-not-last",
+          "name": "yan",
+          "not": [4]
+        }
+      ]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "order": {
+        "where": "gus"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "abi"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "abi"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "yan"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "abi",
+            "2": "yan"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "gus"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "abi",
+            "2": "yan",
+            "3": "gus"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "liv"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "abi",
+            "2": "yan",
+            "3": "gus",
+            "4": "liv"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "name": "abi",
+          "lost": [2, 3, 4],
+          "left": [1],
+          "by": ["abi-first"]
+        },
+        {
+          "name": "gus",
+          "lost": [1, 4],
+          "left": [2, 3],
+          "by": ["gus-liv", "one-each"]
+        },
+        {
+          "name": "liv",
+          "lost": [1, 2],
+          "left": [3, 4],
+          "by": ["gus-liv"]
+        },
+        {
+          "name": "yan",
+          "lost": [1, 4],
+          "left": [2, 3],
+          "by": ["yan-not-last", "one-each"]
+        },
+        {
+          "name": "gus",
+          "lost": [2],
+          "left": [3],
+          "tried": [
+            {
+              "name": "liv",
+              "lost": [4],
+              "left": [3],
+              "by": ["gus-liv"]
+            },
+            {
+              "name": "yan",
+              "lost": [2, 3],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        },
+        {
+          "name": "liv",
+          "lost": [3],
+          "left": [4],
+          "by": ["gus-liv"]
+        },
+        {
+          "name": "yan",
+          "lost": [3],
+          "left": [2],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

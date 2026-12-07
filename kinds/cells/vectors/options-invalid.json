@@ -1,0 +1,83 @@
+{
+  "description": "Options the kind refuses: an ID not in kebab-case, one named twice, an option that sets no operations and shows no sheet, an operation the kind lacks, and a strip from a cell off the sheet. An option that does not read has its own errors alone: the goal is not read with it.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        }
+      },
+      "holds": {
+        "A2": "star"
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "A",
+        "operations": {}
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "Z9",
+            "arrows": ["right"]
+          }
+        }
+      },
+      {
+        "id": "c"
+      },
+      {
+        "id": "d",
+        "operations": {
+          "fly": {}
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "star"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options/0/id",
+        "message": "an ID in kebab-case, at most 12 characters"
+      },
+      {
+        "path": "/options/2/id",
+        "message": "an option named twice"
+      },
+      {
+        "path": "/options/2/operations/strip/from",
+        "message": "no cell Z9 on a sheet of 1 × 3"
+      },
+      {
+        "path": "/options/3",
+        "message": "an option sets operations, shows a sheet, or both"
+      },
+      {
+        "path": "/options/4/operations/fly",
+        "message": "no operation of the kind has this name"
+      }
+    ]
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "description": "The task balance-books-notebooks: one level balance, a book against three notebooks, and the things asked, two books and a notebook, on a pan of their own against the \"?\". The goal asks how many notebooks weigh as much as them, and the key is 7, the task's: each book on the pan of the \"?\" is put by the three notebooks of balance 1, one at a time, which leaves seven notebooks there. A thing off the pan of the \"?\", whose other pan is not known, is refused as no balance.",
+  "scene": {
+    "things": {
+      "book": {
+        "picture": "book"
+      },
+      "notebook": {
+        "picture": "notebook"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "book"
+          }
+        ],
+        "right": [
+          {
+            "thing": "notebook",
+            "count": 3
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "count": "notebook",
+      "as": [
+        {
+          "thing": "book",
+          "count": 2
+        },
+        {
+          "thing": "notebook"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "book",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "notebook",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "book",
+          "count": 2
+        },
+        {
+          "thing": "notebook",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "off": "book",
+          "balance": "?"
+        },
+        "refused": "no-balance"
+      },
+      {
+        "move": {
+          "swap": "book",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "book",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "notebook",
+                  "count": 3
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "book",
+              "count": 1
+            },
+            {
+              "thing": "notebook",
+              "count": 4
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "book",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "book",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "notebook",
+                  "count": 3
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "notebook",
+              "count": 7
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [7],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "swap": "book",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "book",
+          "balance": "?",
+          "by": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "book",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "notebook",
+                "count": 3
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "notebook",
+            "count": 7
+          }
+        ]
+      }
+    ]
+  }
+}

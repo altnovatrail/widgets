@@ -1,0 +1,163 @@
+{
+  "description": "The move check on a scene with no goal: the bands named are checked, in the scene's order whatever order the move names them in; others take their place; the very bands checked are let go, in another order too; a choice leaves them as they are. And what the kind refuses — no list, a list of none, a band twice, what is no band of the scene, and a pick, which a scene of bands does not play. A scene with no goal has nothing to prove.",
+  "scene": {
+    "lattice": {
+      "across": 10,
+      "down": 5,
+      "look": "pegs"
+    },
+    "bands": [
+      {
+        "id": "a",
+        "color": "red",
+        "corners": [[0, 0], [2, 0], [2, 2], [0, 2]]
+      },
+      {
+        "id": "b",
+        "color": "blue",
+        "corners": [[3, 0], [6, 0], [6, 1], [3, 1]]
+      },
+      {
+        "id": "c",
+        "color": "green",
+        "corners": [[8, 0], [9, 1], [8, 2], [7, 1]]
+      },
+      {
+        "id": "d",
+        "color": "orange",
+        "corners": [[1, 3], [3, 3], [4, 4], [2, 4]]
+      }
+    ],
+    "box": [1, 2, 3],
+    "operations": {
+      "check": {},
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "checked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "check": ["c", "a"]
+        },
+        "state": {
+          "checked": ["a", "c"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "check": ["b"]
+        },
+        "state": {
+          "checked": ["b"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "check": ["b"]
+        },
+        "state": {
+          "checked": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "check": ["d", "b", "a"]
+        },
+        "state": {
+          "checked": ["a", "b", "d"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "checked": ["a", "b", "d"],
+          "chosen": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "check": ["a", "d", "b"]
+        },
+        "state": {
+          "checked": [],
+          "chosen": 2
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "check": "a"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "check": []
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "check": ["a", "a"]
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "check": ["a", "e"]
+        },
+        "refused": "no-band"
+      },
+      {
+        "move": {
+          "check": [1]
+        },
+        "refused": "no-band"
+      },
+      {
+        "move": {
+          "check": ["a"],
+          "choose": 2
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

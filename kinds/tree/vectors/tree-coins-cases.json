@@ -1,0 +1,183 @@
+{
+  "description": "The moves of coins on two holders, a hand A of 5, 2, 1 and a purse of 10, 5, 5 labelled, a tray of three and a price of its own, 15: a take refused as no move, as no coin of a holder — a place past the hand, a holder the scene lacks, a holder's frame, a slot of the tray —, as taken, and with the tray full; a choice keeps the coins taken; grow is not the scene's; the fewest coins 2, the hand's 5 and the purse's 10, three coins of 5 paying too.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "hand",
+          "coins": [5, 2, 1]
+        },
+        {
+          "id": "purse",
+          "look": "purse",
+          "label": "Ben's purse",
+          "coins": [10, 5, 5]
+        }
+      ],
+      "tray": 3
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      }
+    ],
+    "moves": ["take", "choose"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "price": 15
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 3
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "take": "A.4"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "take": "C.1"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "take": "A"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "take": "tray.1"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "take": "A.01"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "take": "A.1"
+        },
+        "state": {
+          "taken": {
+            "A": [5]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "A.1"
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "taken": {
+            "A": [5]
+          },
+          "chosen": "2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "A": [5],
+            "purse": [5]
+          },
+          "chosen": "2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "A": [5],
+            "purse": [5, 5]
+          },
+          "chosen": "2"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "refused": "full"
+      },
+      {
+        "move": {
+          "grow": "root"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "take": "A.2",
+          "choose": "2"
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "take": "A.1"
+        },
+        {
+          "take": "purse.1"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "A": [5],
+          "purse": [10]
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

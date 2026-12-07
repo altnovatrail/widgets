@@ -1,0 +1,63 @@
+{
+  "description": "Options the kind refuses: a count of 6, no option of which is 6.",
+  "scene": {
+    "things": {
+      "bus": {
+        "picture": "bus"
+      },
+      "ship": {
+        "picture": "ship"
+      },
+      "car": {
+        "picture": "car"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      }
+    },
+    "levels": [
+      {
+        "label": "Go by",
+        "things": ["bus", "ship", "car"]
+      },
+      {
+        "label": "Take",
+        "things": ["kite", "drum"]
+      }
+    ],
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options",
+        "message": "an option whose ID is the count, in figures"
+      }
+    ]
+  }
+}

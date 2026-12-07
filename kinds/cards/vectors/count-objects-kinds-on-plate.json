@@ -1,0 +1,105 @@
+{
+  "description": "count-objects-kinds-on-plate: the kinds of fruit on the plate, each kind named once; 4, of 7 fruits.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "banana",
+            "label": "banana"
+          },
+          {
+            "id": "pear",
+            "label": "pear"
+          },
+          {
+            "id": "kiwi",
+            "label": "kiwi"
+          },
+          {
+            "id": "mango",
+            "label": "mango"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "holder": "plate",
+        "cards": [
+          {
+            "id": "g-banana-1",
+            "picture": "banana",
+            "signs": {
+              "kind": "banana"
+            }
+          },
+          {
+            "id": "g-banana-2",
+            "picture": "banana",
+            "signs": {
+              "kind": "banana"
+            }
+          },
+          {
+            "id": "g-banana-3",
+            "picture": "banana",
+            "signs": {
+              "kind": "banana"
+            }
+          },
+          {
+            "id": "g-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear"
+            }
+          },
+          {
+            "id": "g-kiwi-1",
+            "picture": "kiwi",
+            "signs": {
+              "kind": "kiwi"
+            }
+          },
+          {
+            "id": "g-kiwi-2",
+            "picture": "kiwi",
+            "signs": {
+              "kind": "kiwi"
+            }
+          },
+          {
+            "id": "g-mango-1",
+            "picture": "mango",
+            "signs": {
+              "kind": "mango"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "kinds": "kind"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "cards": ["g-banana-1", "g-pear-1", "g-kiwi-1", "g-mango-1"],
+      "values": ["banana", "pear", "kiwi", "mango"]
+    }
+  }
+}

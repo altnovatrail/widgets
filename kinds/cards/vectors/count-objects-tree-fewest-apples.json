@@ -1,0 +1,311 @@
+{
+  "description": "count-objects-tree-fewest-apples: the tree with the fewest apples, red and green, A 6, B 5, C 6, though B has the most red ones; B.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "apple",
+            "label": "apple"
+          },
+          {
+            "id": "green-apple",
+            "label": "green apple"
+          },
+          {
+            "id": "pear",
+            "label": "pear"
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "label": "fruit",
+        "values": [
+          {
+            "id": "apple",
+            "label": "apple"
+          },
+          {
+            "id": "pear",
+            "label": "pear"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "A",
+        "label": "A",
+        "holder": "tree",
+        "cards": [
+          {
+            "id": "A-apple-1",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "A-apple-2",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "A-green-apple-1",
+            "picture": "green-apple",
+            "signs": {
+              "kind": "green-apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "A-green-apple-2",
+            "picture": "green-apple",
+            "signs": {
+              "kind": "green-apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "A-green-apple-3",
+            "picture": "green-apple",
+            "signs": {
+              "kind": "green-apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "A-green-apple-4",
+            "picture": "green-apple",
+            "signs": {
+              "kind": "green-apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "A-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "pear"
+            }
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "holder": "tree",
+        "cards": [
+          {
+            "id": "B-apple-1",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "B-apple-2",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "B-apple-3",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "B-apple-4",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "B-apple-5",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "B-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "pear"
+            }
+          },
+          {
+            "id": "B-pear-2",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "pear"
+            }
+          },
+          {
+            "id": "B-pear-3",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "pear"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "C",
+        "holder": "tree",
+        "cards": [
+          {
+            "id": "C-apple-1",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "C-apple-2",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "C-apple-3",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "C-green-apple-1",
+            "picture": "green-apple",
+            "signs": {
+              "kind": "green-apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "C-green-apple-2",
+            "picture": "green-apple",
+            "signs": {
+              "kind": "green-apple",
+              "family": "apple"
+            }
+          },
+          {
+            "id": "C-green-apple-3",
+            "picture": "green-apple",
+            "signs": {
+              "kind": "green-apple",
+              "family": "apple"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "groups": ["A"]
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "groups": ["C"]
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "groups": ["B"]
+      },
+      {
+        "id": "o-ac",
+        "label": "A and C",
+        "groups": ["A", "C"]
+      },
+      {
+        "id": "o-same",
+        "label": "They all hold the same",
+        "groups": ["A", "B", "C"]
+      }
+    ],
+    "goal": {
+      "group-fewest": {
+        "sign": "family",
+        "is": "apple"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["o-b"],
+    "asks": "parts",
+    "witness": {
+      "cards": [
+        "A-apple-1",
+        "A-apple-2",
+        "A-green-apple-1",
+        "A-green-apple-2",
+        "A-green-apple-3",
+        "A-green-apple-4",
+        "B-apple-1",
+        "B-apple-2",
+        "B-apple-3",
+        "B-apple-4",
+        "B-apple-5",
+        "C-apple-1",
+        "C-apple-2",
+        "C-apple-3",
+        "C-green-apple-1",
+        "C-green-apple-2",
+        "C-green-apple-3"
+      ],
+      "groups": [
+        {
+          "group": "A",
+          "count": 6
+        },
+        {
+          "group": "B",
+          "count": 5
+        },
+        {
+          "group": "C",
+          "count": 6
+        }
+      ],
+      "option": "o-b"
+    }
+  }
+}

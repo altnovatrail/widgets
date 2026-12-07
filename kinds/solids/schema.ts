@@ -1,0 +1,902 @@
+// The JSON Schema 2020-12 of the kind solids: its root a scene, and under $defs a move, a state and
+// the form of a scene's key, with the parts they share. It follows the conventions of the module
+// format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the
+// kind refuses for a reason a schema cannot say — rows of unlike lengths, more cubes than the
+// kind's limit, an ID given twice, two things alike, a view given from a side that is not the
+// building's from it, a view or a side of the box the words give no caption, a view to look at or
+// a goal's view that is not one given from a side, a floor the ground does not tell, a building
+// that hides two cubes, a tower's top cube or room for a cube more, a wall the row cannot become,
+// a die that shows two faces alike or across, a flat face of a die seen from above alone or given
+// twice, the dots across asked of no flat face of "?", a goal no thing of the box answers or two
+// do — may still match it.
+import type { Json } from "../../cores/kind.js";
+import { searchKeySchema } from "../../cores/search.js";
+import { idPattern, maxIdLength, maxWords } from "../line/things.js";
+import { maxWall } from "./count.js";
+import { maxDots, outOfSight } from "./dice.js";
+import {
+  besideIdStart,
+  dieIdRefused,
+  maxBeside,
+  maxBox,
+  maxCard,
+  maxDice,
+  maxFaces,
+  maxPlaces,
+  maxRoom,
+  maxRows,
+  maxTower,
+  maxViews,
+  roomNames,
+  squarePattern,
+  viewIdEnd,
+} from "./scene.js";
+import { froms } from "./views.js";
+
+/** The version of the kind's schema: a new member a scene may give is its next minor version. */
+export const version = "1.3";
+
+/** The $id of the kind's schema at a version: a name, which need not resolve. */
+export function schemaId(at: string): string {
+  return `https://altnovatrail.github.io/widgets/kinds/solids/${at}/solids.schema.json`;
+}
+
+type Schema = { readonly [keyword: string]: Json };
+
+const sides = froms.filter((from) => from !== "top");
+
+// A member named and nothing said of it, for a condition on the root.
+const named = (description: string): Schema => ({ description });
+
+// The scene's goal is the goal of a building.
+const goalOfBuilding = {
+  properties: {
+    goal: {
+      description: "The goal of a building.",
+      $ref: "#/$defs/building-goal",
+      unevaluatedProperties: false,
+    },
+  },
+  required: ["goal"],
+} as const;
+
+const words = (description: string): Schema => ({
+  description,
+  type: "string",
+  minLength: 1,
+  maxLength: maxWords,
+  pattern: "\\S",
+});
+
+// A member a scene gives, nothing said of it, for a condition that it is there.
+const has = (member: string): Schema => ({
+  description: `The member ${member}.`,
+  properties: { [member]: named(`The member ${member}.`) },
+  required: [member],
+});
+
+const dots = (description: string): Schema => ({ description, $ref: "#/$defs/dots" });
+
+const dieId: Schema = {
+  description:
+    "The die's ID, which begins with no face or box, the other parts of its panel, and ends in no face's name, so that no die is another's face.",
+  $ref: "#/$defs/id",
+  not: { description: "Another part's start, or a face's end.", pattern: dieIdRefused.source },
+};
+const dieLabel = words("Its caption in the lesson's language, as a task names a die.");
+
+const id = (description: string): Schema => ({ description, $ref: "#/$defs/id" });
+const from = (description: string): Schema => ({ description, $ref: "#/$defs/from" });
+
+// A view the scene lays, of one form: its members beside the ID and the label every form has.
+const view = (
+  description: string,
+  properties: Schema,
+  required: readonly string[],
+  more: Schema = {},
+): Schema => ({
+  description,
+  type: "object",
+  properties: {
+    id: {
+      description:
+        "The view's ID; its part is view-<id>, each square of its grid view-<id>-<column>-<level>.",
+      $ref: "#/$defs/view-id",
+    },
+    ...properties,
+    label: words(
+      "The view's caption in the lesson's language, in place of the scene's words for its side.",
+    ),
+  },
+  required: ["id", ...required],
+  ...more,
+});
+
+const label = words("The view's caption.");
+
+// A goal that needs a member of the scene: no scene of that goal without it.
+const needs = (goal: string, member: string, description: string): Schema => ({
+  description,
+  not: {
+    description: `The goal ${goal} with no ${member}.`,
+    properties: {
+      goal: {
+        description: "The goal.",
+        $ref: `#/$defs/${goal}-goal`,
+        unevaluatedProperties: false,
+      },
+    },
+    required: ["goal"],
+    not: {
+      description: `The member ${member}.`,
+      properties: { [member]: named(`The member ${member}.`) },
+      required: [member],
+    },
+  },
+});
+
+export function solidsSchema(): Schema {
+  return {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    $id: schemaId(version),
+    title: "A scene of the widget kind solids",
+    description:
+      "A building of cubes on a floor of squares, its towers in one or two rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of Pip's cards; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; Pip's box, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, or the dots across from a face, on the faces in sight or on those out of sight. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+    type: "object",
+    properties: {
+      building: {
+        description:
+          "The building, with an arrow at its front where the words give one; none where the goal asks which building it is.",
+        type: "object",
+        properties: {
+          rows: { description: "Its towers.", $ref: "#/$defs/rows" },
+          label: words("Its caption in the lesson's language, as a task names whose it is."),
+        },
+        required: ["rows"],
+        unevaluatedProperties: false,
+      },
+      beside: {
+        description: `Buildings beside the building, at most ${maxBeside}, as a task lays two: the count counts their cubes too, and a wall may be made like one; each tower of one its part <id>-<row>-<place>.`,
+        type: "array",
+        items: {
+          description: "A building beside, by an ID of its own.",
+          type: "object",
+          properties: {
+            id: {
+              description:
+                "The building's ID, which begins with no view, box or plan, the other parts of the panel.",
+              $ref: "#/$defs/id",
+              not: { description: "Another part's start.", pattern: besideIdStart.source },
+            },
+            rows: { description: "Its towers.", $ref: "#/$defs/rows" },
+            label: words("Its caption in the lesson's language."),
+          },
+          required: ["id", "rows"],
+          unevaluatedProperties: false,
+        },
+        minItems: 1,
+        maxItems: maxBeside,
+      },
+      ground: {
+        description:
+          'The squares the statement names the building stands on, each holding a cube and no cube elsewhere: "row", every building one row of towers with a cube on each place, or the squares by their towers\' parts. The count and the plan rest on it, and with it a building may hide one cube at most, under a cube in sight.',
+        oneOf: [
+          { description: "One row of towers.", const: "row" },
+          {
+            description: "The squares named.",
+            type: "array",
+            items: { description: "A square, by its tower's part.", $ref: "#/$defs/tower" },
+            minItems: 1,
+            maxItems: maxRows * maxPlaces,
+            uniqueItems: true,
+          },
+        ],
+      },
+      plan: {
+        description:
+          "The plan is laid: the floor's squares seen from above, the ground framed, each square of it a learner writes a card's number on.",
+        const: true,
+      },
+      views: {
+        description:
+          "The views the scene lays beside the building, in the order the panel lays them.",
+        type: "array",
+        items: {
+          description: "A view, by an ID of its own.",
+          oneOf: [
+            view(
+              "An empty grid a learner paints, one column for each place or row as the eye meets them, as high as the building's tallest tower, or from above a row of squares for each row of the building, 1 the front.",
+              {
+                from: from("Where the view is seen from."),
+                paint: { description: "The grid is to paint.", const: true },
+              },
+              ["from", "paint"],
+            ),
+            view(
+              'A view asked, a dashed box with "?", only to look at.',
+              {
+                from: from("Where the view is seen from."),
+                ask: { description: "The view is asked.", const: true },
+              },
+              ["from", "ask"],
+            ),
+            view(
+              "A view given from a side, its side named or not; one named is the building's view from it, and one not named has a label, its only caption.",
+              {
+                from: {
+                  description: "The side it is seen from, where the scene names it.",
+                  enum: sides,
+                },
+                shows: { description: "Its columns.", $ref: "#/$defs/shows" },
+              },
+              ["shows"],
+              {
+                anyOf: [
+                  {
+                    description: "Its side named.",
+                    properties: { from: { description: "The side.", enum: sides } },
+                    required: ["from"],
+                  },
+                  {
+                    description: "A label of its own.",
+                    properties: { label },
+                    required: ["label"],
+                  },
+                ],
+              },
+            ),
+            view(
+              "A view given from above, the building's.",
+              { top: { description: "Its squares.", $ref: "#/$defs/top" } },
+              ["top"],
+            ),
+          ],
+          unevaluatedProperties: false,
+        },
+        minItems: 1,
+        maxItems: maxViews,
+      },
+      box: {
+        description:
+          "Pip's box: the things a tap chooses among, in the order the box shows them and a task lays its options, no two alike; each its part box-<id>.",
+        type: "array",
+        items: {
+          description:
+            "A picture of a building, a side or a building, by an ID of its own, or a card of a number.",
+          oneOf: [
+            {
+              description: "A view from a side.",
+              type: "object",
+              properties: {
+                id: id("The picture's ID."),
+                shows: { description: "Its columns.", $ref: "#/$defs/shows" },
+              },
+              required: ["id", "shows"],
+            },
+            {
+              description: "A view from above.",
+              type: "object",
+              properties: {
+                id: id("The picture's ID."),
+                top: { description: "Its squares.", $ref: "#/$defs/top" },
+              },
+              required: ["id", "top"],
+            },
+            {
+              description: "A side, or above, in words: its label, or the scene's caption of it.",
+              type: "object",
+              properties: {
+                id: id("The side's ID."),
+                side: from("The side, or above."),
+                label: words("The side's words in the lesson's language."),
+              },
+              required: ["id", "side"],
+            },
+            {
+              description: "A building.",
+              type: "object",
+              properties: {
+                id: id("The building's ID."),
+                rows: { description: "Its towers.", $ref: "#/$defs/rows" },
+                front: {
+                  description:
+                    "Where its front is drawn: at the left, as a task's pictures may lay a building; at the bottom where left out.",
+                  const: "left",
+                },
+              },
+              required: ["id", "rows"],
+            },
+            {
+              description:
+                "A card of a number, with no ID of its own: its ID is its number in figures, its part box-<number>.",
+              type: "object",
+              properties: {
+                number: {
+                  description: "The number.",
+                  type: "integer",
+                  minimum: 0,
+                  maximum: maxCard,
+                },
+              },
+              required: ["number"],
+            },
+          ],
+          unevaluatedProperties: false,
+        },
+        minItems: 1,
+        maxItems: maxBox,
+      },
+      words: {
+        description:
+          "The scene's words in the lesson's language, since the widget knows no language: the arrow's, where the building has an arrow at its front, and the caption of each side or above that a view with no label of its own is seen from.",
+        type: "object",
+        properties: {
+          arrow: words("The word at the arrow, at the front."),
+          ...Object.fromEntries(
+            froms.map((f) => [
+              f,
+              words(`The caption of a view ${f === "top" ? "from above" : `from the ${f}`}.`),
+            ]),
+          ),
+        },
+        unevaluatedProperties: false,
+      },
+      room: {
+        description:
+          "The sides and above whose grids the panel keeps room for, and the plan, so that a view or a plan another scene lays there moves no part, each once.",
+        type: "array",
+        items: { description: "A side, above, or the plan.", enum: [...roomNames] },
+        minItems: 1,
+        maxItems: maxRoom,
+        uniqueItems: true,
+      },
+      look: {
+        description:
+          "The view given from a side that the eye's view is laid beside, its first column that differs ringed, once the move look puts the eye at a side; with it the building may be looked at.",
+        $ref: "#/$defs/id",
+      },
+      dice: {
+        description: `Dice standing still, in place of a building, at most ${maxDice}: each a standard die, its faces across adding up to 7, in view with its top, front and right in sight, or seen from above alone; its part is its ID, each face in sight <id>-top, <id>-front, <id>-right.`,
+        type: "array",
+        items: {
+          description: "A die, by an ID of its own.",
+          oneOf: [
+            {
+              description: "In view: its three faces in sight, no two alike and no two across.",
+              type: "object",
+              properties: {
+                id: dieId,
+                top: dots("The dots on its top."),
+                front: dots("The dots on its front."),
+                right: dots("The dots on its right."),
+                label: dieLabel,
+              },
+              required: ["id", "top", "front", "right"],
+            },
+            {
+              description: "Seen from above alone.",
+              type: "object",
+              properties: {
+                id: dieId,
+                face: dots("The dots on its top, the one face in sight."),
+                label: dieLabel,
+              },
+              required: ["id", "face"],
+            },
+          ],
+          unevaluatedProperties: false,
+        },
+        minItems: 1,
+        maxItems: maxDice,
+      },
+      faces: {
+        description: `Flat faces beside the dice, at most ${maxFaces}: each a face out of sight of a die in view, once, "?" or its dots; its part face-<id>.`,
+        type: "array",
+        items: {
+          description: "A flat face, by an ID of its own.",
+          type: "object",
+          properties: {
+            id: id("The face's ID."),
+            of: id("The die's ID."),
+            face: { description: "Which face of the die.", enum: [...outOfSight] },
+            label: words("Its caption in the lesson's language."),
+            dots: {
+              description: 'Its dots are laid; "?" stands on it where left out.',
+              const: true,
+            },
+          },
+          required: ["id", "of", "face", "label"],
+          unevaluatedProperties: false,
+        },
+        minItems: 1,
+        maxItems: maxFaces,
+      },
+      suppose: {
+        description:
+          'The move suppose lays dots on a flat face of "?", as a fork\'s options play it, and the next move clears them.',
+        const: true,
+      },
+      goal: {
+        description:
+          "Which thing of Pip's box answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, or how many dots a die has across from a face or on the faces in sight or out of sight. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the plan's key is the fewest moves to it.",
+        oneOf: [
+          { description: "The picture of a side.", $ref: "#/$defs/view-goal" },
+          { description: "The side of a view.", $ref: "#/$defs/side-goal" },
+          { description: "The building of the views.", $ref: "#/$defs/building-goal" },
+          { description: "How many cubes.", $ref: "#/$defs/count-goal" },
+          { description: "The plan filled.", $ref: "#/$defs/plan-goal" },
+          { description: "How many cubes make a wall.", $ref: "#/$defs/complete-goal" },
+          { description: "The dots across from a face.", $ref: "#/$defs/opposite-goal" },
+          { description: "The dots in sight.", $ref: "#/$defs/seen-goal" },
+          { description: "The dots out of sight.", $ref: "#/$defs/hidden-goal" },
+        ],
+        unevaluatedProperties: false,
+      },
+    },
+    dependentRequired: {
+      goal: ["box"],
+      look: ["building"],
+      beside: ["building"],
+      ground: ["building"],
+      plan: ["ground"],
+      faces: ["dice"],
+      suppose: ["faces"],
+    },
+    allOf: [
+      needs("count", "ground", "The count rests on the ground the statement names."),
+      needs("plan", "plan", "The goal of the plan asks the plan laid."),
+      needs("opposite", "dice", "The dots across from a face are a die's."),
+      needs("seen", "dice", "The dots in sight are the dice's."),
+      needs("hidden", "dice", "The dots out of sight are the dice's."),
+      {
+        description: "The dots out of sight ask every die in view.",
+        not: {
+          description: "The goal of the dots out of sight beside a die seen from above alone.",
+          properties: {
+            goal: {
+              description: "The goal.",
+              $ref: "#/$defs/hidden-goal",
+              unevaluatedProperties: false,
+            },
+            dice: {
+              description: "The dice.",
+              contains: { description: "A die seen from above alone.", not: has("top") },
+            },
+          },
+          required: ["goal", "dice"],
+        },
+      },
+    ],
+    oneOf: [
+      {
+        description: "A building, and no goal of a building, and no dice.",
+        properties: { building: named("The building.") },
+        required: ["building"],
+        not: {
+          description: "A goal of a building, or dice.",
+          anyOf: [goalOfBuilding, has("dice")],
+        },
+      },
+      {
+        description:
+          "Dice in place of a building: no building, views or room, and a goal of dice where the scene gives one.",
+        properties: {
+          dice: named("The dice."),
+          goal: {
+            description: "A goal of dice.",
+            anyOf: [
+              { description: "The dots across.", $ref: "#/$defs/opposite-goal" },
+              { description: "The dots in sight.", $ref: "#/$defs/seen-goal" },
+              { description: "The dots out of sight.", $ref: "#/$defs/hidden-goal" },
+            ],
+          },
+        },
+        required: ["dice"],
+        not: {
+          description: "A building, views or room.",
+          anyOf: [has("building"), has("views"), has("room")],
+        },
+      },
+      {
+        description:
+          "The goal of a building, no building, and views each given from a side named or from above, which the building of the box gives.",
+        properties: {
+          ...goalOfBuilding.properties,
+          views: {
+            description: "The views given.",
+            items: {
+              description: "A view given from a side named or from above.",
+              anyOf: [
+                {
+                  description: "From a side named.",
+                  properties: { shows: named("Its columns."), from: named("Its side.") },
+                  required: ["shows", "from"],
+                },
+                {
+                  description: "From above.",
+                  properties: { top: named("Its squares.") },
+                  required: ["top"],
+                },
+              ],
+            },
+          },
+        },
+        required: ["goal", "views"],
+        not: { description: "A building, or dice.", anyOf: [has("building"), has("dice")] },
+      },
+    ],
+    unevaluatedProperties: false,
+    $defs: {
+      id: {
+        description: `An ID of a view or of a picture of Pip's box: kebab-case, at most ${maxIdLength} characters.`,
+        type: "string",
+        pattern: idPattern.source,
+        maxLength: maxIdLength,
+      },
+      "view-id": {
+        description:
+          "A view's ID: an ID that does not end in two numbers, so that no view's part is a square's of another view.",
+        $ref: "#/$defs/id",
+        not: { description: "Two numbers at the end.", pattern: viewIdEnd.source },
+      },
+      from: {
+        description: "Where a view is seen from: a side of the building, or above it.",
+        enum: [...froms],
+      },
+      rows: {
+        description: `A building's towers: rows from the back, ${maxRows} at most, the front row last, each of as many places from the left, each place how many cubes stand on its square; 1 to 10 cubes in all.`,
+        type: "array",
+        items: {
+          description: "A row of towers, places from the left.",
+          type: "array",
+          items: {
+            description: "How many cubes stand on the place's square.",
+            type: "integer",
+            minimum: 0,
+            maximum: maxTower,
+          },
+          minItems: 1,
+          maxItems: maxPlaces,
+        },
+        minItems: 1,
+        maxItems: maxRows,
+      },
+      "view-goal": {
+        description:
+          "Which picture of the box shows the building from a side or from above: met where it is chosen, or where a grid of that side is painted as the view shows.",
+        type: "object",
+        properties: { view: from("The side, or above.") },
+        required: ["view"],
+      },
+      "side-goal": {
+        description:
+          "Which side of the box names where a view given with no side named is seen from: met where it is chosen.",
+        type: "object",
+        properties: { side: id("The view's ID.") },
+        required: ["side"],
+      },
+      "building-goal": {
+        description:
+          "Which building of the box gives every view the scene lays: met where it is chosen.",
+        type: "object",
+        properties: { building: { description: "The building asked.", const: true } },
+        required: ["building"],
+      },
+      "count-goal": {
+        description:
+          "How many cubes the building and the buildings beside it have, the hidden ones too: met where the card of that number is chosen.",
+        type: "object",
+        properties: { count: { description: "The count asked.", const: true } },
+        required: ["count"],
+      },
+      "plan-goal": {
+        description:
+          "The plan filled: met where each square of the ground holds its tower's height, the key the fewest moves to it. No card is chosen on its scene.",
+        type: "object",
+        properties: { plan: { description: "The plan asked.", const: true } },
+        required: ["plan"],
+      },
+      "complete-goal": {
+        description:
+          "How many cubes make the building's one row of towers a wall, at least as long as the row and as high as its tallest tower: met where the card of that number is chosen, or where the cubes added make the wall.",
+        type: "object",
+        properties: {
+          complete: {
+            description: "The wall: its length and height, or the wall of a building beside.",
+            oneOf: [
+              {
+                description: "A wall of a length and a height.",
+                type: "object",
+                properties: {
+                  length: {
+                    description: "How many towers long, a place past the row a tower of its own.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxPlaces,
+                  },
+                  height: {
+                    description: "How many cubes high.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxWall,
+                  },
+                },
+                required: ["length", "height"],
+              },
+              {
+                description: "The wall of a building beside, one row of towers as high each.",
+                type: "object",
+                properties: { to: id("The building beside, by its ID.") },
+                required: ["to"],
+              },
+            ],
+            unevaluatedProperties: false,
+          },
+        },
+        required: ["complete"],
+      },
+      "opposite-goal": {
+        description:
+          'How many dots are on a flat face of "?", across from a face of its die in sight, the two adding up to 7: met where the card of that number is chosen.',
+        type: "object",
+        properties: { opposite: id("The flat face's ID.") },
+        required: ["opposite"],
+      },
+      "seen-goal": {
+        description:
+          "How many dots the faces of the dice in sight have in all: met where the card of that number is chosen.",
+        type: "object",
+        properties: { seen: { description: "The dots in sight asked.", const: true } },
+        required: ["seen"],
+      },
+      "hidden-goal": {
+        description:
+          "How many dots the faces of the dice out of sight have in all, each die in view: met where the card of that number is chosen.",
+        type: "object",
+        properties: { hidden: { description: "The dots out of sight asked.", const: true } },
+        required: ["hidden"],
+      },
+      dots: {
+        description: "The dots on a face of a die.",
+        type: "integer",
+        minimum: 1,
+        maximum: maxDots,
+      },
+      tower: {
+        description: `A tower's part, a square of a building's floor: back or front, the front alone on a building of one row, and its place from the left, 1 to ${maxPlaces}.`,
+        type: "string",
+        pattern: squarePattern.source,
+      },
+      "card-id": {
+        description: "A card's ID: its number in figures.",
+        type: "string",
+        pattern: "^(0|[1-9][0-9]?)$",
+      },
+      shows: {
+        description:
+          "A view from a side: how high each column is, from the left as the eye sees it.",
+        type: "array",
+        items: {
+          description: "A column's height in squares.",
+          type: "integer",
+          minimum: 0,
+          maximum: maxTower,
+        },
+        minItems: 1,
+        maxItems: maxPlaces,
+      },
+      top: {
+        description:
+          "A view from above: rows of squares from the back, each of as many from the left, 1 where a tower stands and 0 where none.",
+        type: "array",
+        items: {
+          description: "A row of squares, from the left.",
+          type: "array",
+          items: { description: "Whether a tower stands there.", enum: [0, 1] },
+          minItems: 1,
+          maxItems: maxPlaces,
+        },
+        minItems: 1,
+        maxItems: maxRows,
+      },
+      square: {
+        description:
+          "A square of a grid: its column from the left and its level from the floor, from above its row, 1 the front.",
+        type: "string",
+        pattern: `^[1-${maxPlaces}]-[1-${maxTower}]$`,
+      },
+      move: {
+        description:
+          "A tap on a square of a grid to paint, which paints it or empties it, or on a thing of Pip's box, which chooses it, the one chosen again let go; the eye put at a side, on a scene that names a view to look at; a card's number written on a square of the plan; a cube put on a tower of a wall; or dots supposed on a flat face.",
+        oneOf: [
+          {
+            description: "A tap on a square of a grid to paint.",
+            type: "object",
+            properties: {
+              paint: {
+                description: "The square's part, view-<id>-<column>-<level>.",
+                type: "string",
+                pattern: `^view-${idPattern.source.slice(1, -1)}-[1-${maxPlaces}]-[1-${maxTower}]$`,
+                maxLength: "view-".length + maxIdLength + "-1-1".length,
+              },
+            },
+            required: ["paint"],
+            maxProperties: 1,
+          },
+          {
+            description: "A tap on a thing of Pip's box.",
+            type: "object",
+            properties: {
+              choose: {
+                description: "The thing, by its ID.",
+                anyOf: [id("A thing's ID."), { description: "A card's.", $ref: "#/$defs/card-id" }],
+              },
+            },
+            required: ["choose"],
+            maxProperties: 1,
+          },
+          {
+            description: "The eye put at a side.",
+            type: "object",
+            properties: { look: { description: "The side.", enum: sides } },
+            required: ["look"],
+            maxProperties: 1,
+          },
+          {
+            description:
+              "A tap on a square of the plan and then on a card: its number written there, in place of the one before.",
+            type: "object",
+            properties: {
+              fill: {
+                description: "The square and the number.",
+                type: "object",
+                properties: {
+                  at: { description: "The square, by its tower's part.", $ref: "#/$defs/tower" },
+                  number: {
+                    description: "The card's number.",
+                    type: "integer",
+                    minimum: 0,
+                    maximum: maxCard,
+                  },
+                },
+                required: ["at", "number"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["fill"],
+            maxProperties: 1,
+          },
+          {
+            description: "A cube put on a tower of a wall, up to the wall's height.",
+            type: "object",
+            properties: {
+              add: {
+                description: "The tower, by its part, a place past the row's end too.",
+                type: "string",
+                pattern: `^front-[1-${maxPlaces}]$`,
+              },
+            },
+            required: ["add"],
+            maxProperties: 1,
+          },
+          {
+            description:
+              'Dots supposed on a flat face of "?", which no tap makes: the same again leaves them, and the next move clears them.',
+            type: "object",
+            properties: {
+              suppose: {
+                description: "The face and the dots.",
+                $ref: "#/$defs/supposed",
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["suppose"],
+            maxProperties: 1,
+          },
+        ],
+      },
+      supposed: {
+        description: "Dots supposed on a flat face.",
+        type: "object",
+        properties: {
+          face: id("The flat face's ID."),
+          dots: dots("The dots supposed."),
+        },
+        required: ["face", "dots"],
+      },
+      state: {
+        description:
+          "The squares painted on each grid to paint, the thing chosen and the side the building is looked at from; on a scene that lays the plan, the numbers written on it; on a scene whose goal is a wall, the cubes added; and on a scene that names the supposition, the dots supposed.",
+        type: "object",
+        properties: {
+          painted: {
+            description:
+              "For each grid to paint, by its view's ID, the squares painted, by column and then by level.",
+            type: "object",
+            propertyNames: { description: "A view's ID.", $ref: "#/$defs/id" },
+            additionalProperties: {
+              description: "The squares painted.",
+              type: "array",
+              items: { description: "A square.", $ref: "#/$defs/square" },
+              maxItems: maxPlaces * maxTower,
+              uniqueItems: true,
+            },
+            maxProperties: maxViews,
+          },
+          chosen: {
+            description: "The thing of Pip's box chosen, or null where none is.",
+            anyOf: [
+              id("The thing chosen."),
+              { description: "The card chosen.", $ref: "#/$defs/card-id" },
+              { description: "None.", type: "null" },
+            ],
+          },
+          eye: {
+            description:
+              "The side the building is looked at from, its view laid beside the scene's; null before any look, the building drawn from the front.",
+            enum: [null, ...sides],
+          },
+          filled: {
+            description:
+              "The number written on each square of the ground, by its tower's part, in the order of the floor — rows from the back, places from the left —, empty where none is.",
+            type: "object",
+            propertyNames: { description: "A square.", $ref: "#/$defs/tower" },
+            additionalProperties: {
+              description: "The number, as high as a tower may be.",
+              type: "integer",
+              minimum: 1,
+              maximum: maxTower,
+            },
+            maxProperties: maxRows * maxPlaces,
+          },
+          added: {
+            description:
+              "The cubes put on each tower of the wall, by its part, in the order of its places, empty where none is.",
+            type: "object",
+            propertyNames: {
+              description: "A tower of the wall.",
+              type: "string",
+              pattern: `^front-[1-${maxPlaces}]$`,
+            },
+            additionalProperties: {
+              description: "How many cubes.",
+              type: "integer",
+              minimum: 1,
+              maximum: maxWall,
+            },
+            maxProperties: maxPlaces,
+          },
+          supposed: {
+            description:
+              "On a scene that names the supposition, the dots supposed on a flat face, or null where none are.",
+            anyOf: [
+              { description: "The dots supposed.", $ref: "#/$defs/supposed" },
+              { description: "None.", type: "null" },
+            ],
+            unevaluatedProperties: false,
+          },
+        },
+        required: ["painted", "chosen", "eye"],
+      },
+      key: {
+        description:
+          "The key of a scene, the form of the kind solver's proof: the part of the thing of Pip's box that answers the goal, the one ID of the key; how many cubes there are or make a wall, read off the scene, or the fewest moves to the plan filled; or unreachable, where no moves reach it.",
+        oneOf: [
+          // The search core's whole number and its unreachable.
+          ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,
+          {
+            description: "The part of the thing that answers, the one ID of the key.",
+            type: "array",
+            items: {
+              description: 'A thing\'s part, "box-<id>".',
+              type: "string",
+              pattern: `^box-${idPattern.source.slice(1)}`,
+            },
+            minItems: 1,
+            maxItems: 1,
+          },
+        ],
+      },
+    },
+  };
+}

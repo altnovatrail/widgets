@@ -1,0 +1,149 @@
+{
+  "description": "The task shape-sums-triangle-then-star of Сам with Pip's box: row 1, a blue triangle + 6 = 10; row 2, the triangle + a green star = 13; the \"?\" the star; the box 3, 4, 7, 9 and 13, the answer and the task's traps. The key is 9, the module's, its witness the triangle 4 by row 1, then the star 9 by row 2. The child writes 4 in the triangle and 9 in the star, nothing of it checked; a tap on 4, the triangle's number, meets nothing, and on 9 meets the goal.",
+  "scene": {
+    "things": {
+      "triangle": {
+        "shape": "triangle",
+        "color": "blue"
+      },
+      "star": {
+        "shape": "star",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "number": 6
+          }
+        ],
+        "right": [
+          {
+            "number": 10
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "star"
+          }
+        ],
+        "right": [
+          {
+            "number": 13
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [3, 4, 7, 9, 13],
+    "goal": {
+      "weight": [
+        {
+          "thing": "star"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "shape": "triangle",
+            "number": 4
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "triangle": 4
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "star",
+            "number": 9
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "triangle": 4,
+            "star": 9
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4,
+          "values": {
+            "triangle": 4,
+            "star": 9
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "chosen": 9,
+          "values": {
+            "triangle": 4,
+            "star": 9
+          },
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "row": 1,
+          "thing": "triangle",
+          "number": 4
+        },
+        {
+          "row": 2,
+          "thing": "star",
+          "number": 9
+        }
+      ]
+    }
+  }
+}

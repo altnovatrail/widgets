@@ -1,0 +1,38 @@
+{
+  "description": "Two dice in view whose faces in sight hold 30 dots: past 20, the greatest card's number, so the goal of the dots in sight is refused.",
+  "scene": {
+    "dice": [
+      {
+        "id": "a",
+        "top": 6,
+        "front": 5,
+        "right": 4
+      },
+      {
+        "id": "b",
+        "top": 6,
+        "front": 4,
+        "right": 5
+      }
+    ],
+    "box": [
+      {
+        "number": 20
+      }
+    ],
+    "goal": {
+      "seen": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "a number of 20 at most, as a card's"
+      }
+    ]
+  }
+}

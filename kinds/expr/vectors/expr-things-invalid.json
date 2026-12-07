@@ -1,0 +1,39 @@
+{
+  "description": "Rule cards against the schema: a turned machine, a chain's member, beside them; a card that turns a bead into four; a row of a thing the scene does not name — each refused at its place.",
+  "scene": {
+    "things": {
+      "red": {
+        "bead": "red"
+      }
+    },
+    "rules": {
+      "cards": [
+        {
+          "from": "red",
+          "to": ["red", "red", "red", "red"]
+        }
+      ],
+      "row": ["red", "green"]
+    },
+    "turned": [null]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/turned",
+        "message": "a member of a chain alone"
+      },
+      {
+        "path": "/rules/cards/0/to",
+        "message": "an array of 1 to 3 items"
+      },
+      {
+        "path": "/rules/row/1",
+        "message": "the ID of a thing the scene's things name"
+      }
+    ]
+  }
+}

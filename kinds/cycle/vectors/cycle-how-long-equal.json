@@ -1,0 +1,36 @@
+{
+  "description": "The goal how-long between two clocks that show one time, 4 o'clock: no hours apart and a whole turn apart are one picture, so the scene is refused, at the clock counted to.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "4:00"
+        },
+        {
+          "id": "B",
+          "time": "4:00"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "goal": {
+      "how-long": {
+        "from": "A",
+        "to": "B"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/how-long/to",
+        "message": "a clock that shows another time than the one the hours are counted from"
+      }
+    ]
+  }
+}

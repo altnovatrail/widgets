@@ -1,0 +1,292 @@
+/* The panel of logic: the row of places with their numbers, the table with its outline, its
+   hairlines and the ground of its heads, the slots, a slot a tap fills dashed, the names and the
+   words of the scene, the hairlines and caption of Pip's box; a pair the scene gives in the ink,
+   one a fill made in the ink too, a supposition's and what follows from it faded; the bar's line;
+   the solver's showings in its green — a tick, a cross, a name or a picture in a slot, a try's own
+   steps faded, the line of a step under the panel —; the marks over them — the answer's item of
+   Pip's box and a pair of another match, the places or cells of the clue a supposition breaks,
+   the item chosen, the slot chosen, a lesson's parts and its next tap, the tutor's highlights and
+   the keys' cursor —; and the skeleton the document shows before its first frame. A thing is
+   painted by the shared look of a thing, a creature by the shared look of a creature, in the
+   light theme and the dark one, which init and settings choose by data-theme on
+   the root; the look of a thing reads the surface, the track and the violet here beside the ink.
+   No font is fetched: the system's own faces serve. */
+@import "../things.css";
+@import "../creatures.css";
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5d6862;
+  --hair: #dadfd6;
+  --track: #8a948e;
+  --sheet: #ffffff;
+  --heads: #f1f3ee;
+  --grid: #d3dad2;
+  --frame: #8a948e;
+  --slot: #ffffff;
+  --violet: #6844d4;
+  --violet-band: rgba(104, 68, 212, 0.12);
+  --blue: #0071e3;
+  --red: #d23f2a;
+  --amber: #d9881a;
+  --green: #1d7a52;
+  --green-band: rgba(29, 122, 82, 0.14);
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --hair: #2d3531;
+  --track: #7d8882;
+  --sheet: #1f2623;
+  --heads: #262e2a;
+  --grid: #39423d;
+  --frame: #7d8882;
+  --slot: #232b27;
+  --violet: #a98cff;
+  --violet-band: rgba(169, 140, 255, 0.18);
+  --blue: #4f9bff;
+  --red: #ff7a5f;
+  --amber: #ffb04a;
+  --green: #3fae7a;
+  --green-band: rgba(63, 174, 122, 0.2);
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* Before init the theme is unknown, so the host's page shows through. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms; the
+   keys' cursor is its own mark, so the panel shows no outline of focus, a click's either, which
+   Chromium draws round an SVG it focuses by the pointer. */
+.logic {
+  display: block;
+}
+.logic svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.logic svg:focus {
+  outline: none;
+}
+/* A creature takes no touch, as a thing takes none: the panel's targets are its parts. */
+.creature {
+  pointer-events: none;
+}
+/* The table: its outline its only frame, hairlines between its rows and columns, the heads on a
+   ground of their own, the cells empty for the pen. */
+.sheet {
+  fill: var(--sheet);
+}
+.heads {
+  fill: var(--heads);
+}
+.grid {
+  fill: var(--grid);
+}
+.frame {
+  fill: none;
+  stroke: var(--frame);
+  stroke-width: 1.5px;
+}
+/* A slot, framed whole; one a tap fills dashed, as a place to fill is. */
+.slot {
+  fill: var(--slot);
+  stroke: var(--frame);
+  stroke-width: 1.5px;
+}
+.slot.place {
+  stroke-dasharray: 4 3;
+}
+.number {
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.name,
+.held {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.words {
+  fill: var(--muted);
+}
+.option {
+  fill: var(--ink);
+}
+/* A tick of a pair in its cell: the scene's in the ink. */
+.tick {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A supposition, and what follows from it, faded: a name or a thing in its slot, a tick in its
+   cell. */
+.supposed {
+  opacity: 0.45;
+}
+/* What the tutor shows of the solver, in its green: a tick where a name has a thing and a cross
+   where it has lost one, in a cell of the table or over the name crossed in a slot; the name or
+   the picture a showing lays in a slot, a picture faded since it keeps its own colours; and a
+   try's own steps, or one match of two, faded as a supposition is. */
+.cross {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+.tick.shown {
+  stroke: var(--green);
+}
+.held.shown {
+  fill: var(--green);
+}
+.thing.shown,
+.creature.shown {
+  opacity: 0.6;
+}
+.tried,
+.thing.shown.tried,
+.creature.shown.tried {
+  opacity: 0.45;
+}
+.bar-said {
+  fill: var(--red);
+  font-weight: 600;
+}
+.hair {
+  fill: var(--hair);
+}
+.caption {
+  fill: var(--muted);
+  font-weight: 600;
+}
+/* The marks on a part: the answer's item of Pip's box framed on a tint of the solver's green, and
+   a pair of the other match that fits ringed in it, both under the others; the places or the cells
+   of the clue a supposition breaks in red, the item of Pip's box chosen ringed in blue, the slot chosen in violet on a tint; the keys' cursor; and what
+   points at the part — a lesson's mark, its next tap, the tutor's highlight —, which share one line
+   just round it and are told apart by their dashes, the highlight's shifted into the gaps of the
+   lesson's. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+}
+.mark.answer {
+  fill: var(--green-band);
+  stroke: var(--green);
+}
+.mark.other {
+  stroke: var(--green);
+}
+.mark.break {
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.mark.chosen {
+  stroke: var(--blue);
+  stroke-width: 3;
+}
+.mark.picked {
+  fill: var(--violet-band);
+  stroke: var(--violet);
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+  stroke-dashoffset: 5;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* The line of a step the tutor shows, under Pip's box. */
+.logic .solver {
+  margin: 0;
+  padding: 2px 12px 8px;
+  color: var(--green);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid: shapes that suit either theme. */
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}

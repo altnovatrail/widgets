@@ -1,0 +1,98 @@
+{
+  "description": "What the kind refuses of the key, the note, the word and the box as it reads: a value of two characters, a value or a code another line has, a sign no ID names, a code of four signs, a letter the key lacks, write beside no word, two things of one ID, a word alike another, a strip among words.",
+  "scene": {
+    "signs": {
+      "dot": {
+        "mark": "dot"
+      },
+      "dash": {
+        "mark": "dash"
+      }
+    },
+    "key": [
+      {
+        "value": "AB",
+        "code": ["dot"]
+      },
+      {
+        "value": "N",
+        "code": ["dash"]
+      },
+      {
+        "value": "N",
+        "code": ["dot", "dot"]
+      },
+      {
+        "value": "T",
+        "code": ["dash"]
+      },
+      {
+        "value": "E",
+        "code": ["blot"]
+      }
+    ],
+    "note": [["dot", "dot", "dot", "dot"]],
+    "write": true,
+    "box": [
+      {
+        "id": "a",
+        "text": "AT"
+      },
+      {
+        "id": "a",
+        "text": "TA"
+      },
+      {
+        "id": "b",
+        "text": "AT"
+      },
+      {
+        "id": "c",
+        "strip": [["dot"]]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/key/0/value",
+        "message": "one character, not a space"
+      },
+      {
+        "path": "/key/2/value",
+        "message": "a value no line before has"
+      },
+      {
+        "path": "/key/3/code",
+        "message": "a code no line before has"
+      },
+      {
+        "path": "/key/4/code/0",
+        "message": "the ID of a sign of the scene's signs"
+      },
+      {
+        "path": "/note/0",
+        "message": "an array of 1 to 3 items"
+      },
+      {
+        "path": "/write",
+        "message": "slots only beside the word"
+      },
+      {
+        "path": "/box/1/id",
+        "message": "an ID no thing before has"
+      },
+      {
+        "path": "/box/2",
+        "message": "a thing like no thing before it"
+      },
+      {
+        "path": "/box/3",
+        "message": "a thing of the form of the first: all words or all strips"
+      }
+    ]
+  }
+}

@@ -1,8 +1,10 @@
 /* The widget's look: the line on its stage, its posts and the rails of the gaps between them, the
-   cuts, the jumper, the stretch a goal asks in the marks' violet, the counters above, and the marks
-   of the tutor, a lesson's step and the solver — each move's outcome in green, amber, red or grey —,
-   in the light theme and the dark one, which init and settings choose by data-theme on the root. No
-   font is fetched: the system's own faces serve. */
+   cuts, the jumper, the stretch a goal asks in the marks' violet, the counters above, the things on
+   places, painted by the shared look of a thing of `drawing/things.css`, a notebook's
+   letters and a supposition, and the marks of the tutor, a lesson's step and the solver — each
+   move's outcome in green, amber, red or grey —, in the light theme and the dark one, which init and
+   settings choose by data-theme on the root. No font is fetched: the system's own faces serve. */
+@import "../things.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -19,7 +21,10 @@
   --jumper: #1d7a52;
   --jumper-eye: #ffffff;
   --green: #1d7a52;
+  --green-band: rgba(29, 122, 82, 0.14);
   --red: #e0533d;
+  --letter: #23308c;
+  --gear: #c4ccc6;
   /* The skeleton's shapes, shown before the theme is known, suit either. */
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
@@ -41,7 +46,10 @@
   --jumper: #3fae7a;
   --jumper-eye: #10140f;
   --green: #3fae7a;
+  --green-band: rgba(63, 174, 122, 0.2);
   --red: #e8644d;
+  --letter: #a9b6ff;
+  --gear: #59645e;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -69,7 +77,8 @@ body {
   min-height: 46px;
 }
 .bar button,
-.jumps button {
+.jumps button,
+.changes button {
   font: inherit;
   font-size: 0.9rem;
   color: var(--ink);
@@ -123,7 +132,8 @@ body {
   border-color: var(--violet);
 }
 .counters .marked,
-.jumps .marked {
+.jumps .marked,
+.changes .marked {
   outline: 3px solid var(--violet);
   outline-offset: 1px;
 }
@@ -175,6 +185,18 @@ body {
 }
 .jumps:empty {
   padding: 0 0 4px;
+}
+/* The button of leaving a queue: its row keeps the button's height on a queue that changes, the
+   button seen only while a name is chosen. */
+.changes {
+  display: flex;
+  padding: 0 10px 10px;
+}
+.changes[hidden] {
+  display: none;
+}
+.changes .leave:not(.shown) {
+  visibility: hidden;
 }
 /* The stage. */
 .track {
@@ -255,6 +277,96 @@ body {
 .mark.lesson {
   stroke-dasharray: 6 4;
 }
+/* A group of neighbouring places, a gap between places and Pip's box are outlined, not ringed. */
+.mark-outline {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.mark-outline.lesson {
+  stroke-dasharray: 6 4;
+}
+/* The showings of the rule of a row, in the solver's green: each copy of its part a tinted band
+   behind the things; the answer's thing on its place on the stage's ground, framed dashed, and a
+   place that holds it already, or a thing of the box that answers, framed whole; a count's numbers. */
+.copy {
+  fill: var(--green-band);
+  stroke: var(--green);
+  stroke-width: 1.5;
+}
+.answer-ground {
+  fill: var(--stage);
+}
+.thing.shown {
+  opacity: 0.7;
+}
+.answer {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 3;
+}
+.answer.right {
+  stroke-dasharray: none;
+}
+.counted {
+  fill: var(--green);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* A notebook's letters under a row of things, in the ink of a pen, and the bars between the copies
+   of its part. */
+.letter {
+  fill: var(--letter);
+  font-weight: 700;
+}
+.letter-bar {
+  stroke: var(--letter);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+/* A supposition: the part's thing small at each thing's corner on a disc of the surface, and a red
+   ring round the place where the part breaks. */
+.supposed-disc {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1;
+}
+.break {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
+}
+/* A queue: each name under its picture, in the ink of the stage, the option "It cannot be told" as
+   its words in its cell, and a queue tried laid faded on the "?" over a ground of the stage. */
+.thing-name,
+.untold {
+  fill: var(--ink);
+  pointer-events: none;
+}
+.tried-ground {
+  fill: var(--stage);
+}
+.thing.tried,
+.thing-name.tried,
+.thing.told,
+.thing-name.told {
+  opacity: 0.5;
+}
+/* A showing of a queue by the solver: a step's places lost each crossed red over the name laid
+   faded there, and the places it leaves, or where a second queue that fits differs, ringed in the
+   solver's green; the answer in Pip's box framed as a row's answer is. */
+.crossed {
+  stroke: var(--red);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.told-ring {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5;
+}
 .mark.hint {
   fill: var(--amber);
   stroke: none;
@@ -296,6 +408,136 @@ body {
   fill: none;
   stroke: var(--amber);
   stroke-width: 3;
+}
+/* A line of gears: each a toothed body in its colour or the gears' own paint, edged in the ink, its
+   hub of the surface with its letter or "?", the way marked round the hub's middle in the marks'
+   violet, the driver's arrow round its rim and its knob in the ink; under them the panel of ways,
+   each way's sign in the ink. A touch passes through them to the stage. */
+.gear,
+.way {
+  pointer-events: none;
+}
+.gear-body {
+  fill: var(--gear);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.gear-hub {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.gear-letter {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.gear-knob,
+.driver-head,
+.way-sign-head {
+  fill: var(--ink);
+}
+.gear-knob {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.driver,
+.way-sign,
+.turn-mark {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.way-sign {
+  stroke-width: 3;
+}
+.way-gear {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.turn-mark {
+  stroke: var(--violet);
+}
+.turn-mark-head {
+  fill: var(--violet);
+}
+/* A way supposed, where no way is marked, faded in the ink on the gear's hub, as a queue tried is. */
+.turn-supposed {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.turn-supposed-head {
+  fill: var(--ink);
+}
+.turn-supposed,
+.turn-supposed-head {
+  opacity: 0.5;
+}
+/* The way the solver's answer lays on a gear's hub, faded in the solver's green, as the answer's
+   thing on a row is. */
+.turn-answer {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.turn-answer-head {
+  fill: var(--green);
+}
+.turn-answer,
+.turn-answer-head {
+  opacity: 0.7;
+}
+/* A gear's colour is a thing's paint; a white gear keeps the ink edge every gear has. */
+.gear .p-red {
+  fill: var(--thing-red);
+}
+.gear .p-orange {
+  fill: var(--thing-orange);
+}
+.gear .p-yellow {
+  fill: var(--thing-yellow);
+}
+.gear .p-green {
+  fill: var(--thing-green);
+}
+.gear .p-blue {
+  fill: var(--thing-blue);
+}
+.gear .p-purple {
+  fill: var(--thing-purple);
+}
+.gear .p-pink {
+  fill: var(--thing-pink);
+}
+.gear .p-white {
+  fill: var(--thing-white);
+}
+/* A row of things: its line a hairline under them. Pip's box under the line, past a hairline across
+   the stage, its caption and the hairlines between its cells; the place chosen for a fill and the
+   thing of the box chosen each on a disc of the marks' violet behind it. */
+.track.hair {
+  stroke: var(--track);
+  stroke-width: 1;
+}
+.rule {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.caption {
+  fill: var(--muted);
+  font-weight: 600;
+}
+.picked,
+.chosen {
+  fill: var(--goal-band);
+  stroke: var(--violet);
+  stroke-width: 2;
 }
 :focus-visible {
   outline: 3px solid var(--violet);

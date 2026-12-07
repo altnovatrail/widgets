@@ -1,0 +1,106 @@
+{
+  "description": "The task cubes-and-dice-long-low-wall: Yuki's towers in one row, 2, 1, 2, 1 and 2 cubes, the building, made to look like Eli's wall beside it, five towers of 2: the goal names Eli's building, and its wall is five long and two high. Yuki's towers need 0, 1, 0, 1 and 0 more: 2. 8, the cubes there already, meets nothing; a cube on each low tower makes the wall.",
+  "scene": {
+    "building": {
+      "rows": [[2, 1, 2, 1, 2]],
+      "label": "Yuki"
+    },
+    "beside": [
+      {
+        "id": "eli",
+        "rows": [[2, 2, 2, 2, 2]],
+        "label": "Eli"
+      }
+    ],
+    "box": [
+      {
+        "number": 1
+      },
+      {
+        "number": 2
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 8
+      },
+      {
+        "number": 10
+      }
+    ],
+    "goal": {
+      "complete": {
+        "to": "eli"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "added": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null,
+          "added": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": "front-2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null,
+          "added": {
+            "front-2": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": "front-4"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null,
+          "added": {
+            "front-2": 1,
+            "front-4": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "adds": {
+        "front-1": 0,
+        "front-2": 1,
+        "front-3": 0,
+        "front-4": 1,
+        "front-5": 0
+      }
+    }
+  }
+}

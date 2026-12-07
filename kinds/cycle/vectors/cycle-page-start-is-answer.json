@@ -1,0 +1,29 @@
+{
+  "description": "A peg that hops and starts on the very date the goal counts to, which a page refuses: no hop would be left to make.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "mon",
+      "length": 31,
+      "start": 9
+    },
+    "operations": { "hop": {} },
+    "goal": { "date-after": { "from": 2, "days": 7 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/page/start", "message": "a start other than the date the goal counts to" }
+    ]
+  }
+}

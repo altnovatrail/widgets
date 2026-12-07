@@ -1,0 +1,189 @@
+{
+  "description": "Scenes of counts the kind refuses: an option with a number and a count both, an option naming a value with no sign, a group the scene lacks, and a count by kinds with no sign.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "pear",
+            "label": "pear"
+          },
+          {
+            "id": "carrot",
+            "label": "carrot"
+          },
+          {
+            "id": "apple",
+            "label": "apple"
+          },
+          {
+            "id": "lemon",
+            "label": "lemon"
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "label": "family",
+        "values": [
+          {
+            "id": "fruit",
+            "label": "fruit"
+          },
+          {
+            "id": "vegetable",
+            "label": "vegetable"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "A",
+        "label": "A",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "A-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "A-pear-2",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "A-carrot-1",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "A-carrot-2",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "A-carrot-3",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "A-carrot-4",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "B-apple-1",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-apple-2",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-apple-3",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-lemon-1",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon",
+              "family": "fruit"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "x",
+        "label": "x",
+        "number": 1,
+        "count": {
+          "by": "things"
+        }
+      },
+      {
+        "id": "y",
+        "label": "y",
+        "values": ["pear"]
+      },
+      {
+        "id": "z",
+        "label": "z",
+        "groups": ["C"]
+      },
+      {
+        "id": "w",
+        "label": "w",
+        "count": {
+          "by": "kinds"
+        }
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options/0",
+        "message": "at most one of the members \"number\", \"groups\", \"values\" and \"count\""
+      },
+      {
+        "path": "/options/1",
+        "message": "the members \"sign\" and \"values\" together"
+      },
+      {
+        "path": "/options/2/groups/0",
+        "message": "a group of the scene"
+      },
+      {
+        "path": "/options/3/count",
+        "message": "the member \"sign\" is missing"
+      }
+    ]
+  }
+}

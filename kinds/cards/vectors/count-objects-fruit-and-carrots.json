@@ -1,0 +1,152 @@
+{
+  "description": "count-objects-fruit-and-carrots: the fruits in the basket, the carrots no fruit; 6.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "apple",
+            "label": "apple"
+          },
+          {
+            "id": "carrot",
+            "label": "carrot"
+          },
+          {
+            "id": "pear",
+            "label": "pear"
+          },
+          {
+            "id": "banana",
+            "label": "banana"
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "label": "family",
+        "values": [
+          {
+            "id": "fruit",
+            "label": "fruit"
+          },
+          {
+            "id": "vegetable",
+            "label": "vegetable"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "g-apple-1",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-apple-2",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-apple-3",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-carrot-1",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "g-carrot-2",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "g-carrot-3",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "g-carrot-4",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "g-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-pear-2",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-banana-1",
+            "picture": "banana",
+            "signs": {
+              "kind": "banana",
+              "family": "fruit"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "count": {
+        "sign": "family",
+        "is": "fruit"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "cards": ["g-apple-1", "g-apple-2", "g-apple-3", "g-pear-1", "g-pear-2", "g-banana-1"]
+    }
+  }
+}

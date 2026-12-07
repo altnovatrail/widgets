@@ -1,0 +1,42 @@
+{
+  "description": "A triangle cut in six by five lines from its top holds 21 triangles, more than the greatest number of a box, 20: any box beside the goal is refused, since none could hold the count; refused at the box.",
+  "scene": {
+    "points": {
+      "T": [6, 0],
+      "A": [0, 9],
+      "B": [2, 9],
+      "C": [4, 9],
+      "D": [6, 9],
+      "E": [8, 9],
+      "F": [10, 9],
+      "G": [12, 9]
+    },
+    "lines": [
+      ["T", "A"],
+      ["T", "B"],
+      ["T", "C"],
+      ["T", "D"],
+      ["T", "E"],
+      ["T", "F"],
+      ["T", "G"],
+      ["A", "B", "C", "D", "E", "F", "G"]
+    ],
+    "box": [9, 20],
+    "goal": {
+      "count": {
+        "of": "triangle"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "no box beside a count past 20, the greatest number a box holds"
+      }
+    ]
+  }
+}

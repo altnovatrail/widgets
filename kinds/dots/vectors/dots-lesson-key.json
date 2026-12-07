@@ -1,0 +1,159 @@
+{
+  "description": "The key of the lesson on counting figures: a big triangle and two lines from its top to its bottom side. Its pieces are numbered from the left, 1, 2 and 3, as the brief numbers them. Pieces 1 and 2 shaded show a triangle of two pieces; piece 3 with them, the whole; pieces 1 and 3 alone touch at the top only. 3, the small ones alone, 5 and 7 chosen meet nothing; 6 meets the goal, whatever is shaded. The witness is the count in order: 1, 2, 3, 1 and 2, 2 and 3, the whole.",
+  "scene": {
+    "points": {
+      "T": [6, 0],
+      "A": [0, 9],
+      "P": [4, 9],
+      "Q": [8, 9],
+      "B": [12, 9]
+    },
+    "lines": [["T", "A"], ["T", "P"], ["T", "Q"], ["T", "B"], ["A", "P", "Q", "B"]],
+    "box": [3, 5, 6, 7],
+    "operations": {
+      "pick": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "triangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 2],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [1, 2, 3],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 3],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "picked": [],
+          "chosen": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "picked": [],
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "picked": [],
+          "chosen": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "picked": [],
+          "chosen": 6
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [2],
+          "chosen": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["T", "P", "A"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["T", "Q", "P"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["T", "B", "Q"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["T", "Q", "A"]
+        },
+        {
+          "pieces": [2, 3],
+          "corners": ["T", "B", "P"]
+        },
+        {
+          "pieces": [1, 2, 3],
+          "corners": ["T", "B", "A"]
+        }
+      ]
+    }
+  }
+}

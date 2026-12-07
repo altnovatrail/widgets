@@ -1,0 +1,49 @@
+{
+  "description": "Three balls, one heavier, with A against B and C: a pan of one ball against a pan of two weighs no like balls, so the pan of the heavy ball does not follow from the tilt, and the kind refuses the scene at its balances.",
+  "scene": {
+    "things": {
+      "a": {
+        "bead": "red"
+      },
+      "b": {
+        "bead": "red"
+      },
+      "c": {
+        "bead": "red"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "a"
+          }
+        ],
+        "right": [
+          {
+            "thing": "b"
+          },
+          {
+            "thing": "c"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["a", "b", "c", "untold"],
+    "goal": {
+      "odd": "heavier"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/balances",
+        "message": "balances of like balls: each once on a balance, as many on each pan"
+      }
+    ]
+  }
+}

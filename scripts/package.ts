@@ -160,7 +160,7 @@ export interface Installed {
 /** The keywords a form of a key may use, each read by fits. */
 const KEY_KEYWORDS = new Set([
   ...["description", "$ref", "oneOf", "anyOf", "const", "enum", "type", "minimum", "maximum"],
-  ...["pattern", "items", "minItems", "maxItems", "uniqueItems"],
+  ...["pattern", "prefixItems", "items", "minItems", "maxItems", "uniqueItems"],
 ]);
 
 /** Whether a JSON value is of a type of JSON Schema, integer a number with no fraction. */
@@ -224,7 +224,15 @@ export function fits(
   if (Array.isArray(value)) {
     if (typeof s.minItems === "number" && value.length < s.minItems) return false;
     if (typeof s.maxItems === "number" && value.length > s.maxItems) return false;
-    if (s.items !== undefined && !value.every((item) => fits(s.items, item, root))) return false;
+    // An item at a place prefixItems gives a form is held to that form, and items to the rest.
+    const given = s.prefixItems;
+    if (given !== undefined && !Array.isArray(given)) {
+      throw new Error("a form of a key has prefixItems that is no list");
+    }
+    const prefix: readonly unknown[] = given ?? [];
+    if (!prefix.every((one, i) => i >= value.length || fits(one, value[i], root))) return false;
+    const rest = value.slice(prefix.length);
+    if (s.items !== undefined && !rest.every((item) => fits(s.items, item, root))) return false;
     if (
       s.uniqueItems === true &&
       value.some((item, i) => value.findIndex((other) => isDeepStrictEqual(other, item)) !== i)

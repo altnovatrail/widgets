@@ -1,0 +1,322 @@
+// Where the panel of expr lays each part, in CSS pixels, from the scene, the width and the
+// interface language alone: the chain in one line from the left, centred — tiles as rounded
+// squares with their numbers, boxes as wider frames with their operations, an arrow between each
+// two —; under it the room of the machine turned round, a box under each box with arrows pointing
+// left, laid where the scene turns it; under them, past a hairline, Pip's box, its cards in one line
+// of cells split by hairlines, laid as line's box is. The state changes nothing here, so no tap
+// moves a part and a mark keeps its place; what a state writes on the places is showing.ts's.
+// Nothing here names the DOM.
+
+import {
+  ASKED,
+  type Card,
+  cardPart,
+  opPart,
+  tilePart,
+  turnedPart,
+} from "../../kinds/expr/chain.js";
+import type { ChainScene, Scene } from "../../kinds/expr/scene.js";
+import { type Device, device } from "../cards/picture.js";
+import type { Box, Point } from "../frame.js";
+import { type BoxLaid, boxHairs, boxLayout } from "../line/box.js";
+import { bar, type Drawn, path, rect, words } from "../line/shapes.js";
+import {
+  boxLabel,
+  cardWords,
+  type Language,
+  opWritten,
+  said,
+  tileLabel,
+  turnedLabel,
+} from "./text.js";
+
+/** The sizes of a chain: a tile's side, a box's width, an arrow's room, and the numbers' type. */
+export interface ChainSizes {
+  readonly tile: number;
+  readonly op: number;
+  readonly arrow: number;
+  readonly font: number;
+}
+
+/**
+ * The brief's sizes: on a phone, whose panel is 298 wide, a chain of two boxes at tiles of 40 by
+ * 40, boxes of 52 by 40 and arrows of 16, 288 in all, and of three at tiles of 32, boxes of 38 and
+ * arrows of 8, 290; on an iPad tiles of 56, boxes of 72 and arrows of 28. A chain of one box takes
+ * the sizes of two.
+ */
+export const CHAIN_SIZES: Readonly<Record<Device, Readonly<Record<"two" | "three", ChainSizes>>>> =
+  {
+    phone: {
+      two: { tile: 40, op: 52, arrow: 16, font: 18 },
+      three: { tile: 32, op: 38, arrow: 8, font: 15 },
+    },
+    ipad: {
+      two: { tile: 56, op: 72, arrow: 28, font: 24 },
+      three: { tile: 56, op: 72, arrow: 28, font: 24 },
+    },
+  };
+
+/** The panel's room above, beside and below, between the chain and its turned row, and strokes. */
+export interface Sizes {
+  readonly top: number;
+  readonly side: number;
+  readonly bottom: number;
+  readonly turnGap: number;
+  /** An arrow's shaft. */
+  readonly shaft: number;
+  /** A card's number or operation in Pip's box. */
+  readonly card: number;
+}
+
+export const SIZES: Readonly<Record<Device, Sizes>> = {
+  phone: { top: 6, side: 4, bottom: 8, turnGap: 12, shaft: 2, card: 17 },
+  ipad: { top: 12, side: 16, bottom: 14, turnGap: 16, shaft: 3, card: 18 },
+};
+
+/** A tile or a box of the chain, or a turned box, where it lies. */
+export interface LaidPlace {
+  readonly id: string;
+  /** Counted from the left, from 1. */
+  readonly n: number;
+  readonly box: Box;
+}
+
+/** A card of Pip's box in its cell. */
+export interface LaidCard {
+  readonly id: string;
+  readonly card: Card;
+  readonly box: Box;
+}
+
+export interface Layout {
+  readonly device: Device;
+  readonly width: number;
+  readonly height: number;
+  /** The chain's sizes as laid, shrunk below the brief's only where the width needs. */
+  readonly chain: ChainSizes | null;
+  readonly tiles: readonly LaidPlace[];
+  readonly ops: readonly LaidPlace[];
+  /** The turned boxes, where the scene turns the machine; none else, its room kept all the same. */
+  readonly turned: readonly LaidPlace[];
+  /**
+   * The room of the turned row: where a turned box lies under each box, whether the scene turns the
+   * machine or not, so a showing of the solver lays the turned machine there on any chain.
+   */
+  readonly room: readonly LaidPlace[];
+  /** Pip's box laid as line's is, and its cards; none where the scene has no box. */
+  readonly box: BoxLaid | null;
+  readonly cards: readonly LaidCard[];
+  /**
+   * What the panel draws that no state changes, back to front: the frames of the tiles and boxes,
+   * the given numbers and operations, the arrows, the hairline above the box and between its cells,
+   * and the cards' words.
+   */
+  readonly figures: readonly Drawn[];
+}
+
+/** A part as the widget reports it, before the camera puts it on the screen. */
+export interface PanelPart {
+  readonly id: string;
+  readonly label: string;
+  readonly box: Box;
+}
+
+// A tenth of a pixel is finer than the screen shows, and keeps a path short.
+const r = (value: number): number => Math.round(value * 10) / 10;
+
+/**
+ * An arrow across a gap, its tip at the side it points to, a pixel in from the gap's ends: a shaft
+ * and a head of half the gap at most.
+ */
+function arrow(
+  from: number,
+  to: number,
+  y: number,
+  s: Sizes,
+  tile: number,
+  look = "arrow",
+): Drawn[] {
+  const dir = Math.sign(to - from);
+  const [a, b] = [from + dir, to - dir];
+  const head = Math.min(Math.abs(b - a) / 2, tile / 5);
+  const half = head * 0.7;
+  const neck = b - dir * head;
+  return [
+    bar(look, a, y, neck + dir * 0.5, y, s.shaft),
+    path(look, `M${r(b)} ${r(y)} L${r(neck)} ${r(y - half)} L${r(neck)} ${r(y + half)} Z`),
+  ];
+}
+
+/**
+ * A turned box's frame and the arrows pointing left in the gaps beside it, by the looks given: the
+ * layout's where the scene turns the machine, a showing's where the solver lays it.
+ */
+export function turnedBox(
+  l: Pick<Layout, "device" | "chain">,
+  box: Box,
+  frame: string,
+  arrows = "arrow",
+): Drawn[] {
+  const c = l.chain;
+  if (c === null) return [];
+  const s = SIZES[l.device];
+  const mid = box.y + box.height / 2;
+  return [
+    rect(frame, box.x, box.y, box.width, box.height, c.tile / 6),
+    ...arrow(box.x, box.x - c.arrow, mid, s, c.tile, arrows),
+    ...arrow(box.x + box.width + c.arrow, box.x + box.width, mid, s, c.tile, arrows),
+  ];
+}
+
+/** The figures of the panel with no chain: none, the panel its room alone. */
+function emptyLayout(on: Device, width: number): Layout {
+  const s = SIZES[on];
+  return {
+    device: on,
+    width,
+    height: s.top + s.bottom,
+    chain: null,
+    tiles: [],
+    ops: [],
+    turned: [],
+    room: [],
+    box: null,
+    cards: [],
+    figures: [],
+  };
+}
+
+/**
+ * The chain's sizes for its count of boxes on a device, shrunk to the room: every chain the brief
+ * lays fits a phone's panel whole, so a tile shrinks below a target's 24 only on a panel narrower
+ * than a phone's, where a chain cut at the panel's edge would hide a tile.
+ */
+function chainSizes(scene: ChainScene, on: Device, room: number): ChainSizes {
+  const count = scene.ops.length;
+  const c = CHAIN_SIZES[on][count === 3 ? "three" : "two"];
+  const natural = (count + 1) * c.tile + count * (c.op + 2 * c.arrow);
+  const k = Math.min(1, room / natural);
+  return { tile: c.tile * k, op: c.op * k, arrow: c.arrow * k, font: c.font * k };
+}
+
+/**
+ * The panel laid for the scene at a width. A scene of rule cards or of a walk is not drawn yet:
+ * its panel is its room alone, with no part.
+ */
+export function layout(scene: Scene, width: number): Layout {
+  const on = device(width);
+  if (scene.mode !== "chain") return emptyLayout(on, width);
+  const s = SIZES[on];
+  const c = chainSizes(scene, on, width - 2 * s.side);
+  const count = scene.ops.length;
+  const total = (count + 1) * c.tile + count * (c.op + 2 * c.arrow);
+  const top = s.top;
+  const mid = top + c.tile / 2;
+  const figures: Drawn[] = [];
+  const tiles: LaidPlace[] = [];
+  const ops: LaidPlace[] = [];
+  const corner = c.tile / 6;
+  let x = (width - total) / 2;
+  const frame = (look: string, box: Box) =>
+    figures.push(rect(look, box.x, box.y, box.width, box.height, corner));
+  const given = (box: Box, text: string) =>
+    figures.push(words("given", box.x + box.width / 2, box.y + box.height / 2, c.font, text));
+  scene.tiles.forEach((tile, i) => {
+    const box = { x, y: top, width: c.tile, height: c.tile };
+    tiles.push({ id: tilePart(i + 1), n: i + 1, box });
+    frame(typeof tile === "number" ? "tile" : "tile place", box);
+    if (typeof tile === "number") given(box, String(tile));
+    x += c.tile;
+    if (i === count) return;
+    figures.push(...arrow(x, x + c.arrow, mid, s, c.tile));
+    x += c.arrow;
+    const op = scene.ops[i] as number | null;
+    const opBox = { x, y: top, width: c.op, height: c.tile };
+    ops.push({ id: opPart(i + 1), n: i + 1, box: opBox });
+    frame(op === null ? "op place" : "op", opBox);
+    if (op !== null) given(opBox, opWritten(op));
+    x += c.op;
+    figures.push(...arrow(x, x + c.arrow, mid, s, c.tile));
+    x += c.arrow;
+  });
+  // The turned row's room is kept under every chain, so a scene that turns the machine lays every
+  // other part where the same scene without it does, as a lesson's steps change scene.
+  const turnTop = top + c.tile + s.turnGap;
+  const room: LaidPlace[] = ops.map((op) => ({
+    id: turnedPart(op.n),
+    n: op.n,
+    box: { ...op.box, y: turnTop },
+  }));
+  const turned = scene.turned === null ? [] : room;
+  scene.turned?.forEach((op, i) => {
+    const { box } = room[i] as LaidPlace;
+    figures.push(...turnedBox({ device: on, chain: c }, box, op === null ? "op place" : "op"));
+    if (op !== null) given(box, opWritten(op));
+  });
+  let bottom = turnTop + c.tile;
+  let box: BoxLaid | null = null;
+  const cards: LaidCard[] = [];
+  if (scene.box.length > 0) {
+    box = boxLayout(scene.box.length, width, bottom);
+    figures.push(...boxHairs(box, "hair"));
+    const laid = box;
+    scene.box.forEach((card, i) => {
+      const cell = laid.cells[i] as Box;
+      cards.push({ id: cardPart(card), card, box: cell });
+      const text = typeof card === "number" ? String(card) : opWritten(Number(card));
+      figures.push(words("card", cell.x + cell.width / 2, cell.y + cell.height / 2, s.card, text));
+    });
+    bottom = box.bottom;
+  } else {
+    bottom += s.bottom;
+  }
+  return {
+    device: on,
+    width,
+    height: bottom,
+    chain: c,
+    tiles,
+    ops,
+    turned,
+    room,
+    box,
+    cards,
+    figures,
+  };
+}
+
+/** Where the caption of Pip's box stands, and whether its words end there or start there. */
+export const captionOf = (l: Layout): (Point & { readonly anchor: "end" | "start" }) | null =>
+  l.box?.caption ?? null;
+
+/**
+ * Every part in its order, with its label in the interface language: the chain from the left, each
+ * tile and then the box after it; the turned boxes; Pip's box and its cards.
+ */
+export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[] {
+  if (scene.mode !== "chain") return [];
+  const chain = l.tiles.flatMap((t, i) => {
+    const tile = scene.tiles[i];
+    const op = l.ops[i];
+    const label = tileLabel(t.n, tile === ASKED ? ASKED : (tile ?? null), lang);
+    return [
+      { id: t.id, label, box: t.box },
+      ...(op === undefined
+        ? []
+        : [{ id: op.id, label: boxLabel(op.n, scene.ops[i] ?? null, lang), box: op.box }]),
+    ];
+  });
+  const turned = l.turned.map((t, i) => ({
+    id: t.id,
+    label: turnedLabel(t.n, scene.turned?.[i] ?? null, lang),
+    box: t.box,
+  }));
+  const box =
+    l.box === null
+      ? []
+      : [
+          { id: "box", label: said(lang).pip, box: l.box.box },
+          ...l.cards.map((c) => ({ id: c.id, label: cardWords(c.card, lang), box: c.box })),
+        ];
+  return [...chain, ...turned, ...box];
+}

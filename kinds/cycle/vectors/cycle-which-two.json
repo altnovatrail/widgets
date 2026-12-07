@@ -1,0 +1,27 @@
+{
+  "description": "Clocks to choose of which two show the time the goal asks: the key is one clock, and either would be right. Refused at the clocks to choose.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "A", "time": "6:30" },
+        { "id": "B", "time": "6:00" },
+        { "id": "C", "time": "6:30" }
+      ],
+      "rows": [["A", "B", "C"]]
+    },
+    "operations": { "choose": { "among": ["A", "B", "C"] } },
+    "goal": { "which": { "time": "6:30" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/choose/among",
+        "message": "one clock, and no more, that shows the time the goal asks"
+      }
+    ]
+  }
+}

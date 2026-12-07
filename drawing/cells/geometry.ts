@@ -1,6 +1,12 @@
 // The lines of the sheet of cells by their names, where the paper's edge is, and the least size of
 // the drawing's words: what the canvas's modules and the learner's gestures share.
 
+/** A side of a line: "a", left or top; "b", right or bottom. */
+export type Side = "a" | "b";
+
+/** A side of a cell, as a tap near it or an arrow names it. */
+export type Toward = "top" | "right" | "bottom" | "left";
+
 /** A line of the grid by its name: vertical between the columns k and k + 1, or horizontal between the rows. */
 export interface GridLine {
   readonly name: string;

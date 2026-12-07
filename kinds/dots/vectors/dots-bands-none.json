@@ -1,0 +1,63 @@
+{
+  "description": "A count of 0: the scene's one band, a house of five corners on dot paper, is neither shape, so the key is 0, its witness no band, and the choice of 0 meets the goal.",
+  "scene": {
+    "lattice": {
+      "across": 4,
+      "down": 4,
+      "look": "dots"
+    },
+    "bands": [
+      {
+        "id": "house",
+        "color": "pink",
+        "corners": [[1, 0], [2, 1], [2, 3], [0, 3], [0, 1]]
+      }
+    ],
+    "box": [0, 1],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "triangle",
+        "in": "bands"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "chosen": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 0
+        },
+        "state": {
+          "chosen": 0
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 0,
+    "asks": "value",
+    "witness": {
+      "bands": []
+    }
+  }
+}

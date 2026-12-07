@@ -1,0 +1,145 @@
+{
+  "description": "The task figure-counting-cells-tall-shape, \"This shape is cut from squared paper. How many squares can you find in it?\" A sheet of two cells across and three down, the place at the bottom right left out: five cells, numbered down the left column and then down the right, each a square, and the four at the top one big square; the bottom has a cell missing, so no big square is there. Its answer slot's key and traps laid as Pip's box: the big square shaded cell by cell and kept as a copy, which alone meets nothing; a trap chosen, the small ones alone, then the key, which meets the goal. The key is the count, read on the graph of picks, its witness each figure by its pieces and its corners, by size and then by its pieces.",
+  "scene": {
+    "paper": {
+      "across": 2,
+      "down": 3,
+      "out": [[1, 2]]
+    },
+    "box": [4, 5, 6, 7, 9],
+    "operations": {
+      "pick": {},
+      "keep": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "kept": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 2],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 4
+        },
+        "state": {
+          "picked": [1, 2, 4],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 5
+        },
+        "state": {
+          "picked": [1, 2, 4, 5],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1, 2, 4, 5]],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "picked": [],
+          "kept": [],
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "picked": [],
+          "kept": [],
+          "chosen": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A0", "A1", "B1", "B0"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B0", "B1", "C1", "C0"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["C0", "C1", "D1", "D0"]
+        },
+        {
+          "pieces": [4],
+          "corners": ["A1", "A2", "B2", "B1"]
+        },
+        {
+          "pieces": [5],
+          "corners": ["B1", "B2", "C2", "C1"]
+        },
+        {
+          "pieces": [1, 2, 4, 5],
+          "corners": ["A0", "A2", "C2", "C0"]
+        }
+      ]
+    }
+  }
+}

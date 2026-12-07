@@ -1,0 +1,23 @@
+{
+  "description": "One stick moved makes a thing of the box: with no box the goal is refused.",
+  "scene": {
+    "text": "5",
+    "operations": {
+      "move": {}
+    },
+    "goal": {
+      "move-one": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/move-one",
+        "message": "the scene's box, a thing of which one stick moved makes"
+      }
+    ]
+  }
+}

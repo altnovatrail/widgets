@@ -1,0 +1,32 @@
+{
+  "description": "A strip the schema refuses, with every error at its place: days and hidden names, which a strip has none of, a first date of 0, a last date of 32, and a goal that counts from the n-th day of a name.",
+  "scene": {
+    "strip": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": 0,
+      "last": 32,
+      "askDays": ["sun"]
+    },
+    "goal": { "date-after": { "from": { "day": "sun", "nth": 2 }, "days": 3 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/strip/days", "message": "no member of this name is allowed here" },
+      { "path": "/strip/askDays", "message": "no member of this name is allowed here" },
+      { "path": "/strip/first", "message": "a whole number from 1 to 31" },
+      { "path": "/strip/last", "message": "a whole number from 1 to 31" },
+      { "path": "/goal/date-after/from", "message": "a whole number from 1 to 31" }
+    ]
+  }
+}

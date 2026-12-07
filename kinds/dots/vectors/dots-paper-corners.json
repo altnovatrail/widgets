@@ -1,0 +1,127 @@
+{
+  "description": "A sheet of squared paper of two cells by two with two places across from each other left out: the two cells left touch at a corner alone. Each is a square, and the two together no figure; the lines run through the corner they share.",
+  "scene": {
+    "paper": {
+      "across": 2,
+      "down": 2,
+      "out": [[1, 0], [0, 1]]
+    },
+    "operations": {
+      "pick": {},
+      "keep": {}
+    },
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 2],
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [2],
+          "kept": [[1], [1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [1, 2], [2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "drop": [1, 2]
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [2]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A0", "A1", "B1", "B0"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B1", "B2", "C2", "C1"]
+        }
+      ]
+    }
+  }
+}

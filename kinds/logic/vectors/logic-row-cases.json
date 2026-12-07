@@ -1,0 +1,275 @@
+{
+  "description": "The moves of logic on a row of places, the four houses of the lesson's fork: Lio, Mae, Teo and Una, Una given in house 4; Mae not next to Una, Teo not next to Mae. The goal asks who lives in house 3, Teo. A name goes in the slot under a house: the given house refuses given, a house past the row no-slot, Una, whom the box lacks, not-in-box. Mae in 1, Teo in 3 and Lio in 2 fill the row to the state of the brief, which meets the goal; Mae in 3, Teo in 1 and Lio in 2 fill it against the clue of Mae, which meets nothing, and Teo chosen meets it.",
+  "scene": {
+    "who": [
+      {
+        "id": "lio",
+        "name": "Lio"
+      },
+      {
+        "id": "mae",
+        "name": "Mae"
+      },
+      {
+        "id": "teo",
+        "name": "Teo"
+      },
+      {
+        "id": "una",
+        "name": "Una"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "house",
+        "count": 4
+      }
+    },
+    "given": {
+      "una": "4"
+    },
+    "clues": [
+      {
+        "id": "mae-not-next-una",
+        "who": "mae",
+        "not-next-to": "una"
+      },
+      {
+        "id": "teo-not-next-mae",
+        "who": "teo",
+        "not-next-to": "mae"
+      }
+    ],
+    "box": ["lio", "mae", "teo"],
+    "operations": {
+      "fill": {
+        "into": "what"
+      }
+    },
+    "goal": {
+      "match": {
+        "at": "3"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "4",
+            "thing": "lio"
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "5",
+            "thing": "lio"
+          }
+        },
+        "refused": "no-slot"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "1",
+            "thing": "una"
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "1",
+            "thing": "mae"
+          }
+        },
+        "state": {
+          "pairs": {
+            "mae": "1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "3",
+            "thing": "teo"
+          }
+        },
+        "state": {
+          "pairs": {
+            "mae": "1",
+            "teo": "3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "2",
+            "thing": "lio"
+          }
+        },
+        "state": {
+          "pairs": {
+            "lio": "2",
+            "mae": "1",
+            "teo": "3"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "3",
+            "thing": "mae"
+          }
+        },
+        "state": {
+          "pairs": {
+            "mae": "3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "1",
+            "thing": "teo"
+          }
+        },
+        "state": {
+          "pairs": {
+            "mae": "3",
+            "teo": "1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "2",
+            "thing": "lio"
+          }
+        },
+        "state": {
+          "pairs": {
+            "lio": "2",
+            "mae": "3",
+            "teo": "1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "teo"
+        },
+        "state": {
+          "pairs": {
+            "lio": "2",
+            "mae": "3",
+            "teo": "1"
+          },
+          "chosen": "teo"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-teo"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "una",
+          "lost": ["1", "2", "3"],
+          "left": ["4"],
+          "by": ["given"]
+        },
+        {
+          "name": "lio",
+          "lost": ["4"],
+          "left": ["1", "2", "3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "mae",
+          "lost": ["3", "4"],
+          "left": ["1", "2"],
+          "by": ["mae-not-next-una", "one-each"]
+        },
+        {
+          "name": "teo",
+          "lost": ["4"],
+          "left": ["1", "2", "3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "mae",
+          "lost": ["2"],
+          "left": ["1"],
+          "tried": [
+            {
+              "name": "lio",
+              "lost": ["2"],
+              "left": ["1", "3"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "teo",
+              "lost": ["1", "2", "3"],
+              "left": [],
+              "by": ["teo-not-next-mae", "one-each"]
+            }
+          ]
+        },
+        {
+          "name": "lio",
+          "lost": ["1"],
+          "left": ["2", "3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "teo",
+          "lost": ["1", "2"],
+          "left": ["3"],
+          "by": ["teo-not-next-mae", "one-each"]
+        },
+        {
+          "name": "lio",
+          "lost": ["3"],
+          "left": ["2"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "description": "The task rows-and-columns-moon-square-triangle, which the lesson of rows and columns gives in its stage of tasks: a green square, a purple triangle and a yellow moon once in each row and each column of a square of 3 by 3, the \"?\" on B3. Its row gives the moon and its column the square, so the triangle goes there, the task's key. A fill of the \"?\" with the square, the task's trap of a row checked alone, meets nothing; with the triangle it meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "square": {
+          "shape": "square",
+          "color": "green"
+        },
+        "triangle": {
+          "shape": "triangle",
+          "color": "purple"
+        },
+        "moon": {
+          "shape": "moon",
+          "color": "yellow"
+        }
+      },
+      "holds": {
+        "A1": "square",
+        "A2": "triangle",
+        "B1": "moon",
+        "C2": "moon",
+        "C3": "square"
+      },
+      "asked": "B3"
+    },
+    "operations": {
+      "fill": {
+        "box": ["square", "triangle", "moon"]
+      },
+      "candidates": {}
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {},
+      "candidates_at": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "B3",
+            "thing": "square"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B3": "square"
+          },
+          "candidates_at": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B3",
+            "thing": "triangle"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B3": "triangle"
+          },
+          "candidates_at": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-triangle"],
+    "asks": "parts",
+    "witness": {
+      "at": "B3",
+      "steps": [
+        {
+          "cell": "A3",
+          "lost": ["square", "triangle"],
+          "left": ["moon"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["triangle", "moon"],
+          "left": ["square"],
+          "by": ["row-B", "column-2"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["square", "moon"],
+          "left": ["triangle"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C1",
+          "lost": ["square", "moon"],
+          "left": ["triangle"],
+          "by": ["row-C"]
+        }
+      ]
+    }
+  }
+}

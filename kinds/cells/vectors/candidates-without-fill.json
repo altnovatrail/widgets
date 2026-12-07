@@ -1,0 +1,41 @@
+{
+  "description": "The candidates of a cell are things of the box of fill: a scene that allows candidates without fill is refused at the operation.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "owl": {
+          "picture": "owl"
+        },
+        "fox": {
+          "picture": "fox"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        }
+      },
+      "holds": {
+        "A1": "owl",
+        "A2": "fox",
+        "B3": "owl",
+        "C1": "rabbit"
+      },
+      "asked": "B2"
+    },
+    "operations": {
+      "candidates": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/candidates",
+        "message": "the scene allows candidates without fill: the candidates of a cell are things of fill's box"
+      }
+    ]
+  }
+}

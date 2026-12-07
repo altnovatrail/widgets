@@ -1,0 +1,247 @@
+{
+  "description": "The moves on three levels — a ride, a toy, a hat —, the root grown and a tick cell beside each leaf: a node grown and its child, and what the kind refuses — a node not laid, one grown, a node the tree lacks, a leaf, a grow of no text, an option the scene does not lay, a choice of no text, a move of no kind, of two members and of none; the goal the tree grown whole, 6 taps, which an option chosen does not change.",
+  "scene": {
+    "things": {
+      "bus": {
+        "picture": "bus"
+      },
+      "car": {
+        "picture": "car"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      },
+      "hat": {
+        "picture": "hat"
+      },
+      "cap": {
+        "picture": "cap"
+      }
+    },
+    "levels": [
+      {
+        "things": ["bus", "car"]
+      },
+      {
+        "things": ["kite", "drum"]
+      },
+      {
+        "things": ["hat", "cap"]
+      }
+    ],
+    "ticks": true,
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "grown"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "bus.kite"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": "bus"
+        },
+        "state": {
+          "grown": ["bus", "root"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "bus"
+        },
+        "refused": "grown"
+      },
+      {
+        "move": {
+          "grow": "root"
+        },
+        "refused": "grown"
+      },
+      {
+        "move": {
+          "grow": "bus.kite.hat"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": "bus.hat"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": "ship"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "grow": "bus.kite"
+        },
+        "state": {
+          "grown": ["bus", "bus.kite", "root"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "bus.kite.hat"
+        },
+        "refused": "leaf"
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "refused": "no-option"
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "fly": "bus"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "grow": "car",
+          "choose": "8"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {},
+        "refused": "not-a-move"
+      },
+      {
+        "move": "car",
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "grown": ["bus", "bus.kite", "root"],
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "bus.drum"
+        },
+        "state": {
+          "grown": ["bus", "bus.drum", "bus.kite", "root"],
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "car"
+        },
+        "state": {
+          "grown": ["bus", "bus.drum", "bus.kite", "car", "root"],
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "car.drum"
+        },
+        "state": {
+          "grown": ["bus", "bus.drum", "bus.kite", "car", "car.drum", "root"],
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "car.kite"
+        },
+        "state": {
+          "grown": ["bus", "bus.drum", "bus.kite", "car", "car.drum", "car.kite", "root"],
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "path": [
+        {
+          "grow": "bus"
+        },
+        {
+          "grow": "bus.kite"
+        },
+        {
+          "grow": "bus.drum"
+        },
+        {
+          "grow": "car"
+        },
+        {
+          "grow": "car.kite"
+        },
+        {
+          "grow": "car.drum"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "grown": ["bus", "bus.drum", "bus.kite", "car", "car.drum", "car.kite", "root"],
+        "chosen": null
+      }
+    ]
+  }
+}

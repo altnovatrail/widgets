@@ -1,0 +1,62 @@
+{
+  "description": "Marks of nodes the kind refuses: a sign it lacks, a turn without a sign, a turn of four quarters, a mirror that is no boolean, and no mark at all. The sheet does not read, so neither the card nor its goal is read.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "node_marks": {
+        "v0:h0": {
+          "sign": "moon"
+        },
+        "v1:h0": {
+          "color": "red",
+          "turned": 1
+        },
+        "v2:h0": {
+          "sign": "sun",
+          "turned": 4
+        },
+        "v3:h0": {
+          "sign": "sun",
+          "mirrored": "yes"
+        },
+        "v0:h1": {}
+      }
+    },
+    "operations": {
+      "card": {}
+    },
+    "goal": {
+      "card_as": {
+        "turn": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/node_marks/v0:h0/sign",
+        "message": "one of sun, star, heart, diamond"
+      },
+      {
+        "path": "/sheet/node_marks/v1:h0/turned",
+        "message": "only a sign is turned or mirrored"
+      },
+      {
+        "path": "/sheet/node_marks/v2:h0/turned",
+        "message": "a whole number from 0 to 3"
+      },
+      {
+        "path": "/sheet/node_marks/v3:h0/mirrored",
+        "message": "true or false"
+      },
+      {
+        "path": "/sheet/node_marks/v0:h1",
+        "message": "a colour, a number, a sign, or more than one"
+      }
+    ]
+  }
+}

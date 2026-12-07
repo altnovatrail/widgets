@@ -1,0 +1,40 @@
+{
+  "description": "The step on A2 reaches the star on A1 and the moon on A3: the answer is one thing, so the kind refuses the scene.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        },
+        "moon": {
+          "picture": "moon"
+        }
+      },
+      "holds": {
+        "A1": "star",
+        "A3": "moon"
+      }
+    },
+    "operations": {
+      "step": {
+        "cell": "A2"
+      }
+    },
+    "goal": {
+      "step_reach_thing": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/step_reach_thing",
+        "message": "the piece step reaches star, moon: the answer is one thing"
+      }
+    ]
+  }
+}

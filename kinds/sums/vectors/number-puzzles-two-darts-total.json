@@ -1,0 +1,47 @@
+{
+  "description": "The task number-puzzles-two-darts-total: two darts at rings of 5, 2 and 1, both in one ring allowed; 8, the task's key, the one option no two darts make; its key and traps laid as the options.",
+  "scene": {
+    "targets": [
+      {
+        "id": "a",
+        "rings": [5, 2, 1]
+      }
+    ],
+    "options": [3, 4, 7, 8, 10],
+    "goal": {
+      "impossible": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "darts": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "darts": {},
+          "chosen": 8
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "board": "board-a",
+      "darts": 2,
+      "options": [3, 4, 7, 8, 10],
+      "made": [[1, 2], [2, 2], [2, 5], null, [5, 5]]
+    }
+  }
+}

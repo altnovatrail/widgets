@@ -1,0 +1,169 @@
+{
+  "handles": [
+    {
+      "name": "highlight",
+      "description": "Highlight parts of the widget, by the IDs its parts carry, so that the learner looks there. A highlight stays until clear, until your next reply, or until its part changes.",
+      "inputSchema": {
+        "description": "The parts to highlight.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["parts"],
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "camera",
+      "description": "Turn the widget's camera to frame the parts named, by their IDs, or the whole widget where none are named. The state does not change.",
+      "inputSchema": {
+        "description": "The parts to frame; none for the whole widget.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "clear",
+      "description": "Take away every highlight and showing your calls laid on the widget. The state does not change.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "undo",
+      "description": "Bring back the widget's state from before its last change: the learner's last move, an earlier call of this reply, or the whole of an earlier reply of yours. Refused where there is no change to undo.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "reset",
+      "description": "Lay again the state the widget started from: the scene's own, or in a lesson the view of the step shown. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "fill",
+      "description": "Put a line of the key into a slot, as the learner would by a tap on the slot and then on the line: under a code of the note the line's letter or digit, under a letter of the word the line's code, in place of the line put there before, right or wrong. The panel shows what the slot holds, never whether it is right. Refused on a slot the scene does not lay and on a line the key lacks. The learner can undo it.",
+      "inputSchema": {
+        "description": "The slot and the line.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "A slot by its part: under a code of the note \"read-<n>\", under a letter of the word \"write-<n>\", each from 1 at the left.",
+            "type": "string",
+            "pattern": "^(read|write)-[1-4]$"
+          },
+          "line": {
+            "description": "A line of the key by its part, \"key-1\" the first, in the scene's order.",
+            "type": "string",
+            "pattern": "^key-[1-6]$"
+          }
+        },
+        "required": ["at", "line"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose a word or a strip of Pip's box, as the learner would by a tap on it: the thing chosen before is let go, and the same thing again lets it go. The thing chosen is the answer the learner gives. Refused on a thing the box lacks and on a scene with no box. The learner can undo it.",
+      "inputSchema": {
+        "description": "The thing to choose.",
+        "type": "object",
+        "properties": {
+          "thing": {
+            "description": "A word or a strip of Pip's box by its ID: its part is \"box-<id>\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["thing"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "suppose",
+      "description": "Suppose a word of Pip's box under the note, as a lesson's fork does by its option: under each code the code of the word's letter in its place is laid faded, and the first code it does not fit is ringed in red, a smudged sign fitting any, or the whole note where the word is longer; a word that reads the note rings nothing. It fills nothing and chooses nothing; the next move of any kind takes it away. Refused on a thing the box lacks, on a strip, and on a scene with no note. The learner can undo it.",
+      "inputSchema": {
+        "description": "The word supposed.",
+        "type": "object",
+        "properties": {
+          "thing": {
+            "description": "A word of Pip's box by its ID: its part is \"box-<id>\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["thing"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_lookup",
+      "description": "Show where each code of the note, then each letter of the word, stands in the key, read off the scene by the solver as the goal reads it: the code or letter and its line are ringed in the solver's green, each with a badge of the pair's number, 1 the note's first code; a smudged code the goal does not fix rings every line it may be, and a code no line has rings itself alone, the codes after it left out. With a part named, that pair alone. It fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a scene with neither a note nor a word, and on a part no pair has.",
+      "inputSchema": {
+        "description": "The pair to show; none for every pair.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "A code of the note, \"note-<n>\", or a letter of the word, \"word-<n>\", each from 1 at the left.",
+            "type": "string",
+            "pattern": "^(note|word)-[1-4]$"
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer, read off the scene by the solver as the goal reads it: under each code of the note the letter or digit of its line, under each letter of the word its line's code, each faded in the solver's green where one line is it; the word or strip of Pip's box the goal answers framed; and, where the goal counts signs, the count said on the word. It covers what the learner put in a slot, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a scene with neither a note nor a word, and where the solver settles nothing to show.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    }
+  ]
+}

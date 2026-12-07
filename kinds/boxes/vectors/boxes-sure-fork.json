@@ -1,0 +1,153 @@
+{
+  "description": "The lesson's Развилка: a jar of 4 red, 2 green and 1 white ball, two of one colour wanted; each option played by the bag as one draw from the start — 2 gives red, green; 3 red, green, white; 4 red, green, white, red, the key.",
+  "scene": {
+    "bag": {
+      "look": "jar",
+      "balls": [
+        {
+          "color": "red",
+          "count": 4
+        },
+        {
+          "color": "green",
+          "count": 2
+        },
+        {
+          "color": "white",
+          "count": 1
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      }
+    ],
+    "moves": ["draw", "choose"],
+    "goal": {
+      "sure": {
+        "k": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 2
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 3
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 1,
+            "white": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "out": {},
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 4
+        },
+        "state": {
+          "out": {
+            "red": 2,
+            "green": 1,
+            "white": 1
+          },
+          "chosen": "4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 2,
+          "green": 1,
+          "white": 1
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

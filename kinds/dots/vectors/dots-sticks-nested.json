@@ -1,0 +1,43 @@
+{
+  "description": "A small square of sticks inside a big one that it touches nowhere: the piece between them would have a hole and no one outline, so the count of squares does not read the sticks; refused at them. With no goal of squares the same sticks are read.",
+  "scene": {
+    "lattice": {
+      "across": 4,
+      "down": 4
+    },
+    "sticks": [
+      "0.0-1.0",
+      "1.0-2.0",
+      "2.0-3.0",
+      "0.3-1.3",
+      "1.3-2.3",
+      "2.3-3.3",
+      "0.0-0.1",
+      "0.1-0.2",
+      "0.2-0.3",
+      "3.0-3.1",
+      "3.1-3.2",
+      "3.2-3.3",
+      "1.1-2.1",
+      "1.2-2.2",
+      "1.1-1.2",
+      "2.1-2.2"
+    ],
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sticks",
+        "message": "a drawing no part of which lies inside a piece of another part"
+      }
+    ]
+  }
+}

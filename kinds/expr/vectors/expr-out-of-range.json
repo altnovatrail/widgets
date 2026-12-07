@@ -1,0 +1,24 @@
+{
+  "description": "A scene the kind refuses: \"-6, and 18 came out\" asks a number in of 24, past 20, as every number in or out of a box is from 0 to 20.",
+  "scene": {
+    "chain": {
+      "ops": ["-6"],
+      "tiles": ["?", 18]
+    },
+    "box": [20],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/chain/tiles",
+        "message": "boxes that keep every number from 0 to 20"
+      }
+    ]
+  }
+}

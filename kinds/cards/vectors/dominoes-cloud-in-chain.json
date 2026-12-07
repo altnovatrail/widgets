@@ -1,0 +1,45 @@
+{
+  "description": "dominoes-cloud-in-chain: the chain 3|cloud, 4|2, 2|6; the cloud touches the 4 of the second tile: 4.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [3, "cloud"]
+          },
+          {
+            "id": "t2",
+            "tile": [4, 2]
+          },
+          {
+            "id": "t3",
+            "tile": [2, 6]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "half"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "half": "half:t1:2",
+      "touches": "half:t2:1",
+      "dots": 4
+    }
+  }
+}

@@ -10,8 +10,13 @@ export interface Bar {
   readonly element: HTMLElement;
   /** Writes the buttons' words in a language. */
   words(lang: Language): void;
-  /** Says the words, for the eye and for a screen reader. */
+  /** Says the words, for the eye and for a screen reader; nothing said, the words at rest. */
   say(words: string): void;
+  /**
+   * Keeps the words to say while nothing else is said, and room for each of the words given, so
+   * that saying any of them leaves the bar's height as it is.
+   */
+  keep(rest: string, room: readonly string[]): void;
   /** Writes the solver's lines, hidden where there are none. */
   solver(lines: readonly string[]): void;
   /** Names the view the switch goes to. */
@@ -25,7 +30,11 @@ export interface Acts {
   view(): void;
 }
 
-export function bar(doc: Document, acts: Acts): Bar {
+/**
+ * The bar, laid in an element of its own. It listens to the document's keys until the signal
+ * given ends, as the drawing does once it is taken away.
+ */
+export function bar(doc: Document, acts: Acts, until: AbortSignal): Bar {
   const element = doc.createElement("div");
   element.className = "bar";
   const button = (kind: string, act: () => void) => {
@@ -38,12 +47,27 @@ export function bar(doc: Document, acts: Acts): Bar {
   const undo = button("undo", () => acts.undo());
   const reset = button("reset", () => acts.reset());
   const view = button("view", () => acts.view());
+  // The words said and, hidden in the same place of a grid, the words kept room for: the place is
+  // as tall as the tallest, whatever is said.
+  const said = doc.createElement("div");
+  said.className = "said";
   const status = doc.createElement("p");
   status.className = "status";
   status.setAttribute("aria-live", "polite");
+  const room = doc.createElement("div");
+  room.className = "room";
+  room.setAttribute("aria-hidden", "true");
+  said.append(status, room);
   const solver = doc.createElement("p");
   solver.className = "solver";
-  element.append(undo, reset, view, status, solver);
+  element.append(undo, reset, view, said, solver);
+  let rest = "";
+  let spoken = "";
+  let kept = "";
+  // Words written again as they stand would be read out again by a screen reader.
+  const show = (words: string) => {
+    if (status.textContent !== words) status.textContent = words;
+  };
   const keys = (event: KeyboardEvent) => {
     const chord = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
     if (chord && keyLetter(event.key, event.code) === "z") {
@@ -51,7 +75,7 @@ export function bar(doc: Document, acts: Acts): Bar {
       acts.undo();
     }
   };
-  doc.addEventListener("keydown", keys);
+  doc.addEventListener("keydown", keys, { signal: until });
   return {
     element,
     words(lang) {
@@ -60,7 +84,22 @@ export function bar(doc: Document, acts: Acts): Bar {
       reset.textContent = said.reset;
     },
     say(words) {
-      status.textContent = words;
+      spoken = words;
+      show(words === "" ? rest : words);
+    },
+    keep(words, lines) {
+      rest = words;
+      if (spoken === "") show(rest);
+      const joined = lines.join("\n");
+      if (joined === kept) return;
+      kept = joined;
+      room.replaceChildren(
+        ...lines.map((line) => {
+          const p = doc.createElement("p");
+          p.textContent = line;
+          return p;
+        }),
+      );
     },
     solver(lines) {
       solver.textContent = lines.join(" — ");

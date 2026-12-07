@@ -1,0 +1,49 @@
+{
+  "description": "A scene the kind refuses: a box of names and a fill into who, the box's own group, whose slots would take names.",
+  "scene": {
+    "who": [
+      {
+        "id": "kit",
+        "name": "Kit"
+      },
+      {
+        "id": "remy",
+        "name": "Remy"
+      }
+    ],
+    "what": [
+      {
+        "id": "drum",
+        "picture": "drum"
+      },
+      {
+        "id": "kite",
+        "picture": "kite"
+      }
+    ],
+    "clues": [
+      {
+        "id": "kit-drum",
+        "who": "kit",
+        "has": "drum"
+      }
+    ],
+    "box": ["kit", "remy"],
+    "operations": {
+      "fill": {
+        "into": "who"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/fill/into",
+        "message": "the group whose slots take the members of Pip's box: the other group than the box's"
+      }
+    ]
+  }
+}

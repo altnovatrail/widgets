@@ -1,0 +1,27 @@
+{
+  "description": "A sheet two days from today, refused at its day, and a sheet that stands beside no day and names no date, refused at the sheet.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "mon",
+      "sheets": [{ "at": "wed", "tag": "soon" }, { "tag": "trip" }]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/wheel/sheets/0/at", "message": "today, the day before it or the day after" },
+      { "path": "/wheel/sheets/1", "message": "the date of a sheet that stands beside no day" }
+    ]
+  }
+}

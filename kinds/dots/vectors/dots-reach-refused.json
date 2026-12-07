@@ -1,0 +1,25 @@
+{
+  "description": "A text to reach is another text of the scene's symbols: the scene's own is made before a move, and is refused, as one of another length or with a sign where the scene's text has a digit is.",
+  "scene": {
+    "text": "3",
+    "operations": {
+      "move": {}
+    },
+    "goal": {
+      "reach": {
+        "text": "3"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/reach/text",
+        "message": "another text of the scene's symbols: a digit for each digit and each sign as it is, which no move changes"
+      }
+    ]
+  }
+}

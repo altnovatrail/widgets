@@ -1,0 +1,44 @@
+{
+  "description": "A way missing the kind refuses: a way shown that is no leaf of a way, on the owl and fox cards.",
+  "scene": {
+    "things": {
+      "owl": {
+        "picture": "owl"
+      },
+      "fox": {
+        "picture": "fox"
+      },
+      "sun": {
+        "picture": "sun"
+      },
+      "moon": {
+        "picture": "moon"
+      }
+    },
+    "levels": [
+      {
+        "things": ["owl", "fox"]
+      },
+      {
+        "things": ["sun", "moon"]
+      }
+    ],
+    "goal": {
+      "ways": {
+        "ask": "missing",
+        "shown": ["owl.sun", "fox"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/ways/shown/1",
+        "message": "a way the tree counts"
+      }
+    ]
+  }
+}

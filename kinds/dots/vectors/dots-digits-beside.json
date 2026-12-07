@@ -1,0 +1,22 @@
+{
+  "description": "A text stands in place of every other way to draw: beside a lattice of sticks it is refused.",
+  "scene": {
+    "text": "5",
+    "lattice": {
+      "across": 2,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/text",
+        "message": "no member beside a lattice and its sticks"
+      }
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "description": "The task sure-to-get-tin-three-sweets, its bag played by the bag: 4 balls drawn do not make it sure, 5 do.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 6
+        },
+        {
+          "color": "green",
+          "count": 6
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 4
+        },
+        "state": {
+          "out": {
+            "red": 2,
+            "green": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 3,
+            "green": 2
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 5
+        },
+        "state": {
+          "out": {
+            "red": 3,
+            "green": 2
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 3,
+          "green": 2
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "description": "The task who-has-what-four-houses: Ivo, Mei, Ama and Lou live in four houses in a row; Mei at the right end, Ama her neighbour, Ivo not next to Ama. The goal asks which house from the left is Lou's, 2, the box the task's options in their order. A tap on the card 1 meets nothing, on the card 2 the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "ivo",
+        "name": "Ivo"
+      },
+      {
+        "id": "mei",
+        "name": "Mei"
+      },
+      {
+        "id": "ama",
+        "name": "Ama"
+      },
+      {
+        "id": "lou",
+        "name": "Lou"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "house",
+        "count": 4
+      }
+    },
+    "clues": [
+      {
+        "id": "mei-right-end",
+        "who": "mei",
+        "at": ["4"]
+      },
+      {
+        "id": "ama-next-mei",
+        "who": "ama",
+        "next-to": "mei"
+      },
+      {
+        "id": "ivo-not-next-ama",
+        "who": "ivo",
+        "not-next-to": "ama"
+      }
+    ],
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["1", "3", "4", "2", "untold"],
+    "goal": {
+      "match": {
+        "place-of": "lou"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "chosen": "1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "name": "mei",
+          "lost": ["1", "2", "3"],
+          "left": ["4"],
+          "by": ["mei-right-end"]
+        },
+        {
+          "name": "ivo",
+          "lost": ["4"],
+          "left": ["1", "2", "3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ama",
+          "lost": ["1", "2", "4"],
+          "left": ["3"],
+          "by": ["ama-next-mei"]
+        },
+        {
+          "name": "ivo",
+          "lost": ["2", "3"],
+          "left": ["1"],
+          "by": ["ivo-not-next-ama", "one-each"]
+        },
+        {
+          "name": "lou",
+          "lost": ["1", "3", "4"],
+          "left": ["2"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

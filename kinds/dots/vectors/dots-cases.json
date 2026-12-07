@@ -1,0 +1,182 @@
+{
+  "description": "The moves on a scene with no goal: a piece shaded and let go, the pieces shaded kept in ascending order whatever order they were tapped in, a number chosen and another in its place, and what the kind refuses — a piece the drawing lacks, 0 and 5 and one that is no whole number, a number the box lacks, a copy kept or let go on a scene that keeps none, a move of no operation of the kind, of two members and of none. A scene with no goal has nothing to prove.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [8, 0],
+      "C": [8, 8],
+      "D": [0, 8],
+      "O": [4, 4]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["A", "O", "C"], ["B", "O", "D"]],
+    "box": [4, 6, 8],
+    "operations": {
+      "pick": {},
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [3],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1, 3],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [1],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "picked": [],
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "picked": [],
+          "chosen": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [2],
+          "chosen": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "picked": [2],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pick": 0
+        },
+        "refused": "no-piece"
+      },
+      {
+        "move": {
+          "pick": 5
+        },
+        "refused": "no-piece"
+      },
+      {
+        "move": {
+          "pick": 1.5
+        },
+        "refused": "no-piece"
+      },
+      {
+        "move": {
+          "pick": "1"
+        },
+        "refused": "no-piece"
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "drop": [1]
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "shade": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pick": 1,
+          "choose": 4
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {},
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

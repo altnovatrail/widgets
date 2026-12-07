@@ -1,0 +1,176 @@
+{
+  "description": "The task enumeration-one-way-roads: from the house to the castle along 9 one-way roads, the dots name tags of their letters; 2 ways to the middle dot times 2 on, and the top road past it, 5 ways; the options the key and its traps.",
+  "scene": {
+    "things": {
+      "s": {
+        "picture": "house"
+      },
+      "a": {
+        "name": "a"
+      },
+      "b": {
+        "name": "b"
+      },
+      "m": {
+        "name": "M"
+      },
+      "c": {
+        "name": "c"
+      },
+      "d": {
+        "name": "d"
+      },
+      "e": {
+        "picture": "castle"
+      }
+    },
+    "roads": [
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "m"
+      },
+      {
+        "from": "b",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "c"
+      },
+      {
+        "from": "m",
+        "to": "d"
+      },
+      {
+        "from": "c",
+        "to": "e"
+      },
+      {
+        "from": "d",
+        "to": "e"
+      },
+      {
+        "from": "a",
+        "to": "c"
+      }
+    ],
+    "start": "s",
+    "end": "e",
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "s"
+        },
+        "state": {
+          "grown": ["root", "s"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "s.a"
+        },
+        "state": {
+          "grown": ["root", "s", "s.a"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "grown": ["root", "s", "s.a"],
+          "chosen": "7"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "grown": ["root", "s", "s.a"],
+          "chosen": "5"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "grown": ["root", "s", "s.a"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "grown": ["root", "s", "s.a"],
+          "chosen": "5"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "ways": ["s.a.m.c.e", "s.a.m.d.e", "s.a.c.e", "s.b.m.c.e", "s.b.m.d.e"],
+      "missed": {}
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "description": "Sums stand in a box beside a text that is a sum: beside a number they are refused.",
+  "scene": {
+    "text": "19",
+    "box": [
+      {
+        "id": "s1",
+        "sum": "4+5=9"
+      },
+      {
+        "id": "s2",
+        "sum": "4+5=8"
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "numbers: sums stand beside a text that is a sum"
+      }
+    ]
+  }
+}

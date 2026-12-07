@@ -1,0 +1,67 @@
+{
+  "description": "A scene the schema takes and the kind refuses: three names and two things, an ID in both groups, a pair given of no name, a clue of a thing the groups lack, and a box of members of both groups.",
+  "scene": {
+    "who": [
+      {
+        "id": "kit",
+        "name": "Kit"
+      },
+      {
+        "id": "remy",
+        "name": "Remy"
+      },
+      {
+        "id": "kite",
+        "name": "Kite"
+      }
+    ],
+    "what": [
+      {
+        "id": "drum",
+        "picture": "drum"
+      },
+      {
+        "id": "kite",
+        "picture": "kite"
+      }
+    ],
+    "given": {
+      "zed": "drum"
+    },
+    "clues": [
+      {
+        "id": "kit-bell",
+        "who": "kit",
+        "has": "bell"
+      }
+    ],
+    "box": ["kit", "drum"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/what",
+        "message": "as many things as names, 3"
+      },
+      {
+        "path": "/what/1/id",
+        "message": "an ID once in both groups"
+      },
+      {
+        "path": "/given/zed",
+        "message": "a pair given by the ID of a name of who"
+      },
+      {
+        "path": "/clues/0/has",
+        "message": "the ID of a thing of what"
+      },
+      {
+        "path": "/box",
+        "message": "members of one group, who or what, beside its words"
+      }
+    ]
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "description": "Juno's card CAKE: red circle, blue circle, star, heart; A swaps the two circles told apart by their colour.",
+  "scene": {
+    "signs": {
+      "circle-red": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "square-green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "triangle-purple": {
+        "shape": "triangle",
+        "color": "purple"
+      }
+    },
+    "key": [
+      {
+        "value": "C",
+        "code": ["circle-red"]
+      },
+      {
+        "value": "A",
+        "code": ["circle-blue"]
+      },
+      {
+        "value": "K",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "E",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "B",
+        "code": ["square-green"]
+      },
+      {
+        "value": "D",
+        "code": ["triangle-purple"]
+      }
+    ],
+    "word": "CAKE",
+    "box": [
+      {
+        "id": "a",
+        "strip": [["circle-blue"], ["circle-red"], ["star-yellow"], ["heart-red"]]
+      },
+      {
+        "id": "b",
+        "strip": [["heart-red"], ["star-yellow"], ["circle-blue"], ["circle-red"]]
+      },
+      {
+        "id": "c",
+        "strip": [["circle-red"], ["circle-blue"], ["star-yellow"], ["heart-red"]]
+      },
+      {
+        "id": "d",
+        "strip": [["circle-red"], ["circle-blue"], ["star-yellow"]]
+      },
+      {
+        "id": "e",
+        "strip": [["circle-red"], ["circle-blue"], ["star-yellow"], ["square-green"]]
+      }
+    ],
+    "goal": {
+      "encode": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "chosen": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "chosen": "c"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-c"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3", "key-4"],
+      "steps": [
+        {
+          "at": "word-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "word-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "word-3",
+          "lost": ["key-1", "key-2", "key-4", "key-5", "key-6"],
+          "left": ["key-3"]
+        },
+        {
+          "at": "word-4",
+          "lost": ["key-1", "key-2", "key-3", "key-5", "key-6"],
+          "left": ["key-4"]
+        }
+      ]
+    }
+  }
+}

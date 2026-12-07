@@ -1,0 +1,84 @@
+{
+  "description": "The task legs-and-ears-bikes-at-gate: four bikes by the gate, 2 wheels each; the goal counts the parts of every thing, 8. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "bike": {
+          "picture": "bicycle",
+          "parts": 2,
+          "part": "wheel"
+        }
+      },
+      "groups": [
+        {
+          "id": "gate",
+          "items": {
+            "bike": 4
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        }
+      ]
+    },
+    "goal": {
+      "parts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "things": ["gate-1", "gate-2", "gate-3", "gate-4"],
+      "each": [2, 2, 2, 2]
+    }
+  }
+}

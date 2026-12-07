@@ -1,0 +1,41 @@
+{
+  "description": "dominoes-two-tiles-join: the chain 6|2, ?|1; the ? touches the 2: 2.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [6, 2]
+          },
+          {
+            "id": "t2",
+            "tile": ["?", 1]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "half"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "half": "half:t2:1",
+      "touches": "half:t1:2",
+      "dots": 2
+    }
+  }
+}

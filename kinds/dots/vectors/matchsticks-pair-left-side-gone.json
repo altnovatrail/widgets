@@ -1,0 +1,56 @@
+{
+  "description": "The task matchsticks-pair-left-side-gone: two squares side by side with the left side of the left one taken away: 1, the right square.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "1.0-1.1", "2.0-2.1"],
+    "empty": ["0.0-0.1"],
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    },
+    "box": [0, 1, 2, 3, 6],
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 0
+        },
+        "state": {
+          "chosen": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "chosen": 1
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "squares": [["cell-1.0"]]
+    }
+  }
+}

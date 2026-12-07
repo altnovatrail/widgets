@@ -1,0 +1,78 @@
+{
+  "description": "The task cubes-and-dice-hill-of-five: a hill of five towers in one row, 1, 2, 3, 2 and 1 cubes, the ground \"row\": 9 cubes, the widest row the kind lays. 8, the trap missed-case, meets nothing; 9 meets the goal.",
+  "scene": {
+    "building": {
+      "rows": [[1, 2, 3, 2, 1]]
+    },
+    "ground": "row",
+    "box": [
+      {
+        "number": 3
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 8
+      },
+      {
+        "number": 9
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "9",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "towers": {
+        "front-1": 1,
+        "front-2": 2,
+        "front-3": 3,
+        "front-4": 2,
+        "front-5": 1
+      },
+      "hidden": []
+    }
+  }
+}

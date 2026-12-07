@@ -1,0 +1,227 @@
+{
+  "description": "The task compare-groups-pears-change-basket: basket A of five apples and four pears, basket B of three apples and two pears; three pears move from A to B, so B holds 8 fruits and A 6, and B has 2 more. The scene lets fruit go from A to B, a tap on a pear moving a pear; the three pears moved meet the goal, three apples do not, and a wrong option chosen meets none.",
+  "scene": {
+    "bars": {
+      "things": {
+        "apple": {
+          "picture": "apple"
+        },
+        "pear": {
+          "picture": "pear"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "basket",
+          "label": "A",
+          "items": {
+            "apple": 5,
+            "pear": 4
+          }
+        },
+        {
+          "id": "b",
+          "holder": "basket",
+          "label": "B",
+          "items": {
+            "apple": 3,
+            "pear": 2
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "1",
+          "label": "1"
+        },
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "14",
+          "label": "14"
+        }
+      ]
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "a",
+          "to": "b"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "b"
+        },
+        "b": {
+          "in": "a"
+        },
+        "after": [
+          {
+            "move": {
+              "from": "a",
+              "to": "b",
+              "count": 3,
+              "thing": "pear"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "a": {
+          "apple": 5,
+          "pear": 4
+        },
+        "b": {
+          "apple": 3,
+          "pear": 2
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 1,
+            "thing": "pear"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "apple": 5,
+              "pear": 3
+            },
+            "b": {
+              "apple": 3,
+              "pear": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 2,
+            "thing": "pear"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "apple": 5,
+              "pear": 1
+            },
+            "b": {
+              "apple": 3,
+              "pear": 5
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "apple": 5,
+              "pear": 1
+            },
+            "b": {
+              "apple": 3,
+              "pear": 5
+            }
+          },
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "apple": 5,
+              "pear": 1
+            },
+            "b": {
+              "apple": 3,
+              "pear": 5
+            }
+          },
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 3,
+            "thing": "apple"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "apple": 2,
+              "pear": 4
+            },
+            "b": {
+              "apple": 6,
+              "pear": 2
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "a": ["b-1", "b-2", "b-3", "b-4", "b-5", "b-6", "b-7", "b-8"],
+      "b": ["a-1", "a-2", "a-3", "a-4", "a-5", "a-6"]
+    }
+  }
+}

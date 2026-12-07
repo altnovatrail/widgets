@@ -4,11 +4,16 @@
 // validator in Go reads it as one in JavaScript does; a scene, a move or a state that the kind's
 // reading refuses for a reason a schema cannot say — a place off the line, a counter of an
 // operation the scene does not allow — may still match it.
+import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
+import { cluesSchema } from "./clues.js";
+import { gearsSchema } from "./gears.js";
 import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
-import type { Registry, Schema } from "./operation.js";
+import { allows, type Registry, type Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
+import { storySchema } from "./story.js";
+import { idPattern, thingsSchema, UNTOLD } from "./things.js";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(version: string): string {
@@ -29,8 +34,22 @@ export function lineSchema(registry: Registry): Schema {
     posts: places("The places a post stands on now, by their numbers, in ascending order."),
   };
   const counters = Object.entries(lineCounters).map(([name, c]) => `${name}: ${c.description}`);
+  const scene: Json[] = [];
   for (const op of registry.operations) {
     options[op.name] = op.schema.options;
+    scene.push(...(op.scene ?? []));
+    if (op.goalless === true) {
+      scene.push({
+        description: `No goal where the scene allows ${op.name}, whose moves the search lists none of.`,
+        not: {
+          properties: {
+            operations: allows(op.name),
+            goal: { description: "A goal given." },
+          },
+          required: ["operations", "goal"],
+        },
+      });
+    }
     moves[op.name] = op.schema.move;
     if (op.schema.state !== undefined) {
       state[op.schema.state.member] = op.schema.state.schema;
@@ -44,6 +63,10 @@ export function lineSchema(registry: Registry): Schema {
   for (const goal of registry.goals) {
     goals[goal.name] = goal.schema;
   }
+  const things = thingsSchema(maxPlaces);
+  const clues = cluesSchema(maxPlaces);
+  const story = storySchema();
+  const gears = gearsSchema(maxPlaces);
 
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -75,6 +98,7 @@ export function lineSchema(registry: Registry): Schema {
       },
     },
     required: ["line", "operations"],
+    ...(scene.length > 0 ? { allOf: scene } : {}),
     unevaluatedProperties: false,
     $defs: {
       place: {
@@ -90,7 +114,7 @@ export function lineSchema(registry: Registry): Schema {
       },
       line: {
         description:
-          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, and the posts that stand on them at the start.",
+          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with Pip's box of things to put on them.",
         type: "object",
         properties: {
           places: {
@@ -137,6 +161,10 @@ export function lineSchema(registry: Registry): Schema {
             maxItems: maxPlaces,
           },
           posts: places("The places a post stands on at the scene's start, each once."),
+          ...things.members,
+          clues: clues.member,
+          story: story.member,
+          gears: gears.member,
         },
         required: ["places"],
         dependentRequired: { sides: ["closed"] },
@@ -159,8 +187,94 @@ export function lineSchema(registry: Registry): Schema {
               required: ["closed", "sides"],
             },
           },
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                room: { description: "Room given." },
+              },
+              required: ["closed", "room"],
+            },
+          },
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                notebook: { description: "A notebook's room given." },
+              },
+              required: ["closed", "notebook"],
+            },
+          },
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                clues: { description: "Clues given." },
+              },
+              required: ["closed", "clues"],
+            },
+          },
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                story: { description: "A story given." },
+              },
+              required: ["closed", "story"],
+            },
+          },
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                gears: { description: "Gears given." },
+              },
+              required: ["closed", "gears"],
+            },
+          },
+          {
+            description: `The option "It cannot be told" in Pip's box where the line's things name it.`,
+            not: {
+              properties: {
+                things: {
+                  description: "Naming the option.",
+                  not: {
+                    description: "Naming no option.",
+                    propertyNames: { description: "Another ID.", not: { const: UNTOLD } },
+                  },
+                },
+                box: {
+                  description: "A box without it.",
+                  not: {
+                    description: "Holding the option.",
+                    contains: { description: "The option.", const: UNTOLD },
+                  },
+                },
+              },
+              required: ["things"],
+            },
+          },
+          {
+            description: `The option "It cannot be told" in Pip's box only where the line's things name it.`,
+            not: {
+              properties: {
+                box: {
+                  description: "Holding the option.",
+                  contains: { description: "The option.", const: UNTOLD },
+                },
+                things: {
+                  description: "Things that do not name it.",
+                  propertyNames: { description: "Another ID.", not: { const: UNTOLD } },
+                },
+              },
+              required: ["box"],
+            },
+          },
         ],
       },
+      ...things.defs,
+      ...clues.defs,
+      ...story.defs,
       move: {
         description:
           "A move: one member, named by the operation it plays, holding what a move of the operation holds.",
@@ -176,7 +290,26 @@ export function lineSchema(registry: Registry): Schema {
         properties: state,
         required: ["posts"],
       },
-      key: searchKeySchema,
+      key: {
+        description:
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of Pip's box; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
+        oneOf: [
+          searchKeySchema,
+          {
+            description: "The part of Pip's box that holds the thing asked, the one ID of the key.",
+            type: "array",
+            items: {
+              description: 'A part of the box, "box-<id>".',
+              type: "string",
+              pattern: `^box-${idPattern.source.slice(1)}`,
+            },
+            minItems: 1,
+            maxItems: 1,
+          },
+          ...gears.keys,
+          untoldKeySchema,
+        ],
+      },
     },
   };
 }

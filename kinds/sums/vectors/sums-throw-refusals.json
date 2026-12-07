@@ -1,0 +1,108 @@
+{
+  "description": "One dart thrown at a board of rings 3 and 2, the total it cannot make 4: a board the target lacks, no-board; a ring it lacks, no-ring; a throw of no form, not-a-move; a dart past the one the goal names, no-dart; the option 4 chosen meets the goal.",
+  "scene": {
+    "targets": [
+      {
+        "id": "b",
+        "rings": [3, 2]
+      }
+    ],
+    "options": [2, 3, 4],
+    "goal": {
+      "impossible": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "darts": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "throw": {
+            "board": "c",
+            "ring": 1
+          }
+        },
+        "refused": "no-board"
+      },
+      {
+        "move": {
+          "throw": {
+            "board": "b",
+            "ring": 3
+          }
+        },
+        "refused": "no-ring"
+      },
+      {
+        "move": {
+          "throw": {
+            "board": "b"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "throw": {
+            "board": "b",
+            "ring": 1.5
+          }
+        },
+        "refused": "no-ring"
+      },
+      {
+        "move": {
+          "throw": {
+            "board": "b",
+            "ring": 2
+          }
+        },
+        "state": {
+          "darts": {
+            "b": [2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "throw": {
+            "board": "b",
+            "ring": 1
+          }
+        },
+        "refused": "no-dart"
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "darts": {
+            "b": [2]
+          },
+          "chosen": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "board": "board-b",
+      "darts": 1,
+      "options": [2, 3, 4],
+      "made": [[2], [3], null]
+    }
+  }
+}

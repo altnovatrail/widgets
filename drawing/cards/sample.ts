@@ -5,8 +5,12 @@
 // is read from its scene, its layout and the taps it plays, so a new member of the scene counts
 // here with no change.
 import { cards } from "../../kinds/cards/index.js";
+import { laid } from "../../kinds/cards/kind.js";
+import { isGap } from "../../kinds/cards/scene.js";
 import { examples, layout } from "./layout.js";
 import { creature } from "./picture.js";
+import { isThings } from "./things.js";
+import { isTiles } from "./tiles.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -17,8 +21,13 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/cards/vectors/`. */
 export const SAMPLE: readonly string[] = [
-  "fork-taps.json",
+  "dominoes-four-upright-nineteen.json",
+  "dominoes-ring-closes.json",
   "key.json",
+  "lesson-dominoes-fork.json",
+  "lesson-dominoes-key.json",
+  "lesson-count-fork.json",
+  "lesson-count-key.json",
   "limit.json",
   "recog.json",
   "riddle.json",
@@ -27,6 +36,53 @@ export const SAMPLE: readonly string[] = [
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
 export const PLAYED_AT = 640;
 
+const members = (value: unknown): Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+/**
+ * The members of a scene's parts that the panel does not draw or play yet, by the part that gives
+ * them: until it does, the engines, the sample and the handles' tests leave out every vector whose
+ * scene gives one; `just look` and the author's page still lay such a vector, as the panel draws
+ * the rest. A new member of the scene the panel does not draw yet goes here.
+ */
+export const UNDRAWN: Readonly<
+  Record<"card" | "group" | "option" | "choose" | "goal", readonly string[]>
+> = {
+  card: [],
+  group: [],
+  option: [],
+  choose: [],
+  goal: [],
+};
+
+/**
+ * Whether the panel draws every member the vector's scene gives: a holder too only on a group of
+ * things alone, since a group that mixes things with creatures or tasks is laid as theirs is.
+ */
+export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
+  const scene = members(vector.scene);
+  const groups = list(scene.groups).map(members);
+  const mixed = groups.some(
+    (g) => g.holder !== undefined && !list(g.cards).every((c) => members(c).picture !== undefined),
+  );
+  if (mixed) return false;
+  const given = {
+    card: groups.flatMap((g) => list(g.cards).map(members)),
+    group: groups,
+    option: list(scene.options).map(members),
+    choose: [members(scene.choose)],
+    goal: [members(scene.goal)],
+  };
+  return Object.entries(given).every(([part, items]) =>
+    items.every((item) =>
+      Object.keys(item).every((name) => !UNDRAWN[part as keyof typeof UNDRAWN].includes(name)),
+    ),
+  );
+};
+
 const chosenCount = (state: unknown): number => {
   const chosen = (state as { chosen?: unknown } | undefined)?.chosen;
   return Array.isArray(chosen) ? chosen.length : 0;
@@ -34,30 +90,59 @@ const chosenCount = (state: unknown): number => {
 
 /**
  * What a vector draws and plays, each thing a few words: creatures and their words, cards of
- * tasks, a band of groups that only show, the group a goal learns from, medium cards, cards in
- * more than one line, options, the table, one choice or many; and each tap it plays to a state —
- * on a card or an option, one that chooses under one choice or many, and one that lets go. A
- * vector the kind does not take, with no start, draws nothing.
+ * tasks, things, holders side by side, a band of groups that only show, the group a goal learns
+ * from, medium cards, cards in more than one line, options, the table, one choice or many; tiles
+ * apart, upright, in a chain or round a ring, a gap, a hidden or blank half and a cloud; and each
+ * tap it plays to a state — on a card or an option, one that chooses under one choice or many, one
+ * that lets go, one that lays a count and one that takes it back, one that lays a tile, turns it,
+ * tries it or takes the try back —, with the numbers and the faded things it lays. A vector the
+ * kind does not take, with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined) return found;
+  if (vector.start === undefined || !isDrawn(vector)) return found;
   const read = cards.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;
   const l = layout(scene, PLAYED_AT);
-  const all = scene.groups.flatMap((g) => g.cards);
+  const tiled = scene.groups.filter(isTiles);
+  for (const group of tiled) {
+    found.add(
+      group.layout === "chain" || group.layout === "ring"
+        ? group.layout
+        : group.upright
+          ? "tiles upright"
+          : "tiles apart",
+    );
+    for (const card of group.cards) {
+      if (isGap(card)) found.add("gap");
+      else if (card.tile?.includes("?") === true) found.add("hidden half");
+      if (card.tile?.includes("cloud") === true) found.add("cloud");
+      if (card.tile?.includes(0) === true) found.add("blank half");
+    }
+  }
+  const all = scene.groups.filter((g) => !isThings(g) && !isTiles(g)).flatMap((g) => g.cards);
   if (all.some((card) => card.text === null)) found.add("creatures");
   if (all.some((card) => card.text === null && creature(scene, card).words.length > 0)) {
     found.add("words");
   }
   if (all.some((card) => card.text !== null)) found.add("tasks");
+  const holders = l.groups.filter((g) => g.backdrop !== null);
+  if (holders.length > 0) found.add("things");
+  if (holders.some((g) => g.holder !== null)) found.add("holders");
+  const held = holders.filter((g) => g.holder !== null);
+  if (new Set(held.map((g) => g.box.y)).size < held.length) found.add("holders side by side");
   if (examples(scene).size > 0) found.add("band");
   if (l.cards.some((card) => card.learn)) found.add("group learnt from");
-  if (scene.groups.some((g) => !examples(scene).has(g.id) && g.cards.length > 5)) {
+  if (
+    scene.groups.some(
+      (g) => !isThings(g) && !isTiles(g) && !examples(scene).has(g.id) && g.cards.length > 5,
+    )
+  ) {
     found.add("medium cards");
   }
-  for (const group of l.groups) {
+  const tileGroups = new Set(tiled.map((g) => g.id));
+  for (const group of l.groups.filter((g) => g.backdrop === null && !tileGroups.has(g.id))) {
     const tops = new Set(l.cards.filter((c) => c.group === group.id).map((c) => c.box.y));
     if (tops.size > 1) found.add("cards in lines");
   }
@@ -70,6 +155,25 @@ export function things(vector: Sampled): ReadonlySet<string> {
     before = 0;
     for (const step of sequence) {
       if (step.state === undefined) continue;
+      const state = step.state as Parameters<typeof laid>[1];
+      const shown = laid(scene, state);
+      if (shown.numbered.length > 0) found.add("numbers");
+      if (shown.faded.length > 0) found.add("faded things");
+      if (Object.hasOwn(step.move as object, "count")) {
+        found.add(
+          state.counted === undefined ? "tap that takes a count back" : "tap that lays a count",
+        );
+        continue;
+      }
+      const move = step.move as object;
+      if (Object.hasOwn(move, "place")) found.add("tap that lays a tile");
+      if (Object.hasOwn(move, "turn")) found.add("tap that turns a tile");
+      if (Object.hasOwn(move, "try")) {
+        found.add(
+          state.tried === undefined ? "tap that takes a try back" : "tap that tries a tile",
+        );
+      }
+      if (!Object.hasOwn(move, "choose")) continue;
       const id = (step.move as { choose?: unknown }).choose;
       const after = chosenCount(step.state);
       found.add(options.has(id as string) ? "tap on an option" : "tap on a card");

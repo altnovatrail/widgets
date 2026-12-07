@@ -1,0 +1,129 @@
+{
+  "description": "The task enumeration-flower-row-left-of, Сам's of the lesson: a rose, a tulip and a daisy in a row, the rose somewhere left of the daisy; 3 ways, the three with the daisy first taken away; tick cells for the pen's crosses; the daisy the set's own, as the task names it; the options the key and its traps.",
+  "scene": {
+    "things": {
+      "rose": {
+        "picture": "rose"
+      },
+      "tulip": {
+        "picture": "tulip"
+      },
+      "daisy": {
+        "picture": "daisy"
+      }
+    },
+    "from": ["rose", "tulip", "daisy"],
+    "pick": 3,
+    "ways": "lists",
+    "rules": [
+      {
+        "who": "rose",
+        "is": "left-of",
+        "of": "daisy"
+      }
+    ],
+    "ticks": true,
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "rose"
+        },
+        "state": {
+          "grown": ["root", "rose"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "tulip"
+        },
+        "state": {
+          "grown": ["root", "rose", "tulip"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "daisy"
+        },
+        "state": {
+          "grown": ["daisy", "root", "rose", "tulip"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "grown": ["daisy", "root", "rose", "tulip"],
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "grown": ["daisy", "root", "rose", "tulip"],
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "ways": ["rose.tulip.daisy", "rose.daisy.tulip", "tulip.rose.daisy"],
+      "taken": {
+        "tulip.daisy.rose": 0,
+        "daisy.rose.tulip": 0,
+        "daisy.tulip.rose": 0
+      }
+    }
+  }
+}

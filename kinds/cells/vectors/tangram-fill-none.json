@@ -1,0 +1,41 @@
+{
+  "description": "A square of 1 by 1 whose upper left half is red and whose lower right half is to fill, and a square and a middling triangle: no piece of the set fills a small triangle, so the goal has no answer and the kind refuses the scene.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1,
+      "quarter_colors": {
+        "A1:top": "red",
+        "A1:left": "red"
+      }
+    },
+    "operations": {
+      "tangram": {
+        "set": [
+          {
+            "id": "a",
+            "quarters": ["A1:top", "A1:right", "A1:bottom", "A1:left"]
+          },
+          {
+            "id": "b",
+            "quarters": ["A1:right", "A1:bottom", "A2:bottom", "A2:left"]
+          }
+        ]
+      }
+    },
+    "goal": {
+      "tangram_fill": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/tangram_fill",
+        "message": "no choice of the set's figures, each once, covers the quarters to fill, so the goal has no answer"
+      }
+    ]
+  }
+}

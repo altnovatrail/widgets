@@ -1,27 +1,54 @@
 // A scene of the kind cards, read from its JSON by hand as cards.schema.json has it: the signs the
 // scene names with their values, the cards in groups, each giving a value to every sign, the
-// options to choose among, how a tap chooses, the table of signs and at most one goal. The reading
-// refuses what the schema cannot say — an ID given twice, a sign or a value the scene does not
-// name, a card that leaves a sign out — and never takes what the schema refuses.
-import { array, isObject, map, object, pointer, string } from "../../cores/json.js";
+// options to choose among, how a tap chooses, the table of signs and at most one goal; a card may
+// be a thing of the shared set of pictures or a domino tile, a group may stand in a holder or lay
+// its tiles in a row, a chain or a ring, an option may name what it answers, lay a count or try a
+// tile in the gap, a tap may lay a tile in a gap, and a goal may count the cards or read the tiles'
+// dots. The reading refuses what the schema
+// cannot say — an ID given twice, a sign or a value the scene does not name, a card that leaves a
+// sign out — and never takes what the schema refuses.
+import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 
 /** The ID of a card, a group or an option: a part's ID, as the widget gives it, by itself. */
 export const partId = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,23}$/;
-/** The ID of a sign, a value or a column: kebab-case, with no colon, so a part's ID holds it. */
+/** The ID of a sign, a value, a column or a picture: kebab-case, with no colon. */
 export const nameId = /^[a-z0-9][a-z0-9-]{0,23}$/;
 
 export const maxSigns = 10;
 export const maxValues = 12;
 export const maxGroups = 6;
-export const maxCards = 12;
-export const maxOptions = 6;
+export const maxCards = 20;
+export const maxOptions = 8;
 export const maxColumns = 8;
 export const maxLabel = 80;
 export const maxText = 300;
 /** The most conditions an all or an any joins, and the deepest they nest, a literal at depth 1. */
 export const maxJoined = 8;
 export const maxDepth = 4;
+/** The most a goal of parts counts for one value, as the legs of a pig. */
+export const maxEach = 10;
+/** The greatest number an option names or a goal of a group holds. */
+export const maxNumber = 9_999;
+
+/** The most dots a half of a tile shows, as a die lays them. */
+export const maxDots = 6;
+/** The most tiles a chain or a ring lays, as the topic's longest chain fits a phone's sheet. */
+export const maxChain = 6;
+/** The fewest tiles a ring lays, the fewest that close round a rectangle. */
+export const minRing = 3;
+
+/** How a group lays its tiles: apart in a row, end to end in a chain, or end to end round a ring. */
+export const layouts = ["row", "chain", "ring"] as const;
+export type Layout = (typeof layouts)[number];
+
+/** A half of a tile: its dots, 0 for a blank one, or hidden, as a "?" or under a cloud. */
+export type Half = number | "?" | "cloud";
+export const hidden = ["?", "cloud"] as const;
+
+/** What a group of things stands in, drawn behind them; none where the group names none. */
+export const holders = ["basket", "box", "bush", "jar", "plate", "pond", "tree"] as const;
+export type Holder = (typeof holders)[number];
 
 export interface Value {
   readonly id: string;
@@ -38,6 +65,10 @@ export interface Card {
   readonly id: string;
   /** A card of a task: the text of its statement, drawn in place of a picture; null for a creature. */
   readonly text: string | null;
+  /** A thing: the name of its picture in the shared set, drawn small with no ID; null for none. */
+  readonly picture: string | null;
+  /** A domino tile: its two halves, left and right, or top and bottom where it stands; null for none. */
+  readonly tile: readonly [Half, Half] | null;
   /** The value the card gives each sign of the scene, by the sign's ID. */
   readonly signs: ReadonlyMap<string, string>;
 }
@@ -45,12 +76,12 @@ export interface Card {
 export interface Group {
   readonly id: string;
   readonly label: string | null;
+  readonly holder: Holder | null;
+  /** How the group lays its tiles, a row where it names none; null for a group of no tiles. */
+  readonly layout: Layout | null;
+  /** Whether a row of tiles stands them up, each half over the other. */
+  readonly upright: boolean;
   readonly cards: readonly Card[];
-}
-
-export interface Option {
-  readonly id: string;
-  readonly label: string;
 }
 
 /** A sign that has a value, or that has any other. */
@@ -62,6 +93,31 @@ export type Condition =
   | Literal
   | { readonly all: readonly Condition[] }
   | { readonly any: readonly Condition[] };
+
+/** What an option names as an answer: a whole number, a set of groups, or a set of a sign's values. */
+export type Names =
+  | { readonly number: number }
+  | { readonly groups: readonly string[] }
+  | { readonly sign: string; readonly values: readonly string[] };
+
+/**
+ * A count a tap lays on the cards of every group: running numbers on each card that meets a
+ * condition, every card where it names none; or on the first card of each value of a sign among
+ * them, the others of that value faded.
+ */
+export type Count =
+  | { readonly by: "things"; readonly of: Condition | null }
+  | { readonly by: "kinds"; readonly sign: string; readonly of: Condition | null };
+
+export interface Option {
+  readonly id: string;
+  readonly label: string;
+  readonly names: Names | null;
+  /** The count a tap on the option lays; null where a tap chooses it, if any does. */
+  readonly count: Count | null;
+  /** The tile a tap on the option tries in the gap, by its card's ID; null for none. */
+  readonly try: string | null;
+}
 
 export interface Column {
   readonly id: string;
@@ -77,19 +133,69 @@ export interface Table {
 
 export interface Choose {
   readonly many: boolean;
-  /** The groups whose cards a tap chooses, as the scene names them; options are always chosen so. */
+  /** The groups whose cards a tap chooses, as the scene names them. */
   readonly from: readonly string[];
+  /** Whether the panel writes on each card chosen its number in the scene's order. */
+  readonly number: boolean;
+  /** Whether a tap chooses the options that lay no count as well. */
+  readonly options: boolean;
 }
+
+/**
+ * A goal that counts the cards of its range: how many meet a condition; how many values of a sign
+ * they give; the sum of a number for each value of a sign, as the legs of hens and pigs; the value
+ * of a sign the most or the fewest of them give; or the group with the most, the fewest or exactly
+ * so many cards that meet a condition.
+ */
+export type Counts =
+  | { readonly form: "count"; readonly of: Condition }
+  | { readonly form: "kinds"; readonly sign: string; readonly of: Condition | null }
+  | { readonly form: "parts"; readonly sign: string; readonly each: ReadonlyMap<string, number> }
+  | { readonly form: "most" | "fewest"; readonly sign: string; readonly of: Condition | null }
+  | { readonly form: "group-most" | "group-fewest"; readonly of: Condition }
+  | { readonly form: "group-holds"; readonly of: Condition; readonly number: number };
+
+/** The members that name a goal's form, as the scene's JSON gives them, those of counts last. */
+export const countForms = [
+  "count",
+  "kinds",
+  "parts",
+  "most",
+  "fewest",
+  "group-most",
+  "group-fewest",
+  "group-holds",
+] as const;
+const goalForms = ["signs", "like", "differs", ...countForms, "domino"] as const;
+
+/** What a goal of tiles reads off them, by its member domino. */
+export const dominoForms = ["most", "fewest", "odd-total", "half", "fits", "cloud"] as const;
+
+/**
+ * A goal of tiles: the tiles with the most or the fewest dots; the tiles whose total no other
+ * shares; the dots of the one hidden half of a chain or a ring, by the half it touches; the tiles
+ * that fill the gap either way round; or the dots under one cloud, by the total of every tile.
+ */
+export type Domino =
+  | { readonly form: "most" | "fewest" | "odd-total" | "half" | "fits" }
+  | { readonly form: "cloud"; readonly total: number; readonly same: boolean };
 
 /**
  * What a state is to hold: the cards of the groups it ranges over that meet a condition of signs;
  * that have every value the cards of a group share; or that differ from every other card of the
- * range by at least one of the signs named.
+ * range by at least one of the signs named; or a count of those cards.
  */
 export type Goal =
   | { readonly signs: Condition; readonly among: readonly string[] }
   | { readonly like: string; readonly among: readonly string[] }
-  | { readonly differs: readonly string[]; readonly among: readonly string[] };
+  | { readonly differs: readonly string[]; readonly among: readonly string[] }
+  | { readonly counts: Counts; readonly among: readonly string[] }
+  | { readonly domino: Domino; readonly among: readonly string[] };
+
+/** Where a tap lays a tile in a gap: the tiles of the group it takes them from, Pip's box. */
+export interface Place {
+  readonly box: string;
+}
 
 export interface Scene {
   readonly signs: readonly Sign[];
@@ -98,6 +204,7 @@ export interface Scene {
   readonly choose: Choose | null;
   readonly table: Table | null;
   readonly goal: Goal | null;
+  readonly place: Place | null;
 }
 
 // A text's length is in characters, as the schema's maxLength counts them, not UTF-16 code units.
@@ -129,7 +236,7 @@ function fresh(
   return id;
 }
 
-/** A list of IDs, each once and each one of those known. */
+/** A list of IDs, each once and each one of those known, at least min of them. */
 function ids(
   value: unknown,
   path: string,
@@ -137,8 +244,9 @@ function ids(
   known: ReadonlySet<string>,
   what: string,
   max: number,
+  min = 1,
 ): string[] | undefined {
-  const items = array(value, path, errors, 1, max);
+  const items = array(value, path, errors, min, max);
   if (items === undefined) return undefined;
   const read: string[] = [];
   let ok = true;
@@ -157,13 +265,18 @@ function ids(
   return ok ? read : undefined;
 }
 
-function readSigns(value: unknown, errors: SceneError[]): Sign[] | undefined {
-  const items = array(value, "/signs", errors, 1, maxSigns);
+/** The signs a scene names, each with its values, at the path given; or undefined with their errors. */
+export function readSigns(
+  value: unknown,
+  errors: SceneError[],
+  path = "/signs",
+): Sign[] | undefined {
+  const items = array(value, path, errors, 1, maxSigns);
   if (items === undefined) return undefined;
   const taken = new Set<string>();
   const signs: Sign[] = [];
   items.forEach((item, i) => {
-    const at = pointer("/signs", i);
+    const at = pointer(path, i);
     const o = object(item, at, errors, ["id", "label", "values"]);
     if (o === undefined) return;
     const id = fresh(o.id, pointer(at, "id"), errors, nameId, "a sign's ID", taken);
@@ -202,6 +315,18 @@ function signValue(
   return id;
 }
 
+/** A sign of the scene, by its ID. */
+function signNamed(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  signs: readonly Sign[],
+): Sign | undefined {
+  const sign = signs.find((s) => s.id === value);
+  if (sign === undefined) errors.push({ path, message: "a sign of the scene" });
+  return sign;
+}
+
 function readCard(
   value: unknown,
   path: string,
@@ -209,31 +334,95 @@ function readCard(
   signs: readonly Sign[] | undefined,
   taken: Set<string>,
 ): Card | undefined {
-  const o = object(value, path, errors, ["id", "signs"], ["text"]);
+  const o = object(value, path, errors, ["id"], ["signs", "text", "picture", "tile"]);
   if (o === undefined) return undefined;
   const id = fresh(o.id, pointer(path, "id"), errors, partId, "a card's ID", taken);
   const text = o.text === undefined ? null : label(o.text, pointer(path, "text"), errors, maxText);
-  const at = pointer(path, "signs");
-  const given = map(o.signs, at, errors);
+  const picture =
+    o.picture === undefined
+      ? null
+      : string(o.picture, pointer(path, "picture"), errors, nameId, "a picture's name");
+  const tile = o.tile === undefined ? null : readTile(o.tile, pointer(path, "tile"), errors);
+  if ([o.text, o.picture, o.tile].filter((m) => m !== undefined).length > 1) {
+    errors.push({ path, message: 'at most one of the members "text", "picture" and "tile"' });
+  }
+  // A card of a scene with no signs may leave its own out.
+  const given = o.signs === undefined ? {} : o.signs;
+  const values = readSignValues(given, pointer(path, "signs"), errors, signs);
+  if (
+    id === undefined ||
+    text === undefined ||
+    picture === undefined ||
+    tile === undefined ||
+    values === undefined
+  ) {
+    return undefined;
+  }
+  return { id, text, picture, tile, signs: values };
+}
+
+/**
+ * The value a card gives each sign of the scene, every one and no other, by the sign's ID; or
+ * undefined where they are no object. A sign left out, one the scene lacks or a value its sign
+ * lacks adds its error, and the map leaves it out.
+ */
+export function readSignValues(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  signs: readonly Sign[] | undefined,
+): Map<string, string> | undefined {
+  const given = map(value, path, errors);
+  if (given === undefined) return undefined;
   const values = new Map<string, string>();
-  if (given !== undefined && signs !== undefined) {
-    for (const name of Object.keys(given)) {
-      if (!signs.some((sign) => sign.id === name)) {
-        errors.push({ path: pointer(at, name), message: "no sign of the scene has this ID" });
-      }
-    }
-    for (const sign of signs) {
-      if (!Object.hasOwn(given, sign.id)) {
-        errors.push({ path: at, message: `the sign "${sign.id}" is missing` });
-        continue;
-      }
-      const v = signValue(given[sign.id], sign, pointer(at, sign.id), errors);
-      if (v !== undefined) values.set(sign.id, v);
+  if (signs === undefined) return values;
+  for (const name of Object.keys(given)) {
+    if (!signs.some((sign) => sign.id === name)) {
+      errors.push({ path: pointer(path, name), message: "no sign of the scene has this ID" });
     }
   }
-  if (id === undefined || text === undefined || given === undefined) return undefined;
-  return { id, text, signs: values };
+  for (const sign of signs) {
+    if (!Object.hasOwn(given, sign.id)) {
+      errors.push({ path, message: `the sign "${sign.id}" is missing` });
+      continue;
+    }
+    const v = signValue(given[sign.id], sign, pointer(path, sign.id), errors);
+    if (v !== undefined) values.set(sign.id, v);
+  }
+  return values;
 }
+
+/** A tile's two halves, each its dots from 0 to maxDots, or hidden as "?" or "cloud". */
+function readTile(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): readonly [Half, Half] | undefined {
+  const items = array(value, path, errors, 2, 2);
+  if (items === undefined) return undefined;
+  const halves = items.map((item, i): Half | undefined => {
+    if (typeof item === "string" && (hidden as readonly string[]).includes(item)) {
+      return item as Half;
+    }
+    if (typeof item === "number" && Number.isInteger(item) && item >= 0 && item <= maxDots) {
+      return item;
+    }
+    errors.push({ path: pointer(path, i), message: `0 to ${maxDots} dots, "?" or "cloud"` });
+    return undefined;
+  });
+  const [first, second] = halves;
+  return first === undefined || second === undefined ? undefined : [first, second];
+}
+
+/** Whether a tile's half is hidden, a "?" or a cloud. */
+export const isHidden = (half: Half): half is "?" | "cloud" => typeof half === "string";
+
+/** Whether a card is a tile both of whose halves show their dots. */
+export const isKnown = (card: Card): boolean =>
+  card.tile !== null && !isHidden(card.tile[0]) && !isHidden(card.tile[1]);
+
+/** Whether a card is a gap: a tile both of whose halves are "?". */
+export const isGap = (card: Card): boolean => card.tile?.[0] === "?" && card.tile[1] === "?";
 
 function readGroups(
   value: unknown,
@@ -246,32 +435,209 @@ function readGroups(
   const groups: Group[] = [];
   items.forEach((item, i) => {
     const at = pointer("/groups", i);
-    const o = object(item, at, errors, ["id", "cards"], ["label"]);
+    const o = object(item, at, errors, ["id", "cards"], ["label", "holder", "layout", "upright"]);
     if (o === undefined) return;
     const id = fresh(o.id, pointer(at, "id"), errors, partId, "a group's ID", taken);
     const named = o.label === undefined ? null : label(o.label, pointer(at, "label"), errors);
+    const holder =
+      o.holder === undefined
+        ? null
+        : (string(o.holder, pointer(at, "holder"), errors, holders, "a holder of the kind") as
+            | Holder
+            | undefined);
     const listed = array(o.cards, pointer(at, "cards"), errors, 1, maxCards);
     const cards = (listed ?? []).map((card, j) =>
       readCard(card, pointer(pointer(at, "cards"), j), errors, signs, taken),
     );
-    if (id !== undefined && named !== undefined && listed !== undefined) {
-      groups.push({ id, label: named, cards: cards.filter((card) => card !== undefined) });
+    const read = cards.filter((card) => card !== undefined);
+    // A group a card of which did not read is not laid, its error named already.
+    const whole = listed !== undefined && read.length === listed.length;
+    const laid = readLayout(o, at, errors, whole ? read : undefined);
+    if (
+      id !== undefined &&
+      named !== undefined &&
+      holder !== undefined &&
+      listed !== undefined &&
+      laid !== undefined
+    ) {
+      groups.push({ id, label: named, holder, ...laid, cards: read });
     }
   });
   return groups;
 }
 
-function readOptions(value: unknown, errors: SceneError[], taken: Set<string>): Option[] {
+/**
+ * How a group lays its cards: a group of tiles, every card a tile, in a row where it names no
+ * layout, a chain of 2 tiles to maxChain or a ring of minRing to maxChain, and upright only in a
+ * row; a group of no tiles names neither. Its cards are those read, undefined where the list did not.
+ */
+function readLayout(
+  o: Readonly<Record<string, unknown>>,
+  path: string,
+  errors: SceneError[],
+  cards: readonly Card[] | undefined,
+): { readonly layout: Layout | null; readonly upright: boolean } | undefined {
+  const layout =
+    o.layout === undefined
+      ? "row"
+      : (string(o.layout, pointer(path, "layout"), errors, layouts, "row, chain or ring") as
+          | Layout
+          | undefined);
+  if (o.upright !== undefined && typeof o.upright !== "boolean") {
+    errors.push({ path: pointer(path, "upright"), message: "true or false" });
+    return undefined;
+  }
+  const upright = o.upright === true;
+  if (layout === undefined || cards === undefined) return undefined;
+  const tiles = cards.filter((card) => card.tile !== null).length;
+  if (tiles === 0) {
+    if (o.layout === undefined && o.upright === undefined) return { layout: null, upright };
+    errors.push({ path, message: "a layout of tiles only in a group of tiles" });
+    return undefined;
+  }
+  if (tiles < cards.length) {
+    errors.push({ path: pointer(path, "cards"), message: "every card a tile, or none" });
+    return undefined;
+  }
+  if (upright && layout !== "row") {
+    errors.push({ path: pointer(path, "upright"), message: "tiles upright only in a row" });
+    return undefined;
+  }
+  const least = layout === "ring" ? minRing : 2;
+  if (layout !== "row" && (cards.length < least || cards.length > maxChain)) {
+    errors.push({
+      path: pointer(path, "cards"),
+      message: `a ${layout} of ${least} to ${maxChain} tiles`,
+    });
+    return undefined;
+  }
+  return { layout, upright };
+}
+
+/** A count an option lays: by things or by the kinds of a sign, of the cards a condition takes. */
+function readCount(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  signs: readonly Sign[],
+): Count | undefined {
+  const o = object(value, path, errors, ["by"], ["sign", "of"]);
+  if (o === undefined) return undefined;
+  const by = string(o.by, pointer(path, "by"), errors, ["things", "kinds"], '"things" or "kinds"');
+  const of = o.of === undefined ? null : readCondition(o.of, pointer(path, "of"), errors, signs, 1);
+  if (by === "things") {
+    if (o.sign !== undefined) {
+      errors.push({
+        path: pointer(path, "sign"),
+        message: "no member of this name is allowed here",
+      });
+      return undefined;
+    }
+    return of === undefined ? undefined : { by, of };
+  }
+  if (by === undefined) return undefined;
+  if (o.sign === undefined) {
+    errors.push({ path, message: 'the member "sign" is missing' });
+    return undefined;
+  }
+  const sign = signNamed(o.sign, pointer(path, "sign"), errors, signs);
+  return sign === undefined || of === undefined ? undefined : { by: "kinds", sign: sign.id, of };
+}
+
+/** What an option names as an answer, by its member number, groups or sign and values; at most one. */
+function readNames(
+  o: Readonly<Record<string, unknown>>,
+  path: string,
+  errors: SceneError[],
+  signs: readonly Sign[],
+  groups: ReadonlySet<string>,
+): Names | null | undefined {
+  const forms = ["number", "groups", "values"].filter((m) => Object.hasOwn(o, m));
+  if (forms.length > 1 || (Object.hasOwn(o, "count") && forms.length > 0)) {
+    errors.push({
+      path,
+      message: 'at most one of the members "number", "groups", "values" and "count"',
+    });
+    return undefined;
+  }
+  if (Object.hasOwn(o, "sign") !== Object.hasOwn(o, "values")) {
+    errors.push({ path, message: 'the members "sign" and "values" together' });
+    return undefined;
+  }
+  if (forms.length === 0) return null;
+  if (forms[0] === "number") {
+    const number = integer(o.number, pointer(path, "number"), errors, 0, maxNumber);
+    return number === undefined ? undefined : { number };
+  }
+  if (forms[0] === "groups") {
+    const named = ids(
+      o.groups,
+      pointer(path, "groups"),
+      errors,
+      groups,
+      "a group of the scene",
+      maxGroups,
+      0,
+    );
+    return named === undefined ? undefined : { groups: named };
+  }
+  const sign = signNamed(o.sign, pointer(path, "sign"), errors, signs);
+  if (sign === undefined) return undefined;
+  const values = ids(
+    o.values,
+    pointer(path, "values"),
+    errors,
+    new Set(sign.values.map((v) => v.id)),
+    `a value of the sign "${sign.id}"`,
+    maxValues,
+  );
+  return values === undefined ? undefined : { sign: sign.id, values };
+}
+
+function readOptions(
+  value: unknown,
+  errors: SceneError[],
+  taken: Set<string>,
+  // The signs and the groups an option may name, none where they did not read whole: an option is
+  // then read for its ID and words alone, so a broken sign names no error of the options.
+  signs: readonly Sign[] | undefined,
+  groups: ReadonlySet<string> | undefined,
+): Option[] {
   if (value === undefined) return [];
   const items = array(value, "/options", errors, 1, maxOptions);
   const options: Option[] = [];
   items?.forEach((item, i) => {
     const at = pointer("/options", i);
-    const o = object(item, at, errors, ["id", "label"]);
+    const o = object(
+      item,
+      at,
+      errors,
+      ["id", "label"],
+      ["number", "groups", "sign", "values", "count", "try"],
+    );
     if (o === undefined) return;
     const id = fresh(o.id, pointer(at, "id"), errors, partId, "an option's ID", taken);
     const named = label(o.label, pointer(at, "label"), errors);
-    if (id !== undefined && named !== undefined) options.push({ id, label: named });
+    if (signs === undefined || groups === undefined) return;
+    const names = readNames(o, at, errors, signs, groups);
+    const count =
+      o.count === undefined ? null : readCount(o.count, pointer(at, "count"), errors, signs);
+    const tried =
+      o.try === undefined ? null : string(o.try, pointer(at, "try"), errors, partId, "a card's ID");
+    const beside = ["number", "groups", "sign", "values", "count"].some((m) => Object.hasOwn(o, m));
+    if (o.try !== undefined && beside) {
+      errors.push({ path: at, message: 'nothing beside the member "try"' });
+      return;
+    }
+    if (
+      id !== undefined &&
+      named !== undefined &&
+      names !== undefined &&
+      count !== undefined &&
+      tried !== undefined
+    ) {
+      options.push({ id, label: named, names, count, try: tried });
+    }
   });
   return options;
 }
@@ -283,11 +649,7 @@ function readLiteral(
   errors: SceneError[],
   signs: readonly Sign[],
 ): Literal | undefined {
-  const name = typeof o.sign === "string" ? o.sign : undefined;
-  const sign = signs.find((s) => s.id === name);
-  if (sign === undefined) {
-    errors.push({ path: pointer(path, "sign"), message: "a sign of the scene" });
-  }
+  const sign = signNamed(o.sign, pointer(path, "sign"), errors, signs);
   const has = Object.hasOwn(o, "is");
   if (has === Object.hasOwn(o, "not")) {
     errors.push({ path, message: 'one of the members "is" and "not"' });
@@ -299,7 +661,12 @@ function readLiteral(
   return has ? { sign: sign.id, is: v } : { sign: sign.id, not: v };
 }
 
-function readCondition(
+/**
+ * A condition of the scene's signs — a literal, or conditions joined by all or any, nested at most
+ * maxDepth deep, the condition given at the depth given, 1 for one of its own —, or undefined with
+ * its errors added.
+ */
+export function readCondition(
   value: unknown,
   path: string,
   errors: SceneError[],
@@ -338,19 +705,26 @@ function readChoose(
   groups: ReadonlySet<string>,
 ): Choose | null | undefined {
   if (value === undefined) return null;
-  const o = object(value, "/choose", errors, [], ["many", "from"]);
+  const o = object(value, "/choose", errors, [], ["many", "from", "number", "options"]);
   if (o === undefined) return undefined;
-  if (o.many !== undefined && typeof o.many !== "boolean") {
-    errors.push({ path: "/choose/many", message: "true or false" });
+  let ok = true;
+  for (const member of ["many", "number", "options"]) {
+    if (o[member] !== undefined && typeof o[member] !== "boolean") {
+      errors.push({ path: pointer("/choose", member), message: "true or false" });
+      ok = false;
+    }
   }
   const from =
     o.from === undefined
       ? [...groups]
-      : ids(o.from, "/choose/from", errors, groups, "a group of the scene", maxGroups);
-  if (from === undefined || (o.many !== undefined && typeof o.many !== "boolean")) {
-    return undefined;
-  }
-  return { many: o.many === true, from };
+      : ids(o.from, "/choose/from", errors, groups, "a group of the scene", maxGroups, 0);
+  if (from === undefined || !ok) return undefined;
+  return {
+    many: o.many === true,
+    from,
+    number: o.number === true,
+    options: o.options !== false,
+  };
 }
 
 function readTable(
@@ -386,6 +760,53 @@ function readTable(
   return { rows, columns };
 }
 
+/** The members of a goal of counts beside its form and among, by its form. */
+const countMembers: Readonly<Record<(typeof countForms)[number], readonly string[]>> = {
+  count: [],
+  kinds: ["of"],
+  parts: ["each"],
+  most: ["of"],
+  fewest: ["of"],
+  "group-most": [],
+  "group-fewest": [],
+  "group-holds": ["number"],
+};
+
+function readCounts(
+  o: Readonly<Record<string, unknown>>,
+  form: (typeof countForms)[number],
+  errors: SceneError[],
+  signs: readonly Sign[],
+): Counts | undefined {
+  const at = pointer("/goal", form);
+  if (form === "kinds" || form === "most" || form === "fewest" || form === "parts") {
+    const sign = signNamed(o[form], at, errors, signs);
+    if (form === "parts") {
+      const given = map(o.each, "/goal/each", errors);
+      if (given === undefined) return undefined;
+      const each = new Map<string, number>();
+      const names = Object.keys(given);
+      if (names.length === 0) errors.push({ path: "/goal/each", message: "a value at least" });
+      for (const name of names) {
+        const v = signValue(name, sign, pointer("/goal/each", name), errors);
+        const n = integer(given[name], pointer("/goal/each", name), errors, 1, maxEach);
+        if (v !== undefined && n !== undefined) each.set(v, n);
+      }
+      return sign !== undefined && each.size === names.length && names.length > 0
+        ? { form, sign: sign.id, each }
+        : undefined;
+    }
+    const of = o.of === undefined ? null : readCondition(o.of, "/goal/of", errors, signs, 1);
+    return sign === undefined || of === undefined ? undefined : { form, sign: sign.id, of };
+  }
+  const of = readCondition(o[form], at, errors, signs, 1);
+  if (form === "group-holds") {
+    const number = integer(o.number, "/goal/number", errors, 0, maxNumber);
+    return of === undefined || number === undefined ? undefined : { form, of, number };
+  }
+  return of === undefined ? undefined : { form, of };
+}
+
 function readGoal(
   value: unknown,
   errors: SceneError[],
@@ -397,13 +818,27 @@ function readGoal(
     errors.push({ path: "/goal", message: "an object" });
     return undefined;
   }
-  const forms = ["signs", "like", "differs"].filter((form) => Object.hasOwn(value, form));
+  const forms = goalForms.filter((form) => Object.hasOwn(value, form));
   if (forms.length !== 1) {
-    errors.push({ path: "/goal", message: 'one of the members "signs", "like" and "differs"' });
+    errors.push({
+      path: "/goal",
+      message: `one of the members ${goalForms
+        .slice(0, -1)
+        .map((form) => `"${form}"`)
+        .join(", ")} and "${goalForms.at(-1)}"`,
+    });
     return undefined;
   }
-  const form = forms[0] as "signs" | "like" | "differs";
-  const o = object(value, "/goal", errors, [form], ["among"]);
+  const form = forms[0] as (typeof goalForms)[number];
+  if (form === "domino") return readDomino(value, errors, groups);
+  const extra = form in countMembers ? countMembers[form as (typeof countForms)[number]] : [];
+  const o = object(
+    value,
+    "/goal",
+    errors,
+    [form, ...extra.filter((m) => m !== "of")],
+    ["among", ...extra.filter((m) => m === "of")],
+  );
   if (o === undefined) return undefined;
   const known = new Set(groups.map((group) => group.id));
   const at = pointer("/goal", form);
@@ -426,16 +861,66 @@ function readGoal(
     const among = readAmong(o.among, errors, known, group.id);
     return among === undefined ? undefined : { like: group.id, among };
   }
-  const named = ids(
-    o.differs,
-    at,
-    errors,
-    new Set(signs.map((sign) => sign.id)),
-    "a sign of the scene",
-    maxSigns,
-  );
+  if (form === "differs") {
+    const named = ids(
+      o.differs,
+      at,
+      errors,
+      new Set(signs.map((sign) => sign.id)),
+      "a sign of the scene",
+      maxSigns,
+    );
+    const among = readAmong(o.among, errors, known, undefined);
+    return named === undefined || among === undefined ? undefined : { differs: named, among };
+  }
+  const counts = readCounts(o, form, errors, signs);
   const among = readAmong(o.among, errors, known, undefined);
-  return named === undefined || among === undefined ? undefined : { differs: named, among };
+  return counts === undefined || among === undefined ? undefined : { counts, among };
+}
+
+/**
+ * A goal of tiles, over the groups among names: for fits, every row of tiles where it names none,
+ * the tiles to choose from; for the others every group. A cloud's goal names the total of every
+ * tile of its range and, where more than one cloud hides dots, that each hides as many.
+ */
+function readDomino(
+  value: Readonly<Record<string, unknown>>,
+  errors: SceneError[],
+  groups: readonly Group[],
+): Goal | undefined {
+  const cloud = value.domino === "cloud";
+  const o = object(value, "/goal", errors, cloud ? ["domino", "total"] : ["domino"], [
+    "among",
+    ...(cloud ? ["same"] : []),
+  ]);
+  if (o === undefined) return undefined;
+  const form = string(o.domino, "/goal/domino", errors, dominoForms, "a goal of tiles") as
+    | (typeof dominoForms)[number]
+    | undefined;
+  const total = cloud ? integer(o.total, "/goal/total", errors, 0, maxNumber) : 0;
+  if (o.same !== undefined && typeof o.same !== "boolean") {
+    errors.push({ path: "/goal/same", message: "true or false" });
+    return undefined;
+  }
+  const rows = groups.filter((g) => g.layout === "row").map((g) => g.id);
+  const known = new Set(form === "fits" && rows.length > 0 ? rows : groups.map((g) => g.id));
+  const among =
+    o.among === undefined
+      ? [...known]
+      : ids(
+          o.among,
+          "/goal/among",
+          errors,
+          new Set(groups.map((g) => g.id)),
+          "a group of the scene",
+          maxGroups,
+        );
+  if (form === undefined || total === undefined || among === undefined) return undefined;
+  const domino: Domino =
+    form === "cloud"
+      ? { form, total, same: o.same === true }
+      : { form: form as Exclude<typeof form, "cloud"> };
+  return { domino, among };
 }
 
 /** The groups a goal ranges over: those named, or every group but the one it learns from. */
@@ -473,25 +958,114 @@ export function shared(group: Group, signs: readonly Sign[]): Literal[] {
 
 /**
  * A scene read by the kind's schema, or every error it names: the taps, the table and the goal are
- * read once the signs, the groups and the options are, against what they name.
+ * read once the signs, the groups and the options are, against what they name. A scene whose options lay a count numbers its cards by that count alone, so its taps
+ * write no numbers.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
-  const o = object(input, "", errors, ["signs", "groups"], ["options", "choose", "table", "goal"]);
+  const o = object(
+    input,
+    "",
+    errors,
+    ["groups"],
+    ["signs", "options", "choose", "table", "goal", "place"],
+  );
   if (o === undefined) return { ok: false, errors };
-  const signs = readSigns(o.signs, errors);
+  // A scene of tiles names no sign.
+  const signs = o.signs === undefined ? [] : readSigns(o.signs, errors);
   const taken = new Set<string>();
   const groups = readGroups(o.groups, errors, signs, taken);
-  const options = readOptions(o.options, errors, taken);
+  const known = new Set((groups ?? []).map((group) => group.id));
+  const whole = signs !== undefined && groups !== undefined && errors.length === 0;
+  const options = readOptions(
+    o.options,
+    errors,
+    taken,
+    whole ? signs : undefined,
+    whole ? known : undefined,
+  );
   if (signs === undefined || groups === undefined || errors.length > 0) {
     return { ok: false, errors };
   }
-  const known = new Set(groups.map((group) => group.id));
   const choose = readChoose(o.choose, errors, known);
   const table = readTable(o.table, errors, signs, known);
   const goal = readGoal(o.goal, errors, signs, groups);
-  if (errors.length > 0 || choose === undefined || table === undefined || goal === undefined) {
+  const place = readPlace(o.place, errors, groups);
+  if (
+    errors.length > 0 ||
+    choose === undefined ||
+    table === undefined ||
+    goal === undefined ||
+    place === undefined
+  ) {
     return { ok: false, errors };
   }
-  return { ok: true, scene: { signs, groups, options, choose, table, goal } };
+  if (choose?.number === true && options.some((option) => option.count !== null)) {
+    errors.push({
+      path: "/choose/number",
+      message: "numbers by a tap where no option lays a count",
+    });
+    return { ok: false, errors };
+  }
+  readTries(options, errors, groups, place);
+  if (errors.length > 0) return { ok: false, errors };
+  return { ok: true, scene: { signs, groups, options, choose, table, goal, place } };
+}
+
+/** The gaps of the scene's chains and rings, in the scene's order. */
+export function gapsOf(groups: readonly Group[]): Card[] {
+  return groups
+    .filter((group) => group.layout === "chain" || group.layout === "ring")
+    .flatMap((group) => group.cards.filter(isGap));
+}
+
+/** Whether a group is a row of tiles each of whose halves shows its dots: tiles to lay or to try. */
+const isBox = (group: Group | undefined): boolean =>
+  group !== undefined && group.layout === "row" && group.cards.every(isKnown);
+
+/** Where a tap lays a tile: a box of tiles to take them from, in a scene with a gap at least. */
+function readPlace(
+  value: unknown,
+  errors: SceneError[],
+  groups: readonly Group[],
+): Place | null | undefined {
+  if (value === undefined) return null;
+  const o = object(value, "/place", errors, ["box"]);
+  if (o === undefined) return undefined;
+  const box = groups.find((group) => group.id === o.box);
+  if (!isBox(box)) {
+    errors.push({ path: "/place/box", message: "a row of tiles that show their dots" });
+    return undefined;
+  }
+  if (gapsOf(groups).length === 0) {
+    errors.push({ path: "/place", message: "a gap in a chain or a ring" });
+    return undefined;
+  }
+  return { box: (box as Group).id };
+}
+
+/**
+ * The tiles the options try: each a tile of a box that shows its dots, tried in the one gap of the
+ * scene, in a scene that lays no tile by a tap, which would lay a second tile in the same gap.
+ */
+function readTries(
+  options: readonly Option[],
+  errors: SceneError[],
+  groups: readonly Group[],
+  place: Place | null,
+): void {
+  options.forEach((option, i) => {
+    if (option.try === null) return;
+    const at = pointer(pointer("/options", i), "try");
+    const box = groups.find((group) => group.cards.some((card) => card.id === option.try));
+    if (!isBox(box)) {
+      errors.push({ path: at, message: "a tile of a row of tiles that show their dots" });
+    } else if (gapsOf(groups).length !== 1) {
+      errors.push({ path: at, message: "one gap in a chain or a ring to try it in" });
+    } else if (place !== null) {
+      errors.push({ path: at, message: "no tile tried where a tap lays one" });
+    } else if (options.slice(0, i).some((other) => other.try === option.try)) {
+      errors.push({ path: at, message: "a tile one option tries" });
+    }
+  });
 }

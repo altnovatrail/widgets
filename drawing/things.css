@@ -1,0 +1,211 @@
+/* The look of a thing of the line's set, shared by every kind that lays one — a bead, a shape, a
+   card, a picture, a coin or a ball — and each colour's mark in a paint that stands out on it, the
+   three colours of balls brown, black and gray among them, in the light theme and the dark one.
+   A kind's look imports it from `../things.css` on a line of its own, and its bundle lays it in
+   that place; the kind's look gives the tokens of its stage the paints read beside their own:
+   --surface, --ink, --track and --violet. */
+:root {
+  --thing-red: #e0453c;
+  --thing-red-mark: #ffffff;
+  --thing-orange: #f28c28;
+  --thing-orange-mark: #3d2200;
+  --thing-yellow: #f5c935;
+  --thing-yellow-mark: #3d2c00;
+  --thing-green: #2e9a52;
+  --thing-green-mark: #ffffff;
+  --thing-blue: #2f6fdc;
+  --thing-blue-mark: #ffffff;
+  --thing-purple: #8a4fd0;
+  --thing-purple-mark: #ffffff;
+  --thing-pink: #f29bc0;
+  --thing-pink-mark: #5a1235;
+  --thing-brown-mark: #ffffff;
+  --thing-black-mark: #ffffff;
+  --thing-gray-mark: #1f2422;
+  --thing-white: #fbfbf8;
+  --thing-white-edge: #9aa39d;
+  --thing-brown: #8b5a2b;
+  --thing-tan: #d9a066;
+  --thing-grey: #9aa3a8;
+  --thing-dark: #2a2f2c;
+  --thing-dark-edge: #2a2f2c;
+  --thing-skin: #f6cfa8;
+  --thing-glass: #a9d8f2;
+  --thing-shine: rgba(255, 255, 255, 0.55);
+  --thing-coin: #f3cf63;
+  --thing-coin-edge: #b3861f;
+  --thing-coin-value: #3d2c00;
+}
+:root[data-theme="dark"] {
+  --thing-red: #e8584d;
+  --thing-red-mark: #ffffff;
+  --thing-orange: #f0973c;
+  --thing-orange-mark: #3d2200;
+  --thing-yellow: #e9c142;
+  --thing-yellow-mark: #3d2c00;
+  --thing-green: #3fae66;
+  --thing-green-mark: #ffffff;
+  --thing-blue: #4f86e8;
+  --thing-blue-mark: #ffffff;
+  --thing-purple: #9a6ae0;
+  --thing-purple-mark: #ffffff;
+  --thing-pink: #e895bb;
+  --thing-pink-mark: #5a1235;
+  --thing-brown-mark: #ffffff;
+  --thing-black-mark: #ffffff;
+  --thing-gray-mark: #1f2422;
+  --thing-white: #ecece6;
+  --thing-white-edge: #ecece6;
+  --thing-brown: #a06a38;
+  --thing-tan: #caa070;
+  --thing-grey: #8e979c;
+  --thing-dark: #262a28;
+  --thing-dark-edge: #8a948e;
+  --thing-skin: #e6c19c;
+  --thing-glass: #8fc3e0;
+  --thing-shine: rgba(255, 255, 255, 0.4);
+  --thing-coin: #dbb64e;
+  --thing-coin-edge: #f3d98a;
+  --thing-coin-value: #2b1f00;
+}
+/* A thing on a place, drawn in a square of 100 scaled to its size: its strokes keep 1 CSS px at any
+   size, and a touch passes through it to the stage. A ring is a path of two circles, so the paths
+   fill by the even-odd rule. */
+.thing {
+  pointer-events: none;
+}
+.thing path {
+  fill-rule: evenodd;
+}
+.thing .p-red {
+  fill: var(--thing-red);
+}
+.thing .p-orange {
+  fill: var(--thing-orange);
+}
+.thing .p-yellow {
+  fill: var(--thing-yellow);
+}
+.thing .p-green {
+  fill: var(--thing-green);
+}
+.thing .p-blue {
+  fill: var(--thing-blue);
+}
+.thing .p-purple {
+  fill: var(--thing-purple);
+}
+.thing .p-pink {
+  fill: var(--thing-pink);
+}
+.thing .p-white {
+  fill: var(--thing-white);
+  stroke: var(--thing-white-edge);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.thing .p-brown {
+  fill: var(--thing-brown);
+}
+.thing .p-tan {
+  fill: var(--thing-tan);
+}
+.thing .p-grey {
+  fill: var(--thing-grey);
+}
+.thing .p-dark {
+  fill: var(--thing-dark);
+  stroke: var(--thing-dark-edge);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.thing .p-skin {
+  fill: var(--thing-skin);
+}
+.thing .p-glass {
+  fill: var(--thing-glass);
+}
+.thing .p-shine {
+  fill: var(--thing-shine);
+}
+.thing .m-red {
+  fill: var(--thing-red-mark);
+}
+.thing .m-orange {
+  fill: var(--thing-orange-mark);
+}
+.thing .m-yellow {
+  fill: var(--thing-yellow-mark);
+}
+.thing .m-green {
+  fill: var(--thing-green-mark);
+}
+.thing .m-blue {
+  fill: var(--thing-blue-mark);
+}
+.thing .m-purple {
+  fill: var(--thing-purple-mark);
+}
+.thing .m-pink {
+  fill: var(--thing-pink-mark);
+}
+.thing .m-brown {
+  fill: var(--thing-brown-mark);
+}
+.thing .m-black {
+  fill: var(--thing-black-mark);
+}
+.thing .m-gray {
+  fill: var(--thing-gray-mark);
+}
+.thing .card {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.thing .figure {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.thing .pip {
+  fill: var(--ink);
+}
+.thing .asked {
+  fill: var(--surface);
+  stroke: var(--violet);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.thing .asked-sign {
+  fill: var(--violet);
+  font-weight: 700;
+}
+.thing .empty {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1px;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+/* A coin of tree: a disc of brass with its edge, a rim inside it and its number, dark on the brass
+   in either theme. */
+.thing .coin {
+  fill: var(--thing-coin);
+  stroke: var(--thing-coin-edge);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.thing .coin-rim {
+  fill: none;
+  stroke: var(--thing-coin-edge);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.thing .coin-value {
+  fill: var(--thing-coin-value);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

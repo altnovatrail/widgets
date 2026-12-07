@@ -1,0 +1,26 @@
+{
+  "description": "A scene whose cells do not part into the parts the goal of ways names: six cells of 2 by 3 into four parts. The kind refuses it at the count of parts.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3
+    },
+    "operations": {},
+    "goal": {
+      "parts_alike_ways": {
+        "parts": 4
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/parts_alike_ways/parts",
+        "message": "the sheet's 6 cells do not part into 4 parts of as many cells"
+      }
+    ]
+  }
+}

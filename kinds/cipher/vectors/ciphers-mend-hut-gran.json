@@ -1,0 +1,120 @@
+{
+  "description": "Kemal's word, its third pair circle, diamond no letter's, mended by one shape to circle, circle, T: HUT, of HUG, HAT, HUM, HUT and NUT.",
+  "scene": {
+    "signs": {
+      "square-green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "triangle-purple": {
+        "shape": "triangle",
+        "color": "purple"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "diamond-orange": {
+        "shape": "diamond",
+        "color": "orange"
+      }
+    },
+    "key": [
+      {
+        "value": "H",
+        "code": ["square-green", "triangle-purple"]
+      },
+      {
+        "value": "U",
+        "code": ["star-yellow", "heart-red"]
+      },
+      {
+        "value": "T",
+        "code": ["circle-blue", "circle-blue"]
+      },
+      {
+        "value": "G",
+        "code": ["heart-red", "square-green"]
+      },
+      {
+        "value": "M",
+        "code": ["triangle-purple", "star-yellow"]
+      },
+      {
+        "value": "N",
+        "code": ["heart-red", "heart-red"]
+      }
+    ],
+    "note": [
+      ["square-green", "triangle-purple"],
+      ["star-yellow", "heart-red"],
+      ["circle-blue", "diamond-orange"]
+    ],
+    "box": [
+      {
+        "id": "hug",
+        "text": "HUG"
+      },
+      {
+        "id": "hat",
+        "text": "HAT"
+      },
+      {
+        "id": "hum",
+        "text": "HUM"
+      },
+      {
+        "id": "hut",
+        "text": "HUT"
+      },
+      {
+        "id": "nut",
+        "text": "NUT"
+      }
+    ],
+    "goal": {
+      "mend": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-hut"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-4", "key-5", "key-6"],
+          "left": ["key-3"]
+        }
+      ],
+      "mended": "note-3"
+    }
+  }
+}

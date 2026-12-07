@@ -1,0 +1,43 @@
+{
+  "description": "The riddle of the lesson on the days of the week, and its last stage: today is Friday and Granny Owl's cake is ready 8 days after today. The peg does not hop, a tap on a day is the guess, and the key is Saturday: a week on is Friday again, then one more day. Friday is the lesson's wrong circle, seven days and not eight; a tap moves the guess, and a second tap on the day chosen lets it go.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "fri",
+      "sheets": [{ "at": "fri", "tag": "today" }]
+    },
+    "operations": { "choose": {} },
+    "goal": { "after": { "days": 8 } }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": "fri" }, "state": { "chosen": "fri" }, "goal": false },
+      { "move": { "choose": "sat" }, "state": { "chosen": "sat" }, "goal": true },
+      { "move": { "choose": "sat" }, "state": { "chosen": null }, "goal": false }
+    ],
+    [{ "move": { "choose": "sun" }, "state": { "chosen": "sun" }, "goal": false }],
+    [{ "move": { "hop": { "by": 1 } }, "refused": "op-not-in-scene" }]
+  ],
+  "proof": {
+    "key": ["sat"],
+    "asks": "parts",
+    "witness": {
+      "from": "fri",
+      "by": 8,
+      "lands": ["sat", "sun", "mon", "tue", "wed", "thu", "fri", "sat"],
+      "day": "sat",
+      "start": "fri",
+      "hops": 8
+    }
+  }
+}

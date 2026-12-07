@@ -1,0 +1,48 @@
+{
+  "description": "The task number-puzzles-fewest-on-six-rings: four boards of rings 6, 3 and 1 — Eli two darts of 6, Fern one, Gus 3, 1 and 1, Hana 3, 1, 1 and 1 —; Gus, the task's key, by the board's label.",
+  "scene": {
+    "targets": [
+      {
+        "id": "eli",
+        "label": "Eli",
+        "rings": [6, 3, 1],
+        "hits": [1, 1]
+      },
+      {
+        "id": "fern",
+        "label": "Fern",
+        "rings": [6, 3, 1],
+        "hits": [1]
+      },
+      {
+        "id": "gus",
+        "label": "Gus",
+        "rings": [6, 3, 1],
+        "hits": [2, 3, 3]
+      },
+      {
+        "id": "hana",
+        "label": "Hana",
+        "rings": [6, 3, 1],
+        "hits": [2, 3, 3, 3]
+      }
+    ],
+    "goal": {
+      "fewest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["board-gus"],
+    "asks": "parts",
+    "witness": {
+      "boards": ["board-eli", "board-fern", "board-gus", "board-hana"],
+      "scores": [12, 6, 5, 6]
+    }
+  }
+}

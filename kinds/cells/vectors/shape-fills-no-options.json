@@ -1,0 +1,49 @@
+{
+  "description": "The goal of the piece that fills the hole on a scene with no options is refused at the goal: it tells a task's options apart, and a figure the learner lays is the goal of a set's figures that fill.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "A2": {
+          "color": "blue"
+        },
+        "A3": {
+          "color": "blue"
+        },
+        "B1": {
+          "color": "blue"
+        },
+        "C1": {
+          "color": "blue"
+        },
+        "C2": {
+          "color": "blue"
+        }
+      }
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "B1", "B2"]],
+        "flip": false
+      }
+    },
+    "goal": {
+      "shape_fills": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/shape_fills",
+        "message": "the goal tells which of a task's options fills the cells, and the scene gives none"
+      }
+    ]
+  }
+}

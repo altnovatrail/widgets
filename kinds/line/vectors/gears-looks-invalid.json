@@ -1,0 +1,61 @@
+{
+  "description": "Looks of gears the kind refuses: four looks for five gears, a colour of none of the kind's, a look of neither colour nor letter, a letter of three characters, letters on some gears and not on others, and one letter on two gears.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "gears": {
+        "driver": 1,
+        "way": "clockwise",
+        "looks": [
+          {
+            "color": "blue",
+            "letter": "A"
+          },
+          {
+            "color": "teal",
+            "letter": "A"
+          },
+          {},
+          {
+            "letter": "ABC"
+          }
+        ]
+      }
+    },
+    "operations": {
+      "turn": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/gears/looks",
+        "message": "a look for each of the line's 5 gears"
+      },
+      {
+        "path": "/line/gears/looks/1/color",
+        "message": "one of red, orange, yellow, green, blue, purple, pink, white"
+      },
+      {
+        "path": "/line/gears/looks/2",
+        "message": "a colour, a letter or both"
+      },
+      {
+        "path": "/line/gears/looks/3/letter",
+        "message": "a letter of 1 to 2 characters, not only spaces"
+      },
+      {
+        "path": "/line/gears/looks",
+        "message": "a letter on every gear, or on none"
+      },
+      {
+        "path": "/line/gears/looks",
+        "message": "each gear's letter once"
+      }
+    ]
+  }
+}

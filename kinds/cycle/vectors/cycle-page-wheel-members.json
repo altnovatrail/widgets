@@ -1,0 +1,30 @@
+{
+  "description": "A page with what a wheel plays and asks, which the kind refuses as the schema does: a tap on a day and a goal of the day after today.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "mon",
+      "length": 30
+    },
+    "operations": { "choose": {} },
+    "goal": { "after": { "days": 2 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/operations/choose", "message": "no member of this name is allowed here" },
+      { "path": "/goal/after", "message": "no member of this name is allowed here" },
+      { "path": "/goal", "message": "one goal, of weekday, date-after" }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "description": "The moves on a scene with no goal, a large clock over three small ones to choose from: a clock chosen, another in its place, the one chosen let go by a second tap, and what the kind refuses — a clock the scene does not choose among, an ID of no clock of the dial, a part of a clock that is no clock, a choice that is no text, a hop, which the scene does not play, a move of two members and one of none. A scene with no goal has nothing to prove.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "A", "time": "9:30", "label": "A" },
+        { "id": "x", "time": "2:30" },
+        { "id": "y", "time": "1:30" },
+        { "id": "z", "time": "1:00" }
+      ],
+      "rows": [["A"], ["x", "y", "z"]]
+    },
+    "operations": { "choose": { "among": ["x", "y", "z"] } }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": "x" }, "state": { "chosen": "x" }, "goal": false },
+      { "move": { "choose": "y" }, "state": { "chosen": "y" }, "goal": false },
+      { "move": { "choose": "A" }, "refused": "not-choosable" },
+      { "move": { "choose": "w" }, "refused": "no-clock" },
+      { "move": { "choose": "A-9" }, "refused": "no-clock" },
+      { "move": { "choose": 2 }, "refused": "not-a-move" },
+      { "move": { "choose": null }, "refused": "not-a-move" },
+      { "move": { "hop": { "clock": "A", "by": 1 } }, "refused": "op-not-in-scene" },
+      { "move": { "choose": "z", "more": 1 }, "refused": "not-a-move" },
+      { "move": {}, "refused": "not-a-move" },
+      { "move": "y", "refused": "not-a-move" },
+      { "move": { "choose": "y" }, "state": { "chosen": null }, "goal": false },
+      { "move": { "choose": "z" }, "state": { "chosen": "z" }, "goal": false }
+    ]
+  ],
+  "proof": { "undecided": "no-goal" }
+}

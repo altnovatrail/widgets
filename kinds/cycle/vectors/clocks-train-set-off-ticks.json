@@ -1,0 +1,60 @@
+{
+  "description": "The task clocks-train-set-off-ticks: Kit's train gets in at the time on the clock, half past 2, after a trip of 5 hours. The task's clock has marks and no numbers, a face of its own, while the five clocks to choose from, A to E, keep the dial's numbers — 7:30, 10:30, 9:30, 8:30 and 9:00. The key is the clock that shows half past 9, C.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "clock", "face": "ticks", "time": "2:30" },
+        { "id": "A", "time": "7:30", "label": "A" },
+        { "id": "B", "time": "10:30", "label": "B" },
+        { "id": "C", "time": "9:30", "label": "C" },
+        { "id": "D", "time": "8:30", "label": "D" },
+        { "id": "E", "time": "9:00", "label": "E" }
+      ],
+      "rows": [["clock"], ["A", "B", "C", "D", "E"]]
+    },
+    "operations": {
+      "hop": { "clocks": ["clock"] },
+      "choose": { "among": ["A", "B", "C", "D", "E"] }
+    },
+    "goal": { "earlier": { "from": "clock", "hours": [5] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "clock": 0 }, "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "hop": { "clock": "clock", "by": -5 } },
+        "state": { "hops": { "clock": -5 }, "chosen": null },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": { "choose": "C" },
+        "state": { "hops": { "clock": 0 }, "chosen": "C" },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["C"],
+    "asks": "parts",
+    "witness": {
+      "from": "clock",
+      "start": [2, 30],
+      "by": -5,
+      "lands": [1, 12, 11, 10, 9],
+      "time": [9, 30],
+      "long": 6,
+      "short": [9, 10],
+      "clocks": [
+        { "id": "A", "shows": [7, 30] },
+        { "id": "B", "shows": [10, 30] },
+        { "id": "C", "shows": [9, 30] },
+        { "id": "D", "shows": [8, 30] },
+        { "id": "E", "shows": [9, 0] }
+      ]
+    }
+  }
+}

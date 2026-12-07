@@ -1,0 +1,22 @@
+{
+  "description": "Two points at one place: the second is refused, and the lines are not read.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [0, 0]
+    },
+    "lines": [["A", "B"], ["B", "C"]]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points/C",
+        "message": "a place of its own: \"A\" is there"
+      }
+    ]
+  }
+}

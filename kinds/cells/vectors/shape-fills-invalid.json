@@ -1,0 +1,73 @@
+{
+  "description": "The goal of the piece that fills the hole refuses a sheet with no cell to fill, every cell a tile, an error every option shares, named once; an option that gives the polyomino two shapes, named with the option; and an option that gives no polyomino.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "A2": {
+          "color": "blue"
+        },
+        "B1": {
+          "color": "blue"
+        },
+        "B2": {
+          "color": "blue"
+        }
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2"], ["A1", "B1", "B2"]]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "paint": {
+            "color": "red"
+          }
+        }
+      }
+    ],
+    "goal": {
+      "shape_fills": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/shape_fills",
+        "message": "every cell is a hole or carries a colour, so there is no cell to fill"
+      },
+      {
+        "path": "/goal/shape_fills",
+        "message": "with the option b, the operation polyomino gives one shape, the figure an option shows"
+      },
+      {
+        "path": "/goal/shape_fills",
+        "message": "with the option c, the scene allows no operation polyomino, so no figure is given"
+      }
+    ]
+  }
+}

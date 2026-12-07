@@ -1,0 +1,79 @@
+{
+  "description": "The task cubes-and-dice-hidden-cube: the building on six squares, the back row 2, 1 and 2 cubes, the front row 1, 1 and 1. The bottom cube of the back left tower is hidden, under the cube on top of it: 8 cubes, seven in sight. 7, the trap counted-only-seen, meets nothing; 8 meets the goal.",
+  "scene": {
+    "building": {
+      "rows": [[2, 1, 2], [1, 1, 1]]
+    },
+    "ground": ["back-1", "back-2", "back-3", "front-1", "front-2", "front-3"],
+    "box": [
+      {
+        "number": 3
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 7
+      },
+      {
+        "number": 8
+      },
+      {
+        "number": 9
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "7",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "towers": {
+        "back-1": 2,
+        "back-2": 1,
+        "back-3": 2,
+        "front-1": 1,
+        "front-2": 1,
+        "front-3": 1
+      },
+      "hidden": ["back-1-1"]
+    }
+  }
+}

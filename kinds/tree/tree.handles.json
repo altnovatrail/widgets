@@ -1,0 +1,224 @@
+{
+  "handles": [
+    {
+      "name": "highlight",
+      "description": "Highlight parts of the widget, by the IDs its parts carry, so that the learner looks there. A highlight stays until clear, until your next reply, or until its part changes.",
+      "inputSchema": {
+        "description": "The parts to highlight.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["parts"],
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "camera",
+      "description": "Turn the widget's camera to frame the parts named, by their IDs, or the whole widget where none are named. The state does not change.",
+      "inputSchema": {
+        "description": "The parts to frame; none for the whole widget.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "clear",
+      "description": "Take away every highlight and showing your calls laid on the widget. The state does not change.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "undo",
+      "description": "Bring back the widget's state from before its last change: the learner's last move, an earlier call of this reply, or the whole of an earlier reply of yours. Refused where there is no change to undo.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "reset",
+      "description": "Lay again the state the widget started from: the scene's own, or in a lesson the view of the step shown. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "grow",
+      "description": "Grow a node of the tree, as the learner does by a tap on it: its children are laid, the next choices of its branch, each where it stays. Refused for a node the tree lacks or has not laid, for one grown already, for a leaf, and on a scene that does not play grow. The learner can undo it.",
+      "inputSchema": {
+        "description": "The node to grow.",
+        "type": "object",
+        "properties": {
+          "node": {
+            "description": "The node, by its ID, which is its part: \"root\", or the things of its branch from the root joined by dots, as \"bus\" or \"bus.kite\", or on a map the places of a walk.",
+            "type": "string",
+            "pattern": "^(root|[a-z][a-z0-9]*(-[a-z0-9]+)*(\\.[a-z][a-z0-9]*(-[a-z0-9]+)*){0,7})$",
+            "maxLength": 39
+          }
+        },
+        "required": ["node"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "grow_all",
+      "description": "Grow every node of one group's tree at once, in an order, as a fork's option does: \"any\", each thing with every other, so that a set comes once for each of its orders, the leaves that repeat a set faded with \"=\"; or \"after\", each thing with those after it, so that each set comes once. The tree is laid anew in that order, whatever was grown before, and the option chosen stays; the scene's own order where none is named. Refused where the tree stands whole in that order already, and on a scene that does not play grow-all. The learner can undo it.",
+      "inputSchema": {
+        "description": "The order; none for the scene's.",
+        "type": "object",
+        "properties": {
+          "order": {
+            "description": "The order the tree is laid in.",
+            "enum": ["any", "after"]
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose an option, as the learner does by a tap on its pill — the guess of a riddle, the answer of a task, on coins a holder by its option: another option moves the choice, and the one chosen, chosen again, is let go. Refused for an option the scene does not lay and on a scene that does not play choose. The learner can undo it.",
+      "inputSchema": {
+        "description": "The option to choose.",
+        "type": "object",
+        "properties": {
+          "option": {
+            "description": "The option, by its ID, as \"6\"; its part is \"option-6\".",
+            "type": "string",
+            "pattern": "^([A-Z]|[a-z0-9]+(-[a-z0-9]+)*)$",
+            "maxLength": 12
+          }
+        },
+        "required": ["option"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "take",
+      "description": "Take one coin of a value to Pip's tray, as the learner does by a tap: from a holder by any coin of that value there, the last of its value left there laid as an empty ring; or from the strip by its kind. No move gives a coin back. Refused for a part that is no coin of a holder and no kind of the strip, for a hidden coin, for a value every coin of which in that holder is taken, with every slot of the tray full, and on a scene that does not play take. The learner can undo it.",
+      "inputSchema": {
+        "description": "The coin, or the kind, to take.",
+        "type": "object",
+        "properties": {
+          "part": {
+            "description": "The coin or the kind, by its part.",
+            "oneOf": [
+              {
+                "description": "A coin of a holder: its holder's ID, a dot and its place in the holder from 1, as \"purse.3\"; any coin of the value takes one.",
+                "type": "string",
+                "pattern": "^(([A-Z]|[a-z][a-z0-9]*(-[a-z0-9]+)*))\\.([1-9]|1[0-9]|20)$",
+                "maxLength": 11,
+                "not": {
+                  "description": "A slot of the tray, or of the strip.",
+                  "pattern": "^(tray|strip)\\."
+                }
+              },
+              {
+                "description": "A kind of the strip: \"strip-\" and its value, as \"strip-5\".",
+                "type": "string",
+                "pattern": "^strip-(1|2|5|10|20)$",
+                "maxLength": 8
+              }
+            ]
+          }
+        },
+        "required": ["part"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "guess",
+      "description": "Try a value on the hidden coins, as the learner does by a tap on a kind of the strip: every hidden coin shows it, the value tried before let go; the value on them already, tried again, is let go. Refused for a value the strip lacks and on a scene that does not play guess. The learner can undo it.",
+      "inputSchema": {
+        "description": "The value to try.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "A coin's value, a kind of the strip.",
+            "enum": [1, 2, 5, 10, 20]
+          }
+        },
+        "required": ["value"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_count",
+      "description": "Show the counting on of a holder's coins, in green: biggest first, each coin a badge with the money so far, as 5, 10, 12, 13, the last the holder's money; every holder's where none is named. It takes and chooses nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of ways, for a holder the scene lacks, on a scene with no holder, and where a holder counted has a hidden coin.",
+      "inputSchema": {
+        "description": "The holder to count; none for every holder.",
+        "type": "object",
+        "properties": {
+          "holder": {
+            "description": "The holder, by its ID, as \"purse\" or \"B\"; its part is \"holder-purse\".",
+            "type": "string",
+            "pattern": "^([A-Z]|[a-z][a-z0-9]*(-[a-z0-9]+)*)$",
+            "maxLength": 8
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_ways",
+      "description": "Show the ways, in green. Of a tree, whatever its goal: the whole tree laid, faded where not grown; each way numbered from 1 at its leaf, top to bottom; each other leaf struck out — one a rule takes away, or a walk that ends short or misses the place to pass; a leaf that repeats a way faded with its \"=\". Of coins whose goal is the fewest for a price: every way to pay the price exactly, a row of coins each under the options, biggest first, the rows in that order, those of the fewest coins ringed. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused where the tree stands in the order \"after\" of ways that are lists, which lays fewer ways than it counts: grow it in the order \"any\" first; on coins, where the goal names no price, where no way pays it, and past six ways.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer of the goal, in green, and ring the option that answers. Of how many ways, the ways as show_ways lays them; of the way a picture misses, the whole tree laid, faded where not grown, and the way's leaf ringed; of the tree grown whole, the same, each node still to grow ringed. Of the fewest coins, the payment of the fewest faded in the tray's slots past the coins taken, each slot a badge with the money so far, or, with no tray, its coins to take ringed; of the hidden coins, their value in a badge on each; of a total, a difference or change, the counting on of the holders it reads; of the most or the least, every holder's counting on and the holder ringed. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, in the order \"after\" of lists, on a tree grown whole that the goal asks grown, where no way pays the price, and where the tray holds a coin the fewest lacks: undo it first.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    }
+  ]
+}

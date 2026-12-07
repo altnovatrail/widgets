@@ -1,0 +1,91 @@
+{
+  "description": "The task ordering-zebra-passes-giraffe: the flag at the front, place 0, then the giraffe, the zebra, the elephant and the camel; the zebra passes the giraffe. The goal asks who is first, and the key is the zebra, the task's. The zebra passing meets it; a tap on the zebra meets it with the queue as the scene lays it.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "flag": {
+          "picture": "flag"
+        },
+        "giraffe": {
+          "picture": "giraffe",
+          "name": "Giraffe"
+        },
+        "zebra": {
+          "picture": "zebra",
+          "name": "Zebra"
+        },
+        "elephant": {
+          "picture": "elephant",
+          "name": "Elephant"
+        },
+        "camel": {
+          "picture": "camel",
+          "name": "Camel"
+        }
+      },
+      "holds": ["flag", "giraffe", "zebra", "elephant", "camel"],
+      "box": ["zebra", "giraffe", "elephant", "camel"],
+      "story": [
+        {
+          "passes": "zebra"
+        }
+      ]
+    },
+    "operations": {
+      "choose": {},
+      "change": {}
+    },
+    "goal": {
+      "order": {
+        "who": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "queue": ["giraffe", "zebra", "elephant", "camel"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "passes": "zebra"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["zebra", "giraffe", "elephant", "camel"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "zebra"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "zebra",
+          "queue": ["giraffe", "zebra", "elephant", "camel"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-zebra"],
+    "asks": "parts",
+    "witness": {
+      "story": [["flag", "zebra", "giraffe", "elephant", "camel"]]
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "description": "dominoes-chain-of-five-start: the chain 0|3, ?|6, 6|6, 6|2, 2|4; the ? touches the 3 of the first tile: 3.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [0, 3]
+          },
+          {
+            "id": "t2",
+            "tile": ["?", 6]
+          },
+          {
+            "id": "t3",
+            "tile": [6, 6]
+          },
+          {
+            "id": "t4",
+            "tile": [6, 2]
+          },
+          {
+            "id": "t5",
+            "tile": [2, 4]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "half"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "half": "half:t2:1",
+      "touches": "half:t1:2",
+      "dots": 3
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "description": "The task rows-and-columns-toys-bottom-row, which the lesson of rows and columns gives in its stage of tasks: a kite, a drum and a bell once in each row and each column of a square of 3 by 3, the \"?\" on C2. Its row gives the drum and the kite, so the bell goes there, the task's key. A fill of the \"?\" with the kite, the task's trap of the thing beside it, meets nothing; with the bell it meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "kite": {
+          "picture": "kite"
+        },
+        "drum": {
+          "picture": "drum"
+        },
+        "bell": {
+          "picture": "bell"
+        }
+      },
+      "holds": {
+        "A2": "drum",
+        "B1": "bell",
+        "B3": "drum",
+        "C1": "drum",
+        "C3": "kite"
+      },
+      "asked": "C2"
+    },
+    "operations": {
+      "fill": {
+        "box": ["kite", "drum", "bell"]
+      },
+      "candidates": {}
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {},
+      "candidates_at": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "C2",
+            "thing": "kite"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C2": "kite"
+          },
+          "candidates_at": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C2",
+            "thing": "bell"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C2": "bell"
+          },
+          "candidates_at": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-bell"],
+    "asks": "parts",
+    "witness": {
+      "at": "C2",
+      "steps": [
+        {
+          "cell": "A1",
+          "lost": ["drum", "bell"],
+          "left": ["kite"],
+          "by": ["row-A", "column-1"]
+        },
+        {
+          "cell": "A3",
+          "lost": ["kite", "drum"],
+          "left": ["bell"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["drum", "bell"],
+          "left": ["kite"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C2",
+          "lost": ["kite", "drum"],
+          "left": ["bell"],
+          "by": ["row-C"]
+        }
+      ]
+    }
+  }
+}

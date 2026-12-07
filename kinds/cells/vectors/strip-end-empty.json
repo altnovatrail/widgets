@@ -1,0 +1,37 @@
+{
+  "description": "An invalid goal of a strip: on a row of three cells, a cat on A3, the figure from A1 goes right once and lands on A2, which holds no thing, so the goal has no answer.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "cat": {
+          "picture": "cat"
+        }
+      },
+      "holds": {
+        "A3": "cat"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "arrows": ["right"]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_end",
+        "message": "the figure lands on A2, which holds no thing, so the goal has no answer"
+      }
+    ]
+  }
+}

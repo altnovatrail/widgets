@@ -1,0 +1,47 @@
+{
+  "description": "A scene whose options allow lay_on is refused at each: the operation reads the whole scene and is the scene's own to allow, and an option's operations are shown, never played.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2"]],
+            "flip": false
+          },
+          "lay_on": {}
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "A3"]],
+            "flip": false
+          },
+          "lay_on": {}
+        }
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options/0/operations/lay_on",
+        "message": "the operation lay_on is the scene's own to allow, never an option's: an option's operations are never played"
+      },
+      {
+        "path": "/options/1/operations/lay_on",
+        "message": "the operation lay_on is the scene's own to allow, never an option's: an option's operations are never played"
+      }
+    ]
+  }
+}

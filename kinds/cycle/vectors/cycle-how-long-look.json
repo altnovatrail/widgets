@@ -1,0 +1,61 @@
+{
+  "description": "The goal how-long on clocks only to look at: the scene plays nothing, no state meets the goal, and the key, read off the scene, stands all the same — 2 hours from 11 o'clock to 1 o'clock.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "11:00"
+        },
+        {
+          "id": "B",
+          "time": "1:00"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "goal": {
+      "how-long": {
+        "from": "A",
+        "to": "B"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 2
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "B"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "from": "A",
+      "start": [11, 0],
+      "by": 2,
+      "lands": [12, 1],
+      "to": "B",
+      "end": [1, 0]
+    }
+  }
+}

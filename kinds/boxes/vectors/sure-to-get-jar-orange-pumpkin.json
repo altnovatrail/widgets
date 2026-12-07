@@ -1,0 +1,251 @@
+{
+  "description": "The task sure-to-get-jar-orange-pumpkin as the lesson's Сам plays it: the child's taps out of the jar and the options of the task; the key 9.",
+  "scene": {
+    "bag": {
+      "look": "jar",
+      "balls": [
+        {
+          "color": "green",
+          "count": 8
+        },
+        {
+          "color": "orange",
+          "count": 3
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      },
+      {
+        "id": "11",
+        "label": "11"
+      }
+    ],
+    "moves": ["out", "choose"],
+    "goal": {
+      "sure": {
+        "k": 1,
+        "of": "orange"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "orange"
+        },
+        "state": {
+          "out": {
+            "green": 8,
+            "orange": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "out": {
+            "green": 8,
+            "orange": 1
+          },
+          "chosen": "9"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "green": 8,
+          "orange": 1
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "description": "The task pieces-rocket-nose: a rocket of tangram pieces 4 units by 4 — the body two large triangles on B2 to C3, the fins small triangles on C1 and C4, a square on D2 below —, the cells and quarters off the rocket cut out, and the nose's place, a middling triangle on A2 and A3, its right angle up, empty. Five pieces, one at a time, turned but never turned over: A a large triangle and B a small one, both drawn turned by an eighth and given upright, C a square, D a parallelogram, E a middling triangle. The key is the piece E, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "holes": ["A1", "A4", "B1", "B4", "D1", "D3", "D4"],
+      "marks": {
+        "B2": {
+          "color": "blue"
+        },
+        "B3": {
+          "color": "blue"
+        },
+        "C2": {
+          "color": "blue"
+        },
+        "C3": {
+          "color": "blue"
+        },
+        "D2": {
+          "color": "yellow"
+        }
+      },
+      "quarter_colors": {
+        "C1:right": "red",
+        "C1:bottom": "red",
+        "C4:bottom": "red",
+        "C4:left": "red"
+      },
+      "quarter_holes": [
+        "A2:top",
+        "A2:left",
+        "A3:top",
+        "A3:right",
+        "C1:top",
+        "C1:left",
+        "C4:top",
+        "C4:right"
+      ]
+    },
+    "operations": {
+      "tangram": {
+        "set": [
+          {
+            "id": "a",
+            "quarters": [
+              "A1:bottom",
+              "A1:left",
+              "B1:top",
+              "B1:right",
+              "B1:bottom",
+              "B1:left",
+              "B2:bottom",
+              "B2:left"
+            ]
+          },
+          {
+            "id": "b",
+            "quarters": ["A1:bottom", "A1:left"]
+          },
+          {
+            "id": "c",
+            "quarters": ["A1:top", "A1:right", "A1:bottom", "A1:left"]
+          },
+          {
+            "id": "d",
+            "quarters": ["A1:right", "A1:bottom", "A2:top", "A2:left"]
+          },
+          {
+            "id": "e",
+            "quarters": ["A1:right", "A1:bottom", "A2:bottom", "A2:left"]
+          }
+        ],
+        "flip": false,
+        "pieces": 1
+      }
+    },
+    "goal": {
+      "tangram_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "B2": {
+          "color": "blue"
+        },
+        "B3": {
+          "color": "blue"
+        },
+        "C2": {
+          "color": "blue"
+        },
+        "C3": {
+          "color": "blue"
+        },
+        "D2": {
+          "color": "yellow"
+        }
+      },
+      "tangram": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tangram": {
+            "lay": {
+              "quarters": ["A2:right", "A2:bottom", "A3:bottom", "A3:left"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "blue"
+            },
+            "B3": {
+              "color": "blue"
+            },
+            "C2": {
+              "color": "blue"
+            },
+            "C3": {
+              "color": "blue"
+            },
+            "D2": {
+              "color": "yellow"
+            }
+          },
+          "tangram": [["A2:right", "A2:bottom", "A3:bottom", "A3:left"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-e"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "e",
+          "quarters": ["A2:right", "A2:bottom", "A3:bottom", "A3:left"]
+        }
+      ]
+    }
+  }
+}

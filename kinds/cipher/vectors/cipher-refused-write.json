@@ -1,0 +1,56 @@
+{
+  "description": "write with no slots under the word is refused at the goal.",
+  "scene": {
+    "signs": {
+      "circle-red": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "square-blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      }
+    },
+    "key": [
+      {
+        "value": "S",
+        "code": ["circle-red"]
+      },
+      {
+        "value": "U",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "N",
+        "code": ["square-blue"]
+      },
+      {
+        "value": "B",
+        "code": ["star-yellow"]
+      }
+    ],
+    "word": "SUN",
+    "goal": {
+      "write": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/write",
+        "message": "slots under the word's letters: write true"
+      }
+    ]
+  }
+}

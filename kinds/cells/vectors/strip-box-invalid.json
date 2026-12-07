@@ -1,0 +1,35 @@
+{
+  "description": "An invalid box of a strip: an arrow twice, an arrow that is none, and the box beside a strip with no empty arrow to fill. The kind names each error and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "arrows": ["right"],
+        "box": ["down", "down", "north"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/strip/box/1",
+        "message": "an arrow twice in the box"
+      },
+      {
+        "path": "/operations/strip/box/2",
+        "message": "one of up, left, right, down"
+      },
+      {
+        "path": "/operations/strip/box",
+        "message": "a box beside a strip with no empty arrow to fill"
+      }
+    ]
+  }
+}

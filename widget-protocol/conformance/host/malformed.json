@@ -4,6 +4,6 @@
   "document": "malformed",
   "must": [
     "Checks every message the widget sends against the envelope and the schema of the messages the host receives.",
-    "Fails the widget at a message they refuse, closing the port and showing the widget's place as failed."
+    "Fails the widget at a message they refuse, closing the port and showing the widget's panel as failed."
   ]
 }

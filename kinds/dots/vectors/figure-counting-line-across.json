@@ -1,0 +1,103 @@
+{
+  "description": "The task figure-counting-line-across, \"A line is drawn across this shape. How many triangles can you see?\" The line cuts a small triangle off the top; the piece under it has four corners, and the two together are the whole triangle. Its answer slot's key and traps laid as Pip's box: the largest figure shaded piece by piece and its first piece let go, which meets nothing; a trap chosen, then the key, which meets the goal. The key is the count, read on the graph of picks, its witness each figure by its pieces and its corners, by size and then by its pieces.",
+  "scene": {
+    "points": {
+      "A": [4, 0],
+      "B": [0, 8],
+      "C": [8, 8],
+      "D": [2, 4],
+      "E": [6, 4]
+    },
+    "lines": [["B", "D", "A"], ["A", "E", "C"], ["B", "C"], ["D", "E"]],
+    "box": [1, 2, 3, 4, 5],
+    "operations": {
+      "pick": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "triangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 2],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [2],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "picked": [],
+          "chosen": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "picked": [],
+          "chosen": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A", "E", "D"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["A", "C", "B"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "description": "The task sure-to-get-basket-yellow-for-dog, its bag played by the bag: 1 balls drawn do not make it sure, 2 do.",
+  "scene": {
+    "bag": {
+      "look": "basket",
+      "balls": [
+        {
+          "color": "yellow",
+          "count": 5
+        },
+        {
+          "color": "brown",
+          "count": 1
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 1,
+        "of": "yellow"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "brown": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "yellow": 1,
+            "brown": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 2
+        },
+        "state": {
+          "out": {
+            "yellow": 1,
+            "brown": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "brown"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "yellow": 1,
+          "brown": 1
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "description": "Tom writes PEN: 2, 3 and 2 shapes, 7 in all.",
+  "scene": {
+    "signs": {
+      "triangle-purple": {
+        "shape": "triangle",
+        "color": "purple"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "square-green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      }
+    },
+    "key": [
+      {
+        "value": "P",
+        "code": ["triangle-purple", "star-yellow"]
+      },
+      {
+        "value": "E",
+        "code": ["circle-blue", "circle-blue", "circle-blue"]
+      },
+      {
+        "value": "N",
+        "code": ["square-green", "square-green"]
+      },
+      {
+        "value": "A",
+        "code": ["heart-red"]
+      }
+    ],
+    "word": "PEN",
+    "goal": {
+      "length": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3"],
+      "steps": [
+        {
+          "at": "word-1",
+          "lost": ["key-2", "key-3", "key-4"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "word-2",
+          "lost": ["key-1", "key-3", "key-4"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "word-3",
+          "lost": ["key-1", "key-2", "key-4"],
+          "left": ["key-3"]
+        }
+      ],
+      "signs": [2, 3, 2]
+    }
+  }
+}

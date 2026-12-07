@@ -1,0 +1,363 @@
+/* The panel of cycle: each clock a round face with a hairline rim, a clock to choose on a tint, its
+   hours' ticks inside the rim and its numbers in the ink, a "?" at its hub; its label under it and
+   the two buttons of a clock that turns; the hands, the short one thick and the long one thin, the
+   start's faded, the hub over them; each hop's number out from the rim, in violet; the wheel of
+   days with its sheets, Pip's peg and the strip; a month's page or a strip of dates, its headings,
+   its cells, a colour, a mark's picture of the line's things and an ink blot; the ring round the
+   clock or the day chosen; the solver's showings in green; the marks over them — a lesson's parts
+   and its next tap, the tutor's highlights and the keys' cursor —; the line under the panel that
+   says why a tap was refused; and the skeleton the document shows before its first frame. The
+   light theme and the dark one are chosen by data-theme on the root, which init and settings set.
+   No font is fetched: the system's own faces serve. */
+@import "../things.css";
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5d6862;
+  --hair: #8a948e;
+  --track: #8a948e;
+  --blot: #1f3366;
+  --tint: #eef3fb;
+  --button: #eef0ea;
+  --violet: #6844d4;
+  --on-violet: #ffffff;
+  --blue: #0071e3;
+  --red: #d23f2a;
+  --amber: #d9881a;
+  --green: #1d7a52;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --hair: #7d8882;
+  --track: #7d8882;
+  --blot: #8ea6e8;
+  --tint: #1f2b3a;
+  --button: #2a322e;
+  --violet: #a98cff;
+  --on-violet: #1a201d;
+  --blue: #4f9bff;
+  --red: #ff7a5f;
+  --amber: #ffb04a;
+  --green: #3fae7a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* Before init the theme is unknown, so the host's page shows through. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms; the
+   keys' cursor is its own mark, so the panel shows no outline of focus, a click's either, which
+   Chromium draws round an SVG it focuses by the pointer. */
+.cycle {
+  display: block;
+}
+.cycle svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.cycle svg:focus {
+  outline: none;
+}
+/* A face: its rim a hairline, a clock to choose on a tint; its ticks and numbers in the ink. */
+.face {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.face.choosable {
+  fill: var(--tint);
+}
+.tick,
+.hub {
+  fill: var(--ink);
+}
+.number,
+.asked,
+.label,
+.button-face {
+  fill: var(--ink);
+}
+.number,
+.label {
+  font-weight: 600;
+}
+.asked {
+  fill: var(--muted);
+  font-weight: 700;
+}
+/* The buttons of a clock that turns. */
+.button {
+  fill: var(--button);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.button-face {
+  font-weight: 700;
+}
+/* The hands, filled bands from the hub; the start's faded, so the page shows where the hops began. */
+.hand-short,
+.hand-long {
+  fill: var(--ink);
+}
+.start {
+  opacity: 0.3;
+}
+/* A hop's number, out from the rim beside the gap it crossed. */
+.hop {
+  fill: var(--violet);
+  font-weight: 700;
+}
+/* The wheel of days: a hairline ring through the days' pills, a day to choose on a tint; a
+   torn-off sheet, its tag muted over its date; Pip's peg, a violet disc, its start faded, the date
+   it writes on it; the strip's cells of the days counted, each day's short name over its count. */
+.wheel-ring {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.day,
+.sheet,
+.count {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.day.choosable {
+  fill: var(--tint);
+}
+.sheet,
+.count {
+  stroke-width: 1px;
+}
+.day-name,
+.sheet-date,
+.count-day,
+.count-number {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.sheet-tag {
+  fill: var(--muted);
+  font-weight: 600;
+}
+.peg {
+  fill: var(--violet);
+}
+.peg-date {
+  fill: var(--on-violet);
+  font-weight: 700;
+}
+/* A month's page or a strip of dates: each date a cell with a hairline edge, its number in the
+   ink, a "?" muted; a colour fills the cell and its number takes the paint that stands out on it;
+   a heading's short name muted, a "?" in its place in violet; a blot in the ink of a pen. */
+.date {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.date-number,
+.head {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.head {
+  fill: var(--muted);
+}
+.date-asked {
+  fill: var(--muted);
+  font-weight: 700;
+}
+.head-asked {
+  fill: var(--violet);
+  font-weight: 700;
+}
+.date-fill.red {
+  fill: var(--thing-red);
+}
+.date-fill.orange {
+  fill: var(--thing-orange);
+}
+.date-fill.yellow {
+  fill: var(--thing-yellow);
+}
+.date-fill.green {
+  fill: var(--thing-green);
+}
+.date-fill.blue {
+  fill: var(--thing-blue);
+}
+.date-fill.purple {
+  fill: var(--thing-purple);
+}
+.date-fill.pink {
+  fill: var(--thing-pink);
+}
+.date-fill.white {
+  fill: var(--thing-white);
+  stroke: var(--thing-white-edge);
+  stroke-width: 1px;
+}
+.date-number.on-red {
+  fill: var(--thing-red-mark);
+}
+.date-number.on-orange {
+  fill: var(--thing-orange-mark);
+}
+.date-number.on-yellow {
+  fill: var(--thing-yellow-mark);
+}
+.date-number.on-green {
+  fill: var(--thing-green-mark);
+}
+.date-number.on-blue {
+  fill: var(--thing-blue-mark);
+}
+.date-number.on-purple {
+  fill: var(--thing-purple-mark);
+}
+.date-number.on-pink {
+  fill: var(--thing-pink-mark);
+}
+.date-number.on-white {
+  fill: var(--thing-dark);
+}
+.blot {
+  pointer-events: none;
+}
+.blot-ink {
+  fill: var(--blot);
+}
+/* The ring round the clock or the day chosen. */
+.chosen {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3px;
+}
+/* The marks on a part: what points at the part — a lesson's mark, its next tap, the tutor's
+   highlight —, told apart by colour and dashes, the highlight's shifted into the gaps of the
+   lesson's; and the keys' cursor. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+  stroke-dashoffset: 5;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* The solver's showings, in its green: each hour of the way ringed and its hop's number out from
+   the rim beside it, a clock of the answer ringed, and the answer's hands faded over the clock. */
+.mark.way,
+.mark.answer {
+  stroke: var(--green);
+}
+.way-hop {
+  fill: var(--green);
+  font-weight: 700;
+}
+.answer-hand {
+  fill: var(--green);
+  opacity: 0.55;
+}
+/* Why the rules refused a tap, under the panel, in a line whose room stays while nothing is said. */
+.bar-said {
+  min-height: 1.6em;
+  margin: 0;
+  padding: 0 12px 6px;
+  color: var(--red);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.bar-said[hidden] {
+  display: none;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid: shapes that suit either theme. */
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}

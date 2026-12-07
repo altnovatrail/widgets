@@ -1,0 +1,143 @@
+{
+  "description": "count-objects-pears-two-trees: the pears on two trees, the birds left out; 9.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "pear",
+            "label": "pear"
+          },
+          {
+            "id": "bird",
+            "label": "bird"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "t1",
+        "holder": "tree",
+        "cards": [
+          {
+            "id": "t1-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear"
+            }
+          },
+          {
+            "id": "t1-pear-2",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear"
+            }
+          },
+          {
+            "id": "t1-pear-3",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear"
+            }
+          },
+          {
+            "id": "t1-pear-4",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear"
+            }
+          },
+          {
+            "id": "t1-pear-5",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear"
+            }
+          },
+          {
+            "id": "t1-bird-1",
+            "picture": "bird",
+            "signs": {
+              "kind": "bird"
+            }
+          },
+          {
+            "id": "t1-bird-2",
+            "picture": "bird",
+            "signs": {
+              "kind": "bird"
+            }
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "holder": "tree",
+        "cards": [
+          {
+            "id": "t2-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear"
+            }
+          },
+          {
+            "id": "t2-pear-2",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear"
+            }
+          },
+          {
+            "id": "t2-pear-3",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear"
+            }
+          },
+          {
+            "id": "t2-pear-4",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "count": {
+        "sign": "kind",
+        "is": "pear"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "cards": [
+        "t1-pear-1",
+        "t1-pear-2",
+        "t1-pear-3",
+        "t1-pear-4",
+        "t1-pear-5",
+        "t2-pear-1",
+        "t2-pear-2",
+        "t2-pear-3",
+        "t2-pear-4"
+      ]
+    }
+  }
+}

@@ -1,0 +1,252 @@
+// What a state of the mode of parts shows on the panel of bars: the bar filled in each group's tint,
+// past its end where the things make more; the count in steps under each thing added; the option
+// chosen ringed; and every part with its label and its look, in English and in Russian.
+import { describe, expect, test } from "vitest";
+import { countsOf } from "../../kinds/bars/counts.ts";
+import type { Scene } from "../../kinds/bars/kind.ts";
+import type { Drawn } from "../line/shapes.ts";
+import { type Layout, layout } from "./layout.ts";
+import { filling, partsOf, shownFigures, stepsOf } from "./shown.ts";
+import { groupName, partsSaid } from "./text.ts";
+import { named, PANEL, sceneOf } from "./vectors.fixture.ts";
+
+const laid = (scene: Scene, state: unknown = {}, width: number = PANEL): Layout =>
+  layout(scene, width, countsOf(scene, state));
+
+const ducks = (count: number) => ({ counts: { yard: { dog: 1 }, fence: { duck: count } } });
+
+const drawn = (figures: readonly unknown[]): Drawn[] => figures as Drawn[];
+
+describe("the bar filled", () => {
+  const notebook = named("bars-lesson-notebook");
+
+  test("by the dog's four cells in the yard's tint and each duck's two in the fence's", () => {
+    const l = laid(notebook, ducks(5));
+    const tints = drawn(shownFigures(l, notebook, null)).filter((f) => f.look.startsWith("tint"));
+    expect(tints.map((f) => f.look)).toEqual([
+      ...Array.from({ length: 4 }, () => "tint tint-1"),
+      ...Array.from({ length: 10 }, () => "tint tint-2"),
+    ]);
+    // Each tint inside its cell, so the cell's edge stays seen.
+    const first = tints[0];
+    const cell = l.bar?.cells[0]?.box;
+    expect(first?.el === "rect" && cell !== undefined && first.x > cell.x).toBe(true);
+  });
+
+  test("writes the count in steps under each duck's last cell: 2, 4, 6, 8, 10", () => {
+    const l = laid(notebook, ducks(5));
+    expect([...stepsOf(l, notebook)]).toEqual([
+      [6, 2],
+      [8, 4],
+      [10, 6],
+      [12, 8],
+      [14, 10],
+    ]);
+    const steps = drawn(shownFigures(l, notebook, null)).filter((f) => f.look === "step");
+    const fourteen = l.bar?.cells[13];
+    expect(steps.at(-1)).toMatchObject({ x: fourteen?.step.x, y: fourteen?.step.y, text: "10" });
+  });
+
+  test("runs a duck too many past the end, its cells tinted and dashed, its count 12", () => {
+    const l = laid(notebook, ducks(6));
+    const looks = drawn(shownFigures(l, notebook, null)).map((f) => f.look);
+    expect(looks.filter((look) => look === "tint tint-2 over")).toHaveLength(2);
+    expect(stepsOf(l, notebook).get(16)).toBe(12);
+  });
+
+  test("but for the cells still to fill while the bar fills, and their counts in steps", () => {
+    const l = laid(notebook, ducks(5));
+    const figures = drawn(shownFigures(l, notebook, null, new Set([9, 10, 11, 12, 13, 14])));
+    expect(figures.filter((f) => f.look.startsWith("tint"))).toHaveLength(8);
+    expect(figures.filter((f) => f.look === "step").map((f) => f.el === "text" && f.text)).toEqual([
+      "2",
+      "4",
+    ]);
+  });
+
+  test("not where the scene keeps the bar plain for the pen", () => {
+    const key = named("bars-lesson-key");
+    const l = laid(key);
+    expect(filling(l, key).size).toBe(0);
+    expect(stepsOf(l, key).size).toBe(0);
+    expect(drawn(shownFigures(l, key, null))).toEqual([]);
+  });
+
+  test("by heads, with no count in steps: they are given, not added", () => {
+    const fork = named("bars-lesson-fork");
+    const l = laid(fork, { counts: { fence: { cat: 3, hen: 3 } } });
+    expect(filling(l, fork).size).toBe(18);
+    expect(stepsOf(l, fork).size).toBe(0);
+  });
+
+  test("by things behind a fence, which count in steps only past those given", () => {
+    const scene = sceneOf({
+      bars: {
+        things: { duck: { picture: "duck", parts: 2, part: "leg" } },
+        groups: [{ id: "fence", holder: "fence", items: { duck: 2 }, room: 4 }],
+        whole: 8,
+        fill: true,
+      },
+      operations: { add: [{ to: "fence", thing: "duck" }] },
+    });
+    const l = laid(scene, { counts: { fence: { duck: 4 } } });
+    expect([...stepsOf(l, scene)]).toEqual([
+      [6, 2],
+      [8, 4],
+    ]);
+    const parts = partsOf(l, scene, null, "en");
+    expect(parts.find((p) => p.id === "1")?.look).toBe("behind the fence");
+    expect(parts.find((p) => p.id === "fence-1")?.label).toBe("behind the fence");
+    expect(parts.find((p) => p.id === "8")?.look).toBe("duck");
+  });
+});
+
+describe("a closed fence", () => {
+  test("hides every thing behind it, whatever a state from outside counts there", () => {
+    const scene = sceneOf({
+      bars: {
+        things: {
+          dog: { picture: "dog", parts: 4, part: "leg" },
+          duck: { picture: "duck", parts: 2, part: "leg" },
+        },
+        groups: [
+          { id: "yard", holder: "yard", items: { duck: 1 } },
+          { id: "fence", holder: "fence", items: { dog: 3 } },
+        ],
+        whole: 20,
+        fill: true,
+      },
+      operations: { add: [{ to: "yard", thing: "duck" }] },
+    });
+    const l = laid(scene, { counts: { yard: { duck: 1 }, fence: { dog: 5 } } });
+    const parts = partsOf(l, scene, null, "en");
+    expect(parts.filter((p) => p.id.startsWith("fence-")).map((p) => p.label)).toEqual(
+      Array.from({ length: 5 }, () => "behind the fence"),
+    );
+    expect(parts.find((p) => p.id === "20")?.look).toBe("behind the fence");
+    expect(stepsOf(l, scene).size).toBe(0);
+  });
+});
+
+describe("the option chosen", () => {
+  test("is ringed out from its pill and says so", () => {
+    const key = named("bars-lesson-key");
+    const l = laid(key, { chosen: "5" });
+    const ring = drawn(shownFigures(l, key, "5")).find((f) => f.look === "option-chosen");
+    const pill = l.options[0]?.box;
+    expect(ring).toMatchObject({
+      x: (pill?.x ?? 0) - 3,
+      y: (pill?.y ?? 0) - 3,
+      width: (pill?.width ?? 0) + 6,
+    });
+    const looks = partsOf(l, key, "5", "en").filter((p) => p.id.startsWith("option-"));
+    expect(looks.map((p) => [p.id, p.label, p.look])).toEqual([
+      ["option-5", "5", "chosen"],
+      ["option-7", "7", ""],
+      ["option-10", "10", ""],
+    ]);
+    expect(partsOf(l, key, "5", "ru").find((p) => p.id === "option-5")?.look).toBe("выбран");
+  });
+});
+
+describe("the parts", () => {
+  test("of the notebook, in the keys' order, with their labels and looks", () => {
+    const notebook = named("bars-lesson-notebook");
+    const l = laid(notebook, ducks(6));
+    const parts = partsOf(l, notebook, null, "en");
+    expect(parts.map((p) => p.id)).toEqual([
+      "yard",
+      "fence",
+      "yard-1",
+      ...[1, 2, 3, 4, 5, 6].map((n) => `fence-${n}`),
+      "whole",
+      ...Array.from({ length: 16 }, (_, i) => String(i + 1)),
+      ...Array.from({ length: 13 }, (_, i) => `${i + 1}-${i + 2}`),
+      "add-fence-duck",
+      "option-5",
+      "option-7",
+      "option-10",
+    ]);
+    const said = (id: string) => {
+      const p = parts.find((one) => one.id === id);
+      return [p?.label, p?.look];
+    };
+    expect(said("yard")).toEqual(["Yard", ""]);
+    expect(said("yard-1")).toEqual(["dog, 4 legs", ""]);
+    expect(said("whole")).toEqual(["bar, 14", ""]);
+    expect(said("3")).toEqual(["sock 3", "dog"]);
+    expect(said("15")).toEqual(["over", "duck"]);
+    expect(said("4-5")).toEqual(["between 4 and 5", ""]);
+    expect(said("add-fence-duck")).toEqual(["add: duck", ""]);
+    const ru = partsOf(l, notebook, null, "ru");
+    expect(ru.find((p) => p.id === "fence")?.label).toBe("Забор");
+    expect(ru.find((p) => p.id === "fence-1")?.label).toBe("утка, 2 ноги");
+    expect(ru.find((p) => p.id === "3")?.label).toBe("носок 3");
+    expect(ru.find((p) => p.id === "15")?.label).toBe("лишняя");
+    expect(ru.find((p) => p.id === "4-5")?.label).toBe("между 4 и 5");
+    expect(ru.find((p) => p.id === "add-fence-duck")?.label).toBe("добавить: утка");
+  });
+
+  test("of heads and their button, in both languages", () => {
+    const fork = named("bars-lesson-fork");
+    const l = laid(fork);
+    const en = partsOf(l, fork, null, "en");
+    expect(en.find((p) => p.id === "fence-1")?.label).toBe("head, 2 legs");
+    expect(en.find((p) => p.id === "grow-fence")?.label).toBe("grow: +2 legs");
+    const ru = partsOf(l, fork, null, "ru");
+    expect(ru.find((p) => p.id === "fence-1")?.label).toBe("голова, 2 ноги");
+    expect(ru.find((p) => p.id === "grow-fence")?.label).toBe("дорастить: +2 ноги");
+  });
+
+  test("of a bar whose things count parts of two names: a cell by its number", () => {
+    const scene = sceneOf({
+      bars: {
+        things: {
+          car: { picture: "car", parts: 4, part: "wheel" },
+          dog: { picture: "dog", parts: 4, part: "leg" },
+        },
+        groups: [{ id: "a", items: { car: 1, dog: 1 } }],
+        whole: 12,
+      },
+    });
+    const l = laid(scene);
+    expect(partsOf(l, scene, null, "en").find((p) => p.id === "2")?.label).toBe("cell 2");
+    expect(partsOf(l, scene, null, "ru").find((p) => p.id === "2")?.label).toBe("клетка 2");
+    expect(partsOf(l, scene, null, "en").find((p) => p.id === "a")?.label).toBe("Group a");
+    expect(partsOf(l, scene, null, "ru").find((p) => p.id === "a-1")?.label).toBe(
+      "машина, 4 колеса",
+    );
+  });
+
+  test("say a group by its label, its holder or its ID, and a count of parts in each noun", () => {
+    const group = { id: "a", label: null, holder: null };
+    expect(groupName({ ...group, label: "Car park" }, "ru")).toBe("Car park");
+    expect(groupName({ ...group, holder: "pen" }, "en")).toBe("Pen");
+    expect(groupName(group, "ru")).toBe("Группа a");
+    expect(
+      (["leg", "wheel", "ear"] as const).flatMap((part) =>
+        [1, 2].flatMap((n) => [partsSaid(n, part, "en"), partsSaid(n, part, "ru")]),
+      ),
+    ).toEqual([
+      "1 leg",
+      "1 нога",
+      "2 legs",
+      "2 ноги",
+      "1 wheel",
+      "1 колесо",
+      "2 wheels",
+      "2 колеса",
+      "1 ear",
+      "1 ухо",
+      "2 ears",
+      "2 уха",
+    ]);
+  });
+
+  test("of a thing with no parts: its name alone", () => {
+    const scene = named("bars-no-goal");
+    const parts = partsOf(laid(scene), scene, null, "en");
+    expect(parts.find((p) => p.id === "tree-1")?.label).toBe("apple");
+    expect(parts.find((p) => p.id === "tree")?.label).toBe("Tree");
+  });
+});

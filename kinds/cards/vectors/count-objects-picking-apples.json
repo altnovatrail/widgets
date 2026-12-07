@@ -1,0 +1,144 @@
+{
+  "description": "count-objects-picking-apples: every apple on the tree, the birds left out, twelve things in one group; 9.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "apple",
+            "label": "apple"
+          },
+          {
+            "id": "bird",
+            "label": "bird"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "holder": "tree",
+        "cards": [
+          {
+            "id": "g-apple-1",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple"
+            }
+          },
+          {
+            "id": "g-apple-2",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple"
+            }
+          },
+          {
+            "id": "g-apple-3",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple"
+            }
+          },
+          {
+            "id": "g-apple-4",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple"
+            }
+          },
+          {
+            "id": "g-apple-5",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple"
+            }
+          },
+          {
+            "id": "g-apple-6",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple"
+            }
+          },
+          {
+            "id": "g-apple-7",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple"
+            }
+          },
+          {
+            "id": "g-apple-8",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple"
+            }
+          },
+          {
+            "id": "g-apple-9",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple"
+            }
+          },
+          {
+            "id": "g-bird-1",
+            "picture": "bird",
+            "signs": {
+              "kind": "bird"
+            }
+          },
+          {
+            "id": "g-bird-2",
+            "picture": "bird",
+            "signs": {
+              "kind": "bird"
+            }
+          },
+          {
+            "id": "g-bird-3",
+            "picture": "bird",
+            "signs": {
+              "kind": "bird"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "count": {
+        "sign": "kind",
+        "is": "apple"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "cards": [
+        "g-apple-1",
+        "g-apple-2",
+        "g-apple-3",
+        "g-apple-4",
+        "g-apple-5",
+        "g-apple-6",
+        "g-apple-7",
+        "g-apple-8",
+        "g-apple-9"
+      ]
+    }
+  }
+}

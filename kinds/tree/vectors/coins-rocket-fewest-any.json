@@ -1,0 +1,244 @@
+{
+  "description": "The task coins-rocket-fewest-any: a rocket of 18 paid exactly from a strip of 10, 5, 2 and 1, as many of each as needed, a tray of six; the fewest coins 4 — 10, 5, 2, 1, the biggest that fits each time; two coins of 10 make 20; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "goods": [
+        {
+          "id": "rocket",
+          "picture": "rocket",
+          "price": 18
+        }
+      ],
+      "strip": [10, 5, 2, 1],
+      "tray": 6
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "18",
+        "label": "18"
+      }
+    ],
+    "moves": ["take", "choose"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "good": "rocket"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5, 2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-1"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5, 2, 1]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5, 2, 1]
+          },
+          "chosen": "4"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "chosen": "2"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5, 5]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5, 5, 5]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [5, 5, 5, 2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-1"
+        },
+        "state": {
+          "taken": {
+            "strip": [5, 5, 5, 2, 1]
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "take": "strip-10"
+        },
+        {
+          "take": "strip-5"
+        },
+        {
+          "take": "strip-2"
+        },
+        {
+          "take": "strip-1"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "strip": [10, 5, 2, 1]
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

@@ -3,10 +3,18 @@
 // the tasks of the course name it: its row by a letter from the top, A to Z, and its column by a number from the left, 1 to 26,
 // so "B3" is the third cell of the second row. Inside, a cell is its index in reading order. A sheet
 // may be a table of numbers: its cells numbered in reading order from a first number, so that a row
-// of the table is a row of the sheet and the table's width the sheet's columns.
+// of the table is a row of the sheet and the table's width the sheet's columns. Its cells may hold
+// things, each by its ID, which no move changes; a thing that blocks makes its cell a stone. A sheet
+// of rooms gives its doors in place of its walls: a wall stands on every side between two cells but
+// a door. The quarters of its cells, the triangles their diagonals cut, may carry colours or be cut
+// out, as a square card of triangles or the outline of a tangram figure is. A square to fill asks
+// one empty cell, its "?", and may frame runs of cells with the sum of their numbers.
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
+import { readQuarters } from "./quarter.js";
 import { isSheetNode, isSheetSide, nodeAt, nodePattern, sideAt, sidePattern } from "./side.js";
+import { type Frame, readSquare } from "./square.js";
+import { type CellThing, readCellThings } from "./things.js";
 
 /** The colours a cell may carry, by name: the drawing gives each its tone. */
 export const colors = ["red", "blue", "green", "yellow"] as const;
@@ -32,6 +40,52 @@ export interface Mark {
   readonly number?: number;
 }
 
+/**
+ * The signs a node or a side may carry, and the shapes a punch cuts, by name: the drawing gives
+ * each its figure.
+ */
+export const signs = ["sun", "star", "heart", "diamond"] as const;
+export type Sign = (typeof signs)[number];
+
+/**
+ * How each sign looks the same: in a mirror, its left and right changed, and after a half turn. A
+ * star with a point up and a heart with its tip down are the same in a mirror, a diamond after a
+ * half turn too; the sun is drawn with a face, which neither leaves as it was.
+ */
+const symmetric: Readonly<Record<Sign, { readonly mirror: boolean; readonly half: boolean }>> = {
+  sun: { mirror: false, half: false },
+  star: { mirror: true, half: false },
+  heart: { mirror: true, half: false },
+  diamond: { mirror: true, half: true },
+};
+
+/** A sign drawn upright but where it is mirrored, then turned by quarters clockwise. */
+export interface SignMark {
+  readonly sign?: Sign;
+  /** Quarter turns clockwise, 1 to 3; upright where absent. */
+  readonly turned?: number;
+  /** Whether the sign is mirrored before it is turned; never false, left out instead. */
+  readonly mirrored?: true;
+}
+
+/**
+ * What a sign shows, one text for two ways of laying it that look alike, so that pictures compare
+ * signs as a child sees them; "" where there is none.
+ */
+export function signShown(mark: SignMark): string {
+  if (mark.sign === undefined) return "";
+  const same = symmetric[mark.sign];
+  const turned = (mark.turned ?? 0) % (same.half ? 2 : 4);
+  return `${mark.sign}|${turned}|${mark.mirrored === true && !same.mirror}`;
+}
+
+/**
+ * What a node or a side carries: a cell's mark, or a sign beside it or alone, drawn upright but
+ * where it is mirrored, its left and right changed, and then turned by quarters clockwise, as a
+ * card turned or seen in a mirror shows it.
+ */
+export interface PlaceMark extends Mark, SignMark {}
+
 export interface Sheet {
   readonly rows: number;
   readonly cols: number;
@@ -42,15 +96,43 @@ export interface Sheet {
   /** The marks the scene gives its cells. */
   readonly marks: ReadonlyMap<number, Mark>;
   /** The marks the scene gives nodes of the grid, by their names; none where it gives none. */
-  readonly nodeMarks?: ReadonlyMap<string, Mark>;
+  readonly nodeMarks?: ReadonlyMap<string, PlaceMark>;
   /** The marks the scene gives sides of cells, by their names; none where it gives none. */
-  readonly sideMarks?: ReadonlyMap<string, Mark>;
+  readonly sideMarks?: ReadonlyMap<string, PlaceMark>;
   /**
    * The number of the first cell, A1, where the sheet is a table of numbers: each cell holds the
    * number after the one before it in reading order, a hole too, though nothing lies on it.
    */
   readonly first?: number;
+  /** The things the scene names, by their IDs; none where it names none. */
+  readonly things?: ReadonlyMap<string, CellThing>;
+  /** The ID of the thing each cell holds, by the cell's index; none where no cell holds one. */
+  readonly holds?: ReadonlyMap<number, string>;
+  /**
+   * The cells that hold a thing that blocks, by index: no figure steps on a stone — a piece, the
+   * strip and a path stop before it, as at a hole; none where no thing blocks.
+   */
+  readonly stones?: ReadonlySet<number>;
+  /**
+   * The colours of quarters of cells, by the quarter's index, its cell's index times four and its
+   * side's place, top, right, bottom, left; none where the scene gives none.
+   */
+  readonly quarterColors?: ReadonlyMap<number, Color>;
+  /** The quarters cut out, by index: no figure of quarters lies on one; none where none is cut. */
+  readonly quarterHoles?: ReadonlySet<number>;
+  /**
+   * The holes a punch went through, by the cell's index, each of its sign's shape, round where it
+   * has none: what a picture of paper punched and opened shows; none where none is punched.
+   */
+  readonly punches?: ReadonlyMap<number, SignMark>;
+  /** The cell asked, the "?", by index: an empty cell; none where the scene asks none. */
+  readonly asked?: number;
+  /** The frames of a sum, on a sheet whose things are cards of numbers; none where it has none. */
+  readonly frames?: readonly Frame[];
 }
+
+/** Whether a cell is a stone: it holds a thing that blocks. */
+export const isStone = (sheet: Sheet, cell: number): boolean => sheet.stones?.has(cell) === true;
 
 /** A state of the kind: the cells' marks under "marks", and a member for each operation that keeps one. */
 export type State = { readonly [member: string]: Json };
@@ -158,6 +240,16 @@ export function readMark(value: unknown, path: string, errors: SceneError[]): Ma
     errors.push({ path, message: "a colour, a number, or both" });
     return undefined;
   }
+  return readColorNumber(o, path, errors, before);
+}
+
+/** The colour and the number of a mark read as an object; undefined where errors came since before. */
+function readColorNumber(
+  o: Readonly<Record<string, unknown>>,
+  path: string,
+  errors: SceneError[],
+  before: number,
+): Mark | undefined {
   const color =
     o.color === undefined
       ? undefined
@@ -181,6 +273,88 @@ export function readMark(value: unknown, path: string, errors: SceneError[]): Ma
 }
 
 /**
+ * A node's or a side's mark: a cell's, or a sign with it or alone, turned 0 to 3 quarters and
+ * mirrored or not, which only a sign may be.
+ */
+export function readPlaceMark(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): PlaceMark | undefined {
+  const before = errors.length;
+  const o = object(value, path, errors, [], ["color", "number", "sign", "turned", "mirrored"]);
+  if (o === undefined) {
+    return undefined;
+  }
+  if (o.color === undefined && o.number === undefined && o.sign === undefined) {
+    errors.push({ path, message: "a colour, a number, a sign, or more than one" });
+    return undefined;
+  }
+  const sign = readSign(o, path, errors);
+  const mark = readColorNumber(o, path, errors, before);
+  return mark === undefined || sign === undefined ? undefined : { ...mark, ...sign };
+}
+
+/** The sign of a mark read as an object, with its turn and its mirror; {} where it has none. */
+export function readSign(
+  o: Readonly<Record<string, unknown>>,
+  path: string,
+  errors: SceneError[],
+): SignMark | undefined {
+  const before = errors.length;
+  const sign =
+    o.sign === undefined
+      ? undefined
+      : (string(o.sign, pointer(path, "sign"), errors, signs, `one of ${signs.join(", ")}`) as
+          | Sign
+          | undefined);
+  const turned =
+    o.turned === undefined ? 0 : integer(o.turned, pointer(path, "turned"), errors, 0, 3);
+  if (o.mirrored !== undefined && typeof o.mirrored !== "boolean") {
+    errors.push({ path: pointer(path, "mirrored"), message: "true or false" });
+  }
+  for (const member of ["turned", "mirrored"]) {
+    if (o[member] !== undefined && o.sign === undefined) {
+      errors.push({ path: pointer(path, member), message: "only a sign is turned or mirrored" });
+    }
+  }
+  if (errors.length > before) {
+    return undefined;
+  }
+  return {
+    ...(sign === undefined ? {} : { sign }),
+    ...(turned === 0 || turned === undefined ? {} : { turned }),
+    ...(o.mirrored === true ? { mirrored: true as const } : {}),
+  };
+}
+
+/**
+ * The holes punched through the sheet, by the cell's name: each on a cell that is no hole, its
+ * shape a sign, turned and mirrored as a sign is, or round where it names none.
+ */
+function readPunches(
+  bare: Sheet,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): ReadonlyMap<number, SignMark> {
+  const punches = new Map<number, SignMark>();
+  const members = value === undefined ? {} : (map(value, path, errors) ?? {});
+  for (const [name, item] of Object.entries(members)) {
+    const at = pointer(path, name);
+    const cell = readCell(bare, name, at, errors);
+    const o = object(item, at, errors, [], ["sign", "turned", "mirrored"]);
+    const sign = o === undefined ? undefined : readSign(o, at, errors);
+    if (cell !== undefined && bare.holes.has(cell)) {
+      errors.push({ path: at, message: "a punch through a hole: no paper is there" });
+    } else if (cell !== undefined && sign !== undefined) {
+      punches.set(cell, sign);
+    }
+  }
+  return punches;
+}
+
+/**
  * The sheet of a scene: its size, its holes — never every cell —, its walls between cells side by
  * side and off the holes, and the marks of its cells, none on a hole, and of its nodes and sides,
  * none beside holes alone; no cell named twice; and the first number, where it is a table of numbers.
@@ -192,7 +366,10 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     path,
     errors,
     ["rows", "cols"],
-    ["holes", "walls", "marks", "node_marks", "side_marks", "numbers"],
+    [
+      ...["holes", "walls", "doors", "marks", "node_marks", "side_marks", "numbers", "things"],
+      ...["holds", "quarter_colors", "quarter_holes", "punches", "asked", "frames"],
+    ],
   );
   if (o === undefined) {
     return undefined;
@@ -220,29 +397,24 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     errors.push({ path: holesPath, message: "every cell a hole: the sheet would have none" });
   }
 
-  const walls = new Set<string>();
-  const wallsPath = pointer(path, "walls");
-  const wallList = o.walls === undefined ? [] : array(o.walls, wallsPath, errors);
-  wallList?.forEach((item, i) => {
-    const at = pointer(wallsPath, i);
-    const pair = array(item, at, errors, 2, 2);
-    if (pair === undefined) {
-      return;
+  const walls = readWalls(bare, holes, o.walls, pointer(path, "walls"), errors, "wall");
+  if (o.doors !== undefined) {
+    const doorsPath = pointer(path, "doors");
+    if (o.walls !== undefined) {
+      errors.push({
+        path: doorsPath,
+        message: "doors beside walls: a sheet of rooms has a wall on every side but a door",
+      });
     }
-    const a = readCell(bare, pair[0], pointer(at, 0), errors);
-    const b = readCell(bare, pair[1], pointer(at, 1), errors);
-    if (a === undefined || b === undefined) {
-      return;
+    const doors = readWalls(bare, holes, o.doors, doorsPath, errors, "door");
+    walls.clear();
+    for (let a = 0; a < rows * cols; a++) {
+      for (const b of [a + 1, a + cols]) {
+        const room = !holes.has(a) && !holes.has(b) && sideBySide(bare, a, b);
+        if (b < rows * cols && room && !doors.has(wallKey(a, b))) walls.add(wallKey(a, b));
+      }
     }
-    if (!sideBySide(bare, a, b)) {
-      errors.push({ path: at, message: "a wall stands between two cells that share a side" });
-    } else if (holes.has(a) || holes.has(b)) {
-      errors.push({ path: at, message: "a wall beside a hole: nothing crosses a hole anyway" });
-    } else if (walls.has(wallKey(a, b))) {
-      errors.push({ path: at, message: "a wall named twice" });
-    }
-    walls.add(wallKey(a, b));
-  });
+  }
 
   const marks = new Map<number, Mark>();
   const marksPath = pointer(path, "marks");
@@ -259,6 +431,14 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
   }
 
   const placed: Sheet = { ...bare, holes };
+  const quarters = readQuarters(
+    { ...placed, marks },
+    o.quarter_colors,
+    o.quarter_holes,
+    path,
+    errors,
+    colors,
+  );
   const nodeMarks = readPlaceMarks(o.node_marks, pointer(path, "node_marks"), errors, {
     pattern: nodePattern,
     what: "a node's name, as v1:h1",
@@ -286,9 +466,32 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
         : integer(numbers.first, pointer(numbersPath, "first"), errors, 0, maxFirst);
   }
 
-  if (errors.length > before) {
+  const punches = readPunches(placed, o.punches, pointer(path, "punches"), errors);
+
+  const things = readCellThings(
+    o.things,
+    o.holds,
+    path,
+    errors,
+    (cell, at) => readCell(bare, cell, at, errors),
+    holes,
+  );
+
+  const cellOf = (cell: unknown, at: string) => readCell(bare, cell, at, errors);
+  const square = readSquare(
+    { cols, holes, things: things?.things, holds: things?.holds, cellOf },
+    o.asked,
+    o.frames,
+    path,
+    errors,
+  );
+
+  if (errors.length > before || things === undefined || square === undefined) {
     return undefined;
   }
+  const stones = new Set(
+    [...things.holds].filter(([, id]) => things.blocking.has(id)).map(([cell]) => cell),
+  );
   return {
     rows,
     cols,
@@ -298,7 +501,51 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ...(nodeMarks.size > 0 ? { nodeMarks } : {}),
     ...(sideMarks.size > 0 ? { sideMarks } : {}),
     ...(first === undefined ? {} : { first }),
+    ...(things.things.size > 0 ? { things: things.things } : {}),
+    ...(things.holds.size > 0 ? { holds: things.holds } : {}),
+    ...(stones.size > 0 ? { stones } : {}),
+    ...(quarters.colors.size > 0 ? { quarterColors: quarters.colors } : {}),
+    ...(quarters.holes.size > 0 ? { quarterHoles: quarters.holes } : {}),
+    ...(punches.size > 0 ? { punches } : {}),
+    ...square,
   };
+}
+
+/**
+ * The walls, or the doors of a sheet of rooms, by their keys: each between two cells side by side,
+ * neither a hole, none named twice; doors are at least one.
+ */
+function readWalls(
+  bare: Sheet,
+  holes: ReadonlySet<number>,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  what: "wall" | "door",
+): Set<string> {
+  const walls = new Set<string>();
+  const list = value === undefined ? [] : array(value, path, errors, what === "door" ? 1 : 0);
+  list?.forEach((item, i) => {
+    const at = pointer(path, i);
+    const pair = array(item, at, errors, 2, 2);
+    if (pair === undefined) {
+      return;
+    }
+    const a = readCell(bare, pair[0], pointer(at, 0), errors);
+    const b = readCell(bare, pair[1], pointer(at, 1), errors);
+    if (a === undefined || b === undefined) {
+      return;
+    }
+    if (!sideBySide(bare, a, b)) {
+      errors.push({ path: at, message: `a ${what} stands between two cells that share a side` });
+    } else if (holes.has(a) || holes.has(b)) {
+      errors.push({ path: at, message: `a ${what} beside a hole: nothing crosses a hole anyway` });
+    } else if (walls.has(wallKey(a, b))) {
+      errors.push({ path: at, message: `a ${what} named twice` });
+    }
+    walls.add(wallKey(a, b));
+  });
+  return walls;
 }
 
 /**
@@ -311,12 +558,12 @@ function readPlaceMarks(
   path: string,
   errors: SceneError[],
   places: { readonly pattern: RegExp; readonly what: string; on(name: string): boolean },
-): ReadonlyMap<string, Mark> {
-  const marks = new Map<string, Mark>();
+): ReadonlyMap<string, PlaceMark> {
+  const marks = new Map<string, PlaceMark>();
   const members = value === undefined ? {} : (map(value, path, errors) ?? {});
   for (const [name, item] of Object.entries(members)) {
     const at = pointer(path, name);
-    const mark = readMark(item, at, errors);
+    const mark = readPlaceMark(item, at, errors);
     if (string(name, at, errors, places.pattern, places.what) === undefined) continue;
     if (!places.on(name)) {
       errors.push({ path: at, message: "off the sheet, or beside holes alone: a mark on nothing" });

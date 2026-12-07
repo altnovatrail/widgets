@@ -1,0 +1,38 @@
+{
+  "description": "An invalid goal of the parts beside: the scene allows a cut along whole lines, which only parts the sheet more, so the key would be the sheet cut all over whatever the statement asks. The kind names the error at the goal and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "things": {
+        "p": {
+          "letter": "P"
+        }
+      },
+      "holds": {
+        "A1": "p"
+      }
+    },
+    "operations": {
+      "cut": {
+        "along": "line"
+      }
+    },
+    "goal": {
+      "parts_beside": {
+        "thing": "p"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/parts_beside",
+        "message": "the scene allows the operation cut: the goal reads the parts the sheet's walls and holes make, which no move changes"
+      }
+    ]
+  }
+}

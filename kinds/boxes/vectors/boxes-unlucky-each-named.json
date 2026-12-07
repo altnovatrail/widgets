@@ -1,0 +1,212 @@
+{
+  "description": "A ball of each colour named, of the task sure-to-get-basket-red-and-yellow: 4 red, 2 yellow and 6 green, a red and a yellow wanted; every green and red ball out, 10.",
+  "scene": {
+    "bag": {
+      "look": "basket",
+      "balls": [
+        {
+          "color": "red",
+          "count": 4
+        },
+        {
+          "color": "yellow",
+          "count": 2
+        },
+        {
+          "color": "green",
+          "count": 6
+        }
+      ]
+    },
+    "moves": ["out"],
+    "goal": {
+      "unlucky": {
+        "each": ["red", "yellow"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 4
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 5
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 6
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 6
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 2,
+            "green": 6
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 3,
+            "green": 6
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "green": 6
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "yellow": 1,
+            "green": 6
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "out": "red"
+        },
+        {
+          "out": "red"
+        },
+        {
+          "out": "red"
+        },
+        {
+          "out": "red"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 4,
+          "green": 6
+        }
+      }
+    ]
+  }
+}

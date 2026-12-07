@@ -1,0 +1,33 @@
+{
+  "description": "More than 24 balls in all.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 12
+        },
+        {
+          "color": "blue",
+          "count": 12
+        },
+        {
+          "color": "white",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bag/balls",
+        "message": "at most 24 balls in all"
+      }
+    ]
+  }
+}

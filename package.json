@@ -38,6 +38,27 @@
       "default": "./lib/cores/random.js"
     },
     "./cores/vector.schema.json": "./cores/vector.schema.json",
+    "./kinds/balance": {
+      "types": "./lib/kinds/balance/index.d.ts",
+      "default": "./lib/kinds/balance/index.js"
+    },
+    "./kinds/balance/balance.schema.json": "./kinds/balance/balance.schema.json",
+    "./kinds/balance/balance.handles.json": "./kinds/balance/balance.handles.json",
+    "./kinds/balance/vectors/*": "./kinds/balance/vectors/*",
+    "./kinds/bars": {
+      "types": "./lib/kinds/bars/index.d.ts",
+      "default": "./lib/kinds/bars/index.js"
+    },
+    "./kinds/bars/bars.schema.json": "./kinds/bars/bars.schema.json",
+    "./kinds/bars/bars.handles.json": "./kinds/bars/bars.handles.json",
+    "./kinds/bars/vectors/*": "./kinds/bars/vectors/*",
+    "./kinds/boxes": {
+      "types": "./lib/kinds/boxes/index.d.ts",
+      "default": "./lib/kinds/boxes/index.js"
+    },
+    "./kinds/boxes/boxes.schema.json": "./kinds/boxes/boxes.schema.json",
+    "./kinds/boxes/boxes.handles.json": "./kinds/boxes/boxes.handles.json",
+    "./kinds/boxes/vectors/*": "./kinds/boxes/vectors/*",
     "./kinds/cards": {
       "types": "./lib/kinds/cards/index.d.ts",
       "default": "./lib/kinds/cards/index.js"
@@ -52,13 +73,69 @@
     "./kinds/cells/cells.schema.json": "./kinds/cells/cells.schema.json",
     "./kinds/cells/cells.handles.json": "./kinds/cells/cells.handles.json",
     "./kinds/cells/vectors/*": "./kinds/cells/vectors/*",
+    "./kinds/cipher": {
+      "types": "./lib/kinds/cipher/index.d.ts",
+      "default": "./lib/kinds/cipher/index.js"
+    },
+    "./kinds/cipher/cipher.schema.json": "./kinds/cipher/cipher.schema.json",
+    "./kinds/cipher/cipher.handles.json": "./kinds/cipher/cipher.handles.json",
+    "./kinds/cipher/vectors/*": "./kinds/cipher/vectors/*",
+    "./kinds/cycle": {
+      "types": "./lib/kinds/cycle/index.d.ts",
+      "default": "./lib/kinds/cycle/index.js"
+    },
+    "./kinds/cycle/cycle.schema.json": "./kinds/cycle/cycle.schema.json",
+    "./kinds/cycle/cycle.handles.json": "./kinds/cycle/cycle.handles.json",
+    "./kinds/cycle/vectors/*": "./kinds/cycle/vectors/*",
+    "./kinds/dots": {
+      "types": "./lib/kinds/dots/index.d.ts",
+      "default": "./lib/kinds/dots/index.js"
+    },
+    "./kinds/dots/dots.schema.json": "./kinds/dots/dots.schema.json",
+    "./kinds/dots/dots.handles.json": "./kinds/dots/dots.handles.json",
+    "./kinds/dots/vectors/*": "./kinds/dots/vectors/*",
+    "./kinds/expr": {
+      "types": "./lib/kinds/expr/index.d.ts",
+      "default": "./lib/kinds/expr/index.js"
+    },
+    "./kinds/expr/expr.schema.json": "./kinds/expr/expr.schema.json",
+    "./kinds/expr/expr.handles.json": "./kinds/expr/expr.handles.json",
+    "./kinds/expr/vectors/*": "./kinds/expr/vectors/*",
     "./kinds/line": {
       "types": "./lib/kinds/line/index.d.ts",
       "default": "./lib/kinds/line/index.js"
     },
     "./kinds/line/line.schema.json": "./kinds/line/line.schema.json",
     "./kinds/line/line.handles.json": "./kinds/line/line.handles.json",
-    "./kinds/line/vectors/*": "./kinds/line/vectors/*"
+    "./kinds/line/vectors/*": "./kinds/line/vectors/*",
+    "./kinds/logic": {
+      "types": "./lib/kinds/logic/index.d.ts",
+      "default": "./lib/kinds/logic/index.js"
+    },
+    "./kinds/logic/logic.schema.json": "./kinds/logic/logic.schema.json",
+    "./kinds/logic/logic.handles.json": "./kinds/logic/logic.handles.json",
+    "./kinds/logic/vectors/*": "./kinds/logic/vectors/*",
+    "./kinds/solids": {
+      "types": "./lib/kinds/solids/index.d.ts",
+      "default": "./lib/kinds/solids/index.js"
+    },
+    "./kinds/solids/solids.schema.json": "./kinds/solids/solids.schema.json",
+    "./kinds/solids/solids.handles.json": "./kinds/solids/solids.handles.json",
+    "./kinds/solids/vectors/*": "./kinds/solids/vectors/*",
+    "./kinds/sums": {
+      "types": "./lib/kinds/sums/index.d.ts",
+      "default": "./lib/kinds/sums/index.js"
+    },
+    "./kinds/sums/sums.schema.json": "./kinds/sums/sums.schema.json",
+    "./kinds/sums/sums.handles.json": "./kinds/sums/sums.handles.json",
+    "./kinds/sums/vectors/*": "./kinds/sums/vectors/*",
+    "./kinds/tree": {
+      "types": "./lib/kinds/tree/index.d.ts",
+      "default": "./lib/kinds/tree/index.js"
+    },
+    "./kinds/tree/tree.schema.json": "./kinds/tree/tree.schema.json",
+    "./kinds/tree/tree.handles.json": "./kinds/tree/tree.handles.json",
+    "./kinds/tree/vectors/*": "./kinds/tree/vectors/*"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

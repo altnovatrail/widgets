@@ -1,0 +1,44 @@
+{
+  "description": "The goal of a sheet folded and punched whose fold the paper refuses: the scene draws v2 alone, and the statement folds along h1, which is no line given, so its punches are not read.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4
+    },
+    "operations": {
+      "paper": {
+        "lines": ["v2"]
+      }
+    },
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "h1",
+            "lay": "top"
+          },
+          {
+            "line": "v2",
+            "lay": "right"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "A1"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/paper_as/folds/0",
+        "message": "a fold the paper takes, where it refuses not-given"
+      }
+    ]
+  }
+}

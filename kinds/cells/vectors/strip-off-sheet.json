@@ -1,0 +1,46 @@
+{
+  "description": "A refusal of an arrow off the sheet: on a row of two cells, a strip from A1 of right, right is refused at its second arrow, as the figure would leave the sheet, and the figure stays on A2.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "arrows": ["right", "right"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "off-sheet"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

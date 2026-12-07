@@ -1,0 +1,257 @@
+{
+  "description": "The move move on pond A of three ducks and a swan and pond B of two ducks, both ways: a kind named moves its own, none named takes the last of the row, its kinds in the order of their IDs, and a swan joins B though it holds none; and what the kind refuses — more than the group holds then, of the kind or in all, a way the scene does not give, a thing it lacks, a count of 0 or of no whole number, a member missing or one more, a thing of no text, and the operations the scene does not play. No goal: nothing to prove.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck"
+        },
+        "swan": {
+          "picture": "swan"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "pond",
+          "label": "A",
+          "items": {
+            "duck": 3,
+            "swan": 1
+          }
+        },
+        {
+          "id": "b",
+          "holder": "pond",
+          "label": "B",
+          "items": {
+            "duck": 2
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "from": "b",
+          "to": "a"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "a": {
+          "duck": 3,
+          "swan": 1
+        },
+        "b": {
+          "duck": 2,
+          "swan": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 1,
+            "thing": "swan"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "duck": 3,
+              "swan": 0
+            },
+            "b": {
+              "duck": 2,
+              "swan": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 2
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "duck": 1,
+              "swan": 0
+            },
+            "b": {
+              "duck": 4,
+              "swan": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "b",
+            "to": "a",
+            "count": 6
+          }
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "b",
+            "to": "a",
+            "count": 2,
+            "thing": "swan"
+          }
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "b",
+            "to": "a",
+            "count": 5
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "duck": 5,
+              "swan": 1
+            },
+            "b": {
+              "duck": 0,
+              "swan": 0
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "c",
+            "count": 1
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "b",
+            "to": "b",
+            "count": 1
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 1,
+            "thing": "hen"
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 1.5
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 1,
+            "thing": "duck",
+            "more": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 1,
+            "thing": 5
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "add": {
+            "to": "a",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,46 @@
+// The handles of tree beside the shell's, all of the class solve: the taps of the panel — a node
+// grown, an option chosen, a coin taken, a value tried on the hidden coins — as the learner makes
+// them; every node of one group grown in an order, which a lesson's fork plays by its option and
+// no tap makes; and the solver's showings — of ways, the ways and the answer, read off the scene
+// with no search; of coins, a holder's counting on, the ways to pay, read off the solver's state
+// graph, and the answer. The kind has no handle of the class show of its own: the shell's
+// highlight shows a part.
+
+import type { Move, Scene, State } from "../../kinds/tree/kind.js";
+import type { Order } from "../../kinds/tree/scene.js";
+import file from "../../kinds/tree/tree.handles.json" with { type: "json" };
+import type { Handle } from "../../shell/widget.js";
+import { moveHandle, type SceneShowings, sceneHandle, specIn } from "../handles.js";
+import { coinsAnswer, coinWaysShown, countShown } from "./coinsShowings.js";
+import { answerShown, type Showing, waysShown } from "./showings.js";
+
+/** A handle of tree, which acts with a panel that lays the solver's showings. */
+export type TreeHandle = Handle<Scene, State, Move, SceneShowings<Showing>>;
+
+/** The handle of a name, as the file of tree's handles lists it. */
+export const spec = specIn("tree", file);
+
+/** The handles of tree beside the shell's, in the order of their file. */
+export const treeHandles: readonly TreeHandle[] = [
+  // Their schemas hold each argument to its type: a node, an option, a coin and a holder by the
+  // kind's patterns of their IDs, an order by its names, a value by the coins'.
+  moveHandle(spec("grow"), (args): Move => ({ grow: args.node as string })),
+  moveHandle(
+    spec("grow_all"),
+    (args): Move => ({
+      "grow-all": typeof args.order === "string" ? { order: args.order as Order } : {},
+    }),
+  ),
+  moveHandle(spec("choose"), (args): Move => ({ choose: args.option as string })),
+  moveHandle(spec("take"), (args): Move => ({ take: args.part as string })),
+  moveHandle(spec("guess"), (args): Move => ({ guess: args.value as number })),
+  sceneHandle(spec("show_count"), (scene: Scene, args) =>
+    countShown(scene, args.holder as string | undefined),
+  ),
+  sceneHandle(spec("show_ways"), (scene: Scene, _args, state: State, solver) =>
+    scene.coins === null ? waysShown(scene, state) : coinWaysShown(scene, solver),
+  ),
+  sceneHandle(spec("show_answer"), (scene: Scene, _args, state: State, solver) =>
+    scene.coins === null ? answerShown(scene, state) : coinsAnswer(scene, state, solver),
+  ),
+];

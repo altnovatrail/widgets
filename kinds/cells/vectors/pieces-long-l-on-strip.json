@@ -1,0 +1,84 @@
+{
+  "description": "The task pieces-long-l-on-strip: a board of 4 rows of 2 covered by pieces like an L of four. The goal is every cell covered; the fewest figures laid is 2, the task's key. One piece as drawn down the left side, the second turned half round fills the rest.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 2
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "B1", "C1", "C2"]]
+      }
+    },
+    "goal": {
+      "polyomino_cover": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "C1", "D1", "D2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["B1", "C1", "D1", "D2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "B2", "C2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "B2", "C2"], ["B1", "C1", "D1", "D2"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "B1", "C1"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "C2", "D1", "D2"]
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [["A1", "A2", "B1", "C1"], ["B2", "C2", "D1", "D2"]]
+      }
+    ]
+  }
+}

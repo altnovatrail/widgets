@@ -1,0 +1,122 @@
+{
+  "description": "The task shape-sums-square-circle-star of Сам with a box of five, as a task lays its options, beside the most shapes of the topic's chains: row 1, two squares = 4; row 2, a square + a circle = 9; row 3, the circle + a star = 15; the \"?\" the star; the box 2, 7, 8, 9 and 15. Every number chosen and every way of writing three shapes is 1,296 states, within the kind's limits, where a box of six would pass the limit of work. The key is 8, the module's, the square 2 by row 1, the circle 7 by row 2, the star 8 by row 3.",
+  "scene": {
+    "things": {
+      "square": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "star": {
+        "shape": "star",
+        "color": "yellow"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "square",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 4
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "square"
+          },
+          {
+            "thing": "circle"
+          }
+        ],
+        "right": [
+          {
+            "number": 9
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "thing": "star"
+          }
+        ],
+        "right": [
+          {
+            "number": 15
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [2, 7, 8, 9, 15],
+    "goal": {
+      "weight": [
+        {
+          "thing": "star"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "chosen": 8,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "row": 1,
+          "thing": "square",
+          "number": 2
+        },
+        {
+          "row": 2,
+          "thing": "circle",
+          "number": 7
+        },
+        {
+          "row": 3,
+          "thing": "star",
+          "number": 8
+        }
+      ]
+    }
+  }
+}

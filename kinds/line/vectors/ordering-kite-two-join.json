@@ -1,0 +1,122 @@
+{
+  "description": "The task ordering-kite-two-join: the kite at the front, place 0, then Nia and Teo, and two empty places; Ash joins the end, then Rae, both waiting in Pip's box. The goal asks who is third, and the key is Ash, the task's. Ash then Rae joining meets it; Rae then Ash makes another queue, which does not.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "kite": {
+          "picture": "kite"
+        },
+        "nia": {
+          "picture": "girl",
+          "name": "Nia"
+        },
+        "teo": {
+          "picture": "boy",
+          "name": "Teo"
+        },
+        "ash": {
+          "picture": "boy",
+          "name": "Ash"
+        },
+        "rae": {
+          "picture": "girl",
+          "name": "Rae"
+        }
+      },
+      "holds": ["kite", "nia", "teo", null, null],
+      "box": ["ash", "rae", "teo", "nia"],
+      "story": [
+        {
+          "joins": "ash"
+        },
+        {
+          "joins": "rae"
+        }
+      ]
+    },
+    "operations": {
+      "choose": {},
+      "change": {}
+    },
+    "goal": {
+      "order": {
+        "who": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "queue": ["nia", "teo"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "joins": "ash"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["nia", "teo", "ash"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "rae"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["nia", "teo", "ash", "rae"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "change": {
+            "joins": "rae"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["nia", "teo", "rae"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "ash"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["nia", "teo", "rae", "ash"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ash"],
+    "asks": "parts",
+    "witness": {
+      "story": [["kite", "nia", "teo", "ash", null], ["kite", "nia", "teo", "ash", "rae"]]
+    }
+  }
+}

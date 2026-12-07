@@ -1,0 +1,107 @@
+{
+  "description": "Omid's note, square, a paw print, triangle: PIG, of PIG, BIG, PIN, DIG and PEG; B and E are no letters of the key.",
+  "scene": {
+    "signs": {
+      "square-green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "triangle-purple": {
+        "shape": "triangle",
+        "color": "purple"
+      },
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      }
+    },
+    "key": [
+      {
+        "value": "P",
+        "code": ["square-green"]
+      },
+      {
+        "value": "I",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "G",
+        "code": ["triangle-purple"]
+      },
+      {
+        "value": "N",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "D",
+        "code": ["circle-blue"]
+      }
+    ],
+    "note": [["square-green"], ["?"], ["triangle-purple"]],
+    "box": [
+      {
+        "id": "pig",
+        "text": "PIG"
+      },
+      {
+        "id": "big",
+        "text": "BIG"
+      },
+      {
+        "id": "pin",
+        "text": "PIN"
+      },
+      {
+        "id": "dig",
+        "text": "DIG"
+      },
+      {
+        "id": "peg",
+        "text": "PEG"
+      }
+    ],
+    "goal": {
+      "could-be": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-pig"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-4", "key-5"],
+          "left": ["key-3"]
+        }
+      ]
+    }
+  }
+}

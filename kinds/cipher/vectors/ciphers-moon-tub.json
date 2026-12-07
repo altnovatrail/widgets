@@ -1,0 +1,107 @@
+{
+  "description": "Lola's note, moon, triangle, square: TUB, of BUT, CUB, TUB, TUG and SUB.",
+  "scene": {
+    "signs": {
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "moon-yellow": {
+        "shape": "moon",
+        "color": "yellow"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "square-blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "star-purple": {
+        "shape": "star",
+        "color": "purple"
+      }
+    },
+    "key": [
+      {
+        "value": "S",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "T",
+        "code": ["moon-yellow"]
+      },
+      {
+        "value": "U",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "B",
+        "code": ["square-blue"]
+      },
+      {
+        "value": "G",
+        "code": ["star-purple"]
+      }
+    ],
+    "note": [["moon-yellow"], ["triangle-green"], ["square-blue"]],
+    "box": [
+      {
+        "id": "but",
+        "text": "BUT"
+      },
+      {
+        "id": "cub",
+        "text": "CUB"
+      },
+      {
+        "id": "tub",
+        "text": "TUB"
+      },
+      {
+        "id": "tug",
+        "text": "TUG"
+      },
+      {
+        "id": "sub",
+        "text": "SUB"
+      }
+    ],
+    "goal": {
+      "decode": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-tub"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-2", "key-3", "key-4"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-1", "key-3", "key-4", "key-5"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-2", "key-4", "key-5"],
+          "left": ["key-3"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-3", "key-5"],
+          "left": ["key-4"]
+        }
+      ]
+    }
+  }
+}

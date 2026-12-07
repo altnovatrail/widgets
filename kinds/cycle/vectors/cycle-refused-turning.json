@@ -1,0 +1,27 @@
+{
+  "description": "A clock at 6:22 that turns, refused: a hop of whole hours would leave its hands where a goal reads no time. And a clock both to turn and to choose, refused among the clocks to choose: what it shows changes with its hops, so it answers no choice.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "m", "time": "6:22" },
+        { "id": "A", "time": "9:30" },
+        { "id": "B", "time": "9:00" }
+      ],
+      "rows": [["m", "A", "B"]]
+    },
+    "operations": { "hop": { "clocks": ["m", "A"] }, "choose": { "among": ["A", "B"] } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/hop/clocks/0",
+        "message": "a clock of the dial that shows a time on the hour or at half past"
+      },
+      { "path": "/operations/choose/among/0", "message": "a clock that does not turn" }
+    ]
+  }
+}

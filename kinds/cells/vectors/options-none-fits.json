@@ -1,0 +1,54 @@
+{
+  "description": "No option's strip lands on the star, on A3: the key would be none, and the kind refuses the scene at its options.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        }
+      },
+      "holds": {
+        "A3": "star"
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "star"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options",
+        "message": "no option leads to the goal, so the key would be none"
+      }
+    ]
+  }
+}

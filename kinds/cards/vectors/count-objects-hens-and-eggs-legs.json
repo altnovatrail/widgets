@@ -1,0 +1,99 @@
+{
+  "description": "count-objects-hens-and-eggs-legs: the legs of four hens, 2 each, the eggs counting none; 8.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "hen",
+            "label": "hen"
+          },
+          {
+            "id": "egg",
+            "label": "egg"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "cards": [
+          {
+            "id": "g-hen-1",
+            "picture": "hen",
+            "signs": {
+              "kind": "hen"
+            }
+          },
+          {
+            "id": "g-hen-2",
+            "picture": "hen",
+            "signs": {
+              "kind": "hen"
+            }
+          },
+          {
+            "id": "g-hen-3",
+            "picture": "hen",
+            "signs": {
+              "kind": "hen"
+            }
+          },
+          {
+            "id": "g-hen-4",
+            "picture": "hen",
+            "signs": {
+              "kind": "hen"
+            }
+          },
+          {
+            "id": "g-egg-1",
+            "picture": "egg",
+            "signs": {
+              "kind": "egg"
+            }
+          },
+          {
+            "id": "g-egg-2",
+            "picture": "egg",
+            "signs": {
+              "kind": "egg"
+            }
+          },
+          {
+            "id": "g-egg-3",
+            "picture": "egg",
+            "signs": {
+              "kind": "egg"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "parts": "kind",
+      "each": {
+        "hen": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "cards": ["g-hen-1", "g-hen-2", "g-hen-3", "g-hen-4"],
+      "each": [2, 2, 2, 2]
+    }
+  }
+}

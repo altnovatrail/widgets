@@ -1,0 +1,118 @@
+{
+  "description": "count-objects-wheels-of-bikes-and-cars: the wheels of four bicycles, 2 each, and two cars, 4 each, the scooters left out; 16.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "bicycle",
+            "label": "bicycle"
+          },
+          {
+            "id": "car",
+            "label": "car"
+          },
+          {
+            "id": "scooter",
+            "label": "scooter"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "cards": [
+          {
+            "id": "g-bicycle-1",
+            "picture": "bicycle",
+            "signs": {
+              "kind": "bicycle"
+            }
+          },
+          {
+            "id": "g-bicycle-2",
+            "picture": "bicycle",
+            "signs": {
+              "kind": "bicycle"
+            }
+          },
+          {
+            "id": "g-bicycle-3",
+            "picture": "bicycle",
+            "signs": {
+              "kind": "bicycle"
+            }
+          },
+          {
+            "id": "g-bicycle-4",
+            "picture": "bicycle",
+            "signs": {
+              "kind": "bicycle"
+            }
+          },
+          {
+            "id": "g-car-1",
+            "picture": "car",
+            "signs": {
+              "kind": "car"
+            }
+          },
+          {
+            "id": "g-car-2",
+            "picture": "car",
+            "signs": {
+              "kind": "car"
+            }
+          },
+          {
+            "id": "g-scooter-1",
+            "picture": "scooter",
+            "signs": {
+              "kind": "scooter"
+            }
+          },
+          {
+            "id": "g-scooter-2",
+            "picture": "scooter",
+            "signs": {
+              "kind": "scooter"
+            }
+          },
+          {
+            "id": "g-scooter-3",
+            "picture": "scooter",
+            "signs": {
+              "kind": "scooter"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "parts": "kind",
+      "each": {
+        "bicycle": 2,
+        "car": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "cards": ["g-bicycle-1", "g-bicycle-2", "g-bicycle-3", "g-bicycle-4", "g-car-1", "g-car-2"],
+      "each": [2, 2, 2, 2, 4, 4]
+    }
+  }
+}

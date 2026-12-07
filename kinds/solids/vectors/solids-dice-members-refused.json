@@ -1,0 +1,57 @@
+{
+  "description": "A scene of dice that lays a building and its view too, and asks a goal of a building: each refused, beside a die whose ID begins as a flat face's part.",
+  "scene": {
+    "dice": [
+      {
+        "id": "face-1",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "building": {
+      "rows": [[1]]
+    },
+    "views": [
+      {
+        "id": "q",
+        "from": "front",
+        "ask": true
+      }
+    ],
+    "box": [
+      {
+        "number": 1
+      }
+    ],
+    "words": {
+      "front": "From the front"
+    },
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/building",
+        "message": "no building, views or room: the scene lays dice"
+      },
+      {
+        "path": "/views",
+        "message": "no building, views or room: the scene lays dice"
+      },
+      {
+        "path": "/goal",
+        "message": "a goal of dice: opposite, seen, hidden"
+      },
+      {
+        "path": "/dice/0/id",
+        "message": "an ID that begins with no face or box and ends in no face's name"
+      }
+    ]
+  }
+}

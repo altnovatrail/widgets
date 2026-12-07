@@ -1,0 +1,97 @@
+{
+  "description": "The task figure-counting-house-wall-line, \"Tariq drew a house with a roof. A line crosses the wall from corner to corner. How many triangles are in his drawing?\" The roof and the two halves of the wall are the three pieces, each a triangle; the wall is none. Its answer slot's key and traps laid as Pip's box: the largest figure shaded piece by piece and its first piece let go, which meets nothing; a trap chosen, then the key, which meets the goal. The key is the count, read on the graph of picks, its witness each figure by its pieces and its corners, by size and then by its pieces.",
+  "scene": {
+    "points": {
+      "P": [4, 0],
+      "Q": [0, 4],
+      "R": [8, 4],
+      "S": [8, 12],
+      "T": [0, 12]
+    },
+    "lines": [["Q", "P"], ["P", "R"], ["Q", "R"], ["R", "S"], ["T", "S"], ["Q", "T"], ["Q", "S"]],
+    "box": [1, 2, 3, 4, 5],
+    "operations": {
+      "pick": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "triangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [3],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "picked": [],
+          "chosen": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "picked": [],
+          "chosen": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["Q", "S", "T"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["P", "R", "Q"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["Q", "R", "S"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "description": "Two squares = 10 and the \"?\" the square, with Pip's box 4 and 6: the rows tell 5, which the box lacks, so no tap answers and the scene is refused at the box.",
+  "scene": {
+    "things": {
+      "square": {
+        "shape": "square",
+        "color": "blue"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "square",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 10
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [4, 6],
+    "goal": {
+      "weight": [
+        {
+          "thing": "square"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds the answer"
+      }
+    ]
+  }
+}

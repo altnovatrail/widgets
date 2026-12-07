@@ -1,0 +1,41 @@
+{
+  "description": "The goal of a sheet folded and punched twice on a scene with no options: paper opens at its first punch, so no state shows two punches, and only a task's options do.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4
+    },
+    "operations": {
+      "paper": {}
+    },
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v2",
+            "lay": "right"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "B1"
+          },
+          {
+            "cell": "A2"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/paper_as",
+        "message": "punches more than one, which only a task's options show: paper opens at its first punch"
+      }
+    ]
+  }
+}

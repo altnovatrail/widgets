@@ -1,0 +1,30 @@
+{
+  "description": "A wall the building cannot become: a building of two rows, which no wall of one row is made of.",
+  "scene": {
+    "building": {
+      "rows": [[1, 1], [1, 1]]
+    },
+    "box": [
+      {
+        "number": 4
+      }
+    ],
+    "goal": {
+      "complete": {
+        "length": 2,
+        "height": 4
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/building/rows",
+        "message": "one row of towers, to make a wall"
+      }
+    ]
+  }
+}

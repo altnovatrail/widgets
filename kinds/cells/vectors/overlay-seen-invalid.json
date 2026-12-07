@@ -1,0 +1,33 @@
+{
+  "description": "The goal of clear cards on a scene that allows no operation overlay, so no card is laid.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "paint": {
+        "color": "blue"
+      }
+    },
+    "goal": {
+      "overlay_seen": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/overlay_seen",
+        "message": "the scene allows no operation overlay, so no card is laid"
+      }
+    ]
+  }
+}

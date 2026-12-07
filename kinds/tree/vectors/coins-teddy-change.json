@@ -1,0 +1,99 @@
+{
+  "description": "The task coins-teddy-change: a teddy bear of 4 paid with a coin of 10 gets 6 back, counting up from 4 to 10; the key 6; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "hand",
+          "look": "hand",
+          "coins": [10]
+        }
+      ],
+      "goods": [
+        {
+          "id": "teddy",
+          "picture": "teddy-bear",
+          "price": 4
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "0",
+        "label": "0"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "10",
+        "label": "10"
+      },
+      {
+        "id": "14",
+        "label": "14"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "change",
+        "good": "teddy",
+        "paid": "hand"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "14"
+        },
+        "state": {
+          "chosen": "14"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "holders": {
+        "hand": [10]
+      },
+      "counting": [4, 5, 6, 7, 8, 9, 10]
+    }
+  }
+}

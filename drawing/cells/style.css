@@ -1,7 +1,9 @@
 /* The widget's look: the prototype's paper on its stage, its paint and its violet marks, in the
    light theme and the dark one, which init and settings choose by data-theme on the root. Where the
    prototype has a value, the look takes it. No font is fetched: the system's own faces serve, the
-   prototype's display face where the system has it. */
+   prototype's display face where the system has it. The things in the cells of the flat panel are
+   painted by the shared look of a thing. */
+@import "../things.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -35,6 +37,29 @@
   --on-green: #ffffff;
   --on-yellow: #1b2320;
   --table-shadow: rgba(25, 30, 28, 0.18);
+  /* The flat panel: a cell's ground and the hairline of its grid, the frame of an arrow's cell and
+     of a thing's card, the ring of the cell chosen and the edge of Pip's finger. */
+  --flat-cell: #ffffff;
+  --flat-hair: #c3cad6;
+  --track: #8a948e;
+  --chosen: #0071e3;
+  --finger-edge: #6b4a2f;
+  /* The card's mirror, a bar of silver, and the paper's back where a part is folded over on the
+     flat panel, a tone off the cell's ground. */
+  --mirror: #b9c3cd;
+  --mirror-edge: #7c8996;
+  --flat-back: #ebe6d8;
+  /* The tones a copy of the sheet tints its parts apart in, the first four, and the tutor the
+     parts of the sheet, all eight, paler than any paint, so a part reads as paper and not as a
+     tile. */
+  --part-0: #fde2c2;
+  --part-1: #cfe3f7;
+  --part-2: #d6efd2;
+  --part-3: #e8dcf6;
+  --part-4: #fbf1b4;
+  --part-5: #f8d3e2;
+  --part-6: #c6ebe9;
+  --part-7: #e1e1dc;
   /* The flap turning over a line on the canvas: its lines, its shade turned from the light and how
      much the paper under it darkens. On the light stage the prototype's flap greys to the tone of
      the paper it shades and of the table's shadow it left, and its lines fade: here it keeps nearer
@@ -80,6 +105,22 @@
   --on-green: #ffffff;
   --on-yellow: #1b2320;
   --table-shadow: rgba(25, 30, 28, 0.18);
+  --flat-cell: #232b27;
+  --flat-hair: #46514b;
+  --track: #7d8882;
+  --chosen: #4f9bff;
+  --finger-edge: #4a3320;
+  --mirror: #8b98a5;
+  --mirror-edge: #c3ccd5;
+  --flat-back: #34403a;
+  --part-0: #5a4630;
+  --part-1: #2e4660;
+  --part-2: #33503a;
+  --part-3: #4a3d5e;
+  --part-4: #57512a;
+  --part-5: #5c3546;
+  --part-6: #2b5352;
+  --part-7: #45484a;
   --flap-line: #a9b2c3;
   --flap-dim: 0.82;
   --flap-under: 0.16;
@@ -122,7 +163,26 @@ body {
   min-height: 36px;
   cursor: pointer;
 }
+/* The place of the words: beside the buttons where 12rem are left of the bar's width, else a row of
+   its own, and as tall as the tallest of the words it keeps room for, laid hidden in the same place
+   of a grid, so that what is said never changes the widget's height. */
+.bar .said {
+  display: grid;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
 .bar .status,
+.bar .room {
+  grid-area: 1 / 1;
+}
+.bar .room {
+  display: grid;
+  visibility: hidden;
+}
+.bar .room p {
+  grid-area: 1 / 1;
+}
+.bar .said p,
 .bar .solver {
   margin: 0;
   font-size: 0.9rem;
@@ -158,6 +218,516 @@ body {
   border: 0;
   border-radius: 50%;
   background: transparent;
+  pointer-events: none;
+}
+/* The flat panel, one SVG: each cell a square of its ground on a hairline grid, with no names
+   but where the tutor asks them and no shadow; a thing in its cell, a letter in the ink; under the sheet the strip — the frame of an
+   arrow's cell, dashed where the learner writes the arrow, the arrows, ▶, faded while it plays
+   nothing —, the hairlines and the caption of Pip's box; the rows of a task's options; the walkers;
+   a count's numbers on pills; the ring of the cell or of the option chosen. The panel takes its natural height, which it asks the host for, at
+   the top of the document; a touch taps, never zooms; the keys' cursor is its own mark, so the
+   panel shows no outline of focus, a click's either, which Chromium draws round an SVG it focuses
+   by the pointer. */
+.flat {
+  display: block;
+}
+.flat svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.flat svg:focus {
+  outline: none;
+}
+/* What the panel says to a screen reader alone. */
+.flat .status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* The solver's lines a lesson's step or the tutor asks, under the sheet and the strip. */
+.flat .solver {
+  margin: 0;
+  padding: 0 16px 10px;
+  font-size: 0.9rem;
+  color: var(--violet);
+  font-weight: 600;
+}
+/* The marks on a part: the arrow of the strip chosen, ringed inside its cell in the blue of the
+   cell chosen, which leaves the violet to the tutor's marks; the keys' cursor round it; the tutor's
+   highlight, an outline in its violet on the part's sides, a lesson's part the same dashed; inside
+   the part, a lesson's next move in amber, the solver's best path in violet with the places of its
+   moves on a pill, each move's outcome in its colour, and in the solver's green the way of a goal
+   of things or of a strip, dashed, with its numbers, and its answer, whole — on a task's options
+   the row of the option tried and of the answer the same —, and in red the cell an option's strip
+   stops short on. */
+.mark {
+  fill: none;
+  pointer-events: none;
+}
+.mark.highlight,
+.mark.lesson,
+.mark.path {
+  stroke: var(--violet);
+  stroke-width: 3px;
+}
+.mark.lesson {
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--amber);
+  stroke-width: 3px;
+}
+.mark.outcome {
+  stroke-width: 3px;
+}
+.mark.outcome.closer {
+  stroke: var(--green);
+}
+.mark.outcome.same {
+  stroke: var(--amber);
+  stroke-dasharray: 4 3;
+}
+.mark.outcome.farther {
+  stroke: var(--red);
+  stroke-dasharray: 4 3;
+}
+.mark.outcome.unreachable {
+  stroke: var(--muted);
+  stroke-dasharray: 1 4;
+}
+.mark.way {
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-dasharray: 4 3;
+}
+.mark.answer {
+  stroke: var(--green);
+  stroke-width: 3px;
+}
+.mark.stop {
+  stroke: var(--red);
+  stroke-width: 3px;
+}
+.way-pill {
+  fill: var(--green);
+}
+.step-pill {
+  fill: var(--violet);
+}
+/* The surface's own colour reads on either pill in both themes, where white fades on the dark
+   theme's lighter violet and green. */
+.way-number,
+.step-number {
+  fill: var(--surface);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* A cell's name, which the tutor's switch writes in its bottom left corner: in the ink, on a halo
+   of the cell's ground, so that it reads over the thing a small cell leaves it no room beside. */
+.flat-name {
+  fill: var(--ink);
+  font-weight: 700;
+  stroke: var(--flat-cell);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+.mark.picked {
+  stroke: var(--chosen);
+  stroke-width: 3px;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.flat-cell {
+  fill: var(--flat-cell);
+  stroke: var(--flat-hair);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.thing .letter {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.strip-cell {
+  fill: var(--flat-cell);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.strip-cell.empty {
+  stroke-dasharray: 4 3;
+}
+/* A frame's bracket, a band round its arrows and its count, and the count; a wall's band on a side
+   between two cells; the letter of an option's row; and the piece that steps where the scene gives
+   it no look, the table's disc with its dot. */
+.strip-frame {
+  fill: var(--line);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.strip-count {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* In the ink, which reads on a cell's ground in either theme, where the table's wall and piece are
+   painted for its paper alone. */
+.flat-wall {
+  fill: var(--ink);
+}
+.option-letter {
+  pointer-events: none;
+}
+.option-letter .letter {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.flat-figure .piece {
+  fill: var(--ink);
+}
+.flat-figure .piece-glyph {
+  fill: var(--flat-cell);
+}
+.strip-arrow,
+.strip-play,
+.flat-figure {
+  pointer-events: none;
+}
+.strip-arrow .sign {
+  fill: var(--ink);
+}
+.strip-play .button {
+  fill: var(--ink);
+}
+.strip-play .sign {
+  fill: var(--stage);
+}
+.strip-play.off {
+  opacity: 0.35;
+}
+.flat-hair {
+  fill: var(--line);
+}
+.flat-caption {
+  fill: var(--muted);
+  font-weight: 600;
+}
+.flat-figure .finger {
+  fill: var(--thing-skin);
+  stroke: var(--finger-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.flat-figure .finger-line {
+  fill: none;
+  stroke: var(--finger-edge);
+  stroke-width: 1px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.count-pill {
+  fill: var(--badge);
+}
+.count-number {
+  fill: var(--badge-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.flat-chosen {
+  fill: none;
+  stroke: var(--chosen);
+  stroke-width: 3px;
+}
+/* A square to fill: the "?" in the ink, large in its cell or small in its corner; a frame of a
+   sum dashed round its cells, its sum on a pill in its corner, as a count's number is; a cell's
+   candidates, the one thing left faded, its ring in the marks' violet. A touch passes through them
+   to the cell. */
+.flat-asked,
+.flat-frame,
+.flat-candidates,
+.sum-pill,
+.sum-number {
+  pointer-events: none;
+}
+.flat-asked .letter {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.flat-frame {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+.sum-pill {
+  fill: var(--badge);
+}
+.sum-number {
+  fill: var(--badge-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.flat-candidate.one {
+  opacity: 0.4;
+}
+/* What the tutor shows of a square: the filling faded in the cells left bare, and the row and the
+   column of the "?" shaded in the solver's green, under the things. */
+.flat-filling {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.flat-tint.lines {
+  fill: var(--green);
+  fill-opacity: 0.16;
+}
+.flat-candidates {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2px;
+}
+/* A board of pieces: a tile, a cell the scene paints, in its colour between the hairlines of the
+   grid; a piece in its slot and a figure laid on the board, each square on a hairline so that the
+   squares are counted, the figure's edge over them; the letter under a slot and on a figure laid;
+   the outline a set's piece leaves in its slot while it lies on the board; a piece laid over
+   another or over the hole, faded, its edge dashed, and the ring of a square it leaves over or
+   leaves bare; and a piece the tutor lays over the hole, faded as well, its dashed edge in the
+   green of the solver's answer. */
+.flat-tile {
+  stroke: var(--flat-cell);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.flat-tile.red {
+  fill: var(--red);
+}
+.flat-tile.blue {
+  fill: var(--blue);
+}
+.flat-tile.green {
+  fill: var(--green);
+}
+.flat-tile.yellow {
+  fill: var(--yellow);
+}
+.flat-piece,
+.flat-over,
+.flat-cover {
+  fill: var(--figure);
+  stroke: var(--figure-edge);
+  stroke-width: 1px;
+  stroke-opacity: 0.45;
+  pointer-events: none;
+}
+.flat-over,
+.flat-cover {
+  fill-opacity: 0.55;
+}
+.flat-piece-edge,
+.flat-over-edge,
+.flat-cover-edge,
+.flat-piece-gone {
+  fill: none;
+  stroke: var(--figure-edge);
+  stroke-width: 2px;
+  stroke-linecap: square;
+  pointer-events: none;
+}
+.flat-over-edge,
+.flat-cover-edge {
+  stroke-dasharray: 5 4;
+}
+.flat-cover-edge {
+  stroke: var(--green);
+  stroke-width: 3px;
+}
+.flat-piece-gone {
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.flat-piece-name,
+.flat-piece-letter {
+  fill: var(--ink);
+  font-weight: 700;
+  pointer-events: none;
+}
+.flat-piece-letter {
+  fill: var(--paper-ink);
+}
+.flat-left {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+/* The copy of an option's cut: its cells tinted by their parts on a hairline, the cut a thick line
+   in the ink; the parts of the sheet the tutor tints, in the same tones; and a side the learner cut
+   on the sheet, a slit through to the stage, edged as the sheet's cells are. */
+.flat-copy,
+.flat-tint {
+  stroke: var(--flat-hair);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.flat-tint {
+  pointer-events: none;
+}
+.part-0 {
+  fill: var(--part-0);
+}
+.part-1 {
+  fill: var(--part-1);
+}
+.part-2 {
+  fill: var(--part-2);
+}
+.part-3 {
+  fill: var(--part-3);
+}
+.part-4 {
+  fill: var(--part-4);
+}
+.part-5 {
+  fill: var(--part-5);
+}
+.part-6 {
+  fill: var(--part-6);
+}
+.part-7 {
+  fill: var(--part-7);
+}
+.flat-copy-cut {
+  fill: var(--ink);
+  pointer-events: none;
+}
+.flat-slit {
+  fill: var(--stage);
+  pointer-events: none;
+}
+.flat-slit-edge {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+/* The card: a dot of a node's colour with an edge that keeps it off a tile of the same colour, a
+   band of a side's colour, a sign — a sun in amber with its face in the ink, a shape in the ink —;
+   its mirror, a bar of silver; ⟳, a button with its arrow; and a hole punched in paper, its shape
+   cut through to the stage. */
+.flat-dot,
+.flat-band {
+  stroke: var(--flat-cell);
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+.flat-dot.red,
+.flat-band.red {
+  fill: var(--red);
+}
+.flat-dot.blue,
+.flat-band.blue {
+  fill: var(--blue);
+}
+.flat-dot.green,
+.flat-band.green {
+  fill: var(--green);
+}
+.flat-dot.yellow,
+.flat-band.yellow {
+  fill: var(--yellow);
+}
+.flat-sign,
+.flat-hole {
+  pointer-events: none;
+}
+.flat-sign .sun,
+.flat-sign .sun-ray {
+  fill: var(--amber);
+  stroke: var(--paper-ink);
+  stroke-width: 3px;
+}
+.flat-sign .sun-eye {
+  fill: var(--paper-ink);
+}
+.flat-sign .sun-smile {
+  fill: none;
+  stroke: var(--paper-ink);
+  stroke-width: 4px;
+  stroke-linecap: round;
+}
+.flat-sign .shape {
+  fill: var(--ink);
+}
+.flat-hole .shape {
+  fill: var(--stage);
+  stroke: var(--track);
+  stroke-width: 4px;
+}
+.flat-mirror {
+  fill: var(--mirror);
+  stroke: var(--mirror-edge);
+  stroke-width: 1px;
+}
+.flat-turn {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.flat-turn-arrow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.flat-turn-head {
+  fill: var(--ink);
+  pointer-events: none;
+}
+/* The card as the goal asks it to lie, which the tutor lays beside the card: faded, in a dashed
+   frame of the solver's green, so that it reads as shown and never as the card. */
+.flat-result {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.flat-result-edge {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+/* Paper on the flat panel: a cell it is folded off, the stage under a dashed outline; a part folded
+   over, its back; a line it folds along, dashed across it. */
+.flat-paper-off {
+  fill: var(--stage);
+  stroke: var(--track);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+}
+.flat-paper-back {
+  fill: var(--flat-back);
+  stroke: var(--flat-hair);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.flat-fold-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.6;
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
   pointer-events: none;
 }
 :focus-visible {

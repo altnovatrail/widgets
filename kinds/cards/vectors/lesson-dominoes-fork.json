@@ -1,0 +1,186 @@
+{
+  "description": "The fork of the lesson on dominoes: the snake 1|3, ?|?, 3|4, 4|6 and Pip's tiles A 3|1, B 4|3, C 3|3, each tried by an option; A tried as it lies breaks the right joint, B tried turned round, 3|4, breaks it too, C the double fits; a second try of C takes it back. A try never meets the goal.",
+  "scene": {
+    "groups": [
+      {
+        "id": "snake",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [1, 3]
+          },
+          {
+            "id": "gap",
+            "tile": ["?", "?"]
+          },
+          {
+            "id": "t3",
+            "tile": [3, 4]
+          },
+          {
+            "id": "t4",
+            "tile": [4, 6]
+          }
+        ]
+      },
+      {
+        "id": "pip",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [3, 1]
+          },
+          {
+            "id": "B",
+            "tile": [4, 3]
+          },
+          {
+            "id": "C",
+            "tile": [3, 3]
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "try-a",
+        "label": "A",
+        "try": "A"
+      },
+      {
+        "id": "try-b",
+        "label": "B",
+        "try": "B"
+      },
+      {
+        "id": "try-c",
+        "label": "C",
+        "try": "C"
+      }
+    ],
+    "goal": {
+      "domino": "fits"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "try": {
+            "card": "A"
+          }
+        },
+        "state": {
+          "chosen": [],
+          "tried": "A"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "try": {
+            "card": "B"
+          }
+        },
+        "state": {
+          "chosen": [],
+          "tried": "B"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "try": {
+            "card": "C"
+          }
+        },
+        "state": {
+          "chosen": [],
+          "tried": "C"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "try": {
+            "card": "C"
+          }
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "try": {
+            "card": "t1"
+          }
+        },
+        "refused": "not-triable"
+      },
+      {
+        "move": {
+          "try": {
+            "card": "Z"
+          }
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "try": "A"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "try-a"
+        },
+        "refused": "not-choosable"
+      },
+      {
+        "move": {
+          "place": {
+            "at": "gap",
+            "card": "A"
+          }
+        },
+        "refused": "not-placeable"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["C"],
+    "asks": "parts",
+    "witness": {
+      "gap": "gap",
+      "left": 3,
+      "right": 3,
+      "rows": [
+        {
+          "card": "A",
+          "fits": false
+        },
+        {
+          "card": "B",
+          "fits": false
+        },
+        {
+          "card": "C",
+          "fits": true
+        }
+      ]
+    }
+  }
+}

@@ -10,20 +10,17 @@
 // tap does where a tap does another thing; the arrows take the keyboard's cursor from cell to cell. The rules then take the move or refuse it: the drawing never judges one.
 import { cells } from "../../kinds/cells/index.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
+import { type PolyominoOptions, setFigureOn } from "../../kinds/cells/polyomino.js";
 import type { State } from "../../kinds/cells/sheet.js";
-import type { GridLine } from "./geometry.js";
-import { type Picture, paperExtent } from "./picture.js";
+import type { Side, Toward } from "./geometry.js";
+import type { Picture } from "./picture.js";
 
-/** A side of a line: "a", left or top; "b", right or bottom. */
-export type Side = "a" | "b";
+export type { Side, Toward };
 
 /** A cell's name, counted from 0. */
 function cell(picture: Picture, index: number): string {
   return picture.places[index]?.name as string;
 }
-
-/** A side of a cell, as a tap near it or an arrow names it. */
-export type Toward = "top" | "right" | "bottom" | "left";
 
 /**
  * What a tap on a cell does: the move it makes, and the piece chosen after it, if any; on a scene
@@ -211,7 +208,19 @@ export function relay(
   const lifted = cells.play(scene, state, lift, AT);
   if (!lifted.ok) return { reason: lifted.reason };
   const laid = cells.play(scene, lifted.state, lay, AT);
-  return laid.ok ? { moves: [lift, lay] } : { reason: laid.reason };
+  if (!laid.ok) return { reason: laid.reason };
+  // In a set, a figure turned over may be another figure's shape, which the rules would take: the
+  // figure carried stays itself, as a shape the scene does not turn so is refused.
+  const options = scene.operations.find(({ op }) => op.name === "polyomino")?.options as
+    | PolyominoOptions
+    | undefined;
+  if (
+    options?.set !== undefined &&
+    setFigureOn(scene.sheet, options, moved) !== setFigureOn(scene.sheet, options, figure)
+  ) {
+    return { reason: "not-a-shape" };
+  }
+  return { moves: [lift, lay] };
 }
 
 // The rules of cells draw nothing at random and read no version.
@@ -302,45 +311,7 @@ export function cutKey(picture: Picture, index: number, key: string): Move | und
     : cutAt(picture, index, toward);
 }
 
-/** The name of a side of a line, as a fold of paper lays it. */
-function sideName(line: GridLine, side: Side): string {
-  if (line.vertical) return side === "a" ? "left" : "right";
-  return side === "a" ? "top" : "bottom";
-}
-
-/**
- * The side of a line the paper is narrower on, which a tap on its tab lays over; the left or top
- * one where both are as wide.
- */
-export function narrower(picture: Picture, line: GridLine): Side {
-  const extent = paperExtent(picture);
-  const [first, last] = line.vertical ? [extent.c0, extent.c1] : [extent.r0, extent.r1];
-  return last + 1 - line.k < line.k - first ? "b" : "a";
-}
-
-/** The side with fewer cells of paper, which the prototype folds over: the left or top one on a tie. */
-export function smaller(picture: Picture, line: GridLine): Side {
-  let a = 0;
-  let b = 0;
-  for (const place of picture.places) {
-    if (place.hole) continue;
-    const at = line.vertical ? place.col : place.row;
-    if (at < line.k) a++;
-    else b++;
-  }
-  return b < a ? "b" : "a";
-}
-
-/** The fold along a line with a side laid over: the scene's fold, or a fold of its paper. */
-export function foldMove(picture: Picture, line: GridLine, side: Side): Move {
-  if (picture.operations.has("fold")) return { fold: { line: line.name } };
-  return { paper: { fold: { line: line.name, lay: sideName(line, side) } } };
-}
-
-/** The side a tap on a line's tab lays over: the paper's narrower part, or the side with fewer cells. */
-export function tabSide(picture: Picture, line: GridLine): Side {
-  return picture.operations.has("fold") ? smaller(picture, line) : narrower(picture, line);
-}
+export { foldMove, narrower, smaller, tabSide } from "./fold.js";
 
 const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowUp: [-1, 0],

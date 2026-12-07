@@ -1,0 +1,212 @@
+{
+  "description": "The key of the lesson of ordering: the bell at the front, place 0, three \"?\" on places 1 to 3 and Lia on place 4; Pip's box of Nia, Rio and Ben, hidden on the \"?\", and \"It cannot be told\", the thing untold of the box. Rio stands just behind Nia, Ben just in front of Nia: the goal asks who is first, Ben, its part of the box the key, with the derivation as its witness. The first three steps are the pen's; the fourth fills the \"?\" by taps, Ben, Nia and Rio on places 1, 2 and 3, the state its check compares, which meets the goal. Places some still empty meet nothing, nor Nia and Ben the wrong way round, and \"It cannot be told\" goes on no place.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "bell": {
+          "picture": "bell"
+        },
+        "nia": {
+          "picture": "girl",
+          "name": "Nia"
+        },
+        "rio": {
+          "picture": "boy",
+          "name": "Rio"
+        },
+        "ben": {
+          "picture": "boy",
+          "name": "Ben"
+        },
+        "lia": {
+          "picture": "girl",
+          "name": "Lia"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["bell", "?", "?", "?", "lia"],
+      "box": ["nia", "rio", "ben", "untold"],
+      "clues": [
+        {
+          "id": "rio-behind-nia",
+          "just-before": ["nia", "rio"]
+        },
+        {
+          "id": "ben-before-nia",
+          "just-before": ["ben", "nia"]
+        }
+      ]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "order": {
+        "who": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "ben"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "ben"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "nia"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "ben",
+            "2": "nia"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "rio"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "ben",
+            "2": "nia",
+            "3": "rio"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "untold"
+          }
+        },
+        "refused": "untold"
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "nia"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "nia"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "ben"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "nia",
+            "2": "ben"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "rio"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "nia",
+            "2": "ben",
+            "3": "rio"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "rio"
+          }
+        },
+        "refused": "given"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ben"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "lia",
+          "lost": [1, 2, 3],
+          "left": [4],
+          "by": ["given"]
+        },
+        {
+          "name": "nia",
+          "lost": [1, 3],
+          "left": [2],
+          "by": ["rio-behind-nia", "ben-before-nia"]
+        },
+        {
+          "name": "rio",
+          "lost": [1, 2],
+          "left": [3],
+          "by": ["rio-behind-nia"]
+        },
+        {
+          "name": "ben",
+          "lost": [2, 3],
+          "left": [1],
+          "by": ["ben-before-nia"]
+        }
+      ]
+    }
+  }
+}

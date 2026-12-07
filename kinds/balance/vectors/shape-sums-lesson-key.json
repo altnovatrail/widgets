@@ -1,0 +1,245 @@
+{
+  "description": "Ключ of the lesson shape-sums, \"Which number is the star?\": row 1, a blue circle + a yellow star = 11; row 2, the circle + the circle = 8; the \"?\" the star; Pip's box 3, 4, 7, 8, 11 and 15. The goal asks the shapes' numbers written: a state meets it where one shape at least holds a number and each holds its own, so 8 in the circle, the trap of the total, meets nothing; 4 in the circle is the state step 2 expects; 4 in the star meets nothing; 7 in the star beside the circle's 4 is the state step 4 expects, the same JSON whichever shape is written first. Its key is the fewest moves, one. A shape the rows lack, a number not in the box, a supposition on a scene that lays none, a take of a shape on one side alone and a row the scene lacks are refused.",
+  "scene": {
+    "things": {
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "star": {
+        "shape": "star",
+        "color": "yellow"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "thing": "star"
+          }
+        ],
+        "right": [
+          {
+            "number": 11
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 8
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [3, 4, 7, 8, 11, 15],
+    "goal": {
+      "values": [
+        {
+          "thing": "star"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "shape": "circle",
+            "number": 8
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "circle": 8
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "circle",
+            "number": 4
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "circle": 4
+          },
+          "taken": {}
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "star",
+            "number": 4
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "circle": 4,
+            "star": 4
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "star",
+            "number": 7
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "circle": 4,
+            "star": 7
+          },
+          "taken": {}
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": {
+            "shape": "star",
+            "number": 7
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "star": 7
+          },
+          "taken": {}
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "circle",
+            "number": 4
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "circle": 4,
+            "star": 7
+          },
+          "taken": {}
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": {
+            "shape": "heart",
+            "number": 4
+          }
+        },
+        "refused": "no-shape"
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "circle",
+            "number": 5
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "suppose": {
+            "take": "circle",
+            "from": "left",
+            "row": 2
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "take": {
+            "thing": "circle",
+            "row": 2
+          }
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "take": {
+            "thing": "circle",
+            "row": 3
+          }
+        },
+        "refused": "no-row"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "swap": {
+            "shape": "circle",
+            "number": 4
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "chosen": null,
+        "values": {
+          "circle": 4
+        },
+        "taken": {}
+      }
+    ]
+  }
+}

@@ -2,13 +2,15 @@
 // groups that only show, side by side in a band of small cards split by hairlines; each group of
 // cards to choose or to mark on its own, its heading above, its cards in centred lines, large up
 // to five and medium past them; the options as pills; and the table of signs, a row for each card
-// and a column for each condition. Sections are split by hairlines, and no part has a frame of its
-// own. The state changes nothing here, so a tap moves
-// no part, and a new width lays the same parts again. Nothing here names the DOM.
+// and a column for each condition; a group of tiles apart, end to end or round a ring, by tiles.ts.
+// Sections are split by hairlines, and no part has a frame of its own. The state changes nothing
+// here, so a tap moves no part, and a new width lays the same parts again. Nothing here names the
+// DOM.
 import { answer } from "../../kinds/cards/goal.js";
 import type { Scene } from "../../kinds/cards/kind.js";
 import { cellId, columnId, rowId } from "../../kinds/cards/parts.js";
-import type { Card, Group } from "../../kinds/cards/scene.js";
+import type { Card, Group, Holder } from "../../kinds/cards/scene.js";
+import { halfId } from "../../kinds/cards/tiles.js";
 import type { Box, Point } from "../frame.js";
 import {
   CARD_SIZES,
@@ -22,6 +24,17 @@ import {
   taskBox,
   wrap,
 } from "./picture.js";
+import { below, holdersInLine, isThings, perLine, share, THING_SIZES } from "./things.js";
+import {
+  apart,
+  endToEnd,
+  halfSide,
+  isTiles,
+  type JointLaid,
+  moved,
+  TILE_SIZES,
+  type TileLaid,
+} from "./tiles.js";
 
 /** A line of text at its middle height, centred on x or starting from it. */
 export interface Text {
@@ -45,13 +58,17 @@ export interface LaidCard {
   readonly id: string;
   readonly group: string;
   readonly box: Box;
-  /** The square its creature is drawn in; none for a card of a task. */
+  /** The square its creature or its thing is drawn in; none for a card of a task. */
   readonly picture: { readonly x: number; readonly y: number; readonly side: number } | null;
   readonly lines: readonly Text[];
   /** A tap chooses it. */
   readonly choosable: boolean;
   /** Its group is the one a goal learns from, whose faces are tinted. */
   readonly learn: boolean;
+  /** A thing in a holder, drawn small by its picture with no ID under it. */
+  readonly thing: boolean;
+  /** A domino tile, its halves where they lie; none for a card of no tile. */
+  readonly tile: TileLaid | null;
 }
 
 export interface LaidGroup {
@@ -59,13 +76,17 @@ export interface LaidGroup {
   /** Its heading and its cards. */
   readonly box: Box;
   readonly heading: readonly Text[];
+  /** What its things stand in, drawn behind them; none for a group of no holder. */
+  readonly holder: Holder | null;
+  /** The box of its holder's backdrop, under its heading; none for a group of no things. */
+  readonly backdrop: Box | null;
 }
 
 export interface LaidOption {
   readonly id: string;
   readonly box: Box;
   readonly lines: readonly Text[];
-  /** A tap chooses it: on a scene of taps. */
+  /** A tap acts on it: chooses it, on a scene of taps, or lays the count it names. */
   readonly choosable: boolean;
 }
 
@@ -96,6 +117,10 @@ export interface Layout {
   readonly options: readonly LaidOption[];
   readonly table: LaidTable | null;
   readonly rules: readonly Rule[];
+  /** The side of a tile's half, one for every tile of the scene. */
+  readonly half: number;
+  /** The joints of every chain and ring, each where two neighbours touch. */
+  readonly joints: readonly JointLaid[];
 }
 
 /** The room the panel and its parts take, by where it stands. */
@@ -118,6 +143,8 @@ export interface Room {
   readonly heading: number;
   readonly option: {
     readonly height: number;
+    /** The narrowest a pill is. */
+    readonly least: number;
     readonly pad: number;
     readonly size: number;
     readonly gap: number;
@@ -145,7 +172,7 @@ export const ROOM: Readonly<Record<Device, Room>> = {
     section: 14,
     tag: 14,
     heading: 15,
-    option: { height: 48, pad: 16, size: 15, gap: 8 },
+    option: { height: 48, least: 48, pad: 16, size: 15, gap: 8 },
     table: { first: 60, column: 124, row: 42, size: 15 },
   },
   phone: {
@@ -158,7 +185,7 @@ export const ROOM: Readonly<Record<Device, Room>> = {
     section: 8,
     tag: 12,
     heading: 12.5,
-    option: { height: 36, pad: 10, size: 12.5, gap: 4 },
+    option: { height: 36, least: 44, pad: 10, size: 12.5, gap: 4 },
     table: { first: 30, column: 76, row: 28, size: 12.5 },
   },
 };
@@ -166,20 +193,43 @@ export const ROOM: Readonly<Record<Device, Room>> = {
 /** The least a target a touch chooses by takes either way, in CSS px (sources 3.1). */
 export const TARGET = 24;
 
+/** From a tile of a row to its ID under it. */
+const ID_GAP = 3;
+
+/**
+ * What a tap acts on, in no order: the cards and options a tap chooses, the options whose count it
+ * lays or whose tile it tries, and, where a tap lays tiles, the gaps and the tiles of the box.
+ */
+export function acted(scene: Scene): ReadonlySet<string> {
+  return new Set([
+    ...scene.choosable,
+    ...scene.counters.map((c) => c.id),
+    ...scene.options.filter((o) => o.try !== null).map((o) => o.id),
+    ...(scene.box.length > 0 ? [...scene.gaps, ...scene.box] : []),
+  ]);
+}
+
 /**
  * The groups that stand in a band of examples, on a scene of two groups or more: every group but
- * the last that no tap chooses from, the table has no row of and that holds no card of the goal's
- * answer — the examples above the cards a lesson asks about, as the Bips and the not-Bips above
+ * the last that holds no thing, no tap chooses from, the table has no row of and that holds no card
+ * of the goal's answer — the examples above the cards a lesson asks about, as the Bips and the not-Bips above
  * the five to choose or to mark. A card of the answer is never a small card with no ID, since the
  * tutor's answer names it.
  */
 export function examples(scene: Scene): ReadonlySet<string> {
   const main = new Set([...(scene.choose?.from ?? []), ...(scene.table?.rows ?? [])]);
-  const answered = new Set(answer(scene)?.parts ?? []);
+  const found = answer(scene);
+  const answered = new Set(found !== null && "parts" in found ? found.parts : []);
   return new Set(
     scene.groups
       .slice(0, -1)
-      .filter((g) => !main.has(g.id) && !g.cards.some((card) => answered.has(card.id)))
+      .filter(
+        (g) =>
+          !isThings(g) &&
+          !isTiles(g) &&
+          !main.has(g.id) &&
+          !g.cards.some((card) => answered.has(card.id)),
+      )
       .map((g) => g.id),
   );
 }
@@ -209,8 +259,10 @@ export function layout(scene: Scene, width: number): Layout {
   const cards: LaidCard[] = [];
   const options: LaidOption[] = [];
   const rules: Rule[] = [];
+  const joints: JointLaid[] = [];
   const shown = examples(scene);
-  const choosable = new Set(scene.choosable);
+  const choosable = acted(scene);
+  const half = halfSide(scene, inner, on);
   const learnt = scene.goal !== null && "like" in scene.goal ? scene.goal.like : null;
   let y = room.top;
   let sections = 0;
@@ -253,7 +305,9 @@ export function layout(scene: Scene, width: number): Layout {
           const t = taskBox(card.text, w, on);
           return { card, width: w, height: t.height, picture: null, lines: t.lines };
         }
-        const c = cardBox(size, creature(scene, card).words, named ? card.id : null);
+        // A thing among creatures is drawn by its picture, with no words of its signs.
+        const words = card.picture === null ? creature(scene, card).words : [];
+        const c = cardBox(size, words, named ? card.id : null);
         const dx = (w - c.width) / 2;
         return {
           card,
@@ -311,6 +365,8 @@ export function layout(scene: Scene, width: number): Layout {
               })),
               choosable: choosable.has(b.card.id),
               learn,
+              thing: false,
+              tile: null,
             });
             x += b.width + gap;
           }
@@ -320,21 +376,175 @@ export function layout(scene: Scene, width: number): Layout {
           id: group.id,
           box: { x: at.x, y: at.y, width: blockWidth, height },
           heading: head,
+          holder: null,
+          backdrop: null,
         });
       },
     };
   };
 
-  // The groups in the scene's order, each run of examples side by side in bands.
-  const runs: { examples: boolean; groups: Group[] }[] = [];
+  // A group of things in its holder: its heading above, its things in centred lines of as many as
+  // the width takes, in the scene's order, on the backdrop of its holder.
+  const holder = (group: Group, width: number): Block => {
+    const t = THING_SIZES[on];
+    const per = perLine(width, on);
+    const lines: Card[][] = [];
+    for (let i = 0; i < group.cards.length; i += per) lines.push(group.cards.slice(i, i + per));
+    const inLine = Math.min(per, group.cards.length);
+    const gap = t.pitch - t.side;
+    const backWidth = inLine * t.pitch - gap + 2 * t.pad;
+    const heading =
+      group.label === null ? [] : wrap(group.label, width, room.heading).map((h) => h.trim());
+    const headH = heading.length * room.heading * LEADING + (heading.length > 0 ? room.line : 0);
+    const headWidth = Math.max(0, ...heading.map((h) => reckon(h) * room.heading));
+    const blockWidth = Math.max(backWidth, Math.min(headWidth, width));
+    const backHeight = lines.length * t.pitch - gap + 2 * t.pad + below(group.holder, on);
+    return {
+      width: blockWidth,
+      height: headH + backHeight,
+      lay(at) {
+        const head = heading.map((text, i) => ({
+          look: "heading",
+          text,
+          x: at.x + blockWidth / 2,
+          y: at.y + room.heading * LEADING * (i + 0.5),
+          size: room.heading,
+          anchor: "middle" as const,
+        }));
+        const top = at.y + headH;
+        lines.forEach((line, i) => {
+          let x = at.x + (blockWidth - (line.length * t.pitch - gap)) / 2;
+          const y = top + t.pad + i * t.pitch;
+          for (const card of line) {
+            cards.push({
+              id: card.id,
+              group: group.id,
+              box: { x, y, width: t.side, height: t.side },
+              picture: { x: x + t.inset, y: y + t.inset, side: t.side - 2 * t.inset },
+              lines: [],
+              choosable: choosable.has(card.id),
+              learn: false,
+              thing: true,
+              tile: null,
+            });
+            x += t.pitch;
+          }
+        });
+        groups.push({
+          id: group.id,
+          box: { x: at.x, y: at.y, width: blockWidth, height: headH + backHeight },
+          heading: head,
+          holder: group.holder,
+          backdrop: { x: at.x, y: top, width: blockWidth, height: backHeight },
+        });
+      },
+    };
+  };
+
+  // A group of tiles: its heading above, then its chain or its ring end to end, or its row of tiles
+  // apart in centred lines, each with its ID under it.
+  const tileBlock = (group: Group): Block => {
+    const heading =
+      group.label === null ? [] : wrap(group.label, inner, room.heading).map((h) => h.trim());
+    const headH = heading.length * room.heading * LEADING + (heading.length > 0 ? room.line : 0);
+    const headWidth = Math.max(0, ...heading.map((h) => reckon(h) * room.heading));
+    const body = tilesBody(group, half, inner, on);
+    const blockWidth = Math.max(body.width, Math.min(headWidth, inner));
+    return {
+      width: blockWidth,
+      height: headH + body.height,
+      lay(at) {
+        const by = { x: at.x + (blockWidth - body.width) / 2, y: at.y + headH };
+        body.tiles.forEach((tile, i) => {
+          const placed = moved(tile, by);
+          const id = body.ids[i];
+          cards.push({
+            id: tile.id,
+            group: group.id,
+            box: placed.box,
+            picture: null,
+            lines: id === undefined ? [] : [{ ...id, x: id.x + by.x, y: id.y + by.y }],
+            choosable: choosable.has(tile.id),
+            learn: false,
+            thing: false,
+            tile: placed,
+          });
+        });
+        for (const joint of body.joints) {
+          joints.push({
+            id: joint.id,
+            box: { ...joint.box, x: joint.box.x + by.x, y: joint.box.y + by.y },
+          });
+        }
+        groups.push({
+          id: group.id,
+          box: { x: at.x, y: at.y, width: blockWidth, height: headH + body.height },
+          heading: heading.map((text, i) => ({
+            look: "heading",
+            text,
+            x: at.x + blockWidth / 2,
+            y: at.y + room.heading * LEADING * (i + 0.5),
+            size: room.heading,
+            anchor: "middle" as const,
+          })),
+          holder: null,
+          backdrop: null,
+        });
+      },
+    };
+  };
+
+  // The groups in the scene's order: each run of examples side by side in bands, each run of
+  // groups of things side by side in lines of holders, each other group on its own.
+  type Run = { sort: "examples" | "things" | "tiles" | "one"; groups: Group[] };
+  const runs: Run[] = [];
   for (const group of scene.groups) {
-    const isExample = shown.has(group.id);
+    const sort = isThings(group)
+      ? "things"
+      : isTiles(group)
+        ? "tiles"
+        : shown.has(group.id)
+          ? "examples"
+          : "one";
     const last = runs.at(-1);
-    if (last?.examples && isExample) last.groups.push(group);
-    else runs.push({ examples: isExample, groups: [group] });
+    if (last !== undefined && last.sort === sort && (sort === "things" || sort === "examples"))
+      last.groups.push(group);
+    else runs.push({ sort, groups: [group] });
   }
   for (const run of runs) {
-    if (!run.examples) {
+    if (run.sort === "tiles") {
+      const b = tileBlock(run.groups[0] as Group);
+      section(b.height, (top) => b.lay({ x: room.side + (inner - b.width) / 2, y: top }));
+      continue;
+    }
+    if (run.sort === "things") {
+      // Holders side by side while each still takes three things to a line, the lines balanced.
+      const most = holdersInLine(run.groups.length, inner, on);
+      const count = Math.ceil(run.groups.length / most);
+      const inLine = Math.ceil(run.groups.length / count);
+      const each = share(inLine, inner, on);
+      const gap = THING_SIZES[on].gap;
+      const lines: Block[][] = [];
+      for (let i = 0; i < run.groups.length; i += inLine) {
+        lines.push(run.groups.slice(i, i + inLine).map((g) => holder(g, each)));
+      }
+      const heights = lines.map((line) => Math.max(...line.map((b) => b.height)));
+      const height = heights.reduce((s, h) => s + h, 0) + room.line * 2 * (lines.length - 1);
+      section(height, (top) => {
+        let at = top;
+        lines.forEach((line, i) => {
+          const lineWidth = line.reduce((s, b) => s + b.width, 0) + gap * (line.length - 1);
+          let x = room.side + (inner - lineWidth) / 2;
+          for (const b of line) {
+            b.lay({ x, y: at });
+            x += b.width + gap;
+          }
+          at += (heights[i] as number) + room.line * 2;
+        });
+      });
+      continue;
+    }
+    if (run.sort === "one") {
       const group = run.groups[0] as Group;
       const many = group.cards.length > 5 ? "medium" : "large";
       const b = block(group, CARD_SIZES[on][many], true, inner);
@@ -385,7 +595,7 @@ export function layout(scene: Scene, width: number): Layout {
       return {
         id: option.id,
         lines,
-        width: Math.min(Math.max(o.height, widest + 2 * o.pad), inner),
+        width: Math.min(Math.max(o.least, widest + 2 * o.pad), inner),
         height: Math.max(o.height, lines.length * o.size * LEADING + o.pad),
       };
     });
@@ -519,7 +729,54 @@ export function layout(scene: Scene, width: number): Layout {
     options,
     table,
     rules,
+    half,
+    joints,
   };
+}
+
+/** A group's tiles laid from the origin, with its joints, each row tile's ID and the room they take. */
+function tilesBody(
+  group: Group,
+  half: number,
+  inner: number,
+  on: Device,
+): {
+  readonly width: number;
+  readonly height: number;
+  readonly tiles: readonly TileLaid[];
+  readonly joints: readonly JointLaid[];
+  readonly ids: readonly Text[];
+} {
+  if (group.layout === "chain" || group.layout === "ring") {
+    return { ...endToEnd(group, half), ids: [] };
+  }
+  const gap = TILE_SIZES[on].apart;
+  const idSize = CARD_SIZES[on].large.label;
+  const one = apart(group.cards[0] as Card, half, group.upright).box;
+  const per = Math.max(1, Math.floor((inner + gap) / (one.width + gap)));
+  const count = Math.ceil(group.cards.length / per);
+  const inLine = Math.ceil(group.cards.length / count);
+  const lineH = one.height + ID_GAP + idSize * LEADING;
+  const width = inLine * (one.width + gap) - gap;
+  const tiles: TileLaid[] = [];
+  const ids: Text[] = [];
+  group.cards.forEach((card, i) => {
+    const line = Math.floor(i / inLine);
+    const inThis = Math.min(inLine, group.cards.length - line * inLine);
+    const x0 = (width - (inThis * (one.width + gap) - gap)) / 2;
+    const at = { x: x0 + (i % inLine) * (one.width + gap), y: line * (lineH + ROOM[on].line) };
+    const tile = moved(apart(card, half, group.upright), at);
+    tiles.push(tile);
+    ids.push({
+      look: "id",
+      text: card.id,
+      x: tile.box.x + tile.box.width / 2,
+      y: tile.box.y + tile.box.height + ID_GAP + (idSize * LEADING) / 2,
+      size: idSize,
+      anchor: "middle",
+    });
+  });
+  return { width, height: count * lineH + (count - 1) * ROOM[on].line, tiles, joints: [], ids };
 }
 
 function sizeName(size: CardSize, on: Device): "large" | "medium" | "small" {
@@ -527,11 +784,21 @@ function sizeName(size: CardSize, on: Device): "large" | "medium" | "small" {
   return size === sizes.large ? "large" : size === sizes.medium ? "medium" : "small";
 }
 
-/** Every part's box by its ID: each group, card and option, and the table's rows, columns and cells. */
+/**
+ * Every part's box by its ID: each group, card and option, a tile's halves and the joints of a
+ * chain or a ring, and the table's rows, columns and cells.
+ */
 export function partBoxes(l: Layout): ReadonlyMap<string, Box> {
   const boxes = new Map<string, Box>();
   for (const g of l.groups) boxes.set(g.id, g.box);
-  for (const c of l.cards) boxes.set(c.id, c.box);
+  for (const c of l.cards) {
+    boxes.set(c.id, c.box);
+    if (c.tile !== null) {
+      boxes.set(halfId(c.id, 1), c.tile.halves[0]);
+      boxes.set(halfId(c.id, 2), c.tile.halves[1]);
+    }
+  }
+  for (const j of l.joints) boxes.set(j.id, j.box);
   for (const o of l.options) boxes.set(o.id, o.box);
   if (l.table !== null) {
     for (const r of l.table.rows) boxes.set(rowId(r.card), r.box);
@@ -539,17 +806,4 @@ export function partBoxes(l: Layout): ReadonlyMap<string, Box> {
     for (const c of l.table.cells) boxes.set(cellId(c.card, c.column), c.box);
   }
   return boxes;
-}
-
-const holds = (b: Box, p: Point) =>
-  p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
-
-/**
- * What a touch at a point of the stage chooses: the card or the option a tap chooses whose box
- * holds it; none on one a tap does not choose, a heading, a hairline or the table.
- */
-export function hit(l: Layout, p: Point): string | undefined {
-  for (const c of l.cards) if (c.choosable && holds(c.box, p)) return c.id;
-  for (const o of l.options) if (o.choosable && holds(o.box, p)) return o.id;
-  return undefined;
 }

@@ -1,0 +1,171 @@
+// The panel of dots as SVG in the widget's document: a drawing of lines, or of squared paper, with
+// the pieces a state shades under its lines, or the pegs of a lattice with its bands and what the
+// bands checked lay, or sticks on a lattice with its empty places and the tally, or a text of
+// digits and signs laid with sticks, the stick the learner lifted on its disc and the empty places
+// of its number dashed; Pip's box of numbers or of sums with its caption; the line of copies; the line of figures
+// the tutor shows under it, the squares it shades under the sticks, the sticks it puts in green
+// and their ghosts, and the answer framed or ringed; the marks over them — the number
+// chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
+// learner's taps and keys as moves; and, under the panel, the line that says why the rules refused
+// a tap. The stick lifted is the part the learner chose for the next tap, which PanelDrawing keeps
+// and lets go. What lies where and what a touch means is worked out in layout.ts, lattice.ts, sticks.ts, symbols.ts, copies.ts,
+// checked.ts, showing.ts, shown.ts, gesture.ts and marks.ts; the document, its touch, keys, camera
+// and the showings kept by their version are the panel's every kind shares, panelDrawing.ts; this
+// module lays what is the kind's own. No state and no showing moves a part: a copy kept past a full
+// line starts another under it, the figures shown lie under all, and the panel asks the height it
+// then takes.
+import type { Move, Scene, State } from "../../kinds/dots/kind.js";
+import type { Surface, View } from "../../shell/widget.js";
+import type { Point } from "../frame.js";
+import type { StagePart } from "../panel.js";
+import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
+import { copiesLaid } from "./copies.js";
+import { holds, type Target, tapSaid, targets } from "./gesture.js";
+import { type Layout, layout } from "./layout.js";
+import { markFigures, panelMarks } from "./marks.js";
+import { heldOf, shownParts, sized, stateLaid } from "./showing.js";
+import { joined, type Showing, type ShownLaid, shownLaid } from "./shown.js";
+import { refusal, said } from "./text.js";
+
+type Seen = View<Scene, State, Move>;
+
+/** The panel's name for a screen reader: of a drawing, of sticks on a table, or of digits. */
+function panelName(l: Layout, w: ReturnType<typeof said>): string {
+  if (l.text !== null) return w.digitsPanel;
+  return l.sticks === null ? w.panel : w.sticksPanel;
+}
+
+export class DotsDrawing extends ShowingPanelDrawing<
+  Scene,
+  State,
+  Move,
+  Layout,
+  Target,
+  string,
+  Showing
+> {
+  constructor(doc: Document, surface: Surface<Move>) {
+    super(doc, surface, "dots", joined);
+  }
+
+  // The copies refuse a tap, and so does a place a stick is laid on already, where a tap lays one:
+  // a lattice too wide for a finger keeps no line.
+  protected override refuses(scene: Scene): boolean {
+    return scene.plays.has("keep") || (this.layout?.lays ?? false);
+  }
+
+  // The panel laid for the view's state and the tutor's showing where the scene is the view's: its
+  // copies may take more than one line, and the figures shown a line of their own.
+  protected laidOut(scene: Scene, width: number): Layout {
+    const l = layout(scene, width);
+    const view = this.view;
+    return view?.scene === scene ? sized(l, scene, view.state, this.showing(view)) : l;
+  }
+
+  /** What the tutor's showing of the view's version lays under a state laid to a height. */
+  #told(view: Seen, l: Layout, height: number): ShownLaid | undefined {
+    const showing = this.showing(view);
+    return showing === undefined ? undefined : shownLaid(l, height, showing);
+  }
+
+  protected shown(view: Seen, l: Layout): readonly StagePart[] {
+    const held = heldOf(view.scene, view.state);
+    const laid = stateLaid(l, held, this.chosen);
+    return shownParts(l, held, laid, this.lang, this.#told(view, l, laid.height));
+  }
+
+  protected reach(view: Seen, l: Layout): readonly Target[] {
+    const held = heldOf(view.scene, view.state);
+    const lying = held.text.map((symbol) => symbol.held);
+    return targets(view.scene, l, copiesLaid(l, held.kept), lying, this.chosen);
+  }
+
+  // A piece or a band takes a touch within its shape, not its box.
+  protected override holds(target: Target, p: Point): boolean {
+    return holds(target, p);
+  }
+
+  // A new scene takes the tutor's showings away whatever its version: two scenes that start alike
+  // lay one state, and the first one's figures are not the second's.
+  protected turned(scene: boolean, _state: boolean): void {
+    if (scene) this.unshown();
+  }
+
+  // The panel is laid at the height its state's copies and the tutor's figures take, so a new
+  // state, a showing laid and one let go grow the layout or bring it back before it is laid.
+  protected override lay(): void {
+    const view = this.view;
+    if (view !== undefined && this.layout !== undefined) {
+      this.layout = sized(this.layout, view.scene, view.state, this.showing(view));
+    }
+    super.lay();
+  }
+
+  // A showing adds a part and says the answer on others, and clear takes them away: the shell is
+  // owed word of the parts.
+  override shows(showing: Showing, version: number): void {
+    this.owed = true;
+    super.shows(showing, version);
+  }
+
+  override clear(): void {
+    const view = this.view;
+    if (view !== undefined && this.showing(view) !== undefined) this.owed = true;
+    super.clear();
+  }
+
+  // The parts' labels are the interface's; the boxes stay where they were.
+  protected override spoken(): void {
+    this.owed = true;
+  }
+
+  // A tap on a stick of a text lifts it, or puts it back where it is the one lifted: no move, the
+  // stick's look changed, so the shell is owed word. Any other tap's move is played, and the panel
+  // says what it did, or why, on the line under the panel too, where the rules refused it.
+  protected entered(_view: Seen, _l: Layout, target: Target): void {
+    let refused: string | undefined;
+    if (target.move === undefined) {
+      this.chosen = this.chosen === target.lift ? undefined : target.lift;
+      this.owed = true;
+    } else {
+      const taken = this.surface.play(target.move);
+      refused = taken.ok ? undefined : taken.reason;
+      if (refused !== undefined) this.refuse(refusal(refused, this.lang));
+    }
+    const view = this.view;
+    const l = this.layout;
+    const parts = view === undefined || l === undefined ? [] : this.shown(view, l);
+    this.say(tapSaid(target, parts, refused, this.lang));
+    this.lay();
+  }
+
+  protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
+    const w = said(this.lang);
+    const held = heldOf(view.scene, view.state);
+    const laid = stateLaid(l, held, this.chosen);
+    const told = this.#told(view, l, laid.height);
+    const marks = panelMarks(held, told?.marks ?? [], view.lesson, this.highlights, cursor);
+    const parts = shownParts(l, held, laid, this.lang, told);
+    return {
+      label: panelName(l, w),
+      keys: w.keys,
+      figures: [
+        ...[
+          ...laid.shaded,
+          ...(told?.under ?? []),
+          ...l.figures,
+          ...laid.sticks,
+          ...(told?.over ?? []),
+        ].map((drawn) => this.figure(drawn)),
+        ...l.stamps.map((stamp) => this.stamp(stamp)),
+        ...(l.box === null ? [] : [this.caption("caption", l.box.caption, w.pip)]),
+        ...l.sums.map((sum) => this.roomed(sum.words, sum.room)),
+        ...(laid.copies?.figures ?? []).map((drawn) => this.figure(drawn)),
+        ...(told?.figures ?? []).map((drawn) => this.figure(drawn)),
+        ...laid.checks.figures.map((drawn) => this.figure(drawn)),
+        ...laid.checks.steps.map((steps) => this.roomed(steps.words, steps.room)),
+        ...markFigures(marks, parts, l, l.height).map((drawn) => this.figure(drawn)),
+      ],
+    };
+  }
+}

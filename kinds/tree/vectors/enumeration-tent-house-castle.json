@@ -1,0 +1,157 @@
+{
+  "description": "The task enumeration-tent-house-castle: from the tent to the castle, stopping at the house; 3 roads to the house times 2 on, 6 ways; the options the key and its traps.",
+  "scene": {
+    "things": {
+      "t": {
+        "picture": "tent"
+      },
+      "x": {
+        "name": "x"
+      },
+      "z": {
+        "name": "z"
+      },
+      "h": {
+        "picture": "house"
+      },
+      "y": {
+        "name": "y"
+      },
+      "c": {
+        "picture": "castle"
+      }
+    },
+    "roads": [
+      {
+        "between": ["t", "h"]
+      },
+      {
+        "between": ["t", "x"]
+      },
+      {
+        "between": ["x", "h"]
+      },
+      {
+        "between": ["t", "z"]
+      },
+      {
+        "between": ["z", "h"]
+      },
+      {
+        "between": ["h", "c"]
+      },
+      {
+        "between": ["h", "y"]
+      },
+      {
+        "between": ["y", "c"]
+      }
+    ],
+    "start": "t",
+    "end": "c",
+    "via": "h",
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "t"
+        },
+        "state": {
+          "grown": ["root", "t"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "grown": ["root", "t"],
+          "chosen": "5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "grown": ["root", "t"],
+          "chosen": "6"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "grown": ["root", "t"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "grown": ["root", "t"],
+          "chosen": "6"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "ways": ["t.h.c", "t.h.y.c", "t.x.h.c", "t.x.h.y.c", "t.z.h.c", "t.z.h.y.c"],
+      "missed": {
+        "t.h.x": "end",
+        "t.h.z": "end",
+        "t.x.h.z": "end",
+        "t.z.h.x": "end"
+      }
+    }
+  }
+}

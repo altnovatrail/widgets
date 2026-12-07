@@ -1,0 +1,36 @@
+{
+  "description": "The dots out of sight of a die seen from above alone: its top, 5 dots, tells only its bottom, so the goal of the hidden faces is refused at that die.",
+  "scene": {
+    "dice": [
+      {
+        "id": "a",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      },
+      {
+        "id": "b",
+        "face": 5
+      }
+    ],
+    "box": [
+      {
+        "number": 14
+      }
+    ],
+    "goal": {
+      "hidden": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/dice/1",
+        "message": "a die in view: its hidden faces are asked"
+      }
+    ]
+  }
+}

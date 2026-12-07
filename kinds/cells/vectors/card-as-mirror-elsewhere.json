@@ -1,0 +1,35 @@
+{
+  "description": "A card with the scene's mirror at its right, and a goal that asks it as a mirror below shows it: the card is seen in the scene's mirror alone, so the goal is refused at its mirror.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "card": {
+        "mirror": "right"
+      }
+    },
+    "goal": {
+      "card_as": {
+        "mirror": "bottom"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/card_as/mirror",
+        "message": "the scene's mirror stands at the right, and the card is seen in it alone"
+      }
+    ]
+  }
+}

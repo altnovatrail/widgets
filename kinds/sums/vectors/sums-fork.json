@@ -1,0 +1,182 @@
+{
+  "description": "The lesson's fork: a triangle, each side 12, clockwise from the top corner 5, \"?\", an empty corner, 2, an empty corner and 1, the cards 3, 4 and 6 each to use once; 3 on the \"?\". Its three options, each supposed from the start: 4, which lays 3 in the bottom right corner by the right side and 6 in the bottom left by the left side and rings the bottom, 3, 2 and 6 making 11; 6, which rings the bottom right corner, where the right side needs 1, no card; 3, which lays 4 and 6, every side 12, and rings nothing. A supposition meets nothing, and the next move takes it away; a card in a place is supposed nowhere else.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "slots": [5, "?", null, 2, null, 1],
+      "sum": 12
+    },
+    "box": [3, 4, 6],
+    "once": true,
+    "goal": {
+      "value": "slot-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-2",
+            "number": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-2",
+            "number": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-2",
+            "number": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "filled": {},
+          "chosen": 3
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-2",
+            "number": 4
+          }
+        },
+        "refused": "used"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-5",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 4
+          },
+          "chosen": null,
+          "supposed": {
+            "at": "slot-5",
+            "number": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 3,
+            "slot-3": 4
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "at": "slot-2",
+      "steps": [
+        {
+          "place": "slot-2",
+          "lost": [6],
+          "left": [3, 4],
+          "by": ["line-right"]
+        },
+        {
+          "place": "slot-3",
+          "lost": [3, 6],
+          "left": [4],
+          "by": ["line-right", "line-bottom"]
+        },
+        {
+          "place": "slot-2",
+          "lost": [4],
+          "left": [3],
+          "by": ["line-right"]
+        },
+        {
+          "place": "slot-5",
+          "lost": [3, 4],
+          "left": [6],
+          "by": ["line-bottom"]
+        }
+      ]
+    }
+  }
+}

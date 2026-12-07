@@ -125,5 +125,34 @@ export const jump: Operation<Jumper> = {
         return Math.min(on, line.places - on) * line.spacing;
       },
     },
+    landed: {
+      description:
+        "The places the jumper has landed on, its start included: those a step apart from its start to where it stands. Only a jumper that never jumps back, on an open line, has it.",
+      value: (line, jumper, state) => landedOn(line, jumper, state),
+      has: onlyForward,
+      named: true,
+    },
+    missed: {
+      description:
+        "The places of the line the jumper has not landed on, those behind its start included: the line's places but those it has landed on. Only a jumper that never jumps back, on an open line, has it.",
+      value: (line, jumper, state) => line.places - landedOn(line, jumper, state),
+      has: onlyForward,
+      named: true,
+    },
   },
 };
+
+/**
+ * Whether the places a jumper has landed on follow from where it stands: on an open line, jumping
+ * forward only, it has landed on every place a step apart from its start to there and on no other.
+ * A jumper that may jump back, or that goes on round a ring, may have landed past where it stands.
+ */
+function onlyForward(line: Line, jumper: Jumper): boolean {
+  return !line.closed && !jumper.back;
+}
+
+/** The places a step apart from the jumper's start to where it stands, both included. */
+function landedOn(line: Line, jumper: Jumper, state: State): number {
+  const apart = Math.abs(placeOf(line, jumper, state) - jumper.from);
+  return divideWithRemainder(apart, jumper.step).quotient + 1;
+}

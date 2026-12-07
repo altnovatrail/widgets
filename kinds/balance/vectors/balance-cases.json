@@ -1,0 +1,121 @@
+{
+  "description": "Balances only to look at, with no goal, every look of a thing on them — a bead, a shape, a card, a picture —, a thing on both pans and three of one thing: a tap chooses an option, another option in its place, the one chosen again lets it go; a tap on no option and what is no tap are refused.",
+  "scene": {
+    "things": {
+      "bead": {
+        "bead": "yellow"
+      },
+      "star": {
+        "shape": "star",
+        "color": "blue"
+      },
+      "seven": {
+        "card": 7
+      },
+      "dots": {
+        "card": 5,
+        "dots": true
+      },
+      "apple": {
+        "picture": "apple"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "bead",
+            "count": 3
+          },
+          {
+            "thing": "star"
+          }
+        ],
+        "right": [
+          {
+            "thing": "bead"
+          },
+          {
+            "thing": "seven"
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "dots"
+          }
+        ],
+        "right": [
+          {
+            "thing": "apple",
+            "count": 9
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["bead", "star", "seven", "dots", "apple", "same", "untold"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "star"
+        },
+        "state": {
+          "chosen": "star"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "pear"
+        },
+        "refused": "not-an-option"
+      },
+      {
+        "move": {
+          "choose": "star",
+          "too": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pick": "star"
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

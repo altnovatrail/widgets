@@ -1,0 +1,45 @@
+{
+  "description": "The drawing's gallery of pictures, the chestnut, the flower and the saucer beside the nut, the tulip and the cup: the things the rows of the topic of comparing groups lay, beside the pictures of the set nearest them; and the daisy of the topic of ways beside the flower. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "things": {
+        "chestnut": {
+          "picture": "chestnut"
+        },
+        "nut": {
+          "picture": "nut"
+        },
+        "flower": {
+          "picture": "flower"
+        },
+        "daisy": {
+          "picture": "daisy"
+        },
+        "tulip": {
+          "picture": "tulip"
+        },
+        "saucer": {
+          "picture": "saucer"
+        },
+        "cup": {
+          "picture": "cup"
+        }
+      },
+      "holds": ["chestnut", "nut", "flower", "daisy", "tulip", "saucer", "cup"]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

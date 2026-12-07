@@ -1,0 +1,352 @@
+{
+  "description": "The task pieces-picture-t-gap: a picture of 5 by 4 squares, yellow and blue, with B2, C2, C3 and D2 missing, and five pieces, A an L of four, B a square of four, C a cross of five, D a T of four, E a line of three, each laid once, turned but never turned over, one at a time. The key is the piece D, the task's key. A line of three down the gap leaves C3 bare; lifted, D turned a quarter fills the gap.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 4,
+      "marks": {
+        "A1": {
+          "color": "yellow"
+        },
+        "A2": {
+          "color": "blue"
+        },
+        "A3": {
+          "color": "yellow"
+        },
+        "A4": {
+          "color": "blue"
+        },
+        "B1": {
+          "color": "blue"
+        },
+        "B3": {
+          "color": "blue"
+        },
+        "B4": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        },
+        "C4": {
+          "color": "blue"
+        },
+        "D1": {
+          "color": "blue"
+        },
+        "D3": {
+          "color": "blue"
+        },
+        "D4": {
+          "color": "yellow"
+        },
+        "E1": {
+          "color": "yellow"
+        },
+        "E2": {
+          "color": "blue"
+        },
+        "E3": {
+          "color": "yellow"
+        },
+        "E4": {
+          "color": "blue"
+        }
+      }
+    },
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "B1", "C1", "C2"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "A2", "B1", "B2"]
+          },
+          {
+            "id": "c",
+            "cells": ["A2", "B1", "B2", "B3", "C2"]
+          },
+          {
+            "id": "d",
+            "cells": ["A1", "A2", "A3", "B2"]
+          },
+          {
+            "id": "e",
+            "cells": ["A1", "A2", "A3"]
+          }
+        ],
+        "flip": false,
+        "pieces": 1
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "yellow"
+        },
+        "A2": {
+          "color": "blue"
+        },
+        "A3": {
+          "color": "yellow"
+        },
+        "A4": {
+          "color": "blue"
+        },
+        "B1": {
+          "color": "blue"
+        },
+        "B3": {
+          "color": "blue"
+        },
+        "B4": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        },
+        "C4": {
+          "color": "blue"
+        },
+        "D1": {
+          "color": "blue"
+        },
+        "D3": {
+          "color": "blue"
+        },
+        "D4": {
+          "color": "yellow"
+        },
+        "E1": {
+          "color": "yellow"
+        },
+        "E2": {
+          "color": "blue"
+        },
+        "E3": {
+          "color": "yellow"
+        },
+        "E4": {
+          "color": "blue"
+        }
+      },
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "C2", "D2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "B3": {
+              "color": "blue"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            },
+            "C4": {
+              "color": "blue"
+            },
+            "D1": {
+              "color": "blue"
+            },
+            "D3": {
+              "color": "blue"
+            },
+            "D4": {
+              "color": "yellow"
+            },
+            "E1": {
+              "color": "yellow"
+            },
+            "E2": {
+              "color": "blue"
+            },
+            "E3": {
+              "color": "yellow"
+            },
+            "E4": {
+              "color": "blue"
+            }
+          },
+          "polyomino": [["B2", "C2", "D2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "C2"
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "B3": {
+              "color": "blue"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            },
+            "C4": {
+              "color": "blue"
+            },
+            "D1": {
+              "color": "blue"
+            },
+            "D3": {
+              "color": "blue"
+            },
+            "D4": {
+              "color": "yellow"
+            },
+            "E1": {
+              "color": "yellow"
+            },
+            "E2": {
+              "color": "blue"
+            },
+            "E3": {
+              "color": "yellow"
+            },
+            "E4": {
+              "color": "blue"
+            }
+          },
+          "polyomino": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "C2", "C3", "D2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "B3": {
+              "color": "blue"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            },
+            "C4": {
+              "color": "blue"
+            },
+            "D1": {
+              "color": "blue"
+            },
+            "D3": {
+              "color": "blue"
+            },
+            "D4": {
+              "color": "yellow"
+            },
+            "E1": {
+              "color": "yellow"
+            },
+            "E2": {
+              "color": "blue"
+            },
+            "E3": {
+              "color": "yellow"
+            },
+            "E4": {
+              "color": "blue"
+            }
+          },
+          "polyomino": [["B2", "C2", "C3", "D2"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-d"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "d",
+          "cells": ["B2", "C2", "C3", "D2"]
+        }
+      ]
+    }
+  }
+}

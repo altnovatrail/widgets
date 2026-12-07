@@ -1,0 +1,437 @@
+// Where the panel of sums lays a wall or a magic figure, in CSS pixels, from the scene and the
+// width, top to bottom: the figure, centred — a wall's rows of bricks, each brick half over the two
+// under it, or a triangle's or a cross's circles with a hairline along each line, a sum's tag
+// beside a line where the scene gives each line its own —; then, past a hairline, Pip's box, its
+// cards in cells, in balanced lines where one line cannot hold them. Each line of a figure is a
+// part of its own, its outline the band along its circles. What a state lays — the numbers, the
+// "?", the card chosen, a spent card faded — is shown.ts's. A target of darts is laid by
+// targetLayout.ts, which the panel's layout holds. Nothing here names the DOM.
+
+import { toFill } from "../../kinds/sums/figure.js";
+import type { Scene } from "../../kinds/sums/kind.js";
+import { parts } from "../../kinds/sums/parts.js";
+import { type Device, device } from "../cards/picture.js";
+import type { Box, Point } from "../frame.js";
+import {
+  BOX_BOTTOM,
+  BOX_EDGE,
+  BOX_GAP,
+  type BoxLaid,
+  boxHairs,
+  CAPTION,
+  CAPTION_ROW,
+} from "../line/box.js";
+import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
+import { type TargetLayout, targetLayout } from "./targetLayout.js";
+
+/** The sizes of the panel on a phone and on an iPad, in CSS px. */
+export interface Sizes {
+  /** The room above the figure and under all where the scene has no box. */
+  readonly top: number;
+  /** A brick of a wall. */
+  readonly brick: { readonly width: number; readonly height: number };
+  /** A circle of a magic figure, across. */
+  readonly circle: number;
+  /** A triangle of six circles, from the outer edges of its circles. */
+  readonly triangle: { readonly width: number; readonly height: number };
+  /** The pitch of a cross's cells, each holding a circle. */
+  readonly cross: number;
+  /** The type of a number in a brick or a circle. */
+  readonly type: number;
+  /** A sum's tag: its pill, its room from the circle it stands beside, and its type. */
+  readonly tag: {
+    readonly width: number;
+    readonly height: number;
+    readonly gap: number;
+    readonly type: number;
+  };
+  /** A cell of Pip's box, and the side of the card drawn in it. */
+  readonly cell: { readonly width: number; readonly height: number };
+  readonly card: number;
+}
+
+/**
+ * The sizes of the lesson's brief: on a phone of 390 CSS px, whose panel is 298 wide, bricks of 64
+ * by 36, circles of 40 — a triangle 220 wide and 190 high, a cross of cells of 44 —, Pip's box in
+ * cells of 46 by 40; on an iPad bricks of 96 by 52, circles of 60, cells of 56 by 48.
+ */
+export const SIZES: Readonly<Record<Device, Sizes>> = {
+  phone: {
+    top: 8,
+    brick: { width: 64, height: 36 },
+    circle: 40,
+    triangle: { width: 220, height: 190 },
+    cross: 44,
+    type: 18,
+    tag: { width: 32, height: 24, gap: 6, type: 14 },
+    cell: { width: 46, height: 40 },
+    card: 32,
+  },
+  ipad: {
+    top: 12,
+    brick: { width: 96, height: 52 },
+    circle: 60,
+    triangle: { width: 330, height: 285 },
+    cross: 66,
+    type: 26,
+    tag: { width: 44, height: 32, gap: 8, type: 18 },
+    cell: { width: 56, height: 48 },
+    card: 40,
+  },
+};
+
+/** The least side of what a tap acts on. */
+export const TARGET = 24;
+
+/** How far a line's band reaches past its circles' sides. */
+export const BAND = 4;
+
+/** How far a brick's face keeps within its box, so two bricks side by side read as two. */
+export const BRICK_INSET = 1;
+
+/** A brick or a circle as laid: its part, its index among the scene's places, its box and middle. */
+export interface LaidPlace {
+  readonly id: string;
+  readonly index: number;
+  readonly box: Box;
+  readonly at: Point;
+}
+
+/**
+ * A line of a magic figure as laid: its part and name, its circles' middles from its first to its
+ * last, its outline — the band along its circles —, and the box round the band.
+ */
+export interface LaidLine {
+  readonly id: string;
+  readonly name: string;
+  readonly from: Point;
+  readonly to: Point;
+  readonly outline: readonly Point[];
+  readonly box: Box;
+}
+
+/** A sum's tag as laid: its part, its line's name, its sum and its pill. */
+export interface LaidTag {
+  readonly id: string;
+  readonly line: string;
+  readonly sum: number;
+  readonly box: Box;
+}
+
+/** A card of Pip's box as laid: its part, its number and its cell, which a tap acts on. */
+export interface LaidCard {
+  readonly id: string;
+  readonly number: number;
+  readonly cell: Box;
+}
+
+export interface Layout {
+  readonly device: Device;
+  readonly width: number;
+  readonly height: number;
+  /** The figure's form, a target where its own layout lays it, and the box round all it lays. */
+  readonly form: "wall" | "triangle" | "cross" | "target";
+  readonly figure: Box;
+  /** The bricks or the circles, in the order of the scene's places. */
+  readonly places: readonly LaidPlace[];
+  readonly lines: readonly LaidLine[];
+  readonly tags: readonly LaidTag[];
+  /** Pip's box and its cards in the order it shows them; null and none where the scene has none. */
+  readonly box: BoxLaid | null;
+  readonly cards: readonly LaidCard[];
+  /** The side a card is drawn at. */
+  readonly card: number;
+  /** The type of a place's number. */
+  readonly type: number;
+  /** What no state changes: the bricks and circles, the lines' hairlines, the tags, the box's hairlines. */
+  readonly figures: readonly Drawn[];
+  /** A target of darts as its own layout lays it; null for a wall or a magic figure. */
+  readonly target: TargetLayout | null;
+}
+
+/** Whether a scene is a wall or a magic figure, which this layout lays. */
+export const inFigure = (scene: Scene): boolean => scene.targets === null;
+
+const boxAt = (at: Point, width: number, height: number): Box => ({
+  x: at.x - width / 2,
+  y: at.y - height / 2,
+  width,
+  height,
+});
+
+/** The box round boxes and points. */
+function bounds(boxes: readonly Box[], points: readonly Point[]): Box {
+  const xs = [...boxes.flatMap((b) => [b.x, b.x + b.width]), ...points.map((p) => p.x)];
+  const ys = [...boxes.flatMap((b) => [b.y, b.y + b.height]), ...points.map((p) => p.y)];
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+}
+
+/** Where each brick's middle lies, by its row from the bottom and its place from the left. */
+function wallCentres(scene: Scene, s: Sizes): Point[] {
+  const { width, height } = s.brick;
+  const rows = Math.max(0, ...parts(scene).flatMap((p) => (p.of === "brick" ? [p.row] : [])));
+  return parts(scene).flatMap((p) =>
+    p.of === "brick"
+      ? [
+          {
+            x: (p.place - 1) * width + ((p.row - 1) * width) / 2 + width / 2,
+            y: (rows - p.row) * height + height / 2,
+          },
+        ]
+      : [],
+  );
+}
+
+/**
+ * Where each circle's middle lies: a triangle's corners at its top and its bottom corners, each
+ * other circle halfway along its side, clockwise from the top; a cross's in the cells of three by
+ * three, top, left, middle, right and bottom.
+ */
+function magicCentres(shape: "triangle" | "cross", s: Sizes): Point[] {
+  const r = s.circle / 2;
+  if (shape === "cross") {
+    const c = s.cross;
+    return [
+      [1.5, 0.5],
+      [0.5, 1.5],
+      [1.5, 1.5],
+      [2.5, 1.5],
+      [1.5, 2.5],
+    ].map(([x, y]) => ({ x: (x as number) * c, y: (y as number) * c }));
+  }
+  const { width, height } = s.triangle;
+  const top = { x: width / 2, y: r };
+  const right = { x: width - r, y: height - r };
+  const left = { x: r, y: height - r };
+  const half = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  return [top, half(top, right), right, half(right, left), left, half(left, top)];
+}
+
+const unit = (from: Point, to: Point): Point => {
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  return { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
+};
+
+/** The band along a line's circles: from its first to its last, past each by a circle's half and as wide as a circle and its band. */
+function bandOf(from: Point, to: Point, r: number): Point[] {
+  const d = unit(from, to);
+  const n = { x: -d.y, y: d.x };
+  const reach = r + BAND;
+  const a = { x: from.x - d.x * r, y: from.y - d.y * r };
+  const b = { x: to.x + d.x * r, y: to.y + d.y * r };
+  return [
+    { x: a.x + n.x * reach, y: a.y + n.y * reach },
+    { x: b.x + n.x * reach, y: b.y + n.y * reach },
+    { x: b.x - n.x * reach, y: b.y - n.y * reach },
+    { x: a.x - n.x * reach, y: a.y - n.y * reach },
+  ];
+}
+
+/**
+ * Where a line's tag stands: on a triangle beside the side's middle circle, out from the figure
+ * along the side's normal; on a cross past the line's last circle, along the line, since its
+ * middle circle is the cross's middle. Its room from the circle is the device's gap.
+ */
+function tagAt(
+  shape: "triangle" | "cross",
+  centres: readonly Point[],
+  slots: readonly number[],
+  s: Sizes,
+): Box {
+  const { width, height, gap } = s.tag;
+  const first = centres[slots[0] as number] as Point;
+  const last = centres[slots.at(-1) as number] as Point;
+  let anchor = last;
+  let dir = unit(first, last);
+  if (shape === "triangle") {
+    anchor = centres[slots[1] as number] as Point;
+    const middle = {
+      x: centres.reduce((sum, c) => sum + c.x, 0) / centres.length,
+      y: centres.reduce((sum, c) => sum + c.y, 0) / centres.length,
+    };
+    const n = { x: -dir.y, y: dir.x };
+    const out = (anchor.x - middle.x) * n.x + (anchor.y - middle.y) * n.y >= 0 ? 1 : -1;
+    dir = { x: n.x * out, y: n.y * out };
+  }
+  const reach = s.circle / 2 + gap + Math.abs(dir.x) * (width / 2) + Math.abs(dir.y) * (height / 2);
+  return boxAt({ x: anchor.x + dir.x * reach, y: anchor.y + dir.y * reach }, width, height);
+}
+
+// A hundredth of a pixel is finer than the screen shows, and keeps a path short.
+const hundredth = (value: number): number => Math.round(value * 100) / 100;
+
+const moved = (b: Box, dx: number, dy: number): Box => ({ ...b, x: b.x + dx, y: b.y + dy });
+const shifted = (p: Point, dx: number, dy: number): Point => ({ x: p.x + dx, y: p.y + dy });
+
+/** The look of a place by what the scene gives it: a number, nothing to fill, or the "?". */
+const placeLook = (base: string, holds: unknown): string => {
+  if (typeof holds === "number") return base;
+  return holds === null ? `${base} open` : `${base} asked`;
+};
+
+/**
+ * Pip's box of a count of cards under a top: a hairline across the panel, then the cards in cells
+ * of the device's size — in one line beside the caption where it holds them, else in one line
+ * under it, else in as few lines as hold them, each as long as the others or one shorter, the
+ * longer first, so nine on a phone's panel lie in lines of five and four. Each line is centred.
+ */
+export function boxLayout(count: number, width: number, top: number, s: Sizes): BoxLaid {
+  const room = Math.max(0, width - 2 * BOX_EDGE);
+  const cell = Math.min(s.cell.width, room);
+  const row = s.cell.height;
+  const beside = count * cell + CAPTION <= room;
+  const perLine = Math.max(1, Math.floor(room / cell));
+  const used = count === 0 ? 0 : Math.ceil(count / perLine);
+  // Each line holds the share, the first `extra` lines one card more.
+  const share = Math.floor(count / Math.max(1, used));
+  const extra = count - share * used;
+  const per = share + (extra > 0 ? 1 : 0);
+  const widest = per * cell;
+  const ruleY = top + BOX_GAP;
+  const rowTop = ruleY + BOX_GAP + (beside ? 0 : CAPTION_ROW);
+  const left = (width - widest - (beside ? CAPTION : 0)) / 2 + (beside ? CAPTION : 0);
+  const cells: Box[] = [];
+  for (let line = 0; line < used; line++) {
+    const inLine = share + (line < extra ? 1 : 0);
+    for (let k = 0; k < inLine; k++) {
+      cells.push({
+        x: left + ((per - inLine) * cell) / 2 + k * cell,
+        y: rowTop + line * row,
+        width: cell,
+        height: row,
+      });
+    }
+  }
+  return {
+    rule: { y: ruleY, from: BOX_EDGE + 7, to: width - BOX_EDGE - 7 },
+    caption: beside
+      ? { x: left - 10, y: rowTop + row / 2, anchor: "end" }
+      : { x: left, y: ruleY + BOX_GAP + CAPTION_ROW / 2 - 2, anchor: "start" },
+    cells,
+    size: Math.max(0, Math.min(s.card, row - 8, cell - 4)),
+    lift: 0,
+    box: { x: left, y: rowTop, width: widest, height: used * row },
+    bottom: rowTop + used * row + BOX_BOTTOM,
+  };
+}
+
+/** The panel laid for a scene of a wall or a magic figure at a width. */
+export function layout(scene: Scene, width: number): Layout {
+  const on = device(width);
+  const s = SIZES[on];
+  const r = s.circle / 2;
+  const magic = scene.magic;
+  const form = magic === null ? "wall" : magic.shape;
+  const centres = magic === null ? wallCentres(scene, s) : magicCentres(magic.shape, s);
+  const own = (at: Point): Box =>
+    magic === null ? boxAt(at, s.brick.width, s.brick.height) : boxAt(at, s.circle, s.circle);
+  const lines = (magic?.lines ?? []).map((line) => {
+    const from = centres[line.slots[0] as number] as Point;
+    const to = centres[line.slots.at(-1) as number] as Point;
+    return { line, from, to, outline: bandOf(from, to, r) };
+  });
+  const tags = (magic?.lines ?? []).flatMap((line) =>
+    line.tag === null || magic === null
+      ? []
+      : [{ line, box: tagAt(magic.shape, centres, line.slots, s) }],
+  );
+  const round = bounds(
+    [...centres.map(own), ...tags.map((t) => t.box)],
+    lines.flatMap((l) => l.outline),
+  );
+  const dx = (width - round.width) / 2 - round.x;
+  const dy = s.top - round.y;
+  const places = scene.places.map(
+    (spot, index): LaidPlace => ({
+      id: spot.id,
+      index,
+      box: moved(own(centres[index] as Point), dx, dy),
+      at: shifted(centres[index] as Point, dx, dy),
+    }),
+  );
+  const figures: Drawn[] = [];
+  const laidLines = lines.map(({ line, from, to, outline }): LaidLine => {
+    const moves = outline.map((p) => shifted(p, dx, dy));
+    const a = shifted(from, dx, dy);
+    const b = shifted(to, dx, dy);
+    figures.push(
+      path("side", `M${hundredth(a.x)} ${hundredth(a.y)}L${hundredth(b.x)} ${hundredth(b.y)}`),
+    );
+    return { id: line.id, name: line.name, from: a, to: b, outline: moves, box: bounds([], moves) };
+  });
+  for (const place of places) {
+    const holds = (scene.places[place.index] as { holds: unknown }).holds;
+    if (magic === null) {
+      const { x, y, width: w, height: h } = place.box;
+      const i = BRICK_INSET;
+      figures.push(rect(placeLook("brick", holds), x + i, y + i, w - 2 * i, h - 2 * i, 3));
+    } else {
+      figures.push(circle(placeLook("slot", holds), place.at.x, place.at.y, r - 1));
+    }
+  }
+  const laidTags = tags.map(({ line, box }): LaidTag => {
+    const b = moved(box, dx, dy);
+    figures.push(
+      rect("tag", b.x, b.y, b.width, b.height, b.height / 2),
+      words("tag-sum", b.x + b.width / 2, b.y + b.height / 2, s.tag.type, String(line.sum)),
+    );
+    return { id: line.tag as string, line: line.name, sum: line.sum, box: b };
+  });
+  const figure = moved(round, dx, dy);
+  const bottom = figure.y + figure.height;
+  const box = scene.box === null ? null : boxLayout(scene.box.length, width, bottom, s);
+  if (box !== null) figures.push(...boxHairs(box, "rule"));
+  const cards = parts(scene).flatMap((p) => (p.of === "card" ? [p] : []));
+  return {
+    device: on,
+    width,
+    height: box === null ? bottom + s.top : box.bottom,
+    form,
+    figure,
+    places,
+    lines: laidLines,
+    tags: laidTags,
+    box,
+    cards: cards.map((c, i) => ({
+      id: c.id,
+      number: c.number,
+      cell: box?.cells[i] as Box,
+    })),
+    card: box?.size ?? 0,
+    type: s.type,
+    figures,
+    target: null,
+  };
+}
+
+/**
+ * The panel laid for any scene at a width: a wall or a magic figure as `layout` lays it; a target
+ * as `targetLayout` lays it, with no place, line, tag or card of a figure.
+ */
+export function panelLayout(scene: Scene, width: number): Layout {
+  if (inFigure(scene)) return layout(scene, width);
+  const target = targetLayout(scene, width);
+  const on = target.device;
+  return {
+    device: on,
+    width,
+    height: target.height,
+    form: "target",
+    figure: { x: 0, y: 0, width, height: target.height },
+    places: [],
+    lines: [],
+    tags: [],
+    box: null,
+    cards: [],
+    card: 0,
+    type: SIZES[on].type,
+    figures: [],
+    target,
+  };
+}
+
+/** Whether a laid place is one to fill: empty, or the "?". */
+export const fillable = (scene: Scene, place: LaidPlace): boolean =>
+  toFill(scene.places[place.index] as { holds: number | null | "?" });

@@ -1,0 +1,43 @@
+{
+  "description": "A sheet of 1 by 2: A1 blue but for its left quarter, cut out, and A2's two upper quarters red and its lower ones blue. Blue covers 5 quarters, red 2, the cut quarter none: the key is blue, the second colour named.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2,
+      "quarter_holes": ["A1:left"],
+      "quarter_colors": {
+        "A1:top": "blue",
+        "A1:right": "blue",
+        "A1:bottom": "blue",
+        "A2:bottom": "blue",
+        "A2:left": "blue",
+        "A2:top": "red",
+        "A2:right": "red"
+      }
+    },
+    "operations": {},
+    "goal": {
+      "color_more": {
+        "colors": ["red", "blue"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["color-blue"],
+    "asks": "parts",
+    "witness": {
+      "quarters": {
+        "red": 2,
+        "blue": 5
+      }
+    }
+  }
+}

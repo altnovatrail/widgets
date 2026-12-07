@@ -1,0 +1,262 @@
+{
+  "description": "The task who-has-what-creature-names: Rumi, Elin and Kian each drew one of three green creatures labelled by their names, Zog with one eye and horns, Pim with two eyes and none, Tup with two eyes and horns; Kian's has no horns, Elin's two eyes. The goal asks which Rumi drew, Zog, the box the task's options in their order with \"None of them\" its words of none. A tap on Tup meets nothing, on Zog the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "rumi",
+        "name": "Rumi"
+      },
+      {
+        "id": "elin",
+        "name": "Elin"
+      },
+      {
+        "id": "kian",
+        "name": "Kian"
+      }
+    ],
+    "what": {
+      "signs": [
+        {
+          "id": "colour",
+          "label": "colour",
+          "values": [
+            {
+              "id": "green",
+              "label": "green"
+            }
+          ]
+        },
+        {
+          "id": "pattern",
+          "label": "pattern",
+          "values": [
+            {
+              "id": "plain",
+              "label": "plain"
+            },
+            {
+              "id": "stripes",
+              "label": "stripes"
+            },
+            {
+              "id": "spots",
+              "label": "spots"
+            }
+          ]
+        },
+        {
+          "id": "eyes",
+          "label": "eyes",
+          "values": [
+            {
+              "id": "1",
+              "label": "one eye"
+            },
+            {
+              "id": "2",
+              "label": "two eyes"
+            },
+            {
+              "id": "3",
+              "label": "three eyes"
+            }
+          ]
+        },
+        {
+          "id": "horns",
+          "label": "horns",
+          "values": [
+            {
+              "id": "no",
+              "label": "no horns"
+            },
+            {
+              "id": "yes",
+              "label": "horns"
+            }
+          ]
+        },
+        {
+          "id": "hat",
+          "label": "hat",
+          "values": [
+            {
+              "id": "no",
+              "label": "no hat"
+            },
+            {
+              "id": "yes",
+              "label": "a hat"
+            }
+          ]
+        },
+        {
+          "id": "legs",
+          "label": "legs",
+          "values": [
+            {
+              "id": "2",
+              "label": "two legs"
+            },
+            {
+              "id": "4",
+              "label": "four legs"
+            }
+          ]
+        },
+        {
+          "id": "tail",
+          "label": "tail",
+          "values": [
+            {
+              "id": "no",
+              "label": "no tail"
+            },
+            {
+              "id": "yes",
+              "label": "a tail"
+            }
+          ]
+        }
+      ],
+      "cards": [
+        {
+          "id": "zog",
+          "name": "Zog",
+          "signs": {
+            "colour": "green",
+            "pattern": "plain",
+            "eyes": "1",
+            "horns": "yes",
+            "hat": "no",
+            "legs": "2",
+            "tail": "no"
+          }
+        },
+        {
+          "id": "pim",
+          "name": "Pim",
+          "signs": {
+            "colour": "green",
+            "pattern": "plain",
+            "eyes": "2",
+            "horns": "no",
+            "hat": "no",
+            "legs": "2",
+            "tail": "no"
+          }
+        },
+        {
+          "id": "tup",
+          "name": "Tup",
+          "signs": {
+            "colour": "green",
+            "pattern": "plain",
+            "eyes": "2",
+            "horns": "yes",
+            "hat": "no",
+            "legs": "2",
+            "tail": "no"
+          }
+        }
+      ]
+    },
+    "clues": [
+      {
+        "id": "kian-no-horns",
+        "who": "kian",
+        "signs": {
+          "sign": "horns",
+          "is": "no"
+        }
+      },
+      {
+        "id": "elin-two-eyes",
+        "who": "elin",
+        "signs": {
+          "sign": "eyes",
+          "is": "2"
+        }
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "None of them"
+    },
+    "box": ["tup", "zog", "pim", "untold", "none"],
+    "goal": {
+      "match": {
+        "what": "rumi"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "tup"
+        },
+        "state": {
+          "chosen": "tup"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "zog"
+        },
+        "state": {
+          "chosen": "zog"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-zog"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "elin",
+          "lost": ["zog"],
+          "left": ["pim", "tup"],
+          "by": ["elin-two-eyes"]
+        },
+        {
+          "name": "kian",
+          "lost": ["zog", "tup"],
+          "left": ["pim"],
+          "by": ["kian-no-horns"]
+        },
+        {
+          "name": "rumi",
+          "lost": ["pim"],
+          "left": ["zog", "tup"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "elin",
+          "lost": ["pim"],
+          "left": ["tup"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "rumi",
+          "lost": ["tup"],
+          "left": ["zog"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

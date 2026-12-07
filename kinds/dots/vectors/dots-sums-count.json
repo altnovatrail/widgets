@@ -1,0 +1,35 @@
+{
+  "description": "A count is a number of the box: a box of sums beside a count of a sum's sticks is refused.",
+  "scene": {
+    "text": "4+5=9",
+    "box": [
+      {
+        "id": "s1",
+        "sum": "4+5=9"
+      },
+      {
+        "id": "s2",
+        "sum": "4+5=8"
+      }
+    ],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "sticks"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "numbers: a count is a number of the box"
+      }
+    ]
+  }
+}

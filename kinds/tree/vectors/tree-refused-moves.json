@@ -1,0 +1,42 @@
+{
+  "description": "Moves the kind refuses as it reads: choose with no options, and grown asked of a scene that plays neither grow nor grow-all.",
+  "scene": {
+    "things": {
+      "bus": {
+        "picture": "bus"
+      },
+      "kite": {
+        "picture": "kite"
+      }
+    },
+    "levels": [
+      {
+        "things": ["bus"]
+      },
+      {
+        "things": ["kite"]
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "ways": {
+        "ask": "grown"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/moves",
+        "message": "choose only where the scene lays options"
+      },
+      {
+        "path": "/goal/ways",
+        "message": "grown only where the scene plays grow or grow-all"
+      }
+    ]
+  }
+}

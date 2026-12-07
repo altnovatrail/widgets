@@ -1,0 +1,35 @@
+{
+  "description": "A drawing of lines that checks bands and counts in them: it has none, so each is refused at its place, by the schema too.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [0, 4]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "A"]],
+    "operations": {
+      "check": {}
+    },
+    "goal": {
+      "count": {
+        "of": "triangle",
+        "in": "bands"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/count/in",
+        "message": "the scene's bands, which a lattice holds"
+      },
+      {
+        "path": "/operations/check",
+        "message": "the scene's bands, whose sides and corners the operation lays"
+      }
+    ]
+  }
+}

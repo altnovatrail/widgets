@@ -1,0 +1,31 @@
+{
+  "description": "A goal a scene of sticks does not take: a count of triangles, which sticks on the sides of a lattice never make, said to be among bands, of which the scene has none; refused at each, by the schema too.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "goal": {
+      "count": {
+        "of": "triangle",
+        "in": "bands"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/count/in",
+        "message": "the scene's bands, which a lattice holds"
+      },
+      {
+        "path": "/goal/count/of",
+        "message": "sticks or square: sticks on the sides of a lattice make no triangle"
+      }
+    ]
+  }
+}

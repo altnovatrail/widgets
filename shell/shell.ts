@@ -797,11 +797,14 @@ export class Shell<
   // the look it had, or it is new.
   #stamp(drawn: readonly DrawnPart[]): Part[] {
     const looks = new Map<string, { readonly look: string; readonly changed: number }>();
-    const parts = drawn.map(({ id, label, box, look }) => {
+    const parts = drawn.map(({ id, label, box, outline, look }) => {
       const before = this.#looks.get(id);
       const changed = before !== undefined && before.look === look ? before.changed : this.#version;
       looks.set(id, { look, changed });
-      return { id, label, box, changed };
+      return outline === undefined
+        ? { id, label, box, changed }
+        : // A corner is closed in the schema: a drawing's own point may carry more than x and y.
+          { id, label, box, outline: outline.map((p) => p.map(({ x, y }) => ({ x, y }))), changed };
     });
     this.#looks = looks;
     return parts;

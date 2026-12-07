@@ -1,0 +1,44 @@
+{
+  "description": "The task clocks-cat-nap-past-twelve: Bea's cat falls asleep at 12 o'clock and sleeps for 1 hour. After 12 comes 1: the key is 1 o'clock, one hop on. A hop back, to 11 o'clock, is the trap reversed-relation and meets nothing.",
+  "scene": {
+    "dial": { "face": "numbers", "clocks": [{ "id": "A", "time": "12:00" }], "rows": [["A"]] },
+    "operations": { "hop": { "clocks": ["A"] } },
+    "goal": { "later": { "from": "A", "hours": [1] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "A": 0 } }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 1 } },
+        "goal": true
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 2 } },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": -1 } },
+        "state": { "hops": { "A": -1 } },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [1, 0],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [12, 0],
+      "by": 1,
+      "lands": [1],
+      "time": [1, 0],
+      "long": 12,
+      "short": [1]
+    }
+  }
+}

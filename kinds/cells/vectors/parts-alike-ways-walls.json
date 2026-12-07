@@ -1,0 +1,32 @@
+{
+  "description": "The ways into parts of one shape past a wall: the ring of eight cells round a hole on B2 of 3 by 3, a wall between A1 and A2, two parts of four. Each way cuts the ring at two opposite places, four ways on a bare ring; a part that holds A1 and A2 is joined only across the wall, so it is no part, and the one way left cuts at the wall and between C2 and C3: the key 1. The scene allows no cut, so its one state, the ring whole, meets nothing.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "holes": ["B2"],
+      "walls": [["A1", "A2"]]
+    },
+    "operations": {},
+    "goal": {
+      "parts_alike_ways": {
+        "parts": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "ways": [["v2:C"]]
+    }
+  }
+}

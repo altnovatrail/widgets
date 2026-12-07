@@ -1,0 +1,117 @@
+{
+  "description": "The task who-has-what-pets-parrot: Pia, Ravi and Jun have a rabbit, a parrot and a turtle; Jun has the turtle, Pia no parrot. The goal asks whose the parrot is, Ravi, the box the task's options in their order. A tap on Pia meets nothing, on Ravi the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "pia",
+        "name": "Pia"
+      },
+      {
+        "id": "ravi",
+        "name": "Ravi"
+      },
+      {
+        "id": "jun",
+        "name": "Jun"
+      }
+    ],
+    "what": [
+      {
+        "id": "rabbit",
+        "picture": "rabbit"
+      },
+      {
+        "id": "parrot",
+        "picture": "parrot"
+      },
+      {
+        "id": "turtle",
+        "picture": "turtle"
+      }
+    ],
+    "clues": [
+      {
+        "id": "jun-turtle",
+        "who": "jun",
+        "has": "turtle"
+      },
+      {
+        "id": "pia-no-parrot",
+        "who": "pia",
+        "not": "parrot"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nobody"
+    },
+    "box": ["ravi", "pia", "jun", "untold", "none"],
+    "goal": {
+      "match": {
+        "whose": "parrot"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "pia"
+        },
+        "state": {
+          "chosen": "pia"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ravi"
+        },
+        "state": {
+          "chosen": "ravi"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ravi"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "pia",
+          "lost": ["parrot"],
+          "left": ["rabbit", "turtle"],
+          "by": ["pia-no-parrot"]
+        },
+        {
+          "name": "jun",
+          "lost": ["rabbit", "parrot"],
+          "left": ["turtle"],
+          "by": ["jun-turtle"]
+        },
+        {
+          "name": "pia",
+          "lost": ["turtle"],
+          "left": ["rabbit"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ravi",
+          "lost": ["rabbit", "turtle"],
+          "left": ["parrot"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

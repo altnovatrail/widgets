@@ -1,0 +1,39 @@
+{
+  "description": "Change the kind refuses as it reads: a hand of 5 and 2 pays for a robot of 13, short of its price.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "hand",
+          "look": "hand",
+          "coins": [5, 2]
+        }
+      ],
+      "goods": [
+        {
+          "id": "robot",
+          "picture": "robot",
+          "price": 13
+        }
+      ]
+    },
+    "goal": {
+      "coins": {
+        "ask": "change",
+        "good": "robot",
+        "paid": "hand"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/coins",
+        "message": "coins paid that make the price at least"
+      }
+    ]
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "description": "The task enumeration-stop-at-tree-low-road: from the tent to the house, stopping at the tree, passing no place twice; 3 roads to the tree and 3 on, but the low dot not twice, 8 ways; the walks past the tree and those that stop short are missed; the options the key and its traps.",
+  "scene": {
+    "things": {
+      "s": {
+        "picture": "tent"
+      },
+      "a": {
+        "name": "a"
+      },
+      "m": {
+        "picture": "tree"
+      },
+      "b": {
+        "name": "b"
+      },
+      "c": {
+        "name": "c"
+      },
+      "e": {
+        "picture": "house"
+      }
+    },
+    "roads": [
+      {
+        "between": ["s", "m"]
+      },
+      {
+        "between": ["s", "a"]
+      },
+      {
+        "between": ["a", "m"]
+      },
+      {
+        "between": ["m", "e"]
+      },
+      {
+        "between": ["m", "b"]
+      },
+      {
+        "between": ["b", "e"]
+      },
+      {
+        "between": ["s", "c"]
+      },
+      {
+        "between": ["c", "e"]
+      },
+      {
+        "between": ["c", "m"]
+      }
+    ],
+    "start": "s",
+    "end": "e",
+    "via": "m",
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "s.m"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": "s"
+        },
+        "state": {
+          "grown": ["root", "s"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "s.c"
+        },
+        "state": {
+          "grown": ["root", "s", "s.c"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "s.c.e"
+        },
+        "refused": "leaf"
+      },
+      {
+        "move": {
+          "grow": "s.c"
+        },
+        "refused": "grown"
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "grown": ["root", "s", "s.c"],
+          "chosen": "9"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "grown": ["root", "s", "s.c"],
+          "chosen": "8"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "grown": ["root", "s", "s.c"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "grown": ["root", "s", "s.c"],
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "s.m.e",
+        "s.m.b.e",
+        "s.m.c.e",
+        "s.a.m.e",
+        "s.a.m.b.e",
+        "s.a.m.c.e",
+        "s.c.m.e",
+        "s.c.m.b.e"
+      ],
+      "missed": {
+        "s.m.a": "end",
+        "s.c.e": "via",
+        "s.c.m.a": "end"
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "description": "The largest part beside paint: a sheet of 2 by 3, a hole on A3 and walls between A1 and A2 and between A1 and B1, so A1 is a part of its own and A2, B1, B2 and B3 one of 4. Paint changes no part: every state meets the goal, and the key is 4 from the start, its witness the empty path.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "holes": ["A3"],
+      "walls": [["A1", "A2"], ["A1", "B1"]]
+    },
+    "operations": {
+      "paint": {
+        "color": "red"
+      }
+    },
+    "goal": {
+      "largest_part": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "B2"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

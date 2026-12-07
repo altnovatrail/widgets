@@ -1,0 +1,306 @@
+{
+  "description": "The moves of logic on a scene with a pair given: Ana has the cap, given; Ben has no cup. The goal asks Cal's thing, the cup. A slot of a name given and the cap of the pair given refuse given, the words refuse untold, a slot of no name no-slot, and what is no move not-a-move. A thing put beside a second name leaves the first; every name with its thing meets the goal only where every clue holds, whatever is chosen but \"It cannot be told\", which meets no told answer.",
+  "scene": {
+    "who": [
+      {
+        "id": "ana",
+        "name": "Ana"
+      },
+      {
+        "id": "ben",
+        "name": "Ben"
+      },
+      {
+        "id": "cal",
+        "name": "Cal"
+      }
+    ],
+    "what": [
+      {
+        "id": "cap",
+        "picture": "cap"
+      },
+      {
+        "id": "cup",
+        "picture": "cup"
+      },
+      {
+        "id": "pencil",
+        "picture": "pencil"
+      }
+    ],
+    "given": {
+      "ana": "cap"
+    },
+    "clues": [
+      {
+        "id": "ben-no-cup",
+        "who": "ben",
+        "not": "cup"
+      }
+    ],
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nothing"
+    },
+    "box": ["cap", "cup", "pencil", "untold", "none"],
+    "operations": {
+      "fill": {
+        "into": "who"
+      }
+    },
+    "goal": {
+      "match": {
+        "what": "cal"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "ana",
+            "thing": "cup"
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "ben",
+            "thing": "cap"
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "ben",
+            "thing": "untold"
+          }
+        },
+        "refused": "untold"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "ben",
+            "thing": "none"
+          }
+        },
+        "refused": "untold"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "zed",
+            "thing": "cup"
+          }
+        },
+        "refused": "no-slot"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "ben"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "ben",
+            "thing": "pencil"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben": "pencil"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cal",
+            "thing": "pencil"
+          }
+        },
+        "state": {
+          "pairs": {
+            "cal": "pencil"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "ben",
+            "thing": "cup"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben": "cup",
+            "cal": "pencil"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cal",
+            "thing": "cup"
+          }
+        },
+        "state": {
+          "pairs": {
+            "cal": "cup"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "ben",
+            "thing": "pencil"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben": "pencil",
+            "cal": "cup"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "ben",
+            "thing": "pencil"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben": "pencil",
+            "cal": "cup"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "none"
+        },
+        "state": {
+          "pairs": {
+            "ben": "pencil",
+            "cal": "cup"
+          },
+          "chosen": "none"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "pairs": {
+            "ben": "pencil",
+            "cal": "cup"
+          },
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "pencil"
+        },
+        "state": {
+          "pairs": {
+            "ben": "pencil",
+            "cal": "cup"
+          },
+          "chosen": "pencil"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "cap"
+        },
+        "state": {
+          "pairs": {
+            "ben": "pencil",
+            "cal": "cup"
+          },
+          "chosen": "cap"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-cup"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ana",
+          "lost": ["cup", "pencil"],
+          "left": ["cap"],
+          "by": ["given"]
+        },
+        {
+          "name": "ben",
+          "lost": ["cap", "cup"],
+          "left": ["pencil"],
+          "by": ["ben-no-cup", "one-each"]
+        },
+        {
+          "name": "cal",
+          "lost": ["cap", "pencil"],
+          "left": ["cup"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

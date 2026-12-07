@@ -1,0 +1,101 @@
+{
+  "description": "The task positions-picnic-between: nine kinds of food in a picnic box, 3 by 3. The goal asks the thing between the cheese, B1, and the honey, B3, in one row: the pizza, B2, the task's key. A tap on the biscuit above it, the task's trap, meets nothing; a tap on the pizza meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "cake": {
+          "picture": "cake"
+        },
+        "biscuit": {
+          "picture": "biscuit"
+        },
+        "pie": {
+          "picture": "pie"
+        },
+        "cheese": {
+          "picture": "cheese"
+        },
+        "pizza": {
+          "picture": "pizza"
+        },
+        "honey": {
+          "picture": "honey"
+        },
+        "bread": {
+          "picture": "bread"
+        },
+        "egg": {
+          "picture": "egg"
+        },
+        "milk": {
+          "picture": "milk"
+        }
+      },
+      "holds": {
+        "A1": "cake",
+        "A2": "biscuit",
+        "A3": "pie",
+        "B1": "cheese",
+        "B2": "pizza",
+        "B3": "honey",
+        "C1": "bread",
+        "C2": "egg",
+        "C3": "milk"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "between": ["cheese", "honey"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-pizza"],
+    "asks": "parts",
+    "witness": {
+      "at": "B2",
+      "way": ["B1", "B3"]
+    }
+  }
+}

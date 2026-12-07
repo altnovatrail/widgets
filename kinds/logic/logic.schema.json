@@ -1,0 +1,2022 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.8/logic.schema.json",
+  "title": "A scene of the widget kind logic",
+  "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip's box, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name's place, its answer the core of constraints'. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "who": {
+      "description": "The names, 2 to 4, in the order the table lays them down its left side.",
+      "type": "array",
+      "items": {
+        "description": "A name.",
+        "$ref": "#/$defs/name",
+        "unevaluatedProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 4
+    },
+    "what": {
+      "description": "The things, as many as the names, in the order the table lays them along its top; cards of creatures by their signs; or a row of places, as many as the names, where next to and an end mean something.",
+      "oneOf": [
+        {
+          "description": "The things.",
+          "type": "array",
+          "items": {
+            "description": "A thing.",
+            "$ref": "#/$defs/thing",
+            "unevaluatedProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 4
+        },
+        {
+          "description": "A row of places, houses or tents in a row, each a member of what by its number from the left, \"1\" to the count: the clues on it are \"at\", \"not-at\", \"next-to\" and \"not-next-to\", and its goal \"at\" or \"place-of\".",
+          "type": "object",
+          "properties": {
+            "row": {
+              "description": "The row.",
+              "type": "object",
+              "properties": {
+                "picture": {
+                  "description": "The picture each place is.",
+                  "enum": [
+                    "balloon",
+                    "bell",
+                    "bicycle",
+                    "boat",
+                    "bus",
+                    "car",
+                    "drum",
+                    "flag",
+                    "gift",
+                    "helicopter",
+                    "kite",
+                    "robot",
+                    "ship",
+                    "teddy-bear",
+                    "tractor",
+                    "trophy",
+                    "trumpet",
+                    "dress",
+                    "t-shirt",
+                    "lemon",
+                    "pear",
+                    "maple-leaf",
+                    "rock",
+                    "shell",
+                    "house",
+                    "tent",
+                    "juice-box",
+                    "girl",
+                    "boy",
+                    "bear",
+                    "camel",
+                    "chick",
+                    "cow",
+                    "crab",
+                    "duck",
+                    "elephant",
+                    "fox",
+                    "frog",
+                    "giraffe",
+                    "goat",
+                    "grasshopper",
+                    "hedgehog",
+                    "kangaroo",
+                    "koala",
+                    "monkey",
+                    "owl",
+                    "panda",
+                    "pig",
+                    "rabbit",
+                    "sheep",
+                    "tiger",
+                    "zebra",
+                    "egg",
+                    "cake",
+                    "pie",
+                    "apple",
+                    "banana",
+                    "peach",
+                    "strawberry",
+                    "hat",
+                    "boot",
+                    "scarf",
+                    "rocket",
+                    "nesting-doll",
+                    "guitar",
+                    "basketball",
+                    "brick",
+                    "cat",
+                    "mouse",
+                    "alarm-clock",
+                    "paperclip",
+                    "key",
+                    "pencil",
+                    "crayon",
+                    "ruler",
+                    "carrot",
+                    "pineapple",
+                    "teapot",
+                    "cup",
+                    "spoon",
+                    "basket",
+                    "melon",
+                    "potato",
+                    "cucumber",
+                    "onion",
+                    "book",
+                    "notebook",
+                    "green-apple",
+                    "kiwi",
+                    "mango",
+                    "watermelon",
+                    "tomato",
+                    "croissant",
+                    "doughnut",
+                    "rose",
+                    "football",
+                    "volleyball",
+                    "tennis-ball",
+                    "scooter",
+                    "bee",
+                    "bird",
+                    "butterfly",
+                    "fish",
+                    "hen",
+                    "horse",
+                    "parrot",
+                    "swan",
+                    "cupcake",
+                    "lollipop",
+                    "umbrella",
+                    "cap",
+                    "yo-yo",
+                    "turtle",
+                    "tulip",
+                    "sunflower",
+                    "castle",
+                    "island",
+                    "mountain",
+                    "aubergine",
+                    "broccoli",
+                    "corn",
+                    "garlic",
+                    "mushroom",
+                    "pepper",
+                    "bread",
+                    "clover",
+                    "cactus",
+                    "penguin",
+                    "snail",
+                    "blueberries",
+                    "cherries",
+                    "coconut",
+                    "grapes",
+                    "biscuit",
+                    "cheese",
+                    "honey",
+                    "milk",
+                    "pizza",
+                    "cloud",
+                    "fir-tree",
+                    "rainbow",
+                    "snowflake",
+                    "sun",
+                    "dog",
+                    "dolphin",
+                    "octopus",
+                    "whale",
+                    "gloves",
+                    "socks",
+                    "lion",
+                    "bucket",
+                    "candle",
+                    "crown",
+                    "lantern",
+                    "lorry",
+                    "ladybird",
+                    "palm-tree",
+                    "puzzle-piece",
+                    "tree",
+                    "snowman",
+                    "moon",
+                    "glasses",
+                    "shoe",
+                    "backpack",
+                    "ring",
+                    "button",
+                    "aeroplane",
+                    "cherry",
+                    "nut",
+                    "log",
+                    "star",
+                    "envelope",
+                    "chestnut",
+                    "flower",
+                    "saucer",
+                    "daisy"
+                  ]
+                },
+                "count": {
+                  "description": "The number of places.",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 4
+                }
+              },
+              "required": [
+                "picture",
+                "count"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "row"
+          ]
+        },
+        {
+          "description": "Cards of creatures, the cards of the kind cards labelled by names, each giving a value to every sign the scene names: the clues on them are \"has\", \"not\" and \"signs\", a condition of signs its card meets, and its goal \"whose\" or \"what\".",
+          "type": "object",
+          "properties": {
+            "signs": {
+              "description": "The signs the cards give values to, each with its values, as the kind cards names them: a colour, a pattern, eyes, horns, a hat, legs, a tail.",
+              "type": "array",
+              "items": {
+                "description": "A sign.",
+                "$ref": "#/$defs/sign",
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 10
+            },
+            "cards": {
+              "description": "The cards, as many as the names, 2 to 4, in the order the table lays them along its top.",
+              "type": "array",
+              "items": {
+                "description": "A card.",
+                "$ref": "#/$defs/creature",
+                "unevaluatedProperties": false
+              },
+              "minItems": 2,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "signs",
+            "cards"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "given": {
+      "description": "The pairs the scene gives, each by the name's ID with the thing's or the place's, each once: laid, and no move changes them. None where left out.",
+      "type": "object",
+      "propertyNames": {
+        "description": "A name.",
+        "$ref": "#/$defs/member-id"
+      },
+      "additionalProperties": {
+        "description": "Its thing or place.",
+        "$ref": "#/$defs/member"
+      },
+      "maxProperties": 4
+    },
+    "clues": {
+      "description": "The clues of the statement, 1 to 4, in its order, each by an ID of its own: on a table, the name has the thing, or has it not; on cards, also a card whose signs meet a condition; on a row, the name lives at one of the places or at none, next to another name or not.",
+      "type": "array",
+      "items": {
+        "description": "A clue.",
+        "oneOf": [
+          {
+            "description": "On a table: the name has the thing.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "has": {
+                "description": "The thing it has, by its ID.",
+                "$ref": "#/$defs/member-id"
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "has"
+            ]
+          },
+          {
+            "description": "On a table: the name has not the thing.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "not": {
+                "description": "The thing it has not, by its ID.",
+                "$ref": "#/$defs/member-id"
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "not"
+            ]
+          },
+          {
+            "description": "On a row: the name lives at one of the places, \"at the left end\" [\"1\"], \"at an end\" [\"1\", \"4\"].",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "at": {
+                "description": "The places, by their numbers.",
+                "type": "array",
+                "items": {
+                  "description": "A place, by its number.",
+                  "$ref": "#/$defs/place"
+                },
+                "minItems": 1,
+                "maxItems": 4,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "at"
+            ]
+          },
+          {
+            "description": "On a row: the name lives at none of the places.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "not-at": {
+                "description": "The places, by their numbers.",
+                "type": "array",
+                "items": {
+                  "description": "A place, by its number.",
+                  "$ref": "#/$defs/place"
+                },
+                "minItems": 1,
+                "maxItems": 4,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "not-at"
+            ]
+          },
+          {
+            "description": "On a row: the name lives next to the other.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "next-to": {
+                "description": "The other name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "next-to"
+            ]
+          },
+          {
+            "description": "On a row: the name does not live next to the other.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "not-next-to": {
+                "description": "The other name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "not-next-to"
+            ]
+          },
+          {
+            "description": "On cards of creatures: the name's card meets a condition of its signs.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "signs": {
+                "description": "The condition, as the kind cards gives one: a literal, {\"sign\": \"horns\", \"is\": \"no\"}, or literals joined, \"stripes but no tail\" an all of two.",
+                "$ref": "#/$defs/condition",
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "signs"
+            ]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "table": {
+      "description": "Whether the panel draws the table of names and things, its cells empty for the pen; it changes no rule. False where left out.",
+      "type": "boolean"
+    },
+    "words": {
+      "description": "The words of the box's options, in the lesson's language, by their IDs: \"untold\", \"It cannot be told\", and \"none\", \"Nobody\" or \"Nothing\", which is never an answer. Pip's box holds each one named.",
+      "type": "object",
+      "properties": {
+        "untold": {
+          "description": "The words of \"untold\", 1 to 32 characters, not only spaces.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "\\S"
+        },
+        "none": {
+          "description": "The words of \"none\", 1 to 32 characters, not only spaces.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "\\S"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "box": {
+      "description": "Pip's box, in the order it shows its items, each once, each its part \"box-<id>\": members of one group, who or what, by their IDs — beside a row, names or cards of numbers —, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.",
+      "type": "array",
+      "items": {
+        "description": "An item.",
+        "$ref": "#/$defs/item"
+      },
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true
+    },
+    "operations": {
+      "description": "The moves the scene plays beyond choose, which every scene plays.",
+      "type": "object",
+      "properties": {
+        "fill": {
+          "description": "A tap on a slot of the line of pairs, then on a member of Pip's box, which goes in the slot: the slots are those of the group into, the other than the box's, each but the members of a pair the scene gives.",
+          "type": "object",
+          "properties": {
+            "into": {
+              "description": "The group whose members have the slots: what, a slot under each thing for a name, or who, a slot beside each name for a thing.",
+              "enum": [
+                "who",
+                "what"
+              ]
+            }
+          },
+          "required": [
+            "into"
+          ],
+          "unevaluatedProperties": false
+        },
+        "suppose": {
+          "description": "The move of a fork's option, which supposes pairs and changes nothing else: the panel lays them faded with the pairs the core of constraints derives from them, and rings the places or cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with no thing or place. No parameters, and no goal beside it.",
+          "type": "object",
+          "unevaluatedProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "goal": {
+      "description": "The goal, a match asked by one member.",
+      "type": "object",
+      "properties": {
+        "match": {
+          "description": "A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: on a table, \"whose\", the name that has a thing, or \"what\", the thing a name has; on a row, \"at\", the name at a place, or \"place-of\", the place of a name. The key is the answer's part of Pip's box, which the box holds, or for \"place-of\" the place's number, whose card the box holds; \"untold\" where two matches that fit the clues answer apart, the box then holding \"untold\". A state meets it where the item chosen is the answer, or where every name has its thing or place and every clue holds, the answer told.",
+          "type": "object",
+          "properties": {
+            "whose": {
+              "description": "The thing whose name the goal asks, by its ID.",
+              "$ref": "#/$defs/member-id"
+            },
+            "what": {
+              "description": "The name whose thing the goal asks, by its ID.",
+              "$ref": "#/$defs/member-id"
+            },
+            "at": {
+              "description": "The place whose name the goal asks, by its number.",
+              "$ref": "#/$defs/place"
+            },
+            "place-of": {
+              "description": "The name whose place the goal asks, by its ID.",
+              "$ref": "#/$defs/member-id"
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "match"
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "who",
+    "what",
+    "clues",
+    "box"
+  ],
+  "allOf": [
+    {
+      "description": "Pip's box holds \"untold\" where the scene's words name it.",
+      "not": {
+        "description": "Words that name it beside a box without it.",
+        "properties": {
+          "words": {
+            "description": "Words that name it.",
+            "not": {
+              "description": "Words that do not name \"untold\".",
+              "propertyNames": {
+                "description": "Another ID.",
+                "not": {
+                  "const": "untold"
+                }
+              }
+            }
+          },
+          "box": {
+            "description": "A box without it.",
+            "not": {
+              "description": "Holding \"untold\".",
+              "contains": {
+                "description": "The word.",
+                "const": "untold"
+              }
+            }
+          }
+        },
+        "required": [
+          "words"
+        ]
+      }
+    },
+    {
+      "description": "Pip's box holds \"untold\" only where the scene's words name it.",
+      "not": {
+        "description": "A box that holds it beside words that do not name it.",
+        "properties": {
+          "box": {
+            "description": "Holding \"untold\".",
+            "contains": {
+              "description": "The word.",
+              "const": "untold"
+            }
+          },
+          "words": {
+            "description": "Words that do not name \"untold\".",
+            "propertyNames": {
+              "description": "Another ID.",
+              "not": {
+                "const": "untold"
+              }
+            }
+          }
+        },
+        "required": [
+          "box"
+        ]
+      }
+    },
+    {
+      "description": "Pip's box holds \"none\" where the scene's words name it.",
+      "not": {
+        "description": "Words that name it beside a box without it.",
+        "properties": {
+          "words": {
+            "description": "Words that name it.",
+            "not": {
+              "description": "Words that do not name \"none\".",
+              "propertyNames": {
+                "description": "Another ID.",
+                "not": {
+                  "const": "none"
+                }
+              }
+            }
+          },
+          "box": {
+            "description": "A box without it.",
+            "not": {
+              "description": "Holding \"none\".",
+              "contains": {
+                "description": "The word.",
+                "const": "none"
+              }
+            }
+          }
+        },
+        "required": [
+          "words"
+        ]
+      }
+    },
+    {
+      "description": "Pip's box holds \"none\" only where the scene's words name it.",
+      "not": {
+        "description": "A box that holds it beside words that do not name it.",
+        "properties": {
+          "box": {
+            "description": "Holding \"none\".",
+            "contains": {
+              "description": "The word.",
+              "const": "none"
+            }
+          },
+          "words": {
+            "description": "Words that do not name \"none\".",
+            "propertyNames": {
+              "description": "Another ID.",
+              "not": {
+                "const": "none"
+              }
+            }
+          }
+        },
+        "required": [
+          "box"
+        ]
+      }
+    },
+    {
+      "description": "On a row, its clues and its goal; on a table of things or of cards, its clues, its goal and a box with no card of a number.",
+      "oneOf": [
+        {
+          "description": "A row of places, with the clues and the goal of a row.",
+          "properties": {
+            "what": {
+              "description": "A row.",
+              "not": {
+                "description": "Things or cards.",
+                "anyOf": [
+                  {
+                    "description": "Things.",
+                    "type": "array"
+                  },
+                  {
+                    "description": "Cards.",
+                    "anyOf": [
+                      {
+                        "description": "\"cards\".",
+                        "properties": {
+                          "cards": {
+                            "description": "The member cards."
+                          }
+                        },
+                        "required": [
+                          "cards"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "clues": {
+              "description": "No clue of a table or of cards.",
+              "items": {
+                "description": "A clue.",
+                "not": {
+                  "description": "A clue of a table or of cards.",
+                  "anyOf": [
+                    {
+                      "description": "\"has\".",
+                      "properties": {
+                        "has": {
+                          "description": "The member has."
+                        }
+                      },
+                      "required": [
+                        "has"
+                      ]
+                    },
+                    {
+                      "description": "\"not\".",
+                      "properties": {
+                        "not": {
+                          "description": "The member not."
+                        }
+                      },
+                      "required": [
+                        "not"
+                      ]
+                    },
+                    {
+                      "description": "\"signs\".",
+                      "properties": {
+                        "signs": {
+                          "description": "The member signs."
+                        }
+                      },
+                      "required": [
+                        "signs"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "goal": {
+              "description": "No goal of a table.",
+              "properties": {
+                "match": {
+                  "description": "A question of a row.",
+                  "not": {
+                    "description": "A question of a table.",
+                    "anyOf": [
+                      {
+                        "description": "\"whose\".",
+                        "properties": {
+                          "whose": {
+                            "description": "The member whose."
+                          }
+                        },
+                        "required": [
+                          "whose"
+                        ]
+                      },
+                      {
+                        "description": "\"what\".",
+                        "properties": {
+                          "what": {
+                            "description": "The member what."
+                          }
+                        },
+                        "required": [
+                          "what"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "what"
+          ]
+        },
+        {
+          "description": "Things, with the clues, the goal and the box of a table.",
+          "properties": {
+            "what": {
+              "description": "Things.",
+              "type": "array"
+            },
+            "clues": {
+              "description": "No clue of other forms.",
+              "items": {
+                "description": "A clue.",
+                "not": {
+                  "description": "A clue of another form.",
+                  "anyOf": [
+                    {
+                      "description": "\"at\".",
+                      "properties": {
+                        "at": {
+                          "description": "The member at."
+                        }
+                      },
+                      "required": [
+                        "at"
+                      ]
+                    },
+                    {
+                      "description": "\"not-at\".",
+                      "properties": {
+                        "not-at": {
+                          "description": "The member not-at."
+                        }
+                      },
+                      "required": [
+                        "not-at"
+                      ]
+                    },
+                    {
+                      "description": "\"next-to\".",
+                      "properties": {
+                        "next-to": {
+                          "description": "The member next-to."
+                        }
+                      },
+                      "required": [
+                        "next-to"
+                      ]
+                    },
+                    {
+                      "description": "\"not-next-to\".",
+                      "properties": {
+                        "not-next-to": {
+                          "description": "The member not-next-to."
+                        }
+                      },
+                      "required": [
+                        "not-next-to"
+                      ]
+                    },
+                    {
+                      "description": "\"signs\".",
+                      "properties": {
+                        "signs": {
+                          "description": "The member signs."
+                        }
+                      },
+                      "required": [
+                        "signs"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "goal": {
+              "description": "No goal of a row.",
+              "properties": {
+                "match": {
+                  "description": "A question of a table.",
+                  "not": {
+                    "description": "A question of a row.",
+                    "anyOf": [
+                      {
+                        "description": "\"at\".",
+                        "properties": {
+                          "at": {
+                            "description": "The member at."
+                          }
+                        },
+                        "required": [
+                          "at"
+                        ]
+                      },
+                      {
+                        "description": "\"place-of\".",
+                        "properties": {
+                          "place-of": {
+                            "description": "The member place-of."
+                          }
+                        },
+                        "required": [
+                          "place-of"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              "unevaluatedProperties": false
+            },
+            "box": {
+              "description": "No card of a number.",
+              "items": {
+                "description": "An item.",
+                "not": {
+                  "description": "A card.",
+                  "type": "string",
+                  "pattern": "^[1-9]$"
+                }
+              }
+            }
+          },
+          "required": [
+            "what"
+          ]
+        },
+        {
+          "description": "Cards of creatures, with the clues of a table and of signs, the goal and the box of a table.",
+          "properties": {
+            "what": {
+              "description": "Cards of creatures.",
+              "anyOf": [
+                {
+                  "description": "\"cards\".",
+                  "properties": {
+                    "cards": {
+                      "description": "The member cards."
+                    }
+                  },
+                  "required": [
+                    "cards"
+                  ]
+                }
+              ],
+              "not": {
+                "description": "Things.",
+                "type": "array"
+              }
+            },
+            "clues": {
+              "description": "No clue of other forms.",
+              "items": {
+                "description": "A clue.",
+                "not": {
+                  "description": "A clue of another form.",
+                  "anyOf": [
+                    {
+                      "description": "\"at\".",
+                      "properties": {
+                        "at": {
+                          "description": "The member at."
+                        }
+                      },
+                      "required": [
+                        "at"
+                      ]
+                    },
+                    {
+                      "description": "\"not-at\".",
+                      "properties": {
+                        "not-at": {
+                          "description": "The member not-at."
+                        }
+                      },
+                      "required": [
+                        "not-at"
+                      ]
+                    },
+                    {
+                      "description": "\"next-to\".",
+                      "properties": {
+                        "next-to": {
+                          "description": "The member next-to."
+                        }
+                      },
+                      "required": [
+                        "next-to"
+                      ]
+                    },
+                    {
+                      "description": "\"not-next-to\".",
+                      "properties": {
+                        "not-next-to": {
+                          "description": "The member not-next-to."
+                        }
+                      },
+                      "required": [
+                        "not-next-to"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "goal": {
+              "description": "No goal of a row.",
+              "properties": {
+                "match": {
+                  "description": "A question of a table.",
+                  "not": {
+                    "description": "A question of a row.",
+                    "anyOf": [
+                      {
+                        "description": "\"at\".",
+                        "properties": {
+                          "at": {
+                            "description": "The member at."
+                          }
+                        },
+                        "required": [
+                          "at"
+                        ]
+                      },
+                      {
+                        "description": "\"place-of\".",
+                        "properties": {
+                          "place-of": {
+                            "description": "The member place-of."
+                          }
+                        },
+                        "required": [
+                          "place-of"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              "unevaluatedProperties": false
+            },
+            "box": {
+              "description": "No card of a number.",
+              "items": {
+                "description": "An item.",
+                "not": {
+                  "description": "A card.",
+                  "type": "string",
+                  "pattern": "^[1-9]$"
+                }
+              }
+            }
+          },
+          "required": [
+            "what"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "No goal where the scene plays suppose, whose moves the search lists none of.",
+      "not": {
+        "description": "Suppose beside a goal.",
+        "properties": {
+          "operations": {
+            "description": "Allowing suppose.",
+            "not": {
+              "properties": {
+                "suppose": {
+                  "description": "suppose left out.",
+                  "not": {}
+                }
+              }
+            }
+          },
+          "goal": {
+            "description": "A goal given."
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
+        ]
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "member-id": {
+      "description": "The ID of a member of who or what: kebab-case, at most 12 characters, once in both groups, never \"untold\" or \"none\", which the words keep; its part in Pip's box is \"box-<id>\".",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12,
+      "not": {
+        "description": "The words' IDs.",
+        "enum": [
+          "untold",
+          "none"
+        ]
+      }
+    },
+    "clue-id": {
+      "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 24,
+      "not": {
+        "description": "A word the kind names its own clues by.",
+        "enum": [
+          "given",
+          "one-each"
+        ]
+      }
+    },
+    "place": {
+      "description": "A place of a row, by its number from the left, \"1\" to \"4\".",
+      "type": "string",
+      "pattern": "^(1|2|3|4)$"
+    },
+    "member": {
+      "description": "A member of who or what by its ID, or a place of a row by its number.",
+      "anyOf": [
+        {
+          "description": "A member.",
+          "$ref": "#/$defs/member-id"
+        },
+        {
+          "description": "A place.",
+          "$ref": "#/$defs/place"
+        }
+      ]
+    },
+    "name": {
+      "description": "A name: its ID, the name in the lesson's language, which the table writes at the head of its row, and a picture or none.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The name's ID.",
+          "$ref": "#/$defs/member-id"
+        },
+        "name": {
+          "description": "The name, as \"Kit\", not only spaces.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "\\S"
+        },
+        "picture": {
+          "description": "A picture beside the name.",
+          "enum": [
+            "balloon",
+            "bell",
+            "bicycle",
+            "boat",
+            "bus",
+            "car",
+            "drum",
+            "flag",
+            "gift",
+            "helicopter",
+            "kite",
+            "robot",
+            "ship",
+            "teddy-bear",
+            "tractor",
+            "trophy",
+            "trumpet",
+            "dress",
+            "t-shirt",
+            "lemon",
+            "pear",
+            "maple-leaf",
+            "rock",
+            "shell",
+            "house",
+            "tent",
+            "juice-box",
+            "girl",
+            "boy",
+            "bear",
+            "camel",
+            "chick",
+            "cow",
+            "crab",
+            "duck",
+            "elephant",
+            "fox",
+            "frog",
+            "giraffe",
+            "goat",
+            "grasshopper",
+            "hedgehog",
+            "kangaroo",
+            "koala",
+            "monkey",
+            "owl",
+            "panda",
+            "pig",
+            "rabbit",
+            "sheep",
+            "tiger",
+            "zebra",
+            "egg",
+            "cake",
+            "pie",
+            "apple",
+            "banana",
+            "peach",
+            "strawberry",
+            "hat",
+            "boot",
+            "scarf",
+            "rocket",
+            "nesting-doll",
+            "guitar",
+            "basketball",
+            "brick",
+            "cat",
+            "mouse",
+            "alarm-clock",
+            "paperclip",
+            "key",
+            "pencil",
+            "crayon",
+            "ruler",
+            "carrot",
+            "pineapple",
+            "teapot",
+            "cup",
+            "spoon",
+            "basket",
+            "melon",
+            "potato",
+            "cucumber",
+            "onion",
+            "book",
+            "notebook",
+            "green-apple",
+            "kiwi",
+            "mango",
+            "watermelon",
+            "tomato",
+            "croissant",
+            "doughnut",
+            "rose",
+            "football",
+            "volleyball",
+            "tennis-ball",
+            "scooter",
+            "bee",
+            "bird",
+            "butterfly",
+            "fish",
+            "hen",
+            "horse",
+            "parrot",
+            "swan",
+            "cupcake",
+            "lollipop",
+            "umbrella",
+            "cap",
+            "yo-yo",
+            "turtle",
+            "tulip",
+            "sunflower",
+            "castle",
+            "island",
+            "mountain",
+            "aubergine",
+            "broccoli",
+            "corn",
+            "garlic",
+            "mushroom",
+            "pepper",
+            "bread",
+            "clover",
+            "cactus",
+            "penguin",
+            "snail",
+            "blueberries",
+            "cherries",
+            "coconut",
+            "grapes",
+            "biscuit",
+            "cheese",
+            "honey",
+            "milk",
+            "pizza",
+            "cloud",
+            "fir-tree",
+            "rainbow",
+            "snowflake",
+            "sun",
+            "dog",
+            "dolphin",
+            "octopus",
+            "whale",
+            "gloves",
+            "socks",
+            "lion",
+            "bucket",
+            "candle",
+            "crown",
+            "lantern",
+            "lorry",
+            "ladybird",
+            "palm-tree",
+            "puzzle-piece",
+            "tree",
+            "snowman",
+            "moon",
+            "glasses",
+            "shoe",
+            "backpack",
+            "ring",
+            "button",
+            "aeroplane",
+            "cherry",
+            "nut",
+            "log",
+            "star",
+            "envelope",
+            "chestnut",
+            "flower",
+            "saucer",
+            "daisy"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "creature": {
+      "description": "A card of a creature: its ID, the name it is labelled by, and the value it gives each sign of the scene, every one.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The card's ID.",
+          "$ref": "#/$defs/member-id"
+        },
+        "name": {
+          "description": "The name the card is labelled by, as \"A\" or \"Zog\", not only spaces.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "\\S"
+        },
+        "signs": {
+          "description": "The value the card gives each sign of the scene, by the sign's ID.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A sign's ID.",
+            "$ref": "#/$defs/sign-id"
+          },
+          "additionalProperties": {
+            "description": "The value's ID.",
+            "$ref": "#/$defs/sign-id"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "signs"
+      ]
+    },
+    "sign-id": {
+      "description": "The ID of a sign, a value or a column, in kebab-case.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,23}$"
+    },
+    "sign": {
+      "description": "A sign, its label and its values.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The sign's ID, each once in the scene.",
+          "$ref": "#/$defs/sign-id"
+        },
+        "label": {
+          "description": "The sign's name, as colour.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "values": {
+          "description": "The values a card may give the sign.",
+          "type": "array",
+          "items": {
+            "description": "A value.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The value's ID, each once in its sign.",
+                "$ref": "#/$defs/sign-id"
+              },
+              "label": {
+                "description": "The value's words, as blue or two eyes.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "values"
+      ]
+    },
+    "condition": {
+      "description": "A condition of signs: a sign has a value, or any other; or conditions joined, all of them or any.",
+      "type": "object",
+      "oneOf": [
+        {
+          "description": "A literal that holds where a card gives the sign this value.",
+          "properties": {
+            "sign": {
+              "description": "The sign, by its ID.",
+              "$ref": "#/$defs/sign-id"
+            },
+            "is": {
+              "description": "The value, by its ID.",
+              "$ref": "#/$defs/sign-id"
+            }
+          },
+          "required": [
+            "sign",
+            "is"
+          ]
+        },
+        {
+          "description": "A literal that holds where a card gives the sign any value but this one.",
+          "properties": {
+            "sign": {
+              "description": "The sign, by its ID.",
+              "$ref": "#/$defs/sign-id"
+            },
+            "not": {
+              "description": "The value, by its ID.",
+              "$ref": "#/$defs/sign-id"
+            }
+          },
+          "required": [
+            "sign",
+            "not"
+          ]
+        },
+        {
+          "description": "Every condition holds.",
+          "properties": {
+            "all": {
+              "description": "The conditions joined.",
+              "type": "array",
+              "items": {
+                "description": "A condition.",
+                "$ref": "#/$defs/condition",
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "description": "At least one condition holds.",
+          "properties": {
+            "any": {
+              "description": "The conditions joined.",
+              "type": "array",
+              "items": {
+                "description": "A condition.",
+                "$ref": "#/$defs/condition",
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "any"
+          ]
+        }
+      ]
+    },
+    "thing": {
+      "description": "A thing: its ID, and how it looks — a bead, a shape, a card with a number or a picture —, as line's things look.",
+      "properties": {
+        "id": {
+          "description": "The thing's ID.",
+          "$ref": "#/$defs/member-id"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "oneOf": [
+        {
+          "description": "A bead of a colour.",
+          "type": "object",
+          "properties": {
+            "bead": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "bead"
+          ]
+        },
+        {
+          "description": "A shape of a colour.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "The shape.",
+              "enum": [
+                "circle",
+                "square",
+                "triangle",
+                "diamond",
+                "star",
+                "moon",
+                "heart"
+              ]
+            },
+            "color": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "shape",
+            "color"
+          ]
+        },
+        {
+          "description": "A card with a number in figures.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "dots": {
+              "description": "Not in dots; the same where left out.",
+              "const": false
+            }
+          },
+          "required": [
+            "card"
+          ]
+        },
+        {
+          "description": "A card with a number in dots, at most what a child counts at a glance.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "dots": {
+              "description": "In dots.",
+              "const": true
+            }
+          },
+          "required": [
+            "card",
+            "dots"
+          ]
+        },
+        {
+          "description": "A picture of the set, with a name where it is a child or an animal of a queue.",
+          "type": "object",
+          "properties": {
+            "picture": {
+              "description": "The picture.",
+              "enum": [
+                "balloon",
+                "bell",
+                "bicycle",
+                "boat",
+                "bus",
+                "car",
+                "drum",
+                "flag",
+                "gift",
+                "helicopter",
+                "kite",
+                "robot",
+                "ship",
+                "teddy-bear",
+                "tractor",
+                "trophy",
+                "trumpet",
+                "dress",
+                "t-shirt",
+                "lemon",
+                "pear",
+                "maple-leaf",
+                "rock",
+                "shell",
+                "house",
+                "tent",
+                "juice-box",
+                "girl",
+                "boy",
+                "bear",
+                "camel",
+                "chick",
+                "cow",
+                "crab",
+                "duck",
+                "elephant",
+                "fox",
+                "frog",
+                "giraffe",
+                "goat",
+                "grasshopper",
+                "hedgehog",
+                "kangaroo",
+                "koala",
+                "monkey",
+                "owl",
+                "panda",
+                "pig",
+                "rabbit",
+                "sheep",
+                "tiger",
+                "zebra",
+                "egg",
+                "cake",
+                "pie",
+                "apple",
+                "banana",
+                "peach",
+                "strawberry",
+                "hat",
+                "boot",
+                "scarf",
+                "rocket",
+                "nesting-doll",
+                "guitar",
+                "basketball",
+                "brick",
+                "cat",
+                "mouse",
+                "alarm-clock",
+                "paperclip",
+                "key",
+                "pencil",
+                "crayon",
+                "ruler",
+                "carrot",
+                "pineapple",
+                "teapot",
+                "cup",
+                "spoon",
+                "basket",
+                "melon",
+                "potato",
+                "cucumber",
+                "onion",
+                "book",
+                "notebook",
+                "green-apple",
+                "kiwi",
+                "mango",
+                "watermelon",
+                "tomato",
+                "croissant",
+                "doughnut",
+                "rose",
+                "football",
+                "volleyball",
+                "tennis-ball",
+                "scooter",
+                "bee",
+                "bird",
+                "butterfly",
+                "fish",
+                "hen",
+                "horse",
+                "parrot",
+                "swan",
+                "cupcake",
+                "lollipop",
+                "umbrella",
+                "cap",
+                "yo-yo",
+                "turtle",
+                "tulip",
+                "sunflower",
+                "castle",
+                "island",
+                "mountain",
+                "aubergine",
+                "broccoli",
+                "corn",
+                "garlic",
+                "mushroom",
+                "pepper",
+                "bread",
+                "clover",
+                "cactus",
+                "penguin",
+                "snail",
+                "blueberries",
+                "cherries",
+                "coconut",
+                "grapes",
+                "biscuit",
+                "cheese",
+                "honey",
+                "milk",
+                "pizza",
+                "cloud",
+                "fir-tree",
+                "rainbow",
+                "snowflake",
+                "sun",
+                "dog",
+                "dolphin",
+                "octopus",
+                "whale",
+                "gloves",
+                "socks",
+                "lion",
+                "bucket",
+                "candle",
+                "crown",
+                "lantern",
+                "lorry",
+                "ladybird",
+                "palm-tree",
+                "puzzle-piece",
+                "tree",
+                "snowman",
+                "moon",
+                "glasses",
+                "shoe",
+                "backpack",
+                "ring",
+                "button",
+                "aeroplane",
+                "cherry",
+                "nut",
+                "log",
+                "star",
+                "envelope",
+                "chestnut",
+                "flower",
+                "saucer",
+                "daisy"
+              ]
+            },
+            "name": {
+              "description": "The name under the picture, in the module's language, as \"Eva\", not only spaces; none where left out.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "picture"
+          ]
+        }
+      ]
+    },
+    "item": {
+      "description": "An item of Pip's box: a member by its ID, beside a row a card of a number by the number, or words by their ID.",
+      "anyOf": [
+        {
+          "description": "A member.",
+          "$ref": "#/$defs/member-id"
+        },
+        {
+          "description": "A card of a number, the option of a place's number.",
+          "type": "string",
+          "pattern": "^[1-9]$"
+        },
+        {
+          "description": "The words of the box.",
+          "enum": [
+            "untold",
+            "none"
+          ]
+        }
+      ]
+    },
+    "move": {
+      "description": "A member of Pip's box put in a slot, a tap on the slot and then on the member; a tap on an item of the box with no slot chosen; or pairs supposed, the move of a fork's option.",
+      "oneOf": [
+        {
+          "description": "A member of the box put in a slot, in place of the one there; the member leaves the slot it was in, so the pairs stay one to one.",
+          "type": "object",
+          "properties": {
+            "fill": {
+              "description": "The slot and the member.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The slot, by the ID of the member it stands for.",
+                  "$ref": "#/$defs/member"
+                },
+                "thing": {
+                  "description": "The member of the box.",
+                  "$ref": "#/$defs/member-id"
+                }
+              },
+              "required": [
+                "at",
+                "thing"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "fill"
+          ]
+        },
+        {
+          "description": "A tap on an item of the box with no slot chosen: the one chosen tapped again is let go.",
+          "type": "object",
+          "properties": {
+            "choose": {
+              "description": "The item.",
+              "$ref": "#/$defs/item"
+            }
+          },
+          "required": [
+            "choose"
+          ]
+        },
+        {
+          "description": "Pairs supposed, the move of a fork's option, in place of those supposed before; it changes nothing else.",
+          "type": "object",
+          "properties": {
+            "suppose": {
+              "description": "The pairs.",
+              "type": "object",
+              "properties": {
+                "pairs": {
+                  "description": "One or more pairs, each by the name's ID with the thing's or the place's, no member of a pair the scene gives and no thing or place twice.",
+                  "type": "object",
+                  "propertyNames": {
+                    "description": "A name.",
+                    "$ref": "#/$defs/member-id"
+                  },
+                  "additionalProperties": {
+                    "description": "Its thing or place.",
+                    "$ref": "#/$defs/member"
+                  },
+                  "minProperties": 1,
+                  "maxProperties": 4
+                }
+              },
+              "required": [
+                "pairs"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "suppose"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "description": "The pairs fill made, where the scene plays fill, the item of the box chosen, and the pairs supposed, where the scene plays suppose.",
+      "type": "object",
+      "properties": {
+        "pairs": {
+          "description": "The pairs fill made, each by the name's ID with the thing's, the names sorted; none of a pair the scene gives.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A name.",
+            "$ref": "#/$defs/member-id"
+          },
+          "additionalProperties": {
+            "description": "Its thing or place.",
+            "$ref": "#/$defs/member"
+          },
+          "maxProperties": 4
+        },
+        "chosen": {
+          "description": "The item chosen, or null where none is.",
+          "anyOf": [
+            {
+              "description": "The item.",
+              "$ref": "#/$defs/item"
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        },
+        "supposed": {
+          "description": "Where the scene plays suppose, the pairs supposed last, or null where none are.",
+          "oneOf": [
+            {
+              "description": "The pairs supposed.",
+              "type": "object",
+              "properties": {
+                "pairs": {
+                  "description": "The pairs, the names sorted.",
+                  "type": "object",
+                  "propertyNames": {
+                    "description": "A name.",
+                    "$ref": "#/$defs/member-id"
+                  },
+                  "additionalProperties": {
+                    "description": "Its thing or place.",
+                    "$ref": "#/$defs/member"
+                  },
+                  "minProperties": 1,
+                  "maxProperties": 4
+                }
+              },
+              "required": [
+                "pairs"
+              ]
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "chosen"
+      ]
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: the part of Pip's box that answers, read off the scene by the core of constraints, or the number of a name's place; or untold, where two matches that fit the clues answer apart.",
+      "oneOf": [
+        {
+          "description": "The number of the place the goal asks of a name, from the left.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        {
+          "description": "The part of Pip's box that holds the answer, the one ID of the key.",
+          "type": "array",
+          "items": {
+            "description": "A part of the box, \"box-<id>\".",
+            "type": "string",
+            "pattern": "^box-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        {
+          "description": "The scene's clues leave the answer open: two of their solutions answer apart.",
+          "const": "untold"
+        }
+      ]
+    }
+  }
+}

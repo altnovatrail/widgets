@@ -1,0 +1,173 @@
+{
+  "description": "The task legs-and-ears-rabbits-ducks-four-animals: rabbits and ducks napping behind a fence, 4 animals and 14 legs, 4 legs to a rabbit and 2 to a duck. The goal heads of the ducks asks how many heads stay ducks, 1: every head given 2 legs leaves 6, so 3 heads grow into rabbits. The scene lets the heads grow, as a task of Сам lets the child give out the spare legs; the options are the task's key and its four trap values. The heads grown one by one make the whole and meet the goal; a trap chosen then meets none, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "rabbit": {
+          "picture": "rabbit",
+          "parts": 4,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 4,
+            "kinds": ["duck", "rabbit"]
+          }
+        }
+      ],
+      "whole": 14,
+      "options": [
+        {
+          "id": "1",
+          "label": "1"
+        },
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        }
+      ]
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "fence",
+        "of": "duck"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "fence": {
+          "duck": 4,
+          "rabbit": 0
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 3,
+              "rabbit": 1
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 2,
+              "rabbit": 2
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 1,
+              "rabbit": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 1,
+              "rabbit": 3
+            }
+          },
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 1,
+              "rabbit": 3
+            }
+          },
+          "chosen": "1"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "things": ["fence-1", "fence-2", "fence-3", "fence-4"],
+      "each": [2, 2, 2, 2],
+      "left": 6,
+      "steps": [2, 4, 6]
+    }
+  }
+}

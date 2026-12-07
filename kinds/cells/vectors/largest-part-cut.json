@@ -1,0 +1,26 @@
+{
+  "description": "An invalid goal of the largest part: the scene allows a cut, which only parts the sheet more, so the key would be the sheet uncut whatever the statement asks. The kind names the error at the goal and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "largest_part": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/largest_part",
+        "message": "the scene allows the operation cut: the goal reads the parts the sheet's walls and holes make, which no move changes"
+      }
+    ]
+  }
+}

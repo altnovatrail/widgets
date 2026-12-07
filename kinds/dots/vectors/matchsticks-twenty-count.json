@@ -1,0 +1,52 @@
+{
+  "description": "The task twenty-count: the number 20 laid with sticks, how many sticks are on the table? Its key, 11, and its traps laid as Pip's box. The 2 is five sticks and the 0 six.",
+  "scene": {
+    "text": "20",
+    "box": [5, 20, 6, 2, 11],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "sticks"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 11
+        },
+        "state": {
+          "chosen": 11
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "symbols": [
+        ["s1:top", "s1:upper-right", "s1:middle", "s1:lower-left", "s1:bottom"],
+        [
+          "s2:top",
+          "s2:upper-left",
+          "s2:upper-right",
+          "s2:lower-left",
+          "s2:lower-right",
+          "s2:bottom"
+        ]
+      ]
+    }
+  }
+}

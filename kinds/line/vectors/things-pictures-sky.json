@@ -1,0 +1,65 @@
+{
+  "description": "The drawing's gallery of pictures, the stickers of the sky, the snowman, the trees and the log the sheets of the topics of positions and rows and columns and a walk of rules hold. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "cloud": {
+          "picture": "cloud"
+        },
+        "rainbow": {
+          "picture": "rainbow"
+        },
+        "snowflake": {
+          "picture": "snowflake"
+        },
+        "sun": {
+          "picture": "sun"
+        },
+        "moon": {
+          "picture": "moon"
+        },
+        "snowman": {
+          "picture": "snowman"
+        },
+        "fir-tree": {
+          "picture": "fir-tree"
+        },
+        "tree": {
+          "picture": "tree"
+        },
+        "palm-tree": {
+          "picture": "palm-tree"
+        },
+        "log": {
+          "picture": "log"
+        }
+      },
+      "holds": [
+        "cloud",
+        "rainbow",
+        "snowflake",
+        "sun",
+        "moon",
+        "snowman",
+        "fir-tree",
+        "tree",
+        "palm-tree",
+        "log"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

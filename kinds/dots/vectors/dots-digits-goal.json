@@ -1,0 +1,22 @@
+{
+  "description": "The symbols of a text make no figure: a count of squares is refused, as a count of triangles and a row are.",
+  "scene": {
+    "text": "8",
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/count/of",
+        "message": "sticks: the symbols of a text make no figure"
+      }
+    ]
+  }
+}

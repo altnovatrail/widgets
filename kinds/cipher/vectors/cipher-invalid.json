@@ -1,0 +1,47 @@
+{
+  "description": "What the kind refuses as it reads, each with its path: a sign of no form, a sign alike another, a line of two characters, a line of a code another has, a code of a sign no ID names, slots beside no word, a box of words and strips, a member no scene has.",
+  "scene": {
+    "signs": {
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "heart-red2": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "blob": {
+        "blob": true
+      },
+      "dot": {
+        "mark": "dot"
+      }
+    },
+    "key": [
+      {
+        "value": "A",
+        "code": ["dot"]
+      }
+    ],
+    "shown": 1
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/shown",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/signs/heart-red2",
+        "message": "a sign that looks like no sign before it"
+      },
+      {
+        "path": "/signs/blob",
+        "message": "a sign: a shape of a colour, an arrow, a digit or a mark"
+      }
+    ]
+  }
+}

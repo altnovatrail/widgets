@@ -1,0 +1,79 @@
+{
+  "description": "The task patterns-bus-bicycle-tractor: toys in a row, bus, bicycle, tractor, bus, bicycle, tractor and a \"?\", the part of three shown whole twice; the box holds the task's five options. The key is the bus, its part of the box, the task's key; a tap on the tractor, the toy just before, meets nothing, a tap on the bus meets the goal.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "things": {
+        "bus": {
+          "picture": "bus"
+        },
+        "bicycle": {
+          "picture": "bicycle"
+        },
+        "tractor": {
+          "picture": "tractor"
+        },
+        "ship": {
+          "picture": "ship"
+        },
+        "helicopter": {
+          "picture": "helicopter"
+        }
+      },
+      "holds": ["bus", "bicycle", "tractor", "bus", "bicycle", "tractor", "?"],
+      "box": ["bicycle", "bus", "tractor", "ship", "helicopter"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "tractor"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "tractor"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "bus"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "bus"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-bus"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "part": ["bus", "bicycle", "tractor"],
+        "copies": [1, 4]
+      },
+      "row": ["bus", "bicycle", "tractor", "bus", "bicycle", "tractor", "bus"]
+    }
+  }
+}

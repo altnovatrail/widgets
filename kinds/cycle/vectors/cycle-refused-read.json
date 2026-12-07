@@ -1,0 +1,22 @@
+{
+  "description": "A goal that reads a clock at 6:22: a clock a goal reads is on the hour or at half past, the times of the topic, and any other minute is a clock only to look at or to choose. Refused at the goal's clock.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [{ "id": "A", "time": "6:22" }],
+      "rows": [["A"]]
+    },
+    "goal": { "read": { "clock": "A" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/read/clock",
+        "message": "a clock of the dial that shows a time on the hour or at half past"
+      }
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "description": "The task views-hana-draws-a-side: two rows, the back row 0, 1 and 3 cubes, the front row 2, 1 and 0; Hana's drawing, no side named, columns of 3 and 2. Two columns are a side; from the left the back row comes first, its tallest tower 3, then the front row's 2, left. From the right the columns are 2 and 3, and right, the trap wrong-side-view, meets nothing. The options are sides in words in Pip's box, in the task's order: front, back, right, top, left.",
+  "scene": {
+    "building": {
+      "rows": [[0, 1, 3], [2, 1, 0]]
+    },
+    "views": [
+      {
+        "id": "hana",
+        "shows": [3, 2],
+        "label": "Hana's drawing"
+      }
+    ],
+    "box": [
+      {
+        "id": "front",
+        "side": "front"
+      },
+      {
+        "id": "back",
+        "side": "back"
+      },
+      {
+        "id": "right",
+        "side": "right"
+      },
+      {
+        "id": "top",
+        "side": "top"
+      },
+      {
+        "id": "left",
+        "side": "left"
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "front",
+      "left": "left",
+      "back": "back",
+      "right": "right",
+      "top": "top"
+    },
+    "goal": {
+      "side": "hana"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "right"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "right",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "left"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "left",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-left"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["back-3", "front-1"],
+      "others": ["back-2", "front-2"]
+    }
+  }
+}

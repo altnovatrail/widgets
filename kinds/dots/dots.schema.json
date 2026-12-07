@@ -1,0 +1,2031 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.5/dots.schema.json",
+  "title": "A scene of the widget kind dots",
+  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides; Pip's box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "points": {
+      "description": "The points, by name, each at a place of its own: where two lines meet or cross, a line's ends, and any point a line is to be cut at. Every point is on a line.",
+      "type": "object",
+      "propertyNames": {
+        "description": "A point's name.",
+        "$ref": "#/$defs/point"
+      },
+      "additionalProperties": {
+        "description": "The point's place: x to the right, then y down.",
+        "type": "array",
+        "items": {
+          "description": "A coordinate.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minProperties": 2,
+      "maxProperties": 40
+    },
+    "lines": {
+      "description": "The lines, each straight through two or more points in its order. A line names every point that lies on it; two lines meet or cross only at a point both name, and no two draw one stretch.",
+      "type": "array",
+      "items": {
+        "description": "A line: its points from one end to the other.",
+        "type": "array",
+        "items": {
+          "description": "A point of the line.",
+          "$ref": "#/$defs/point"
+        },
+        "minItems": 2,
+        "maxItems": 25,
+        "uniqueItems": true
+      },
+      "minItems": 1,
+      "maxItems": 40
+    },
+    "paper": {
+      "description": "A sheet of squared paper in place of the points and the lines, as a shape cut from it: the kind draws the sides of its cells, a cell's side 1, and each cell is a piece. A point at a corner of a cell is named by the letter of its row of points, from A at the top, and its place along the row, from 0: \"B3\".",
+      "type": "object",
+      "properties": {
+        "across": {
+          "description": "How many cells the sheet is across.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "down": {
+          "description": "How many cells the sheet is down.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "out": {
+          "description": "The places left out, each once and each on the sheet, never every one: such a place is no piece, among cells too. None where left out.",
+          "type": "array",
+          "items": {
+            "description": "A place left out: how many cells from the left, then from the top, from 0.",
+            "type": "array",
+            "items": {
+              "description": "A count of cells.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 11
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "maxItems": 143,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "across",
+        "down"
+      ],
+      "unevaluatedProperties": false
+    },
+    "lattice": {
+      "description": "A lattice in place of the points and the lines: of pegs, or of the dots of dot paper, with the bands on it, or of points with sticks on its sides. A peg is [x, y], from 0 at the left and at the top; a point of sticks is \"x.y\", counted the same.",
+      "type": "object",
+      "properties": {
+        "across": {
+          "description": "How many pegs or points the lattice is across.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 13
+        },
+        "down": {
+          "description": "How many pegs or points the lattice is down.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 13
+        },
+        "look": {
+          "description": "How a lattice of bands looks, which says it: pegs with rubber bands round them, or dot paper with shapes drawn on it. A lattice of sticks says none: the sticks alone are drawn.",
+          "enum": [
+            "pegs",
+            "dots"
+          ]
+        }
+      },
+      "required": [
+        "across",
+        "down"
+      ],
+      "unevaluatedProperties": false
+    },
+    "sticks": {
+      "description": "The sticks on the sides of the lattice as the scene is given, each one step long, by its place: its two neighbouring points, the one nearer the top left first, \"2.0-2.1\". A stick or an empty place is the part of that name, and a cell the part \"cell-<x>.<y>\" by its top left point.",
+      "type": "array",
+      "items": {
+        "description": "A place.",
+        "$ref": "#/$defs/place"
+      },
+      "minItems": 1,
+      "maxItems": 312,
+      "uniqueItems": true
+    },
+    "empty": {
+      "description": "The empty places, drawn dashed: where a stick was taken away, or room for a row that grows. None holds a stick as the scene is given. None where left out.",
+      "type": "array",
+      "items": {
+        "description": "A place.",
+        "$ref": "#/$defs/place"
+      },
+      "minItems": 1,
+      "maxItems": 312,
+      "uniqueItems": true
+    },
+    "bands": {
+      "description": "The bands on the lattice, in the order the scene shows them, each of an ID and a colour of its own. No band touches or crosses itself or another, and none lies inside another.",
+      "type": "array",
+      "items": {
+        "description": "A band: a closed line round the pegs it turns at.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The band's ID: its part is \"band-<id>\", a side of it \"band-<id>:<n>\".",
+            "$ref": "#/$defs/band"
+          },
+          "color": {
+            "description": "The band's colour, by its name.",
+            "enum": [
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "blue",
+              "purple",
+              "pink"
+            ]
+          },
+          "corners": {
+            "description": "The pegs the band turns at, in order round it, each a peg of the lattice; a peg on a straight side is no corner. A side is numbered from 1, the first from the first corner to the second.",
+            "type": "array",
+            "items": {
+              "description": "A peg: how many from the left, then from the top, from 0.",
+              "type": "array",
+              "items": {
+                "description": "A count of pegs.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3,
+            "maxItems": 8,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "color",
+          "corners"
+        ],
+        "unevaluatedProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "text": {
+      "description": "A text of digits and signs in place of every other way to draw, each symbol laid with sticks as a digital clock draws it, one after the other. A symbol is the part \"s<n>\" by its place in the text from 1, and a place of a stick in it \"s<n>:<place>\": a digit's top, upper-left, upper-right, middle, lower-left, lower-right and bottom; a plus's across and upright; a minus's across; an equals's upper and lower.",
+      "$ref": "#/$defs/text"
+    },
+    "box": {
+      "description": "Pip's box: the things a learner chooses among, in the order the box shows them, each once: numbers, or sums beside a text that is a sum. With a count, it holds the count; with one stick moved, the one thing that it makes.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "oneOf": [
+        {
+          "description": "A box of numbers.",
+          "type": "array",
+          "items": {
+            "description": "A number of the box.",
+            "$ref": "#/$defs/number"
+          }
+        },
+        {
+          "description": "A box of sums.",
+          "type": "array",
+          "items": {
+            "description": "A sum of the box: its part is \"box-<id>\".",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The sum's ID, its own in the box.",
+                "$ref": "#/$defs/thing"
+              },
+              "sum": {
+                "description": "The sum, its own in the box: a text with its =, true or not, as an option of a task gives it with its spaces left out.",
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)([+-](0|[1-9][0-9]*))*=(0|[1-9][0-9]*)([+-](0|[1-9][0-9]*))*$",
+                "maxLength": 8
+              }
+            },
+            "required": [
+              "id",
+              "sum"
+            ],
+            "unevaluatedProperties": false
+          }
+        }
+      ]
+    },
+    "operations": {
+      "description": "The operations the scene plays, by their names; none where it plays none.",
+      "type": "object",
+      "properties": {
+        "pick": {
+          "description": "A tap on a piece shades it, and on a shaded one lets it go; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "keep": {
+          "description": "A tap on the empty copy keeps the pieces shaded as a copy and lets them go, and a tap on a copy lets it go; the scene plays pick; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "check": {
+          "description": "A move lays the sides and the square corners of the bands it names, in place of any laid before, and lets go the very bands laid; the scene has bands, and no goal of triangles; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "lay": {
+          "description": "A tap on an empty place lays a stick there, which stays; the scene has empty places, or a text, whose every place with no stick is one; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "move": {
+          "description": "A stick of a digit is lifted and put on a place with no stick of the same number, the digits that stand side by side; the scene has a text; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "choose": {
+          "description": "A tap on a thing of Pip's box chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "goal": {
+      "description": "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure of the shape and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved or a text to reach.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "description": "What to count.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "Figures of a shape, a triangle never on a scene of sticks and none on a text; or sticks, on a scene of sticks or on a text alone.",
+              "enum": [
+                "triangle",
+                "square",
+                "sticks"
+              ]
+            },
+            "in": {
+              "description": "Where they are counted, on a scene of bands, which names it: among the bands, each a figure by its corners.",
+              "const": "bands"
+            },
+            "row": {
+              "description": "With a count of sticks: how many squares side by side the row has whose sticks are counted, 3 for each square and 1 more, in place of the sticks that lie. The scene's sticks are such a row, of one square or more and of no more than asked.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
+        },
+        "move-one": {
+          "description": "Which thing of the box one stick moved makes, of the text as given: a number of a text of digits alone, a sum that is true of a sum. The stick moves within one number, as the operation move has it. Every stick is tried in every empty place of every symbol: the box holds one thing so made and no more, and a stick moved within one number makes it. A state meets the goal where that thing is chosen. No members.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "reach": {
+          "description": "The fewest sticks moved and laid that make the text read as another. A state meets the goal where its sticks read as that text, however many were moved.",
+          "type": "object",
+          "properties": {
+            "text": {
+              "description": "The text to reach: a digit for each digit of the scene's text and each sign as it is, and not the scene's own.",
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "unevaluatedProperties": false
+    },
+    "tally": {
+      "description": "Only true, beside a goal that asks a row of sticks: under each whole square of the run of whole squares side by side that holds the row the scene gives, the panel writes the sticks from the run's left end to the square's right side, 4, 7, 10, 13, as they are laid; a square past a gap in the run has none. The numbers are no part, and the state holds none of them. None where left out.",
+      "const": true
+    }
+  },
+  "dependentRequired": {
+    "points": [
+      "lines"
+    ],
+    "lines": [
+      "points"
+    ],
+    "bands": [
+      "lattice"
+    ],
+    "sticks": [
+      "lattice"
+    ],
+    "empty": [
+      "sticks"
+    ]
+  },
+  "oneOf": [
+    {
+      "description": "A drawing by its points and lines.",
+      "properties": {
+        "points": {
+          "description": "The member points."
+        }
+      },
+      "required": [
+        "points"
+      ]
+    },
+    {
+      "description": "A sheet of squared paper.",
+      "properties": {
+        "paper": {
+          "description": "The member paper."
+        }
+      },
+      "required": [
+        "paper"
+      ]
+    },
+    {
+      "description": "Bands or sticks on a lattice.",
+      "properties": {
+        "lattice": {
+          "description": "The member lattice."
+        }
+      },
+      "required": [
+        "lattice"
+      ]
+    },
+    {
+      "description": "A text of digits and signs.",
+      "properties": {
+        "text": {
+          "description": "The member text."
+        }
+      },
+      "required": [
+        "text"
+      ]
+    }
+  ],
+  "allOf": [
+    {
+      "description": "A lattice holds bands or sticks.",
+      "not": {
+        "description": "A lattice with neither.",
+        "properties": {
+          "lattice": {
+            "description": "The member lattice."
+          }
+        },
+        "required": [
+          "lattice"
+        ],
+        "allOf": [
+          {
+            "description": "No bands.",
+            "not": {
+              "description": "The member bands.",
+              "properties": {
+                "bands": {
+                  "description": "The member bands."
+                }
+              },
+              "required": [
+                "bands"
+              ]
+            }
+          },
+          {
+            "description": "No sticks.",
+            "not": {
+              "description": "The member sticks.",
+              "properties": {
+                "sticks": {
+                  "description": "The member sticks."
+                }
+              },
+              "required": [
+                "sticks"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Bands and sticks stand on no one lattice.",
+      "not": {
+        "description": "Bands beside sticks.",
+        "properties": {
+          "bands": {
+            "description": "The member bands."
+          },
+          "sticks": {
+            "description": "The member sticks."
+          }
+        },
+        "required": [
+          "bands",
+          "sticks"
+        ]
+      }
+    },
+    {
+      "description": "A lattice of bands says how it looks.",
+      "not": {
+        "description": "Bands on a lattice with no look.",
+        "properties": {
+          "bands": {
+            "description": "The member bands."
+          },
+          "lattice": {
+            "description": "A lattice with no look.",
+            "properties": {
+              "across": {
+                "description": "The member across."
+              },
+              "down": {
+                "description": "The member down."
+              },
+              "look": {
+                "description": "The member look."
+              }
+            },
+            "unevaluatedProperties": false,
+            "not": {
+              "description": "The member look.",
+              "properties": {
+                "look": {
+                  "description": "The member look."
+                }
+              },
+              "required": [
+                "look"
+              ]
+            }
+          }
+        },
+        "required": [
+          "bands",
+          "lattice"
+        ]
+      }
+    },
+    {
+      "description": "A lattice of sticks says no look.",
+      "not": {
+        "description": "Sticks on a lattice with a look.",
+        "properties": {
+          "sticks": {
+            "description": "The member sticks."
+          },
+          "lattice": {
+            "description": "A lattice with a look.",
+            "properties": {
+              "across": {
+                "description": "The member across."
+              },
+              "down": {
+                "description": "The member down."
+              },
+              "look": {
+                "description": "The member look."
+              }
+            },
+            "unevaluatedProperties": false,
+            "required": [
+              "look"
+            ]
+          }
+        },
+        "required": [
+          "sticks",
+          "lattice"
+        ]
+      }
+    },
+    {
+      "description": "The operation pick needs the pieces of a drawing or of a sheet: a scene on a lattice has none.",
+      "not": {
+        "description": "The operation pick on a lattice.",
+        "properties": {
+          "lattice": {
+            "description": "The member lattice."
+          },
+          "operations": {
+            "description": "The operations, pick among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "pick"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "lattice",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The operation keep needs the operation pick, whose pieces shaded it keeps.",
+      "not": {
+        "description": "The operation keep without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, keep among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "keep"
+            ],
+            "unevaluatedProperties": false,
+            "not": {
+              "description": "The operation pick.",
+              "properties": {
+                "pick": {
+                  "description": "The operation pick."
+                }
+              },
+              "required": [
+                "pick"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The operation check needs the bands, whose sides and corners it lays.",
+      "not": {
+        "description": "The operation check without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, check among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "check"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member bands.",
+          "properties": {
+            "bands": {
+              "description": "The member bands."
+            }
+          },
+          "required": [
+            "bands"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation pick needs the pieces of a drawing or of a sheet: a text has none.",
+      "not": {
+        "description": "The operation pick on a text.",
+        "properties": {
+          "text": {
+            "description": "The member text."
+          },
+          "operations": {
+            "description": "The operations, pick among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "pick"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "text",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The operation lay needs the empty places or a text, on a place of which it lays a stick.",
+      "not": {
+        "description": "The operation lay without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, lay among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "lay"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "allOf": [
+          {
+            "description": "No empty places.",
+            "not": {
+              "description": "The member empty.",
+              "properties": {
+                "empty": {
+                  "description": "The member empty."
+                }
+              },
+              "required": [
+                "empty"
+              ]
+            }
+          },
+          {
+            "description": "No text.",
+            "not": {
+              "description": "The member text.",
+              "properties": {
+                "text": {
+                  "description": "The member text."
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The operation move needs the text, a stick of whose digits it moves.",
+      "not": {
+        "description": "The operation move without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, move among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "move"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member text.",
+          "properties": {
+            "text": {
+              "description": "The member text."
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A check lays what makes a band a square: it stands beside no count of triangles.",
+      "not": {
+        "description": "The operation check beside a count of triangles.",
+        "properties": {
+          "operations": {
+            "description": "The operations, check among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "check"
+            ],
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count of triangles.",
+                "properties": {
+                  "of": {
+                    "description": "Triangles.",
+                    "const": "triangle"
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "On a scene of bands the goal counts them, and says so.",
+      "not": {
+        "description": "A count on a scene of bands that names no bands.",
+        "properties": {
+          "bands": {
+            "description": "The member bands."
+          },
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count that names nothing to count in.",
+                "properties": {
+                  "of": {
+                    "description": "The member of."
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "not": {
+                  "description": "The member in.",
+                  "properties": {
+                    "in": {
+                      "description": "The member in."
+                    }
+                  },
+                  "required": [
+                    "in"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "bands",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "A goal counts in bands on a scene of bands alone.",
+      "not": {
+        "description": "A count in bands on a scene with no bands.",
+        "properties": {
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count in bands.",
+                "properties": {
+                  "of": {
+                    "description": "The member of."
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "in"
+                ]
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member bands.",
+          "properties": {
+            "bands": {
+              "description": "The member bands."
+            }
+          },
+          "required": [
+            "bands"
+          ]
+        }
+      }
+    },
+    {
+      "description": "Sticks are counted on a scene of sticks or on a text alone.",
+      "not": {
+        "description": "A count of sticks on a scene with none.",
+        "properties": {
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count of sticks.",
+                "properties": {
+                  "of": {
+                    "description": "Sticks.",
+                    "const": "sticks"
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No sticks.",
+            "not": {
+              "description": "The member sticks.",
+              "properties": {
+                "sticks": {
+                  "description": "The member sticks."
+                }
+              },
+              "required": [
+                "sticks"
+              ]
+            }
+          },
+          {
+            "description": "No text.",
+            "not": {
+              "description": "The member text.",
+              "properties": {
+                "text": {
+                  "description": "The member text."
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The symbols of a text make no figure.",
+      "not": {
+        "description": "A count of figures on a text.",
+        "properties": {
+          "text": {
+            "description": "The member text."
+          },
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count of figures.",
+                "properties": {
+                  "of": {
+                    "description": "A figure's shape.",
+                    "enum": [
+                      "triangle",
+                      "square"
+                    ]
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "text",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "A row is of squares on a lattice.",
+      "not": {
+        "description": "A row asked of a text.",
+        "properties": {
+          "text": {
+            "description": "The member text."
+          },
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count with a row.",
+                "properties": {
+                  "of": {
+                    "description": "The member of."
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "row"
+                ]
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "text",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "One stick moved is the goal of a text.",
+      "not": {
+        "description": "One stick moved on a scene with no text.",
+        "properties": {
+          "goal": {
+            "description": "The goal, move-one.",
+            "properties": {
+              "move-one": {
+                "description": "The member move-one."
+              }
+            },
+            "required": [
+              "move-one"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member text.",
+          "properties": {
+            "text": {
+              "description": "The member text."
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A text to reach is the goal of a text.",
+      "not": {
+        "description": "A text to reach on a scene with no text.",
+        "properties": {
+          "goal": {
+            "description": "The goal, reach.",
+            "properties": {
+              "reach": {
+                "description": "The member reach."
+              }
+            },
+            "required": [
+              "reach"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member text.",
+          "properties": {
+            "text": {
+              "description": "The member text."
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "description": "One stick moved makes a thing of the box.",
+      "not": {
+        "description": "One stick moved on a scene with no box.",
+        "properties": {
+          "goal": {
+            "description": "The goal, move-one.",
+            "properties": {
+              "move-one": {
+                "description": "The member move-one."
+              }
+            },
+            "required": [
+              "move-one"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member box.",
+          "properties": {
+            "box": {
+              "description": "The member box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      }
+    },
+    {
+      "description": "One stick moved makes a number of a text of digits alone, or a sum of a sum.",
+      "not": {
+        "description": "One stick moved in a text with a plus or a minus and no =.",
+        "properties": {
+          "goal": {
+            "description": "The goal, move-one.",
+            "properties": {
+              "move-one": {
+                "description": "The member move-one."
+              }
+            },
+            "required": [
+              "move-one"
+            ],
+            "unevaluatedProperties": false
+          },
+          "text": {
+            "description": "A text with a plus or a minus and no =.",
+            "type": "string",
+            "pattern": "^[^=]*[+-][^=]*$"
+          }
+        },
+        "required": [
+          "goal",
+          "text"
+        ]
+      }
+    },
+    {
+      "description": "One stick moved in a sum makes a sum of the box.",
+      "not": {
+        "description": "One stick moved in a sum beside a box of numbers.",
+        "properties": {
+          "goal": {
+            "description": "The goal, move-one.",
+            "properties": {
+              "move-one": {
+                "description": "The member move-one."
+              }
+            },
+            "required": [
+              "move-one"
+            ],
+            "unevaluatedProperties": false
+          },
+          "text": {
+            "description": "A sum, a text with its =.",
+            "type": "string",
+            "pattern": "="
+          },
+          "box": {
+            "description": "A box that holds a number.",
+            "contains": {
+              "description": "A number.",
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "goal",
+          "text",
+          "box"
+        ]
+      }
+    },
+    {
+      "description": "Sums stand in a box beside a text that is a sum.",
+      "not": {
+        "description": "A box of sums beside no text.",
+        "properties": {
+          "box": {
+            "description": "A box that holds a sum.",
+            "contains": {
+              "description": "A thing that is no number.",
+              "not": {
+                "description": "A number.",
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "required": [
+          "box"
+        ],
+        "not": {
+          "description": "The member text.",
+          "properties": {
+            "text": {
+              "description": "The member text."
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "description": "Sums stand in a box beside a text that is a sum.",
+      "not": {
+        "description": "A box of sums beside a text with no =.",
+        "properties": {
+          "box": {
+            "description": "A box that holds a sum.",
+            "contains": {
+              "description": "A thing that is no number.",
+              "not": {
+                "description": "A number.",
+                "type": "integer"
+              }
+            }
+          },
+          "text": {
+            "description": "A text with no =.",
+            "type": "string",
+            "pattern": "^[^=]*$"
+          }
+        },
+        "required": [
+          "box",
+          "text"
+        ]
+      }
+    },
+    {
+      "description": "A count is a number of the box.",
+      "not": {
+        "description": "A box of sums beside a count.",
+        "properties": {
+          "box": {
+            "description": "A box that holds a sum.",
+            "contains": {
+              "description": "A thing that is no number.",
+              "not": {
+                "description": "A number.",
+                "type": "integer"
+              }
+            }
+          },
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count.",
+                "properties": {
+                  "of": {
+                    "description": "The member of."
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "box",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "A text is reached by sticks moved or laid.",
+      "not": {
+        "description": "A text to reach on a scene that plays neither move nor lay.",
+        "properties": {
+          "goal": {
+            "description": "The goal, reach.",
+            "properties": {
+              "reach": {
+                "description": "The member reach."
+              }
+            },
+            "required": [
+              "reach"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No operation move.",
+            "not": {
+              "description": "The operation move.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, move among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "move"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          },
+          {
+            "description": "No operation lay.",
+            "not": {
+              "description": "The operation lay.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, lay among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "lay"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Sticks on the sides of a lattice make no triangle.",
+      "not": {
+        "description": "A count of triangles on a scene of sticks.",
+        "properties": {
+          "sticks": {
+            "description": "The member sticks."
+          },
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count of triangles.",
+                "properties": {
+                  "of": {
+                    "description": "Triangles.",
+                    "const": "triangle"
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "sticks",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "A row is of a count of sticks.",
+      "not": {
+        "description": "A row beside a count of figures.",
+        "properties": {
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count of figures with a row.",
+                "properties": {
+                  "of": {
+                    "description": "A figure's shape.",
+                    "enum": [
+                      "triangle",
+                      "square"
+                    ]
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "row"
+                ]
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "The operation choose needs the box, whose numbers it takes.",
+      "not": {
+        "description": "The operation choose without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, choose among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "choose"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member box.",
+          "properties": {
+            "box": {
+              "description": "The member box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The tally stands under the squares of a row a goal asks of sticks.",
+      "not": {
+        "description": "A tally beside no row asked.",
+        "properties": {
+          "tally": {
+            "description": "The member tally."
+          }
+        },
+        "required": [
+          "tally"
+        ],
+        "not": {
+          "description": "A goal that asks a row.",
+          "properties": {
+            "goal": {
+              "description": "The goal, a count.",
+              "properties": {
+                "count": {
+                  "description": "A count with a row.",
+                  "properties": {
+                    "of": {
+                      "description": "The member of."
+                    },
+                    "in": {
+                      "description": "The member in."
+                    },
+                    "row": {
+                      "description": "The member row."
+                    }
+                  },
+                  "unevaluatedProperties": false,
+                  "required": [
+                    "row"
+                  ]
+                }
+              },
+              "required": [
+                "count"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "goal"
+          ]
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "point": {
+      "description": "A point's name: a capital letter and up to two digits.",
+      "type": "string",
+      "pattern": "^[A-Z][0-9]{0,2}$"
+    },
+    "number": {
+      "description": "A number of Pip's box, from 0 to 20.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "piece": {
+      "description": "A piece of the drawing, by its number, from 1.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 24
+    },
+    "band": {
+      "description": "A band's ID: kebab-case, at most 12 characters.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12
+    },
+    "place": {
+      "description": "A place of a stick: its two neighbouring points, each its steps across, a dot and its steps down, the one nearer the top left first, as \"2.0-2.1\".",
+      "type": "string",
+      "pattern": "^(0|[1-9]|1[0-2])\\.(0|[1-9]|1[0-2])-(0|[1-9]|1[0-2])\\.(0|[1-9]|1[0-2])$"
+    },
+    "text": {
+      "description": "A text of at most 8 symbols: a number, numbers joined by + and -, or two such sides of one =, as \"5+3=7\". The minus is the hyphen of ASCII; no number of several digits begins with 0, and the text has no spaces.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)([+-](0|[1-9][0-9]*))*(=(0|[1-9][0-9]*)([+-](0|[1-9][0-9]*))*)?$",
+      "maxLength": 8
+    },
+    "symbol": {
+      "description": "A symbol of a text, by its place in it from 1: \"s1\".",
+      "type": "string",
+      "pattern": "^s[1-8]$"
+    },
+    "symbolPlace": {
+      "description": "A place of a stick in a symbol of a text: the symbol, a colon and the place's name there, as \"s1:top\".",
+      "type": "string",
+      "pattern": "^s([1-8]):(top|upper-left|upper-right|middle|lower-left|lower-right|bottom|across|upright|upper|lower)$"
+    },
+    "thing": {
+      "description": "The ID of a sum of Pip's box: kebab-case, at most 12 characters.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12
+    },
+    "copy": {
+      "description": "A copy: its pieces, by their numbers, ascending.",
+      "type": "array",
+      "items": {
+        "description": "A piece of the copy.",
+        "$ref": "#/$defs/piece"
+      },
+      "minItems": 1,
+      "maxItems": 24,
+      "uniqueItems": true
+    },
+    "move": {
+      "description": "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; or a stick of a text moved.",
+      "oneOf": [
+        {
+          "description": "A tap on a piece: it is shaded, and a shaded one let go.",
+          "type": "object",
+          "properties": {
+            "pick": {
+              "description": "The piece.",
+              "$ref": "#/$defs/piece"
+            }
+          },
+          "required": [
+            "pick"
+          ]
+        },
+        {
+          "description": "A tap on the empty copy: the pieces shaded are kept as a copy, and let go.",
+          "type": "object",
+          "properties": {
+            "keep": {
+              "description": "No parameters.",
+              "type": "object",
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "keep"
+          ]
+        },
+        {
+          "description": "A tap on a copy kept: it is let go.",
+          "type": "object",
+          "properties": {
+            "drop": {
+              "description": "The copy, as the state holds it.",
+              "$ref": "#/$defs/copy"
+            }
+          },
+          "required": [
+            "drop"
+          ]
+        },
+        {
+          "description": "Bands checked: their sides and square corners are laid, in place of any laid before, and the very bands laid are let go.",
+          "type": "object",
+          "properties": {
+            "check": {
+              "description": "The bands, by their IDs, each once.",
+              "type": "array",
+              "items": {
+                "description": "A band of the scene.",
+                "$ref": "#/$defs/band"
+              },
+              "minItems": 1,
+              "maxItems": 6,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "check"
+          ]
+        },
+        {
+          "description": "A tap on an empty place: a stick is laid there, and stays.",
+          "type": "object",
+          "properties": {
+            "lay": {
+              "description": "The place: of a lattice, or of a symbol of a text.",
+              "anyOf": [
+                {
+                  "description": "A place of a lattice.",
+                  "$ref": "#/$defs/place"
+                },
+                {
+                  "description": "A place of a symbol.",
+                  "$ref": "#/$defs/symbolPlace"
+                }
+              ]
+            }
+          },
+          "required": [
+            "lay"
+          ]
+        },
+        {
+          "description": "A stick of a text lifted and put on a place with no stick of the same number.",
+          "type": "object",
+          "properties": {
+            "move": {
+              "description": "The stick's two places.",
+              "type": "object",
+              "properties": {
+                "from": {
+                  "description": "The place the stick is lifted from.",
+                  "$ref": "#/$defs/symbolPlace"
+                },
+                "to": {
+                  "description": "The place it is put on.",
+                  "$ref": "#/$defs/symbolPlace"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "move"
+          ]
+        },
+        {
+          "description": "A tap on a thing of the box: it is chosen, and the one chosen let go.",
+          "type": "object",
+          "properties": {
+            "choose": {
+              "description": "The thing: a number, or a sum by its ID.",
+              "anyOf": [
+                {
+                  "description": "A number.",
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "description": "A sum's ID.",
+                  "$ref": "#/$defs/thing"
+                }
+              ]
+            }
+          },
+          "required": [
+            "choose"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "description": "A member for each operation the scene plays.",
+      "type": "object",
+      "properties": {
+        "picked": {
+          "description": "On a scene that plays pick, the pieces shaded, by their numbers, ascending; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A piece shaded.",
+            "$ref": "#/$defs/piece"
+          },
+          "maxItems": 24,
+          "uniqueItems": true
+        },
+        "kept": {
+          "description": "On a scene that plays keep, the copies kept, each once, by their pieces from the first, of two that begin alike the shorter first; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A copy kept.",
+            "$ref": "#/$defs/copy"
+          },
+          "uniqueItems": true
+        },
+        "checked": {
+          "description": "On a scene that plays check, the bands checked, by their IDs in the scene's order; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A band checked.",
+            "$ref": "#/$defs/band"
+          },
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "laid": {
+          "description": "On a scene that plays lay, the places a stick was laid on, by their names in the order of their UTF-16 code units; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A place a stick was laid on.",
+            "$ref": "#/$defs/place"
+          },
+          "maxItems": 312,
+          "uniqueItems": true
+        },
+        "symbols": {
+          "description": "On a text that plays lay or move, each symbol's places that hold a stick, by their names in the order of their UTF-16 code units; a symbol of none is empty.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A symbol of the text.",
+            "$ref": "#/$defs/symbol"
+          },
+          "additionalProperties": {
+            "description": "The places of the symbol that hold a stick.",
+            "type": "array",
+            "items": {
+              "description": "A place, by its name in the symbol.",
+              "enum": [
+                "top",
+                "upper-left",
+                "upper-right",
+                "middle",
+                "lower-left",
+                "lower-right",
+                "bottom",
+                "across",
+                "upright",
+                "upper",
+                "lower"
+              ]
+            },
+            "maxItems": 11,
+            "uniqueItems": true
+          },
+          "maxProperties": 8
+        },
+        "moves": {
+          "description": "On a text that plays lay or move, how many sticks were moved and laid since the scene as given, so that a text made in two moves is another state than the same made in one.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "chosen": {
+          "description": "On a scene that plays choose, the thing chosen, a number or a sum by its ID, or null where none is.",
+          "anyOf": [
+            {
+              "description": "The number.",
+              "$ref": "#/$defs/number"
+            },
+            {
+              "description": "The sum's ID.",
+              "$ref": "#/$defs/thing"
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, that thing's part of Pip's box.",
+      "oneOf": [
+        {
+          "description": "What the goal asks, a whole number.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "description": "No state of the scene's state graph meets the goal.",
+          "const": "unreachable"
+        },
+        {
+          "description": "The part of Pip's box that one stick moved makes, the one ID of the key.",
+          "type": "array",
+          "items": {
+            "description": "A part of the box, \"box-<number>\" or \"box-<id>\".",
+            "type": "string",
+            "pattern": "^box-(0|[1-9]|1[0-9]|20|[a-z][a-z0-9]*(-[a-z0-9]+)*)$"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      ]
+    }
+  }
+}

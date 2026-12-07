@@ -1,0 +1,229 @@
+{
+  "description": "The task mirror-and-turn-nine-squares-mirror: a card of nine squares, blue at the top left, yellow in the centre and red at the bottom left, in a mirror on its right. A is a half turn, B the mirror below, C a quarter turn, E blue mirrored and red left; D, blue at the top right and red at the bottom right, is the key. A mirror at the right lays the card as D shows it.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "B2": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "card": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A3": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "yellow"
+            },
+            "C3": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A3": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "yellow"
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A3": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "yellow"
+            },
+            "C3": {
+              "color": "red"
+            }
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A3": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "red"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "card_as": {
+        "mirror": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "B2": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "red"
+        }
+      },
+      "card": {
+        "turn": 0,
+        "mirrored": false
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "card": {
+            "mirror": "left"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "red"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "red"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          },
+          "option": "d"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A3", "C3"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["A1", "A3", "C1", "C3"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A1", "C3"]
+        },
+        {
+          "option": "d",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["C1", "C3"]
+        }
+      ]
+    }
+  }
+}

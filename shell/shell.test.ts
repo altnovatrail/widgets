@@ -6,12 +6,34 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Json, Kind } from "../cores/kind.ts";
 import { place, placeAt } from "../cores/random.ts";
+import { balance } from "../kinds/balance/index.ts";
+import { version as balanceVersion } from "../kinds/balance/schema.ts";
+import { bars } from "../kinds/bars/index.ts";
+import { version as barsVersion } from "../kinds/bars/schema.ts";
+import { boxes } from "../kinds/boxes/index.ts";
+import { version as boxesVersion } from "../kinds/boxes/schema.ts";
 import { cards } from "../kinds/cards/index.ts";
 import { version as cardsVersion } from "../kinds/cards/schema.ts";
 import { cells } from "../kinds/cells/index.ts";
 import { registry } from "../kinds/cells/registry.ts";
+import { cipher } from "../kinds/cipher/index.ts";
+import { version as cipherVersion } from "../kinds/cipher/schema.ts";
+import { cycle } from "../kinds/cycle/index.ts";
+import { version as cycleVersion } from "../kinds/cycle/schema.ts";
+import { dots } from "../kinds/dots/index.ts";
+import { version as dotsVersion } from "../kinds/dots/schema.ts";
+import { expr } from "../kinds/expr/index.ts";
+import { version as exprVersion } from "../kinds/expr/schema.ts";
 import { line } from "../kinds/line/index.ts";
 import { registry as lineRegistry } from "../kinds/line/registry.ts";
+import { logic } from "../kinds/logic/index.ts";
+import { version as logicVersion } from "../kinds/logic/schema.ts";
+import { solids } from "../kinds/solids/index.ts";
+import { version as solidsVersion } from "../kinds/solids/schema.ts";
+import { sums } from "../kinds/sums/index.ts";
+import { version as sumsVersion } from "../kinds/sums/schema.ts";
+import { tree } from "../kinds/tree/index.ts";
+import { version as treeVersion } from "../kinds/tree/schema.ts";
 import type { Port } from "./channel.ts";
 import { allowed } from "./handles.ts";
 import type { InitParams, ToHost } from "./messages.ts";
@@ -72,6 +94,9 @@ const counter: Kind<Counter, Count, Add> = {
   meets: () => false,
 };
 
+// What a test's kind draws of a state: each part's ID and look, and its outline where it has one.
+type Looked = Pick<DrawnPart, "id" | "look" | "outline">;
+
 // A drawing that lays nothing, and records what the shell asks of it.
 class Sheet<Scene, State extends Json, Move extends Json> implements Drawing<Scene, State, Move> {
   readonly shown: { view: View<Scene, State>; animate: boolean }[] = [];
@@ -79,11 +104,8 @@ class Sheet<Scene, State extends Json, Move extends Json> implements Drawing<Sce
   moving = false;
   shift = 0;
   readonly surface: Surface<Move>;
-  readonly look: (state: State) => readonly { id: string; look: string }[];
-  constructor(
-    surface: Surface<Move>,
-    look: (state: State) => readonly { id: string; look: string }[],
-  ) {
+  readonly look: (state: State) => readonly Looked[];
+  constructor(surface: Surface<Move>, look: (state: State) => readonly Looked[]) {
     this.surface = surface;
     this.look = look;
   }
@@ -101,10 +123,11 @@ class Sheet<Scene, State extends Json, Move extends Json> implements Drawing<Sce
   }
   parts(): readonly DrawnPart[] | undefined {
     if (this.moving || this.view === undefined) return undefined;
-    return this.look(this.view.state).map(({ id, look }, i) => ({
+    return this.look(this.view.state).map(({ id, look, outline }, i) => ({
       id,
       label: `part ${id}`,
       box: { x: i * 10 + this.shift, y: 0, width: 10, height: 10 },
+      ...(outline === undefined ? {} : { outline }),
       look,
     }));
   }
@@ -137,7 +160,7 @@ type Harness<Scene, State extends Json, Move extends Json> = {
 // The shell over a port whose messages the test reads at once, each checked by the schema.
 function harness<Scene, State extends Json, Move extends Json>(
   kind: Omit<WidgetKind<Scene, State, Move>, "drawing">,
-  look: (state: State) => readonly { id: string; look: string }[],
+  look: (state: State) => readonly Looked[],
   start?: (sheet: Sheet<Scene, State, Move>) => void | Promise<void>,
 ): Harness<Scene, State, Move> {
   const sent: ToHost[] = [];
@@ -251,7 +274,7 @@ describe("init", () => {
   });
 
   test("of another version is answered by an error that names the widget's own", async () => {
-    for (const protocol of ["2.0", "1.0", "1.2", "0.3", "0.0"]) {
+    for (const protocol of ["2.0", "1.0", "1.1", "1.3", "0.3", "0.0"]) {
       const h = harness(counterKind, counterParts);
       // A host of another version may send what this widget's schema refuses: its version decides.
       expect(await h.send(init({ protocol, seed: "x" } as Partial<InitParams>))).toEqual([
@@ -362,12 +385,12 @@ describe("init", () => {
 
 describe("a protocol version", () => {
   test("is taken where it is the widget's own alone", () => {
-    expect(protocolVersion).toBe("1.1");
-    expect(takes("1.1", "1.1")).toBe(true);
-    expect(takes("1.1", "1.0")).toBe(false);
-    expect(takes("1.0", "1.1")).toBe(false);
-    expect(takes("1.1", "2.1")).toBe(false);
-    expect(takes("1.1", "0.3")).toBe(false);
+    expect(protocolVersion).toBe("1.2");
+    expect(takes("1.2", "1.2")).toBe(true);
+    expect(takes("1.2", "1.0")).toBe(false);
+    expect(takes("1.0", "1.2")).toBe(false);
+    expect(takes("1.2", "2.1")).toBe(false);
+    expect(takes("1.2", "0.3")).toBe(false);
   });
 });
 
@@ -921,6 +944,43 @@ describe("the state", () => {
     ]);
   });
 
+  test("carry the outline the drawing gives a part, and none where it gives none", async () => {
+    const faces = [
+      [
+        { x: 0, y: 3 },
+        { x: 7, y: 3 },
+        { x: 7, y: 10 },
+        { x: 0, y: 10 },
+      ],
+      [
+        { x: 0, y: 3 },
+        { x: 3, y: 0 },
+        { x: 10, y: 0 },
+        { x: 7, y: 3 },
+      ],
+    ];
+    // The drawing's own points carry a level, which the schema's closed corner refuses.
+    const drawn = faces.map((face) => face.map((p) => ({ ...p, level: 1 })));
+    const h = harness(counterKind, (state: Count) => [
+      { id: "count", look: String(state.count), outline: drawn },
+      { id: "most", look: "" },
+    ]);
+    const [ready] = await h.send(init());
+    expect(
+      (ready as { result: { parts: { outline?: unknown }[] } }).result.parts[0]?.outline,
+    ).toEqual(faces);
+    expect([ready]).toMatchObject([
+      {
+        result: {
+          parts: [
+            { id: "count", box: { x: 0, y: 0, width: 10, height: 10 }, outline: faces },
+            expect.not.objectContaining({ outline: expect.anything() }),
+          ],
+        },
+      },
+    ]);
+  });
+
   test("tells that the parts are moving while the drawing animates a change", async () => {
     const h = await started();
     h.drawing().moving = true;
@@ -1127,9 +1187,20 @@ describe("the seed", () => {
 // Every kind of kinds/, as the shell takes it, with the version of its scene schema.
 // biome-ignore lint/suspicious/noExplicitAny: a table of kinds of every scene, state and move.
 const kinds: Readonly<Record<string, { rules: Kind<any, Json, Json>; version: string }>> = {
+  balance: { rules: balance, version: balanceVersion },
+  bars: { rules: bars, version: barsVersion },
+  boxes: { rules: boxes, version: boxesVersion },
   cards: { rules: cards, version: cardsVersion },
   cells: { rules: cells, version: registry.version },
+  cipher: { rules: cipher, version: cipherVersion },
+  cycle: { rules: cycle, version: cycleVersion },
+  dots: { rules: dots, version: dotsVersion },
+  expr: { rules: expr, version: exprVersion },
   line: { rules: line, version: lineRegistry.version },
+  logic: { rules: logic, version: logicVersion },
+  solids: { rules: solids, version: solidsVersion },
+  sums: { rules: sums, version: sumsVersion },
+  tree: { rules: tree, version: treeVersion },
 };
 
 describe("every kind", () => {

@@ -1,0 +1,189 @@
+{
+  "description": "The lesson's Развилка: a jar of 4 red, 2 green and 1 white ball, Pip wanting two of one colour, any; one of each, 3, in two orders one handful, and the fourth ball matches one.",
+  "scene": {
+    "bag": {
+      "look": "jar",
+      "balls": [
+        {
+          "color": "red",
+          "count": 4
+        },
+        {
+          "color": "green",
+          "count": 2
+        },
+        {
+          "color": "white",
+          "count": 1
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      }
+    ],
+    "moves": ["out", "choose"],
+    "goal": {
+      "unlucky": {
+        "k": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {},
+      "chosen": null
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "white"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 1,
+            "white": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 2,
+            "green": 1,
+            "white": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "out": "white"
+        },
+        "state": {
+          "out": {
+            "white": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 1,
+            "white": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 1,
+            "white": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 2,
+            "white": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "out": "red"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "white"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 1,
+          "green": 1,
+          "white": 1
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

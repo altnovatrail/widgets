@@ -1,0 +1,274 @@
+{
+  "description": "count-objects-box-most-balls: the box with the most balls of every look, A 4, B 3, C 5; C, and They all hold the same names every box.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "football",
+            "label": "football"
+          },
+          {
+            "id": "teddy-bear",
+            "label": "teddy bear"
+          },
+          {
+            "id": "volleyball",
+            "label": "volleyball"
+          },
+          {
+            "id": "basketball",
+            "label": "basketball"
+          },
+          {
+            "id": "drum",
+            "label": "drum"
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "label": "family",
+        "values": [
+          {
+            "id": "ball",
+            "label": "ball"
+          },
+          {
+            "id": "toy",
+            "label": "toy"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "A",
+        "label": "A",
+        "holder": "box",
+        "cards": [
+          {
+            "id": "A-football-1",
+            "picture": "football",
+            "signs": {
+              "kind": "football",
+              "family": "ball"
+            }
+          },
+          {
+            "id": "A-football-2",
+            "picture": "football",
+            "signs": {
+              "kind": "football",
+              "family": "ball"
+            }
+          },
+          {
+            "id": "A-football-3",
+            "picture": "football",
+            "signs": {
+              "kind": "football",
+              "family": "ball"
+            }
+          },
+          {
+            "id": "A-football-4",
+            "picture": "football",
+            "signs": {
+              "kind": "football",
+              "family": "ball"
+            }
+          },
+          {
+            "id": "A-teddy-bear-1",
+            "picture": "teddy-bear",
+            "signs": {
+              "kind": "teddy-bear",
+              "family": "toy"
+            }
+          },
+          {
+            "id": "A-teddy-bear-2",
+            "picture": "teddy-bear",
+            "signs": {
+              "kind": "teddy-bear",
+              "family": "toy"
+            }
+          },
+          {
+            "id": "A-teddy-bear-3",
+            "picture": "teddy-bear",
+            "signs": {
+              "kind": "teddy-bear",
+              "family": "toy"
+            }
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "holder": "box",
+        "cards": [
+          {
+            "id": "B-football-1",
+            "picture": "football",
+            "signs": {
+              "kind": "football",
+              "family": "ball"
+            }
+          },
+          {
+            "id": "B-volleyball-1",
+            "picture": "volleyball",
+            "signs": {
+              "kind": "volleyball",
+              "family": "ball"
+            }
+          },
+          {
+            "id": "B-basketball-1",
+            "picture": "basketball",
+            "signs": {
+              "kind": "basketball",
+              "family": "ball"
+            }
+          },
+          {
+            "id": "B-drum-1",
+            "picture": "drum",
+            "signs": {
+              "kind": "drum",
+              "family": "toy"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "C",
+        "holder": "box",
+        "cards": [
+          {
+            "id": "C-basketball-1",
+            "picture": "basketball",
+            "signs": {
+              "kind": "basketball",
+              "family": "ball"
+            }
+          },
+          {
+            "id": "C-basketball-2",
+            "picture": "basketball",
+            "signs": {
+              "kind": "basketball",
+              "family": "ball"
+            }
+          },
+          {
+            "id": "C-basketball-3",
+            "picture": "basketball",
+            "signs": {
+              "kind": "basketball",
+              "family": "ball"
+            }
+          },
+          {
+            "id": "C-volleyball-1",
+            "picture": "volleyball",
+            "signs": {
+              "kind": "volleyball",
+              "family": "ball"
+            }
+          },
+          {
+            "id": "C-volleyball-2",
+            "picture": "volleyball",
+            "signs": {
+              "kind": "volleyball",
+              "family": "ball"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "groups": ["A"]
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "groups": ["B"]
+      },
+      {
+        "id": "o-ac",
+        "label": "A and C",
+        "groups": ["A", "C"]
+      },
+      {
+        "id": "o-same",
+        "label": "They all hold the same",
+        "groups": ["A", "B", "C"]
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "groups": ["C"]
+      }
+    ],
+    "goal": {
+      "group-most": {
+        "sign": "family",
+        "is": "ball"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["o-c"],
+    "asks": "parts",
+    "witness": {
+      "cards": [
+        "A-football-1",
+        "A-football-2",
+        "A-football-3",
+        "A-football-4",
+        "B-football-1",
+        "B-volleyball-1",
+        "B-basketball-1",
+        "C-basketball-1",
+        "C-basketball-2",
+        "C-basketball-3",
+        "C-volleyball-1",
+        "C-volleyball-2"
+      ],
+      "groups": [
+        {
+          "group": "A",
+          "count": 4
+        },
+        {
+          "group": "B",
+          "count": 3
+        },
+        {
+          "group": "C",
+          "count": 5
+        }
+      ],
+      "option": "o-c"
+    }
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "description": "The task rules-blue-card-yellow-beads, \"Asha's card works on all the blue beads at once. She uses it on the row twice. How many yellow beads are there at the end?\" The card turns a blue bead into a blue and a yellow; the row starts blue, blue, yellow. The key is the count of yellow beads after two steps, read off the scene with no search. A wrong bead written stays in its row, the row breaking where the scene's does, and meets nothing; the rows written right meet the goal.",
+  "scene": {
+    "things": {
+      "blue": {
+        "bead": "blue"
+      },
+      "yellow": {
+        "bead": "yellow"
+      }
+    },
+    "rules": {
+      "cards": [
+        {
+          "from": "blue",
+          "to": ["blue", "yellow"]
+        }
+      ],
+      "row": ["blue", "blue", "yellow"]
+    },
+    "box": ["blue", "yellow"],
+    "goal": {
+      "count": {
+        "thing": "yellow",
+        "after": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rows": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow", "blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow", "blue", "yellow"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow", "blue", "yellow", "blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow", "blue", "yellow", "blue"], ["blue"]],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow", "blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow", "blue", "yellow"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow", "blue", "yellow", "yellow"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow", "blue", "yellow", "yellow"], ["blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow", "blue", "yellow", "yellow"], ["blue", "yellow"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "rows": [["blue", "yellow", "blue", "yellow", "yellow"], ["blue", "yellow", "yellow"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [
+            ["blue", "yellow", "blue", "yellow", "yellow"],
+            ["blue", "yellow", "yellow", "blue"]
+          ],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "rows": [
+            ["blue", "yellow", "blue", "yellow", "yellow"],
+            ["blue", "yellow", "yellow", "blue", "yellow"]
+          ],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "rows": [
+            ["blue", "yellow", "blue", "yellow", "yellow"],
+            ["blue", "yellow", "yellow", "blue", "yellow", "yellow"]
+          ],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "rows": [
+            ["blue", "yellow", "blue", "yellow", "yellow"],
+            ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "yellow"]
+          ],
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "rows": [
+        ["blue", "yellow", "blue", "yellow", "yellow"],
+        ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "yellow"]
+      ]
+    }
+  }
+}

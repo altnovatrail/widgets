@@ -1,0 +1,47 @@
+{
+  "description": "A page the schema refuses, with every error at its place: six days, a day of the 1st that is no text, a month of 27 days, a mark under what is no date and marks that are no picture and no colour, a blot that is no date, a date asked that is no number, eight names hidden, a start that is no date, a week as a word, a choice, and a goal with a date that is no number and a member more.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" }
+      ],
+      "first": 1,
+      "length": 27,
+      "marks": { "8": "stamp", "9": { "color": "ink" }, "10": { "paint": "red" }, "07": "fish" },
+      "blots": [0],
+      "ask": "13",
+      "askDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "mon"],
+      "start": 32
+    },
+    "operations": { "hop": { "week": "yes" }, "choose": {} },
+    "goal": { "weekday": { "date": "18", "of": "may" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/page/days", "message": "an array of exactly 7 items" },
+      { "path": "/page/first", "message": "a day of the page" },
+      { "path": "/page/length", "message": "a whole number from 28 to 31" },
+      { "path": "/page/marks/8", "message": "a picture of the set, or a colour" },
+      { "path": "/page/marks/9/color", "message": "a colour" },
+      { "path": "/page/marks/10", "message": "the member \"color\" is missing" },
+      { "path": "/page/marks/10/paint", "message": "no member of this name is allowed here" },
+      { "path": "/page/marks/07", "message": "a date of the page" },
+      { "path": "/page/blots/0", "message": "a whole number from 1 to 31" },
+      { "path": "/page/ask", "message": "a whole number from 1 to 31" },
+      { "path": "/page/askDays", "message": "an array of 0 to 6 items" },
+      { "path": "/page/start", "message": "a whole number from 1 to 31" },
+      { "path": "/operations/choose", "message": "no member of this name is allowed here" },
+      { "path": "/operations/hop/week", "message": "true or false" },
+      { "path": "/goal/weekday/of", "message": "no member of this name is allowed here" },
+      { "path": "/goal/weekday/date", "message": "a whole number from 1 to 31" }
+    ]
+  }
+}

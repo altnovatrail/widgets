@@ -1,0 +1,106 @@
+{
+  "description": "The task clocks-class-trip-five-hours: Amir's class leaves at the time on the clock, half past 11, and comes back 5 hours later; five clocks, A to E, stand under it to choose from — 4:30, 6:30, 5:30, 6:22 and 3:30. The key is the clock that shows half past 4, A. The clock turned five hours on meets the goal, a wrong clock chosen beside it meets nothing, and the right one chosen with the clock at its start meets it too.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "clock", "time": "11:30" },
+        { "id": "A", "time": "4:30", "label": "A" },
+        { "id": "B", "time": "6:30", "label": "B" },
+        { "id": "C", "time": "5:30", "label": "C" },
+        { "id": "D", "time": "6:22", "label": "D" },
+        { "id": "E", "time": "3:30", "label": "E" }
+      ],
+      "rows": [["clock"], ["A", "B", "C", "D", "E"]]
+    },
+    "operations": {
+      "hop": { "clocks": ["clock"] },
+      "choose": { "among": ["A", "B", "C", "D", "E"] }
+    },
+    "goal": { "later": { "from": "clock", "hours": [5] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "clock": 0 }, "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "hop": { "clock": "clock", "by": 1 } },
+        "state": { "hops": { "clock": 1 }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "clock", "by": 1 } },
+        "state": { "hops": { "clock": 2 }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "clock", "by": 1 } },
+        "state": { "hops": { "clock": 3 }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "clock", "by": 1 } },
+        "state": { "hops": { "clock": 4 }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "clock", "by": 1 } },
+        "state": { "hops": { "clock": 5 }, "chosen": null },
+        "goal": true
+      },
+      {
+        "move": { "choose": "E" },
+        "state": { "hops": { "clock": 5 }, "chosen": "E" },
+        "goal": false
+      },
+      {
+        "move": { "choose": "A" },
+        "state": { "hops": { "clock": 5 }, "chosen": "A" },
+        "goal": true
+      },
+      {
+        "move": { "hop": { "clock": "clock", "by": -1 } },
+        "state": { "hops": { "clock": 4 }, "chosen": "A" },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": { "choose": "A" },
+        "state": { "hops": { "clock": 0 }, "chosen": "A" },
+        "goal": true
+      },
+      {
+        "move": { "choose": "B" },
+        "state": { "hops": { "clock": 0 }, "chosen": "B" },
+        "goal": false
+      },
+      {
+        "move": { "choose": "A" },
+        "state": { "hops": { "clock": 0 }, "chosen": "A" },
+        "goal": true
+      },
+      { "move": { "choose": "clock" }, "refused": "not-choosable" }
+    ]
+  ],
+  "proof": {
+    "key": ["A"],
+    "asks": "parts",
+    "witness": {
+      "from": "clock",
+      "start": [11, 30],
+      "by": 5,
+      "lands": [12, 1, 2, 3, 4],
+      "time": [4, 30],
+      "long": 6,
+      "short": [4, 5],
+      "clocks": [
+        { "id": "A", "shows": [4, 30] },
+        { "id": "B", "shows": [6, 30] },
+        { "id": "C", "shows": [5, 30] },
+        { "id": "D", "shows": [6, 22] },
+        { "id": "E", "shows": [3, 30] }
+      ]
+    }
+  }
+}

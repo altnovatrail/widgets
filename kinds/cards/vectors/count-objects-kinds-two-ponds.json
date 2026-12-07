@@ -1,0 +1,146 @@
+{
+  "description": "count-objects-kinds-two-ponds: the kinds of animals in two ponds, the frogs of both one kind; 4.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "duck",
+            "label": "duck"
+          },
+          {
+            "id": "frog",
+            "label": "frog"
+          },
+          {
+            "id": "fish",
+            "label": "fish"
+          },
+          {
+            "id": "swan",
+            "label": "swan"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "p1",
+        "holder": "pond",
+        "cards": [
+          {
+            "id": "p1-duck-1",
+            "picture": "duck",
+            "signs": {
+              "kind": "duck"
+            }
+          },
+          {
+            "id": "p1-duck-2",
+            "picture": "duck",
+            "signs": {
+              "kind": "duck"
+            }
+          },
+          {
+            "id": "p1-duck-3",
+            "picture": "duck",
+            "signs": {
+              "kind": "duck"
+            }
+          },
+          {
+            "id": "p1-frog-1",
+            "picture": "frog",
+            "signs": {
+              "kind": "frog"
+            }
+          },
+          {
+            "id": "p1-frog-2",
+            "picture": "frog",
+            "signs": {
+              "kind": "frog"
+            }
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "holder": "pond",
+        "cards": [
+          {
+            "id": "p2-fish-1",
+            "picture": "fish",
+            "signs": {
+              "kind": "fish"
+            }
+          },
+          {
+            "id": "p2-fish-2",
+            "picture": "fish",
+            "signs": {
+              "kind": "fish"
+            }
+          },
+          {
+            "id": "p2-fish-3",
+            "picture": "fish",
+            "signs": {
+              "kind": "fish"
+            }
+          },
+          {
+            "id": "p2-fish-4",
+            "picture": "fish",
+            "signs": {
+              "kind": "fish"
+            }
+          },
+          {
+            "id": "p2-swan-1",
+            "picture": "swan",
+            "signs": {
+              "kind": "swan"
+            }
+          },
+          {
+            "id": "p2-swan-2",
+            "picture": "swan",
+            "signs": {
+              "kind": "swan"
+            }
+          },
+          {
+            "id": "p2-frog-1",
+            "picture": "frog",
+            "signs": {
+              "kind": "frog"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "kinds": "kind"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "cards": ["p1-duck-1", "p1-frog-1", "p2-fish-1", "p2-swan-1"],
+      "values": ["duck", "frog", "fish", "swan"]
+    }
+  }
+}

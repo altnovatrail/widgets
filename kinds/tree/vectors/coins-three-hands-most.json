@@ -1,0 +1,104 @@
+{
+  "description": "The task coins-three-hands-most: of three hands C holds the most, 6, against 4 and 5; B and C together a trap; the key holder-C; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "hand",
+          "label": "A",
+          "coins": [1, 1, 1, 1]
+        },
+        {
+          "id": "B",
+          "look": "hand",
+          "label": "B",
+          "coins": [5]
+        },
+        {
+          "id": "C",
+          "look": "hand",
+          "label": "C",
+          "coins": [2, 2, 2]
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "A",
+        "label": "A"
+      },
+      {
+        "id": "B",
+        "label": "B"
+      },
+      {
+        "id": "C",
+        "label": "C"
+      },
+      {
+        "id": "b-and-c",
+        "label": "B and C"
+      },
+      {
+        "id": "same",
+        "label": "They all hold the same"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "most"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "B"
+        },
+        "state": {
+          "chosen": "B"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "C"
+        },
+        "state": {
+          "chosen": "C"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "C"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["holder-C"],
+    "asks": "parts",
+    "witness": {
+      "holders": {
+        "A": [1, 2, 3, 4],
+        "B": [5],
+        "C": [2, 4, 6]
+      }
+    }
+  }
+}

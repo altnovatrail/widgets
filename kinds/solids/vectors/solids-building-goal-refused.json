@@ -1,0 +1,49 @@
+{
+  "description": "What the kind refuses of a goal of a building: a scene that lays a building beside it, and a view to paint, which needs the building.",
+  "scene": {
+    "building": {
+      "rows": [[2, 3, 1]]
+    },
+    "views": [
+      {
+        "id": "front",
+        "from": "front",
+        "shows": [2, 3, 1]
+      },
+      {
+        "id": "top",
+        "from": "top",
+        "paint": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "rows": [[2, 3, 1]]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "From the front",
+      "top": "From above"
+    },
+    "goal": {
+      "building": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/building",
+        "message": "no building: the goal asks which building it is"
+      },
+      {
+        "path": "/views/1",
+        "message": "a view given from a side named or from above"
+      }
+    ]
+  }
+}

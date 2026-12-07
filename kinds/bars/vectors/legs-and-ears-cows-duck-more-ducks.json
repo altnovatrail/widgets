@@ -1,0 +1,180 @@
+{
+  "description": "The task legs-and-ears-cows-duck-more-ducks: two cows and a duck by the pond, more ducks waddling over until the legs are 16. The goal reach asks how many of the thing the group takes to make the whole, 3. The scene lets them join, as a task of Сам lets the child add them; the options are the task's key and its four trap values. The things added one by one make the whole and meet the goal; a trap chosen then meets none, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cow": {
+          "picture": "cow",
+          "parts": 4,
+          "part": "leg"
+        },
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "pond",
+          "holder": "pond",
+          "items": {
+            "cow": 2,
+            "duck": 1
+          }
+        }
+      ],
+      "whole": 16,
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        }
+      ]
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "pond",
+          "thing": "duck"
+        }
+      ]
+    },
+    "goal": {
+      "reach": {
+        "thing": "duck",
+        "to": "pond"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "pond": {
+          "cow": 2,
+          "duck": 1
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "pond",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "pond": {
+              "cow": 2,
+              "duck": 2
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "pond",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "pond": {
+              "cow": 2,
+              "duck": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "pond",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "pond": {
+              "cow": 2,
+              "duck": 4
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "counts": {
+            "pond": {
+              "cow": 2,
+              "duck": 4
+            }
+          },
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "counts": {
+            "pond": {
+              "cow": 2,
+              "duck": 4
+            }
+          },
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "things": ["pond-1", "pond-2", "pond-3"],
+      "each": [4, 4, 2],
+      "left": 6,
+      "steps": [2, 4, 6]
+    }
+  }
+}

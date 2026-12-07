@@ -1,0 +1,69 @@
+{
+  "description": "The drawing's gallery of pictures, the treats, the umbrella and the cap, the yo-yo, the turtle, the flowers and the places of a row the tables of the topic who has what match. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 11,
+      "first": 1,
+      "things": {
+        "cupcake": {
+          "picture": "cupcake"
+        },
+        "lollipop": {
+          "picture": "lollipop"
+        },
+        "umbrella": {
+          "picture": "umbrella"
+        },
+        "cap": {
+          "picture": "cap"
+        },
+        "yo-yo": {
+          "picture": "yo-yo"
+        },
+        "turtle": {
+          "picture": "turtle"
+        },
+        "tulip": {
+          "picture": "tulip"
+        },
+        "sunflower": {
+          "picture": "sunflower"
+        },
+        "castle": {
+          "picture": "castle"
+        },
+        "island": {
+          "picture": "island"
+        },
+        "mountain": {
+          "picture": "mountain"
+        }
+      },
+      "holds": [
+        "cupcake",
+        "lollipop",
+        "umbrella",
+        "cap",
+        "yo-yo",
+        "turtle",
+        "tulip",
+        "sunflower",
+        "castle",
+        "island",
+        "mountain"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

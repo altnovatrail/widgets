@@ -1,0 +1,766 @@
+// Where the panel of logic lays each part, in CSS pixels, from the scene and the width alone, top
+// to bottom: the row of places where the scene has one, each place its picture, its number small
+// under it and a slot under that for a name; the table where the scene asks one, the names down
+// its left side in words, the things along its top as pictures, its cells empty for the pen; the
+// line of pairs where the scene plays fill, a slot under what it stands for — a column of the
+// table, else its member's own tag —; the room of the bar's line where a supposition may leave a
+// name with nothing; and, past a hairline, Pip's box, laid as line's box is. A pair the scene gives
+// is laid: the member in its slot, a tick in its cell. The state changes nothing here, so no tap
+// moves a part and a mark of the pen keeps its place; what a state lays is showing.ts's. Nothing
+// here names the DOM.
+
+import { cellId, columnId, rowId } from "../../kinds/cards/parts.js";
+import { boxPart, type Group, type Scene, type Thing } from "../../kinds/logic/scene.js";
+import { CARD_MARGIN, cardBox, type Device, device } from "../cards/picture.js";
+import type { Stamp } from "../cells/flatThings.js";
+import type { Box, Point } from "../frame.js";
+import {
+  type BoxLaid,
+  boxHairs,
+  boxLayout,
+  CELL,
+  cellCentre,
+  nameCentre,
+  nameRoom,
+  thingCentre,
+  untoldLines,
+  type Wide,
+} from "../line/box.js";
+import { type Drawn, rect, words } from "../line/shapes.js";
+import { LEAST_NAME, NAME, nameSize, UNTOLD, untoldCell, wordsWidth } from "../line/words.js";
+import { cardPictured, namePictured, type Pictured, thingPictured, tick } from "./picture.js";
+import {
+  cellLabel,
+  columnLabel,
+  creatureWords,
+  itemLabel,
+  itemWords,
+  type Language,
+  memberWords,
+  placeLabel,
+  rowLabel,
+  said,
+  slotLabel,
+  thingWords,
+} from "./text.js";
+
+/** The parts of the panel beside a place, which is its number, and the table's, named as cards names a table's. */
+export const headPart = (member: string): string => `head:${member}`;
+export const slotPart = (member: string): string => `slot:${member}`;
+export const BOX_PART = "box";
+
+/** The sizes of the panel on a phone and on an iPad, in CSS px. */
+export interface Sizes {
+  /** The panel's room above and beside, and between two sections. */
+  readonly top: number;
+  readonly side: number;
+  readonly gap: number;
+  /** The table's first column, of names, and each other, by its count of columns: up to three, or four. */
+  readonly table: Readonly<
+    Record<"three" | "four", { readonly names: number; readonly column: number }>
+  >;
+  /** A row of the table, the picture at a column's head, a name's type and the type of smaller words. */
+  readonly line: number;
+  readonly head: number;
+  readonly type: number;
+  readonly small: number;
+  /** A place of the row, its picture and its number's type. */
+  readonly place: number;
+  readonly house: number;
+  readonly number: number;
+  /** A slot at its widest, and the room of a name's tag above one. */
+  readonly slot: { readonly width: number; readonly height: number };
+  readonly tag: number;
+  /** The room of the bar's line. */
+  readonly bar: number;
+}
+
+/**
+ * The sizes of the lesson's brief for a phone of 390 CSS px, whose panel is 298 wide: a table of
+ * three with the names' column 64 and columns of 72, of four 58 and 58, rows of 40 and heads'
+ * pictures of 32; a place of a row 64 wide, a slot of 56 by 32, a name in 12 px; on an iPad the
+ * names' column 100, columns of 120 by 52 and places of 96.
+ */
+export const SIZES: Readonly<Record<Device, Sizes>> = {
+  phone: {
+    top: 6,
+    side: 4,
+    gap: 8,
+    table: { three: { names: 64, column: 72 }, four: { names: 58, column: 58 } },
+    line: 40,
+    head: 32,
+    type: 12,
+    small: 10,
+    place: 64,
+    house: 44,
+    number: 11,
+    slot: { width: 56, height: 32 },
+    tag: 16,
+    bar: 20,
+  },
+  ipad: {
+    top: 12,
+    side: 16,
+    gap: 12,
+    table: { three: { names: 100, column: 120 }, four: { names: 100, column: 120 } },
+    line: 52,
+    head: 40,
+    type: 15,
+    small: 12,
+    place: 96,
+    house: 64,
+    number: 13,
+    slot: { width: 84, height: 40 },
+    tag: 20,
+    bar: 24,
+  },
+};
+
+/** How far a slot keeps from each side of its column, a picture from its slot and words from theirs. */
+export const SLOT_EDGE = 4;
+export const SLOT_INSET = 2;
+export const WORDS_EDGE = 3;
+/** The corners of a slot. */
+export const SLOT_CORNER = 6;
+/** The room between a place's picture and its number, and between the number and the slot. */
+const NUMBER_GAP = 2;
+const NUMBER_AFTER = 4;
+/** The room between a tag and its slot. */
+const TAG_GAP = 2;
+
+/** Words of the scene's own, centred on a point, with the width the drawing keeps them to. */
+export interface Written {
+  readonly look: string;
+  readonly at: Point;
+  readonly size: number;
+  readonly text: string;
+  readonly room: number;
+}
+
+/** A place of the row: its picture, its number and its slot. */
+export interface LaidPlace {
+  readonly id: string;
+  readonly box: Box;
+}
+
+/** A member at the head of its row or column, a row or a column of the table. */
+export interface LaidMember {
+  readonly id: string;
+  readonly box: Box;
+}
+
+export interface LaidTable {
+  readonly box: Box;
+  /** The cells that hold the names, down the left side, and the things, along the top. */
+  readonly names: readonly LaidMember[];
+  readonly things: readonly LaidMember[];
+  /** Each name's row and each thing's column, the head's cell within it. */
+  readonly rows: readonly LaidMember[];
+  readonly columns: readonly LaidMember[];
+  readonly cells: readonly { readonly name: string; readonly thing: string; readonly box: Box }[];
+}
+
+/** A slot: the member it stands for, of which group, and whether the scene gives its pair. */
+export interface LaidSlot {
+  readonly of: string;
+  readonly group: Group;
+  readonly box: Box;
+  readonly given: boolean;
+}
+
+/** An item of Pip's box in its cell. */
+export interface LaidItem {
+  readonly id: string;
+  readonly box: Box;
+}
+
+/** Where the bar's line is written, its type and the width it may take. */
+export interface Bar {
+  readonly at: Point;
+  readonly size: number;
+  readonly room: number;
+}
+
+export interface Layout {
+  readonly device: Device;
+  readonly width: number;
+  readonly height: number;
+  readonly places: readonly LaidPlace[];
+  readonly table: LaidTable | null;
+  /** The slots under the places of a row, or of the line of pairs. */
+  readonly slots: readonly LaidSlot[];
+  /** Whether a tap fills a slot, so that each is a part: where the scene plays fill. */
+  readonly fills: boolean;
+  /**
+   * The bar's line, kept under every row of places, so that a fork's scene and the scene of its
+   * answer lay alike, and under a table where the scene plays a supposition.
+   */
+  readonly bar: Bar | null;
+  /** Pip's box laid as line's is, and its items. */
+  readonly box: BoxLaid;
+  readonly items: readonly LaidItem[];
+  /**
+   * What the panel draws that no state changes, in the order it is laid: the places' numbers, the
+   * hairline over the table, the table's sheet, grounds, grid and frame, the ticks of the pairs
+   * given, the slots' frames and the hairlines of Pip's box. Only the table's own lie on one
+   * another; the pictures and the words go over them all.
+   */
+  readonly figures: readonly Drawn[];
+  /** The pictures, each in the square it is scaled to. */
+  readonly stamps: readonly Stamp[];
+  /** The scene's words: names, the names and words of cards, the words of the box's options. */
+  readonly written: readonly Written[];
+}
+
+/** A part as the widget reports it, before the camera puts it on the screen. */
+export interface PanelPart {
+  readonly id: string;
+  readonly label: string;
+  readonly box: Box;
+}
+
+/** What a section lays, gathered as the panel is laid. */
+interface Sheet {
+  readonly figures: Drawn[];
+  readonly stamps: Stamp[];
+  readonly written: Written[];
+}
+
+/** The square of a side whose middle is a point. */
+const squareAt = (at: Point, side: number): Box => ({
+  x: at.x - side / 2,
+  y: at.y - side / 2,
+  width: side,
+  height: side,
+});
+
+const stamp = (pictured: Pictured, box: Box, look = pictured.look): Stamp => ({
+  look,
+  box,
+  figures: pictured.figures,
+});
+
+/** The name a picture carries under it: a creature's, or a thing's where the scene names it. */
+function nameUnder(thing: Thing): string | undefined {
+  if ("signs" in thing || "name" in thing) return thing.name;
+  return undefined;
+}
+
+/** The member a slot of a group's member holds by pairs of a name with a thing, or none. */
+export function heldBy(
+  group: Group,
+  member: string,
+  pairs: ReadonlyMap<string, string>,
+): string | undefined {
+  if (group === "who") return pairs.get(member);
+  return [...pairs].find(([, thing]) => thing === member)?.[0];
+}
+
+/**
+ * A member laid in a slot, by a look: a name as its words; a thing as its picture, a card of a
+ * creature with its name beside it. A member the groups lack lays nothing.
+ */
+export function inSlot(
+  scene: Pick<Scene, "who" | "what" | "signs">,
+  on: Device,
+  slot: Box,
+  member: string,
+  look: string,
+): { readonly stamps: readonly Stamp[]; readonly written: readonly Written[] } {
+  const s = SIZES[on];
+  const centre = cellCentre(slot);
+  const name = scene.who.find((m) => m.id === member);
+  if (name !== undefined) {
+    const room = slot.width - 2 * WORDS_EDGE;
+    const size = nameSize(name.name, room, s.type);
+    return {
+      stamps: [],
+      written: [{ look: `held ${look}`, at: centre, size, text: name.name, room }],
+    };
+  }
+  const thing = scene.what.find((m) => m.id === member);
+  if (thing === undefined) return { stamps: [], written: [] };
+  const pictured = thingPictured(scene, thing);
+  const side = slot.height - 2 * SLOT_INSET;
+  const caption = nameUnder(thing);
+  // The room a name has beside the picture; one that does not fit it at the least size a name is
+  // written at is left out, the picture alone telling the member, as its part's look says it.
+  const most = Math.max(0, slot.width - side - 3 * WORDS_EDGE);
+  if (caption === undefined || wordsWidth(caption, LEAST_NAME) > most) {
+    return {
+      stamps: [stamp(pictured, squareAt(centre, side), `${pictured.look} ${look}`)],
+      written: [],
+    };
+  }
+  // The picture and the name beside it, the two centred in the slot together; the name in the
+  // small type, which a short name fits beside the picture, so that every slot writes alike.
+  const size = nameSize(caption, most, s.small);
+  const room = Math.min(most, wordsWidth(caption, size));
+  const left = slot.x + (slot.width - side - WORDS_EDGE - room) / 2;
+  return {
+    stamps: [
+      stamp(
+        pictured,
+        squareAt({ x: left + side / 2, y: centre.y }, side),
+        `${pictured.look} ${look}`,
+      ),
+    ],
+    written: [
+      {
+        look: `held ${look}`,
+        at: { x: left + side + WORDS_EDGE + room / 2, y: centre.y },
+        size,
+        text: caption,
+        room,
+      },
+    ],
+  };
+}
+
+/** A slot's frame, dashed where a tap fills it, and the member the scene gives it. */
+function laySlot(scene: Scene, on: Device, slot: LaidSlot, sheet: Sheet): void {
+  const { box } = slot;
+  const place = scene.fill === slot.group && !slot.given;
+  sheet.figures.push(
+    rect(place ? "slot place" : "slot", box.x, box.y, box.width, box.height, SLOT_CORNER),
+  );
+  const given = heldBy(slot.group, slot.of, scene.given);
+  if (given === undefined) return;
+  const laid = inSlot(scene, on, box, given, "given");
+  sheet.stamps.push(...laid.stamps);
+  sheet.written.push(...laid.written);
+}
+
+const slotOf = (scene: Scene, group: Group, member: string, box: Box): LaidSlot => ({
+  of: member,
+  group,
+  box,
+  given: heldBy(group, member, scene.given) !== undefined,
+});
+
+/** The width of a slot in a column: the widest it is, or the column less its edges. */
+const slotWidth = (s: Sizes, column: number): number =>
+  Math.max(0, Math.min(s.slot.width, column - 2 * SLOT_EDGE));
+
+/**
+ * The row of places from a height down: its places side by side, centred, each as wide as the
+ * brief's or as the room gives, its picture, its number under it and its slot under that.
+ */
+function layPlaces(
+  scene: Scene,
+  on: Device,
+  width: number,
+  top: number,
+  sheet: Sheet,
+): { places: LaidPlace[]; slots: LaidSlot[]; bottom: number } {
+  const s = SIZES[on];
+  const count = scene.what.length;
+  const place = Math.min(s.place, Math.floor((width - 2 * s.side) / count));
+  const house = Math.max(0, Math.min(s.house, place - 2 * SLOT_EDGE));
+  const numberTop = top + house + NUMBER_GAP;
+  const slotTop = numberTop + s.number + NUMBER_AFTER;
+  const bottom = slotTop + s.slot.height;
+  const left = (width - place * count) / 2;
+  const places: LaidPlace[] = [];
+  const slots: LaidSlot[] = [];
+  scene.what.forEach((thing, i) => {
+    const x = left + place * i;
+    const cx = x + place / 2;
+    places.push({ id: thing.id, box: { x, y: top, width: place, height: bottom - top } });
+    sheet.stamps.push(
+      stamp(thingPictured(scene, thing), squareAt({ x: cx, y: top + house / 2 }, house)),
+    );
+    sheet.figures.push(words("number", cx, numberTop + s.number / 2, s.number, thing.id));
+    const wide = slotWidth(s, place);
+    slots.push(
+      slotOf(scene, "what", thing.id, {
+        x: cx - wide / 2,
+        y: slotTop,
+        width: wide,
+        height: s.slot.height,
+      }),
+    );
+  });
+  return { places, slots, bottom };
+}
+
+/** A thing at the head of a column, from the column's left and the head's top: its height and what it lays. */
+interface Head {
+  readonly height: number;
+  readonly picture: Box;
+  readonly pictured: Pictured;
+  readonly lines: readonly Written[];
+}
+
+/**
+ * A thing at the head of a column of a width: its picture alone in the middle; or, where it has a
+ * name — a creature's, a place's number — or words of what its picture does not show, laid as a
+ * card of cards is, the picture at the top, the name under it and the words under the name, with
+ * no face or frame of its own.
+ */
+function headOf(scene: Scene, s: Sizes, thing: Thing, column: number): Head {
+  const pictured = thingPictured(scene, thing);
+  const side = Math.max(0, Math.min(s.head, column - 2 * SLOT_EDGE));
+  const caption = scene.row === null ? nameUnder(thing) : thing.id;
+  if (caption === undefined && pictured.words.length === 0) {
+    const pad = (s.line - s.head) / 2;
+    return {
+      height: side + 2 * pad,
+      picture: { x: (column - side) / 2, y: pad, width: side, height: side },
+      pictured,
+      lines: [],
+    };
+  }
+  const card = cardBox(
+    { width: column, picture: side, label: s.type, words: s.small },
+    pictured.words,
+    caption ?? null,
+  );
+  return {
+    height: card.height,
+    picture: { x: card.picture.x, y: card.picture.y, width: side, height: side },
+    pictured,
+    lines: card.lines.map((line) => ({
+      look: line.look === "id" ? "name" : "words",
+      at: { x: line.x, y: line.y },
+      size: line.size,
+      text: line.text,
+      room: column - 2 * CARD_MARGIN,
+    })),
+  };
+}
+
+/** A head laid in its cell, in the middle of the cell's height. */
+function layHead(head: Head, cell: Box, sheet: Sheet): void {
+  const dy = cell.y + (cell.height - head.height) / 2;
+  sheet.stamps.push(
+    stamp(head.pictured, { ...head.picture, x: cell.x + head.picture.x, y: dy + head.picture.y }),
+  );
+  for (const line of head.lines) {
+    sheet.written.push({ ...line, at: { x: cell.x + line.at.x, y: dy + line.at.y } });
+  }
+}
+
+/** The widths of the first column and of each other for a count of them, shrunk to the room alike. */
+function columnsOf(s: Sizes, count: number, room: number): { names: number; column: number } {
+  const sizes = s.table[count >= 4 ? "four" : "three"];
+  const k = Math.min(1, room / (sizes.names + count * sizes.column));
+  return { names: Math.floor(sizes.names * k), column: Math.floor(sizes.column * k) };
+}
+
+/** The side of a name's picture before its words: a line of the table less 8 CSS px each way. */
+const nameSide = (s: Sizes): number => s.line - 16;
+
+/** A name at the head of its row: its picture, where it has one, before its words. */
+function layName(scene: Scene, s: Sizes, index: number, cell: Box, sheet: Sheet): void {
+  const name = scene.who[index];
+  if (name === undefined) return;
+  const pictured = namePictured(name);
+  const side = pictured === undefined ? 0 : Math.max(0, Math.min(nameSide(s), cell.width / 2));
+  const left = cell.x + WORDS_EDGE + side;
+  const room = Math.max(0, cell.x + cell.width - WORDS_EDGE - left);
+  const y = cell.y + cell.height / 2;
+  if (pictured !== undefined) {
+    sheet.stamps.push(stamp(pictured, squareAt({ x: cell.x + WORDS_EDGE + side / 2, y }, side)));
+  }
+  sheet.written.push({
+    look: "name",
+    at: { x: left + room / 2, y },
+    size: nameSize(name.name, room, s.type),
+    text: name.name,
+    room,
+  });
+}
+
+/**
+ * The table from a height down, centred: a row for each name under the row of heads, a column for
+ * each thing after the column of names, its outline its only frame, hairlines between its rows and
+ * columns, a tick in the cell of each pair the scene gives.
+ */
+function layTable(scene: Scene, on: Device, width: number, top: number, sheet: Sheet): LaidTable {
+  const s = SIZES[on];
+  const { names, column } = columnsOf(s, scene.what.length, width - 2 * s.side);
+  const heads = scene.what.map((thing) => headOf(scene, s, thing, column));
+  const head = Math.max(s.line, ...heads.map((h) => Math.ceil(h.height)));
+  const wide = names + column * scene.what.length;
+  const high = head + s.line * scene.who.length;
+  const x0 = (width - wide) / 2;
+  const columnX = (j: number) => x0 + names + column * j;
+  const rowY = (i: number) => top + head + s.line * i;
+  sheet.figures.push(
+    rect("sheet", x0, top, wide, high),
+    rect("heads", x0, top, wide, head),
+    rect("heads", x0, top + head, names, high - head),
+    ...scene.who.map((_, i) => rect("grid", x0, rowY(i) - 0.5, wide, 1)),
+    ...scene.what.map((_, j) => rect("grid", columnX(j) - 0.5, top, 1, high)),
+    rect("frame", x0, top, wide, high),
+  );
+  const table: LaidTable = {
+    box: { x: x0, y: top, width: wide, height: high },
+    names: scene.who.map((name, i) => ({
+      id: name.id,
+      box: { x: x0, y: rowY(i), width: names, height: s.line },
+    })),
+    things: scene.what.map((thing, j) => ({
+      id: thing.id,
+      box: { x: columnX(j), y: top, width: column, height: head },
+    })),
+    rows: scene.who.map((name, i) => ({
+      id: name.id,
+      box: { x: x0, y: rowY(i), width: wide, height: s.line },
+    })),
+    columns: scene.what.map((thing, j) => ({
+      id: thing.id,
+      box: { x: columnX(j), y: top, width: column, height: high },
+    })),
+    cells: scene.who.flatMap((name, i) =>
+      scene.what.map((thing, j) => ({
+        name: name.id,
+        thing: thing.id,
+        box: { x: columnX(j), y: rowY(i), width: column, height: s.line },
+      })),
+    ),
+  };
+  table.names.forEach((cell, i) => {
+    layName(scene, s, i, cell.box, sheet);
+  });
+  table.things.forEach((cell, j) => {
+    layHead(heads[j] as Head, cell.box, sheet);
+  });
+  for (const cell of table.cells) {
+    if (scene.given.get(cell.name) === cell.thing) sheet.figures.push(tick("tick given", cell.box));
+  }
+  return table;
+}
+
+/**
+ * The line of pairs from a height down, the slots of the group the scene fills: under the columns
+ * of the table where they are the things'; else side by side, centred, each under the tag of the
+ * member it stands for — a name in words, a thing as at the head of a column.
+ */
+function layPairs(
+  scene: Scene,
+  on: Device,
+  width: number,
+  top: number,
+  table: LaidTable | null,
+  sheet: Sheet,
+): { slots: LaidSlot[]; bottom: number } {
+  const s = SIZES[on];
+  const into = scene.fill as Group;
+  if (into === "what" && table !== null) {
+    const y = top + s.gap;
+    const slots = table.columns.map((c) => {
+      const wide = slotWidth(s, c.box.width);
+      const x = c.box.x + (c.box.width - wide) / 2;
+      return slotOf(scene, into, c.id, { x, y, width: wide, height: s.slot.height });
+    });
+    return { slots, bottom: y + s.slot.height };
+  }
+  const members = scene[into];
+  const { column } = columnsOf(s, members.length, width - 2 * s.side);
+  const heads = into === "who" ? [] : scene.what.map((thing) => headOf(scene, s, thing, column));
+  // A tag as high as what it holds: a thing's head, a name's picture, or the words alone.
+  const pictured = into === "who" && scene.who.some((name) => name.picture !== undefined);
+  const tag = Math.max(s.tag, pictured ? nameSide(s) : 0, ...heads.map((h) => Math.ceil(h.height)));
+  const tagTop = top + s.gap;
+  const y = tagTop + tag + TAG_GAP;
+  const left = (width - column * members.length) / 2;
+  const slots = members.map((member, i) => {
+    const x = left + column * i;
+    const cell = { x, y: tagTop, width: column, height: tag };
+    if (into === "who") layName(scene, s, i, cell, sheet);
+    else layHead(heads[i] as Head, cell, sheet);
+    const wide = slotWidth(s, column);
+    return slotOf(scene, into, member.id, {
+      x: x + (column - wide) / 2,
+      y,
+      width: wide,
+      height: s.slot.height,
+    });
+  });
+  return { slots, bottom: y + s.slot.height };
+}
+
+/** An item of Pip's box as it is laid: the words of an option, or a picture, a name, or both. */
+interface Item {
+  readonly id: string;
+  readonly option?: string;
+  readonly pictured?: Pictured;
+  readonly name?: string;
+}
+
+function itemOf(scene: Scene, id: string): Item {
+  const option = [...scene.words].find(([word]) => word === id)?.[1];
+  if (option !== undefined) return { id, option };
+  if (scene.boxGroup === "card") return { id, pictured: cardPictured(id) };
+  const name = scene.who.find((m) => m.id === id);
+  if (name !== undefined) return { id, pictured: namePictured(name), name: name.name };
+  const thing = scene.what.find((m) => m.id === id) as Thing;
+  return { id, pictured: thingPictured(scene, thing), name: nameUnder(thing) };
+}
+
+/**
+ * The cell of its own width an item takes: an option as wide as its words, and a name with no
+ * picture whose words pass a plain cell as wide as them, at most an option's widest.
+ */
+function wideOf(item: Item, index: number): Wide[] {
+  if (item.option !== undefined) return [{ index, width: untoldCell(item.option).width }];
+  if (item.pictured !== undefined || item.name === undefined) return [];
+  const width = wordsWidth(item.name, NAME) + 2 * WORDS_EDGE;
+  return width <= CELL ? [] : [{ index, width: Math.min(UNTOLD.most, Math.ceil(width)) }];
+}
+
+/**
+ * Pip's box from a height down, laid as line's: an option in words in a cell as wide as them, a
+ * name in words in its cell, a thing or a card of a number as its picture, and a name under each
+ * picture that has one, the lines of cells then as high as a line's box of names.
+ */
+function layBox(
+  scene: Scene,
+  width: number,
+  top: number,
+  sheet: Sheet,
+): { box: BoxLaid; items: LaidItem[] } {
+  const items = scene.box.map((id) => itemOf(scene, id));
+  const named = items.some((item) => item.pictured !== undefined && item.name !== undefined);
+  const box = boxLayout(
+    items.length,
+    width,
+    top,
+    items.flatMap((item, i) => wideOf(item, i)),
+    named,
+  );
+  sheet.figures.push(...boxHairs(box, "hair"));
+  items.forEach((item, i) => {
+    const cell = box.cells[i] as Box;
+    if (item.option !== undefined) {
+      for (const line of untoldLines(cell, item.option)) {
+        sheet.written.push({ look: "option", size: UNTOLD.size, ...line });
+      }
+      return;
+    }
+    if (item.pictured !== undefined) {
+      sheet.stamps.push(stamp(item.pictured, squareAt(thingCentre(box, i), box.size)));
+    }
+    if (item.name === undefined) return;
+    const room = item.pictured === undefined ? cell.width - 2 * WORDS_EDGE : nameRoom(box, i);
+    sheet.written.push({
+      look: "name",
+      at: item.pictured === undefined ? cellCentre(cell) : nameCentre(box, i),
+      size: nameSize(item.name, room),
+      text: item.name,
+      room,
+    });
+  });
+  return { box, items: items.map((item, i) => ({ id: item.id, box: box.cells[i] as Box })) };
+}
+
+/** The panel laid for the scene at a width. */
+export function layout(scene: Scene, width: number): Layout {
+  const on = device(width);
+  const s = SIZES[on];
+  const sheet: Sheet = { figures: [], stamps: [], written: [] };
+  let places: LaidPlace[] = [];
+  let slots: LaidSlot[] = [];
+  let table: LaidTable | null = null;
+  let top = s.top;
+  // What lies above the next section, which a hairline then parts from it.
+  let above = false;
+  const section = (bottom: number) => {
+    top = bottom;
+    above = true;
+  };
+  if (scene.row !== null) {
+    const row = layPlaces(scene, on, width, top, sheet);
+    places = row.places;
+    slots = row.slots;
+    section(row.bottom);
+  }
+  if (scene.table) {
+    if (above) {
+      sheet.figures.push(rect("hair", s.side, top + s.gap - 0.5, width - 2 * s.side, 1));
+      top += 2 * s.gap;
+    }
+    table = layTable(scene, on, width, top, sheet);
+    section(table.box.y + table.box.height);
+  }
+  if (scene.fill !== null && scene.row === null) {
+    const pairs = layPairs(scene, on, width, top, table, sheet);
+    slots = pairs.slots;
+    section(pairs.bottom);
+  }
+  for (const slot of slots) laySlot(scene, on, slot, sheet);
+  let bar: Bar | null = null;
+  if (scene.row !== null || scene.suppose) {
+    bar = { at: { x: width / 2, y: top + s.bar / 2 }, size: s.type, room: width - 4 * s.side };
+    top += s.bar;
+  } else if (above) {
+    top += s.gap;
+  }
+  const { box, items } = layBox(scene, width, top, sheet);
+  return {
+    device: on,
+    width,
+    height: box.bottom,
+    places,
+    table,
+    slots,
+    fills: scene.fill !== null,
+    bar,
+    box,
+    items,
+    ...sheet,
+  };
+}
+
+/** Where the caption of Pip's box stands, and whether its words end there or start there. */
+export const captionOf = (l: Layout): Point & { readonly anchor: "end" | "start" } => l.box.caption;
+
+/** The parts of the table: the heads, then the rows, the columns and the cells, row by row. */
+function tableParts(scene: Scene, table: LaidTable, lang: Language): PanelPart[] {
+  const name = (id: string) => memberWords(scene, id, lang);
+  const things = new Map(scene.what.map((thing) => [thing.id, thing]));
+  return [
+    ...table.names.map((m) => ({ id: headPart(m.id), label: name(m.id), box: m.box })),
+    ...table.things.map((m) => {
+      const thing = things.get(m.id) as Thing;
+      const label = creatureWords(scene, thing) ?? thingWords(scene, thing, lang);
+      return { id: headPart(m.id), label, box: m.box };
+    }),
+    ...table.rows.map((m) => ({ id: rowId(m.id), label: rowLabel(name(m.id), lang), box: m.box })),
+    ...table.columns.map((m) => ({
+      id: columnId(m.id),
+      label: columnLabel(name(m.id), lang),
+      box: m.box,
+    })),
+    ...table.cells.map((c) => ({
+      id: cellId(c.name, c.thing),
+      label: cellLabel(name(c.name), name(c.thing)),
+      box: c.box,
+    })),
+  ];
+}
+
+/**
+ * Every part in its order, with its label in the interface language: the places of the row; the
+ * table's heads, rows, columns and cells; the slots, where a tap fills them; Pip's box and its
+ * items.
+ */
+export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[] {
+  return [
+    ...l.places.map((p) => ({ id: p.id, label: placeLabel(p.id, lang), box: p.box })),
+    ...(l.table === null ? [] : tableParts(scene, l.table, lang)),
+    ...(l.fills ? l.slots : []).map((slot) => ({
+      id: slotPart(slot.of),
+      label: slotLabel(memberWords(scene, slot.of, lang), lang),
+      box: slot.box,
+    })),
+    { id: BOX_PART, label: said(lang).pip, box: l.box.box },
+    ...l.items.map((item) => ({
+      id: boxPart(item.id),
+      label: itemLabel(itemWords(scene, item.id, lang), lang),
+      box: item.box,
+    })),
+  ];
+}

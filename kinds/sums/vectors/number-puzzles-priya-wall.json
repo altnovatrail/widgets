@@ -1,0 +1,126 @@
+{
+  "description": "The task number-puzzles-priya-wall of Сам: the top \"?\", the middle row empty, the bottom 3, 5 and 4; the middle row 8 and 9, the top 17, the task's key D, its options laid as Pip's box with the 9 of the middle row. Filled by taps up to 17 it meets the goal; 16, the trap, does not; the option A chosen meets nothing.",
+  "scene": {
+    "wall": [["?"], [null, null], [3, 5, 4]],
+    "box": [8, 9, 12, 16, 17, 18],
+    "goal": {
+      "value": "brick-3-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-2-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-2",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-2-1": 8,
+            "brick-2-2": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-3-1",
+            "number": 17
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-2-1": 8,
+            "brick-2-2": 9,
+            "brick-3-1": 17
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-3-1",
+            "number": 16
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-2-1": 8,
+            "brick-2-2": 9,
+            "brick-3-1": 16
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "filled": {},
+          "chosen": 12
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "at": "brick-3-1",
+      "steps": [
+        {
+          "place": "brick-2-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [8],
+          "by": ["brick-2-1"]
+        },
+        {
+          "place": "brick-2-2",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [9],
+          "by": ["brick-2-2"]
+        },
+        {
+          "place": "brick-3-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20],
+          "left": [17],
+          "by": ["brick-3-1"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "description": "The goal most-parts where two groups tie: two cats in one, four hens in the other, 8 legs each. Refused at the goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cat": {
+          "picture": "cat",
+          "parts": 4,
+          "part": "leg"
+        },
+        "hen": {
+          "picture": "hen",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "items": {
+            "cat": 2
+          }
+        },
+        {
+          "id": "b",
+          "items": {
+            "hen": 4
+          }
+        }
+      ]
+    },
+    "goal": {
+      "most-parts": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/most-parts",
+        "message": "one group with the most parts, and no tie"
+      }
+    ]
+  }
+}

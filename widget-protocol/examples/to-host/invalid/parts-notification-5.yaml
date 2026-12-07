@@ -1,0 +1,25 @@
+# error: unevaluatedProperties at #/params/parts/0/outline/0/2
+# A corner with a depth.
+{
+  "jsonrpc": "2.0",
+  "method": "parts",
+  "params": {
+    "version": 0,
+    "parts": [
+      {
+        "id": "back-1",
+        "label": "The tower of one cube at the back left",
+        "box": {
+          "x": 46,
+          "y": 30,
+          "width": 26,
+          "height": 13
+        },
+        "outline": [
+          [{ "x": 59, "y": 30 }, { "x": 72, "y": 30 }, { "x": 59, "y": 43, "z": 1 }]
+        ],
+        "changed": 0
+      }
+    ]
+  }
+}

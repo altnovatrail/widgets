@@ -1,0 +1,35 @@
+{
+  "description": "A goal of a cloud where two clouds hide dots and the goal does not say each hides as many.",
+  "scene": {
+    "groups": [
+      {
+        "id": "tiles",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": ["cloud", 2]
+          },
+          {
+            "id": "t2",
+            "tile": [3, "cloud"]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "cloud",
+      "total": 13
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "the same dots under every cloud, where more than one hides them"
+      }
+    ]
+  }
+}

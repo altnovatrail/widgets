@@ -1,0 +1,35 @@
+{
+  "description": "A goal of a hidden half at a chain's end, which touches no half.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": ["?", 2]
+          },
+          {
+            "id": "t2",
+            "tile": [2, 3]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "half"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "a hidden half that touches a half that shows its dots"
+      }
+    ]
+  }
+}

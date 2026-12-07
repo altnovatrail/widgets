@@ -1,0 +1,145 @@
+{
+  "description": "Ключ of the lesson of rules, step 4: the machine turned round under the chain whose middle tile holds the 15 of step 2, the op cards +3, -3, +5 and -5. \"-3\" under \"-3\", the trap, then \"+3\", and \"-5\" under \"+5\", which meets the goal, the state the step expects; a card the box lacks, an operation on the tile in and a card on the middle tile, given, are refused; the fewest moves are two.",
+  "scene": {
+    "chain": {
+      "ops": ["+5", "-3"],
+      "tiles": ["?", 15, 12]
+    },
+    "turned": [null, null],
+    "box": ["+3", "-3", "+5", "-5"],
+    "goal": {
+      "turned": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "-3"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-2": "-3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+3"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "+5"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "+5",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "-5"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "-5",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": 15
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": "+3"
+          }
+        },
+        "refused": "wrong-card"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": "+3"
+          }
+        },
+        "refused": "given"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "-5"
+          }
+        },
+        {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+3"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "filled": {
+          "turn-op-1": "-5",
+          "turn-op-2": "+3"
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

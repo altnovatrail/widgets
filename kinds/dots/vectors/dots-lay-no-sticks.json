@@ -1,0 +1,24 @@
+{
+  "description": "A stick laid on a drawing of points and lines, which has no empty place: refused at the operation, by the schema too.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0]
+    },
+    "lines": [["A", "B"]],
+    "operations": {
+      "lay": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/lay",
+        "message": "the scene's empty places or its text, on a place of which the operation lays"
+      }
+    ]
+  }
+}

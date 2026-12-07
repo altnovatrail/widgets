@@ -1,0 +1,96 @@
+{
+  "description": "The riddle of the lesson of ordering: animals race to the flag, on place 0, the fox, the frog, the owl and the rabbit on places 1 to 4; the rabbit passes the owl, then the frog, the line's story; Pip's box of the four animals, and a tap on one with no place chosen, the guess. The goal asks who is third once the story is played, the frog, its part of the box the key, with the line after each pass as its witness. A tap on the owl, third before the race went on, meets nothing; a tap on the frog meets the goal, and a tap on it again lets it go.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "flag": {
+          "picture": "flag"
+        },
+        "fox": {
+          "picture": "fox",
+          "name": "Fox"
+        },
+        "frog": {
+          "picture": "frog",
+          "name": "Frog"
+        },
+        "owl": {
+          "picture": "owl",
+          "name": "Owl"
+        },
+        "rabbit": {
+          "picture": "rabbit",
+          "name": "Rabbit"
+        }
+      },
+      "holds": ["flag", "fox", "frog", "owl", "rabbit"],
+      "box": ["fox", "frog", "owl", "rabbit"],
+      "story": [
+        {
+          "passes": "rabbit"
+        },
+        {
+          "passes": "rabbit"
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "owl"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "owl"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "frog"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "frog"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "frog"
+        },
+        "state": {
+          "posts": [],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-frog"],
+    "asks": "parts",
+    "witness": {
+      "story": [["flag", "fox", "frog", "rabbit", "owl"], ["flag", "fox", "rabbit", "frog", "owl"]]
+    }
+  }
+}

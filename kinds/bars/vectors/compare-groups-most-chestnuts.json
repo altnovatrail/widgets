@@ -1,0 +1,109 @@
+{
+  "description": "The task compare-groups-most-chestnuts: four children's baskets of 4, 7, 3 and 6 chestnuts: Ben picks the most, by his group's part. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "chestnut": {
+          "picture": "chestnut"
+        }
+      },
+      "groups": [
+        {
+          "id": "noor",
+          "holder": "basket",
+          "label": "Noor",
+          "items": {
+            "chestnut": 4
+          }
+        },
+        {
+          "id": "ben",
+          "holder": "basket",
+          "label": "Ben",
+          "items": {
+            "chestnut": 7
+          }
+        },
+        {
+          "id": "cai",
+          "holder": "basket",
+          "label": "Cai",
+          "items": {
+            "chestnut": 3
+          }
+        },
+        {
+          "id": "dev",
+          "holder": "basket",
+          "label": "Dev",
+          "items": {
+            "chestnut": 6
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "dev",
+          "label": "Dev"
+        },
+        {
+          "id": "cai",
+          "label": "Cai"
+        },
+        {
+          "id": "ben",
+          "label": "Ben"
+        },
+        {
+          "id": "ben-and-dev",
+          "label": "Ben and Dev"
+        },
+        {
+          "id": "same",
+          "label": "They all pick the same"
+        }
+      ]
+    },
+    "goal": {
+      "most": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "dev"
+        },
+        "state": {
+          "chosen": "dev"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ben"
+        },
+        "state": {
+          "chosen": "ben"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["ben"],
+    "asks": "parts",
+    "witness": {
+      "groups": ["noor", "ben", "cai", "dev"],
+      "counts": [4, 7, 3, 6]
+    }
+  }
+}

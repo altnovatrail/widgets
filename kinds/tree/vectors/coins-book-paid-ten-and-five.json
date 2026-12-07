@@ -1,0 +1,99 @@
+{
+  "description": "The task coins-book-paid-ten-and-five: a book of 12 paid with the whole hand, 10 and 5, gets 3 back, counting up from 12 to 15; the key 3; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "hand",
+          "look": "hand",
+          "coins": [10, 5]
+        }
+      ],
+      "goods": [
+        {
+          "id": "book",
+          "picture": "book",
+          "price": 12
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "15",
+        "label": "15"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "change",
+        "good": "book",
+        "paid": "hand"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "15"
+        },
+        "state": {
+          "chosen": "15"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "holders": {
+        "hand": [10, 15]
+      },
+      "counting": [12, 13, 14, 15]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "description": "The task compare-groups-most-cupcakes: three plates of 3, 6 and 5 cupcakes: plate B holds the most, by its group's part. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cupcake": {
+          "picture": "cupcake"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "plate",
+          "label": "A",
+          "items": {
+            "cupcake": 3
+          }
+        },
+        {
+          "id": "b",
+          "holder": "plate",
+          "label": "B",
+          "items": {
+            "cupcake": 6
+          }
+        },
+        {
+          "id": "c",
+          "holder": "plate",
+          "label": "C",
+          "items": {
+            "cupcake": 5
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "a",
+          "label": "A"
+        },
+        {
+          "id": "b",
+          "label": "B"
+        },
+        {
+          "id": "c",
+          "label": "C"
+        },
+        {
+          "id": "a-and-c",
+          "label": "A and C"
+        },
+        {
+          "id": "same",
+          "label": "They all hold the same"
+        }
+      ]
+    },
+    "goal": {
+      "most": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "chosen": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "chosen": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["b"],
+    "asks": "parts",
+    "witness": {
+      "groups": ["a", "b", "c"],
+      "counts": [3, 6, 5]
+    }
+  }
+}

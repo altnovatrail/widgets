@@ -1,0 +1,273 @@
+{
+  "handles": [
+    {
+      "name": "highlight",
+      "description": "Highlight parts of the widget, by the IDs its parts carry, so that the learner looks there. A highlight stays until clear, until your next reply, or until its part changes.",
+      "inputSchema": {
+        "description": "The parts to highlight.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["parts"],
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "camera",
+      "description": "Turn the widget's camera to frame the parts named, by their IDs, or the whole widget where none are named. The state does not change.",
+      "inputSchema": {
+        "description": "The parts to frame; none for the whole widget.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "clear",
+      "description": "Take away every highlight and showing your calls laid on the widget. The state does not change.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "undo",
+      "description": "Bring back the widget's state from before its last change: the learner's last move, an earlier call of this reply, or the whole of an earlier reply of yours. Refused where there is no change to undo.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "reset",
+      "description": "Lay again the state the widget started from: the scene's own, or in a lesson the view of the step shown. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "add",
+      "description": "Put things of a kind into a group, as the learner does by the button «+» under it, one at a tap, or several at once as a fork's option does: each thing stands in the group past those it holds, with the strip of its parts, and where the bar fills, its cells fill on from the last thing's, the count in steps written under each thing's last cell. Refused for a group or a kind the scene does not let join, past 20 things in all, and on a scene that does not play add. The learner can undo it.",
+      "inputSchema": {
+        "description": "The group, the kind and how many.",
+        "type": "object",
+        "properties": {
+          "to": {
+            "description": "The group the things join, by its ID, which is its part, as \"fence\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$",
+            "maxLength": 12,
+            "not": {
+              "description": "A word other parts begin with.",
+              "enum": ["whole", "option", "add", "grow"]
+            }
+          },
+          "thing": {
+            "description": "The kind of thing, by its ID among the scene's things, as \"duck\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "count": {
+            "description": "How many things.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": ["to", "thing", "count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "grow",
+      "description": "Grow plain heads over a fence, as the learner does by the button «+2» under it, one at a tap, or several at once as a fork's option does: each head grown takes the grown kind's parts, more of the same part, the heads grown standing first from the left, and where the bar fills, it fills on by the parts they take. Refused for a group that shows no heads, for more heads than are still plain, and on a scene that does not play grow. The learner can undo it.",
+      "inputSchema": {
+        "description": "The group and how many heads.",
+        "type": "object",
+        "properties": {
+          "in": {
+            "description": "The group that shows heads, by its ID, which is its part, as \"fence\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$",
+            "maxLength": 12,
+            "not": {
+              "description": "A word other parts begin with.",
+              "enum": ["whole", "option", "add", "grow"]
+            }
+          },
+          "count": {
+            "description": "How many heads grow.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": ["in", "count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "move",
+      "description": "Move things from a row to another along a way the scene gives, as the learner does by a tap on a thing and a tap on the other row, one at a time, or several at once as a fork's option does: they leave the end of the row they leave, their places left as faint rings, and join the end of the other in the moved tint. Of the kind named, or else the last things of the row. Refused for a way the scene does not give, for more things than the group holds then, and on a scene that does not play move. The learner can undo it.",
+      "inputSchema": {
+        "description": "The groups, how many and the kind.",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "The group the things leave, by its ID, which is its part, as \"a\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$",
+            "maxLength": 12,
+            "not": {
+              "description": "A word other parts begin with.",
+              "enum": ["whole", "option", "add", "grow"]
+            }
+          },
+          "to": {
+            "description": "The group the things join, by its ID, which is its part, as \"b\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$",
+            "maxLength": 12,
+            "not": {
+              "description": "A word other parts begin with.",
+              "enum": ["whole", "option", "add", "grow"]
+            }
+          },
+          "count": {
+            "description": "How many things.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "thing": {
+            "description": "The kind of thing, by its ID among the scene's things, as \"bird\"; where it is left out, the last things of the row go, whatever their kind.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["from", "to", "count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose an option, as the learner does by a tap on its pill — the guess of a riddle, the answer of a task: another option moves the choice, and the one chosen, chosen again, is let go. Refused for an option the scene does not lay and on a scene with no options. The learner can undo it.",
+      "inputSchema": {
+        "description": "The option to choose.",
+        "type": "object",
+        "properties": {
+          "option": {
+            "description": "The option, by its ID, as \"5\"; its part is \"option-5\".",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["option"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_steps",
+      "description": "Show the count in steps the scene's goal reads, in green, whatever the state: at the top right of each thing it counts, a badge with the running count of the parts so far — every thing in the order they stand, each group's from its first where the goal asks the group with the most parts, and each head over a fence at the plain kind's parts, given to every head first, whatever it has grown —; and where the goal asks how many things to add or heads to grow, the count in steps of what they take, 2, 4, 6, …, written under the bar's cells from where the things given end, but under a cell where the state writes its own. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, and on a scene of rows or a goal that compares rows.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer of the scene's goal, in green: of how many things to add, the things the group still lacks laid faded in it, past those it holds now — the group keeps room for them, moving what lies beside and under it only where its room holds fewer —; of heads and legs, the heads grown at the answer ringed, from the left; of how to make two rows hold as many, the things the fewest moves still put into a row laid faded at its end, and those they still take from the end of the other ringed; the group a goal names ringed; and the option that answers ringed. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where it would lay nothing.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_pairs",
+      "description": "Pair the things of two rows one to one, in green, as the learner does with a finger: the first thing of one with the first of the other and on, in the order they stand, a line between each thing and its pair, and the things of the longer row left over ringed. The rows named, or else the two the scene's goal compares, or the scene's two rows. On three or four rows name the two; a second call of the same reply lays its pairs beside the first's. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, for a row the scene does not lay, and with no rows named on one row, or on three or four rows the goal does not name.",
+      "inputSchema": {
+        "description": "The two rows to pair; none for those the goal compares.",
+        "type": "object",
+        "properties": {
+          "rows": {
+            "description": "The two rows, each by its group's ID, as \"a\", or by its kind's ID where the scene lays a row for each kind, as \"duck\".",
+            "type": "array",
+            "items": {
+              "description": "A row, by its group's ID or its kind's.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_count",
+      "description": "Number a row's things from 1, in the order they stand, so that the learner counts them with you: what the row shows already. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, and for a row the scene does not lay.",
+      "inputSchema": {
+        "description": "The row to number.",
+        "type": "object",
+        "properties": {
+          "row": {
+            "description": "The row, by its group's ID, as \"a\", or by its kind's ID where the scene lays a row for each kind, as \"duck\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["row"],
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    }
+  ]
+}

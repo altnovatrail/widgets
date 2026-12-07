@@ -1,0 +1,69 @@
+{
+  "description": "The drawing's gallery of pictures, the berries, the cherry, the nuts and the food of a picnic the sheets of the topics of positions, paths and cutting hold. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 11,
+      "first": 1,
+      "things": {
+        "blueberries": {
+          "picture": "blueberries"
+        },
+        "cherries": {
+          "picture": "cherries"
+        },
+        "cherry": {
+          "picture": "cherry"
+        },
+        "coconut": {
+          "picture": "coconut"
+        },
+        "grapes": {
+          "picture": "grapes"
+        },
+        "nut": {
+          "picture": "nut"
+        },
+        "biscuit": {
+          "picture": "biscuit"
+        },
+        "cheese": {
+          "picture": "cheese"
+        },
+        "honey": {
+          "picture": "honey"
+        },
+        "milk": {
+          "picture": "milk"
+        },
+        "pizza": {
+          "picture": "pizza"
+        }
+      },
+      "holds": [
+        "blueberries",
+        "cherries",
+        "cherry",
+        "coconut",
+        "grapes",
+        "nut",
+        "biscuit",
+        "cheese",
+        "honey",
+        "milk",
+        "pizza"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

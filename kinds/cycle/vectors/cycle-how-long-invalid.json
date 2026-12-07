@@ -1,0 +1,35 @@
+{
+  "description": "The goal how-long with a member missing, the clock counted to: refused by the schema too.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "1:00"
+        },
+        {
+          "id": "B",
+          "time": "3:00"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "goal": {
+      "how-long": {
+        "from": "A"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/how-long",
+        "message": "the member \"to\" is missing"
+      }
+    ]
+  }
+}

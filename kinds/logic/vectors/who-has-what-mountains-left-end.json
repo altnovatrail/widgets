@@ -1,0 +1,108 @@
+{
+  "description": "The task who-has-what-mountains-left-end, a task of the lesson's Сам: Dev, Hana and Kofi each climb one of three mountains in a row; Hana the middle one, Kofi not the one on the left. The goal asks who climbs the one on the left, Dev, the box the task's options in their order. A tap on Kofi meets nothing, on Dev the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "dev",
+        "name": "Dev"
+      },
+      {
+        "id": "hana",
+        "name": "Hana"
+      },
+      {
+        "id": "kofi",
+        "name": "Kofi"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "mountain",
+        "count": 3
+      }
+    },
+    "clues": [
+      {
+        "id": "hana-middle",
+        "who": "hana",
+        "at": ["2"]
+      },
+      {
+        "id": "kofi-not-left",
+        "who": "kofi",
+        "not-at": ["1"]
+      }
+    ],
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nobody"
+    },
+    "box": ["kofi", "hana", "untold", "none", "dev"],
+    "goal": {
+      "match": {
+        "at": "1"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "kofi"
+        },
+        "state": {
+          "chosen": "kofi"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "dev"
+        },
+        "state": {
+          "chosen": "dev"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-dev"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "hana",
+          "lost": ["1", "3"],
+          "left": ["2"],
+          "by": ["hana-middle"]
+        },
+        {
+          "name": "dev",
+          "lost": ["2"],
+          "left": ["1", "3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "kofi",
+          "lost": ["1", "2"],
+          "left": ["3"],
+          "by": ["kofi-not-left", "one-each"]
+        },
+        {
+          "name": "dev",
+          "lost": ["3"],
+          "left": ["1"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

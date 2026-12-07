@@ -1,0 +1,35 @@
+{
+  "description": "The goal of a card on a scene that allows no operation card: the card never moves, so the kind refuses the scene at the goal, as it does a goal of a mirror at no edge.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {},
+    "goal": {
+      "card_as": {
+        "mirror": "middle"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/card_as/mirror",
+        "message": "one of top, right, bottom, left"
+      },
+      {
+        "path": "/goal/card_as",
+        "message": "the scene allows no operation card, so the card never moves"
+      }
+    ]
+  }
+}

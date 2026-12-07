@@ -1,0 +1,102 @@
+{
+  "description": "The task rows-and-columns-garden-meet: plants in garden beds of 3 by 3. The goal asks what grows where the row of the cactus, C1, meets the column of the sunflower, A3: the pepper on C3, the task's key. A tap on the ear of corn, the task's trap of a row too high, meets nothing; a tap on the pepper meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "tulip": {
+          "picture": "tulip"
+        },
+        "rose": {
+          "picture": "rose"
+        },
+        "sunflower": {
+          "picture": "sunflower"
+        },
+        "carrot": {
+          "picture": "carrot"
+        },
+        "tomato": {
+          "picture": "tomato"
+        },
+        "corn": {
+          "picture": "corn"
+        },
+        "cactus": {
+          "picture": "cactus"
+        },
+        "mushroom": {
+          "picture": "mushroom"
+        },
+        "pepper": {
+          "picture": "pepper"
+        }
+      },
+      "holds": {
+        "A1": "tulip",
+        "A2": "rose",
+        "A3": "sunflower",
+        "B1": "carrot",
+        "B2": "tomato",
+        "B3": "corn",
+        "C1": "cactus",
+        "C2": "mushroom",
+        "C3": "pepper"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "row_of": "cactus",
+        "column_of": "sunflower"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "C3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-pepper"],
+    "asks": "parts",
+    "witness": {
+      "at": "C3",
+      "way": ["C1", "A3"]
+    }
+  }
+}

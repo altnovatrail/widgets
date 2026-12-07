@@ -1,0 +1,168 @@
+{
+  "description": "A goal of a group whose answer no option names: Basket B is not among the options.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "pear",
+            "label": "pear"
+          },
+          {
+            "id": "carrot",
+            "label": "carrot"
+          },
+          {
+            "id": "apple",
+            "label": "apple"
+          },
+          {
+            "id": "lemon",
+            "label": "lemon"
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "label": "family",
+        "values": [
+          {
+            "id": "fruit",
+            "label": "fruit"
+          },
+          {
+            "id": "vegetable",
+            "label": "vegetable"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "A",
+        "label": "A",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "A-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "A-pear-2",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "A-carrot-1",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "A-carrot-2",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "A-carrot-3",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "A-carrot-4",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "B-apple-1",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-apple-2",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-apple-3",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-lemon-1",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon",
+              "family": "fruit"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "a",
+        "label": "Basket A",
+        "groups": ["A"]
+      },
+      {
+        "id": "same",
+        "label": "The same",
+        "groups": ["A", "B"]
+      }
+    ],
+    "goal": {
+      "group-most": {
+        "sign": "family",
+        "is": "fruit"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "an option that names the answer"
+      }
+    ]
+  }
+}

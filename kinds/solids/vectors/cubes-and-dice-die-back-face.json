@@ -1,0 +1,85 @@
+{
+  "description": "The task cubes-and-dice-die-back-face: a die in view, 2 dots on top, 6 on the front and 3 on the right, and its back beside it, flat, with \"?\". The back is across from the front: 7 less 6, 1 dot. 6, the front itself, the trap answered-other-question, meets nothing; 1 meets the goal.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 2,
+        "front": 6,
+        "right": 3
+      }
+    ],
+    "faces": [
+      {
+        "id": "back",
+        "of": "die",
+        "face": "back",
+        "label": "back"
+      }
+    ],
+    "box": [
+      {
+        "number": 1
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 7
+      }
+    ],
+    "goal": {
+      "opposite": "back"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "1",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "faces": {
+        "die-front": 6
+      }
+    }
+  }
+}

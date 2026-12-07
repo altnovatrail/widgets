@@ -2,6 +2,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { untoldKeySchema } from "../cores/constraints.ts";
+import { searchKeySchema } from "../cores/search.ts";
 import {
   check,
   consumerProblems,
@@ -26,7 +28,24 @@ const vectorsOf = (kind: string): string[] =>
 
 describe("the manifest", () => {
   test("package.json gives the entry points of the cores and of every kind, and no dependency", () => {
-    expect(manifestProblems(manifest, ["cards", "cells", "line"])).toEqual([]);
+    expect(
+      manifestProblems(manifest, [
+        "balance",
+        "bars",
+        "boxes",
+        "cards",
+        "cells",
+        "cipher",
+        "cycle",
+        "dots",
+        "expr",
+        "line",
+        "logic",
+        "solids",
+        "sums",
+        "tree",
+      ]),
+    ).toEqual([]);
   });
 
   test("a dependency, CommonJS, a missing, changed or reordered entry point and a stray one are problems", () => {
@@ -46,7 +65,25 @@ describe("the manifest", () => {
   });
 
   test("a kind's folder without its entry points is a problem", () => {
-    expect(manifestProblems(manifest, ["cards", "cells", "dial", "line"])).toEqual([
+    expect(
+      manifestProblems(manifest, [
+        "balance",
+        "bars",
+        "boxes",
+        "cards",
+        "cells",
+        "cipher",
+        "cycle",
+        "dial",
+        "dots",
+        "expr",
+        "line",
+        "logic",
+        "solids",
+        "sums",
+        "tree",
+      ]),
+    ).toEqual([
       'exports["./kinds/dial"] is undefined, not {"types":"./lib/kinds/dial/index.d.ts","default":"./lib/kinds/dial/index.js"}',
       'exports["./kinds/dial/dial.schema.json"] is undefined, not "./kinds/dial/dial.schema.json"',
       'exports["./kinds/dial/dial.handles.json"] is undefined, not "./kinds/dial/dial.handles.json"',
@@ -172,12 +209,93 @@ describe("the form of a key", () => {
     expect(fits({ type: "number", maximum: 2 }, 3, kindSchema)).toBe(false);
   });
 
-  test("the sorted IDs of the cards that meet the goal, as the kind cards declares it", () => {
+  test("the sorted IDs of the cards that meet the goal, an option or a count, as the kind cards declares it", () => {
     const schema = tree.json("kinds/cards/cards.schema.json") as { $defs: { key: unknown } };
-    for (const key of [[], ["B"], ["A", "B"], ["th1"]])
+    for (const key of [[], ["B"], ["A", "B"], ["th1"], ["o-b"], 0, 14])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [["A", "A"], ["row:A"], "B", 1, "unreachable"]) {
+    for (const key of [["A", "A"], ["row:A"], "B", -1, 1.5, "unreachable"]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
+  test("the part of a thing's option, untold or the fewest moves to the chain, as the kind balance declares it", () => {
+    const schema = tree.json("kinds/balance/balance.schema.json") as { $defs: { key: unknown } };
+    for (const key of [["option-pie"], ["option-nesting-doll"], "untold", 3])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [[], ["pie"], ["option-pie", "option-egg"], ["option-Pie"], -1, "same"]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
+  test("the part of a picture of Pip's box, a count or the fewest moves, as the kind solids declares it", () => {
+    const schema = tree.json("kinds/solids/solids.schema.json") as { $defs: { key: unknown } };
+    for (const key of [["box-a"], ["box-front-two"], 6, "unreachable"])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [[], ["a"], ["box-a", "box-b"], ["box-A"], "untold", -1]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
+  test("a tile's number, an operation's signed number, a part of the box or the fewest moves, as the kind expr declares it", () => {
+    const schema = tree.json("kinds/expr/expr.schema.json") as { $defs: { key: unknown } };
+    for (const key of [10, -3, 0, 2, ["box-leaf"], ["box-a"], "unreachable"])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [-11, 1.5, "untold", ["box-10"]]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
+  test("a part of the box, a place's number or untold, as the kind logic declares it", () => {
+    const schema = tree.json("kinds/logic/logic.schema.json") as { $defs: { key: unknown } };
+    for (const key of [["box-remy"], 3, "untold"])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [0, 5, "unreachable", ["box-remy", "box-kit"], ["remy"]]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
+  test("a count of figures by the search core's form, or the part of the box one stick moved makes, as the kind dots declares it", () => {
+    const schema = tree.json("kinds/dots/dots.schema.json") as { $defs: { key: unknown } };
+    for (const key of [0, 6, "unreachable", ["box-6"], ["box-20"], ["box-s2"]])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [-1, 1.5, "untold", ["box-21"], ["box-6", "box-9"], ["s2"], []]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
+  test("a time, its hour and its minutes each at its place, the clock or the day that shows it, or a number, the hours between two or a date, as the kind cycle declares it", () => {
+    const schema = tree.json("kinds/cycle/cycle.schema.json") as { $defs: { key: unknown } };
+    for (const key of [[8, 0], [12, 30], [1, 30], ["D"], ["x"], ["fri"], 1, 8, 11, 31])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [
+      [0, 30],
+      [13, 0],
+      [30, 8],
+      [8, 15],
+      [8],
+      [8, 0, 0],
+      ["A", "B"],
+      ["A-9"],
+      0,
+      32,
+      2.5,
+    ]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+    // The items past those prefixItems places are held to items, and a short list to its places.
+    const form = { prefixItems: [{ type: "string" }], items: { type: "integer" } };
+    expect(fits(form, ["a", 1, 2], schema)).toBe(true);
+    expect(fits(form, [], schema)).toBe(true);
+    expect(fits(form, ["a", "b"], schema)).toBe(false);
+    expect(fits(form, [1], schema)).toBe(false);
+  });
+
+  test("a told answer or untold, as a kind on the core of constraints declares it", () => {
+    const form = { oneOf: [searchKeySchema, { $ref: "#/$defs/part" }, untoldKeySchema] };
+    for (const key of [2, "a1", "untold", "unreachable"])
+      expect(fits(form, key, kindSchema), JSON.stringify(key)).toBe(true);
+    for (const key of ["Untold", "cannot be told", -1, ["a1"]]) {
+      expect(fits(form, key, kindSchema), JSON.stringify(key)).toBe(false);
     }
   });
 
@@ -185,6 +303,9 @@ describe("the form of a key", () => {
     expect(() => fits({ multipleOf: 2 }, 4, kindSchema)).toThrow("uses multipleOf");
     expect(() => fits({ type: "set" }, 4, kindSchema)).toThrow('no type "set"');
     expect(() => fits({ $ref: "#/$defs/none" }, 4, kindSchema)).toThrow("refers to #/$defs/none");
+    expect(() => fits({ prefixItems: { type: "integer" } }, [4], kindSchema)).toThrow(
+      "prefixItems that is no list",
+    );
     expect(() => fits(true, 4, kindSchema)).toThrow("no schema");
   });
 });
@@ -199,6 +320,82 @@ describe("the consumer", () => {
   test("the tree's entry points give cards, and prove its key of parts", async () => {
     const two = { ...tree, vectors: () => ["key.json", "riddle.json"] };
     expect(await consumerProblems(["cards"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give balance, and prove its keys of a part and untold", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["balance-band-drum.json", "balance-gift-or-teddy.json"],
+    };
+    expect(await consumerProblems(["balance"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give solids, and prove its key of a picture's part", async () => {
+    const two = { ...tree, vectors: () => ["views-two-towers-front.json", "solids-cases.json"] };
+    expect(await consumerProblems(["solids"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give expr, and prove its keys of a tile and of a signed box", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["rules-machine-what-went-in.json", "rules-machine-lost-sticker.json"],
+    };
+    expect(await consumerProblems(["expr"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give logic, and prove its keys of a part and untold", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["who-has-what-pets-parrot.json", "who-has-what-treats-undecided.json"],
+    };
+    expect(await consumerProblems(["logic"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give dots, and prove its key of a count", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["figure-counting-two-lines-cross.json", "dots-lesson-key.json"],
+    };
+    expect(await consumerProblems(["dots"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give bars, and prove its keys of a number of parts and of a group", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["legs-and-ears-bikes-at-gate.json", "legs-and-ears-group-most-legs.json"],
+    };
+    expect(await consumerProblems(["bars"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give boxes, and prove its keys of the unluckiest handful and of the bag's game", async () => {
+    const two = { ...tree, vectors: () => ["boxes-unlucky-key.json", "boxes-sure-key.json"] };
+    expect(await consumerProblems(["boxes"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give cipher, and prove its keys of a word the note says and of slots filled", async () => {
+    const two = { ...tree, vectors: () => ["cipher-riddle.json", "cipher-key-write.json"] };
+    expect(await consumerProblems(["cipher"], two)).toEqual([]);
+  });
+
+  test('the tree\'s entry points give sums, and prove its keys of the "?" and of a wall filled', async () => {
+    const two = { ...tree, vectors: () => ["sums-key.json", "sums-key-try.json"] };
+    expect(await consumerProblems(["sums"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give cycle, and prove its keys of a time and of a clock", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["clocks-fish-half-past-two.json", "clocks-train-half-past-six.json"],
+    };
+    expect(await consumerProblems(["cycle"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give the kind tree, and prove its keys of a count and of the fewest taps", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["enumeration-pet-photos.json", "tree-lesson-key-grown.json"],
+    };
+    expect(await consumerProblems(["tree"], two)).toEqual([]);
   });
 
   test("an entry point that does not load, a kind without its limits, a schema without $id and a kind with no handle or no vector are problems", async () => {

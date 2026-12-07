@@ -2,7 +2,10 @@
   "claudeMdExcludes": [
     "**/widgets/spec/CLAUDE.md",
     "**/widgets/spec/**/CLAUDE.md",
-    "**/widgets/spec/.claude/rules/**"
+    "**/widgets/spec/.claude/rules/**",
+    "**/widgets/.claude/worktrees/*/spec/CLAUDE.md",
+    "**/widgets/.claude/worktrees/*/spec/**/CLAUDE.md",
+    "**/widgets/.claude/worktrees/*/spec/.claude/rules/**"
   ],
   "autoCompactWindow": 400000,
   "disableClaudeAiConnectors": true,

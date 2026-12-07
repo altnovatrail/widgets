@@ -1,0 +1,117 @@
+{
+  "description": "The rules of an order on a shelf of a drum, a kite and a teddy bear: the kite not at the left end, the drum at the place 2, the teddy not at the right end, next to the drum and not next to the kite, the kite right of the drum; 1 order kept, each other taken by the first rule it breaks; grow-all in the scene's order after, then in any; no options, so no state meets the count.",
+  "scene": {
+    "things": {
+      "drum": {
+        "picture": "drum"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "teddy-bear": {
+        "picture": "teddy-bear"
+      }
+    },
+    "from": ["drum", "kite", "teddy-bear"],
+    "pick": 3,
+    "ways": "lists",
+    "order": "after",
+    "rules": [
+      {
+        "who": "kite",
+        "is": "not-at",
+        "place": "left-end"
+      },
+      {
+        "who": "drum",
+        "is": "at",
+        "place": 2
+      },
+      {
+        "who": "teddy-bear",
+        "is": "not-at",
+        "place": "right-end"
+      },
+      {
+        "who": "teddy-bear",
+        "is": "next-to",
+        "of": "drum"
+      },
+      {
+        "who": "kite",
+        "is": "not-next-to",
+        "of": "teddy-bear"
+      },
+      {
+        "who": "kite",
+        "is": "right-of",
+        "of": "drum"
+      }
+    ],
+    "moves": ["grow-all"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "order": "after"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow-all": {}
+        },
+        "state": {
+          "grown": ["drum", "drum.kite", "kite", "root"],
+          "order": "after"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow-all": {
+            "order": "any"
+          }
+        },
+        "state": {
+          "grown": [
+            "drum",
+            "drum.kite",
+            "drum.teddy-bear",
+            "kite",
+            "kite.drum",
+            "kite.teddy-bear",
+            "root",
+            "teddy-bear",
+            "teddy-bear.drum",
+            "teddy-bear.kite"
+          ],
+          "order": "any"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "ways": ["teddy-bear.drum.kite"],
+      "taken": {
+        "drum.kite.teddy-bear": 1,
+        "drum.teddy-bear.kite": 1,
+        "kite.drum.teddy-bear": 0,
+        "kite.teddy-bear.drum": 0,
+        "teddy-bear.kite.drum": 1
+      }
+    }
+  }
+}

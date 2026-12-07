@@ -1,0 +1,75 @@
+{
+  "description": "Things the kind refuses: an ID that is no kebab-case, a thing of no look, a card in dots past what a child counts at a glance, a colour and a picture of none of the set, a shape with no colour, a letter of three characters; what the places hold is not read until every thing is.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "things": {
+        "Red": {
+          "bead": "red"
+        },
+        "blob": {
+          "size": 3
+        },
+        "many": {
+          "card": 13,
+          "dots": true
+        },
+        "black": {
+          "bead": "black"
+        },
+        "unicorn": {
+          "picture": "unicorn"
+        },
+        "moon": {
+          "shape": "moon"
+        },
+        "long": {
+          "bead": "red",
+          "letter": "Red"
+        },
+        "blue": {
+          "bead": "blue"
+        }
+      },
+      "holds": ["blue", "green"]
+    },
+    "operations": {
+      "post": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/things/Red",
+        "message": "an ID in kebab-case, at most 12 characters"
+      },
+      {
+        "path": "/line/things/blob",
+        "message": "a thing: a bead, a shape, a card or a picture"
+      },
+      {
+        "path": "/line/things/many/card",
+        "message": "a whole number from 0 to 12"
+      },
+      {
+        "path": "/line/things/black/bead",
+        "message": "one of red, orange, yellow, green, blue, purple, pink, white"
+      },
+      {
+        "path": "/line/things/unicorn/picture",
+        "message": "a picture of the set"
+      },
+      {
+        "path": "/line/things/moon",
+        "message": "the member \"color\" is missing"
+      },
+      {
+        "path": "/line/things/long/letter",
+        "message": "a letter of 1 to 2 characters, not only spaces"
+      }
+    ]
+  }
+}

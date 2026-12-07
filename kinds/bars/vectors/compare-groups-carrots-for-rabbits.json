@@ -1,0 +1,109 @@
+{
+  "description": "The task compare-groups-carrots-for-rabbits: eight rabbits in a row and three carrots in a basket under them, the rows aligned; each rabbit wants a carrot, and the rabbits outnumber the carrots by 5, the carrots still needed. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "rabbit": {
+          "picture": "rabbit"
+        },
+        "carrot": {
+          "picture": "carrot"
+        }
+      },
+      "groups": [
+        {
+          "id": "rabbits",
+          "items": {
+            "rabbit": 8
+          }
+        },
+        {
+          "id": "carrots",
+          "holder": "basket",
+          "items": {
+            "carrot": 3
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "0",
+          "label": "0"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "11",
+          "label": "11"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "rabbits"
+        },
+        "b": {
+          "in": "carrots"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": "5"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "a": [
+        "rabbits-1",
+        "rabbits-2",
+        "rabbits-3",
+        "rabbits-4",
+        "rabbits-5",
+        "rabbits-6",
+        "rabbits-7",
+        "rabbits-8"
+      ],
+      "b": ["carrots-1", "carrots-2", "carrots-3"]
+    }
+  }
+}

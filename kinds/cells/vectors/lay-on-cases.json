@@ -1,0 +1,315 @@
+{
+  "description": "A piece laid over the hole and over another piece of a set: the floor of the key of the lesson of pieces with lay_on beside its set, which the goal of the figures that fill takes beside the polyomino. The T over the hole, with no piece named to lie over; then the piece C over the hole in its place; then A over D; none lays a figure on the sheet or meets the goal. C laid in the hole by the polyomino meets it, the piece laid over staying in the state. A piece the set lacks, one laid over a piece it lacks, a move with no piece and a piece that is no ID are refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "marks": {
+        "A1": {
+          "color": "yellow"
+        },
+        "A2": {
+          "color": "yellow"
+        },
+        "A3": {
+          "color": "yellow"
+        },
+        "A4": {
+          "color": "yellow"
+        },
+        "B1": {
+          "color": "yellow"
+        },
+        "B3": {
+          "color": "yellow"
+        },
+        "B4": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2", "A3"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "A2", "A3", "B2"]
+          },
+          {
+            "id": "c",
+            "cells": ["A2", "B2", "C1", "C2"]
+          },
+          {
+            "id": "d",
+            "cells": ["A1", "A2", "B1", "B2", "C1"]
+          }
+        ],
+        "flip": false,
+        "pieces": 1,
+        "tiles": true
+      },
+      "lay_on": {}
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "yellow"
+        },
+        "A2": {
+          "color": "yellow"
+        },
+        "A3": {
+          "color": "yellow"
+        },
+        "A4": {
+          "color": "yellow"
+        },
+        "B1": {
+          "color": "yellow"
+        },
+        "B3": {
+          "color": "yellow"
+        },
+        "B4": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        }
+      },
+      "polyomino": [],
+      "laid_on": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay_on": {
+            "piece": "b"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "yellow"
+            },
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "B1": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "polyomino": [],
+          "laid_on": {
+            "piece": "b"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "c"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "yellow"
+            },
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "B1": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "polyomino": [],
+          "laid_on": {
+            "piece": "c"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "a",
+            "on": "d"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "yellow"
+            },
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "B1": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "polyomino": [],
+          "laid_on": {
+            "piece": "a",
+            "on": "d"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "C2", "C3", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "yellow"
+            },
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "B1": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "polyomino": [["B2", "C2", "C3", "C4"]],
+          "laid_on": {
+            "piece": "a",
+            "on": "d"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay_on": {
+            "piece": "e"
+          }
+        },
+        "refused": "not-a-piece"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "a",
+            "on": "e"
+          }
+        },
+        "refused": "not-a-piece"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "on": "a"
+          }
+        },
+        "refused": "not-a-piece"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": 1
+          }
+        },
+        "refused": "not-a-piece"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-c"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "c",
+          "cells": ["B2", "C2", "C3", "C4"]
+        }
+      ]
+    }
+  }
+}

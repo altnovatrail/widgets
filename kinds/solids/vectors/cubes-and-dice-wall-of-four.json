@@ -1,0 +1,160 @@
+{
+  "description": "The task cubes-and-dice-wall-of-four: towers of 2 and 1 cubes in one row made a wall two cubes long and four high. The towers need 2 and 3 more: 5. A cube put on each tower up to the wall's height makes the wall and meets the goal, one more is refused as full; 3, the cubes there already, chosen meets nothing, and the card of 5 meets the goal.",
+  "scene": {
+    "building": {
+      "rows": [[2, 1]]
+    },
+    "box": [
+      {
+        "number": 2
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 8
+      }
+    ],
+    "goal": {
+      "complete": {
+        "length": 2,
+        "height": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "added": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": "front-1"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "added": {
+            "front-1": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": "front-1"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "added": {
+            "front-1": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": "front-1"
+        },
+        "refused": "full"
+      },
+      {
+        "move": {
+          "add": "front-2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "added": {
+            "front-1": 2,
+            "front-2": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": "front-2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "added": {
+            "front-1": 2,
+            "front-2": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": "front-2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "added": {
+            "front-1": 2,
+            "front-2": 3
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null,
+          "added": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "5",
+          "eye": null,
+          "added": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "adds": {
+        "front-1": 2,
+        "front-2": 3
+      }
+    }
+  }
+}

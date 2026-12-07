@@ -20,4 +20,17 @@ export const limit = 3_000;
  */
 export const workLimit = 6_000_000;
 
+/**
+ * The most tries the reading of a scene makes as it parts the cells every way into parts of one
+ * shape, for the goals that count the ways or the cells of a part: a scene past it is refused, so a
+ * change of it proves every such scene again.
+ */
+export { alikeTries } from "./alike.js";
+/**
+ * The most places of a task's set of figures the reading of a scene tries for the answer of the
+ * figures that fill the cells, beside the two limits of the graph: a scene past it is refused, so
+ * a change of it proves every scene of a set again.
+ */
+export { fillTries } from "./set.js";
+
 export const cells = cellsKind(registry, limit, workLimit);

@@ -3,7 +3,7 @@
 // state, its version and its history, plays the learner's moves by the kind's rules, and tells
 // the host. No type of the DOM stands here: the drawing holds its own document.
 import type { Ask, Json, Kind } from "../cores/kind.js";
-import type { Box, Mode, Size, Theme } from "./messages.js";
+import type { Box, Mode, Polygon, Size, Theme } from "./messages.js";
 
 /** The interface's settings, as init gives them and the notification settings changes them. */
 export interface Settings {
@@ -21,6 +21,13 @@ export interface DrawnPart {
   readonly label: string;
   /** Where it is drawn now, in the widget's CSS pixels. */
   readonly box: Box;
+  /**
+   * Its faces in sight, where the kind draws it in depth and its box overlaps its neighbours', or
+   * its shape, where it is a piece of a figure that is no rectangle: polygons within the box, each
+   * of an area above 0 and overlapping none of the others, as the protocol asks. The host then reads
+   * a mark against them, not the box; the shell sends them as they are and checks nothing of them.
+   */
+  readonly outline?: readonly Polygon[];
   /**
    * What it shows of the state, as text: the shell takes the part for changed at a version where
    * this differs from what it was at the version before. The camera and the layout change only

@@ -1,0 +1,41 @@
+{
+  "description": "A row of three squares asked where the scene gives four: the picture holds more than the question, and no stick laid would make the row; refused at the row.",
+  "scene": {
+    "lattice": {
+      "across": 5,
+      "down": 2
+    },
+    "sticks": [
+      "0.0-1.0",
+      "1.0-2.0",
+      "2.0-3.0",
+      "3.0-4.0",
+      "0.1-1.1",
+      "1.1-2.1",
+      "2.1-3.1",
+      "3.1-4.1",
+      "0.0-0.1",
+      "1.0-1.1",
+      "2.0-2.1",
+      "3.0-3.1",
+      "4.0-4.1"
+    ],
+    "goal": {
+      "count": {
+        "of": "sticks",
+        "row": 3
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/count/row",
+        "message": "the scene's sticks as a row of 1 to 3 squares side by side, which the row asked grows from"
+      }
+    ]
+  }
+}

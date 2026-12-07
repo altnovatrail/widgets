@@ -1,0 +1,163 @@
+{
+  "description": "The task rules-two-cards-two-steps, \"In each step, every bead changes by its card, all at once. Which row do you get after two steps?\" A red bead turns blue, a blue one into a blue and a red. Its picture options laid as strips of Pip's box: the key is the strip of the row after two steps, B. The rows written, then B chosen.",
+  "scene": {
+    "things": {
+      "red": {
+        "bead": "red"
+      },
+      "blue": {
+        "bead": "blue"
+      }
+    },
+    "rules": {
+      "cards": [
+        {
+          "from": "red",
+          "to": ["blue"]
+        },
+        {
+          "from": "blue",
+          "to": ["blue", "red"]
+        }
+      ],
+      "row": ["red", "blue"]
+    },
+    "box": [
+      "blue",
+      "red",
+      ["blue", "blue", "red"],
+      ["blue", "red", "blue", "red", "blue"],
+      ["blue", "red", "blue", "blue"],
+      ["blue", "red", "blue", "red", "blue", "red"],
+      ["blue", "red", "blue", "blue", "red", "blue", "blue", "red"]
+    ],
+    "goal": {
+      "after": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rows": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue", "blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "red"
+          }
+        },
+        "state": {
+          "rows": [["blue", "blue", "red"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue", "blue", "red"], ["blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "red"
+          }
+        },
+        "state": {
+          "rows": [["blue", "blue", "red"], ["blue", "red"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue", "blue", "red"], ["blue", "red", "blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "red"
+          }
+        },
+        "state": {
+          "rows": [["blue", "blue", "red"], ["blue", "red", "blue", "red"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue", "blue", "red"], ["blue", "red", "blue", "red", "blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "rows": [["blue", "blue", "red"], ["blue", "red", "blue", "red", "blue"]],
+          "chosen": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "rows": [["blue", "blue", "red"], ["blue", "red", "blue", "red", "blue"]]
+    }
+  }
+}

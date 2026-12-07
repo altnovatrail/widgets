@@ -1,0 +1,294 @@
+{
+  "description": "The lesson's Ключ, step 4, key-bag: the same box played by the bag alone, Pip wanting a blue ball; the bag gives 4 red, 2 yellow, then a blue, 7, and refuses a draw of more balls than it holds, what is no draw, and the moves the scene does not play.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 4
+        },
+        {
+          "color": "blue",
+          "count": 3
+        },
+        {
+          "color": "yellow",
+          "count": 2
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      }
+    ],
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 1,
+        "of": "blue"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "yellow": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "yellow": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "blue": 1,
+            "yellow": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "blue": 2,
+            "yellow": 2
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 3
+        },
+        "state": {
+          "out": {
+            "red": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 7
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "draw": 0
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "draw": 1.5
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "draw": "1"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "draw": 25
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "draw": 1,
+          "out": "red"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "draw": 6
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "blue": 3,
+            "yellow": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "refused": "empty"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 4,
+          "blue": 1,
+          "yellow": 2
+        }
+      }
+    ]
+  }
+}

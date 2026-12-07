@@ -15,6 +15,9 @@ export default defineConfig({
       "template/**/*.test.ts",
     ],
     environment: "node",
+    // A hook of the tests in the engines opens or closes a browser, and Firefox on a busy host
+    // takes longer over closing than the ten seconds a hook has by default.
+    hookTimeout: 60_000,
     // The coverage of the code, which ci-test asks for by --coverage and .github's TypeScript
     // wrapper sends to Codecov from coverage/lcov.info: the layer's sources, the shell's and the
     // repository's tools. Every module counts, those no test loads too, at zero; the type checks
@@ -43,6 +46,7 @@ export default defineConfig({
         "scripts/look.ts",
         "scripts/compare-prototype.ts",
         "scripts/frame-time.ts",
+        "drawing/*Drawing.ts",
         "drawing/*/*Drawing.ts",
         "drawing/*/bar.ts",
         "drawing/*/main.ts",

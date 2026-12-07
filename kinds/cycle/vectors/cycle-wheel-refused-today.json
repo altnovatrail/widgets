@@ -1,0 +1,29 @@
+{
+  "description": "A today, a start and a sheet's day that are no days of the wheel, each refused at its place.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "Mon",
+      "start": "tues",
+      "sheets": [{ "at": "weds", "tag": "today" }]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/wheel/today", "message": "a day of the wheel" },
+      { "path": "/wheel/start", "message": "a day of the wheel" },
+      { "path": "/wheel/sheets/0/at", "message": "a day of the wheel" }
+    ]
+  }
+}

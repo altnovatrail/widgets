@@ -1,0 +1,146 @@
+{
+  "description": "The task paths-crab-eight-arrows, seen flat: a board of 5 by 5 with the letters A to E, the crab on E1 and a strip of eight arrows, up 2, right 3, up, left, up. The crab passes C4, the letter E on B4, and B3, the letter B, and stops on A3, the letter A, the task's key. Seven arrows done, on B, meet nothing; the eighth meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5,
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "b": {
+          "letter": "B"
+        },
+        "c": {
+          "letter": "C"
+        },
+        "d": {
+          "letter": "D"
+        },
+        "e": {
+          "letter": "E"
+        }
+      },
+      "holds": {
+        "A3": "a",
+        "B3": "b",
+        "A2": "c",
+        "A4": "d",
+        "B4": "e"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "E1",
+        "figure": {
+          "picture": "crab"
+        },
+        "arrows": ["up", "up", "right", "right", "right", "up", "left", "up"]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 8
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-a"],
+    "asks": "parts",
+    "witness": {
+      "at": "A3",
+      "way": ["E1", "D1", "C1", "C2", "C3", "C4", "B4", "B3"]
+    }
+  }
+}

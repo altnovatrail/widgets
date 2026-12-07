@@ -1,0 +1,42 @@
+{
+  "description": "The goal parts over a group that holds a thing with no strip of parts, a cupcake beside a hen. Refused at the goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "hen": {
+          "picture": "hen",
+          "parts": 2,
+          "part": "leg"
+        },
+        "cupcake": {
+          "picture": "cupcake"
+        }
+      },
+      "groups": [
+        {
+          "id": "table",
+          "items": {
+            "hen": 1,
+            "cupcake": 2
+          }
+        }
+      ]
+    },
+    "goal": {
+      "parts": {
+        "in": "table"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/parts",
+        "message": "things that each have parts"
+      }
+    ]
+  }
+}

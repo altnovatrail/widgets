@@ -1,0 +1,135 @@
+{
+  "description": "The task paths-owl-seven-arrows: a board of 4 by 4 with the letters A to E, the owl on A1 and a strip of seven arrows, right 2, down 2, left, down, right. It passes C3, the letter C, C2, the letter E, and D2, the letter A, and stops on D3, the letter D, the task's key. Six arrows done, on A, meet nothing.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "b": {
+          "letter": "B"
+        },
+        "c": {
+          "letter": "C"
+        },
+        "d": {
+          "letter": "D"
+        },
+        "e": {
+          "letter": "E"
+        }
+      },
+      "holds": {
+        "D2": "a",
+        "D4": "b",
+        "C3": "c",
+        "D3": "d",
+        "C2": "e"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "figure": {
+          "picture": "owl"
+        },
+        "arrows": ["right", "right", "down", "down", "left", "down", "right"]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 7
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-d"],
+    "asks": "parts",
+    "witness": {
+      "at": "D3",
+      "way": ["A1", "A2", "A3", "B3", "C3", "C2", "D2"]
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "description": "The riddle and Шкатулка of the lesson shape-sums: row 1, an orange star + an orange star = 12; row 2, the star + a purple heart = 10; the \"?\" asks the heart's number; Pip's box 2, 4, 6, 10 and 12. The key is 4, read off the rows, its witness the star 6 by row 1, then the heart 4 by row 2, the order a showing writes them. A tap on 6, the star's number, meets nothing, the trap of stopping early; on 4 it meets the goal, and 4 again lets it go. The numbers written in the shapes change nothing of the answer.",
+  "scene": {
+    "things": {
+      "star": {
+        "shape": "star",
+        "color": "orange"
+      },
+      "heart": {
+        "shape": "heart",
+        "color": "purple"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "star",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 12
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "star"
+          },
+          {
+            "thing": "heart"
+          }
+        ],
+        "right": [
+          {
+            "number": 10
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [2, 4, 6, 10, 12],
+    "goal": {
+      "weight": [
+        {
+          "thing": "heart"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "chosen": 6,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": {
+            "shape": "star",
+            "number": 6
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "star": 6
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "heart",
+            "number": 4
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "star": 6,
+            "heart": 4
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4,
+          "values": {
+            "star": 6,
+            "heart": 4
+          },
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "row": 1,
+          "thing": "star",
+          "number": 6
+        },
+        {
+          "row": 2,
+          "thing": "heart",
+          "number": 4
+        }
+      ]
+    }
+  }
+}

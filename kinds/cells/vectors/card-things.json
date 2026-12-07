@@ -1,0 +1,40 @@
+{
+  "description": "A card the kind refuses: things on its cells, which a card does not show, and a goal of no quarter turn, which the card already meets.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "things": {
+        "bear": {
+          "picture": "bear"
+        }
+      },
+      "holds": {
+        "A1": "bear"
+      }
+    },
+    "operations": {
+      "card": {}
+    },
+    "goal": {
+      "card_as": {
+        "turn": 0
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/card",
+        "message": "things on the sheet: a card shows colours, numbers, signs and holes"
+      },
+      {
+        "path": "/goal/card_as/turn",
+        "message": "1, 2 or 3 quarter turns"
+      }
+    ]
+  }
+}

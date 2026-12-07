@@ -1,0 +1,27 @@
+{
+  "description": "What the kind refuses as it reads a magic figure, each with its path: a shape it does not know, a pool that is no boolean.",
+  "scene": {
+    "magic": {
+      "shape": "square",
+      "slots": [1, 2, 3, 4],
+      "sum": 10
+    },
+    "box": [1],
+    "once": 1
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/magic/shape",
+        "message": "one of triangle, cross"
+      },
+      {
+        "path": "/once",
+        "message": "true or false"
+      }
+    ]
+  }
+}

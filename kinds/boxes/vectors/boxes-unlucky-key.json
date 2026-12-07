@@ -1,0 +1,206 @@
+{
+  "description": "The lesson's Ключ, step 2: a box of 4 red, 3 blue and 2 yellow balls, Pip wanting a blue one; the unluckiest handful, every red and yellow ball out by taps, 6, meets unlucky, and a blue ball out does not.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 4
+        },
+        {
+          "color": "blue",
+          "count": 3
+        },
+        {
+          "color": "yellow",
+          "count": 2
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      }
+    ],
+    "moves": ["out"],
+    "goal": {
+      "unlucky": {
+        "k": 1,
+        "of": "blue"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 4
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "yellow": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "yellow": 2
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "yellow": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "yellow": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "blue"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "blue": 1,
+            "yellow": 1
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "7"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "out": "red"
+        },
+        {
+          "out": "red"
+        },
+        {
+          "out": "red"
+        },
+        {
+          "out": "red"
+        },
+        {
+          "out": "yellow"
+        },
+        {
+          "out": "yellow"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 4,
+          "yellow": 2
+        }
+      }
+    ]
+  }
+}

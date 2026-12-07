@@ -1,0 +1,140 @@
+{
+  "description": "The task shape-sums-three-squares: one row, three orange squares = 12, and the \"?\" asks the square's number. Both pans shared by 3 leave a square against 4, the key, the task's; a share by 2 leaves a part of a square and is refused as not level.",
+  "scene": {
+    "things": {
+      "square": {
+        "shape": "square",
+        "color": "orange"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "square",
+            "count": 3
+          }
+        ],
+        "right": [
+          {
+            "number": 12
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "weight": [
+        {
+          "thing": "square"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "square",
+              "count": 3
+            }
+          ],
+          "right": [
+            {
+              "number": 12
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "square",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "share": 2,
+          "balance": 1
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "share": 3,
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "square",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 4
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "square",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [4],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "share": 3,
+          "balance": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "square",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 4
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "square",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "description": "A goal that counts from the n-th day of a name that is no day of the page, and from a sixth such day, each at its place.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "mon",
+      "length": 30
+    },
+    "goal": { "date-after": { "from": { "day": "holiday", "nth": 6 }, "days": 1 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/goal/date-after/from/nth", "message": "a whole number from 1 to 5" },
+      { "path": "/goal/date-after/from/day", "message": "a day of the page" }
+    ]
+  }
+}

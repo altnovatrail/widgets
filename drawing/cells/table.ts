@@ -7,8 +7,7 @@
 // sheet's centre at its origin, x to the right, y to the far edge, z up, a cell one unit; the
 // canvas's pixels are whatever the caller gives — device pixels for drawing, CSS pixels for the
 // parts' boxes —, since the projection scales with them.
-import type { Edge, GridLine } from "./geometry.js";
-import type { Side } from "./gesture.js";
+import type { Edge, GridLine, Side } from "./geometry.js";
 
 /** A point or a direction in the sheet's space. */
 export type Vec3 = readonly [number, number, number];

@@ -2,7 +2,8 @@
 // answer to a request by the definitions of that request's answers —, and the versions as the
 // protocol has them. A message the widget sends carries the state's version: ready its first,
 // each state the one after the last, and every other message the version now; a part never
-// changed at a version the widget has not reached. A show handle refused for changing the state
+// changed at a version the widget has not reached, and its outline's polygons within its box, each
+// of an area above 0 and overlapping no other. A show handle refused for changing the state
 // keeps the protocol, since the shell put the state back, but it is the kind's failure: its class
 // promised that it would leave the state. The reason is the shell's: a kind that refused with it
 // by its own code would break the promise of the shell's words, and is named the same.
@@ -12,7 +13,9 @@
 // after each test, by Ajv, over every message of every opening. It imports nothing that needs
 // Node, since the page carries it.
 
+import type { Part } from "../shell/messages.ts";
 import { refusals } from "../shell/refusals.ts";
+import { outlineProblems } from "./outline.ts";
 
 /** A message as the host keeps it. */
 export interface Kept {
@@ -136,11 +139,12 @@ export class Conformance {
     } else if (said !== this.#version) {
       runner(`${at} says version ${said} at version ${this.#version}`);
     }
-    const parts = (kept.params?.parts ?? kept.result?.parts) as
-      | readonly { readonly id: string; readonly changed: number }[]
-      | undefined;
+    const parts = (kept.params?.parts ?? kept.result?.parts) as readonly Part[] | undefined;
     for (const part of parts ?? []) {
       if (part.changed > said) runner(`${at}: part ${part.id} changed at ${part.changed}`);
+      for (const problem of outlineProblems(part.id, part.box, part.outline ?? [])) {
+        runner(`${at}: ${problem}`);
+      }
     }
     return problems;
   }

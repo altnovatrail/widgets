@@ -1,0 +1,43 @@
+{
+  "description": "A sheet of 2 by 3 with a box of three things is refused at the goal: a latin square has as many rows and columns as the box has things.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "things": {
+        "owl": {
+          "picture": "owl"
+        },
+        "fox": {
+          "picture": "fox"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        }
+      },
+      "holds": {
+        "A1": "owl"
+      },
+      "asked": "B2"
+    },
+    "operations": {
+      "fill": {
+        "box": ["owl", "fox", "rabbit"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/latin",
+        "message": "a square of as many rows and columns as the box has things: a sheet of 2 × 3 and a box of 3"
+      }
+    ]
+  }
+}

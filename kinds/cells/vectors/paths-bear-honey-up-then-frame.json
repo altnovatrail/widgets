@@ -1,0 +1,198 @@
+{
+  "description": "The task paths-bear-honey-up-then-frame, seen flat: a board of 5 by 5, the bear on E5, the honey on A2 and rocks on C5, E3 and B4, which block. Of the five strips, A stops under the honey on B2, B steps onto the rock on C5, C onto the rock on E3, and D does its frame twice and stops on B3; E, up and a frame of left and up three times, lands on the honey, the task's key. A tap on D meets nothing, a tap on E meets the goal, and E tapped again is let go.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5,
+      "things": {
+        "honey": {
+          "picture": "honey"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A2": "honey",
+        "C5": "rock",
+        "E3": "rock",
+        "B4": "rock"
+      }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "E5",
+            "figure": {
+              "picture": "bear"
+            },
+            "arrows": [
+              {
+                "repeat": 3,
+                "arrows": ["left", "up"]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "E5",
+            "figure": {
+              "picture": "bear"
+            },
+            "arrows": [
+              "up",
+              {
+                "repeat": 3,
+                "arrows": ["up", "left"]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "E5",
+            "figure": {
+              "picture": "bear"
+            },
+            "arrows": ["left", "left", "left", "up", "up", "up", "up"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "strip": {
+            "from": "E5",
+            "figure": {
+              "picture": "bear"
+            },
+            "arrows": [
+              "up",
+              {
+                "repeat": 2,
+                "arrows": ["left", "up"]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "strip": {
+            "from": "E5",
+            "figure": {
+              "picture": "bear"
+            },
+            "arrows": [
+              "up",
+              {
+                "repeat": 3,
+                "arrows": ["left", "up"]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "honey"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {},
+          "option": "d"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {},
+          "option": "e"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-e"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "at": "B2",
+          "way": ["E5", "E4", "D4", "D3", "C3", "C2"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "at": "D5",
+          "way": ["E5"],
+          "stops": "stone"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "at": "E4",
+          "way": ["E5"],
+          "stops": "stone"
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "at": "B3",
+          "way": ["E5", "D5", "D4", "C4", "C3"]
+        },
+        {
+          "option": "e",
+          "fits": true,
+          "at": "A2",
+          "way": ["E5", "D5", "D4", "C4", "C3", "B3", "B2"]
+        }
+      ]
+    }
+  }
+}

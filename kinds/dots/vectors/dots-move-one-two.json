@@ -1,0 +1,25 @@
+{
+  "description": "A 0 beside a box that holds both a 6 and a 9: one stick moved makes either, so the scene has two answers and is refused.",
+  "scene": {
+    "text": "0",
+    "box": [6, 9],
+    "operations": {
+      "move": {},
+      "choose": {}
+    },
+    "goal": {
+      "move-one": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds one thing a stick moved makes: it makes 6 and 9"
+      }
+    ]
+  }
+}

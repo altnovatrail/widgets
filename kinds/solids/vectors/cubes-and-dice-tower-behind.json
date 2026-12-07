@@ -1,0 +1,77 @@
+{
+  "description": "The task cubes-and-dice-tower-behind, a task of the lesson's Сам: the building on four squares, the back row 1 and 3 cubes, the front row 1 and 1. No cube has cubes in front of it, at its right and on top of it, so every cube is in sight: 6. Pip's box holds the options in the brief's order, A 4, B 3, C 5, D 6, E 7; 7, the trap ignored-condition, meets nothing, and 6 meets the goal.",
+  "scene": {
+    "building": {
+      "rows": [[1, 3], [1, 1]]
+    },
+    "ground": ["back-1", "back-2", "front-1", "front-2"],
+    "box": [
+      {
+        "number": 4
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 7
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "7",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "towers": {
+        "back-1": 1,
+        "back-2": 3,
+        "front-1": 1,
+        "front-2": 1
+      },
+      "hidden": []
+    }
+  }
+}

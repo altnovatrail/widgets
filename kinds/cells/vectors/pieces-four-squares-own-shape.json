@@ -1,0 +1,136 @@
+{
+  "description": "The task pieces-four-squares-own-shape, which the lesson of pieces lays in its practice, seen flat: five pieces of four squares, A to D a T, three in a line with one more by the middle one, each turned another way; E, a zigzag, is the task's key. Each option lays its piece as the operation polyomino's one shape, turned but not turned over, on a sheet of 4 by 4 that each fits; a tap on a trap meets nothing.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A2", "B1", "B2", "C2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "A3", "B2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "B1", "B2", "C1"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A2", "B1", "B2", "B3"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A2", "A3", "B1", "B2"]],
+            "flip": false
+          }
+        }
+      }
+    ],
+    "goal": {
+      "odd_shape": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {},
+          "option": "e"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-e"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "alike": 3
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "alike": 3
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "alike": 3
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "alike": 3
+        },
+        {
+          "option": "e",
+          "fits": true,
+          "alike": 0
+        }
+      ]
+    }
+  }
+}

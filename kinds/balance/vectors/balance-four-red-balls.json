@@ -1,0 +1,104 @@
+{
+  "description": "The task balance-four-red-balls: four red balls, one heavier than the rest, which weigh the same; balance 1 is level with A against B, balance 2 tips to the right with A and C against B and D. The key is ball D's option, the task's: balance 1 keeps A and B off the heavy ball, balance 2 puts it on its lower pan, B or D, so C is ruled out and D is left. A tap on C meets nothing, a tap on D meets the goal.",
+  "scene": {
+    "things": {
+      "a": {
+        "bead": "red"
+      },
+      "b": {
+        "bead": "red"
+      },
+      "c": {
+        "bead": "red"
+      },
+      "d": {
+        "bead": "red"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "a"
+          }
+        ],
+        "right": [
+          {
+            "thing": "b"
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "a"
+          },
+          {
+            "thing": "c"
+          }
+        ],
+        "right": [
+          {
+            "thing": "b"
+          },
+          {
+            "thing": "d"
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["a", "b", "c", "d", "untold"],
+    "goal": {
+      "odd": "heavier"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "chosen": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "d"
+        },
+        "state": {
+          "chosen": "d"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "lost": ["a", "b"],
+          "left": ["c", "d"]
+        },
+        {
+          "balance": 2,
+          "lost": ["c"],
+          "left": ["d"]
+        }
+      ]
+    }
+  }
+}

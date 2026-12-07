@@ -1,0 +1,166 @@
+{
+  "description": "A sheet of 2 by 2 with A2 cut out and B1's upper left half cut out, the rest bare, and a small triangle, a square and a large triangle, two at a time, turned and turned over. A square on A1 is laid; a second square is refused, laid; a small triangle over it, overlap; one on the cut half of B1, hole; the quarters of no piece, not-a-shape; a quarter named off the sheet, no-cell; the small triangle on B1's lower right half is laid, then a third piece, all-laid; a lift where no piece lies, not-laid, then the square lifted. The scene has no goal.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "holes": ["A2"],
+      "quarter_holes": ["B1:top", "B1:left"]
+    },
+    "operations": {
+      "tangram": {
+        "set": [
+          {
+            "id": "small",
+            "quarters": ["A1:bottom", "A1:left"]
+          },
+          {
+            "id": "square",
+            "quarters": ["A1:top", "A1:right", "A1:bottom", "A1:left"]
+          },
+          {
+            "id": "large",
+            "quarters": [
+              "A1:bottom",
+              "A1:left",
+              "B1:top",
+              "B1:right",
+              "B1:bottom",
+              "B1:left",
+              "B2:bottom",
+              "B2:left"
+            ]
+          }
+        ],
+        "pieces": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "tangram": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tangram": {
+            "lay": {
+              "quarters": ["A1:top", "A1:right", "A1:bottom", "A1:left"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "tangram": [["A1:top", "A1:right", "A1:bottom", "A1:left"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tangram": {
+            "lay": {
+              "quarters": ["B2:top", "B2:right", "B2:bottom", "B2:left"]
+            }
+          }
+        },
+        "refused": "laid"
+      },
+      {
+        "move": {
+          "tangram": {
+            "lay": {
+              "quarters": ["A1:bottom", "A1:left"]
+            }
+          }
+        },
+        "refused": "overlap"
+      },
+      {
+        "move": {
+          "tangram": {
+            "lay": {
+              "quarters": ["B1:top", "B1:left"]
+            }
+          }
+        },
+        "refused": "hole"
+      },
+      {
+        "move": {
+          "tangram": {
+            "lay": {
+              "quarters": ["A1:top", "B2:top"]
+            }
+          }
+        },
+        "refused": "not-a-shape"
+      },
+      {
+        "move": {
+          "tangram": {
+            "lay": {
+              "quarters": ["C1:top"]
+            }
+          }
+        },
+        "refused": "no-cell"
+      },
+      {
+        "move": {
+          "tangram": {
+            "lay": {
+              "quarters": ["B1:right", "B1:bottom"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "tangram": [["A1:top", "A1:right", "A1:bottom", "A1:left"], ["B1:right", "B1:bottom"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tangram": {
+            "lay": {
+              "quarters": ["B2:bottom", "B2:left"]
+            }
+          }
+        },
+        "refused": "all-laid"
+      },
+      {
+        "move": {
+          "tangram": {
+            "lift": {
+              "quarter": "B2:top"
+            }
+          }
+        },
+        "refused": "not-laid"
+      },
+      {
+        "move": {
+          "tangram": {
+            "lift": {
+              "quarter": "A1:left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "tangram": [["B1:right", "B1:bottom"]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

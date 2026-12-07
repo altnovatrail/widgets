@@ -1,0 +1,28 @@
+{
+  "description": "A row of seven squares asked takes 22 sticks, more than the greatest number of a box, 20: any box beside the goal is refused, at the box. With no box the key is 22.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "box": [19, 20],
+    "goal": {
+      "count": {
+        "of": "sticks",
+        "row": 7
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "no box beside a count past 20, the greatest number a box holds"
+      }
+    ]
+  }
+}

@@ -1,13 +1,21 @@
 // The handles of cells through the shell, in Node with a drawing that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own; a handle plays each operation's moves as
-// the rules do, every scene vector's moves among them; the solver's showings reach the drawing;
-// and on a task's scene in child mode every handle of the class solve is refused.
+// the rules do, every scene vector's moves among them; the solver's showings reach the drawing, at
+// a state that shows a count too; the way and the answer of a goal of things and of a strip's end
+// are read off a scene seen flat, and refused on the table, as the eye's turn is on the flat panel;
+// a task's option is chosen by its handle and its strip tried by the way's; a piece, or a part of
+// the sheet, is laid over another, the parts of the sheet are tinted and the copy of the answer's
+// cut is ringed; the card is turned and mirrored, the picture of the answer ringed and the card
+// laid as the goal asks; a square is filled, its candidates laid, and its lines, candidates and
+// answer shown; and on a task's scene in child mode every handle of the class solve is refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/cells/cells.handles.json" with { type: "json" };
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
+import { OPTION } from "../../kinds/cells/options.ts";
+import type { Square } from "../../kinds/cells/polyomino.ts";
 import { registry } from "../../kinds/cells/registry.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { Handles } from "../../shell/handles.ts";
@@ -19,8 +27,11 @@ import {
   type Vector,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { written } from "./flat.fixture.ts";
+import type { FlatShowing } from "./flatShowing.ts";
 import { cellsHandles } from "./handles.ts";
 import { picture } from "./picture.ts";
+import { isDrawn, isHandled, UNDRAWN, UNHANDLED } from "./sample.ts";
 import * as show from "./show.ts";
 import type { Showings, Shown, TurnTo } from "./showing.ts";
 import { cellsWidget } from "./widget.ts";
@@ -35,6 +46,7 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   named = 0;
   readonly turned: TurnTo[] = [];
   readonly solved: { shown: Shown; answers: Answers<State, Move>; version: number }[] = [];
+  readonly shown: { showing: FlatShowing; version: number }[] = [];
   start(view: View<Scene, State, Move>): void {
     this.view = view;
   }
@@ -66,6 +78,9 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
     this.solved.push({ shown, answers, version });
   }
+  shows(showing: FlatShowing, version: number): void {
+    this.shown.push({ showing, version });
+  }
 }
 
 async function opened(params: Record<string, unknown>) {
@@ -83,19 +98,31 @@ async function opened(params: Record<string, unknown>) {
 // The handle that plays a move, and its arguments.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const [operation] = Object.keys(move) as [string];
+  // The tap on a task's option names it by its ID alone.
+  if (operation === OPTION) return { name: "option", args: { id: move[operation] as Json } };
   const inner = move[operation] as { readonly [name: string]: Json };
-  if (operation === "paper" || operation === "polyomino") {
-    const parts = Object.keys(inner);
-    // A move of paper or of a figure that is not one of its parts no handle makes.
+  const parts = Object.keys(inner);
+  // The strip's next arrow is the handle of its name, an arrow put the handle of its part.
+  if (operation === "strip" && parts.length === 0) return { name: "strip", args: {} };
+  // The card's turn takes its quarters alone, its mirror the edge.
+  if (operation === "card") {
+    const { turn, mirror, ...rest } = inner;
+    if (mirror !== undefined) return { name: "mirror", args: { edge: mirror, ...rest } };
+    return turn === "clockwise" ? { name: "turn", args: rest } : { name: "", args: {} };
+  }
+  if (operation === "paper" || operation === "polyomino" || operation === "strip") {
+    // A move of paper, of a figure or of the strip that is not one of its parts no handle makes.
     if (parts.length !== 1) return { name: "", args: {} };
     return { name: `${operation}_${parts[0]}`, args: inner[parts[0] as string] as Json };
   }
   return { name: operation, args: inner };
 }
 
+// The vectors the drawing draws whose moves all have handles: those of a move played by a tap
+// alone would be left out, and none is.
 const vectors = vectorsWithStart<Scene, State, Move>(
   new URL("../../kinds/cells/vectors/", import.meta.url),
-);
+).filter(({ vector }) => isDrawn(vector) && isHandled(vector));
 const vector = (name: string) =>
   vectors.find((v) => v.name === name)?.vector as Vector<Scene, State, Move>;
 
@@ -108,8 +135,16 @@ fileOfHandles(
 );
 
 describe("the arguments of the handles of cells", () => {
-  test("names a cell, a line and a side by the patterns of the kind's schema", () => {
-    const defs = kindSchema.$defs as { cell: { pattern: string }; side: { pattern: string } };
+  test("names a cell, a line, a side, an option and a thing by the patterns of the kind's schema", () => {
+    const defs = kindSchema.$defs as {
+      cell: { pattern: string };
+      side: { pattern: string };
+      option: { properties: { id: { pattern: string } } };
+      "thing-id": { pattern: string };
+    };
+    const option = defs.option.properties.id.pattern;
+    // A thing's ID is kebab-case as an option's.
+    expect(defs["thing-id"].pattern).toBe(option);
     const line = JSON.stringify(kindSchema).match(/"pattern":"(\^\[vh\][^"]*)"/)?.[1];
     const patterns = new Set<string>();
     const walk = (node: unknown): void => {
@@ -120,7 +155,9 @@ describe("the arguments of the handles of cells", () => {
       }
     };
     for (const handle of cellsHandles) walk(handle.inputSchema);
-    expect([...patterns].sort()).toEqual([defs.cell.pattern, line, defs.side.pattern].sort());
+    expect([...patterns].sort()).toEqual(
+      [defs.cell.pattern, line, defs.side.pattern, option].sort(),
+    );
   });
 
   test("has a handle for the moves of every operation of the registry", () => {
@@ -129,20 +166,29 @@ describe("the arguments of the handles of cells", () => {
         vector.sequences.flat().map((step) => Object.keys(step.move)[0]),
       ),
     );
-    const operations = registry.operations.map((operation) => operation.name);
+    const operations = registry.operations
+      .map((operation) => operation.name)
+      .filter((name) => !UNDRAWN.includes(name) && !UNHANDLED.includes(name));
     for (const operation of operations) expect(moved, operation).toContain(operation);
     const moveHandles = cellsHandles.filter(
       (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),
     );
+    // Every move the drawing plays has its handle, the tap on a task's option the last of them.
+    expect(UNHANDLED).toEqual([]);
     expect(moveHandles.map((handle) => handle.name)).toEqual([
       ...operations.filter(
-        (name) => name !== "paper" && name !== "polyomino" && name !== "rectangle",
+        (name) => !["paper", "polyomino", "rectangle", "strip", "card"].includes(name),
       ),
       "rectangle",
       "polyomino_lay",
       "polyomino_lift",
       "paper_fold",
       "paper_punch",
+      "strip_fill",
+      "strip",
+      "turn",
+      "mirror",
+      "option",
     ]);
   });
 });
@@ -171,6 +217,14 @@ describe("the handles of cells through the shell", () => {
       polyomino_lift: { cell: "A1" },
       paper_fold: { line: "v2", lay: "left" },
       paper_punch: { cell: "A1" },
+      choose: { cell: "A1" },
+      fill: { at: "A1", thing: "owl" },
+      candidates: { cell: "A1" },
+      count_from: { end: "left" },
+      lay_on: { piece: "a" },
+      strip_fill: { at: 1, arrow: "up" },
+      mirror: { edge: "right" },
+      option: { id: "a" },
       turn_camera: { place: "above" },
     };
     for (const handle of cellsHandles) {
@@ -184,6 +238,416 @@ describe("the handles of cells through the shell", () => {
     expect(widget.stand().named).toBe(1);
     expect(widget.stand().turned).toEqual([{ place: "above" }]);
     expect(widget.stand().solved).toEqual([]);
+    expect(widget.stand().shown).toEqual([]);
+  });
+
+  test("show the way and the answer of a goal of things on a scene seen flat, read off the scene", async () => {
+    // The way of steps, of a count from an end and of a thing between two; the count's things.
+    const shown = async (scene: unknown, handle: string) => {
+      const widget = await opened({ scene: scene as Json });
+      const answer = await widget.call(handle, {}, 0);
+      return answer.outcome === "done" ? widget.stand().shown : answer.reason;
+    };
+    const key = vector("positions-key.json").scene;
+    expect(await shown(key, "show_way")).toEqual([{ showing: { way: [2, 6] }, version: 0 }]);
+    expect(await shown(key, "show_answer")).toEqual([{ showing: { answer: [5] }, version: 0 }]);
+    const riddle = vector("positions-riddle.json").scene;
+    expect(await shown(riddle, "show_way")).toEqual([{ showing: { way: [5, 4, 3] }, version: 0 }]);
+    expect(await shown(riddle, "show_answer")).toEqual([{ showing: { answer: [2] }, version: 0 }]);
+    const birds = written("positions-birds-between-owl-hen");
+    const counted = await shown({ ...birds, view: "flat" }, "show_way");
+    expect(counted).toHaveLength(1);
+    expect(await shown({ ...birds, view: "flat" }, "show_answer")).toEqual([
+      { showing: { answer: (counted as { showing: FlatShowing }[])[0]?.showing.way }, version: 0 },
+    ]);
+    // On the table no thing is drawn, so nothing is shown there.
+    expect(await shown(birds, "show_way")).toBe("not-seen-flat");
+    expect(await shown(birds, "show_answer")).toBe("not-seen-flat");
+    // No goal, a goal that asks no thing by where it lies, and a goal that names no cell to mark.
+    const { goal: _, ...open } = riddle as unknown as Record<string, unknown>;
+    expect(await shown(open, "show_way")).toBe("no-goal");
+    expect(await shown(vector("paths-fork.json").scene, "show_answer")).toBe("no-position");
+    const first = { ...open, goal: { thing_at: { nth: 1, end: "left" } } };
+    expect(await shown(first, "show_way")).toBe("nothing-to-show");
+    expect(await shown(first, "show_answer")).toEqual([{ showing: { answer: [0] }, version: 0 }]);
+    const none = { ...written("thing-count-none"), view: "flat" };
+    expect(await shown(none, "show_way")).toBe("nothing-to-show");
+    expect(await shown(none, "show_answer")).toBe("nothing-to-show");
+  });
+
+  test("play the tap, the strip's moves and the count on a scene seen flat, and refuse the eye's turn there", async () => {
+    const key = await opened({ scene: vector("positions-key.json").scene as unknown as Json });
+    expect(await key.call("strip", {}, 0)).toMatchObject({ outcome: "refused", reason: "empty" });
+    expect(await key.call("strip_fill", { at: 1, arrow: "down" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { marks: {}, strip_at: 0, strip_filled: { "1": "down" } },
+    });
+    expect(await key.call("strip_fill", { at: 2, arrow: "left" }, 1)).toMatchObject({
+      outcome: "done",
+    });
+    expect(await key.call("strip", {}, 2)).toMatchObject({
+      outcome: "done",
+      state: { strip_at: 1 },
+    });
+    expect(await key.call("strip_fill", { at: 13, arrow: "left" }, 3)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await key.call("choose", { cell: "A1" }, 3)).toMatchObject({
+      outcome: "refused",
+      reason: "op-not-in-scene",
+    });
+    expect(await key.call("turn_camera", { place: "above" }, 3)).toMatchObject({
+      outcome: "refused",
+      reason: "seen-flat",
+    });
+    expect(key.stand().turned).toEqual([]);
+    const riddle = await opened({
+      scene: vector("positions-riddle.json").scene as unknown as Json,
+    });
+    expect(await riddle.call("choose", { cell: "A3" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { marks: {}, chosen: "A3" },
+    });
+    expect(await riddle.call("count_from", { end: "right" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "op-not-in-scene",
+    });
+  });
+
+  test("show the way and the end of a strip, and refuse to play a strip only shown", async () => {
+    for (const name of ["paths-key.json", "paths-key-shown.json"]) {
+      const key = await opened({ scene: vector(name).scene as unknown as Json });
+      expect(await key.call("show_way", {}, 0), name).toMatchObject({ outcome: "done" });
+      expect(await key.call("show_answer", {}, 0), name).toMatchObject({ outcome: "done" });
+      // The snail's five arrows, A2, A3, B3, C3 and C2, and the tulip it lands on.
+      expect(key.stand().shown, name).toEqual([
+        { showing: { way: [1, 2, 6, 10, 9] }, version: 0 },
+        { showing: { answer: [9] }, version: 0 },
+      ]);
+      expect(await key.call("show_way", { option: "a" }, 0), name).toMatchObject({
+        outcome: "refused",
+        reason: "not-an-option",
+      });
+    }
+    const shownOnly = await opened({
+      scene: vector("paths-key-shown.json").scene as unknown as Json,
+    });
+    expect(await shownOnly.call("strip", {}, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "shown",
+    });
+  });
+
+  test("choose a task's option, try each option's strip off the witness and ring the answer", async () => {
+    const riddle = await opened({ scene: vector("paths-riddle.json").scene as unknown as Json });
+    expect(await riddle.call("option", { id: "b" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { marks: {}, option: "b" },
+    });
+    expect(await riddle.call("option", { id: "z" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "not-an-option",
+    });
+    expect(await riddle.call("option", { id: "B" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    // B stops on C2 before the rock; with no option named the way is the key's, A's; the trying
+    // chooses nothing.
+    expect(await riddle.call("show_way", { option: "b" }, 1)).toMatchObject({
+      outcome: "done",
+      version: 1,
+    });
+    expect(await riddle.call("show_way", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(await riddle.call("show_answer", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(riddle.stand().shown.map((s) => s.showing)).toEqual([
+      { way: [9], tried: { option: "b", at: 9, fits: false } },
+      { way: [4, 0, 1, 2, 3], tried: { option: "a", at: 3, fits: true } },
+      { key: "a" },
+    ]);
+    expect(await riddle.call("show_way", { option: "z" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "not-an-option",
+    });
+    expect(await riddle.call("show_answer", { option: "b" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    // The fork's piece is stepped by its handle, and the best path leads on from where it stands.
+    const fork = await opened({ scene: vector("paths-fork.json").scene as unknown as Json });
+    expect(await fork.call("step", { to: "C1" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { marks: {}, step_at: "C1" },
+    });
+    expect(await fork.call("show_best_path", {}, 1)).toMatchObject({ outcome: "done" });
+    const answers = fork.stand().solved[0]?.answers as Answers<State, Move>;
+    expect(answers.distance).toBe(5);
+    expect(answers.best.map((stage) => stage.move)).toHaveLength(5);
+    expect(answers.best[0]?.move).toEqual({ step: { to: "B1" } });
+  });
+
+  test("lay a piece over another or over the hole by its handle, and answer at that state as with none laid", async () => {
+    const cases = await opened({ scene: vector("lay-on-cases.json").scene as unknown as Json });
+    expect(await cases.call("lay_on", { piece: "b" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { laid_on: { piece: "b" } },
+    });
+    expect(await cases.call("lay_on", { piece: "c", on: "b" }, 1)).toMatchObject({
+      outcome: "done",
+      state: { laid_on: { piece: "c", on: "b" } },
+    });
+    expect(await cases.call("lay_on", { piece: "z" }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "not-a-piece",
+    });
+    // A part of the sheet is no piece where the scene gives pieces; a form of neither, or of
+    // both, the handle does not take.
+    expect(await cases.call("lay_on", { part: "a", on: "b" }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "not-a-piece",
+    });
+    const forms: readonly Json[] = [{ on: "b" }, { part: "a" }, { piece: "b", part: "a", on: "c" }];
+    for (const args of forms) {
+      expect(await cases.call("lay_on", args, 2), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
+    // The piece laid over is no state of the graph: the solver answers as with none laid.
+    expect(await cases.call("show_best_path", {}, 2)).toMatchObject({ outcome: "done" });
+    const answers = cases.stand().solved[0]?.answers as Answers<State, Move>;
+    expect(answers.distance).toBe(1);
+    expect(answers.best.map((stage) => stage.move)).toEqual([
+      { polyomino: { lay: { cells: ["B2", "C2", "C3", "C4"] } } },
+    ]);
+    // Its states are the graph's, as the scene starts the piece laid over.
+    expect(answers.best[0]?.state).toMatchObject({ laid_on: null });
+    const fork = await opened({ scene: vector("pieces-fork.json").scene as unknown as Json });
+    expect(await fork.call("lay_on", { piece: "d", on: "a" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { laid_on: { piece: "d", on: "a" } },
+    });
+    expect(await fork.call("show_distance", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(fork.stand().solved[0]?.answers.distance).toBe(1);
+  });
+
+  test("ring the pieces of the answer and lay a piece faded over the hole, read off the scene", async () => {
+    const shown = async (name: string, handle: string, args: Json = {}) => {
+      const widget = await opened({ scene: vector(name).scene as unknown as Json });
+      const answer = await widget.call(handle, args, 0);
+      return answer.outcome === "done" ? widget.stand().shown[0]?.showing : answer.reason;
+    };
+    // The key's set: C, which fills the hole B2, C2, C3 and C4, by the goal's witness; B tried
+    // there leaves a square over and one bare.
+    const hole: Square[] = [
+      [1, 1],
+      [2, 1],
+      [2, 2],
+      [2, 3],
+    ];
+    expect(await shown("pieces-key.json", "show_answer")).toEqual({ pieces: ["figure-c"] });
+    expect(await shown("pieces-key.json", "show_cover")).toEqual({
+      cover: [{ part: "figure-c", squares: hole, over: [], bare: [] }],
+    });
+    const b = (await shown("pieces-key.json", "show_cover", { piece: "b" })) as FlatShowing;
+    expect(b.cover?.map((c) => [c.part, c.over.length, c.bare.length])).toEqual([
+      ["figure-b", 1, 1],
+    ]);
+    expect(await shown("pieces-key.json", "show_cover", { piece: "z" })).toBe("not-a-piece");
+    expect(await shown("pieces-key.json", "show_cover", { piece: "B" })).toBe("bad-arguments");
+    // The riddle's options: B, turned half round, fills the corner; A leaves one over, one bare.
+    expect(await shown("pieces-riddle.json", "show_answer")).toEqual({ pieces: ["option-b"] });
+    const fills = (await shown("pieces-riddle.json", "show_cover")) as FlatShowing;
+    expect(fills.cover?.map((c) => [c.part, c.squares, c.over, c.bare])).toEqual([
+      [
+        "option-b",
+        [
+          [1, 1],
+          [1, 2],
+          [2, 2],
+        ],
+        [],
+        [],
+      ],
+    ]);
+    const a = (await shown("pieces-riddle.json", "show_cover", { piece: "a" })) as FlatShowing;
+    expect(a.cover?.map((c) => [c.over.length, c.bare.length])).toEqual([[1, 1]]);
+    // A pair of the set lies where the witness lays each.
+    const pair = (await shown("pieces-box-lid-pair.json", "show_cover")) as FlatShowing;
+    expect(pair.cover?.map((c) => [c.part, c.squares.length])).toEqual([
+      ["figure-c", 4],
+      ["figure-e", 2],
+    ]);
+    // The fork's pieces lie with no board: its answer is the odd piece, and nothing is laid over
+    // a hole.
+    expect(await shown("pieces-fork.json", "show_answer")).toEqual({ pieces: ["option-d"] });
+    expect(await shown("pieces-fork.json", "show_cover")).toBe("no-hole");
+    // A count of shapes names no piece; a scene with no pieces, or on the table, shows none.
+    expect(await shown("pieces-corner-tiles-rug.json", "show_answer")).toBe("no-position");
+    expect(await shown("pieces-corner-tiles-rug.json", "show_cover")).toBe("no-position");
+    expect(await shown("pieces-corner-tiles-rug.json", "show_cover", { piece: "a" })).toBe(
+      "not-a-piece",
+    );
+    expect(await shown("paths-riddle.json", "show_cover")).toBe("no-position");
+    const table = written("pieces-picture-t-gap");
+    const onTable = await opened({ scene: table as Json });
+    expect(await onTable.call("show_cover", {}, 0)).toMatchObject({ reason: "not-seen-flat" });
+    const { goal: _, ...open } = vector("pieces-key.json").scene as unknown as Record<string, Json>;
+    const loose = await opened({ scene: open });
+    expect(await loose.call("show_answer", {}, 0)).toMatchObject({ reason: "no-goal" });
+    expect(await loose.call("show_cover", { piece: "c" }, 0)).toMatchObject({ outcome: "done" });
+  });
+
+  test("lay a part of the mat over another by its handle, tint the parts of the sheet, and ring the copy of the answer's cut", async () => {
+    const fork = await opened({ scene: vector("cutting-fork.json").scene as unknown as Json });
+    expect(await fork.call("lay_on", { part: "c", on: "a" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { laid_on: { part: "c", on: "a" } },
+    });
+    expect(await fork.call("lay_on", { part: "a", on: "a" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "same-part",
+    });
+    expect(await fork.call("lay_on", { piece: "b", on: "a" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "not-a-part",
+    });
+    expect(await fork.call("show_parts", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(await fork.call("show_answer", {}, 1)).toMatchObject({ reason: "no-goal" });
+    expect(fork.stand().shown).toEqual([
+      { showing: { tints: [0, 0, 1, 0, 1, 1, 2, 2, 2] }, version: 1 },
+    ]);
+    // The bar of the key: one part until cut, an option's cut tinted without being made.
+    const key = await opened({ scene: vector("cutting-key.json").scene as unknown as Json });
+    expect(await key.call("show_parts", {}, 0)).toMatchObject({ reason: "nothing-to-show" });
+    expect(await key.call("show_parts", { option: "z" }, 0)).toMatchObject({
+      reason: "not-an-option",
+    });
+    expect(await key.call("show_parts", { option: "B" }, 0)).toMatchObject({
+      reason: "bad-arguments",
+    });
+    expect(await key.call("show_parts", { option: "c" }, 0)).toMatchObject({ outcome: "done" });
+    expect(await key.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
+    expect(await key.call("show_way", {}, 0)).toMatchObject({ reason: "no-position" });
+    for (const side of ["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]) {
+      await key.call("cut", { side }, key.stand().view?.version ?? 0);
+    }
+    expect(await key.call("show_parts", {}, 5)).toMatchObject({ outcome: "done", version: 5 });
+    const b = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1];
+    expect(key.stand().shown.map((s) => s.showing)).toEqual([
+      { tints: [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1] },
+      { key: "b" },
+      { tints: b },
+    ]);
+    const table = await opened({ scene: written("cutting-ways-zigzag-shape") as Json });
+    expect(await table.call("show_parts", {}, 0)).toMatchObject({ reason: "not-seen-flat" });
+  });
+
+  test("turn and mirror the card by their handles, ring the picture of the answer and lay the card as the goal asks", async () => {
+    const scene = (name: string) => vector(`mirror-and-turn-${name}.json`).scene as unknown as Json;
+    expect(vectors.map((v) => v.name)).toContain("mirror-and-turn-fork.json");
+    const fork = await opened({ scene: scene("fork") });
+    // The fork's two options: a half turn in one move, and the mirror at the right.
+    expect(await fork.call("turn", { quarters: 2 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { card: { turn: 2, mirrored: false } },
+    });
+    expect(await fork.call("mirror", { edge: "right" }, 1)).toMatchObject({
+      outcome: "done",
+      state: { card: { turn: 2, mirrored: true } },
+    });
+    expect(await fork.call("turn", {}, 2)).toMatchObject({
+      state: { card: { turn: 3, mirrored: true } },
+    });
+    // The scene's mirror stands at the right: another edge is refused, as more quarters are.
+    expect(await fork.call("mirror", { edge: "bottom" }, 3)).toMatchObject({ reason: "no-mirror" });
+    expect(await fork.call("mirror", {}, 3)).toMatchObject({ reason: "bad-arguments" });
+    expect(await fork.call("turn", { quarters: 4 }, 3)).toMatchObject({ reason: "bad-arguments" });
+    expect(await fork.call("show_answer", {}, 3)).toMatchObject({ outcome: "done" });
+    expect(await fork.call("show_result", {}, 3)).toMatchObject({ outcome: "done" });
+    expect(await fork.call("show_way", {}, 3)).toMatchObject({ reason: "no-position" });
+    expect(fork.stand().shown.map((s) => s.showing)).toEqual([
+      { key: "b" },
+      { result: { turn: 0, mirrored: true } },
+    ]);
+    // The riddle's mirror below lays the card mirrored and half turned; the key's quarter, turned.
+    for (const [name, result] of [
+      ["riddle", { turn: 2, mirrored: true }],
+      ["key", { turn: 1, mirrored: false }],
+    ] as const) {
+      const widget = await opened({ scene: scene(name) });
+      expect(await widget.call("show_result", {}, 0)).toMatchObject({ outcome: "done" });
+      expect(widget.stand().shown[0]?.showing, name).toEqual({ result });
+    }
+    // No goal, a goal that asks the card no lie, and a card on the table show none.
+    const { goal: _, ...open } = scene("fork") as Record<string, Json>;
+    const loose = await opened({ scene: open });
+    expect(await loose.call("show_result", {}, 0)).toMatchObject({ reason: "no-goal" });
+    const things = await opened({ scene: vector("positions-key.json").scene as unknown as Json });
+    expect(await things.call("show_result", {}, 0)).toMatchObject({ reason: "no-card" });
+    const table = await opened({ scene: written("mirror-and-turn-four-part-card-mirror") as Json });
+    expect(await table.call("show_result", {}, 0)).toMatchObject({ reason: "not-seen-flat" });
+  });
+
+  test("fill a square and lay its candidates by their handles, and show its lines, its candidates and its answer at the state now", async () => {
+    const key = await opened({
+      scene: vector("rows-and-columns-key.json").scene as unknown as Json,
+    });
+    expect(await key.call("fill", { at: "A3", thing: "rabbit" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { filled: { A3: "rabbit" } },
+    });
+    expect(await key.call("candidates", { cell: "C2" }, 1)).toMatchObject({
+      state: { candidates_at: "C2" },
+    });
+    for (const handle of ["show_lines", "show_candidates", "show_answer"]) {
+      expect(await key.call(handle, {}, 2), handle).toMatchObject({ outcome: "done" });
+    }
+    const [lines, left, answer] = key.stand().shown.map((s) => s.showing);
+    expect(lines).toEqual({ lines: [1, 3, 4, 5, 7] });
+    // A3 filled: the four cells left bare.
+    expect(left?.left?.map(([cell]) => cell)).toEqual([3, 4, 7, 8]);
+    expect(answer).toMatchObject({ answer: [4], boxed: "rabbit" });
+    expect(answer?.filling).toHaveLength(4);
+    // A goal of no square, and a square on the table, show none.
+    const positions = await opened({
+      scene: vector("positions-key.json").scene as unknown as Json,
+    });
+    expect(await positions.call("show_lines", {}, 0)).toMatchObject({ reason: "no-square" });
+    const { view: _, ...onTable } = written("rows-and-columns-key");
+    const table = await opened({ scene: onTable as Json });
+    expect(await table.call("show_answer", {}, 0)).toMatchObject({ reason: "not-seen-flat" });
+  });
+
+  test("show the solver's answers at a state that shows a count, as at the state without it", async () => {
+    const fork = vector("positions-fork.json").scene as unknown as Json;
+    const widget = await opened({ scene: fork });
+    expect(await widget.call("count_from", { end: "top" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { marks: {}, counted_from: "top" },
+    });
+    expect(await widget.call("count_from", { end: "left" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "no-end",
+    });
+    // The count is no state of the scene's graph, and the solver answers all the same: the key is
+    // read off the scene, and no move of the scene leads to a state that meets the goal.
+    expect(await widget.call("show_distance", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(widget.stand().solved).toHaveLength(1);
+    expect(widget.stand().solved[0]?.answers).toMatchObject({ asks: "parts", distance: null });
+    expect(await widget.call("show_way", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(widget.stand().shown).toEqual([{ showing: { way: [4] }, version: 1 }]);
+    // Beside a tap the solver's path leads on from the state that counts.
+    const row = { ...written("positions-riddle"), operations: { choose: {}, count_from: {} } };
+    const counted = await opened({ scene: row as Json });
+    expect(await counted.call("count_from", { end: "right" }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    expect(await counted.call("show_best_path", {}, 1)).toMatchObject({ outcome: "done" });
+    const answers = counted.stand().solved[0]?.answers as Answers<State, Move>;
+    expect(answers.distance).toBe(1);
+    expect(answers.best.map((stage) => stage.move)).toEqual([{ choose: { cell: "A3" } }]);
   });
 
   test("turn the camera to a place and to angles given in degrees, and refuse none or one out of range", async () => {

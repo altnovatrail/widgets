@@ -1,0 +1,183 @@
+{
+  "description": "The task pieces-box-lid-pair, which the lesson of pieces lays in its practice, seen flat: a lid of 2 by 3 squares and five pieces, A a line of three, B an L of three, C a square of four, D a line of four, E a domino, each laid once, turned but never turned over, two at a time. The key is the pieces C and E, the task's key. A along the top and E under it leave B3 bare, and a third piece is refused; A lifted, C is refused over E, then laid once E is lifted; C again is refused as laid, and E standing up on the right covers the lid.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2", "A3"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "B1", "B2"]
+          },
+          {
+            "id": "c",
+            "cells": ["A1", "A2", "B1", "B2"]
+          },
+          {
+            "id": "d",
+            "cells": ["A1", "A2", "A3", "A4"]
+          },
+          {
+            "id": "e",
+            "cells": ["A1", "A2"]
+          }
+        ],
+        "flip": false,
+        "pieces": 2
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "B2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3"], ["B1", "B2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "B1", "B2"]
+            }
+          }
+        },
+        "refused": "all-laid"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "A1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["B1", "B2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "B1", "B2"]
+            }
+          }
+        },
+        "refused": "overlap"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "B1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "B1", "B2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "B1", "B2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "A3", "B2", "B3"]
+            }
+          }
+        },
+        "refused": "laid"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "B3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "B1", "B2"], ["A3", "B3"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-c", "figure-e"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "c",
+          "cells": ["A1", "A2", "B1", "B2"]
+        },
+        {
+          "figure": "e",
+          "cells": ["A3", "B3"]
+        }
+      ]
+    }
+  }
+}

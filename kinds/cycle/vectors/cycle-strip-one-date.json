@@ -1,0 +1,15 @@
+{
+  "description": "A strip of one date, which is no row, with a blot off it: the strip is refused at its last date.",
+  "scene": { "strip": { "first": 6, "last": 6, "blots": [7] } },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/strip/last",
+        "message": "a last date 1 to 13 days after the first: a strip of 2 to 14 dates"
+      }
+    ]
+  }
+}

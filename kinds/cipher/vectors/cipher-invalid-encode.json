@@ -1,0 +1,78 @@
+{
+  "description": "encode beside a box of words, not strips, is refused at the goal, by the schema too.",
+  "scene": {
+    "signs": {
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "moon-orange": {
+        "shape": "moon",
+        "color": "orange"
+      },
+      "heart-pink": {
+        "shape": "heart",
+        "color": "pink"
+      }
+    },
+    "key": [
+      {
+        "value": "F",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "I",
+        "code": ["circle-blue"]
+      },
+      {
+        "value": "S",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "H",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "D",
+        "code": ["moon-orange"]
+      },
+      {
+        "value": "P",
+        "code": ["heart-pink"]
+      }
+    ],
+    "word": "DISH",
+    "box": [
+      {
+        "id": "dish",
+        "text": "DISH"
+      }
+    ],
+    "goal": {
+      "encode": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/encode",
+        "message": "a word and Pip's box of strips, one of which writes it"
+      }
+    ]
+  }
+}

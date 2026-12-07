@@ -1,0 +1,56 @@
+{
+  "description": "The task cutting-card-green-or-yellow: a square card of 2 by 2 cells, A2 yellow, and the triangles of the statement as quarters — the upper right of A1 yellow, the lower left of A1, the upper right of B2 and the lower right of B1 green, the pink lower left of B2 red, the orange upper left of B1 blue. Green covers three halves of a cell, as yellow does: 6 quarters each, so the key is the same, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A2": {
+          "color": "yellow"
+        }
+      },
+      "quarter_colors": {
+        "A1:top": "yellow",
+        "A1:right": "yellow",
+        "A1:bottom": "green",
+        "A1:left": "green",
+        "B2:top": "green",
+        "B2:right": "green",
+        "B1:right": "green",
+        "B1:bottom": "green",
+        "B2:bottom": "red",
+        "B2:left": "red",
+        "B1:top": "blue",
+        "B1:left": "blue"
+      }
+    },
+    "operations": {},
+    "goal": {
+      "color_more": {
+        "colors": ["green", "yellow"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A2": {
+          "color": "yellow"
+        }
+      }
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["color-same"],
+    "asks": "parts",
+    "witness": {
+      "quarters": {
+        "green": 6,
+        "yellow": 6
+      }
+    }
+  }
+}

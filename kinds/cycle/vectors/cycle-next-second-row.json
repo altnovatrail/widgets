@@ -1,0 +1,91 @@
+{
+  "description": "The goal next on the second row of a dial, under a clock that turns, which is none of the row's: 2 o'clock, 6 o'clock, 10 o'clock and a \"?\", the step 4 and the key 2 o'clock. The hops of the clock above change nothing of the goal, and with no clock to choose no state meets it.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "7:00"
+        },
+        {
+          "id": "a",
+          "time": "2:00"
+        },
+        {
+          "id": "b",
+          "time": "6:00"
+        },
+        {
+          "id": "c",
+          "time": "10:00"
+        },
+        {
+          "id": "d",
+          "time": "?"
+        }
+      ],
+      "rows": [["A"], ["a", "b", "c", "d"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"]
+      }
+    },
+    "goal": {
+      "next": {
+        "row": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 4
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "a",
+            "by": 1
+          }
+        },
+        "refused": "not-turning"
+      }
+    ]
+  ],
+  "proof": {
+    "key": [2, 0],
+    "asks": "values",
+    "witness": {
+      "asked": "d",
+      "from": "c",
+      "start": [10, 0],
+      "by": 4,
+      "lands": [11, 12, 1, 2],
+      "time": [2, 0],
+      "long": 12,
+      "short": [2]
+    }
+  }
+}

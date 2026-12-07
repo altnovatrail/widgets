@@ -1,0 +1,121 @@
+{
+  "description": "The fork of the lesson of positions, by spec's brief draft/lesson-positions/: Pip stacks five toy boxes, a sheet of one column seen flat, the kite on top, and the goal asks the toy second from the bottom — the nesting doll 1, the bell 2, D1, the key, its way the nesting doll. Each option of the fork is the move count_from, which keeps its end and changes nothing else: from the top, the trap of the other end, then from the bottom in its place, and the same end again, the state itself. An end of a row and no end are refused. No state meets the goal: the toy is circled with the pen.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 1,
+      "things": {
+        "kite": {
+          "picture": "kite"
+        },
+        "drum": {
+          "picture": "drum"
+        },
+        "car": {
+          "picture": "car"
+        },
+        "bell": {
+          "picture": "bell"
+        },
+        "nesting-doll": {
+          "picture": "nesting-doll"
+        }
+      },
+      "holds": {
+        "A1": "kite",
+        "B1": "drum",
+        "C1": "car",
+        "D1": "bell",
+        "E1": "nesting-doll"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "count_from": {}
+    },
+    "goal": {
+      "thing_at": {
+        "nth": 2,
+        "end": "bottom"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "counted_from": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "count_from": {
+            "end": "top"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counted_from": "top"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "count_from": {
+            "end": "bottom"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counted_from": "bottom"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "count_from": {
+            "end": "bottom"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counted_from": "bottom"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "count_from": {
+            "end": "left"
+          }
+        },
+        "refused": "no-end"
+      },
+      {
+        "move": {
+          "count_from": {
+            "end": "middle"
+          }
+        },
+        "refused": "no-end"
+      },
+      {
+        "move": {
+          "count_from": {}
+        },
+        "refused": "no-end"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-bell"],
+    "asks": "parts",
+    "witness": {
+      "at": "D1",
+      "way": ["E1"]
+    }
+  }
+}

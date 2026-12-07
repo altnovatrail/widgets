@@ -1,0 +1,64 @@
+{
+  "description": "A scene against the schema: a point's name of a small letter, a coordinate past 24 and a place of three numbers, a line of one point, a box of one number, an operation with a parameter and one the kind lacks, a goal of a shape it does not count, and a member the scene does not name, each refused at its place.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [25, 0],
+      "C": [1, 1, 1],
+      "d": [2, 2]
+    },
+    "lines": [["A"]],
+    "box": [3],
+    "operations": {
+      "pick": {
+        "size": 2
+      },
+      "shade": {}
+    },
+    "goal": {
+      "count": {
+        "of": "circle"
+      }
+    },
+    "more": 1
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/more",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/points/B/0",
+        "message": "a whole number from 0 to 24"
+      },
+      {
+        "path": "/points/C",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/points/d",
+        "message": "a point's name, a capital letter and up to two digits"
+      },
+      {
+        "path": "/box",
+        "message": "an array of 2 to 6 items"
+      },
+      {
+        "path": "/operations/shade",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/operations/pick/size",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal/count/of",
+        "message": "one of triangle, square, sticks"
+      }
+    ]
+  }
+}

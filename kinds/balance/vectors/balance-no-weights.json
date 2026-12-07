@@ -1,0 +1,56 @@
+{
+  "description": "Two balances that disagree: the cat is heavier than the rabbit on the first, lighter on the second. No weights fit both, so the scene is refused.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "rabbit": {
+        "picture": "rabbit"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "cat"
+          }
+        ],
+        "right": [
+          {
+            "thing": "rabbit"
+          }
+        ],
+        "tilt": "left"
+      },
+      {
+        "left": [
+          {
+            "thing": "cat"
+          }
+        ],
+        "right": [
+          {
+            "thing": "rabbit"
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["cat", "rabbit", "untold"],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/balances",
+        "message": "balances that some weights from 1 to 12 fit"
+      }
+    ]
+  }
+}

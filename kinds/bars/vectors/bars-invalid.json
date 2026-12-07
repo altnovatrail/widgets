@@ -1,0 +1,106 @@
+{
+  "description": "A scene the schema refuses, with every error at its place: a thing of a picture of no set, of 5 parts and of parts with no part, a thing's ID with a capital, a group's ID of a part's word, a holder of no kind, an empty label, a group of three kinds, a count of 0, one option, and a goal of two.",
+  "scene": {
+    "bars": {
+      "things": {
+        "Dog": {
+          "picture": "dog",
+          "parts": 4,
+          "part": "leg"
+        },
+        "spider": {
+          "picture": "spider",
+          "parts": 5,
+          "part": "leg"
+        },
+        "bike": {
+          "picture": "bicycle",
+          "parts": 2
+        },
+        "a": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "b": {
+          "picture": "hen",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "whole",
+          "holder": "barn",
+          "label": "",
+          "items": {
+            "a": 1,
+            "b": 0,
+            "Dog": 1
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "1",
+          "label": "1"
+        }
+      ]
+    },
+    "goal": {
+      "parts": {},
+      "most-parts": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bars/things/Dog",
+        "message": "an ID in kebab-case of 1 to 12 characters"
+      },
+      {
+        "path": "/bars/things/spider/picture",
+        "message": "a picture of the set"
+      },
+      {
+        "path": "/bars/things/spider/parts",
+        "message": "a whole number from 1 to 4"
+      },
+      {
+        "path": "/bars/things/bike",
+        "message": "the member \"part\" is missing"
+      },
+      {
+        "path": "/bars/groups/0/id",
+        "message": "a group's ID: 1 to 12 small letters and digits from a letter, and no word of a part"
+      },
+      {
+        "path": "/bars/groups/0/holder",
+        "message": "one of yard, pen, fence, tree, plate, basket, pond, jar, box"
+      },
+      {
+        "path": "/bars/groups/0/label",
+        "message": "a text of 1 to 24 characters"
+      },
+      {
+        "path": "/bars/groups/0/items",
+        "message": "at most 2 kinds of things"
+      },
+      {
+        "path": "/bars/groups/0/items/b",
+        "message": "a whole number from 1 to 20"
+      },
+      {
+        "path": "/bars/options",
+        "message": "an array of 2 to 6 items"
+      },
+      {
+        "path": "/goal",
+        "message": "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same"
+      }
+    ]
+  }
+}

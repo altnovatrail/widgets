@@ -1,0 +1,284 @@
+/* The panel of balance: each balance's stand with its number, its beam and pivot, the strings and
+   dishes of its pans, the hairline above the options, the options' pills and words, and the places
+   of the row of the chain with the ">" between them, or rows of shapes and numbers with Pip's box;
+   the marks over them — the option chosen, the thing supposed, a balance or a row's "=" that breaks
+   it, the place or the shape chosen, a lesson's parts and its next tap, the
+   tutor's highlights and the keys' cursor — and the solver's showings, in the light theme and the
+   dark one, which init and settings choose by data-theme on the root. The things on the pans, in
+   the pills and on the places are painted by the shared look of a thing. No font is fetched: the
+   system's own faces serve. */
+@import "../things.css";
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5d6862;
+  --track: #8a948e;
+  --hair: #dadfd6;
+  --stand: #7a5a3a;
+  --beam: #5b3a1e;
+  --string: #8a948e;
+  --dish: #c9a46a;
+  --dish-edge: #8a6a3a;
+  --pill: #ffffff;
+  --pill-edge: #c4cbc2;
+  --place: #ffffff;
+  --place-edge: #8a948e;
+  --violet: #6844d4;
+  --violet-band: rgba(104, 68, 212, 0.12);
+  --blue: #0071e3;
+  --red: #d23f2a;
+  --amber: #d9881a;
+  --green: #1d7a52;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --track: #7d8882;
+  --hair: #2d3531;
+  --stand: #b08a5e;
+  --beam: #e0bf8e;
+  --string: #7d8882;
+  --dish: #9c7a48;
+  --dish-edge: #d9b47a;
+  --pill: #232b27;
+  --pill-edge: #46514b;
+  --place: #232b27;
+  --place-edge: #7d8882;
+  --violet: #a98cff;
+  --violet-band: rgba(169, 140, 255, 0.18);
+  --blue: #4f9bff;
+  --red: #ff7a5f;
+  --amber: #ffb04a;
+  --green: #3fae7a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms. */
+.balance {
+  display: block;
+}
+.balance svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.balance svg:focus {
+  outline: none;
+}
+.stand,
+.pivot {
+  fill: var(--stand);
+}
+.number {
+  fill: var(--surface);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.beam {
+  fill: var(--beam);
+}
+.string {
+  fill: var(--string);
+}
+.dish {
+  fill: var(--dish);
+  stroke: var(--dish-edge);
+  stroke-width: 1px;
+}
+.hair {
+  fill: var(--hair);
+}
+.pill {
+  fill: var(--pill);
+  stroke: var(--pill-edge);
+  stroke-width: 1px;
+}
+.option-words {
+  fill: var(--ink);
+}
+.place {
+  fill: var(--place);
+  stroke: var(--place-edge);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.sign {
+  fill: var(--muted);
+}
+/* Rows of shapes and numbers: a row's number at the left, its "+" and "=" as bars, a number and the
+   "?" in figures, the number written in a shape over a halo of the surface so it reads on any
+   colour, the beam and its pivot; an item taken off both sides faded and struck, one supposed
+   taken off faded; and the numbers of Pip's box in their pills. */
+.row-label {
+  fill: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.row-sign {
+  fill: var(--ink);
+}
+.row-figure,
+.row-asked {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.written {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  stroke: var(--surface);
+  stroke-width: 8px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.row-beam,
+.row-pivot {
+  fill: var(--beam);
+}
+.thing.struck,
+.thing.off {
+  opacity: 0.35;
+}
+.strike {
+  fill: var(--muted);
+}
+.box-number {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* The marks round a part, each kind at its own distance: the option chosen ringed in blue, the
+   thing supposed in violet, dashed, a balance that breaks the supposition in red, the place chosen
+   in violet on a tint; a lesson's part, its next tap, the tutor's highlight and the keys' cursor. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+}
+.mark.chosen {
+  stroke: var(--blue);
+  stroke-width: 3;
+}
+.mark.supposed {
+  stroke: var(--violet);
+  stroke-dasharray: 5 3;
+}
+.mark.break {
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.mark.picked {
+  fill: var(--violet-band);
+  stroke: var(--violet);
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* The solver's showings the tutor asks for, in the solver's green: a lower pan ringed, the option
+   that answers ringed within its pill, and the chain laid faded on the row's places, each on a
+   ground of the stage over what the place holds. */
+.mark.lower,
+.mark.answer {
+  stroke: var(--green);
+  stroke-width: 2.5;
+}
+.told-ground {
+  fill: var(--stage);
+}
+.thing.told {
+  opacity: 0.5;
+}
+/* On rows, a shape's number and the number asked, written over what the item showed. */
+.thing.value .written,
+.thing.value .row-figure {
+  fill: var(--green);
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid; before init the theme is unknown, so the
+   host's page shows through and the shapes suit either. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}

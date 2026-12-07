@@ -1,0 +1,48 @@
+{
+  "description": "The task patterns-dots-fewer-by-two: tiles with 9, 7 and 5 dots and a \"?\", falling by 2, the step shown twice. The key is 3, the task's key.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "d9": {
+          "card": 9,
+          "dots": true
+        },
+        "d7": {
+          "card": 7,
+          "dots": true
+        },
+        "d5": {
+          "card": 5,
+          "dots": true
+        }
+      },
+      "holds": ["d9", "d7", "d5", "?"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": -2
+      },
+      "row": [9, 7, 5, 3]
+    }
+  }
+}

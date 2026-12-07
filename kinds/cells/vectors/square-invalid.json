@@ -1,0 +1,83 @@
+{
+  "description": "A sheet whose members of a square to fill are refused, each named: the \"?\" on a cell that holds a thing; a frame of one cell; a frame whose cells are no run of one row or one column; a cell in two frames, a cell twice in a frame, a frame named twice and a sum of 0; and frames on a sheet whose things are not all cards of numbers.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "one": {
+          "card": 1
+        },
+        "owl": {
+          "picture": "owl"
+        }
+      },
+      "holds": {
+        "A1": "one"
+      },
+      "asked": "A1",
+      "frames": [
+        {
+          "id": "f1",
+          "cells": ["B1"],
+          "sum": 3
+        },
+        {
+          "id": "f2",
+          "cells": ["A2", "B3"],
+          "sum": 3
+        },
+        {
+          "id": "f3",
+          "cells": ["C1", "C2"],
+          "sum": 3
+        },
+        {
+          "id": "f3",
+          "cells": ["C2", "C3", "C3"],
+          "sum": 0
+        }
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/asked",
+        "message": "the \"?\" stands on an empty cell: no hole, and no thing there"
+      },
+      {
+        "path": "/sheet/frames/0/cells",
+        "message": "an array of at least 2 items"
+      },
+      {
+        "path": "/sheet/frames/1/cells",
+        "message": "cells in one row or one column, each beside the next"
+      },
+      {
+        "path": "/sheet/frames/3/id",
+        "message": "a frame named twice"
+      },
+      {
+        "path": "/sheet/frames/3/cells/0",
+        "message": "a cell in two frames"
+      },
+      {
+        "path": "/sheet/frames/3/cells/2",
+        "message": "a cell named twice"
+      },
+      {
+        "path": "/sheet/frames/3/sum",
+        "message": "a whole number from 1 to 999"
+      },
+      {
+        "path": "/sheet/frames",
+        "message": "frames on a sheet whose things are all cards of numbers"
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "description": "The riddle and Шкатулка of the lesson of cubes and dice: the building on four squares, two in front and two behind, the back row 2 and 2 cubes, the front row 1 and 1. The bottom cube of the back left tower is hidden under back-1-2: 6 cubes. Pip's box 4, 5 and 6; 5, the trap counted-only-seen, meets nothing, and 6 meets the goal.",
+  "scene": {
+    "building": {
+      "rows": [[2, 2], [1, 1]]
+    },
+    "ground": ["back-1", "back-2", "front-1", "front-2"],
+    "box": [
+      {
+        "number": 4
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "5",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "towers": {
+        "back-1": 2,
+        "back-2": 2,
+        "front-1": 1,
+        "front-2": 1
+      },
+      "hidden": ["back-1-1"]
+    }
+  }
+}

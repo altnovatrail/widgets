@@ -1,0 +1,43 @@
+{
+  "description": "A piece's look refused: a step whose figure faces us and is no picture of the set, and a knight with a figure, which the step alone takes — a knight is its glyph, which says how it moves.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "step": {
+        "cell": "A1",
+        "figure": {
+          "picture": "dragon",
+          "faces": "us"
+        }
+      },
+      "knight": {
+        "cell": "B2",
+        "figure": {
+          "picture": "horse"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/step/figure/faces",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/operations/step/figure/picture",
+        "message": "a picture of the set"
+      },
+      {
+        "path": "/operations/knight/figure",
+        "message": "no member of this name is allowed here"
+      }
+    ]
+  }
+}

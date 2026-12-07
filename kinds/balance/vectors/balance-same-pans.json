@@ -1,0 +1,49 @@
+{
+  "description": "A balance with the same things on both pans, a cat and a rabbit on each, that tips: no weights fit it, so the scene is refused.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "rabbit": {
+        "picture": "rabbit"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "cat"
+          },
+          {
+            "thing": "rabbit"
+          }
+        ],
+        "right": [
+          {
+            "thing": "rabbit"
+          },
+          {
+            "thing": "cat"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["cat", "rabbit", "untold"],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/balances",
+        "message": "balances that some weights fit: one tips with the same things on both pans, or is level with them beside unlike numbers"
+      }
+    ]
+  }
+}

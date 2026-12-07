@@ -1,37 +1,19 @@
-/* The widget's look: the panel with its hairlines and headings, a card's face, a creature in the
-   colour of its sign with a shade, its pattern, eyes, horns and hat, a card of a task in its frame,
-   the card chosen ringed in blue with its tag, the options as pills, the table of signs, and the
-   marks of a lesson's step, the tutor and the keys, in the light theme and the dark one, which init
-   and settings choose by data-theme on the root. No font is fetched: the system's own faces serve. */
+/* The widget's look: the panel with its hairlines and headings, a card's face, a creature painted
+   by the shared look of a creature of `drawing/creatures.css`, a card of a task in its
+   frame, the card chosen ringed in blue with its tag, a thing painted by the shared look of a thing
+   of `drawing/things.css` on its holder's light backdrop of `drawing/holders.css`, with its number
+   or faded, the options as pills, the table of signs, and the marks of a lesson's step, the tutor
+   and the keys, in the light theme and the dark one, which init and settings choose by data-theme
+   on the root. No font is fetched: the system's own faces serve. */
+@import "../things.css";
+@import "../creatures.css";
+@import "../holders.css";
 :root {
   --stage: #f8f7f1;
   --card: #f2f2f5;
   --card-line: #c9ced6;
   --ink: #1d1d1f;
   --muted: #5d6862;
-  --creature-blue: #69a9f2;
-  --creature-blue-shade: #4782c8;
-  --creature-pink: #f290b5;
-  --creature-pink-shade: #cc6a8f;
-  --creature-yellow: #f4c95d;
-  --creature-yellow-shade: #cfa136;
-  --creature-purple: #a98cf2;
-  --creature-purple-shade: #8366cc;
-  --creature-green: #6cc47f;
-  --creature-green-shade: #4b9c5e;
-  --creature-orange: #f5a35b;
-  --creature-orange-shade: #cf7e38;
-  --creature-plain: #c3c7cd;
-  --creature-plain-shade: #9a9fa6;
-  --pattern: rgba(0, 0, 0, 0.2);
-  --ground: rgba(0, 0, 0, 0.12);
-  --eye: #ffffff;
-  --eye-line: rgba(0, 0, 0, 0.16);
-  --pupil: #1d1d1f;
-  --horn: #8b6a48;
-  --hat: #2c2c2e;
-  --hat-edge: transparent;
-  --hat-band: #c93a10;
   --rule: #e5e5ea;
   --accent: #0071e3;
   --accent-ink: #0058b8;
@@ -46,9 +28,20 @@
   --sheet-frame: #b8c2d1;
   --violet: #6844d4;
   --green: #1d7a52;
+  --on-green: #ffffff;
   --amber: #d9881a;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
+  --surface: #ffffff;
+  --track: #8a948e;
+  --tile: #fbfaf5;
+  --tile-line: #3d4541;
+  --tile-pip: #1d1d1f;
+  --tile-ask: #8a948e;
+  --cloud: #d7dee8;
+  --cloud-line: #a6b2c2;
+  --violet-tint: rgba(104, 68, 212, 0.14);
+  --break: #d1361d;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -57,29 +50,6 @@
   --card-line: #47504b;
   --ink: #e7ece9;
   --muted: #a2ada7;
-  --creature-blue: #5b95d8;
-  --creature-blue-shade: #3d6fab;
-  --creature-pink: #d97aa0;
-  --creature-pink-shade: #ad587a;
-  --creature-yellow: #d9b04c;
-  --creature-yellow-shade: #a9862d;
-  --creature-purple: #9479db;
-  --creature-purple-shade: #6c54ad;
-  --creature-green: #5aab6c;
-  --creature-green-shade: #3d814d;
-  --creature-orange: #d98c4a;
-  --creature-orange-shade: #a8672d;
-  --creature-plain: #8d939a;
-  --creature-plain-shade: #686d73;
-  --pattern: rgba(0, 0, 0, 0.24);
-  --ground: rgba(0, 0, 0, 0.35);
-  --eye: #f4f4f4;
-  --eye-line: rgba(0, 0, 0, 0.3);
-  --pupil: #141414;
-  --horn: #b58d63;
-  --hat: #121413;
-  --hat-edge: rgba(255, 255, 255, 0.45);
-  --hat-band: #e0532d;
   --rule: #3a423e;
   --accent: #3d9bff;
   --accent-ink: #8cc2ff;
@@ -94,9 +64,20 @@
   --sheet-frame: #56606a;
   --violet: #a98cff;
   --green: #3fae7a;
+  --on-green: #0f1d16;
   --amber: #ffb04a;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
+  --surface: #2c322f;
+  --track: #7d8882;
+  --tile: #2f3532;
+  --tile-line: #b9c3bd;
+  --tile-pip: #eef2ef;
+  --tile-ask: #8f9a94;
+  --cloud: #4a5563;
+  --cloud-line: #6d7a8b;
+  --violet-tint: rgba(169, 140, 255, 0.2);
+  --break: #ff6a4d;
   color-scheme: dark;
 }
 html,
@@ -105,73 +86,6 @@ body {
   background: var(--stage);
   color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-/* A creature's colour sets its body and its shade; the legs stand in the shade. */
-.creature.blue {
-  --body: var(--creature-blue);
-  --body-shade: var(--creature-blue-shade);
-}
-.creature.pink {
-  --body: var(--creature-pink);
-  --body-shade: var(--creature-pink-shade);
-}
-.creature.yellow {
-  --body: var(--creature-yellow);
-  --body-shade: var(--creature-yellow-shade);
-}
-.creature.purple {
-  --body: var(--creature-purple);
-  --body-shade: var(--creature-purple-shade);
-}
-.creature.green {
-  --body: var(--creature-green);
-  --body-shade: var(--creature-green-shade);
-}
-.creature.orange {
-  --body: var(--creature-orange);
-  --body-shade: var(--creature-orange-shade);
-}
-.creature.plain {
-  --body: var(--creature-plain);
-  --body-shade: var(--creature-plain-shade);
-}
-.creature .ground {
-  fill: var(--ground);
-}
-.creature .leg,
-.creature .shade {
-  fill: var(--body-shade);
-}
-.creature .body {
-  fill: var(--body);
-}
-.creature .pattern {
-  fill: var(--pattern);
-}
-.creature .eye {
-  fill: var(--eye);
-  stroke: var(--eye-line);
-  stroke-width: 1;
-}
-.creature .pupil {
-  fill: var(--pupil);
-}
-.creature .mouth {
-  fill: none;
-  stroke: var(--pupil);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.creature .horn {
-  fill: var(--horn);
-}
-.creature .hat {
-  fill: var(--hat);
-  stroke: var(--hat-edge);
-  stroke-width: 1;
-}
-.creature .band {
-  fill: var(--hat-band);
 }
 /* A card's face; a card of a task has a frame besides. */
 .card .face {
@@ -219,6 +133,96 @@ body {
 }
 .card.learn .face {
   fill: var(--learn);
+}
+/* A thing's small card on its holder, its number on a blue pill in its corner; a thing a count of
+   kinds leaves faded keeps its place, pale. */
+.card.thing-card .face {
+  fill: var(--surface);
+  stroke: var(--card-line);
+  stroke-width: 1;
+}
+.card.faded {
+  opacity: 0.3;
+}
+.card .number-pill {
+  fill: var(--accent);
+}
+.card .number {
+  fill: var(--on-accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* The number the tutor's answer writes on a card it counts, in the solver's green, over the
+   number the state writes there. */
+.answer-number .answer-pill {
+  fill: var(--green);
+}
+.answer-number .answer-digits {
+  fill: var(--on-green);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* A domino tile: a light face with a dark edge and a hairline between its halves, its dots dark;
+   a hidden half dashed with its "?", or under a cloud; a tile tried in the gap faded; the gap
+   chosen for a tile on the marks' violet; a joint a tried tile breaks ringed in red. */
+.card.tile .face {
+  fill: var(--tile);
+  stroke: var(--tile-line);
+  stroke-width: 1.5;
+}
+.card.tile .split {
+  stroke: var(--tile-line);
+  stroke-width: 1;
+}
+.card.tile .pip {
+  fill: var(--tile-pip);
+}
+.card.tile .ask-half {
+  fill: none;
+  stroke: var(--tile-ask);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.card.tile .ask {
+  fill: var(--tile-ask);
+  font-weight: 700;
+}
+.card.tile .cloud {
+  fill: var(--cloud);
+  stroke: var(--cloud-line);
+  stroke-width: 0.5;
+}
+.card.tile .tried {
+  opacity: 0.5;
+}
+.card.tile .pick {
+  fill: var(--violet-tint);
+}
+.card.tile .pick-ring {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5;
+}
+/* The answer of a goal of tiles the tutor shows, in the solver's green: the tile that fills the
+   gap on a face of its own with a green edge, and the dots of a hidden half on a ground that hides
+   its "?" or its cloud. */
+.answer-tile .answer-face,
+.answer-half .answer-ground {
+  fill: var(--tile);
+  stroke: var(--green);
+  stroke-width: 2;
+}
+.answer-tile .answer-split {
+  stroke: var(--green);
+  stroke-width: 1;
+}
+.answer-pip {
+  fill: var(--green);
+}
+.break {
+  fill: none;
+  stroke: var(--break);
+  stroke-width: 2.5;
 }
 .card.choosable,
 .option.choosable {
@@ -313,7 +317,7 @@ body {
 .mark.answer {
   stroke: var(--green);
 }
-.cards svg:focus-visible {
+.cards svg:focus {
   outline: none;
 }
 /* What the panel says to a screen reader alone, and the solver's lines a lesson's step asks. */

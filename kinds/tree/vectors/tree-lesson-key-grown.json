@@ -1,0 +1,144 @@
+{
+  "description": "The lesson's Ключ, step 2: the key's scene with the goal of the tree grown whole, which the step expects: three taps, each ride grown, in either order.",
+  "scene": {
+    "things": {
+      "bus": {
+        "picture": "bus"
+      },
+      "ship": {
+        "picture": "ship"
+      },
+      "car": {
+        "picture": "car"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      }
+    },
+    "levels": [
+      {
+        "label": "Go by",
+        "things": ["bus", "ship", "car"]
+      },
+      {
+        "label": "Take",
+        "things": ["kite", "drum"]
+      }
+    ],
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "grown"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "car"
+        },
+        "state": {
+          "grown": ["car", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "bus"
+        },
+        "state": {
+          "grown": ["bus", "car", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "ship"
+        },
+        "state": {
+          "grown": ["bus", "car", "root", "ship"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "ship"
+        },
+        "state": {
+          "grown": ["root", "ship"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "car"
+        },
+        "state": {
+          "grown": ["car", "root", "ship"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "bus"
+        },
+        "state": {
+          "grown": ["bus", "car", "root", "ship"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "grow": "bus"
+        },
+        {
+          "grow": "ship"
+        },
+        {
+          "grow": "car"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "grown": ["bus", "car", "root", "ship"]
+      }
+    ]
+  }
+}

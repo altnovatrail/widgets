@@ -1,14 +1,17 @@
-# widgets's own recipes: the package's build, and the five checks .github's typescript.yml runs in
-# CI, one job each, in a new container of a stage of .devcontainer/Dockerfile — ci-test and
-# ci-engines in toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no
-# browser — as the runner's user, with HOME=/tmp and with CI from the step's environment. The tests
+# widgets's own recipes: the package's build, and the checks CI runs, one job each, in a new
+# container of a stage of .devcontainer/Dockerfile, as the runner's user, with HOME=/tmp and with CI
+# from the step's environment: the five .github's typescript.yml runs — ci-test and ci-engines in
+# toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no browser — and
+# the two of .github/workflows/ci.yml's own job, ci-firefox and ci-vectors, in toolchain. The tests
 # in the browsers — the test host's and the drawings' — drive the engines by Playwright, from
-# toolchain's browsers: ci-test Chromium, ci-engines WebKit and Firefox, side by side, by the
-# environment's ENGINES, which template/harness.ts reads. Only ci-licenses reads spec/: it runs
-# spec's recipes licenses-check-repo and release-verify-npm, and the licenses job alone gets the
-# submodule. The code and its tests read nothing of spec/ — the generator's vectors they read from
-# format/, which random-vectors copies from spec's release —, and the documents are checked by
-# spec's own recipe, just -f spec/justfile docs-check-repo.
+# toolchain's browsers, each recipe in the one engine it sets as ENGINES, which template/harness.ts
+# reads, so that no job plays more than the shared checks' limit of time lets it: ci-test Chromium,
+# but for the plays of every scene vector, which are ci-vectors; ci-engines WebKit; ci-firefox
+# Firefox. Only ci-licenses reads spec/: it runs spec's recipes licenses-check-repo and
+# release-verify-npm, and the licenses job alone gets the submodule. The code and its tests read
+# nothing of spec/ — the generator's vectors they read from format/, which random-vectors copies
+# from spec's release —, and the documents are checked by spec's own recipe,
+# just -f spec/justfile docs-check-repo.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -16,21 +19,35 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # fetched on the fly.
 bin := "node_modules/.bin"
 
-# Run the five checks CI runs, before a pull request: ci-lint first, which fails the most often and
-# at once, then ci-test and ci-engines side by side, as CI runs them, their outputs interleaved,
-# then the two that read the lock file. It refuses to start while the environment names ENGINES,
-# which would narrow ci-engines to them and pass without the others.
+# Run the seven checks CI runs, before a pull request: ci-lint first, which fails the most often
+# and at once, then the four with the browsers, their outputs interleaved, then the two that read
+# the lock file. It refuses to start while the environment names ENGINES: each check with the
+# browsers runs in its own engine whatever that names, and would refuse another only after ci-lint.
 ci: _every-engine ci-lint _browsers ci-vuln ci-licenses
 
 [private]
 _every-engine:
     @if [[ -n "${ENGINES:-}" ]]; then echo "just ci runs every engine: unset ENGINES ($ENGINES) first" >&2; exit 1; fi
 
-# The two checks with the browsers at once: their tests wait on the widget's frames rather than
-# work, so the machine runs both in the time of the slower.
+# A check with the browsers runs in its one engine: it refuses an ENGINES of the environment that
+# names another, rather than run its own with no word to who asked for those.
+[private]
+_engine name:
+    @if [[ "${ENGINES:-{{ name }}}" != "{{ name }}" ]]; then echo "this check runs in {{ name }} alone: unset ENGINES ($ENGINES) first, or give it to vitest run itself" >&2; exit 1; fi
+
+# The checks with the browsers, Chromium's beside the other engines': their tests wait on the
+# widget's frames more than they work, so the machine runs the two rows in the time of the slower.
 [parallel]
 [private]
-_browsers: ci-test ci-engines
+_browsers: _chromium _beyond
+
+# Each row one check after the other, where CI runs the four side by side, a runner each: the
+# tests' waits are bounded, and twice the browsers at once would pass them on a loaded machine.
+[private]
+_chromium: ci-test ci-vectors
+
+[private]
+_beyond: ci-engines ci-firefox
 
 # Fail on code Biome would format or flag — the layer's sources by the rules of the layer too, in
 # biome.json and biome/layer.grit, and the shell's and the drawings' by their own — and on a type
@@ -46,21 +63,40 @@ ci-lint: _install
 
 # Build the package, then run the tests in Node with the coverage of the layer's sources, the
 # shell's, the drawings', the test host's and the scripts — the tests in the browsers in Chromium
-# alone —, which .github's TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests import
+# alone, but for the shares of the scene vectors, which ci-vectors plays —, which .github's
+# TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests import
 # the sources, but for that of scripts/package.ts, which checks the build the way a module's
 # build takes it: from its archive, installed where nothing else is. node scripts/package.ts runs
 # the same check alone.
-ci-test: build
-    ENGINES=chromium {{ bin }}/vitest run --coverage
+ci-test: (_engine "chromium") build
+    ENGINES=chromium {{ bin }}/vitest run --coverage --exclude {{ quote(shares) }}
+
+# Each drawing's files of the shares of its scene vectors, which ci-test leaves to ci-vectors: a
+# glob for the one, and for the other the part of a file's path that the glob never matches without.
+shares := "drawing/*/vectors-*.engines.test.ts"
+shares_named := "/vectors-"
+
+# Play every scene vector of every kind in Chromium — the files of the shares — without coverage:
+# the larger part of Chromium's time, which ci-test leaves out, a job of its own in
+# .github/workflows/ci.yml, the check "TypeScript / vectors". What the shares run of the modules
+# the coverage counts, the other tests in the browsers run too, so the report of ci-test loses no
+# line by it.
+ci-vectors: (_engine "chromium") _install
+    ENGINES=chromium {{ bin }}/vitest run {{ quote(shares_named) }}
 
 # Run the tests in the browsers — each file whose name ends in engines.test.ts, the test host's and
-# each drawing's — in WebKit and Firefox, or in those the environment's ENGINES names, without
-# coverage: the wrapper runs it as the check "TypeScript / engines",
-# beside ci-test. They build each kind's bundle from the sources themselves and play it on the
-# drawing's sample of scene vectors, where Chromium plays every one; Vitest's workers run the files
-# at once, a drawing's vectors split among files of their own.
-ci-engines: _install
-    ENGINES="${ENGINES:-webkit,firefox}" {{ bin }}/vitest run engines.test
+# each drawing's — in WebKit, without coverage: the wrapper runs it as the check
+# "TypeScript / engines", beside ci-test. They build each kind's bundle from the sources themselves
+# and play it on the drawing's sample of scene vectors, where Chromium plays every one; Vitest's
+# workers run the files at once, a drawing's vectors split among files of their own.
+ci-engines: (_engine "webkit") _install
+    ENGINES=webkit {{ bin }}/vitest run engines.test
+
+# The same tests in Firefox: a job of its own in .github/workflows/ci.yml, the check
+# "TypeScript / firefox", since the two engines in one job pass the limit of time the shared
+# checks give a job.
+ci-firefox: (_engine "firefox") _install
+    ENGINES=firefox {{ bin }}/vitest run engines.test
 
 # Fail on a published advisory, high or above, for a package the package ships with: it ships with
 # none, so the check holds the line for the first one. Of the tools of development, Dependabot's
@@ -200,25 +236,50 @@ _install:
 bundle folder="dist": _install
     node scripts/bundle.ts {{ quote(folder) }}
 
-# Serve the author's page of a kind, cards, cells or line, on the loopback interface: a host that
+# Serve the author's page of a kind of drawing/, cells where none is named, on the loopback interface: a host that
 # opens the bundle with a scene vector, a theme, a language, a mode and a width, at
 # http://localhost:<port>/, which VS Code forwards from the container. The bundle is built once,
 # when the page starts.
 author port="8040" kind="cells": _install
     node scripts/look.ts serve {{ quote(port) }} {{ quote(kind) }}
 
+# Write the page that measures how wide each class of a card's characters is in a device's own
+# faces, against the width the drawing reckons it at, as docs/measurements.md records it: one file
+# of HTML that loads nothing, for a person to open on a device; just author serves it at /type.
+type-page file: _install
+    node scripts/type-page.ts > {{ quote(file) }}
+    @echo "The page that measures a card's characters: {{ file }}"
+
 # Take screenshots of the drawing of a kind on its scene vectors — as given, and where each first
 # sequence ends — in Chromium, WebKit and Firefox, light and dark, into a folder with its index.md;
 # vectors by name narrow it, --phone among them lays the iframe at a phone's width, 390 CSS px, and
-# --kind=line shoots line, cells where no kind is named. A few minutes, not part of ci-test.
+# --kind=line shoots line or any other kind of drawing/, cells where no kind is named. A few minutes, not part of ci-test.
 look folder *vectors: _install
     node scripts/look.ts shots {{ quote(folder) }} {{ vectors }}
 
-# Measure the time of whole state graphs of a kind, cards, cells or line, in Node and in Chromium,
-# Firefox and WebKit, as docs/measurements.md records it: a few minutes, not part of ci-test. Each scene's
-# graph is built runs times in a row, and the median printed as a row of its table.
+# Measure the time of whole state graphs of a kind, balance, cards, cells, cipher, dots, line or
+# sums, in Node and in Chromium, Firefox and WebKit, as docs/measurements.md records it: a few
+# minutes, not part of ci-test. Each scene's graph is built runs times in a row, and the median
+# printed as a row of its table; for sums and cipher, each of the solver's showings too, as a row of
+# a second table.
 graphs runs="5" kind="cells": build
     node scripts/graphs.ts {{ quote(runs) }} {{ quote(kind) }}
+
+# Measure the time of the core of constraints — every solution, the derivation by steps and the
+# answer to a question — on the course's tasks of clues and on larger problems, in Node and in
+# Chromium, Firefox and WebKit, as docs/measurements.md records it: a few minutes, not part of
+# ci-test. Each call runs runs times in a row within the core's limit of work, or the limit named,
+# and the median is printed as a row of its table.
+constraints runs="5" limit="": _install
+    node scripts/constraints.ts {{ quote(runs) }} {{ quote(limit) }}
+
+# Measure the time of the core of games — a bag's whole game, its proof and the bag's answer — on
+# the bags of the course's tasks and on larger ones, in Node and in Chromium, Firefox and WebKit, as
+# docs/measurements.md records it: a few minutes, not part of ci-test. Each bag's game is solved runs
+# times in a row within the core's limits, or the limits named, and the median is printed as a row
+# of its table.
+games runs="5" states="" work="": _install
+    node scripts/games.ts {{ quote(runs) }} {{ quote(states) }} {{ quote(work) }}
 
 # Compare the frames of a fold of the sheet of 4 × 4 with A1 painted, on the table in the dark
 # theme, as the widget's canvas draws them, with the prototype's, pixel by pixel in Chromium, as

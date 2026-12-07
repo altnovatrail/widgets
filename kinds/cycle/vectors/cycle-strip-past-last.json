@@ -1,0 +1,16 @@
+{
+  "description": "Days that end past the last date of a strip, which it refuses: 9 days after the 8th on a strip that ends on the 14th.",
+  "scene": {
+    "strip": { "first": 6, "last": 14, "start": 8 },
+    "operations": { "hop": { "week": true } },
+    "goal": { "date-after": { "from": 8, "days": 9 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/goal/date-after/days", "message": "days that end on a date of the strip" }
+    ]
+  }
+}

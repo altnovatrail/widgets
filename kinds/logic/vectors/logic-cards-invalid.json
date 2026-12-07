@@ -1,0 +1,47 @@
+{
+  "description": "A clue of signs on a table of things, which neither the schema nor the kind takes: signs are the clues of cards of creatures alone.",
+  "scene": {
+    "who": [
+      {
+        "id": "ana",
+        "name": "Ana"
+      },
+      {
+        "id": "ben",
+        "name": "Ben"
+      }
+    ],
+    "what": [
+      {
+        "id": "drum",
+        "picture": "drum"
+      },
+      {
+        "id": "kite",
+        "picture": "kite"
+      }
+    ],
+    "clues": [
+      {
+        "id": "ana-hat",
+        "who": "ana",
+        "signs": {
+          "sign": "hat",
+          "is": "yes"
+        }
+      }
+    ],
+    "box": ["ana", "ben"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/clues/0",
+        "message": "a clue of one form on a table: \"has\" or \"not\" a thing"
+      }
+    ]
+  }
+}

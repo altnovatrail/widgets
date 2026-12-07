@@ -1,0 +1,335 @@
+/* The panel of sums: a wall's bricks — a given one solid, one to fill a dashed outline, the "?"
+   dashed in the marks' violet — or a magic figure's circles alike, a hairline along each line and
+   a sum's tag a pill; each number in the ink, a number put into the "?" in violet, a supposition's
+   numbers faded, the solver's showings in green; Pip's box, its hairlines, its caption and its
+   cards in the shared look of a thing, a pool's spent card faded, the card chosen on a disc of the
+   violet; a target's rings, darts, labels, totals and options; the marks over them — a showing's rings, the part a supposition breaks at, the place
+   chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
+   line under the panel that says why the rules refused a tap; and the skeleton the document shows
+   before its first frame. The light theme and the dark one are chosen by data-theme on the root,
+   which init and settings set. No font is fetched: the system's own faces serve. */
+@import "../things.css";
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5d6862;
+  --hair: #8a948e;
+  --track: #8a948e;
+  --frame: #8a948e;
+  --brick: #f1e3cf;
+  --brick-edge: #b08a5e;
+  --violet: #6844d4;
+  --violet-band: rgba(104, 68, 212, 0.16);
+  --blue: #0071e3;
+  --red: #d23f2a;
+  --amber: #d9881a;
+  --green: #1d7a52;
+  --ring-1: #f4c7b4;
+  --ring-2: #ffffff;
+  --ring-3: #d6e6f5;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --hair: #7d8882;
+  --track: #7d8882;
+  --frame: #7d8882;
+  --brick: #3a3128;
+  --brick-edge: #a9865f;
+  --violet: #a98cff;
+  --violet-band: rgba(169, 140, 255, 0.24);
+  --blue: #4f9bff;
+  --red: #ff7a5f;
+  --amber: #ffb04a;
+  --green: #3fae7a;
+  --ring-1: #5c3326;
+  --ring-2: #1a201d;
+  --ring-3: #24384a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* Before init the theme is unknown, so the host's page shows through. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms; the
+   keys' cursor is its own mark, so the panel shows no outline of focus, a click's either, which
+   Chromium draws round an SVG it focuses by the pointer. */
+.sums {
+  display: block;
+}
+.sums svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.sums svg:focus {
+  outline: none;
+}
+/* The figure: a brick or a circle given solid, one to fill a dashed outline, the "?" dashed in
+   violet; a line's hairline under its circles; a sum's tag. */
+.brick,
+.slot {
+  fill: var(--brick);
+  stroke: var(--brick-edge);
+  stroke-width: 1.5px;
+}
+.brick.open,
+.slot.open {
+  fill: var(--surface);
+  stroke: var(--frame);
+  stroke-dasharray: 5 4;
+}
+.brick.asked,
+.slot.asked {
+  fill: var(--surface);
+  stroke: var(--violet);
+  stroke-dasharray: 5 4;
+}
+.side {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.tag {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.tag-sum {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* A target of darts: each ring in a tint of its own, from the centre out, its score in the ink; a
+   board's label; a dart a disc of the ink edged in the surface, so it reads on any ring, the slot
+   of a dart thrown a dashed ring; a board's total an open dashed box; the options as pills, the
+   one chosen ringed in violet. */
+.ring {
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.ring-1 {
+  fill: var(--ring-1);
+}
+.ring-2 {
+  fill: var(--ring-2);
+}
+.ring-3 {
+  fill: var(--ring-3);
+}
+.ring-score,
+.board-label {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.board-label {
+  font-weight: 600;
+}
+.dart {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 1.5px;
+}
+.dart-slot {
+  fill: none;
+  stroke: var(--frame);
+  stroke-width: 1.25px;
+  stroke-dasharray: 3 3;
+}
+.total {
+  fill: var(--surface);
+  stroke: var(--frame);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+.option {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.option-face {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.option-chosen {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3px;
+}
+/* The numbers: given and put there in the ink, into the "?" and its sign in violet, a
+   supposition's faded. */
+.number {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.number.asked,
+.asked-sign {
+  fill: var(--violet);
+  font-weight: 700;
+}
+.number.supposed {
+  opacity: 0.45;
+}
+/* The solver's showings, in its green: a number shown faded over what the state lays, a step's
+   number in a white badge at its place, the rings of the steps and the "?" framed, and the rows of
+   the totals the darts can score. */
+.number.shown {
+  fill: var(--green);
+  opacity: 0.75;
+}
+.total-row.shown {
+  fill: var(--green);
+}
+.shown-badge {
+  fill: var(--surface);
+  stroke: var(--green);
+  stroke-width: 1.25px;
+}
+.shown-way {
+  fill: var(--green);
+  font-weight: 700;
+}
+/* Pip's box: its hairlines and caption; a spent card faded; the disc behind the card chosen. */
+.rule {
+  fill: var(--hair);
+}
+.caption {
+  fill: var(--muted);
+  font-weight: 600;
+}
+.thing.faded {
+  opacity: 0.35;
+}
+.chosen {
+  fill: var(--violet-band);
+  stroke: var(--violet);
+  stroke-width: 2px;
+}
+/* The marks round a part, each kind at its own distance: a showing's rings in green, the part a
+   supposition breaks at in red, the place chosen in violet on a tint; a lesson's part, its next
+   tap, the tutor's highlight and the keys' cursor. A line's mark is its band, its corners round. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.mark.step {
+  stroke: var(--green);
+}
+.mark.answer {
+  stroke: var(--green);
+  stroke-width: 3;
+}
+.mark.break {
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.mark.picked {
+  fill: var(--violet-band);
+  stroke: var(--violet);
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* Why the rules refused a tap, under the panel: its room kept while nothing is said. */
+.bar-said {
+  min-height: 1.6em;
+  margin: 0;
+  padding: 0 12px 6px;
+  color: var(--red);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.bar-said[hidden] {
+  display: none;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}

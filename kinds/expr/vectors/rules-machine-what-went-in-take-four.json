@@ -1,0 +1,70 @@
+{
+  "description": "The task rules-machine-what-went-in-take-four, \"A number went into Bao's machine. What number was it?\" Its answer slot's key and traps laid as Pip's box: a trap chosen, then the key, which meets the goal; the key put on the tile asked meets it too. The key is the tile's number, read off the chain with no search, its witness every tile and every box.",
+  "scene": {
+    "chain": {
+      "ops": ["-4"],
+      "tiles": ["?", 11]
+    },
+    "box": [7, 11, 14, 16, 15],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "filled": {},
+          "chosen": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 15
+        },
+        "state": {
+          "filled": {},
+          "chosen": 15
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 15
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 15
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "tiles": [15, 11],
+      "ops": [-4]
+    }
+  }
+}

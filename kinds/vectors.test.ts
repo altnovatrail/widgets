@@ -8,12 +8,38 @@ import { describe, expect, test } from "vitest";
 import type { Json, Kind } from "../cores/kind.ts";
 import { proofJson, prove } from "../cores/search.ts";
 import { conventions } from "../scripts/schema-conventions.ts";
+import { balance } from "./balance/index.ts";
+import { bars } from "./bars/index.ts";
+import { boxes } from "./boxes/index.ts";
 import { cards } from "./cards/index.ts";
 import { cells } from "./cells/index.ts";
+import { cipher } from "./cipher/index.ts";
+import { cycle } from "./cycle/index.ts";
+import { dots } from "./dots/index.ts";
+import { expr } from "./expr/index.ts";
 import { line } from "./line/index.ts";
+import { logic } from "./logic/index.ts";
+import { solids } from "./solids/index.ts";
+import { sums } from "./sums/index.ts";
+import { tree } from "./tree/index.ts";
 
 // biome-ignore lint/suspicious/noExplicitAny: a table of kinds of every scene, state and move.
-const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = { cards, cells, line };
+const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = {
+  balance,
+  bars,
+  boxes,
+  cards,
+  cells,
+  cipher,
+  cycle,
+  dots,
+  expr,
+  line,
+  logic,
+  solids,
+  sums,
+  tree,
+};
 
 interface Step {
   readonly move: Json;

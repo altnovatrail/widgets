@@ -1,0 +1,54 @@
+{
+  "description": "A scene that allows lay_on beside options is refused at the operation where an option is no piece: the option B gives the polyomino two shapes, and C every shape of three cells.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {
+      "lay_on": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2"], ["A1", "A2", "A3"]]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "polyomino": {
+            "cells": 3
+          }
+        }
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/lay_on",
+        "message": "the option b gives the operation polyomino no one shape, so it is no piece to lay"
+      },
+      {
+        "path": "/operations/lay_on",
+        "message": "the option c gives the operation polyomino no one shape, so it is no piece to lay"
+      }
+    ]
+  }
+}

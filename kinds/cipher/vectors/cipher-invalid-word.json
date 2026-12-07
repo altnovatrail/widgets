@@ -1,0 +1,36 @@
+{
+  "description": "A word with a letter the key has no line for is refused at the word.",
+  "scene": {
+    "signs": {
+      "dot": {
+        "mark": "dot"
+      },
+      "dash": {
+        "mark": "dash"
+      }
+    },
+    "key": [
+      {
+        "value": "A",
+        "code": ["dot"]
+      },
+      {
+        "value": "T",
+        "code": ["dash"]
+      }
+    ],
+    "word": "TAX",
+    "write": true
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/word",
+        "message": "a word whose every letter is a value of the key: X is none"
+      }
+    ]
+  }
+}

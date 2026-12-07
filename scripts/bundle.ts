@@ -9,7 +9,8 @@
 // a folder given is one inside the repository. The script is the entry main.ts of the kind's
 // folder — drawing/<kind>, or another the caller gives, as the test host builds its own kind —
 // with what it imports, bundled by Rolldown into one function that runs at once, minified; the
-// look is the folder's style.css. A warning of the bundler fails it.
+// look is the folder's style.css, with each shared look of the folder above it that it imports laid
+// in its place. A warning of the bundler fails it.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -97,10 +98,27 @@ export async function bundle(
   folder: string = join(repository, "drawing", kind),
 ): Promise<Bundle> {
   const script = await scriptOf(join(folder, "main.ts"), repository);
-  // A browser reads every line's end in a document as LF before it hashes an element's text, so
-  // a look kept with CRLF would hash to a source the policy does not name.
-  const style = readFileSync(join(folder, "style.css"), "utf8").replace(/\r\n?/g, "\n").trim();
+  const style = lookOf(folder);
   return { kind, html: documentOf(kind, script, style), script, style };
+}
+
+// A browser reads every line's end in a document as LF before it hashes an element's text, so
+// a look kept with CRLF would hash to a source the policy does not name.
+const readLook = (file: string): string => readFileSync(file, "utf8").replace(/\r\n?/g, "\n");
+
+/**
+ * A drawing's look: its folder's style.css, each line `@import "../<name>.css";` in it replaced by
+ * that shared look of the folder above, as the shared look of a thing, `drawing/things.css`, so
+ * that the bundle loads nothing and a look shared by kinds is written once. Throws on an import of
+ * any other form, which a bundle may not hold.
+ */
+export function lookOf(folder: string): string {
+  const own = readLook(join(folder, "style.css")).replace(
+    /^@import "\.\.\/([a-z][a-z0-9-]*\.css)";$/gm,
+    (_, name: string) => readLook(join(folder, "..", name)).trim(),
+  );
+  if (/@import/i.test(own)) throw new Error(`the look of ${folder} imports by a form it may not`);
+  return own.trim();
 }
 
 /** A text's hash source, as a CSP names it: sha256- and the base64 of its SHA-256. */

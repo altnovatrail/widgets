@@ -1,0 +1,43 @@
+{
+  "description": "A row the kind refuses: holds not as many as the places and naming a thing the scene does not, a box naming a thing twice, and room on a ring.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "closed": true,
+      "room": 6,
+      "things": {
+        "blue": {
+          "bead": "blue"
+        }
+      },
+      "holds": ["blue", "green", null],
+      "box": ["blue", "blue"]
+    },
+    "operations": {
+      "post": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/holds",
+        "message": "as many items as the line's places, 4"
+      },
+      {
+        "path": "/line/holds/1",
+        "message": "the ID of a thing of the line's things"
+      },
+      {
+        "path": "/line/box/1",
+        "message": "a thing named twice"
+      },
+      {
+        "path": "/line/room",
+        "message": "room only of an open line, never a ring"
+      }
+    ]
+  }
+}

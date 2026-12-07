@@ -1,11 +1,12 @@
 // The core of search over states: a scene's whole state graph by layers of moves, each state with
 // whether it meets the goal and its distance to it, and from the graph the scene's proof, a key the
 // goal asks read off it by the core of enumeration where it is a count, a maximum or a minimum. It
-// serves a kind whose moves draw nothing at random — one state for each move —; a kind where a draw
-// or an adversary answers a move needs the core of games, whose witness is a strategy.
+// serves a kind whose moves draw nothing at random — one state for each move —; a kind where an
+// adversary answers a move needs the core of games, cores/games.ts, whose witness is a line of
+// moves and answers.
 import { counted, extreme, ways } from "./enumerate.js";
 import { canonicalKey } from "./key.js";
-import type { Ask, Json, Kind, ProofJson, SceneError, Undecided } from "./kind.js";
+import type { Ask, GameStep, Json, Kind, ProofJson, SceneError, Undecided } from "./kind.js";
 
 /**
  * The work of trying one move beyond the length of its state's canonical key, by which a kind's
@@ -53,7 +54,10 @@ export interface StateGraph<State, Move> {
   readonly layers: readonly (readonly number[])[];
   /** The graph's work, as the kind's limit of work counts it. */
   readonly work: number;
-  /** The node of a state, or undefined where the scene cannot reach it or it is no state. */
+  /**
+   * The node of a state, or undefined where the scene cannot reach it or it is no state: of a state
+   * that holds a showing made a move, the node of the state without it, as the kind gives it.
+   */
   at(state: State): StateNode<State, Move> | undefined;
 }
 
@@ -67,7 +71,8 @@ export type GraphResult<State, Move> =
 /**
  * A scene's proof with its whole state graph: the key the goal asks with its witness — the path to
  * the state it ends in, or for a count a path to each state counted — and those states; or the parts
- * a kind reads off its scene, with its own witness.
+ * or the whole number or numbers a kind reads off its scene, or that its clues leave the answer
+ * open, with its own witness.
  */
 export type Proof<State, Move> =
   | {
@@ -98,7 +103,39 @@ export type Proof<State, Move> =
       readonly graph: StateGraph<State, Move>;
     }
   | {
+      readonly key: number;
+      readonly asks: "value";
+      readonly witness: { readonly [member: string]: Json };
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
+      readonly key: readonly number[];
+      readonly asks: "values";
+      readonly witness: { readonly [member: string]: Json };
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
+      readonly key: "untold";
+      readonly witness: { readonly [member: string]: Json };
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
       readonly key: "unreachable";
+      readonly ends: readonly [];
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
+      readonly key: number;
+      readonly asks: "game";
+      readonly line: readonly GameStep[];
+      readonly ends: readonly State[];
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
+      readonly key: "unreachable";
+      readonly asks: "game";
+      /** The count of the game's states in each of its layers. */
+      readonly layers: readonly number[];
       readonly ends: readonly [];
       readonly graph: StateGraph<State, Move>;
     }
@@ -247,7 +284,8 @@ function search<Scene, State extends Json, Move extends Json>(
     at: (state) => {
       let key: string;
       try {
-        key = canonicalKey(state);
+        // A showing made a move is no state of the graph: the kind gives the state without it.
+        key = canonicalKey(kind.graphState?.(scene, state) ?? state);
       } catch {
         // A value that is no JSON of integers is no state the scene reaches.
         return undefined;
@@ -358,8 +396,13 @@ function pathTo<State, Move>(graph: StateGraph<State, Move>, end: StateNode<Stat
  * meets it; how many states meet it, with a path to each, the first of each class where the scene
  * gives symmetries; how many ways of the fewest moves reach it, with the first; or the greatest or
  * least measure of a state that meets it, with the path to the first state of it; the measures of
- * the states that meet it, which are the same on each, with the path to the first; or the parts the
- * kind reads off its scene, with its own witness, whatever states the graph reaches. Where no state
+ * the states that meet it, which are the same on each, with the path to the first; or the parts or
+ * the whole number or numbers the kind reads off its scene, or "untold" where its clues leave the
+ * answer open, with its own witness, whatever states the graph reaches; or the key of a game
+ * against an adversary the kind proves on the core of games, with its line, whatever states the
+ * graph reaches, a number that is no whole
+ * number, no number where the kind gives several, or a measure no whole number from 0, thrown on as
+ * a fault of the kind. Where no state
  * of the graph meets any other goal, the key is "unreachable", the whole graph its witness. The
  * order of the graph follows the kind's order of moves, so the same scene gives the same proof on
  * every run, and a key of parts gives each ID once, sorted by UTF-16 code units. A scene with no
@@ -389,6 +432,33 @@ export function prove<Scene, State extends Json, Move extends Json>(
     // keys as written, so the order is the proof's, not the kind's.
     const key = [...new Set(ask.parts)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     return { key, asks: "parts", witness: ask.witness, graph };
+  }
+  if (ask.key === "value") {
+    if (!Number.isSafeInteger(ask.value)) {
+      throw new RangeError(`a value read off a scene is a whole number: ${ask.value}`);
+    }
+    return { key: ask.value, asks: "value", witness: ask.witness, graph };
+  }
+  if (ask.key === "values") {
+    if (ask.values.length === 0 || ask.values.some((n) => !Number.isSafeInteger(n))) {
+      throw new RangeError(
+        `values read off a scene are whole numbers, at least one: ${ask.values.join(", ")}`,
+      );
+    }
+    return { key: [...ask.values], asks: "values", witness: ask.witness, graph };
+  }
+  if (ask.key === "untold") {
+    return { key: "untold", witness: ask.witness, graph };
+  }
+  if (ask.key === "game") {
+    // The game's key is its own, whatever states the scene's moves reach.
+    const game = ask.game;
+    if ("undecided" in game) {
+      return game;
+    }
+    return game.key === "unreachable"
+      ? { key: "unreachable", asks: "game", layers: game.layers, ends: [], graph }
+      : { key: game.key, asks: "game", line: game.line, ends: [game.end], graph };
   }
   const first = graph.nodes.find((node) => node.goal);
   if (first === undefined) {
@@ -495,6 +565,11 @@ export function proofJson<State extends Json, Move extends Json>(
   if ("undecided" in proof) {
     return proof;
   }
+  if ("asks" in proof && proof.asks === "game") {
+    return proof.key === "unreachable"
+      ? { key: "unreachable", witness: { layers: proof.layers }, ends: [] }
+      : { key: proof.key, witness: { line: proof.line }, ends: proof.ends };
+  }
   if (proof.key === "unreachable") {
     return {
       key: "unreachable",
@@ -502,8 +577,17 @@ export function proofJson<State extends Json, Move extends Json>(
       ends: [],
     };
   }
+  if (proof.key === "untold") {
+    return { key: "untold", witness: proof.witness };
+  }
   if (proof.asks === "parts") {
     return { key: proof.key, asks: "parts", witness: proof.witness };
+  }
+  if (proof.asks === "value") {
+    return { key: proof.key, asks: "value", witness: proof.witness };
+  }
+  if (proof.asks === "values") {
+    return { key: proof.key, asks: "values", witness: proof.witness };
   }
   if (proof.asks === "count") {
     return { key: proof.key, asks: "count", witness: { paths: proof.paths }, ends: proof.ends };

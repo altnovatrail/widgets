@@ -1,0 +1,45 @@
+{
+  "description": "Stones a goal of a path names: a path from A1 on a board of 2 by 3 with rocks on A3 and B2, to end on the rock on A3 past the rock on B2. No path steps on a stone, so the goal could never be met: the kind refuses the end and the cell passed, as it does a hole.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "things": {
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A3": "rock",
+        "B2": "rock"
+      }
+    },
+    "operations": {
+      "path": {
+        "from": "A1"
+      }
+    },
+    "goal": {
+      "path_to": {
+        "cell": "A3",
+        "through": ["B2"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/path_to/cell",
+        "message": "a stone: no path ends on it"
+      },
+      {
+        "path": "/goal/path_to/through/0",
+        "message": "a stone: no path passes it"
+      }
+    ]
+  }
+}

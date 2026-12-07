@@ -1,0 +1,40 @@
+{
+  "description": "The goal how-long on clocks with no time to count: from a clock with a \"?\", to a clock the dial lacks. Each is refused at its place.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "?"
+        },
+        {
+          "id": "B",
+          "time": "3:00"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "goal": {
+      "how-long": {
+        "from": "A",
+        "to": "C"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/how-long/from",
+        "message": "a clock of the dial that shows a time on the hour or at half past"
+      },
+      {
+        "path": "/goal/how-long/to",
+        "message": "a clock of the dial that shows a time on the hour or at half past"
+      }
+    ]
+  }
+}

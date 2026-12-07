@@ -1,0 +1,130 @@
+{
+  "description": "The task positions-toy-box-up-right: toys in the squares of a big box, 4 by 4. The goal asks the thing just above the teddy bear, C2, then just right: up to the football, B2, right to the bell, B3, the task's key, its way the teddy bear and the football. A tap on the football, the task's trap of one step, meets nothing; a tap on the bell meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "kite": {
+          "picture": "kite"
+        },
+        "robot": {
+          "picture": "robot"
+        },
+        "drum": {
+          "picture": "drum"
+        },
+        "rocket": {
+          "picture": "rocket"
+        },
+        "guitar": {
+          "picture": "guitar"
+        },
+        "football": {
+          "picture": "football"
+        },
+        "bell": {
+          "picture": "bell"
+        },
+        "yo-yo": {
+          "picture": "yo-yo"
+        },
+        "trumpet": {
+          "picture": "trumpet"
+        },
+        "teddy-bear": {
+          "picture": "teddy-bear"
+        },
+        "balloon": {
+          "picture": "balloon"
+        },
+        "gift": {
+          "picture": "gift"
+        },
+        "brick": {
+          "picture": "brick"
+        },
+        "nesting-doll": {
+          "picture": "nesting-doll"
+        },
+        "car": {
+          "picture": "car"
+        },
+        "basketball": {
+          "picture": "basketball"
+        }
+      },
+      "holds": {
+        "A1": "kite",
+        "A2": "robot",
+        "A3": "drum",
+        "A4": "rocket",
+        "B1": "guitar",
+        "B2": "football",
+        "B3": "bell",
+        "B4": "yo-yo",
+        "C1": "trumpet",
+        "C2": "teddy-bear",
+        "C3": "balloon",
+        "C4": "gift",
+        "D1": "brick",
+        "D2": "nesting-doll",
+        "D3": "car",
+        "D4": "basketball"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "from": "teddy-bear",
+        "go": ["up", "right"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-bell"],
+    "asks": "parts",
+    "witness": {
+      "at": "B3",
+      "way": ["C2", "B2"]
+    }
+  }
+}

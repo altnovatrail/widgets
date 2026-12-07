@@ -1,0 +1,254 @@
+{
+  "description": "count-objects-fewest-doughnuts: the plate with the fewest doughnuts, A 4, B 3, C 6, though B holds the most things; B.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "doughnut",
+            "label": "doughnut"
+          },
+          {
+            "id": "croissant",
+            "label": "croissant"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "A",
+        "label": "A",
+        "holder": "plate",
+        "cards": [
+          {
+            "id": "A-doughnut-1",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "A-doughnut-2",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "A-doughnut-3",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "A-doughnut-4",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "A-croissant-1",
+            "picture": "croissant",
+            "signs": {
+              "kind": "croissant"
+            }
+          },
+          {
+            "id": "A-croissant-2",
+            "picture": "croissant",
+            "signs": {
+              "kind": "croissant"
+            }
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "holder": "plate",
+        "cards": [
+          {
+            "id": "B-doughnut-1",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "B-doughnut-2",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "B-doughnut-3",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "B-croissant-1",
+            "picture": "croissant",
+            "signs": {
+              "kind": "croissant"
+            }
+          },
+          {
+            "id": "B-croissant-2",
+            "picture": "croissant",
+            "signs": {
+              "kind": "croissant"
+            }
+          },
+          {
+            "id": "B-croissant-3",
+            "picture": "croissant",
+            "signs": {
+              "kind": "croissant"
+            }
+          },
+          {
+            "id": "B-croissant-4",
+            "picture": "croissant",
+            "signs": {
+              "kind": "croissant"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "C",
+        "holder": "plate",
+        "cards": [
+          {
+            "id": "C-doughnut-1",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "C-doughnut-2",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "C-doughnut-3",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "C-doughnut-4",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "C-doughnut-5",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          },
+          {
+            "id": "C-doughnut-6",
+            "picture": "doughnut",
+            "signs": {
+              "kind": "doughnut"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "groups": ["A"]
+      },
+      {
+        "id": "o-ac",
+        "label": "A and C",
+        "groups": ["A", "C"]
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "groups": ["C"]
+      },
+      {
+        "id": "o-same",
+        "label": "They all hold the same",
+        "groups": ["A", "B", "C"]
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "groups": ["B"]
+      }
+    ],
+    "goal": {
+      "group-fewest": {
+        "sign": "kind",
+        "is": "doughnut"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["o-b"],
+    "asks": "parts",
+    "witness": {
+      "cards": [
+        "A-doughnut-1",
+        "A-doughnut-2",
+        "A-doughnut-3",
+        "A-doughnut-4",
+        "B-doughnut-1",
+        "B-doughnut-2",
+        "B-doughnut-3",
+        "C-doughnut-1",
+        "C-doughnut-2",
+        "C-doughnut-3",
+        "C-doughnut-4",
+        "C-doughnut-5",
+        "C-doughnut-6"
+      ],
+      "groups": [
+        {
+          "group": "A",
+          "count": 4
+        },
+        {
+          "group": "B",
+          "count": 3
+        },
+        {
+          "group": "C",
+          "count": 6
+        }
+      ],
+      "option": "o-b"
+    }
+  }
+}

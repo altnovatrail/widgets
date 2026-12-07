@@ -1,0 +1,78 @@
+{
+  "description": "The task cubes-and-dice-five-squares-hidden: the building on five squares, three behind and two in front on the left, the back row 1, 2 and 1 cubes, the front row 1, 1 and none. The bottom cube of the back middle tower has cubes in front of it, at its right and on top of it, so a drawing hides it: 6 cubes, five in sight, the key 6 read off the scene. Pip's box holds the task's numbers from 3 to 7; 5, the trap counted-only-seen, meets nothing, and 6 meets the goal.",
+  "scene": {
+    "building": {
+      "rows": [[1, 2, 1], [1, 1, 0]]
+    },
+    "ground": ["back-1", "back-2", "back-3", "front-1", "front-2"],
+    "box": [
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 7
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "5",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "towers": {
+        "back-1": 1,
+        "back-2": 2,
+        "back-3": 1,
+        "front-1": 1,
+        "front-2": 1
+      },
+      "hidden": ["back-2-1"]
+    }
+  }
+}

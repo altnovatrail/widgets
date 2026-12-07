@@ -1,0 +1,95 @@
+{
+  "description": "A scene the kind refuses by its schema: a thing named same, a picture of no set, a pan with a thing the scene does not name and one with a thing twice, a count of 10, a tilt of neither pan, an option named twice and one no thing, and a goal of neither heaviest nor lightest.",
+  "scene": {
+    "things": {
+      "same": {
+        "picture": "cat"
+      },
+      "cat": {
+        "picture": "dragon"
+      },
+      "rabbit": {
+        "picture": "rabbit"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "dog"
+          }
+        ],
+        "right": [
+          {
+            "thing": "rabbit"
+          },
+          {
+            "thing": "rabbit"
+          }
+        ],
+        "tilt": "down"
+      },
+      {
+        "left": [
+          {
+            "thing": "rabbit",
+            "count": 10
+          }
+        ],
+        "right": [
+          {
+            "thing": "rabbit"
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "options": ["rabbit", "rabbit", "dog"],
+    "goal": {
+      "which": "tallest"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/things/same",
+        "message": "an ID other than same and untold, the options' words"
+      },
+      {
+        "path": "/things/cat/picture",
+        "message": "a picture of the set"
+      },
+      {
+        "path": "/balances/0/left/0/thing",
+        "message": "the ID of a thing of the scene"
+      },
+      {
+        "path": "/balances/0/right/1/thing",
+        "message": "a thing once on a pan"
+      },
+      {
+        "path": "/balances/0/tilt",
+        "message": "left, right or level"
+      },
+      {
+        "path": "/balances/1/left/0/count",
+        "message": "a whole number from 1 to 9"
+      },
+      {
+        "path": "/options/1",
+        "message": "an option named twice"
+      },
+      {
+        "path": "/options/2",
+        "message": "a thing by its ID, same or untold"
+      },
+      {
+        "path": "/goal/which",
+        "message": "heaviest or lightest"
+      }
+    ]
+  }
+}

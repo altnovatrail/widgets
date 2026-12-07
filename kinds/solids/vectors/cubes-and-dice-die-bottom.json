@@ -1,0 +1,96 @@
+{
+  "description": "The task cubes-and-dice-die-bottom: a die in view, 4 dots on top, 1 on the front and 2 on the right, and its bottom beside it, flat, with \"?\". The bottom is across from the top: 7 less 4, 3 dots. 4, the top itself, meets nothing; 3 meets the goal. The scene names no supposition, so a supposition is refused.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 4,
+        "front": 1,
+        "right": 2
+      }
+    ],
+    "faces": [
+      {
+        "id": "bottom",
+        "of": "die",
+        "face": "bottom",
+        "label": "bottom"
+      }
+    ],
+    "box": [
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 7
+      }
+    ],
+    "goal": {
+      "opposite": "bottom"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "4",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 3
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "faces": {
+        "die-top": 4
+      }
+    }
+  }
+}

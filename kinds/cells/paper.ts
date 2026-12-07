@@ -288,6 +288,10 @@ export const paper: Operation<PaperOptions> = {
     },
   },
 
+  // The flat panel lays the paper from straight above: its folds by a tap on a line drawn, its
+  // punch by a tap on a cell, the holes of the open sheet in the shape the statement cuts.
+  flat: true,
+
   read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]) {
     const before = errors.length;
     const o = object(value, path, errors, [], ["lines"]);

@@ -1,0 +1,45 @@
+{
+  "description": "What a scene of the strip may not play, with every error at its place: take beside guess, guess with no hidden coin, missing asked with no hidden coin, and the strip played by take with no tray.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "hand",
+          "coins": [5, 2]
+        }
+      ],
+      "strip": [5, 2]
+    },
+    "moves": ["take", "guess"],
+    "goal": {
+      "coins": {
+        "ask": "missing",
+        "total": 9
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/coins",
+        "message": "missing only where a holder has a hidden coin"
+      },
+      {
+        "path": "/moves",
+        "message": "take or guess, one of them"
+      },
+      {
+        "path": "/moves",
+        "message": "guess only where a holder has a hidden coin"
+      },
+      {
+        "path": "/coins/tray",
+        "message": "the tray, where take plays the strip"
+      }
+    ]
+  }
+}

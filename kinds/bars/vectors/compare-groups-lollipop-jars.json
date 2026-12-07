@@ -1,0 +1,181 @@
+{
+  "description": "The task compare-groups-lollipop-jars: jar A of 13 lollipops and jar B of 5; 8 apart, so 4 moved from A to B make both hold 9. The scene lets lollipops go from A to B; three moved meet nothing, four do, five do not.",
+  "scene": {
+    "bars": {
+      "things": {
+        "lollipop": {
+          "picture": "lollipop"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "jar",
+          "label": "A",
+          "items": {
+            "lollipop": 13
+          }
+        },
+        {
+          "id": "b",
+          "holder": "jar",
+          "label": "B",
+          "items": {
+            "lollipop": 5
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "9",
+          "label": "9"
+        },
+        {
+          "id": "18",
+          "label": "18"
+        }
+      ]
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "a",
+          "to": "b"
+        }
+      ]
+    },
+    "goal": {
+      "same": {
+        "a": "a",
+        "b": "b"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "a": {
+          "lollipop": 13
+        },
+        "b": {
+          "lollipop": 5
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 3
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "lollipop": 10
+            },
+            "b": {
+              "lollipop": 8
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 1,
+            "thing": "lollipop"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "lollipop": 9
+            },
+            "b": {
+              "lollipop": 9
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "lollipop": 8
+            },
+            "b": {
+              "lollipop": 10
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "a": [
+        "a-1",
+        "a-2",
+        "a-3",
+        "a-4",
+        "a-5",
+        "a-6",
+        "a-7",
+        "a-8",
+        "a-9",
+        "a-10",
+        "a-11",
+        "a-12",
+        "a-13"
+      ],
+      "b": ["b-1", "b-2", "b-3", "b-4", "b-5"],
+      "by": [
+        {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 4
+          }
+        }
+      ]
+    }
+  }
+}

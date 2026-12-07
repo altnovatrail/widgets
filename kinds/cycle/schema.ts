@@ -1,0 +1,1005 @@
+// The JSON Schema 2020-12 of the kind cycle: its root a scene, and under $defs a move, a state and
+// the form of a scene's key, with the parts they share. It follows the conventions of the module
+// format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the
+// kind refuses for a reason a schema cannot say — an ID two clocks share, a clock's own face that
+// is the dial's, hands swapped at 12:00, a row, a hop or a choice of a clock the dial lacks, a
+// clock in two rows or in none, a clock that turns or that a goal reads with no time to read or
+// with minutes that are neither 00 nor 30, a clock both to turn and to choose, hours of a goal
+// that pass a whole turn together, clocks to choose of which none or more than one shows the time
+// a goal asks, hours asked between clocks that are not whole hours apart or that show one time, or
+// to a clock that turns, a row asked that the dial lacks, that moves on by no one step or that
+// holds a clock that turns — may still match it; and so may a wheel refused for an ID or a name
+// two days share, a today, a start or a sheet's day that is no day of the wheel, a start or a
+// sheet further from today than a day, a date asked that is today's, past the peg's reach of it or
+// the other way from it than the goal counts, or a goal whose day the peg that hops starts on or
+// cannot reach; and so may a page or a strip refused for an ID or a name two days share, a day of
+// the 1st or a day hidden that is no day of the page, a strip of fewer than 2 dates or more than
+// 14, a mark, a blot, a date asked, a start or a goal's date that is no date laid, a date that is
+// two of marked, blotted and asked, the n-th day of a name where the month has fewer, days that
+// end past the last date, or a goal whose date the peg that hops starts on.
+import type { Json } from "../../cores/kind.js";
+import { colors, pictures } from "../line/things.js";
+import {
+  asked,
+  faces,
+  hourTimePattern,
+  idPattern,
+  maxClocks,
+  maxInRow,
+  maxLabel,
+  maxRows,
+  maxTurn,
+  minClocks,
+  minShown,
+  timePattern,
+} from "./dial.js";
+import {
+  dateKeyPattern,
+  maxAskDays,
+  maxAway,
+  maxBlots,
+  maxMarks,
+  maxNth,
+  maxStrip,
+  minLength,
+  minStrip,
+  pageMemberNames,
+  stripMemberNames,
+} from "./page.js";
+import { pageGoalNames, pageOperationNames, stripGoalNames } from "./pageScene.js";
+import { goalNames, maxSteps, maxTurning, minAmong, operationNames } from "./scene.js";
+import {
+  dayPattern,
+  maxDate,
+  maxHops,
+  maxId,
+  maxName,
+  maxSheets,
+  maxShort,
+  maxTag,
+  reserved,
+  weekDays,
+} from "./wheel.js";
+import { wheelGoalNames } from "./wheelScene.js";
+
+/** The version of the kind's schema: a new member a scene may give is its next minor version. */
+export const version = "1.7";
+
+/** The $id of the kind's schema at a version: a name, which need not resolve. */
+export function schemaId(at: string): string {
+  return `https://altnovatrail.github.io/widgets/kinds/cycle/${at}/cycle.schema.json`;
+}
+
+type Schema = { readonly [keyword: string]: Json };
+
+const ref = (description: string, name: string): Schema => ({
+  description,
+  $ref: `#/$defs/${name}`,
+});
+
+/** The members of a place a `not` names, each by its name alone, as Ajv's strict mode asks. */
+const named = (names: readonly string[], what: string): Schema =>
+  Object.fromEntries(names.map((name) => [name, { description: `${what} ${name}.` }]));
+
+/** A goal that counts whole hours from a clock, in so many steps at most. */
+const counted = (description: string, steps: number): Schema => ({
+  description,
+  type: "object",
+  properties: {
+    from: ref(
+      "The clock the hours are counted from: one with a time on the hour or at half past, its hands not swapped.",
+      "clock",
+    ),
+    hours: {
+      description: `The steps, each whole hours, counted one after another: ${maxTurn} together at most, a whole turn.`,
+      type: "array",
+      items: { description: "A step: its hours.", type: "integer", minimum: 1, maximum: maxTurn },
+      minItems: 1,
+      maxItems: steps,
+    },
+  },
+  required: ["from", "hours"],
+  unevaluatedProperties: false,
+});
+
+/** A scene with the goal and the operation named, each among its own names, as a `not` holds it. */
+const beside = (description: string, goal: string, operation: string): Schema => ({
+  description,
+  properties: {
+    goal: {
+      description: `The goal, ${goal}.`,
+      properties: named(goalNames, "The goal"),
+      required: [goal],
+      unevaluatedProperties: false,
+    },
+    operations: {
+      description: `The operations, ${operation} among them.`,
+      properties: named(operationNames, "The operation"),
+      required: [operation],
+      unevaluatedProperties: false,
+    },
+  },
+  required: ["goal", "operations"],
+});
+
+/** A text of the scene, in the lesson's language, of so many characters at most. */
+const text = (description: string, max: number): Schema => ({
+  description,
+  type: "string",
+  minLength: 1,
+  maxLength: max,
+});
+
+/** The members of a sheet, and of the wheel. */
+const sheetMembers = ["at", "tag", "day"] as const;
+const wheelMembers = ["days", "today", "start", "sheets", "dates"] as const;
+
+/**
+ * A sheet that gives the members named. At a place — an item of the sheets — it names every
+ * member a sheet has and is closed, as the conventions ask of an object there.
+ */
+const sheetWith = (description: string, required: readonly string[], place: boolean): Schema => ({
+  description,
+  properties: named(place ? sheetMembers : required, "The member"),
+  required: [...required],
+  ...(place ? { unevaluatedProperties: false } : {}),
+});
+
+/** The sheet asked: one beside no day. */
+const askedSheet: Schema = {
+  description: "A sheet asked: one beside no day.",
+  not: sheetWith("A sheet beside a day.", ["at"], false),
+};
+
+/** The sheet a date is counted from. */
+const datedSheet = sheetWith("A sheet beside a day with its date.", ["at", "day"], true);
+
+/** The seven days of a wheel or of a page, each with its words. */
+const sevenDays = (description: string, short: string): Schema => ({
+  description,
+  type: "array",
+  items: {
+    description: "A day.",
+    type: "object",
+    properties: {
+      id: ref("The day's ID, which is its part.", "day"),
+      label: text(
+        "The day's name in the lesson's language, as a task's option writes it.",
+        maxName,
+      ),
+      short: text(short, maxShort),
+    },
+    required: ["id", "label", "short"],
+    unevaluatedProperties: false,
+  },
+  minItems: weekDays,
+  maxItems: weekDays,
+});
+
+/** What a page and a strip lay on their dates, and the peg's start. */
+const dated = (what: string): Schema => ({
+  marks: {
+    description: `The marks, each under its date as the member's name: ${maxMarks} at most, each on a date of ${what} that no blot covers and no "?" stands for.`,
+    type: "object",
+    propertyNames: { description: "A date.", type: "string", pattern: dateKeyPattern },
+    additionalProperties: { ...ref("The date's mark.", "mark"), unevaluatedProperties: false },
+    maxProperties: maxMarks,
+  },
+  blots: {
+    description: `The dates under a blot, each once: the blot hides the date's number. Each is a date of ${what}.`,
+    type: "array",
+    items: ref("A date under a blot.", "date"),
+    maxItems: maxBlots,
+    uniqueItems: true,
+  },
+  ask: {
+    description: `The date drawn as a "?" in place of its number, a date of ${what} under no blot and with no mark; none where null or left out.`,
+    oneOf: [ref("The date.", "date"), { description: "None.", type: "null" }],
+  },
+  start: ref(
+    `The date the peg starts on, a date of ${what}; ${what} has no peg where left out. A scene that plays hop gives it.`,
+    "date",
+  ),
+});
+
+/** The month's page: its days, the day of the 1st, its length and what lies on its dates. */
+const page: Schema = {
+  description:
+    "The month's page: the dates from the 1st to the month's last in rows of weeks, under seven columns headed by the days.",
+  type: "object",
+  properties: {
+    days: sevenDays(
+      "The seven days over the columns, from the left, each with an ID and a name of its own.",
+      "The name written over the column.",
+    ),
+    first: ref("The day of the 1st: the column the dates start under.", "day"),
+    length: {
+      description: "The days of the month.",
+      type: "integer",
+      minimum: minLength,
+      maximum: maxDate,
+    },
+    ...dated("the page"),
+    askDays: {
+      description: `The days whose columns are headed by a "?" in place of the name, each once: ${maxAskDays} at most, so that one name at least is left to count the others from.`,
+      type: "array",
+      items: ref("A day of the page.", "day"),
+      maxItems: maxAskDays,
+      uniqueItems: true,
+    },
+  },
+  required: ["days", "first", "length"],
+  unevaluatedProperties: false,
+};
+
+/** The strip: its first date and its last, and what lies on its dates. */
+const strip: Schema = {
+  description: `The strip: ${minStrip} to ${maxStrip} dates of one month in a row, with no day of the week.`,
+  type: "object",
+  properties: {
+    first: ref("The first date of the strip.", "date"),
+    last: ref(
+      `The last date of the strip, ${minStrip - 1} to ${maxStrip - 1} days after the first.`,
+      "date",
+    ),
+    ...dated("the strip"),
+  },
+  required: ["first", "last"],
+  unevaluatedProperties: false,
+};
+
+/** The wheel: its days, the day it stands on, the peg's start and its sheets. */
+const wheel: Schema = {
+  description:
+    "The wheel: the seven days of the week round a circle, the day the scene stands on, the peg's start and the torn-off sheets.",
+  type: "object",
+  properties: {
+    days: sevenDays(
+      "The seven days, from the top of the wheel and on clockwise, each with an ID and a name of its own.",
+      "The name written on the wheel.",
+    ),
+    today: ref("The day the scene stands on, which a goal counts from.", "day"),
+    start: ref(
+      "The day the peg starts on: today, the day before it or the day after; today where left out.",
+      "day",
+    ),
+    sheets: {
+      description: "The torn-off sheets: one beside a day at most, and one asked at most.",
+      type: "array",
+      items: {
+        description:
+          "A sheet: beside the day the task names, or, with no day to stand beside, the sheet asked, whose day is the answer.",
+        type: "object",
+        properties: {
+          at: ref(
+            "The day the sheet stands beside: today, the day before it or the day after. Left out on the sheet asked.",
+            "day",
+          ),
+          tag: text("The words on the sheet, as today or yesterday.", maxTag),
+          day: {
+            description:
+              "The date on the sheet; none where left out. The sheet asked has one, counted from the date on the sheet beside a day.",
+            type: "integer",
+            minimum: 1,
+            maximum: maxDate,
+          },
+        },
+        required: ["tag"],
+        anyOf: [
+          {
+            description: "A sheet beside a day.",
+            properties: named(["at"], "The member"),
+            required: ["at"],
+          },
+          {
+            description: "The sheet asked, with its date.",
+            properties: named(["day"], "The member"),
+            required: ["day"],
+          },
+        ],
+        unevaluatedProperties: false,
+      },
+      minItems: 1,
+      maxItems: maxSheets,
+      allOf: [
+        {
+          description: "One sheet stands beside a day, and no more.",
+          not: {
+            description: "Two sheets beside days.",
+            minItems: 2,
+            items: sheetWith("A sheet beside a day.", ["at"], true),
+          },
+        },
+        {
+          description: "One sheet is asked, and no more.",
+          not: { description: "Two sheets asked.", minItems: 2, items: askedSheet },
+        },
+        {
+          description:
+            "The date of the sheet asked is counted from the date on the sheet beside a day.",
+          if: { description: "A sheet asked among them.", contains: askedSheet },
+          // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+          then: { description: "A dated sheet beside a day among them.", contains: datedSheet },
+        },
+      ],
+    },
+    dates: {
+      description:
+        "Whether the peg and the strip write the date each hop reaches, counted from the date on the sheet beside a day; false where left out.",
+      type: "boolean",
+    },
+  },
+  required: ["days", "today"],
+  allOf: [
+    {
+      description: "The dates written are counted from the date on the sheet beside a day.",
+      if: {
+        description: "A wheel that writes dates.",
+        properties: { dates: { description: "Written.", const: true } },
+        required: ["dates"],
+      },
+      // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+      then: {
+        description: "A dated sheet beside a day among its sheets.",
+        properties: { sheets: { description: "The sheets.", contains: datedSheet } },
+        required: ["sheets"],
+      },
+    },
+  ],
+  unevaluatedProperties: false,
+};
+
+/** A goal of a wheel: a day so many days from today. */
+const days = (description: string): Schema => ({
+  description,
+  type: "object",
+  properties: {
+    days: {
+      description:
+        "The days. Left out where a sheet is asked, whose date counts them from today's.",
+      type: "integer",
+      minimum: 1,
+      maximum: maxHops,
+    },
+  },
+  unevaluatedProperties: false,
+});
+
+/** How the goals of a wheel give their days: each of them in the form given, where it is asked. */
+const counts = (description: string, form: Schema): Schema => ({
+  description,
+  properties: {
+    goal: {
+      description: "The goal.",
+      properties: {
+        ...named([...goalNames, ...pageGoalNames], "The goal"),
+        ...Object.fromEntries(
+          wheelGoalNames.map((name) => [name, { description: `The goal ${name}.`, ...form }]),
+        ),
+      },
+      unevaluatedProperties: false,
+    },
+  },
+});
+
+/** A scene of a mode: one that gives the mode's member. */
+const of = (name: string): Schema => ({
+  description: `A scene that gives ${name}.`,
+  properties: named([name], "The mode"),
+  required: [name],
+});
+
+/**
+ * What a mode's scene plays and asks: its operations, each with its own members, and its goals,
+ * each by its name alone or in the form given.
+ */
+const mode = (
+  what: string,
+  operations: { readonly [name: string]: Schema },
+  goals: readonly string[],
+  forms: Schema = {},
+): Schema => ({
+  description: `On ${what}.`,
+  properties: {
+    operations: {
+      description: `The operations of ${what}.`,
+      properties: Object.fromEntries(
+        Object.entries(operations).map(([name, form]) => [
+          name,
+          { description: `The operation ${name} of ${what}.`, ...(form as Schema) },
+        ]),
+      ),
+      unevaluatedProperties: false,
+    },
+    goal: {
+      description: `The goal of ${what}.`,
+      properties: { ...named(goals, "The goal"), ...forms },
+      unevaluatedProperties: false,
+    },
+  },
+});
+
+/** The hop of a peg: whether a week is hopped at once, and no other member. */
+const pegHop: Schema = { properties: named(["week"], "The member"), unevaluatedProperties: false };
+
+/**
+ * A page or a strip whose peg hops has the date the peg starts on: the rule of a mode of dates,
+ * beside what the mode plays and asks.
+ */
+const hopped = (name: string, members: readonly string[]): Schema => ({
+  if: {
+    description: "A scene that plays hop.",
+    properties: {
+      operations: {
+        description: "The operations, hop among them.",
+        properties: named(pageOperationNames, "The operation"),
+        required: ["hop"],
+        unevaluatedProperties: false,
+      },
+    },
+    required: ["operations"],
+  },
+  // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+  then: {
+    description: "The date the peg starts on.",
+    properties: {
+      [name]: {
+        description: `The ${name}, with the peg's start.`,
+        properties: named(members, "The member"),
+        required: ["start"],
+        unevaluatedProperties: false,
+      },
+    },
+  },
+});
+
+/** The kind's scene schema, assembled from its parts. */
+export function cycleSchema(): Schema {
+  return {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    $id: schemaId(version),
+    title: "A scene of the widget kind cycle",
+    description:
+      'A scene of one of four modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock\'s, the clock to choose that shows a time, the whole hours from a clock\'s time to another\'s, or the time on the "?" that closes a row of clocks. A clock is the part of its ID, "A"; an hour of it "A-9"; the gap from an hour to the next "A-9-10", round past 12 "A-12-1"; its hands "A-short" and "A-long". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. A day is the part of its ID, "sat"; the gap from a day to the next "sat-sun"; the sheet beside a day "sheet-sat" and the sheet asked "sheet-asked"; the peg "peg"; the buttons "back", "on" and "week"; a cell of the strip of the days counted "count-1". A page: the dates of a month in rows of weeks under the seven days, with a peg, the operation — the peg hopped from date to date — and at most one goal: the day of the week of a date, or the date so many days after a date. A strip: a few dates in a row, with the peg, its hop and the goal of the date after a date. A date is the part of its number, "18"; the heading of a column "head-thu"; a row of weeks of a page "week-3"; the peg and the buttons as on a wheel. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+    type: "object",
+    properties: {
+      dial: {
+        description: "The dial: its face, its clocks and the rows they stand in.",
+        type: "object",
+        properties: {
+          face: ref(
+            "How every face writes its twelve hours, but a clock with a face of its own.",
+            "face",
+          ),
+          clocks: {
+            description: "The clocks, each with an ID of its own.",
+            type: "array",
+            items: {
+              description: "A clock.",
+              type: "object",
+              properties: {
+                id: ref("The clock's ID, which is its part.", "clock"),
+                face: ref(
+                  "How this clock's face writes its hours, another way than the dial's: a task's clock with marks alone beside options with numbers.",
+                  "face",
+                ),
+                time: {
+                  description: `The time the clock shows, or "${asked}": a face with no hands and a "${asked}" at its hub, the asked clock of a row. A clock that turns or that a goal reads is on the hour or at half past; a clock only to look at or to choose may show any minute.`,
+                  oneOf: [
+                    ref("A time.", "time"),
+                    { description: "The clock asked.", const: asked },
+                  ],
+                },
+                label: {
+                  description:
+                    "The words under the clock, in the lesson's language; none where left out.",
+                  type: "string",
+                  minLength: 1,
+                  maxLength: maxLabel,
+                },
+                swapped: {
+                  description:
+                    "Whether the hands are drawn swapped, the short one where the minutes point and the long one where the hour does: a wrong option of a task, which shows no time. Not at 12:00, where both hands point one way.",
+                  type: "boolean",
+                },
+              },
+              required: ["id", "time"],
+              not: {
+                description: `A clock with a "${asked}" and its hands swapped: it has no hands.`,
+                properties: {
+                  time: { description: "The clock asked.", const: asked },
+                  swapped: { description: "Swapped.", const: true },
+                },
+                required: ["time", "swapped"],
+              },
+              unevaluatedProperties: false,
+            },
+            minItems: minClocks,
+            maxItems: maxClocks,
+          },
+          rows: {
+            description:
+              "The rows the clocks stand in, from the top, each clock of the dial in one row, once.",
+            type: "array",
+            items: {
+              description: "A row: its clocks from the left.",
+              type: "array",
+              items: ref("A clock of the row.", "clock"),
+              minItems: 1,
+              maxItems: maxInRow,
+              uniqueItems: true,
+            },
+            minItems: 1,
+            maxItems: maxRows,
+          },
+        },
+        required: ["face", "clocks", "rows"],
+        unevaluatedProperties: false,
+      },
+      wheel,
+      page,
+      strip,
+      operations: {
+        description: "The operations the scene plays, by their names; none where it plays none.",
+        type: "object",
+        properties: {
+          hop: {
+            description: `On a dial, a clock that turns hops whole hours: its short hand a number for each hour, past 12 to 1 and back past 1 to 12, its long hand a whole turn, so half past stays half past; never past a whole turn from its start, either way. On a wheel, the peg hops whole days round it, past the last day to the first; never more than ${maxHops} days from its start, either way. On a page or a strip, the peg hops whole days from date to date, a week a row down the page; never off the dates laid.`,
+            type: "object",
+            properties: {
+              clocks: {
+                description:
+                  "On a dial, and there required: the clocks that turn, in the order the solver tries them: each with a time on the hour or at half past, its hands not swapped, and none of them a clock to choose.",
+                type: "array",
+                items: ref("A clock that turns.", "clock"),
+                minItems: 1,
+                maxItems: maxTurning,
+                uniqueItems: true,
+              },
+              week: {
+                description:
+                  "On a wheel, a page or a strip: whether a week is hopped at once, by a button of its own; false where left out.",
+                type: "boolean",
+              },
+            },
+            unevaluatedProperties: false,
+          },
+          choose: {
+            description:
+              "A tap on a clock of a dial, or on a day of a wheel, chooses it, another moving the choice, and on the one chosen lets it go. On a wheel it has no member: every day is one to tap.",
+            type: "object",
+            properties: {
+              among: {
+                description:
+                  "On a dial, and there required: the clocks a tap chooses among, in the order the solver tries them, none of them a clock that turns. With a goal, one of them, and no more, shows the time the goal asks.",
+                type: "array",
+                items: ref("A clock to choose.", "clock"),
+                minItems: minAmong,
+                maxItems: maxClocks,
+                uniqueItems: true,
+              },
+            },
+            unevaluatedProperties: false,
+          },
+        },
+        unevaluatedProperties: false,
+      },
+      goal: {
+        description:
+          "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none. Or, on a dial, how long: its key is the hours, a number, and a state meets it where the clock they are counted from stands turned on by them. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none. On a page, the day of a date: its key is the day, and no state meets it. On a page or a strip, the date after a date: its key is the date, a number, and a state meets it where the peg stands on that date.",
+        type: "object",
+        properties: {
+          read: {
+            description: "The time a clock shows.",
+            type: "object",
+            properties: {
+              clock: ref(
+                "The clock: one with a time on the hour or at half past, its hands not swapped.",
+                "clock",
+              ),
+            },
+            required: ["clock"],
+            unevaluatedProperties: false,
+          },
+          later: counted(
+            "The time so many hours on from the time a clock shows, a step after a step.",
+            maxSteps.later,
+          ),
+          earlier: counted(
+            "The time so many hours back from the time a clock shows.",
+            maxSteps.earlier,
+          ),
+          which: {
+            description: "The clock to choose that shows a time; the scene plays choose.",
+            type: "object",
+            properties: {
+              time: {
+                description: "The time, on the hour or at half past.",
+                type: "string",
+                pattern: hourTimePattern,
+              },
+            },
+            required: ["time"],
+            unevaluatedProperties: false,
+          },
+          "how-long": {
+            description: `How long: the whole hours on from the time a clock shows to the time another shows, round past 12, 1 to ${maxTurn - 1}. The two are whole hours apart, both on the hour or both at half past, and show two times: clocks that show one time are no hours apart and a whole turn apart alike. The scene plays no choose.`,
+            type: "object",
+            properties: {
+              from: ref(
+                "The clock the hours are counted from: one with a time on the hour or at half past, its hands not swapped.",
+                "clock",
+              ),
+              to: ref(
+                "The clock the hours are counted to: one with such a time too, which does not turn.",
+                "clock",
+              ),
+            },
+            required: ["from", "to"],
+            unevaluatedProperties: false,
+          },
+          next: {
+            description: `The time on the "${asked}" that closes a row of clocks: the row's last clock, and that one alone, has a "${asked}"; the ${minShown} clocks or more before it each show a time on the hour or at half past and move on by one step, the same whole hours from each to the next, 1 to ${maxTurn - 1}; none of them turns.`,
+            type: "object",
+            properties: {
+              row: {
+                description: "The row, by its place among the rows from the top, counted from 1.",
+                type: "integer",
+                minimum: 1,
+                maximum: maxRows,
+              },
+            },
+            required: ["row"],
+            unevaluatedProperties: false,
+          },
+          after: days(
+            "On a wheel: the day so many days after today, counted from today wherever the peg starts.",
+          ),
+          before: days(
+            "On a wheel: the day so many days before today, counted from today wherever the peg starts.",
+          ),
+          weekday: {
+            description:
+              "On a page: the day of the week a date stands under, whether its column's name is written or hidden.",
+            type: "object",
+            properties: { date: ref("The date, one of the page.", "date") },
+            required: ["date"],
+            unevaluatedProperties: false,
+          },
+          "date-after": {
+            description:
+              "On a page or a strip: the date so many days after a date, which lies on the dates laid, wherever the peg starts.",
+            type: "object",
+            properties: {
+              from: {
+                description:
+                  "The date counted from: a date laid, or, on a page, the n-th day of a name, as the second Sunday.",
+                oneOf: [
+                  ref("A date.", "date"),
+                  {
+                    description: "The n-th day of a name of the month.",
+                    type: "object",
+                    properties: {
+                      day: ref("The day, one of the page.", "day"),
+                      nth: {
+                        description: "Which of the month's days of that name, from 1.",
+                        type: "integer",
+                        minimum: 1,
+                        maximum: maxNth,
+                      },
+                    },
+                    required: ["day", "nth"],
+                  },
+                ],
+                unevaluatedProperties: false,
+              },
+              days: {
+                description: "The days.",
+                type: "integer",
+                minimum: 1,
+                maximum: maxAway,
+              },
+            },
+            required: ["from", "days"],
+            unevaluatedProperties: false,
+          },
+        },
+        minProperties: 1,
+        maxProperties: 1,
+        unevaluatedProperties: false,
+      },
+    },
+    oneOf: [of("dial"), of("wheel"), of("page"), of("strip")],
+    allOf: [
+      {
+        description:
+          "A dial plays and asks what a dial has: its clocks that turn, its clocks to choose among and a goal of a time or of hours.",
+        if: of("dial"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: mode(
+          "a dial",
+          {
+            hop: {
+              properties: named(["clocks"], "The member"),
+              required: ["clocks"],
+              unevaluatedProperties: false,
+            },
+            choose: {
+              properties: named(["among"], "The member"),
+              required: ["among"],
+              unevaluatedProperties: false,
+            },
+          },
+          goalNames,
+        ),
+      },
+      {
+        description:
+          "A wheel plays and asks what a wheel has: its week, a choice with no member and a goal of a day.",
+        if: of("wheel"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: mode("a wheel", { hop: pegHop, choose: { maxProperties: 0 } }, wheelGoalNames),
+      },
+      {
+        description:
+          "A page plays and asks what a page has: the peg's hop and no choice, and a goal of a day or of a date; its peg that hops has a start.",
+        if: of("page"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          ...mode("a page", { hop: pegHop }, pageGoalNames),
+          ...hopped("page", pageMemberNames),
+        },
+      },
+      {
+        description:
+          "A strip plays and asks what a strip has: the peg's hop and no choice, and the goal of a date counted from a date; its peg that hops has a start.",
+        if: of("strip"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          ...mode("a strip", { hop: pegHop }, stripGoalNames, {
+            "date-after": {
+              description: "The goal date-after, counted from a date.",
+              properties: {
+                from: { description: "A date: a strip has no days.", type: "integer" },
+                days: { description: "The days." },
+              },
+              unevaluatedProperties: false,
+            },
+          }),
+          ...hopped("strip", stripMemberNames),
+        },
+      },
+      {
+        description:
+          "A goal of a wheel gives its days, or the date of the sheet asked counts them, never both.",
+        if: {
+          description: "A wheel with a sheet asked.",
+          properties: {
+            wheel: {
+              description: "The wheel.",
+              properties: {
+                ...named(wheelMembers, "The member"),
+                sheets: { description: "The sheets, one of them asked.", contains: askedSheet },
+              },
+              required: ["sheets"],
+              unevaluatedProperties: false,
+            },
+          },
+          required: ["wheel"],
+        },
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: counts("Beside a sheet asked, no days.", { maxProperties: 0 }),
+        else: counts("With no sheet asked, the days.", {
+          properties: named(["days"], "The member"),
+          required: ["days"],
+          unevaluatedProperties: false,
+        }),
+      },
+      {
+        description: "The goal which needs the operation choose, whose clocks it asks among.",
+        not: {
+          description: "The goal which with no operation choose.",
+          properties: {
+            goal: {
+              description: "The goal, which.",
+              properties: named(goalNames, "The goal"),
+              required: ["which"],
+              unevaluatedProperties: false,
+            },
+          },
+          required: ["goal"],
+          not: {
+            description: "The operation choose.",
+            properties: {
+              operations: {
+                description: "The operations, choose among them.",
+                properties: named(operationNames, "The operation"),
+                required: ["choose"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["operations"],
+          },
+        },
+      },
+      {
+        description:
+          "The goal how-long stands beside no operation choose: its answer is a number, which no clock shows.",
+        not: beside("The goal how-long beside the operation choose.", "how-long", "choose"),
+      },
+    ],
+    unevaluatedProperties: false,
+    $defs: {
+      clock: {
+        description: "A clock's ID: 1 to 12 letters and digits.",
+        type: "string",
+        pattern: idPattern,
+      },
+      face: {
+        description:
+          "How a face writes its twelve hours: numbers, each of them; quarters, only 12, 3, 6 and 9; ticks, marks alone.",
+        enum: [...faces],
+      },
+      time: {
+        description: 'A time, "H:MM": the hour from 1 to 12, the minutes in two digits.',
+        type: "string",
+        pattern: timePattern,
+      },
+      day: {
+        description: `A day's ID: a letter, then up to ${maxId - 1} letters and digits, and no name of another part of the wheel.`,
+        type: "string",
+        pattern: dayPattern,
+        not: {
+          description: "A name of another part of the wheel, or the head of one.",
+          enum: [...reserved],
+        },
+      },
+      date: {
+        description: "A date: a day of a month, by its number.",
+        type: "integer",
+        minimum: 1,
+        maximum: maxDate,
+      },
+      mark: {
+        description:
+          "A mark on a date: a picture drawn on it, or a colour its cell is filled with.",
+        oneOf: [
+          { description: "A picture of the one set.", enum: [...pictures] },
+          {
+            description: "A colour.",
+            type: "object",
+            properties: { color: { description: "The colour.", enum: [...colors] } },
+            required: ["color"],
+          },
+        ],
+      },
+      move: {
+        description:
+          "A hop of a clock that turns, a hop of the peg of a wheel, a page or a strip, or a tap on a clock or on a day.",
+        oneOf: [
+          {
+            description:
+              "A hop: the clock turns by whole hours, on where the count is above 0 and back where it is below.",
+            type: "object",
+            properties: {
+              hop: {
+                description: "The clock and the hours.",
+                type: "object",
+                properties: {
+                  clock: ref("The clock: one that turns.", "clock"),
+                  by: {
+                    description: "The hours: a button hops 1 or −1, a handle any count but 0.",
+                    type: "integer",
+                    minimum: -maxTurn,
+                    maximum: maxTurn,
+                    not: { description: "No hop.", const: 0 },
+                  },
+                },
+                required: ["clock", "by"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["hop"],
+          },
+          {
+            description:
+              "A hop of the peg: round a wheel, or from date to date of a page or a strip, by whole days, on where the count is above 0 and back where it is below.",
+            type: "object",
+            properties: {
+              hop: {
+                description: "The days.",
+                type: "object",
+                properties: {
+                  by: {
+                    description:
+                      "The days: a button hops 1, −1 or a week, 7, a handle any count but 0.",
+                    type: "integer",
+                    minimum: -maxHops,
+                    maximum: maxHops,
+                    not: { description: "No hop.", const: 0 },
+                  },
+                },
+                required: ["by"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["hop"],
+          },
+          {
+            description:
+              "A tap on a clock to choose, or on a day of a wheel: it is chosen, and the one chosen let go.",
+            type: "object",
+            properties: {
+              choose: ref("The clock, or the day: a day's ID is of a clock's form.", "clock"),
+            },
+            required: ["choose"],
+          },
+        ],
+      },
+      state: {
+        description: "A member for each operation the scene plays.",
+        type: "object",
+        properties: {
+          hops: {
+            description: "On a scene that plays hop, how far what hops stands from its start.",
+            oneOf: [
+              {
+                description:
+                  "On a dial, each clock that turns with the whole hours it stands turned from its start, on above 0 and back below, 0 at its start.",
+                type: "object",
+                propertyNames: { description: "A clock that turns.", $ref: "#/$defs/clock" },
+                additionalProperties: {
+                  description: "The hours.",
+                  type: "integer",
+                  minimum: -maxTurn,
+                  maximum: maxTurn,
+                },
+              },
+              {
+                description: `On a wheel, a page or a strip, the whole days the peg stands hopped from its start, on above 0 and back below, 0 at its start: within ${maxHops} days on a wheel, and on a date laid on a page or a strip.`,
+                type: "integer",
+                minimum: -maxAway,
+                maximum: maxAway,
+              },
+            ],
+          },
+          chosen: {
+            description:
+              "On a scene that plays choose, the clock chosen, or on a wheel the day, or null where none is.",
+            anyOf: [ref("The clock, or the day.", "clock"), { description: "None.", type: "null" }],
+          },
+        },
+      },
+      key: {
+        description:
+          "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it, or the hours a goal of how long asks; on a wheel the day the goal asks; on a page the day of a date; on a page or a strip the date after a date.",
+        oneOf: [
+          {
+            description: `A number: how long, the whole hours from a clock's time to another's, 1 to ${maxTurn - 1}; or the date after a date.`,
+            type: "integer",
+            minimum: 1,
+            maximum: maxDate,
+          },
+          {
+            description: "A time: its hour, then its minutes.",
+            type: "array",
+            prefixItems: [
+              { description: "The hour.", type: "integer", minimum: 1, maximum: 12 },
+              { description: "The minutes: on the hour or at half past.", enum: [0, 30] },
+            ],
+            minItems: 2,
+            maxItems: 2,
+          },
+          {
+            description:
+              "The clock to choose that shows the time asked, or the day asked of a wheel or of a page, by its ID.",
+            type: "array",
+            items: ref("The clock, or the day: a day's ID is of a clock's form.", "clock"),
+            minItems: 1,
+            maxItems: 1,
+          },
+        ],
+      },
+    },
+  };
+}

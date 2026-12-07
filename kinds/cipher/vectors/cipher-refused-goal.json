@@ -1,0 +1,70 @@
+{
+  "description": "A goal that is not true is refused at the goal.",
+  "scene": {
+    "signs": {
+      "circle-red": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "square-blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      }
+    },
+    "key": [
+      {
+        "value": "S",
+        "code": ["circle-red"]
+      },
+      {
+        "value": "U",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "N",
+        "code": ["square-blue"]
+      },
+      {
+        "value": "B",
+        "code": ["star-yellow"]
+      }
+    ],
+    "note": [["circle-red"], ["triangle-green"], ["square-blue"]],
+    "box": [
+      {
+        "id": "sun",
+        "text": "SUN"
+      },
+      {
+        "id": "nus",
+        "text": "NUS"
+      },
+      {
+        "id": "bun",
+        "text": "BUN"
+      }
+    ],
+    "goal": {
+      "decode": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/decode",
+        "message": "true"
+      }
+    ]
+  }
+}

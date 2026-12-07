@@ -1,0 +1,46 @@
+{
+  "description": "A sheet of one row whose cells are a hole and red tiles, and a set of a domino and a line of three: there is no cell to fill, so the kind refuses the scene.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "holes": ["A1"],
+      "marks": {
+        "A2": {
+          "color": "red"
+        },
+        "A3": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "A2", "A3"]
+          }
+        ]
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/polyomino_fill",
+        "message": "every cell is a hole or carries a colour, so there is no cell to fill"
+      }
+    ]
+  }
+}

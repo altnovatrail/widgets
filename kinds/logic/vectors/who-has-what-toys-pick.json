@@ -1,0 +1,117 @@
+{
+  "description": "The task who-has-what-toys-pick: Tia, Omar and Lin pick a kite, a robot and a teddy bear; Omar picks the kite, Lin the robot. The goal asks Tia's toy, the teddy bear, the box the task's options in their order with \"No toy\". A tap on the kite meets nothing, on the teddy bear the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "tia",
+        "name": "Tia"
+      },
+      {
+        "id": "omar",
+        "name": "Omar"
+      },
+      {
+        "id": "lin",
+        "name": "Lin"
+      }
+    ],
+    "what": [
+      {
+        "id": "kite",
+        "picture": "kite"
+      },
+      {
+        "id": "robot",
+        "picture": "robot"
+      },
+      {
+        "id": "teddy-bear",
+        "picture": "teddy-bear"
+      }
+    ],
+    "clues": [
+      {
+        "id": "omar-kite",
+        "who": "omar",
+        "has": "kite"
+      },
+      {
+        "id": "lin-robot",
+        "who": "lin",
+        "has": "robot"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "No toy"
+    },
+    "box": ["kite", "robot", "teddy-bear", "untold", "none"],
+    "goal": {
+      "match": {
+        "what": "tia"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "kite"
+        },
+        "state": {
+          "chosen": "kite"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "teddy-bear"
+        },
+        "state": {
+          "chosen": "teddy-bear"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-teddy-bear"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "omar",
+          "lost": ["robot", "teddy-bear"],
+          "left": ["kite"],
+          "by": ["omar-kite"]
+        },
+        {
+          "name": "tia",
+          "lost": ["kite"],
+          "left": ["robot", "teddy-bear"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "lin",
+          "lost": ["kite", "teddy-bear"],
+          "left": ["robot"],
+          "by": ["lin-robot"]
+        },
+        {
+          "name": "tia",
+          "lost": ["robot"],
+          "left": ["teddy-bear"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

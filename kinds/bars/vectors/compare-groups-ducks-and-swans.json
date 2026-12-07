@@ -1,0 +1,96 @@
+{
+  "description": "The task compare-groups-ducks-and-swans: six ducks and four swans on one pond, a row for each kind; the ducks outnumber the swans by 2. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck"
+        },
+        "swan": {
+          "picture": "swan"
+        }
+      },
+      "groups": [
+        {
+          "id": "pond",
+          "holder": "pond",
+          "items": {
+            "duck": 6,
+            "swan": 4
+          }
+        }
+      ],
+      "rows": "aligned",
+      "by": "kind",
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "of": "duck"
+        },
+        "b": {
+          "of": "swan"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "a": ["pond-1", "pond-2", "pond-3", "pond-4", "pond-5", "pond-6"],
+      "b": ["pond-7", "pond-8", "pond-9", "pond-10"]
+    }
+  }
+}

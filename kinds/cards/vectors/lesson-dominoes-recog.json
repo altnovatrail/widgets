@@ -1,0 +1,60 @@
+{
+  "description": "Узнай of the lesson on dominoes: three cards of tasks, each its statement's text and its topic, and a tap chooses one; th1, the snake whose halves that touch match, is of today's class.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          { "id": "count-objects", "label": "Counting in a picture" },
+          { "id": "dominoes", "label": "Dominoes" },
+          { "id": "balance", "label": "Balance" }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "Which basket holds the most fruit?",
+            "signs": { "class": "count-objects" }
+          },
+          {
+            "id": "th1",
+            "text": "Ana's tiles make a snake, and the halves that touch match. How many dots hide under the star?",
+            "signs": { "class": "dominoes" }
+          },
+          {
+            "id": "th2",
+            "text": "Which toy is the heaviest?",
+            "signs": { "class": "balance" }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": { "signs": { "sign": "class", "is": "dominoes" } }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": [] }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": "th0" }, "state": { "chosen": ["th0"] }, "goal": false },
+      { "move": { "choose": "th1" }, "state": { "chosen": ["th1"] }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": ["th1"],
+    "asks": "parts",
+    "witness": {
+      "rule": { "sign": "class", "is": "dominoes" },
+      "rows": [
+        { "card": "th0", "fits": [false] },
+        { "card": "th1", "fits": [true] },
+        { "card": "th2", "fits": [false] }
+      ]
+    }
+  }
+}

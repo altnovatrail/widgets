@@ -1,0 +1,75 @@
+{
+  "description": "The task clocks-painting-began: Sara painted for 3 hours and finished at the time on the clock, half past 1; five clocks, A to E, show 4:30, 11:30, 10:00, 9:30 and 10:30. The key is the clock that shows half past 10, E.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "clock", "time": "1:30" },
+        { "id": "A", "time": "4:30", "label": "A" },
+        { "id": "B", "time": "11:30", "label": "B" },
+        { "id": "C", "time": "10:00", "label": "C" },
+        { "id": "D", "time": "9:30", "label": "D" },
+        { "id": "E", "time": "10:30", "label": "E" }
+      ],
+      "rows": [["clock"], ["A", "B", "C", "D", "E"]]
+    },
+    "operations": {
+      "hop": { "clocks": ["clock"] },
+      "choose": { "among": ["A", "B", "C", "D", "E"] }
+    },
+    "goal": { "earlier": { "from": "clock", "hours": [3] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "clock": 0 }, "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "choose": "B" },
+        "state": { "hops": { "clock": 0 }, "chosen": "B" },
+        "goal": false
+      },
+      {
+        "move": { "choose": "E" },
+        "state": { "hops": { "clock": 0 }, "chosen": "E" },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": { "hop": { "clock": "clock", "by": -3 } },
+        "state": { "hops": { "clock": -3 }, "chosen": null },
+        "goal": true
+      },
+      {
+        "move": { "choose": "E" },
+        "state": { "hops": { "clock": -3 }, "chosen": "E" },
+        "goal": true
+      },
+      {
+        "move": { "choose": "D" },
+        "state": { "hops": { "clock": -3 }, "chosen": "D" },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["E"],
+    "asks": "parts",
+    "witness": {
+      "from": "clock",
+      "start": [1, 30],
+      "by": -3,
+      "lands": [12, 11, 10],
+      "time": [10, 30],
+      "long": 6,
+      "short": [10, 11],
+      "clocks": [
+        { "id": "A", "shows": [4, 30] },
+        { "id": "B", "shows": [11, 30] },
+        { "id": "C", "shows": [10, 0] },
+        { "id": "D", "shows": [9, 30] },
+        { "id": "E", "shows": [10, 30] }
+      ]
+    }
+  }
+}

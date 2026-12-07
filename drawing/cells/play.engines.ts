@@ -3,6 +3,9 @@
 // other place, with Playwright's clock and without it; and the plays of the vectors, split into
 // shares, as every kind's are in `drawing/play.engines.ts`.
 import { expect } from "vitest";
+import { cells as kind } from "../../kinds/cells/index.ts";
+import { OPTION, optionPart } from "../../kinds/cells/options.ts";
+import type { Direction } from "../../kinds/cells/path.ts";
 import {
   type Box,
   parts as partsOf,
@@ -14,27 +17,39 @@ import {
 import type { Page } from "../../template/host.ts";
 import {
   asGiven,
+  byHandle,
   centre,
   click,
   drag,
   namedIn,
   open,
   type Played,
+  POLL,
   playable,
   playShare as playShareOf,
   sharesBeside,
   stood,
   type Tab,
 } from "../play.engines.ts";
-import { SAMPLE } from "./sample.ts";
+import { MIRROR_PART, TURN_PART } from "./flatCard.ts";
+import { layTaps, piecesOf, turnSaid } from "./flatPieces.ts";
+import { boxThingPart } from "./flatSquare.ts";
+import { arrowPart, boxArrowPart, PLAY_PART } from "./flatStrip.ts";
+import { isDrawn, isFlat, SAMPLE } from "./sample.ts";
 import { TAB, tabsShown, type Vec2 } from "./table.ts";
+import { flatWords } from "./text.ts";
 
 export type Part = { id: string; label: string; box: Box; changed: number };
 type Move = Record<string, Record<string, unknown>>;
 export type Vector = Played<{ sheet: unknown; operations: Record<string, unknown> }, Move>;
 
-/** The scene vectors of cells with a start, which a learner plays, by their files' names. */
-export const vectors = playable<Vector>(new URL("../../kinds/cells/vectors/", import.meta.url));
+/**
+ * The scene vectors of cells with a start, which a learner plays, by their files' names; those of
+ * what the drawing does not draw yet are left out.
+ */
+export const vectors = playable<Vector>(
+  new URL("../../kinds/cells/vectors/", import.meta.url),
+).filter(({ vector }) => isDrawn(vector));
 
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
@@ -79,6 +94,49 @@ function walk(cells: readonly string[]): string[] {
 
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+/** What the flat panel last said, the line a screen reader hears. */
+export const saidBy = async (page: Tab): Promise<string> =>
+  (await (await widgetFrame(page)).locator(".status").textContent()) ?? "";
+
+/**
+ * A figure laid on the flat panel as the learner lays it, from a state with no piece chosen: its
+ * piece tapped to choose it, tapped again until it lies in its slot the way the figure lies, as the
+ * panel says of it after each tap, and then the cell of the figure's first square in reading order.
+ */
+export async function layByTaps(
+  page: Tab,
+  scene: unknown,
+  cells: readonly string[],
+): Promise<void> {
+  const read = kind.read(scene);
+  const taps = read.ok ? layTaps(read.scene, cells) : undefined;
+  const piece =
+    read.ok && taps !== undefined ? piecesOf(read.scene)?.pieces[taps.piece] : undefined;
+  if (taps === undefined || piece === undefined) throw new Error(`no piece lies on ${cells}`);
+  const w = flatWords("en");
+  const chosen = [w.piece(piece.letter, cells.length), w.chosen].join(", ");
+  const wanted = [chosen, ...turnSaid(piece, taps.way, "en")].join(", ");
+  // What the panel says of the piece: its label and its look, before what to do with it.
+  const lies = async () => (await saidBy(page)).split(":")[0];
+  // A tap on the piece chooses it, and on the piece chosen turns it; the panel says how it lies.
+  const tapped = async (before: string | undefined): Promise<string | undefined> => {
+    await click(page, (await partsOf(page)).get(taps.part));
+    await expect
+      .poll(async () => {
+        const now = await lies();
+        return now?.startsWith(chosen) === true && now !== before;
+      }, POLL)
+      .toBe(true);
+    // The part's box follows the turn, and the next tap aims at it.
+    await settled(page);
+    return lies();
+  };
+  let now = await tapped(undefined);
+  for (let turn = 1; now !== wanted && turn < piece.ways.length; turn += 1) now = await tapped(now);
+  expect(now, `${taps.part} to lie on ${cells}`).toBe(wanted);
+  await click(page, (await partsOf(page)).get(taps.cell));
+}
+
 /**
  * The lines whose tabs the widget draws, by its own rule from the boxes of the lines' parts it
  * reports, which stand where each tab stands, drawn or left out: along each edge, the vertical
@@ -109,12 +167,31 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * of paper dragged across its line there, from the cell beside the line on the side laid over to the
  * cell across it, or a cut dragged from a cell beside its side onto the cell across it, or a figure
  * laid by a drag through each of its cells, and lifted by a tap on one, or a rectangle dragged from
- * one corner to the other, a rectangle of one cell out to a cell beside and back.
+ * one corner to the other, a rectangle of one cell out to a cell beside and back; and on the flat
+ * panel a cell that holds a thing tapped to choose it, the cell the piece steps to, the row of an
+ * option, ▶ tapped for the strip's next arrow, an empty arrow of the strip tapped and then an
+ * arrow of Pip's box to put it there, a cell of a square tapped and then a thing of Pip's box to
+ * put it there, and a figure laid by taps on its piece and on a cell, and
+ * lifted by a tap on one of its cells, a side tapped to cut it, a line of paper tapped to fold its
+ * narrower part over, ⟳ tapped once for each quarter the card turns and its mirror tapped to show it
+ * as the mirror does. A count from an end, a piece laid over another and a cell's candidates no
+ * gesture makes — a lesson's fork plays them by its option, the tutor by their handles —, so each
+ * is its handle's call.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
-  const at = await partsOf(page);
   const [op] = Object.keys(move) as [string];
   const inner = move[op] as Record<string, unknown>;
+  if (op === "count_from" || op === "lay_on" || op === "candidates") {
+    return byHandle(page, op, inner);
+  }
+  const at = await partsOf(page);
+  // A tap on an option names it by its ID alone.
+  if (op === OPTION) return click(page, at.get(optionPart(String(move[op]))));
+  if (op === "card") {
+    if (inner.mirror !== undefined) return click(page, at.get(MIRROR_PART));
+    for (let i = 0; i < cardTaps(move); i++) await click(page, at.get(TURN_PART));
+    return;
+  }
   const pieces = Object.keys(scene.operations).filter(
     (o) => !["fold", "paint", "paper"].includes(o),
   );
@@ -133,8 +210,22 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     const col = Math.floor(cols / 2);
     return drag(page, cell(k - 1, col), cell(k, col));
   }
-  if (op === "paint") return click(page, at.get(inner.cell as string));
+  if (op === "paint" || op === "choose") return click(page, at.get(inner.cell as string));
+  if (op === "fill") {
+    // A thing put on a cell of a square: a tap on the cell, then on the thing of Pip's box.
+    await click(page, at.get(inner.at as string));
+    return click(page, at.get(boxThingPart(inner.thing as string)));
+  }
+  if (op === "strip") {
+    // An arrow put on an empty one: a tap on the arrow of the strip, then on the box's arrow.
+    const fill = inner.fill as { at: number; arrow: Direction } | undefined;
+    if (fill === undefined) return click(page, at.get(PLAY_PART));
+    await click(page, at.get(arrowPart(fill.at)));
+    return click(page, at.get(boxArrowPart(fill.arrow)));
+  }
   if (op === "cut") {
+    // On the flat panel a side is a part of its own, tapped.
+    if (isFlat(scene)) return click(page, at.get(inner.side as string));
     // "v2:B" lies between B2 and B3, "h1:3" between A3 and B3.
     const [line, place] = (inner.side as string).split(":") as [string, string];
     const k = Number(line.slice(1));
@@ -148,6 +239,7 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     const lift = inner.lift as { cell: string } | undefined;
     if (lift !== undefined) return click(page, at.get(lift.cell));
     const { cells } = inner.lay as { cells: string[] };
+    if (isFlat(scene)) return layByTaps(page, scene, cells);
     return trace(
       page,
       walk(cells).map((name) => at.get(name)),
@@ -172,6 +264,8 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     const punch = inner.punch as { cell: string } | undefined;
     if (punch !== undefined) return click(page, at.get(punch.cell));
     const fold = inner.fold as { line: string; lay: string };
+    // On the flat panel a line is a part of its own, tapped: its narrower part folds over.
+    if (isFlat(scene)) return click(page, at.get(fold.line));
     const k = Number(fold.line.slice(1));
     const [near, far] = fold.lay === "left" || fold.lay === "top" ? [k - 1, k] : [k, k - 1];
     if (fold.line.startsWith("v")) {
@@ -181,8 +275,17 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     const col = Math.floor(cols / 2);
     return drag(page, cell(near, col), cell(far, col));
   }
-  if (pieces.length > 1 || Object.hasOwn(scene.operations, "paint")) await click(page, at.get(op));
+  // On the table a piece is chosen by a tap before its move; the flat panel has no such tap.
+  const chosen = pieces.length > 1 || Object.hasOwn(scene.operations, "paint");
+  if (chosen && !isFlat(scene)) await click(page, at.get(op));
   return click(page, at.get(inner.to as string));
+}
+
+/** How many taps a move of the card takes: one on the mirror, or one on ⟳ for each quarter. */
+export function cardTaps(move: Move): number {
+  const card = move.card;
+  if (card === undefined || card.mirror !== undefined) return 1;
+  return typeof card.quarters === "number" ? card.quarters : 1;
 }
 
 /**
@@ -266,17 +369,21 @@ export const shares = (): string[] => sharesBeside(import.meta.url);
  *
  * Each vector's moves are played by touch with reduced motion and each state held to the vector's:
  * in Chromium every vector, from the eye's first place, and those of the sample `SAMPLE` from the
- * other place too; in WebKit and Firefox the sample from both places. The sample's vectors are
+ * other place too; in WebKit and Firefox the sample from both places. A scene seen flat lies on
+ * the flat panel, which has no eye and no motion, and is played once. The sample's other vectors are
  * played again with their motion, run by Playwright's clock, from both places, in every engine: a
  * vector's states are the same either way, and the motion's own path — the spring's frames, the
  * parts while they move — the sample draws on each thing any vector draws. Gives how many vectors
  * the share plays in Chromium, which its file holds above none.
  */
 export function playShare(url: string): number {
-  const places = (file: string) => (SAMPLE.includes(file) ? [false, true] : [false]);
+  const onTable = (file: string) => !isFlat(named(file).scene);
+  const places = (file: string) =>
+    SAMPLE.includes(file) && onTable(file) ? [false, true] : [false];
+  // The switch of the view is the canvas's alone: a scene seen flat shows none.
   const opening = (file: string, turned: boolean) => async (tab: Tab, vector: Vector) => {
     await asGiven(tab, vector);
-    expect(await (await switcher(tab)).isVisible(), file).toBe(true);
+    expect(await (await switcher(tab)).count(), file).toBe(onTable(file) ? 1 : 0);
     if (turned) await other(tab);
   };
   return playShareOf(url, {
@@ -284,9 +391,10 @@ export function playShare(url: string): number {
     vectors,
     sample: SAMPLE,
     touch: (page, vector, move) => touch(page, vector.scene, move),
+    taps: (move) => cardTaps(move as Move),
     openings: (file) => places(file).map((turned) => opening(file, turned)),
     named: (file) =>
-      `plays ${file}'s moves by touch, from ${places(file).length === 2 ? "both places of the eye" : "the eye's first place"}, and reports its states`,
+      `plays ${file}'s moves by touch, ${onTable(file) ? `from ${places(file).length === 2 ? "both places of the eye" : "the eye's first place"}` : "on the flat panel"}, and reports its states`,
     motion: {
       openings: [false, true].map(
         (turned) => (page: Tab, vector: Vector) =>
@@ -294,6 +402,7 @@ export function playShare(url: string): number {
       ),
       run: 4000,
       named: (file) => `plays ${file}'s moves with their motion, from both places of the eye`,
+      moves: onTable,
     },
   });
 }

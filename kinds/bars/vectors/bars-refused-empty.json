@@ -1,0 +1,49 @@
+{
+  "description": "The goal parts of the ducks behind a fence that holds none yet: the selection takes no thing. Refused at the goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "dog": {
+          "picture": "dog",
+          "parts": 4,
+          "part": "leg"
+        },
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "yard",
+          "holder": "yard",
+          "items": {
+            "dog": 1
+          }
+        },
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {}
+        }
+      ]
+    },
+    "goal": {
+      "parts": {
+        "of": "duck"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/parts",
+        "message": "a selection that takes a thing"
+      }
+    ]
+  }
+}

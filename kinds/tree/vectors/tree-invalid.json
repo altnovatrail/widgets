@@ -1,0 +1,103 @@
+{
+  "description": "A scene the schema refuses, with every error at its place: a thing's ID of another part's word and one with a capital, a card for a thing, a picture of no set, an empty name tag, a level with no things and one of five, a member no scene has, a tick of no truth, one option, a move of no kind named twice, and a goal of no ask.",
+  "scene": {
+    "things": {
+      "root": {
+        "picture": "dog"
+      },
+      "Cat": {
+        "picture": "cat"
+      },
+      "card": {
+        "card": 3
+      },
+      "spider": {
+        "picture": "spider"
+      },
+      "tag": {
+        "name": " "
+      }
+    },
+    "levels": [
+      {
+        "things": []
+      },
+      {
+        "things": ["root", "Cat", "card", "spider", "tag"]
+      }
+    ],
+    "shown": [],
+    "ticks": "yes",
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      }
+    ],
+    "moves": ["fly", "fly"],
+    "goal": {
+      "ways": {
+        "ask": "guess"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/shown",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/things/root",
+        "message": "an ID in kebab-case of 1 to 12 characters, no word of another part"
+      },
+      {
+        "path": "/things/Cat",
+        "message": "an ID in kebab-case of 1 to 12 characters, no word of another part"
+      },
+      {
+        "path": "/things/card",
+        "message": "a thing: a picture, a name tag, a shape or a bead"
+      },
+      {
+        "path": "/things/spider/picture",
+        "message": "a picture of the set"
+      },
+      {
+        "path": "/things/tag/name",
+        "message": "a name of 1 to 24 characters, not only spaces"
+      },
+      {
+        "path": "/levels/0/things",
+        "message": "an array of 1 to 4 items"
+      },
+      {
+        "path": "/levels/1/things",
+        "message": "an array of 1 to 4 items"
+      },
+      {
+        "path": "/ticks",
+        "message": "true or false"
+      },
+      {
+        "path": "/options",
+        "message": "an array of 2 to 6 items"
+      },
+      {
+        "path": "/moves/0",
+        "message": "one of grow, grow-all, choose, take, guess"
+      },
+      {
+        "path": "/moves/1",
+        "message": "one of grow, grow-all, choose, take, guess"
+      },
+      {
+        "path": "/goal/ways/ask",
+        "message": "one of count, grown, missing"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "description": "The task calendar-bean-leaves-ten-days, on a page of March: the 1st under Wednesday, the whole third row, the 13th to the 19th, under blots. Omar plants beans on the 5th, the day the task marks with a star, and the leaves come up 10 days later: the key is the 15th. A week at once is the 12th, one row down, and three days more meet the goal; two more stop on the 14th.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "wed",
+      "length": 31,
+      "marks": { "5": "star" },
+      "blots": [13, 14, 15, 16, 17, 18, 19],
+      "start": 5
+    },
+    "operations": { "hop": { "week": true } },
+    "goal": { "date-after": { "from": 5, "days": 10 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 7 } }, "state": { "hops": 7 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 8 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 9 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 10 }, "goal": true }
+    ],
+    [
+      { "move": { "hop": { "by": 7 } }, "state": { "hops": 7 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 8 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 9 }, "goal": false }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "from": 5,
+      "by": 10,
+      "lands": [6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+      "date": 15,
+      "start": 5,
+      "hops": 10
+    }
+  }
+}

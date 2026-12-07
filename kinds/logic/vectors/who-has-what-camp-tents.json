@@ -1,0 +1,102 @@
+{
+  "description": "The task who-has-what-camp-tents: Lena, Arlo and Sven sleep in three tents in a row; Lena in the tent on the left, Arlo in the one on the right. The goal asks who sleeps in the middle tent, Sven, the box the task's options in their order. A tap on Lena meets nothing, on Sven the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "lena",
+        "name": "Lena"
+      },
+      {
+        "id": "arlo",
+        "name": "Arlo"
+      },
+      {
+        "id": "sven",
+        "name": "Sven"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "tent",
+        "count": 3
+      }
+    },
+    "clues": [
+      {
+        "id": "lena-left",
+        "who": "lena",
+        "at": ["1"]
+      },
+      {
+        "id": "arlo-right",
+        "who": "arlo",
+        "at": ["3"]
+      }
+    ],
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nobody"
+    },
+    "box": ["lena", "arlo", "sven", "untold", "none"],
+    "goal": {
+      "match": {
+        "at": "2"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "lena"
+        },
+        "state": {
+          "chosen": "lena"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "sven"
+        },
+        "state": {
+          "chosen": "sven"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-sven"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "lena",
+          "lost": ["2", "3"],
+          "left": ["1"],
+          "by": ["lena-left"]
+        },
+        {
+          "name": "arlo",
+          "lost": ["1", "2"],
+          "left": ["3"],
+          "by": ["arlo-right"]
+        },
+        {
+          "name": "sven",
+          "lost": ["1", "3"],
+          "left": ["2"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

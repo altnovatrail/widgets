@@ -1,0 +1,64 @@
+{
+  "description": "Options of a card the kind refuses: an option that sets operations and shows no sheet, which the goal of a card cannot tell, and one that shows a sheet of 3 by 3 beside the card of 2 by 2.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "card": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "card": {}
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 3,
+          "cols": 3
+        }
+      }
+    ],
+    "goal": {
+      "card_as": {
+        "turn": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options/2/sheet",
+        "message": "a sheet of 3 × 3: an option shows the scene's sheet, of 2 × 2"
+      },
+      {
+        "path": "/options/1",
+        "message": "the goal card_as tells an option by the sheet it shows, and this one shows none"
+      }
+    ]
+  }
+}

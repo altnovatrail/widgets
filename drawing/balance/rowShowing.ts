@@ -1,0 +1,208 @@
+// What the panel of balance shows of a state on rows of shapes and numbers, worked out with no DOM:
+// the number chosen in Pip's box, the number written inside every copy of a shape, a thing taken
+// off both sides struck where it stands, a thing or a number supposed taken off one side faded, and
+// the beam that supposition tips with its "=" ringed; each part's look in words, and the marks on
+// parts — the shape the panel holds chosen, the number chosen, the "=" of a tipped row. Every item
+// keeps the box the layout gives it, so a mark of the pen never has to follow one; the beam alone
+// tips.
+import {
+  type Supposition,
+  supposedOf,
+  type Taken,
+  takenOf,
+  tipOf,
+  type Values,
+  valuesOf,
+} from "../../kinds/balance/box.js";
+import type { Scene, State } from "../../kinds/balance/kind.js";
+import { numberPart } from "../../kinds/balance/scene.js";
+import type { Look, Picture } from "../../kinds/line/things.js";
+import type { Box } from "../frame.js";
+import { bar, type Drawn } from "../line/shapes.js";
+import type { Mark } from "../solver.js";
+import type { RowShown } from "./picture.js";
+import { beamFigure, type LaidItem, type LaidRows } from "./rows.js";
+import { type Language, type Side, said } from "./text.js";
+
+/** What a state of the box holds: the number chosen, the numbers written, what is taken and supposed. */
+export interface RowsHeld {
+  readonly chosen: number | null;
+  readonly values: Values;
+  readonly taken: Taken;
+  readonly supposed: Supposition | null;
+}
+
+/** Nothing chosen, written, taken or supposed: a scene of moves on the rows, drawn for the pen. */
+const NOTHING: RowsHeld = { chosen: null, values: {}, taken: {}, supposed: null };
+
+/** What a state holds on rows: a scene of the box's, read as its rules read it; nothing otherwise. */
+export function rowsHeldOf(scene: Scene, state: State): RowsHeld {
+  if (scene.box.length === 0) return NOTHING;
+  const chosen = (state as { readonly chosen?: unknown }).chosen;
+  return {
+    chosen: typeof chosen === "number" && scene.box.includes(chosen) ? chosen : null,
+    values: valuesOf(scene, state),
+    taken: takenOf(scene, state),
+    supposed: supposedOf(scene, state),
+  };
+}
+
+/** How an item shows the state: the number written in it, struck where taken, faded where supposed. */
+export interface ItemHeld {
+  readonly written: number | null;
+  readonly struck: boolean;
+  readonly off: boolean;
+}
+
+/** Whether an item is the thing, or the number, a take or a supposition names. */
+const isOf = (item: LaidItem, what: string | number): boolean =>
+  typeof what === "string"
+    ? "thing" in item.token && item.token.thing === what
+    : "number" in item.token && item.token.number === what;
+
+/**
+ * How each item of the rows shows the state, by its ID: on each side of a row, the last copies of a
+ * thing taken off both sides struck, as many as are taken; the last copy on the side supposed that
+ * is not struck faded, a thing's or a number's; and every copy of a shape holding the number
+ * written in it.
+ */
+export function itemsHeld(laid: LaidRows, held: RowsHeld): ReadonlyMap<string, ItemHeld> {
+  const struck = new Set<string>();
+  const off = new Set<string>();
+  for (const row of laid.rows) {
+    const taken = held.taken[String(row.n)] ?? {};
+    for (const side of ["left", "right"] as const) {
+      const on = row.items.filter((it) => it.side === side);
+      for (const [thing, count] of Object.entries(taken)) {
+        for (const it of on.filter((i) => isOf(i, thing)).slice(-count)) struck.add(it.id);
+      }
+      const s = held.supposed;
+      if (s !== null && s.row === row.n && s.from === side) {
+        const last = on.filter((i) => isOf(i, s.take) && !struck.has(i.id)).at(-1);
+        if (last !== undefined) off.add(last.id);
+      }
+    }
+  }
+  return new Map(
+    laid.rows.flatMap((row) =>
+      row.items.map((it): [string, ItemHeld] => [
+        it.id,
+        {
+          // A thing's ID may name a member every object has, as "constructor".
+          written:
+            "thing" in it.token && Object.hasOwn(held.values, it.token.thing)
+              ? (held.values[it.token.thing] as number)
+              : null,
+          struck: struck.has(it.id),
+          off: off.has(it.id),
+        },
+      ]),
+    ),
+  );
+}
+
+/** An item as the panel draws it: its box, what it shows, and whether it is struck or faded. */
+export interface DrawnItem {
+  readonly id: string;
+  readonly box: Box;
+  readonly shown: RowShown;
+  readonly look: "" | "struck" | "off";
+}
+
+/** Every item of the rows as the state shows it, in the rows' order. */
+export function drawnItems(scene: Scene, laid: LaidRows, held: RowsHeld): readonly DrawnItem[] {
+  const by = itemsHeld(laid, held);
+  return laid.rows.flatMap((row) =>
+    row.items.map((it): DrawnItem => {
+      const h = by.get(it.id) as ItemHeld;
+      const t = it.token;
+      const shown: RowShown =
+        "thing" in t ? { look: scene.things.get(t.thing) as Look<Picture>, written: h.written } : t;
+      return { id: it.id, box: it.box, shown, look: h.struck ? "struck" : h.off ? "off" : "" };
+    }),
+  );
+}
+
+/**
+ * The side each row hangs lower on: the other side of a supposition's, whatever the shapes weigh,
+ * else the scene's tilt of a balance; a level row and the "?" none.
+ */
+export function lowerOf(scene: Scene, laid: LaidRows, held: RowsHeld): ReadonlyMap<number, Side> {
+  const lower = new Map<number, Side>();
+  for (const row of laid.rows) {
+    const tilt = scene.balances[row.n - 1]?.tilt;
+    if (tilt === "left" || tilt === "right") lower.set(row.n, tilt);
+  }
+  if (held.supposed !== null) {
+    const tip = tipOf(held.supposed);
+    lower.set(tip.row, tip.lower);
+  }
+  return lower;
+}
+
+/**
+ * What the rows draw over their items as the state stands: each row's beam, level or tipped, and a
+ * stroke across each item struck.
+ */
+export function rowStrokes(scene: Scene, laid: LaidRows, held: RowsHeld): readonly Drawn[] {
+  const lower = lowerOf(scene, laid, held);
+  const by = itemsHeld(laid, held);
+  const w = laid.sizes.stroke * laid.scale;
+  return laid.rows.flatMap((row) => [
+    beamFigure(row, lower.get(row.n) ?? null, laid.sizes),
+    ...row.items
+      .filter((it) => by.get(it.id)?.struck === true)
+      .map((it) => {
+        const { x, y, width, height } = it.box;
+        return bar(
+          "strike",
+          x + width * 0.1,
+          y + height * 0.9,
+          x + width * 0.9,
+          y + height * 0.1,
+          w,
+        );
+      }),
+  ]);
+}
+
+/**
+ * What each part shows of the state, in words, by its ID: a shape the number written in it, an
+ * item taken off both sides or supposed taken off, a row that tips and which side is lower, and the
+ * number chosen in the box. Every other part shows nothing.
+ */
+export function rowLooks(
+  scene: Scene,
+  laid: LaidRows,
+  held: RowsHeld,
+  lang: Language,
+): ReadonlyMap<string, string> {
+  const w = said(lang);
+  const looks = new Map<string, string>();
+  for (const [id, h] of itemsHeld(laid, held)) {
+    const look = [
+      h.written === null ? "" : `${w.written} ${h.written}`,
+      h.struck ? w.taken : "",
+      h.off ? w.off : "",
+    ].filter((x) => x !== "");
+    if (look.length > 0) looks.set(id, look.join(", "));
+  }
+  for (const [n, side] of lowerOf(scene, laid, held)) looks.set(`row-${n}`, w.tips[side]);
+  if (held.chosen !== null) looks.set(numberPart(held.chosen), w.chosen);
+  return looks;
+}
+
+/**
+ * The marks the state and the panel lay on the rows, in order, the last over the others: the "=" of
+ * a row a supposition tips, the number chosen, and every copy of the shape the panel holds chosen.
+ */
+export function rowMarks(laid: LaidRows, held: RowsHeld, shape: string | null): readonly Mark[] {
+  const items = laid.rows.flatMap((row) => row.items);
+  return [
+    ...(held.supposed === null ? [] : [{ id: `row-${held.supposed.row}-eq`, kind: "break" }]),
+    ...(held.chosen === null ? [] : [{ id: numberPart(held.chosen), kind: "chosen" }]),
+    ...(shape === null
+      ? []
+      : items.filter((it) => isOf(it, shape)).map((it) => ({ id: it.id, kind: "picked" }))),
+  ];
+}

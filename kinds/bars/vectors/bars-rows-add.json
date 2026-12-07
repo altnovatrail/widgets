@@ -1,0 +1,101 @@
+{
+  "description": "The rows of the lesson's key with no goal: seven rabbit guests and four cupcakes on a plate, aligned; cupcakes may join the plate, and the state counts them.",
+  "scene": {
+    "bars": {
+      "things": {
+        "rabbit": {
+          "picture": "rabbit"
+        },
+        "cupcake": {
+          "picture": "cupcake"
+        }
+      },
+      "groups": [
+        {
+          "id": "guests",
+          "items": {
+            "rabbit": 7
+          }
+        },
+        {
+          "id": "cupcakes",
+          "holder": "plate",
+          "items": {
+            "cupcake": 4
+          },
+          "room": 7
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "cupcakes",
+          "thing": "cupcake"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "guests": {
+          "rabbit": 7
+        },
+        "cupcakes": {
+          "cupcake": 4
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "cupcakes",
+            "thing": "cupcake",
+            "count": 2
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 7
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

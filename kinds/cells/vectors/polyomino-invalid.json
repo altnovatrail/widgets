@@ -34,7 +34,7 @@
       },
       {
         "path": "/operations/polyomino",
-        "message": "the shapes or a count of cells, one of them"
+        "message": "the shapes, a count of cells or a set, one of them"
       },
       {
         "path": "/operations/polyomino/pieces",

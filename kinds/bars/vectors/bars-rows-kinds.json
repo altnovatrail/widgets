@@ -1,0 +1,89 @@
+{
+  "description": "Rows of kinds across two plates, the cupcake's own: fewest of a kind counts it in each group, plate A's one cupcake fewer than B's three; the plates' pies are not counted.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cupcake": {
+          "picture": "cupcake"
+        },
+        "pie": {
+          "picture": "pie"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "plate",
+          "label": "A",
+          "items": {
+            "cupcake": 1,
+            "pie": 5
+          }
+        },
+        {
+          "id": "b",
+          "holder": "plate",
+          "label": "B",
+          "items": {
+            "cupcake": 3,
+            "pie": 1
+          }
+        }
+      ],
+      "rows": "aligned",
+      "by": "kind",
+      "options": [
+        {
+          "id": "a",
+          "label": "A"
+        },
+        {
+          "id": "b",
+          "label": "B"
+        }
+      ]
+    },
+    "goal": {
+      "fewest": {
+        "of": "cupcake"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "chosen": "b"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "chosen": "a"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["a"],
+    "asks": "parts",
+    "witness": {
+      "groups": ["a", "b"],
+      "counts": [1, 3]
+    }
+  }
+}

@@ -1,0 +1,145 @@
+/* The look of a holder, shared by every kind that lays one, `drawing/holders.ts`: a light backdrop
+   behind its things — a basket, a box, a bush, a jar, a plate, a pond, a tree, a yard and a pen —,
+   each with its darker rim, lid, trunk, ground or rails, and a fence of wood that hides what stands
+   behind it, with its "?", and the holders of coins — an open hand, its fingers a shade darker, a
+   purse with its clasp of brass and a piggy bank with its snout and its slot —, in the light theme
+   and the dark one. A kind's look imports it from
+   `../holders.css` on a line of its own, and its bundle lays it in that place. */
+:root {
+  --h-basket: #f3e6cc;
+  --h-basket-edge: #d8bd8c;
+  --h-box: #eee6d8;
+  --h-box-edge: #cbb99a;
+  --h-bush: #dcefd6;
+  --h-jar: #e2f1f8;
+  --h-jar-edge: #a8b6bf;
+  --h-plate: #f1f1ee;
+  --h-plate-edge: #d4d4cd;
+  --h-pond: #d6ebf7;
+  --h-tree: #dff0d8;
+  --h-tree-edge: #b28a5e;
+  --h-yard: #e9f3dc;
+  --h-yard-edge: #b9d49a;
+  --h-pen: #f1ebdd;
+  --h-pen-edge: #b8925f;
+  --h-fence: #d9b27c;
+  --h-fence-edge: #a97c45;
+  --h-fence-ask: #5a3a14;
+  --h-hand: #f7dcc1;
+  --h-hand-edge: #ebc39c;
+  --h-purse: #f3d6d0;
+  --h-purse-edge: #c49a3a;
+  --h-piggy: #f9d4e1;
+  --h-piggy-edge: #eaa2bc;
+  --h-piggy-slot: #6b3a4c;
+}
+:root[data-theme="dark"] {
+  --h-basket: #3b3326;
+  --h-basket-edge: #5e4d33;
+  --h-box: #36322a;
+  --h-box-edge: #564c3c;
+  --h-bush: #24372a;
+  --h-jar: #26363f;
+  --h-jar-edge: #50606a;
+  --h-plate: #2f3431;
+  --h-plate-edge: #4c5450;
+  --h-pond: #213744;
+  --h-tree: #25392b;
+  --h-tree-edge: #6c5236;
+  --h-yard: #26342a;
+  --h-yard-edge: #3f5a37;
+  --h-pen: #34302a;
+  --h-pen-edge: #7a5c37;
+  --h-fence: #8a6638;
+  --h-fence-edge: #634825;
+  --h-fence-ask: #f6e7cf;
+  --h-hand: #47392d;
+  --h-hand-edge: #5e4a39;
+  --h-purse: #432f2d;
+  --h-purse-edge: #a5843c;
+  --h-piggy: #4a2f3b;
+  --h-piggy-edge: #73475a;
+  --h-piggy-slot: #160d11;
+}
+.holder .h-basket {
+  fill: var(--h-basket);
+}
+.holder .h-basket-edge {
+  fill: var(--h-basket-edge);
+}
+.holder .h-box {
+  fill: var(--h-box);
+}
+.holder .h-box-edge {
+  fill: var(--h-box-edge);
+}
+.holder .h-bush {
+  fill: var(--h-bush);
+}
+.holder .h-jar {
+  fill: var(--h-jar);
+}
+.holder .h-jar-edge {
+  fill: var(--h-jar-edge);
+}
+.holder .h-plate {
+  fill: var(--h-plate);
+}
+.holder .h-plate-edge {
+  fill: none;
+  stroke: var(--h-plate-edge);
+  stroke-width: 1.5;
+}
+.holder .h-pond {
+  fill: var(--h-pond);
+}
+.holder .h-tree {
+  fill: var(--h-tree);
+}
+.holder .h-tree-edge {
+  fill: var(--h-tree-edge);
+}
+.holder .h-yard {
+  fill: var(--h-yard);
+}
+.holder .h-yard-edge {
+  fill: var(--h-yard-edge);
+}
+.holder .h-pen {
+  fill: var(--h-pen);
+}
+.holder .h-pen-edge {
+  fill: var(--h-pen-edge);
+}
+.holder .h-fence {
+  fill: var(--h-fence);
+}
+.holder .h-fence-edge {
+  fill: var(--h-fence-edge);
+}
+/* The fence's "?" in the system's face, bold, over the planks it stands on. */
+.holder .h-fence-ask {
+  fill: var(--h-fence-ask);
+  font-weight: 700;
+}
+.holder .h-hand {
+  fill: var(--h-hand);
+}
+.holder .h-hand-edge {
+  fill: var(--h-hand-edge);
+}
+.holder .h-purse {
+  fill: var(--h-purse);
+}
+.holder .h-purse-edge {
+  fill: var(--h-purse-edge);
+}
+.holder .h-piggy {
+  fill: var(--h-piggy);
+}
+.holder .h-piggy-edge {
+  fill: var(--h-piggy-edge);
+}
+.holder .h-piggy-slot {
+  fill: var(--h-piggy-slot);
+}

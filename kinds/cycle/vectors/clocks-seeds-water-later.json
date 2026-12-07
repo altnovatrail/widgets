@@ -1,0 +1,66 @@
+{
+  "description": "The task clocks-seeds-water-later: Tess plants seeds at the time on the clock, half past 10, and waters them two hours later. The clock turns, and the key is the time two hops on, half past 12: half past 11, then half past 12, the long hand at 6 all the way. One hop is the trap stopped-early and meets nothing; two meet the goal; the clock turned ten hours back shows the same picture and meets nothing, since later is on.",
+  "scene": {
+    "dial": { "face": "numbers", "clocks": [{ "id": "A", "time": "10:30" }], "rows": [["A"]] },
+    "operations": { "hop": { "clocks": ["A"] } },
+    "goal": { "later": { "from": "A", "hours": [2] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "A": 0 } }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 1 } },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 2 } },
+        "goal": true
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 3 } },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": -1 } },
+        "state": { "hops": { "A": 2 } },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": 2 } },
+        "state": { "hops": { "A": 2 } },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": -10 } },
+        "state": { "hops": { "A": -10 } },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": 12 } },
+        "state": { "hops": { "A": 2 } },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [12, 30],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [10, 30],
+      "by": 2,
+      "lands": [11, 12],
+      "time": [12, 30],
+      "long": 6,
+      "short": [12, 1]
+    }
+  }
+}

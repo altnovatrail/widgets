@@ -1,0 +1,54 @@
+{
+  "description": "The answer of the fork of the lesson of ordering with a box of the names alone: two queues fit the clues and answer apart, but no thing of the box is \"It cannot be told\", so no state would meet the key untold, and the goal is refused.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "ema": {
+          "picture": "girl",
+          "name": "Ema"
+        },
+        "jon": {
+          "picture": "boy",
+          "name": "Jon"
+        },
+        "kai": {
+          "picture": "boy",
+          "name": "Kai"
+        }
+      },
+      "holds": ["?", "?", "?"],
+      "box": ["ema", "jon", "kai"],
+      "clues": [
+        {
+          "id": "ema-kai",
+          "before": ["ema", "kai"]
+        },
+        {
+          "id": "jon-kai",
+          "before": ["jon", "kai"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/order",
+        "message": "Pip's box, holding \"untold\", the answer where two queues that fit the clues answer apart"
+      }
+    ]
+  }
+}

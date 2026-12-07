@@ -1,0 +1,178 @@
+// What a state of the mode of coins lays on the panel of tree, worked out with no DOM over its
+// layout: each coin of a holder in its place — the coins of a value taken its last ones in the
+// holder's order, laid as empty rings, so a coin taken and a coin left keep their places —, a
+// hidden coin's "?" or the value tried on it; the coins taken in the tray's slots, biggest first,
+// the slots left empty rings; the option chosen ringed, and the holder of its ID where an option
+// names one; and every part with its label and what it shows.
+
+import { biggestFirst, countOf, HIDDEN, type Holder, type Taken } from "../../kinds/tree/coins.js";
+import { chosenOf, guessOf, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
+import { optionPart } from "../../kinds/tree/scene.js";
+import type { Stamp } from "../cells/flatThings.js";
+import type { Drawn } from "../line/shapes.js";
+import { thingName } from "../line/text.js";
+import { chosenRing, type StagePart } from "../panel.js";
+import { guessedFigures } from "./coins.js";
+import {
+  type CoinsLayout,
+  coinAt,
+  coinStamp,
+  goodPart,
+  type LaidCoin,
+  slotPart,
+  TRAY,
+  tagPart,
+} from "./coinsLayout.js";
+import {
+  coinLabel,
+  guessLabel,
+  holderLabels,
+  kindLabel,
+  type Language,
+  optionLabel,
+  priceLabel,
+  said,
+} from "./text.js";
+
+/** How round the ring round a holder chosen is at its corners. */
+const HOLDER_RING = 8;
+
+/**
+ * The places of a holder's coins a list taken from it takes: of each value, as many as the list
+ * holds of it, the last ones of that value in the holder's order.
+ */
+export function takenPlaces(holder: Holder, list: readonly number[]): ReadonlySet<number> {
+  const places = new Set<number>();
+  for (const value of new Set(list)) {
+    let left = countOf(list, value);
+    for (let i = holder.coins.length - 1; i >= 0 && left > 0; i--) {
+      if (holder.coins[i] === value) {
+        places.add(i + 1);
+        left--;
+      }
+    }
+  }
+  return places;
+}
+
+/** The coins the tray holds: every coin taken, from the holders and the strip, biggest first. */
+export const inTray = (taken: Taken): number[] => [...taken.values()].flat().sort(biggestFirst);
+
+/** What a state lays of coins: each holder's coin and the holes taken, the tray, a guess, the choice. */
+interface Seen {
+  readonly taken: Taken;
+  readonly guess: number | null;
+  readonly chosen: string | null;
+}
+
+const seenOf = (scene: Scene, state: State): Seen => ({
+  taken: scene.coins === null ? new Map() : takenIn(scene.coins, state),
+  guess: guessOf(scene, state),
+  chosen: chosenOf(scene, state),
+});
+
+/** A coin of a holder as a state shows it: its empty ring where taken, else a hidden coin the guess. */
+const coinShown = (c: LaidCoin, taken: boolean, guess: number | null): Stamp =>
+  !taken && c.coin === HIDDEN && guess !== null
+    ? { look: "thing", box: coinStamp(c.box), figures: guessedFigures(guess) }
+    : coinAt(c.coin, c.box, taken);
+
+/**
+ * What a state lays over the layout: each coin of each holder, a coin taken its empty ring and a
+ * hidden coin the value tried on it; each coin taken in its slot of the tray; the ring round the
+ * option chosen and round the holder it names.
+ */
+export function coinsShownFigures(
+  l: CoinsLayout,
+  scene: Scene,
+  state: State,
+): { figures: Drawn[]; stamps: Stamp[] } {
+  const seen = seenOf(scene, state);
+  const stamps: Stamp[] = [];
+  for (const h of l.holders) {
+    const taken = takenPlaces(h.holder, seen.taken.get(h.holder.id) ?? []);
+    for (const c of h.coins) {
+      stamps.push(coinShown(c, taken.has(c.place), seen.guess));
+    }
+  }
+  inTray(seen.taken).forEach((value, i) => {
+    const slot = l.slots[i];
+    if (slot !== undefined) stamps.push(coinAt(value, slot));
+  });
+  const figures: Drawn[] = [];
+  const option = l.options.find((o) => o.option.id === seen.chosen);
+  if (option !== undefined) figures.push(chosenRing(option.box, option.box.height / 2));
+  const holder = l.holders.find((h) => h.holder.id === seen.chosen);
+  if (holder !== undefined) figures.push(chosenRing(holder.box, HOLDER_RING));
+  return { figures, stamps };
+}
+
+/**
+ * Every part the panel reports at a state, in the keys' order: each good and its tag; each holder
+ * and its coins; the strip's kinds; the tray and its slots; the options.
+ */
+export function coinsPartsOf(
+  l: CoinsLayout,
+  scene: Scene,
+  state: State,
+  lang: Language,
+): StagePart[] {
+  const seen = seenOf(scene, state);
+  const words = said(lang);
+  const tray = inTray(seen.taken);
+  const holders = holderLabels(
+    l.holders.map((h) => h.holder),
+    lang,
+  );
+  return [
+    ...l.goods.flatMap(({ good, box, tag }): StagePart[] => [
+      { id: goodPart(good.id), label: thingName({ picture: good.picture }, lang), look: "", box },
+      { id: tagPart(good.id), label: priceLabel(good.price, lang), look: "", box: tag },
+    ]),
+    ...l.holders.flatMap((h): StagePart[] => {
+      const taken = takenPlaces(h.holder, seen.taken.get(h.holder.id) ?? []);
+      return [
+        {
+          id: h.id,
+          label: holders.get(h.holder.id) as string,
+          look: h.holder.id === seen.chosen ? words.chosen : "",
+          box: h.box,
+        },
+        ...h.coins.map((c) => {
+          const hidden = c.coin === HIDDEN && seen.guess !== null;
+          return {
+            id: c.id,
+            label: coinLabel(c.coin, lang),
+            look: taken.has(c.place)
+              ? words.taken
+              : hidden
+                ? guessLabel(seen.guess as number, lang)
+                : "",
+            box: c.box,
+          };
+        }),
+      ];
+    }),
+    ...l.strip.map((k) => ({ id: k.id, label: kindLabel(k.value, lang), look: "", box: k.box })),
+    ...(l.tray === null
+      ? []
+      : [
+          { id: TRAY, label: words.tray, look: tray.join(", "), box: l.tray },
+          ...l.slots.map((box, i) => {
+            const coin = tray[i];
+            return {
+              id: slotPart(i + 1),
+              label: coin === undefined ? words.empty : String(coin),
+              look: "",
+              box,
+            };
+          }),
+        ]),
+    ...l.options.map((o) => ({
+      id: optionPart(o.option.id),
+      label: optionLabel(scene.things, o.option, lang),
+      look: o.option.id === seen.chosen ? words.chosen : "",
+      box: o.box,
+    })),
+  ];
+}

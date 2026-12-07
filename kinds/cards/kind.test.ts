@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
+import { parse } from "yaml";
 import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
@@ -93,7 +95,12 @@ describe("the scene", () => {
       table: { rows: ["more"], columns: table.columns },
     });
     expect(scene.choosable).toEqual(["A", "B", "C", "D", "E", "F", "unsure"]);
-    expect(scene.choose).toEqual({ many: false, from: ["cards", "more"] });
+    expect(scene.choose).toEqual({
+      many: false,
+      from: ["cards", "more"],
+      number: false,
+      options: true,
+    });
     expect(scene.table?.rows).toEqual(["more"]);
   });
 
@@ -216,7 +223,7 @@ describe("the rules", () => {
 
   test("start with nothing chosen and list a tap on each card and option", () => {
     expect(cards.start(one)).toEqual({ chosen: [] });
-    expect(cards.moves(one, cards.start(one)).map((m) => m.choose)).toEqual([
+    expect(cards.moves(one, cards.start(one)).map((m) => ("choose" in m ? m.choose : m))).toEqual([
       "A",
       "B",
       "C",
@@ -596,7 +603,8 @@ describe("the schema", () => {
     expect(moveValid({ choose: "A", many: true })).toBe(false);
     expect(stateValid({ chosen: ["A", "A"] })).toBe(false);
     expect(keyValid(["A", "A"])).toBe(false);
-    expect(keyValid(3)).toBe(false);
+    expect(keyValid(3)).toBe(true);
+    expect(keyValid(-1)).toBe(false);
   });
 });
 
@@ -622,4 +630,45 @@ describe("within the limits", () => {
 
 test("the handles file opens with the shell's handles, as they are", () => {
   expect(handles.handles.slice(0, shell.handles.length)).toEqual(shell.handles);
+});
+
+// spec's example of a handles file is the one of cards, which the copy of the protocol carries,
+// so a change of either the kind's handles or spec's example fails here until both agree. The
+// handles named here are those the example has yet to take, which the row В37 asks spec for,
+// each with the words the example has of it now, none for the new handle it lacks. Any change of
+// the example's text of one fails here, until it leaves this list, so the two never drift apart
+// unseen.
+const ahead: Readonly<Record<string, string | undefined>> = {
+  count: undefined,
+  place: undefined,
+  turn: undefined,
+  try: undefined,
+  show_answer:
+    "Show the answer the solver reads off the scene: ring the cards that meet the goal, and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
+};
+
+test("the handles file is spec's example of the handles of cards, name for name and word for word, but for those the example has yet to take", () => {
+  const example = new URL(
+    "../../widget-protocol/examples/handles/valid/cards.yaml",
+    import.meta.url,
+  );
+  type Spec = { readonly name: string; readonly description: string };
+  type File = { readonly handles: readonly Spec[] };
+  const theirs = parse(readFileSync(example, "utf8")) as File;
+  const ours = handles as File;
+  const outside = (file: File) => ({
+    ...file,
+    handles: file.handles.filter((h) => !Object.hasOwn(ahead, h.name)),
+  });
+  expect(outside(ours)).toEqual(outside(theirs));
+  for (const [name, words] of Object.entries(ahead)) {
+    const own = ours.handles.find((h) => h.name === name);
+    const their = theirs.handles.find((h) => h.name === name);
+    expect(own, name).toBeDefined();
+    expect(their?.description, name).toBe(words);
+    expect(own?.description, name).not.toBe(words);
+    // Beside the words, the example's handle is the kind's: its name, class and schema.
+    if (their !== undefined)
+      expect({ ...their, description: "" }, name).toEqual({ ...own, description: "" });
+  }
 });

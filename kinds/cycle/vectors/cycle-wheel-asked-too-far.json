@@ -1,0 +1,30 @@
+{
+  "description": "A sheet asked more than 20 days from today's date, the 2nd asked on the 23rd: past the peg's reach whichever way a goal counts, refused at its date.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "fri",
+      "sheets": [{ "at": "fri", "tag": "today", "day": 23 }, { "tag": "trip", "day": 2 }]
+    },
+    "goal": { "before": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/wheel/sheets/1/day",
+        "message": "a date 1 to 20 days from today's, after it or before"
+      }
+    ]
+  }
+}

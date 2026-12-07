@@ -1,0 +1,254 @@
+// The words of the panel of dots in the interface language: the parts' labels for a screen reader
+// and the log of calls — a piece by its number, a point by its name, a stretch of a line by its two
+// points, a band by its colour and its side by its number, a stick, an empty place and a cell of
+// a lattice of sticks, a symbol of a text and a place of it, Pip's box and its things, the line of
+// copies, its empty copy and a copy by its pieces, the line of figures the tutor shows — and what a
+// part shows of the state, a band checked and its sides' steps among it, and of the tutor's showing,
+// the answer, the figures shown, a stick shared, a cell of a square shown and a stick's place a
+// move puts it on or takes it from —; the panel's name and its keys; and what it says of a tap
+// the rules refuse. A point's name is said as the scene gives it. A language it lacks falls back
+// to English.
+
+import type { BandColor as Color, Laid, Look, Side } from "../../kinds/dots/bands.js";
+import type { Copy } from "../../kinds/dots/copies.js";
+import { gearColour, type Language } from "../line/text.js";
+
+export { type Language, language } from "../line/text.js";
+
+const words = {
+  en: {
+    piece: "Piece",
+    one: "piece",
+    many: "pieces",
+    point: "Point",
+    stretch: "Line",
+    pip: "Pip's box",
+    copies: "Copies",
+    empty: "Empty copy",
+    copy: "Copy",
+    shaded: "shaded",
+    chosen: "chosen",
+    kept: "kept",
+    panel: "Figures in a drawing.",
+    keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
+    nonePicked: "Shade the pieces of a figure first, then tap the empty copy.",
+    keptAlready: "That copy is kept already.",
+    refused: "That tap is not allowed.",
+    band: "Band",
+    shape: "Shape",
+    side: "side",
+    checked: "checked",
+    squareCorners: "square corners",
+    corner: "corner",
+    sideRinged: "ringed",
+    cornerRinged: "ringed",
+    across: "across",
+    down: "down",
+    answer: "answer",
+    shared: "shared",
+    inSquare: "in a square shown",
+    goes: "a stick goes here",
+    leaves: "the stick leaves",
+    shown: "Figures shown",
+    figures: "figures",
+    stick: "Stick",
+    place: "Place",
+    cell: "Cell",
+    vacant: "empty",
+    laid: "stick laid",
+    sticksPanel: "Sticks laid on a table.",
+    taken: "A stick lies there already.",
+    digit: "Digit",
+    sign: "Sign",
+    reads: "reads",
+    noDigit: "no digit",
+    noSign: "no sign",
+    lifted: "lifted",
+    digitsPanel: "Digits laid with sticks.",
+  },
+  ru: {
+    piece: "Кусок",
+    one: "кусок",
+    many: "куски",
+    point: "Точка",
+    stretch: "Отрезок",
+    pip: "Коробка Пипа",
+    copies: "Копии",
+    empty: "Пустая копия",
+    copy: "Копия",
+    shaded: "закрашен",
+    chosen: "выбрано",
+    kept: "сохранено",
+    panel: "Фигуры на рисунке.",
+    keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
+    nonePicked: "Сначала закрась куски фигуры, потом коснись пустой копии.",
+    keptAlready: "Такая копия уже есть.",
+    refused: "Так коснуться нельзя.",
+    band: "Резинка",
+    shape: "Фигура",
+    side: "сторона",
+    checked: "проверена",
+    squareCorners: "прямые углы",
+    corner: "угол",
+    sideRinged: "обведена",
+    cornerRinged: "обведён",
+    across: "вбок",
+    down: "вниз",
+    answer: "ответ",
+    shared: "общая",
+    inSquare: "в показанном квадрате",
+    goes: "сюда кладётся палочка",
+    leaves: "палочка уходит отсюда",
+    shown: "Показанные фигуры",
+    figures: "фигуры",
+    stick: "Палочка",
+    place: "Место",
+    cell: "Клетка",
+    vacant: "пусто",
+    laid: "палочка положена",
+    sticksPanel: "Палочки на столе.",
+    taken: "Здесь уже лежит палочка.",
+    digit: "Цифра",
+    sign: "Знак",
+    reads: "читается как",
+    noDigit: "не цифра",
+    noSign: "не знак",
+    lifted: "поднята",
+    digitsPanel: "Цифры из палочек.",
+  },
+} as const;
+
+/**
+ * What the panel says of a tap the rules refused, by their short code: a copy kept of no piece
+ * shaded, or of pieces kept already, and a stick laid where one lies; any other in general words.
+ */
+export function refusal(reason: string, lang: Language): string {
+  const w = words[lang];
+  if (reason === "none-picked") return w.nonePicked;
+  if (reason === "taken") return w.taken;
+  return reason === "kept" ? w.keptAlready : w.refused;
+}
+
+/** The panel's words that are no part's label, in a language. */
+export const said = (lang: Language) => words[lang];
+
+/** A piece, by its number: "Piece 2". */
+export const pieceLabel = (piece: number, lang: Language): string =>
+  `${words[lang].piece} ${piece}`;
+
+/** A point, by its name: "Point T". */
+export const pointLabel = (name: string, lang: Language): string => `${words[lang].point} ${name}`;
+
+/** A stretch of a line, by the points it joins: "Line T–P". */
+export const stretchLabel = (from: string, to: string, lang: Language): string =>
+  `${words[lang].stretch} ${from}–${to}`;
+
+/**
+ * A place of a lattice of sticks by its name as the scene gives it: "Stick 0.0-1.0" where the scene
+ * lays one, "Place 2.0-3.0" where it leaves the place empty, whatever lies there since.
+ */
+export const placeLabel = (name: string, given: boolean, lang: Language): string =>
+  `${given ? words[lang].stick : words[lang].place} ${name}`;
+
+/** A cell of a lattice of sticks by its part's top left point: "Cell 1.0". */
+export const cellLabel = (id: string, lang: Language): string =>
+  `${words[lang].cell} ${id.slice("cell-".length)}`;
+
+/** What an empty place shows: "empty", or "stick laid" once a stick lies there. */
+export const placeLook = (laid: boolean, lang: Language): string =>
+  laid ? words[lang].laid : words[lang].vacant;
+
+/** A thing of Pip's box, a number or a sum as its cell writes it: "Pip's box: 6". */
+export const itemLabel = (thing: number | string, lang: Language): string =>
+  `${words[lang].pip}: ${thing}`;
+
+/** A symbol of a text, by its place there from 1: "Digit 1", "Sign 2". */
+export const symbolLabel = (id: string, digit: boolean, lang: Language): string =>
+  `${digit ? words[lang].digit : words[lang].sign} ${id.slice(1)}`;
+
+/**
+ * A place of a symbol by its part as the scene names it: "Stick s1:top" where the text lays a
+ * stick there, "Place s1:middle" where it leaves the place empty, whatever lies there since.
+ */
+export const spotLabel = (part: string, given: boolean, lang: Language): string =>
+  placeLabel(part, given, lang);
+
+/** What a symbol shows: the digit or the sign its sticks read as, "reads 3", or "no digit". */
+export function symbolLook(reads: string | null, digit: boolean, lang: Language): string {
+  const w = words[lang];
+  if (reads === null) return digit ? w.noDigit : w.noSign;
+  return `${w.reads} ${reads}`;
+}
+
+/**
+ * What a place of a symbol shows: "lifted" where its stick is the one lifted; "empty" where no
+ * stick lies; "stick laid" where one lies that the text left out; nothing where it lies as given.
+ */
+export function spotLook(lies: boolean, given: boolean, lifted: boolean, lang: Language): string {
+  const w = words[lang];
+  if (lifted) return w.lifted;
+  if (!lies) return w.vacant;
+  return given ? "" : w.laid;
+}
+
+/**
+ * A copy kept, by its pieces: "Copy: piece 2", "Copy: pieces 1, 2". The pieces follow a colon, so
+ * no language bends the word.
+ */
+export function copyLabel(copy: Copy, lang: Language): string {
+  const w = words[lang];
+  return `${w.copy}: ${copy.length === 1 ? w.one : w.many} ${copy.join(", ")}`;
+}
+
+/**
+ * What the line of figures the tutor shows says: each figure by its pieces, in their order,
+ * "figures: 1; 2; 1, 2".
+ */
+export const shownLook = (figures: readonly Copy[], lang: Language): string =>
+  `${words[lang].figures}: ${figures.map((figure) => figure.join(", ")).join("; ")}`;
+
+/** What the line of copies shows: how many are kept, "kept: 3". */
+export const keptLook = (count: number, lang: Language): string => `${words[lang].kept}: ${count}`;
+
+/**
+ * A band, by its colour after a colon: "Band: red" on pegs, "Shape: red" on dot paper. Both
+ * Russian nouns are feminine, as a gear is, so the colour agrees with either.
+ */
+export function bandLabel(color: Color, look: Look, lang: Language): string {
+  const w = words[lang];
+  return `${look === "pegs" ? w.band : w.shape}: ${gearColour(color, lang)}`;
+}
+
+/** A side of a band, by its number from the band's first corner: "Band: red, side 2". */
+export const sideLabel = (band: string, side: number, lang: Language): string =>
+  `${band}, ${words[lang].side} ${side}`;
+
+/**
+ * What a band checked shows to a screen reader: that it is checked, its square corners by their
+ * numbers, and the corner ringed where a corner breaks the square — "checked; square corners: 1,
+ * 2; corner 3 ringed".
+ */
+export function checkedLook(laid: Laid, lang: Language): string {
+  const w = words[lang];
+  return [
+    w.checked,
+    ...(laid.square.length === 0 ? [] : [`${w.squareCorners}: ${laid.square.join(", ")}`]),
+    ...(laid.breaks !== null && "corner" in laid.breaks
+      ? [`${w.corner} ${laid.breaks.corner} ${w.cornerRinged}`]
+      : []),
+  ].join("; ");
+}
+
+/**
+ * What a side of a band checked shows: its steps from peg to peg, "across 3", "across 1, down 1",
+ * and "ringed" where it is the side that breaks the square. The number follows its word, so no
+ * language bends the word.
+ */
+export function sideLook(side: Side, ringed: boolean, lang: Language): string {
+  const w = words[lang];
+  return [
+    ...(side.across === 0 ? [] : [`${w.across} ${side.across}`]),
+    ...(side.down === 0 ? [] : [`${w.down} ${side.down}`]),
+    ...(ringed ? [w.sideRinged] : []),
+  ].join(", ");
+}

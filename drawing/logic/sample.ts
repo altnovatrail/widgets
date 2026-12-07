@@ -1,0 +1,119 @@
+// The sample of scene vectors that the engines' tests play in WebKit and Firefox, where Chromium
+// plays every vector: a few vectors that between them still draw each thing any vector draws, so
+// that an engine's own way with SVG or with a touch shows on each thing at least once, at a
+// fraction of the time. The panel has no motion, so the sample is played once. What a vector draws
+// is read from its scene and the taps it plays, so a new member of the scene counts here with no
+// change.
+import { isObject } from "../../cores/json.js";
+import { logic } from "../../kinds/logic/index.js";
+import type { Scene } from "../../kinds/logic/kind.js";
+import { pairsSupposed, supposition } from "../../kinds/logic/suppose.js";
+
+/** A scene vector as far as the sample reads it. */
+export interface Sampled {
+  readonly scene: unknown;
+  readonly start?: unknown;
+  readonly sequences: readonly (readonly { readonly move: unknown; readonly state?: unknown }[])[];
+}
+
+/** The vectors of the sample, by their files in `kinds/logic/vectors/`. */
+export const SAMPLE: readonly string[] = [
+  "logic-cases.json",
+  "logic-lesson-fork.json",
+  "logic-lesson-key.json",
+  "logic-row-cases.json",
+  "who-has-what-castles-ravi.json",
+  "who-has-what-creature-sela.json",
+];
+
+/** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
+export const PLAYED_AT = 640;
+
+/**
+ * How a supposition played to a state ends, which the panel lays each its own way: the pairs break
+ * a clue, whose places or cells it rings; they leave a name with nothing, which the bar says; or
+ * every clue holds, and what follows is laid faded.
+ */
+function supposed(scene: Scene, move: unknown): string | undefined {
+  const pairs = pairsSupposed(scene, move);
+  if (typeof pairs === "string") return undefined;
+  const { breaks } = supposition(scene, pairs);
+  if (breaks === null) return "a supposition that holds";
+  return breaks.stranded === null
+    ? "a supposition that breaks a clue"
+    : "a supposition that leaves a name with nothing";
+}
+
+/** What the group what is: the places of a row, cards of creatures, or things. */
+const whatOf = (scene: Scene): string => {
+  if (scene.row !== null) return "places";
+  return scene.signs === null ? "things" : "creatures";
+};
+
+/** What the items of Pip's box are, beside its words. */
+function boxOf(scene: Scene): string {
+  if (scene.boxGroup === "card") return "cards of numbers";
+  return scene.boxGroup === "who" ? "names" : whatOf(scene);
+}
+
+/** What the slots a tap fills stand under: the places, the table's columns, or their members' tags. */
+function slotsUnder(scene: Scene): string {
+  if (scene.row !== null) return "places";
+  if (scene.fill === "who") return "names";
+  return scene.table ? "the table's columns" : whatOf(scene);
+}
+
+/**
+ * What a vector draws and plays, each thing a few words: the row of places or the table, by the
+ * count of its columns, three or fewer and four, which the sizes go by, and what stands at their
+ * heads; a name with a picture; a pair the scene gives; the line of pairs, under the table's
+ * columns, under names or under things; Pip's box by what it holds, and each of its options in
+ * words; the form of the goal; each tap it plays to a state — a member put in a slot by the
+ * slot's group, one in place of another, a choice, a choice in place of another and one let go —;
+ * and each supposition it plays to a state, which the engines make by its handle, by how it ends.
+ * A vector the kind does not take or with no start draws nothing.
+ */
+export function things(vector: Sampled): ReadonlySet<string> {
+  const found = new Set<string>();
+  if (vector.start === undefined) return found;
+  const read = logic.read(vector.scene);
+  if (!read.ok) return found;
+  const scene = read.scene;
+  const what = whatOf(scene);
+  const wide = scene.what.length >= 4 ? "four" : "up to three";
+  if (scene.row !== null) found.add("a row of places");
+  if (scene.table) found.add(`a table of ${wide} ${what}`);
+  if (scene.who.some((name) => name.picture !== undefined)) found.add("a name with a picture");
+  if (scene.given.size > 0) found.add("a pair given");
+  if (scene.fill !== null) found.add(`slots under ${slotsUnder(scene)}`);
+  found.add(`Pip's box of ${boxOf(scene)}`);
+  for (const word of scene.words.keys()) found.add(`the option ${word}`);
+  if (scene.question !== null) found.add(`goal ${Object.keys(scene.question)[0] ?? ""}`);
+  for (const sequence of vector.sequences) {
+    let chosen: unknown = null;
+    let pairs: Readonly<Record<string, unknown>> = {};
+    for (const step of sequence) {
+      if (!isObject(step.state) || !isObject(step.move)) continue;
+      const move = step.move;
+      if ("choose" in move) {
+        if (step.state.chosen === null) found.add("a choice let go");
+        else found.add(chosen === null ? "choose" : "choose in place of another");
+      }
+      if ("suppose" in move) {
+        const end = supposed(scene, move.suppose);
+        if (end !== undefined) found.add(end);
+      }
+      if (isObject(move.fill)) {
+        found.add(`fill a slot of ${scene.fill === "who" ? "a name" : "a thing or a place"}`);
+        const { at, thing } = move.fill;
+        const held = Object.entries(pairs).some(([name, member]) =>
+          scene.fill === "who" ? name === at && member !== thing : member === at && name !== thing,
+        );
+        if (held) found.add("fill in place of another");
+      }
+      chosen = step.state.chosen;
+      pairs = isObject(step.state.pairs) ? step.state.pairs : {};
+    }
+  }
+  return found;
+}

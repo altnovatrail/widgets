@@ -1,0 +1,77 @@
+{
+  "description": "What the schema allows and the kind refuses of dice: die a shows 6 dots on top and 1 on the front, which make 7, two faces across; die b's bottom is given twice; a flat face of a die the scene lacks; and the goal asks the dots of a flat face whose dots are laid. A flat face of die a has the die's error alone.",
+  "scene": {
+    "dice": [
+      {
+        "id": "a",
+        "top": 6,
+        "front": 1,
+        "right": 3
+      },
+      {
+        "id": "b",
+        "top": 2,
+        "front": 3,
+        "right": 1
+      }
+    ],
+    "faces": [
+      {
+        "id": "x",
+        "of": "b",
+        "face": "bottom",
+        "label": "bottom",
+        "dots": true
+      },
+      {
+        "id": "y",
+        "of": "b",
+        "face": "bottom",
+        "label": "bottom"
+      },
+      {
+        "id": "z",
+        "of": "a",
+        "face": "bottom",
+        "label": "bottom"
+      },
+      {
+        "id": "w",
+        "of": "c",
+        "face": "back",
+        "label": "back"
+      }
+    ],
+    "box": [
+      {
+        "number": 5
+      }
+    ],
+    "goal": {
+      "opposite": "x"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/dice/0",
+        "message": "three faces of a die: no two alike, and no two that make 7"
+      },
+      {
+        "path": "/faces/1",
+        "message": "this face of the die is given twice"
+      },
+      {
+        "path": "/faces/3/of",
+        "message": "a die in view, its three faces in sight"
+      },
+      {
+        "path": "/goal/opposite",
+        "message": "a flat face with \"?\": its dots are asked"
+      }
+    ]
+  }
+}

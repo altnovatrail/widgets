@@ -1,0 +1,41 @@
+{
+  "description": "The bracelet of six red beads by turns with white ones, asked as a ring holding 5 red beads: the part continued round the ring of 12 puts 6 there, so the kind refuses the goal.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "white": {
+          "bead": "white"
+        }
+      },
+      "holds": ["red", "white", "red", "white", "red", null, "red", null, "red", null, "red", null],
+      "box": ["red", "white"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "places": {
+          "red": 5
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/places",
+        "message": "a ring whose part, continued round it, puts the count given of the thing there, not 6"
+      }
+    ]
+  }
+}

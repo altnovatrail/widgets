@@ -1,0 +1,167 @@
+{
+  "description": "The task rows-and-columns-shapes-four: a red circle, a blue square, a green triangle and a yellow star once in each row and each column of a square of 4 by 4, the \"?\" on A4. Its row gives the circle and its column the triangle, which leaves the square and the star; the square goes on A2, in the row of the \"?\", so the star goes there, the task's key. A fill of the \"?\" with the square, the task's trap of a stop at two that fit, meets nothing; with the star it meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "circle": {
+          "shape": "circle",
+          "color": "red"
+        },
+        "square": {
+          "shape": "square",
+          "color": "blue"
+        },
+        "triangle": {
+          "shape": "triangle",
+          "color": "green"
+        },
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        }
+      },
+      "holds": {
+        "A1": "circle",
+        "B2": "star",
+        "C2": "circle",
+        "C3": "square",
+        "C4": "triangle",
+        "D2": "triangle"
+      },
+      "asked": "A4"
+    },
+    "operations": {
+      "fill": {
+        "box": ["circle", "square", "triangle", "star"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "A4",
+            "thing": "square"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A4": "square"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A4",
+            "thing": "star"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A4": "star"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-star"],
+    "asks": "parts",
+    "witness": {
+      "at": "A4",
+      "steps": [
+        {
+          "cell": "A2",
+          "lost": ["circle", "triangle", "star"],
+          "left": ["square"],
+          "by": ["row-A", "column-2"]
+        },
+        {
+          "cell": "A3",
+          "lost": ["circle", "square"],
+          "left": ["triangle", "star"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "A4",
+          "lost": ["circle", "square", "triangle"],
+          "left": ["star"],
+          "by": ["row-A", "column-4"]
+        },
+        {
+          "cell": "A3",
+          "lost": ["star"],
+          "left": ["triangle"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B1",
+          "lost": ["circle", "star"],
+          "left": ["square", "triangle"],
+          "by": ["row-B", "column-1"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["square", "triangle", "star"],
+          "left": ["circle"],
+          "by": ["row-B", "column-3"]
+        },
+        {
+          "cell": "B4",
+          "lost": ["circle", "triangle", "star"],
+          "left": ["square"],
+          "by": ["row-B", "column-4"]
+        },
+        {
+          "cell": "B1",
+          "lost": ["square"],
+          "left": ["triangle"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C1",
+          "lost": ["circle", "square", "triangle"],
+          "left": ["star"],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "D1",
+          "lost": ["circle", "triangle", "star"],
+          "left": ["square"],
+          "by": ["row-D", "column-1"]
+        },
+        {
+          "cell": "D3",
+          "lost": ["circle", "square", "triangle"],
+          "left": ["star"],
+          "by": ["row-D", "column-3"]
+        },
+        {
+          "cell": "D4",
+          "lost": ["square", "triangle", "star"],
+          "left": ["circle"],
+          "by": ["row-D"]
+        }
+      ]
+    }
+  }
+}

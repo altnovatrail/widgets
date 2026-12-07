@@ -1,0 +1,30 @@
+{
+  "description": "A thing whose blocks is false: a thing blocks, or leaves the member out.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2,
+      "things": {
+        "pebble": {
+          "picture": "rock",
+          "blocks": false
+        }
+      },
+      "holds": {
+        "A1": "pebble"
+      }
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/things/pebble/blocks",
+        "message": "true, or left out"
+      }
+    ]
+  }
+}

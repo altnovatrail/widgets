@@ -1,0 +1,229 @@
+// The words of the panel of bars in the interface language: the parts' labels for a screen reader
+// and the log of calls — a group by its label or its holder, a thing with its parts, one behind a
+// fence, a head over it, a thing of a row added or moved there, the bar of the whole and each of
+// its cells by the part it counts, a cell past its end, the gap between two cells, the buttons that
+// add a thing or grow a head —, the panel's name and its keys, what it says after a tap that adds
+// or grows, why the rules refused one, and what the solver's showings say of a part. A group's
+// label and an option's are said as the scene gives them. A language it lacks falls back to English.
+
+import type { Holder, PartName } from "../../kinds/bars/scene.js";
+import type { Picture } from "../../kinds/line/things.js";
+import { type Language, thingName } from "../line/text.js";
+import type { Came } from "./layout.js";
+
+export { type Language, language } from "../line/text.js";
+
+/** A noun for one, and for two to four: a part counts four at most. */
+type Noun = readonly [one: string, few: string];
+
+const words = {
+  en: {
+    panel: "Things and their parts.",
+    rows: "Rows of things.",
+    keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
+    refused: "That tap is not allowed.",
+    "too-many": "Twenty things are as many as the panel holds.",
+    "no-heads": "Every head has grown already.",
+    inGroup: "things",
+    grown: "grown",
+    filled: "Filled",
+    of: "of",
+    group: "Group",
+    hidden: "behind the fence",
+    head: "head",
+    whole: "bar",
+    cell: "cell",
+    over: "over",
+    between: "between",
+    and: "and",
+    add: "add",
+    grow: "grow",
+    chosen: "chosen",
+    counted: "counted",
+    step: "step",
+    answer: "answer",
+    paired: "paired",
+    leftOver: "left over",
+    came: { added: "added", moved: "moved" } satisfies Record<Came, string>,
+    more: "{n} more",
+    parts: {
+      leg: ["leg", "legs"],
+      wheel: ["wheel", "wheels"],
+      ear: ["ear", "ears"],
+    } satisfies Record<PartName, Noun>,
+    // What a cell of the bar counts: Pip knits a sock for every leg.
+    cells: { leg: "sock", wheel: "wheel", ear: "ear" } satisfies Record<PartName, string>,
+    holders: {
+      basket: "Basket",
+      box: "Box",
+      fence: "Fence",
+      jar: "Jar",
+      pen: "Pen",
+      plate: "Plate",
+      pond: "Pond",
+      tree: "Tree",
+      yard: "Yard",
+    } satisfies Record<Holder, string>,
+  },
+  ru: {
+    panel: "Вещи и их части.",
+    rows: "Ряды вещей.",
+    keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
+    refused: "Так коснуться нельзя.",
+    "too-many": "Больше двадцати вещей не поместится.",
+    "no-heads": "Все головы уже выросли.",
+    inGroup: "вещей",
+    grown: "выросло",
+    filled: "Заполнено",
+    of: "из",
+    group: "Группа",
+    hidden: "за забором",
+    head: "голова",
+    whole: "полоса",
+    cell: "клетка",
+    over: "лишняя",
+    between: "между",
+    and: "и",
+    add: "добавить",
+    grow: "дорастить",
+    chosen: "выбран",
+    counted: "счёт",
+    step: "шаг",
+    answer: "ответ",
+    paired: "в паре",
+    leftOver: "без пары",
+    came: { added: "из добавленных", moved: "из перенесённых" } satisfies Record<Came, string>,
+    more: "ещё {n}",
+    parts: {
+      leg: ["нога", "ноги"],
+      wheel: ["колесо", "колеса"],
+      ear: ["ухо", "уха"],
+    } satisfies Record<PartName, Noun>,
+    cells: { leg: "носок", wheel: "колесо", ear: "ухо" } satisfies Record<PartName, string>,
+    holders: {
+      basket: "Корзина",
+      box: "Коробка",
+      fence: "Забор",
+      jar: "Банка",
+      pen: "Загон",
+      plate: "Тарелка",
+      pond: "Пруд",
+      tree: "Дерево",
+      yard: "Двор",
+    } satisfies Record<Holder, string>,
+  },
+} as const;
+
+/** The panel's words that are no part's label, in a language. */
+export const said = (lang: Language) => words[lang];
+
+/** A count of parts with its noun: "4 legs", "1 ear", "2 колеса". */
+export function partsSaid(count: number, part: PartName, lang: Language): string {
+  const [one, few] = words[lang].parts[part];
+  return `${count} ${count === 1 ? one : few}`;
+}
+
+/** A thing's name, as the line's set names its picture. */
+export const pictureName = (picture: Picture, lang: Language): string =>
+  thingName({ picture }, lang);
+
+/** What a group is called: its label where the scene gives one, else its holder, else its ID. */
+export function groupName(
+  group: { readonly id: string; readonly label: string | null; readonly holder: Holder | null },
+  lang: Language,
+): string {
+  if (group.label !== null) return group.label;
+  if (group.holder !== null) return words[lang].holders[group.holder];
+  return `${words[lang].group} ${group.id}`;
+}
+
+/**
+ * A thing as it stands: "dog, 4 legs"; "head, 2 legs" over a fence, its kind told by its parts
+ * alone; "behind the fence" where a fence hides it, so its kind is not told; "cupcake, added" or
+ * "duck, moved" in a row, where it came past what the scene gives its group.
+ */
+export function thingLabel(
+  thing: {
+    readonly picture: Picture;
+    readonly parts: number | null;
+    readonly part: PartName | null;
+  },
+  as: { readonly hidden: boolean; readonly head: boolean },
+  lang: Language,
+  came: Came | null = null,
+): string {
+  if (as.hidden) return words[lang].hidden;
+  const name = as.head ? words[lang].head : pictureName(thing.picture, lang);
+  if (came !== null) return `${name}, ${words[lang].came[came]}`;
+  return thing.parts === null || thing.part === null
+    ? name
+    : `${name}, ${partsSaid(thing.parts, thing.part, lang)}`;
+}
+
+/** The bar of the whole: "bar, 14". */
+export const wholeLabel = (whole: number, lang: Language): string =>
+  `${words[lang].whole}, ${whole}`;
+
+/**
+ * A cell of the bar by its number, by the part every thing of the scene counts — "sock 3", as Pip
+ * knits a sock for every leg —, or "cell 3" where the things count parts of two names.
+ */
+export const cellLabel = (n: number, part: PartName | null, lang: Language): string =>
+  `${part === null ? words[lang].cell : words[lang].cells[part]} ${n}`;
+
+/** A cell past the bar's end. */
+export const overLabel = (lang: Language): string => words[lang].over;
+
+/** The gap between two neighbouring cells: "between 4 and 5". */
+export const gapLabel = (from: number, lang: Language): string =>
+  `${words[lang].between} ${from} ${words[lang].and} ${from + 1}`;
+
+/** The button that puts a thing into a group: "add: duck". */
+export const addLabel = (picture: Picture, lang: Language): string =>
+  `${words[lang].add}: ${pictureName(picture, lang)}`;
+
+/** The button that grows a head: "grow: +2 legs". */
+export const growLabel = (more: number, part: PartName, lang: Language): string =>
+  `${words[lang].grow}: +${partsSaid(more, part, lang)}`;
+
+/** Why the rules refused a tap, by their short code: past twenty things, every head grown. */
+export function refusal(reason: string, lang: Language): string {
+  if (reason === "too-many" || reason === "no-heads") return words[lang][reason];
+  return words[lang].refused;
+}
+
+/**
+ * What a group holds after a tap that adds or grows, and how far the bar is filled where it fills:
+ * "Fence, things: 5. Filled: 14 of 14." or "Fence, grown: 2. Filled: 16 of 16.".
+ */
+export function heldSaid(
+  group: string,
+  held: { readonly grown: boolean; readonly count: number },
+  bar: { readonly filled: number; readonly whole: number } | null,
+  lang: Language,
+): string {
+  const w = words[lang];
+  const said = `${group}, ${held.grown ? w.grown : w.inGroup}: ${held.count}.`;
+  if (bar === null) return said;
+  return `${said} ${w.filled}: ${bar.filled} ${w.of} ${bar.whole}.`;
+}
+
+/** What a thing the solver's count in steps reaches says: "counted 6". */
+export const countedLook = (count: number, lang: Language): string =>
+  `${words[lang].counted} ${count}`;
+
+/** What a cell of the bar the solver's count in steps is written under says: "step 4". */
+export const stepLook = (count: number, lang: Language): string => `${words[lang].step} ${count}`;
+
+/**
+ * What a part the solver's answer lies on says: "answer"; a group the answer's things are laid
+ * faded in, "answer, 5 more".
+ */
+export const answerLook = (more: number, lang: Language): string =>
+  more === 0
+    ? words[lang].answer
+    : `${words[lang].answer}, ${words[lang].more.replace("{n}", String(more))}`;
+
+/** What a thing the solver pairs says: "paired"; one left over with no pair, "left over". */
+export const pairLook = (over: boolean, lang: Language): string =>
+  over ? words[lang].leftOver : words[lang].paired;

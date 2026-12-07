@@ -1,0 +1,53 @@
+{
+  "description": "An invalid scene of parts of one shape: given sides that are no side between two cells, one beside a hole and one named twice; and a goal of one part, a flag that is no true or false, and things to share on a sheet that holds none. The kind names every error by its JSON Pointer and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "holes": ["B2"]
+    },
+    "operations": {
+      "cut": {
+        "sides": ["v1:A", "v1:A", "v1:B", "v5:A"]
+      }
+    },
+    "goal": {
+      "parts_alike": {
+        "parts": 1,
+        "flip": "no",
+        "things": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/cut/sides/1",
+        "message": "a side named twice"
+      },
+      {
+        "path": "/operations/cut/sides/2",
+        "message": "a side beside a hole or on a wall, which no cut parts"
+      },
+      {
+        "path": "/operations/cut/sides/3",
+        "message": "a side between two cells of the sheet, as v2:B"
+      },
+      {
+        "path": "/goal/parts_alike/parts",
+        "message": "a whole number from 2 to 676"
+      },
+      {
+        "path": "/goal/parts_alike/flip",
+        "message": "true or false"
+      },
+      {
+        "path": "/goal/parts_alike/things",
+        "message": "the sheet holds no thing, so no part has one to share"
+      }
+    ]
+  }
+}

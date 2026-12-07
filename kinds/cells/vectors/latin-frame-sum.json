@@ -1,0 +1,51 @@
+{
+  "description": "A frame whose cells the sheet fills whole with numbers that add up to another sum is refused at the goal: 1 and 2 in a frame of 5.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "one": {
+          "card": 1
+        },
+        "two": {
+          "card": 2
+        },
+        "three": {
+          "card": 3
+        }
+      },
+      "holds": {
+        "A1": "one",
+        "A2": "two"
+      },
+      "asked": "B2",
+      "frames": [
+        {
+          "id": "f1",
+          "cells": ["A1", "A2"],
+          "sum": 5
+        }
+      ]
+    },
+    "operations": {
+      "fill": {
+        "box": ["one", "two", "three"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/latin",
+        "message": "the frame f1 holds 3, not 5"
+      }
+    ]
+  }
+}

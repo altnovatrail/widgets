@@ -1,0 +1,44 @@
+{
+  "description": "The task clocks-bean-soak-earlier: Sami takes the seeds out at the time on the clock, half past 5, after 2 hours in water. The key is half past 3, two hops back.",
+  "scene": {
+    "dial": { "face": "numbers", "clocks": [{ "id": "A", "time": "5:30" }], "rows": [["A"]] },
+    "operations": { "hop": { "clocks": ["A"] } },
+    "goal": { "earlier": { "from": "A", "hours": [2] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "A": 0 } }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": -1 } },
+        "state": { "hops": { "A": -1 } },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": -1 } },
+        "state": { "hops": { "A": -2 } },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": -2 } },
+        "state": { "hops": { "A": -2 } },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [3, 30],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [5, 30],
+      "by": -2,
+      "lands": [4, 3],
+      "time": [3, 30],
+      "long": 6,
+      "short": [3, 4]
+    }
+  }
+}

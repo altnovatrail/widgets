@@ -1,0 +1,316 @@
+/* The panel of bars: the groups on their holders' backdrops, a thing's picture and the strip of its
+   parts, each cell of the strip on a light ground with a hairline; a group's label in the ink; the
+   buttons under a group, «+» or «+2» beside a picture; past a hairline the bar of the whole, each
+   cell white with a hairline edge and its number small under it, a cell past the end dashed; what
+   a state lays — each cell filled in its group's tint, a cell past the end in the tint and dashed,
+   the count in steps under a cell in violet, the option chosen ringed —; in rows, a thing added or
+   moved on its tint, a place left as a faint dashed ring, the stroke under a group's run with its
+   label, a thing chosen to move on a violet disc; the options as pills; the
+   solver's showings in green — things faded, a count in a badge, steps under cells, parts ringed —;
+   the marks over them — a lesson's parts and its next tap, the tutor's highlights and the keys'
+   cursor —; the line under the panel that says why a tap was refused; and the skeleton the
+   document shows before its first frame. The light theme and the dark one are chosen by
+   data-theme on the root, which init and settings set. No font is fetched: the system's own faces
+   serve. */
+@import "../things.css";
+@import "../holders.css";
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5d6862;
+  --hair: #8a948e;
+  --track: #8a948e;
+  --strip: #f1efe8;
+  --button: #eef0ea;
+  --tint-1: #f2b37a;
+  --tint-2: #8fb8ee;
+  --tint-3: #93d0a6;
+  --tint-4: #e7a5cf;
+  --added: #f6d58a;
+  --moved: #a9d3f5;
+  --violet: #6844d4;
+  --blue: #0071e3;
+  --red: #d23f2a;
+  --amber: #d9881a;
+  --green: #1d7a52;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --hair: #7d8882;
+  --track: #7d8882;
+  --strip: #2a302d;
+  --button: #2a322e;
+  --tint-1: #a8663a;
+  --tint-2: #3f6aa6;
+  --tint-3: #3f8a5c;
+  --tint-4: #9a4f83;
+  --added: #7a5a1e;
+  --moved: #2f5a80;
+  --violet: #a98cff;
+  --blue: #4f9bff;
+  --red: #ff7a5f;
+  --amber: #ffb04a;
+  --green: #3fae7a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* Before init the theme is unknown, so the host's page shows through. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms; the
+   keys' cursor is its own mark, so the panel shows no outline of focus, a click's either, which
+   Chromium draws round an SVG it focuses by the pointer. */
+.bars {
+  display: block;
+}
+.bars svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.bars svg:focus {
+  outline: none;
+}
+/* A cell of a thing's strip, its part's figure stamped over it. */
+.strip {
+  fill: var(--strip);
+  stroke: var(--hair);
+  stroke-width: 0.75px;
+}
+.group-label {
+  fill: var(--ink);
+  font-weight: 600;
+}
+/* The buttons under a group. */
+.button {
+  fill: var(--button);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.button-face {
+  fill: var(--ink);
+  font-weight: 700;
+}
+/* The bar of the whole past its hairline: each cell white with a hairline edge, its number small
+   under it; a cell past the end dashed, its number muted. */
+.rule {
+  fill: var(--hair);
+}
+.cell {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.cell.over {
+  fill: none;
+  stroke: var(--red);
+  stroke-dasharray: 3 2;
+}
+.cell-number {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.cell-number.over {
+  fill: var(--muted);
+}
+/* What a state lays: a cell filled in its group's tint, past the end dashed over the tint; the
+   count in steps under a cell; the option chosen ringed. */
+.tint-1 {
+  fill: var(--tint-1);
+}
+.tint-2 {
+  fill: var(--tint-2);
+}
+.tint-3 {
+  fill: var(--tint-3);
+}
+.tint-4 {
+  fill: var(--tint-4);
+}
+.tint.over {
+  opacity: 0.6;
+}
+.step {
+  fill: var(--violet);
+  font-weight: 700;
+}
+/* Rows: a thing added or moved on its tint, the places things left, a group's run in a row by
+   kind, the thing a tap has chosen to move. */
+.came.added {
+  fill: var(--added);
+}
+.came.moved {
+  fill: var(--moved);
+}
+.place-left {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1.25px;
+  stroke-dasharray: 3 3;
+  opacity: 0.7;
+}
+.run {
+  fill: var(--muted);
+}
+.run-label {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.picked {
+  fill: var(--violet);
+  opacity: 0.35;
+}
+/* The options, pills of the scene's labels. */
+.option {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.option-face {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.option-chosen {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3px;
+}
+/* The solver's showings, in its green: a thing of the answer faded, its picture and its strip; the
+   running count at a thing's corner in a badge, the count in steps under a cell; a line between a
+   thing and its pair; a part of the answer and a thing left over ringed. */
+.faded {
+  opacity: 0.4;
+}
+.shown-badge {
+  fill: var(--surface);
+  stroke: var(--green);
+  stroke-width: 1.25px;
+}
+.shown-count,
+.shown-step {
+  fill: var(--green);
+  font-weight: 700;
+}
+.shown-pair {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+.mark.answer,
+.mark.over {
+  stroke: var(--green);
+}
+/* The marks on a part: what points at the part — a lesson's mark, its next tap, the tutor's
+   highlight —, told apart by colour and dashes, the highlight's shifted into the gaps of the
+   lesson's; and the keys' cursor. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+  stroke-dashoffset: 5;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* Why the rules refused a tap, under the panel, in a line whose room stays while nothing is said. */
+.bar-said {
+  min-height: 1.6em;
+  margin: 0;
+  padding: 0 12px 6px;
+  color: var(--red);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.bar-said[hidden] {
+  display: none;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid: shapes that suit either theme. */
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}

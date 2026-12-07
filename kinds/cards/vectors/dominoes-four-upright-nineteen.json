@@ -1,0 +1,51 @@
+{
+  "description": "dominoes-four-upright-nineteen: four tiles upright, 5|1, 2|cloud, 3|3, 0|4, 19 dots in all; 18 in sight, so the cloud hides 1.",
+  "scene": {
+    "groups": [
+      {
+        "id": "tiles",
+        "upright": true,
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [5, 1]
+          },
+          {
+            "id": "t2",
+            "tile": [2, "cloud"]
+          },
+          {
+            "id": "t3",
+            "tile": [3, 3]
+          },
+          {
+            "id": "t4",
+            "tile": [0, 4]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "cloud",
+      "total": 19
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "seen": 18,
+      "total": 19,
+      "clouds": ["half:t2:2"],
+      "dots": 1
+    }
+  }
+}

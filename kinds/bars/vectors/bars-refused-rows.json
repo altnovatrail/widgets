@@ -1,0 +1,53 @@
+{
+  "description": "A scene of rows the kind refuses, with every error at its place: a thing with parts, a bar beside the rows, and rows of kinds spread.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "swan": {
+          "picture": "swan"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "items": {
+            "duck": 2
+          }
+        },
+        {
+          "id": "b",
+          "items": {
+            "swan": 2
+          }
+        }
+      ],
+      "rows": "spread",
+      "by": "kind",
+      "whole": 4
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bars/whole",
+        "message": "no bar beside rows"
+      },
+      {
+        "path": "/bars/things/duck",
+        "message": "a thing of a row, no parts"
+      },
+      {
+        "path": "/bars/rows",
+        "message": "rows of kinds aligned"
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "description": "Options beside the goal of a strip, one of which shows a sheet: the goal tells an option by its operations and reads no sheet, so the kind refuses the scene at the option's sheet.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        }
+      },
+      "holds": {
+        "A3": "star"
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right", "right"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right"]
+          }
+        },
+        "sheet": {
+          "rows": 1,
+          "cols": 3
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "star"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options/1/sheet",
+        "message": "the goal strip_to tells an option by its operations and reads no sheet it shows"
+      }
+    ]
+  }
+}

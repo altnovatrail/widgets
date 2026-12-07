@@ -1,0 +1,32 @@
+{
+  "description": "A goal of a colour the bag lacks.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 2
+        }
+      ]
+    },
+    "moves": ["out"],
+    "goal": {
+      "unlucky": {
+        "k": 1,
+        "of": "blue"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/unlucky/of",
+        "message": "a colour of the bag"
+      }
+    ]
+  }
+}

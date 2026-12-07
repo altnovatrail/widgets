@@ -1,0 +1,55 @@
+{
+  "description": "Invalid options of the odd figure: B gives the polyomino two shapes, so no one figure, and C paints in place of a figure. The kind names each error with its option.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "A3", "B2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2"], ["A1", "B1", "B2"]]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "paint": {
+            "color": "red"
+          }
+        }
+      }
+    ],
+    "goal": {
+      "odd_shape": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/odd_shape",
+        "message": "with the option b, the operation polyomino gives one shape, the figure an option shows"
+      },
+      {
+        "path": "/goal/odd_shape",
+        "message": "with the option c, the scene allows no operation polyomino, so no figure is given"
+      }
+    ]
+  }
+}

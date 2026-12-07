@@ -1,0 +1,227 @@
+{
+  "description": "The task who-has-what-hat-scarf-umbrella, which the lesson's stage Сам names: Yuki, Oskar and Priya pick a hat, a scarf and an umbrella; Oskar picks the scarf, Yuki not the umbrella. The goal asks Priya's thing, the umbrella, the box the task's options in their order. The learner may fill the pairs, a thing in the slot beside each name: every name with its thing and every clue held meets the goal, as the umbrella chosen does; the hat on Yuki and the umbrella on Oskar do not, and the words go in no slot.",
+  "scene": {
+    "who": [
+      {
+        "id": "yuki",
+        "name": "Yuki"
+      },
+      {
+        "id": "oskar",
+        "name": "Oskar"
+      },
+      {
+        "id": "priya",
+        "name": "Priya"
+      }
+    ],
+    "what": [
+      {
+        "id": "hat",
+        "picture": "hat"
+      },
+      {
+        "id": "scarf",
+        "picture": "scarf"
+      },
+      {
+        "id": "umbrella",
+        "picture": "umbrella"
+      }
+    ],
+    "clues": [
+      {
+        "id": "oskar-scarf",
+        "who": "oskar",
+        "has": "scarf"
+      },
+      {
+        "id": "yuki-no-umbrella",
+        "who": "yuki",
+        "not": "umbrella"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nothing"
+    },
+    "box": ["hat", "scarf", "untold", "umbrella", "none"],
+    "operations": {
+      "fill": {
+        "into": "who"
+      }
+    },
+    "goal": {
+      "match": {
+        "what": "priya"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "yuki",
+            "thing": "umbrella"
+          }
+        },
+        "state": {
+          "pairs": {
+            "yuki": "umbrella"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "oskar",
+            "thing": "scarf"
+          }
+        },
+        "state": {
+          "pairs": {
+            "oskar": "scarf",
+            "yuki": "umbrella"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "priya",
+            "thing": "hat"
+          }
+        },
+        "state": {
+          "pairs": {
+            "oskar": "scarf",
+            "priya": "hat",
+            "yuki": "umbrella"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "yuki",
+            "thing": "hat"
+          }
+        },
+        "state": {
+          "pairs": {
+            "oskar": "scarf",
+            "yuki": "hat"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "priya",
+            "thing": "umbrella"
+          }
+        },
+        "state": {
+          "pairs": {
+            "oskar": "scarf",
+            "priya": "umbrella",
+            "yuki": "hat"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "priya",
+            "thing": "none"
+          }
+        },
+        "refused": "untold"
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "hat"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "hat"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "umbrella"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "umbrella"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "untold"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-umbrella"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "yuki",
+          "lost": ["umbrella"],
+          "left": ["hat", "scarf"],
+          "by": ["yuki-no-umbrella"]
+        },
+        {
+          "name": "oskar",
+          "lost": ["hat", "umbrella"],
+          "left": ["scarf"],
+          "by": ["oskar-scarf"]
+        },
+        {
+          "name": "yuki",
+          "lost": ["scarf"],
+          "left": ["hat"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "priya",
+          "lost": ["hat", "scarf"],
+          "left": ["umbrella"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

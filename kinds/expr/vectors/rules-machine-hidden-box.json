@@ -1,0 +1,79 @@
+{
+  "description": "The task rules-machine-hidden-box, \"Mila's machine hides what its box does. What does the box do?\" Its options laid as Pip's box, in their order: a wrong one chosen, then the key, which meets the goal; the key put on the box asked meets it too, and a card the box lacks is refused. The key is the box's operation as a signed number, its sign the operation's, read off the chain with no search.",
+  "scene": {
+    "chain": {
+      "ops": ["?"],
+      "tiles": [8, 14]
+    },
+    "box": ["+6", "-6", "+8", "+5", "+7"],
+    "goal": {
+      "op": "op-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "-6"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "-6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "+6"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "+6"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "op-1",
+            "card": "+6"
+          }
+        },
+        "state": {
+          "filled": {
+            "op-1": "+6"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "op-1",
+            "card": 3
+          }
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "tiles": [8, 14],
+      "ops": [6]
+    }
+  }
+}

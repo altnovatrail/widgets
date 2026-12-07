@@ -1,0 +1,113 @@
+{
+  "description": "The fork of the lesson on matchstick shapes, its second part: Pip's 3 laid anew, move one stick of the 3 to make a 5. The upper right stick moved to the upper left makes the 5 in one move, the state the lesson's step compares. The lower right stick moved to the lower left makes a 2, another digit. In the third sequence the 5 is made in two moves: the sticks read as the text, so the goal is met, and the state counts two, another state than the one the step compares.",
+  "scene": {
+    "text": "3",
+    "operations": {
+      "move": {}
+    },
+    "goal": {
+      "reach": {
+        "text": "5"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "symbols": {
+        "s1": ["bottom", "lower-right", "middle", "top", "upper-right"]
+      },
+      "moves": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s1:upper-right",
+            "to": "s1:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 1
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s1:lower-right",
+            "to": "s1:lower-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-left", "middle", "top", "upper-right"]
+          },
+          "moves": 1
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s1:upper-right",
+            "to": "s1:lower-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-left", "lower-right", "middle", "top"]
+          },
+          "moves": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s1:lower-left",
+            "to": "s1:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "move": {
+            "from": "s1:upper-right",
+            "to": "s1:upper-left"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "symbols": {
+          "s1": ["bottom", "lower-right", "middle", "top", "upper-left"]
+        },
+        "moves": 1
+      }
+    ]
+  }
+}

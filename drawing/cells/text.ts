@@ -1,6 +1,10 @@
 // The drawing's words in the interface language: the parts' labels for a screen reader and the
-// log of calls, its buttons, what it says of a move the rules refused, and what a lesson's step
-// shows of the solver. A language it lacks falls back to English.
+// log of calls, its buttons, what it says of a move the rules refused, what a lesson's step shows
+// of the solver, and the words of the flat panel. A language it lacks falls back to English.
+import type { Direction } from "../../kinds/cells/path.js";
+import type { Item } from "../../kinds/cells/strip.js";
+import type { CellThing } from "../../kinds/cells/things.js";
+import { thingName } from "../line/text.js";
 import type { Picture, Place } from "./picture.js";
 
 export type Language = "en" | "ru";
@@ -23,10 +27,13 @@ const pieces: Record<Language, Record<string, string>> = {
 const reasons: Record<Language, Record<string, string>> = {
   en: {
     hole: "Nothing lies on a hole.",
+    tile: "It covers a tile. Turn it and try again.",
     "no-cell": "There is no such cell on the sheet.",
     painted: "That cell is painted already.",
     wall: "A wall is in the way.",
-    blocked: "A hole is in the way.",
+    blocked: "A hole or a stone is in the way.",
+    stone: "Nothing steps on a stone.",
+    "not-an-option": "There is no such option.",
     "not-its-move": "The piece does not move there.",
     "no-piece": "The piece is not on the sheet.",
     "no-parity": "The count of the piece's moves is lost.",
@@ -50,6 +57,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-shape": "Those cells make no figure of the shapes here.",
     overlap: "Another figure lies there.",
     "all-laid": "Every figure is on the sheet already.",
+    laid: "That figure is on the sheet already.",
     "not-laid": "No figure lies on that cell.",
     "no-figures": "The figures are not on the sheet.",
     "no-rectangle": "The rectangle is not on the sheet.",
@@ -57,10 +65,13 @@ const reasons: Record<Language, Record<string, string>> = {
   },
   ru: {
     hole: "На дырку ничего не ложится.",
+    tile: "Она накрывает плитку. Поверни её и попробуй ещё раз.",
     "no-cell": "Такой клетки на листе нет.",
     painted: "Эта клетка уже закрашена.",
     wall: "Мешает стенка.",
-    blocked: "Мешает дырка.",
+    blocked: "Мешает дырка или камень.",
+    stone: "На камень не ступить.",
+    "not-an-option": "Такого варианта нет.",
     "not-its-move": "Фигура так не ходит.",
     "no-piece": "Фигуры нет на листе.",
     "no-parity": "Счёт ходов фигуры потерян.",
@@ -84,6 +95,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-shape": "Из этих клеток не сложить здешнюю фигуру.",
     overlap: "Там уже лежит фигура.",
     "all-laid": "Все фигуры уже на листе.",
+    laid: "Эта фигура уже на листе.",
     "not-laid": "На этой клетке нет фигуры.",
     "no-figures": "Фигур нет на листе.",
     "no-rectangle": "Прямоугольника нет на листе.",
@@ -148,10 +160,12 @@ const words = {
     counted: (n: number) =>
       n === 0 ? "This state is one of those counted." : `Moves to a state counted: ${n}`,
     noneCounted: "No state counted can be reached from here.",
+    readOff: "No move here gives the answer: it is read off the sheet.",
     best: (n: number) => (n === 0 ? "The best is reached." : `Moves to the best: ${n}`),
     metShort: "The goal is met, but its best can no longer be reached.",
     short: "The goal can still be met, but no longer at its best.",
     layered: "States by moves from the start",
+    still: "This sheet is only to look at: the counting is yours.",
   },
   ru: {
     undo: "Отменить",
@@ -212,10 +226,12 @@ const words = {
         ? "Это состояние — одно из тех, что считают."
         : `Ходов до состояния, которое считают: ${n}`,
     noneCounted: "Отсюда не достичь ни одного состояния, которое считают.",
+    readOff: "Ход здесь ответа не даст: его читают по листу.",
     best: (n: number) => (n === 0 ? "Лучшее достигнуто." : `Ходов до лучшего: ${n}`),
     metShort: "Цель достигнута, но лучшего уже не достичь.",
     short: "Цель ещё достижима, но уже не лучшим образом.",
     layered: "Состояния по числу ходов от начала",
+    still: "Этот лист — только чтобы смотреть: считать будешь ты.",
   },
 } as const;
 
@@ -284,7 +300,346 @@ export function refusal(reason: string, lang: Language, operation?: string): str
   return reasons[lang][`${operation} ${reason}`] ?? reasons[lang][reason] ?? words[lang].refused;
 }
 
+/**
+ * What the bar says while nothing else is said: on a sheet with no operation, that the sheet is
+ * only to look at, so that a tap which does nothing is not taken for a widget that does not work.
+ */
+export function rest(operations: ReadonlySet<string>, lang: Language): string {
+  return operations.size === 0 ? words[lang].still : "";
+}
+
+/** What a tap on a cell that plays no move found: how to go on with what it began. */
+export interface Tapped {
+  /** A cut was meant, but no side named. */
+  readonly how?: boolean;
+  /** A figure's first cell was taken. */
+  readonly began?: boolean;
+  /** A rectangle's first corner was taken. */
+  readonly cornered?: boolean;
+}
+
+/**
+ * What the bar says at a tap on a cell that plays no move: how to go on with what the tap began;
+ * else nothing new where words of the taps stand, as a figure's cells are tapped one by one, but
+ * the words at rest where the keys last said a cell's label, which the bar keeps no room for;
+ * `undefined` leaves the bar as it is.
+ */
+export function tapWords(tapped: Tapped, lang: Language, labelled: boolean): string | undefined {
+  const said = words[lang];
+  if (tapped.how === true) return said.cutHow;
+  if (tapped.began === true) return said.layHow;
+  if (tapped.cornered === true) return said.cornerHow;
+  return labelled ? "" : undefined;
+}
+
+/**
+ * The words the bar keeps room for, said or not: whatever a tap on the scene may bring — how to go
+ * on with an operation drawn by taps, and every refusal —, or on a sheet with no operation the
+ * words at rest. The row of words is as tall as the tallest of them at its width, so no tap lays
+ * the sheet lower under the finger before the next.
+ */
+export function room(operations: ReadonlySet<string>, lang: Language): readonly string[] {
+  const said = words[lang];
+  if (operations.size === 0) return [said.still];
+  return [
+    ...(operations.has("cut") ? [said.cutHow] : []),
+    ...(operations.has("polyomino") ? [said.layHow, said.layShift] : []),
+    ...(operations.has("rectangle") ? [said.cornerHow, said.cornerShift] : []),
+    said.refused,
+    ...Object.values(reasons[lang]),
+  ];
+}
+
 /** A row's letter, counted from 0. */
 export function rowLetter(row: number): string {
   return letters[row] as string;
+}
+
+/** The form of a Russian noun a count takes: one, two to four, and five or more. */
+const counted = (n: number, one: string, few: string, many: string): string => {
+  const [tens, units] = [n % 100, n % 10];
+  if (units === 1 && tens !== 11) return one;
+  return units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? few : many;
+};
+
+const flat = {
+  en: {
+    empty: "empty",
+    chosen: "chosen",
+    tile: (color: string) => `${color} tile`,
+    square: (color: string) => `${color} square`,
+    mark: (color: string, dot: boolean) => `${color} ${dot ? "dot" : "band"}`,
+    signs: { sun: "sun", star: "star", heart: "heart", diamond: "diamond" },
+    hole: (shape: string | undefined, cell: string) =>
+      `${shape === undefined ? "" : `${shape} `}hole at ${cell}`,
+    where: {
+      top: "top",
+      bottom: "bottom",
+      left: "left",
+      right: "right",
+      middle: "middle",
+      both: (row: string, col: string) => `${row} ${col}`,
+    },
+    mirror: (edge: string) => `mirror at the ${edge}`,
+    turn: "Turn a quarter, as clock hands go",
+    lie: (turn: number, mirrored: boolean) =>
+      [
+        ...(mirrored ? ["the card mirrored"] : []),
+        ...(turn === 0
+          ? []
+          : [
+              `the card ${["", "turned a quarter", "turned half round", "turned three quarters"][turn]}`,
+            ]),
+      ].join(", "),
+    result: (lie: string) => `the card as the goal asks, shown: ${lie}`,
+    under: (letter: string) => (letter === "" ? "under a piece" : `under the piece ${letter}`),
+    piece: (letter: string, squares: number) =>
+      `${letter === "" ? "piece" : letter}, ${squares} ${squares === 1 ? "square" : "squares"}`,
+    turned: ["", "turned a quarter", "turned half round", "turned three quarters"],
+    over: "turned over",
+    laid: "on the board",
+    laidOn: (letter: string) => (letter === "" ? "laid over the hole" : `laid over ${letter}`),
+    answer: "the answer",
+    shownOn: "shown over the hole",
+    shownUnder: (letter: string) =>
+      letter === "" ? "a piece shown over it" : `the piece ${letter} shown over it`,
+    pieces: (n: number, board: boolean) =>
+      `${n} ${n === 1 ? "piece" : "pieces"}${board ? " under it" : ", each drawn apart"}.`,
+    pieceHow: (turns: boolean) =>
+      `${turns ? "tap it again to turn it, " : ""}tap a cell to lay it there.`,
+    pieceFirst: "Tap a piece first.",
+    off: "The piece does not fit on the board there.",
+    arrows: { up: "up", left: "left", right: "right", down: "down" },
+    arrow: (n: number) => `arrow ${n}`,
+    framed: (n: number, frame: number) => `arrow ${n} of frame ${frame}`,
+    times: (n: number, arrows: string) => `${n} times: ${arrows}`,
+    option: (letter: string, arrows: string) => `option ${letter}: ${arrows}`,
+    cutOption: (letter: string, parts: number) =>
+      `${letter}, ${parts} ${parts === 1 ? "part" : "parts"}`,
+    side: (a: string, b: string) => `side between ${a} and ${b}`,
+    cut: "cut",
+    // The tones a showing tints the parts of the sheet in, in the order of the look's tones.
+    inPart: (tone: number) =>
+      `in the ${["orange", "blue", "green", "violet", "yellow", "pink", "teal", "grey"][tone] ?? ""} part`,
+    box: "Pip's box",
+    play: "Next arrow",
+    idle: "no arrow to play",
+    finger: "Pip's finger",
+    panel: (rows: number, cols: number) => `A sheet of ${rows} by ${cols} cells, seen from above.`,
+    keys: (writes: boolean, lays = false, fills = false) =>
+      `The arrow keys move among the parts a tap acts on; Enter or Space taps there${writes || lays || fills ? `, Escape lets the ${[...(writes ? ["arrow"] : []), ...(lays ? ["piece"] : []), ...(fills ? ["cell"] : [])].join(" or the ")} chosen go` : ""}.`,
+    picked: "tap an arrow of Pip's box to put it there.",
+    first: "Tap an empty arrow of the strip first.",
+    asked: "?",
+    filled: (thing: string) => `${thing}, filled`,
+    candidates: (things: readonly string[]) =>
+      things.length === 0 ? "nothing can go here" : `can take: ${things.join(", ")}`,
+    shownThing: (thing: string) => `${thing} shown`,
+    inLines: "in the row or the column of ?",
+    frame: (sum: number) => `frame, sum ${sum}`,
+    fillPicked: "tap a thing of Pip's box to put it here.",
+    fillFirst: "Tap a cell to fill first.",
+    refused: "That tap is not allowed.",
+    why: {
+      empty: "An arrow is still empty.",
+      done: "Every arrow is done.",
+      "off-sheet": "The next arrow leads off the sheet.",
+      hole: "The next arrow leads onto a hole.",
+      stone: "The next arrow leads onto a stone.",
+      wall: "A wall is in the way of the next arrow.",
+      shown: "The strip is only shown here: nothing plays it.",
+    },
+  },
+  ru: {
+    empty: "пусто",
+    chosen: "выбрано",
+    tile: (color: string) => `${color} плитка`,
+    square: (color: string) => `${color} клетка`,
+    mark: (color: string, dot: boolean) => `${color} ${dot ? "точка" : "полоса"}`,
+    signs: { sun: "солнце", star: "звезда", heart: "сердце", diamond: "ромб" },
+    hole: (shape: string | undefined, cell: string) =>
+      `дырка${shape === undefined ? "" : ` «${shape}»`} в ${cell}`,
+    where: {
+      top: "вверху",
+      bottom: "внизу",
+      left: "слева",
+      right: "справа",
+      middle: "в середине",
+      both: (row: string, col: string) => `${row} ${col}`,
+    },
+    mirror: (edge: string) =>
+      `зеркало ${({ top: "сверху", right: "справа", bottom: "снизу", left: "слева" } as Record<string, string>)[edge] ?? edge}`,
+    turn: "Повернуть на четверть по часовой стрелке",
+    lie: (turn: number, mirrored: boolean) =>
+      [
+        ...(mirrored ? ["карточка отражена"] : []),
+        ...(turn === 0
+          ? []
+          : [
+              `карточка ${["", "повёрнута на четверть", "повёрнута на пол-оборота", "повёрнута на три четверти"][turn]}`,
+            ]),
+      ].join(", "),
+    result: (lie: string) => `карточка, как просит задача, показана: ${lie}`,
+    under: (letter: string) => (letter === "" ? "под фигурой" : `под фигурой ${letter}`),
+    piece: (letter: string, squares: number) =>
+      `${letter === "" ? "фигура" : letter}, ${squares} ${counted(squares, "клетка", "клетки", "клеток")}`,
+    turned: ["", "повёрнута на четверть", "повёрнута на пол-оборота", "повёрнута на три четверти"],
+    over: "перевёрнута",
+    laid: "на доске",
+    laidOn: (letter: string) => (letter === "" ? "наложена на дыру" : `наложена на ${letter}`),
+    answer: "ответ",
+    shownOn: "показана на дыре",
+    shownUnder: (letter: string) =>
+      letter === "" ? "на ней показана фигура" : `на ней показана фигура ${letter}`,
+    pieces: (n: number, board: boolean) =>
+      `${n} ${counted(n, "фигура", "фигуры", "фигур")}${board ? " под ним" : ", каждая отдельно"}.`,
+    pieceHow: (turns: boolean) =>
+      `${turns ? "коснитесь её ещё раз, чтобы повернуть, " : ""}коснитесь клетки, чтобы положить её туда.`,
+    pieceFirst: "Сначала коснитесь фигуры.",
+    off: "Там фигура не помещается на доске.",
+    arrows: { up: "вверх", left: "влево", right: "вправо", down: "вниз" },
+    arrow: (n: number) => `стрелка ${n}`,
+    framed: (n: number, frame: number) => `стрелка ${n} рамки ${frame}`,
+    // A frame repeats its arrows 2 to 9 times: 2–4 раза, 5–9 раз.
+    times: (n: number, arrows: string) => `${n} ${n < 5 ? "раза" : "раз"}: ${arrows}`,
+    option: (letter: string, arrows: string) => `вариант ${letter}: ${arrows}`,
+    cutOption: (letter: string, parts: number) =>
+      `${letter}, ${parts} ${counted(parts, "часть", "части", "частей")}`,
+    side: (a: string, b: string) => `сторона между ${a} и ${b}`,
+    cut: "разрезана",
+    inPart: (tone: number) =>
+      `в ${["оранжевой", "голубой", "зелёной", "сиреневой", "жёлтой", "розовой", "бирюзовой", "серой"][tone] ?? ""} части`,
+    box: "Коробка Пипа",
+    play: "Следующая стрелка",
+    idle: "нет стрелки",
+    finger: "Палец Пипа",
+    panel: (rows: number, cols: number) => `Лист клеток ${rows} на ${cols}, вид сверху.`,
+    keys: (writes: boolean, lays = false, fills = false) =>
+      `Стрелки ведут по частям, которых можно коснуться; Enter или пробел касается там${writes || lays || fills ? `, Escape снимает выбор ${[...(writes ? ["стрелки"] : []), ...(lays ? ["фигуры"] : []), ...(fills ? ["клетки"] : [])].join(" или ")}` : ""}.`,
+    picked: "коснитесь стрелки в коробке Пипа, чтобы поставить её сюда.",
+    first: "Сначала коснитесь пустой стрелки полосы.",
+    asked: "?",
+    filled: (thing: string) => `заполнено: ${thing}`,
+    candidates: (things: readonly string[]) =>
+      things.length === 0 ? "сюда ничего не подходит" : `подходит: ${things.join(", ")}`,
+    shownThing: (thing: string) => `показано: ${thing}`,
+    inLines: "в ряду или столбце ?",
+    frame: (sum: number) => `рамка, сумма ${sum}`,
+    fillPicked: "коснитесь вещи в коробке Пипа, чтобы поставить её сюда.",
+    fillFirst: "Сначала коснитесь клетки, которую заполнить.",
+    refused: "Так коснуться нельзя.",
+    why: {
+      empty: "Есть ещё пустая стрелка.",
+      done: "Все стрелки пройдены.",
+      "off-sheet": "Следующая стрелка ведёт за край листа.",
+      hole: "Следующая стрелка ведёт на дырку.",
+      stone: "Следующая стрелка ведёт на камень.",
+      wall: "Следующей стрелке мешает стенка.",
+      shown: "Полосу здесь только показывают: её ничто не играет.",
+    },
+  },
+} as const;
+
+/** The words of the flat panel in a language. */
+export function flatWords(lang: Language): (typeof flat)[Language] {
+  return flat[lang];
+}
+
+/** A colour of the sheet in words, as a tile's label says it. */
+export const colorName = (color: string, lang: Language): string => colors[lang][color] ?? color;
+
+/**
+ * What the flat panel is, for a screen reader: its sheet by its rows and columns, where it lays
+ * one, and how many pieces lie under it or, with no sheet, apart.
+ */
+export function flatPanelSaid(
+  sheet: { readonly rows: number; readonly cols: number } | null,
+  pieces: number,
+  lang: Language,
+): string {
+  const said = flat[lang];
+  return [
+    ...(sheet === null ? [] : [said.panel(sheet.rows, sheet.cols)]),
+    ...(pieces === 0 ? [] : [said.pieces(pieces, sheet !== null)]),
+  ].join(" ");
+}
+
+/** What a tap on the flat panel says where it plays no move. */
+export type TapSaid =
+  | "picked"
+  | "first"
+  | "piece"
+  | "turned"
+  | "piece-first"
+  | "off"
+  | "fill-picked"
+  | "fill-first";
+
+/**
+ * What the flat panel says to a screen reader after a tap: of an arrow of the strip chosen, its
+ * label and how to fill it; of an arrow of the box tapped with none chosen, what to tap first; of a
+ * cell of a square chosen, its label and how to fill it, and of a thing of Pip's box tapped with no
+ * cell chosen, what to tap first; of a
+ * piece chosen, its label and how to lay it, of a piece turned, how it lies now, of a cell tapped
+ * with no piece chosen, what to tap first, and of a piece that would pass the board's sides, that
+ * it does; of a move the rules refuse, why — of the strip's next arrow in the panel's own words,
+ * of any other move, as a step of the piece or a figure laid, in the words the table says it in —;
+ * nothing of a move taken or of an arrow let go. The label is that of the part spoken of, with
+ * its look where it is a piece; a piece that lies one way alone is not said to turn.
+ */
+export function flatTapSaid(
+  tap: { readonly said?: TapSaid; readonly move?: { readonly [name: string]: unknown } },
+  label: string,
+  refused: string | undefined,
+  lang: Language,
+  turns = true,
+): string {
+  const said = flat[lang];
+  if (refused !== undefined) {
+    const [operation] = Object.keys(tap.move ?? {});
+    if (operation !== undefined && operation !== "strip") return refusal(refused, lang, operation);
+    const why: Readonly<Record<string, string>> = said.why;
+    return Object.hasOwn(why, refused) ? (why[refused] ?? said.refused) : said.refused;
+  }
+  if (tap.said === "picked") return `${label}: ${said.picked}`;
+  if (tap.said === "fill-picked") return `${label}: ${said.fillPicked}`;
+  if (tap.said === "fill-first") return said.fillFirst;
+  if (tap.said === "piece") return `${label}: ${said.pieceHow(turns)}`;
+  if (tap.said === "turned") return label;
+  if (tap.said === "piece-first") return said.pieceFirst;
+  if (tap.said === "off") return said.off;
+  return tap.said === "first" ? said.first : "";
+}
+
+/** What a thing in a cell is, in words: a line's name of its look, or a letter as it is. */
+export function flatThingName(thing: CellThing, lang: Language): string {
+  return "letter" in thing ? thing.letter : thingName(thing, lang);
+}
+
+/**
+ * The label of an arrow of the strip, by its item's place from 1: the place and what the scene
+ * gives there — an arrow, a frame's count and arrows —, the place alone where the arrow is the
+ * learner's to write, which the part's look says of the state.
+ */
+export function arrowLabel(at: number, item: Item, lang: Language): string {
+  const said = flat[lang];
+  return item === null ? said.arrow(at) : `${said.arrow(at)}, ${itemSaid(item, lang)}`;
+}
+
+/**
+ * An item of a strip in words: an arrow its direction, a frame its count and its arrows, an arrow
+ * left for the learner that it is empty.
+ */
+export function itemSaid(item: Item, lang: Language): string {
+  const said = flat[lang];
+  if (item === null) return said.empty;
+  return typeof item === "string"
+    ? said.arrows[item]
+    : said.times(item.repeat, item.arrows.map((arrow) => said.arrows[arrow]).join(", "));
+}
+
+/** The label of an arrow of a frame, by the frame's place on the strip and its own in the frame. */
+export function framedLabel(at: number, own: number, arrow: Direction, lang: Language): string {
+  const said = flat[lang];
+  return `${said.framed(own, at)}, ${said.arrows[arrow]}`;
 }

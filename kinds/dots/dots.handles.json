@@ -1,0 +1,309 @@
+{
+  "handles": [
+    {
+      "name": "highlight",
+      "description": "Highlight parts of the widget, by the IDs its parts carry, so that the learner looks there. A highlight stays until clear, until your next reply, or until its part changes.",
+      "inputSchema": {
+        "description": "The parts to highlight.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["parts"],
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "camera",
+      "description": "Turn the widget's camera to frame the parts named, by their IDs, or the whole widget where none are named. The state does not change.",
+      "inputSchema": {
+        "description": "The parts to frame; none for the whole widget.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "clear",
+      "description": "Take away every highlight and showing your calls laid on the widget. The state does not change.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "undo",
+      "description": "Bring back the widget's state from before its last change: the learner's last move, an earlier call of this reply, or the whole of an earlier reply of yours. Refused where there is no change to undo.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "reset",
+      "description": "Lay again the state the widget started from: the scene's own, or in a lesson the view of the step shown. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "pick",
+      "description": "Tap a piece of the drawing, as the learner would: a piece not shaded is shaded, a shaded one let go. The pieces shaded show one figure, which keep then keeps as a copy. Refused on a piece the drawing does not have, and on a scene that does not play pick. The learner can undo it.",
+      "inputSchema": {
+        "description": "The piece to tap.",
+        "type": "object",
+        "properties": {
+          "piece": {
+            "description": "A piece by its number, from 1, numbered by its middle from the left and then from the top: its part is \"piece-<n>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          }
+        },
+        "required": ["piece"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "keep",
+      "description": "Keep the pieces shaded as a copy, as a tap on the empty copy does: the copy goes into the line of copies, which lays the small ones first whatever order they were kept in, and the pieces are let go. A set of pieces that makes no figure is kept all the same. Refused where no piece is shaded, where those pieces are kept already, and on a scene that keeps no copies. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "drop",
+      "description": "Let a copy kept go, as a tap on it does. Refused where the state keeps no such copy, and on a scene that keeps no copies. The learner can undo it.",
+      "inputSchema": {
+        "description": "The copy to let go.",
+        "type": "object",
+        "properties": {
+          "copy": {
+            "description": "The copy by its pieces, ascending, as the state keeps it: its part is \"copy:<pieces>\", the pieces joined by dots.",
+            "type": "array",
+            "items": {
+              "description": "A piece of the copy, by its number.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24
+            },
+            "minItems": 1,
+            "maxItems": 24,
+            "uniqueItems": true
+          }
+        },
+        "required": ["copy"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "check",
+      "description": "Check bands, as a fork's option does: each band named has its sides laid with their steps from peg to peg, a small square in each square corner and a ring round the first side or corner that keeps it from being a square, in place of any band checked before; the very bands checked, named again, are let go. A tap on a band checks that band alone. Refused on a band the scene does not have, and on a scene that does not play check. The learner can undo it.",
+      "inputSchema": {
+        "description": "The bands to check.",
+        "type": "object",
+        "properties": {
+          "bands": {
+            "description": "The bands, by the IDs the scene gives them, each once; a band's part is \"band-<id>\", its side \"band-<id>:<n>\" from 1 at its first corner.",
+            "type": "array",
+            "items": {
+              "description": "A band's ID: kebab-case, at most 12 characters.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true
+          }
+        },
+        "required": ["bands"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "lay",
+      "description": "Lay a stick on an empty place, as the learner does by a tap on a lattice: the stick stays. On a text of digits, a stick more on a place of a symbol with none, as a fork's option of the mistake of adding one does and no tap does. Refused where a stick lies there, on what is no empty place of the lattice or no place of the text, and on a scene that does not play lay. The learner can undo it.",
+      "inputSchema": {
+        "description": "The place to lay a stick on.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The place, which is its part's ID.",
+            "oneOf": [
+              {
+                "description": "A place of a lattice: its two neighbouring points, each its steps across, a dot and its steps down, the one nearer the top left first, as \"2.0-3.0\".",
+                "type": "string",
+                "pattern": "^(0|[1-9]|1[0-2])\\.(0|[1-9]|1[0-2])-(0|[1-9]|1[0-2])\\.(0|[1-9]|1[0-2])$"
+              },
+              {
+                "description": "A place of a symbol of a text: the symbol by its place from 1, a colon and the place's name, as \"s1:lower-right\".",
+                "type": "string",
+                "pattern": "^s([1-8]):(top|upper-left|upper-right|middle|lower-left|lower-right|bottom|across|upright|upper|lower)$"
+              }
+            ]
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "move",
+      "description": "Move one stick of a text of digits, as the learner does by a tap that lifts it and a tap on its new place: from a place that holds a stick to an empty place of the same number. Refused where the first place holds no stick, the second is no place of the text or holds one, the two are not of one number — a sign's sticks are of none —, and on a scene that does not play move. The learner can undo it.",
+      "inputSchema": {
+        "description": "The stick's place and its new place.",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "The place the stick lies on, as \"s1:lower-left\": its part's ID.",
+            "type": "string",
+            "pattern": "^s([1-8]):(top|upper-left|upper-right|middle|lower-left|lower-right|bottom|across|upright|upper|lower)$"
+          },
+          "to": {
+            "description": "The empty place it goes to, as \"s1:lower-right\".",
+            "type": "string",
+            "pattern": "^s([1-8]):(top|upper-left|upper-right|middle|lower-left|lower-right|bottom|across|upright|upper|lower)$"
+          }
+        },
+        "required": ["from", "to"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose a thing of Pip's box, as the learner would by a tap on it: a number, or a sum by its ID; the very thing chosen, chosen again, is let go. Refused on a thing the box does not hold, and on a scene that does not play choose. The learner can undo it.",
+      "inputSchema": {
+        "description": "The thing to choose.",
+        "type": "object",
+        "properties": {
+          "thing": {
+            "description": "A thing of Pip's box: its part is \"box-<number>\", or \"box-<id>\" for a sum.",
+            "oneOf": [
+              {
+                "description": "A number of the box.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              {
+                "description": "A sum's ID: kebab-case, at most 12 characters.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12
+              }
+            ]
+          }
+        },
+        "required": ["thing"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_figures",
+      "description": "Show the figures the scene's goal counts, as the count in order lists them: under the panel, past a hairline, a line of copies in green, each the drawing small with one figure shaded — those made of so many pieces, or every figure, small ones first, where no size is given. It changes nothing; two showings of one reply lie together, and they stay until clear, your next reply or the next change of the state. Refused where the scene has no goal, where its goal counts no figures of a drawing — bands, sticks or digits —, and where no figure is made of so many pieces.",
+      "inputSchema": {
+        "description": "The size of the figures to show; none for every figure.",
+        "type": "object",
+        "properties": {
+          "size": {
+            "description": "How many pieces each figure shown is made of.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_shared",
+      "description": "Show the sticks shared: each stick that lies now, the scene's or laid, and is a side of two small squares whose four sides lie, ringed in green. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene with no sticks on a lattice, and where no stick is shared.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_squares",
+      "description": "Show the squares the scene's goal counts, as the sticks the scene gives make them: each whole square shaded in green, the small ones first and then the big ones, or the one of a number in that order. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, no sticks on a lattice, or a goal that counts no squares, and where no square is of that number.",
+      "inputSchema": {
+        "description": "The square to show; none for every square.",
+        "type": "object",
+        "properties": {
+          "square": {
+            "description": "The square's number, from 1, small squares first, in rows from the top.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_move",
+      "description": "Show the move that makes the answer on a text of digits: each stick in its new place in green, and its old place a ghost. Where the goal asks which thing one stick moved makes, the move that makes it from the text as given; where it asks a text to reach, as few moves as make it from the sticks as they lie now, a stick laid among them where the scene plays lay. It moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal or no text, where its goal is a count, where no move is left — the sticks read as the text already, or no move makes it —, and where the scene's ways to the text are past what the solver works out or the sticks lie off them.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer of the scene's goal, in green: a copy of every figure it counts in a line under the panel, or on a lattice each band that is the shape asked ringed along it; of sticks, the row asked continued on the empty places that hold it, or each whole square shaded; of digits, the move, as show_move lays it; and the count, or the thing one stick moved makes, framed in Pip's box, where the box holds it. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, where nothing is left to lay, and as show_move is on a text to reach.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    }
+  ]
+}

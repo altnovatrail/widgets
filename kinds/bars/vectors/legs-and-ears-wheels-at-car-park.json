@@ -1,0 +1,82 @@
+{
+  "description": "The task legs-and-ears-wheels-at-car-park: three cars, 4 wheels each, and a bike, 2, in the group the statement names Car park, 14.",
+  "scene": {
+    "bars": {
+      "things": {
+        "car": {
+          "picture": "car",
+          "parts": 4,
+          "part": "wheel"
+        },
+        "bike": {
+          "picture": "bicycle",
+          "parts": 2,
+          "part": "wheel"
+        }
+      },
+      "groups": [
+        {
+          "id": "park",
+          "label": "Car park",
+          "items": {
+            "car": 3,
+            "bike": 1
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "14",
+          "label": "14"
+        },
+        {
+          "id": "15",
+          "label": "15"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        }
+      ]
+    },
+    "goal": {
+      "parts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "14"
+        },
+        "state": {
+          "chosen": "14"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "things": ["park-1", "park-2", "park-3", "park-4"],
+      "each": [2, 4, 4, 4]
+    }
+  }
+}

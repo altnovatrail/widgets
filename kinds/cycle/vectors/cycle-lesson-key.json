@@ -1,0 +1,88 @@
+{
+  "description": "The key of the lesson on clock times, its step 4: Pip's dough starts to rise at the time on clock A, half past 9, and rises for 4 hours; Pip's three clocks show half past 2, half past 1 and 1 o'clock. Clock A turns, a tap on «1 ▶» for each hour, and the step's state is four hops on with no clock chosen, which meets the goal. Three hops and five meet nothing, nor does a hop back; the key is the clock that shows half past 1, y.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "A", "time": "9:30", "label": "A" },
+        { "id": "x", "time": "2:30" },
+        { "id": "y", "time": "1:30" },
+        { "id": "z", "time": "1:00" }
+      ],
+      "rows": [["A"], ["x", "y", "z"]]
+    },
+    "operations": { "hop": { "clocks": ["A"] }, "choose": { "among": ["x", "y", "z"] } },
+    "goal": { "later": { "from": "A", "hours": [4] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "A": 0 }, "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 1 }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 2 }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 3 }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 4 }, "chosen": null },
+        "goal": true
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 5 }, "chosen": null },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": -1 } },
+        "state": { "hops": { "A": -1 }, "chosen": null },
+        "goal": false
+      }
+    ],
+    [
+      { "move": { "choose": "y" }, "state": { "hops": { "A": 0 }, "chosen": "y" }, "goal": true },
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 1 }, "chosen": "y" },
+        "goal": false
+      },
+      { "move": { "choose": "x" }, "state": { "hops": { "A": 1 }, "chosen": "x" }, "goal": false },
+      {
+        "move": { "hop": { "clock": "A", "by": 3 } },
+        "state": { "hops": { "A": 4 }, "chosen": "x" },
+        "goal": false
+      },
+      { "move": { "choose": "x" }, "state": { "hops": { "A": 4 }, "chosen": null }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": ["y"],
+    "asks": "parts",
+    "witness": {
+      "from": "A",
+      "start": [9, 30],
+      "by": 4,
+      "lands": [10, 11, 12, 1],
+      "time": [1, 30],
+      "long": 6,
+      "short": [1, 2],
+      "clocks": [
+        { "id": "x", "shows": [2, 30] },
+        { "id": "y", "shows": [1, 30] },
+        { "id": "z", "shows": [1, 0] }
+      ]
+    }
+  }
+}

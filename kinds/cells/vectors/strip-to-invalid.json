@@ -1,0 +1,41 @@
+{
+  "description": "The goal strip_to refused: no cell holds the thing it names, and the scene allows no strip.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        },
+        "moon": {
+          "picture": "moon"
+        }
+      },
+      "holds": {
+        "A2": "star"
+      }
+    },
+    "operations": {},
+    "goal": {
+      "strip_to": {
+        "thing": "moon"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_to/thing",
+        "message": "a thing no cell holds, so no figure lands on it"
+      },
+      {
+        "path": "/goal/strip_to",
+        "message": "the scene allows no operation strip, so no figure moves"
+      }
+    ]
+  }
+}

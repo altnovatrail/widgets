@@ -4,21 +4,15 @@
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import file from "../../kinds/line/line.handles.json" with { type: "json" };
 import type { State } from "../../kinds/line/line.js";
-import type { Handle, HandleSpec } from "../../shell/widget.js";
+import type { Handle } from "../../shell/widget.js";
+import { specIn } from "../handles.js";
 import type { Showings } from "./showing.js";
 
 /** A handle of line, which acts with a drawing that lays the kind's showings. */
 export type LineHandle = Handle<Scene, State, Move, Showings>;
 
 /** The handle of a name, as the file of line's handles lists it. */
-export function spec(name: string): HandleSpec {
-  // The file is JSON by the schema of handles, which its test holds; TypeScript reads it as a union.
-  const found = (file.handles as readonly unknown[] as readonly HandleSpec[]).find(
-    (handle) => handle.name === name,
-  );
-  if (found === undefined) throw new Error(`the file of handles of line has no handle ${name}`);
-  return found;
-}
+export const spec = specIn("line", file);
 
 /**
  * Numbers the posts, or the gaps between neighbouring posts, one by one along the line, until

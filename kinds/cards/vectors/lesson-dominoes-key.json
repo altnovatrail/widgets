@@ -1,0 +1,277 @@
+{
+  "description": "The key of the lesson on dominoes: the snake 3|5, ?|?, 2|6, 6|1 and Pip's tiles A 3|2, B 5|4, C 2|5, D 1|2, E 5|6; step 4 lays C in the gap as it lies, 2|5, and turns it, 5|2, which meets the goal; while a tile lies in the gap, the gap shows the answer whatever is chosen; a tile laid in its place lies as it lies; a tap where no gap is or no tile of the box is refused.",
+  "scene": {
+    "groups": [
+      {
+        "id": "snake",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [3, 5]
+          },
+          {
+            "id": "gap",
+            "tile": ["?", "?"]
+          },
+          {
+            "id": "t3",
+            "tile": [2, 6]
+          },
+          {
+            "id": "t4",
+            "tile": [6, 1]
+          }
+        ]
+      },
+      {
+        "id": "pip",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [3, 2]
+          },
+          {
+            "id": "B",
+            "tile": [5, 4]
+          },
+          {
+            "id": "C",
+            "tile": [2, 5]
+          },
+          {
+            "id": "D",
+            "tile": [1, 2]
+          },
+          {
+            "id": "E",
+            "tile": [5, 6]
+          }
+        ]
+      }
+    ],
+    "choose": {
+      "from": ["pip"]
+    },
+    "place": {
+      "box": "pip"
+    },
+    "goal": {
+      "domino": "fits"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "place": {
+            "at": "gap",
+            "card": "C"
+          }
+        },
+        "state": {
+          "chosen": [],
+          "laid": {
+            "gap": {
+              "card": "C",
+              "turned": false
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": "gap"
+          }
+        },
+        "state": {
+          "chosen": [],
+          "laid": {
+            "gap": {
+              "card": "C",
+              "turned": true
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "C"
+        },
+        "state": {
+          "chosen": ["C"],
+          "laid": {
+            "gap": {
+              "card": "C",
+              "turned": true
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "turn": {
+            "at": "gap"
+          }
+        },
+        "state": {
+          "chosen": ["C"],
+          "laid": {
+            "gap": {
+              "card": "C",
+              "turned": false
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "place": {
+            "at": "gap",
+            "card": "B"
+          }
+        },
+        "state": {
+          "chosen": ["C"],
+          "laid": {
+            "gap": {
+              "card": "B",
+              "turned": false
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "C"
+        },
+        "state": {
+          "chosen": [],
+          "laid": {
+            "gap": {
+              "card": "B",
+              "turned": false
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": {
+            "at": "gap"
+          }
+        },
+        "refused": "not-laid"
+      },
+      {
+        "move": {
+          "place": {
+            "at": "t1",
+            "card": "C"
+          }
+        },
+        "refused": "not-a-gap"
+      },
+      {
+        "move": {
+          "place": {
+            "at": "gap",
+            "card": "t3"
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "place": {
+            "at": "gap",
+            "card": "Z"
+          }
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "turn": {
+            "at": "t4"
+          }
+        },
+        "refused": "not-a-gap"
+      },
+      {
+        "move": {
+          "place": {
+            "at": "gap"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "place": {
+            "at": "gap",
+            "card": "C",
+            "turned": true
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "try": {
+            "card": "C"
+          }
+        },
+        "refused": "not-triable"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["C"],
+    "asks": "parts",
+    "witness": {
+      "gap": "gap",
+      "left": 5,
+      "right": 2,
+      "rows": [
+        {
+          "card": "A",
+          "fits": false
+        },
+        {
+          "card": "B",
+          "fits": false
+        },
+        {
+          "card": "C",
+          "fits": true,
+          "turned": true
+        },
+        {
+          "card": "D",
+          "fits": false
+        },
+        {
+          "card": "E",
+          "fits": false
+        }
+      ]
+    }
+  }
+}

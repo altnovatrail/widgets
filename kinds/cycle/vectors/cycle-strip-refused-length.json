@@ -1,0 +1,15 @@
+{
+  "description": "A strip of 15 dates, one more than a strip lays, which the schema cannot say.",
+  "scene": { "strip": { "first": 6, "last": 20 } },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/strip/last",
+        "message": "a last date 1 to 13 days after the first: a strip of 2 to 14 dates"
+      }
+    ]
+  }
+}

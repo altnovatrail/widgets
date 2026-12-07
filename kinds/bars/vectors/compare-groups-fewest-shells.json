@@ -1,0 +1,101 @@
+{
+  "description": "The task compare-groups-fewest-shells: three jars of 6, 5 and 8 shells: jar B holds the fewest, by its group's part. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "shell": {
+          "picture": "shell"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "jar",
+          "label": "A",
+          "items": {
+            "shell": 6
+          }
+        },
+        {
+          "id": "b",
+          "holder": "jar",
+          "label": "B",
+          "items": {
+            "shell": 5
+          }
+        },
+        {
+          "id": "c",
+          "holder": "jar",
+          "label": "C",
+          "items": {
+            "shell": 8
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "a",
+          "label": "A"
+        },
+        {
+          "id": "b",
+          "label": "B"
+        },
+        {
+          "id": "c",
+          "label": "C"
+        },
+        {
+          "id": "a-and-b",
+          "label": "A and B"
+        },
+        {
+          "id": "same",
+          "label": "They all hold the same"
+        }
+      ]
+    },
+    "goal": {
+      "fewest": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "chosen": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "chosen": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["b"],
+    "asks": "parts",
+    "witness": {
+      "groups": ["a", "b", "c"],
+      "counts": [6, 5, 8]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "description": "The goal how-long counted to a clock that turns: what it shows changes with its hops, so it is no end to count to. Refused at the clock counted to.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "10:00"
+        },
+        {
+          "id": "B",
+          "time": "3:00"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A", "B"]
+      }
+    },
+    "goal": {
+      "how-long": {
+        "from": "A",
+        "to": "B"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/how-long/to",
+        "message": "a clock that does not turn"
+      }
+    ]
+  }
+}

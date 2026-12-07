@@ -1,0 +1,21 @@
+{
+  "description": "One stick moved makes a number of a text of digits alone, or a sum of a text with its =: a text with a plus and no = is neither.",
+  "scene": {
+    "text": "4+5",
+    "box": [8, 9],
+    "goal": {
+      "move-one": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/move-one",
+        "message": "a text of digits alone, or a sum with its =: one stick moved makes one of the two"
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "description": "The task cutting-farm-fields-touch: a farm, 4 by 4, of four fields, A to D, each its letter on its first cell in reading order; field D, the bottom middle 2 by 2, has C on its left, B on its right and one square of A on its top. The goal asks how many other fields share a side with the field of the letter D, 3, the task's key; its trap, 2, misses A above. The lines between parts are walls of a sheet only to look at, and the letters things of the sheet, so the key is its one state's; paint is refused, the scene allowing no operation.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "walls": [
+        ["A1", "B1"],
+        ["A2", "B2"],
+        ["A3", "A4"],
+        ["B2", "B3"],
+        ["B2", "C2"],
+        ["B3", "B4"],
+        ["B3", "C3"],
+        ["C1", "C2"],
+        ["C3", "C4"],
+        ["D1", "D2"],
+        ["D3", "D4"]
+      ],
+      "things": {
+        "part-a": {
+          "letter": "A"
+        },
+        "part-b": {
+          "letter": "B"
+        },
+        "part-c": {
+          "letter": "C"
+        },
+        "part-d": {
+          "letter": "D"
+        }
+      },
+      "holds": {
+        "A1": "part-a",
+        "A4": "part-b",
+        "B1": "part-c",
+        "C2": "part-d"
+      }
+    },
+    "operations": {},
+    "goal": {
+      "parts_beside": {
+        "thing": "part-d"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

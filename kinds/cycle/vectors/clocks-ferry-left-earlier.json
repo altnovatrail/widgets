@@ -1,0 +1,54 @@
+{
+  "description": "The task clocks-ferry-left-earlier: the ferry gets in at 1 o'clock after a trip of 3 hours. Earlier is back: the key is 10 o'clock, the short hand landing on 12, 11 and 10. Three hours on, 4 o'clock, is the trap reversed-relation and meets nothing.",
+  "scene": {
+    "dial": { "face": "numbers", "clocks": [{ "id": "A", "time": "1:00" }], "rows": [["A"]] },
+    "operations": { "hop": { "clocks": ["A"] } },
+    "goal": { "earlier": { "from": "A", "hours": [3] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "A": 0 } }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": -1 } },
+        "state": { "hops": { "A": -1 } },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": -1 } },
+        "state": { "hops": { "A": -2 } },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": -1 } },
+        "state": { "hops": { "A": -3 } },
+        "goal": true
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": -1 } },
+        "state": { "hops": { "A": -4 } },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": 3 } },
+        "state": { "hops": { "A": 3 } },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [10, 0],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [1, 0],
+      "by": -3,
+      "lands": [12, 11, 10],
+      "time": [10, 0],
+      "long": 12,
+      "short": [10]
+    }
+  }
+}

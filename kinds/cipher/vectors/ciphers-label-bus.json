@@ -1,0 +1,120 @@
+{
+  "description": "Ines's label BUS: diamond, heart, moon; C leaves S out, B takes the star of G.",
+  "scene": {
+    "signs": {
+      "diamond-orange": {
+        "shape": "diamond",
+        "color": "orange"
+      },
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "moon-yellow": {
+        "shape": "moon",
+        "color": "yellow"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      }
+    },
+    "key": [
+      {
+        "value": "B",
+        "code": ["diamond-orange"]
+      },
+      {
+        "value": "U",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "S",
+        "code": ["moon-yellow"]
+      },
+      {
+        "value": "G",
+        "code": ["star-yellow"]
+      }
+    ],
+    "word": "BUS",
+    "box": [
+      {
+        "id": "a",
+        "strip": [["moon-yellow"], ["heart-red"], ["diamond-orange"]]
+      },
+      {
+        "id": "b",
+        "strip": [["diamond-orange"], ["heart-red"], ["star-yellow"]]
+      },
+      {
+        "id": "c",
+        "strip": [["diamond-orange"], ["moon-yellow"]]
+      },
+      {
+        "id": "d",
+        "strip": [["diamond-orange"], ["heart-red"], ["moon-yellow"]]
+      },
+      {
+        "id": "e",
+        "strip": [["heart-red"], ["diamond-orange"], ["moon-yellow"]]
+      }
+    ],
+    "goal": {
+      "encode": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "chosen": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "d"
+        },
+        "state": {
+          "chosen": "d"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-d"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3"],
+      "steps": [
+        {
+          "at": "word-1",
+          "lost": ["key-2", "key-3", "key-4"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "word-2",
+          "lost": ["key-1", "key-3", "key-4"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "word-3",
+          "lost": ["key-1", "key-2", "key-4"],
+          "left": ["key-3"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Sticks with no lattice to lie on, and empty places with no sticks: each refused at the scene, by the schema too.",
+  "scene": {
+    "empty": ["0.0-1.0"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "the member \"lattice\" is missing"
+      },
+      {
+        "path": "",
+        "message": "the member \"sticks\" is missing"
+      }
+    ]
+  }
+}

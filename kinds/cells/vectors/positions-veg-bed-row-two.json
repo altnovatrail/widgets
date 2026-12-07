@@ -1,0 +1,117 @@
+{
+  "description": "The task positions-veg-bed-row-two: vegetables in a bed of squares, 3 by 4, the last square of the bottom row empty. The goal asks the thing in row 2, square 3, B3: the broccoli, the task's key. A tap on the empty square is refused, as it holds no thing; a tap on the pepper, the task's trap, meets nothing; a tap on the broccoli meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "things": {
+        "carrot": {
+          "picture": "carrot"
+        },
+        "onion": {
+          "picture": "onion"
+        },
+        "corn": {
+          "picture": "corn"
+        },
+        "tomato": {
+          "picture": "tomato"
+        },
+        "potato": {
+          "picture": "potato"
+        },
+        "pepper": {
+          "picture": "pepper"
+        },
+        "broccoli": {
+          "picture": "broccoli"
+        },
+        "mushroom": {
+          "picture": "mushroom"
+        },
+        "cucumber": {
+          "picture": "cucumber"
+        },
+        "garlic": {
+          "picture": "garlic"
+        },
+        "aubergine": {
+          "picture": "aubergine"
+        }
+      },
+      "holds": {
+        "A1": "carrot",
+        "A2": "onion",
+        "A3": "corn",
+        "A4": "tomato",
+        "B1": "potato",
+        "B2": "pepper",
+        "B3": "broccoli",
+        "B4": "mushroom",
+        "C1": "cucumber",
+        "C2": "garlic",
+        "C3": "aubergine"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "cell": "B3"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "C4"
+          }
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-broccoli"],
+    "asks": "parts",
+    "witness": {
+      "at": "B3",
+      "way": []
+    }
+  }
+}

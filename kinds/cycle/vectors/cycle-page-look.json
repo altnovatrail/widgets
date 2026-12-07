@@ -1,0 +1,31 @@
+{
+  "description": "A month's page only to look at, as the lesson's brief writes it, each member given: the fish on the 11th, two blots, no date asked and no name hidden. It has no peg, plays nothing and asks nothing: a hop and a tap are refused.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "thu",
+      "length": 31,
+      "marks": { "11": "fish" },
+      "blots": [17, 18],
+      "ask": null,
+      "askDays": []
+    }
+  },
+  "seed": "0",
+  "start": { "state": {}, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 1 } }, "refused": "op-not-in-scene" },
+      { "move": { "choose": "thu" }, "refused": "op-not-in-scene" }
+    ]
+  ],
+  "proof": { "undecided": "no-goal" }
+}

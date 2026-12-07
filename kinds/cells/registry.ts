@@ -1,18 +1,31 @@
 // The operations and goals of the kind cells. A new operation or goal is a module of its own,
 // listed here, with the next minor version: nothing else of the kind changes for it.
+import { partsAlike, partsAlikeCells, partsAlikeWays } from "./alike.js";
 import { bishop, bishopOn, bishopReach } from "./bishop.js";
+import { card, cardAs } from "./card.js";
+import { choose } from "./choose.js";
+import { thingCount } from "./count.js";
+import { countFrom } from "./counted.js";
 import { counter, counterIn, counterMissed } from "./counter.js";
 import { cellsApart, cut, cutWays, nodes, parts, sides } from "./cut.js";
 import { area, cellsBeside, perimeter } from "./figure.js";
+import { candidates, fill } from "./fill.js";
+import { shapeFills } from "./fills.js";
 import { fold } from "./fold.js";
 import { paperHoles } from "./holes.js";
 import { knight, knightOn } from "./knight.js";
+import { latin } from "./latin.js";
+import { layOn } from "./lay.js";
 import { numberAt } from "./number.js";
+import { oddShape } from "./odd.js";
 import type { Registry } from "./operation.js";
+import { overlay, overlaySeen } from "./overlay.js";
 import { paint } from "./paint.js";
 import { allPainted, cellsPainted } from "./painted.js";
 import { paper } from "./paper.js";
+import { largestPart, partsBeside } from "./part.js";
 import { path, pathClosed, pathCount, pathTo } from "./path.js";
+import { pile, pileAt } from "./pile.js";
 import {
   polyomino,
   polyominoCover,
@@ -22,13 +35,19 @@ import {
   polyominoShapes,
   polyominoTilings,
 } from "./polyomino.js";
+import { thingAt } from "./position.js";
+import { paperAs } from "./punch.js";
 import { rectangle, rectangleAreaPerimeter } from "./rectangle.js";
+import { polyominoFill } from "./set.js";
+import { colorMore } from "./share.js";
 import { sieve, sieveLeast } from "./sieve.js";
-import { step, stepOn, stepReach } from "./step.js";
+import { step, stepOn, stepReach, stepReachThing } from "./step.js";
+import { strip, stripEnd, stripTo } from "./strip.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
+import { tangram, tangramFill } from "./tangram.js";
 
 export const registry: Registry = {
-  version: "3.4",
+  version: "3.30",
   operations: [
     fold,
     paint,
@@ -42,6 +61,16 @@ export const registry: Registry = {
     cut,
     polyomino,
     rectangle,
+    choose,
+    strip,
+    tangram,
+    card,
+    overlay,
+    pile,
+    fill,
+    candidates,
+    countFrom,
+    layOn,
   ],
   goals: [
     allPainted,
@@ -52,6 +81,7 @@ export const registry: Registry = {
     quarterTurnSymmetric,
     mirrorSymmetric,
     stepReach,
+    stepReachThing,
     bishopReach,
     paperHoles,
     perimeter,
@@ -66,7 +96,12 @@ export const registry: Registry = {
     pathCount,
     pathClosed,
     parts,
+    largestPart,
+    partsBeside,
     cutWays,
+    partsAlike,
+    partsAlikeWays,
+    partsAlikeCells,
     cellsApart,
     nodes,
     sides,
@@ -76,5 +111,19 @@ export const registry: Registry = {
     polyominoEmpty,
     polyominoPlacings,
     polyominoShapes,
+    polyominoFill,
+    shapeFills,
+    oddShape,
+    thingAt,
+    thingCount,
+    stripEnd,
+    stripTo,
+    tangramFill,
+    colorMore,
+    cardAs,
+    overlaySeen,
+    pileAt,
+    paperAs,
+    latin,
   ],
 };

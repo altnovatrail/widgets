@@ -1,0 +1,116 @@
+{
+  "description": "Goals of counts the kind refuses: parts that names a value of no sign of the scene.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "strawberry",
+            "label": "strawberry"
+          },
+          {
+            "id": "lemon",
+            "label": "lemon"
+          },
+          {
+            "id": "pear",
+            "label": "pear"
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "label": "family",
+        "values": [
+          {
+            "id": "fruit",
+            "label": "fruit"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "holder": "plate",
+        "cards": [
+          {
+            "id": "g-strawberry-1",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-strawberry-2",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-strawberry-3",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-strawberry-4",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-lemon-1",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-lemon-2",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "parts": "kind",
+      "each": {
+        "hen": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/each/hen",
+        "message": "a value of the sign \"kind\""
+      }
+    ]
+  }
+}

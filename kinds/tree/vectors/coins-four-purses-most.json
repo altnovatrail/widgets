@@ -1,0 +1,111 @@
+{
+  "description": "The task coins-four-purses-most: of four purses B holds the most, 16, against 11, 14 and 9; the option of a tie a trap; the key holder-B; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "purse",
+          "label": "A",
+          "coins": [10, 1]
+        },
+        {
+          "id": "B",
+          "look": "purse",
+          "label": "B",
+          "coins": [5, 5, 5, 1]
+        },
+        {
+          "id": "C",
+          "look": "purse",
+          "label": "C",
+          "coins": [2, 2, 2, 2, 2, 2, 2]
+        },
+        {
+          "id": "D",
+          "look": "purse",
+          "label": "D",
+          "coins": [5, 2, 2]
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "A",
+        "label": "A"
+      },
+      {
+        "id": "B",
+        "label": "B"
+      },
+      {
+        "id": "C",
+        "label": "C"
+      },
+      {
+        "id": "D",
+        "label": "D"
+      },
+      {
+        "id": "same",
+        "label": "They all hold the same"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "most"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "C"
+        },
+        "state": {
+          "chosen": "C"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "B"
+        },
+        "state": {
+          "chosen": "B"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "B"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["holder-B"],
+    "asks": "parts",
+    "witness": {
+      "holders": {
+        "A": [10, 11],
+        "B": [5, 10, 15, 16],
+        "C": [2, 4, 6, 8, 10, 12, 14],
+        "D": [5, 7, 9]
+      }
+    }
+  }
+}

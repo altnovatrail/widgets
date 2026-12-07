@@ -102,6 +102,26 @@ describe("the picture", () => {
     expect(picture(stretch, { posts: [] }).stretch).toEqual({ from: 5, to: 2 });
     expect(picture(stretch, { posts: [] }).counters).toHaveLength(3);
   });
+
+  test("shows the places a jumper landed on or missed only where the goal names them", () => {
+    const names = (input: unknown) =>
+      picture(scene(input), { posts: [], at: 5 }).counters.map((c) => [c.name, c.value, c.asks]);
+    const crab = { line: { places: 12, first: 1 }, operations: { jump: { from: 3, step: 2 } } };
+    expect(names(crab)).toEqual([
+      ["at", 5, undefined],
+      ["distance", 2, undefined],
+    ]);
+    expect(names({ ...crab, goal: { counters: { min: "missed" } } })).toEqual([
+      ["at", 5, undefined],
+      ["distance", 2, undefined],
+      ["missed", 10, "min"],
+    ]);
+    expect(names({ ...crab, goal: { counters: { max: "landed" } } })).toContainEqual([
+      "landed",
+      2,
+      "max",
+    ]);
+  });
 });
 
 describe("the stage's parts", () => {
@@ -138,6 +158,62 @@ describe("the stage's parts", () => {
     expect(text("ru").gap(4, 4)).toBe("Промежуток по кругу от 4 к нему же");
     expect(text("en").gap(4, 4)).toBe("The gap round from 4 back to it");
   });
+
+  test("say what a place holds where the line has things: a thing, the ? or empty", () => {
+    const row = scene({
+      line: {
+        places: 4,
+        first: 1,
+        things: { red: { bead: "red" }, star: { shape: "star", color: "yellow" } },
+        holds: ["red", "?", null, "star"],
+        box: ["red", "star"],
+        posts: [1],
+      },
+      operations: { post: {}, fill: {} },
+    });
+    const shown = picture(row, { posts: [1], filled: { "3": "star" } });
+    expect(shown.held).toEqual(["red", "?", "star", "star"]);
+    expect([1, 2, 3, 4].map((n) => placeLabel(shown, n, "en"))).toEqual([
+      "Place 1: red, a post",
+      "Place 2: ?",
+      "Place 3: yellow star",
+      "Place 4: yellow star",
+    ]);
+    const empty = picture(row, { posts: [] });
+    expect(placeLabel(empty, 3, "ru")).toBe("Место 3: пусто");
+    expect(picture(cases, { posts: [] }).held).toBeNull();
+    const bare = scene({ line: { places: 3, holds: [null, "?", null] }, operations: {} });
+    expect(picture(bare, { posts: [] }).held).toEqual([null, "?", null]);
+  });
+
+  test('say a queue\'s names, and the option "It cannot be told" by its words, chosen', () => {
+    const queue = scene({
+      line: {
+        places: 3,
+        things: {
+          bell: { picture: "bell" },
+          nia: { picture: "girl", name: "Nia" },
+          ben: { picture: "boy", name: "Ben" },
+          untold: { words: "It cannot be told" },
+        },
+        holds: ["bell", "?", "nia"],
+        box: ["ben", "untold"],
+      },
+      operations: { fill: {}, choose: {} },
+    });
+    const shown = picture(queue, { posts: [], filled: {}, chosen: "untold" });
+    expect([0, 1, 2].map((n) => placeLabel(shown, n, "en"))).toEqual([
+      "Place 0: bell",
+      "Place 1: ?",
+      "Place 2: Nia",
+    ]);
+    const parts = new Map(stageParts(shown, layout(queue.line, 298), "en").map((p) => [p.id, p]));
+    expect(parts.get("box-ben")?.label).toBe("Pip's box: Ben");
+    expect(parts.get("box-untold")).toMatchObject({
+      label: "Pip's box: It cannot be told, chosen",
+      look: "chosen",
+    });
+  });
 });
 
 describe("the words", () => {
@@ -155,10 +231,15 @@ describe("the words", () => {
       asked: "",
     });
     expect(counterName("new_counter", "en")).toBe("new_counter");
+    expect(counterName("landed", "ru")).toBe("Был на местах");
+    expect(counterName("missed", "en")).toBe("Missed");
   });
 
   test("say each refusal of the kind in both languages, and any other as not allowed", () => {
-    for (const code of ["no-place", "taken", "end", "cut", "not-a-jump", "no-back", "off-line"]) {
+    for (const code of [
+      ...["no-place", "taken", "end", "cut", "not-a-jump", "no-back", "off-line"],
+      ...["given", "not-in-box", "no-part", "no-thing", "untold", "no-queue", "not-hidden"],
+    ]) {
       expect(refusal(code, "en")).not.toBe(text("en").refused);
       expect(refusal(code, "ru")).not.toBe(text("ru").refused);
     }

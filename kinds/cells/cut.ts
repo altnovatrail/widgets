@@ -2,10 +2,12 @@
 // that no cut, no wall and no hole parts, so a wall bounds a part as a cut does, and a cut a
 // statement draws is a wall of the scene's sheet. A cut runs as the scene has it: along one side;
 // along the side's line through the part it lies in, from edge to edge of the part, as a sheet of
-// stamps is torn; or along the side's whole line across the sheet, as a cake is cut. The state
+// stamps is torn; or along the side's whole line across the sheet, as a cake is cut. A scene may
+// give sides cut before the first move, as a task's option draws its cut with thick lines. The state
 // keeps the sides cut, so a goal reads the parts; and the goals that count the nodes and sides of
-// the grid read the cuts as edges.
-import { integer, object, pointer, string } from "../../cores/json.js";
+// the grid read the cuts as edges. A cut may be a sketch, the learner's own drawing on the sheet as
+// in a notebook: the state keeps it all the same, no goal reads it and the search tries none of it.
+import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation, Schema } from "./operation.js";
 import { type Sheet, type State, wallKey } from "./sheet.js";
@@ -25,6 +27,13 @@ export type Along = (typeof alongs)[number];
 export interface CutOptions {
   /** How far a cut runs from the side a move names. */
   readonly along: Along;
+  /** The sides cut before the first move, by their index among the sheet's sides between cells. */
+  readonly sides?: readonly number[];
+  /**
+   * Whether the cut is a sketch: the learner's own drawing, which no goal reads and the search
+   * never tries, so a state that holds one is no state of the scene's graph.
+   */
+  readonly sketch?: true;
 }
 
 /**
@@ -157,6 +166,76 @@ export function partsOf(sheet: Sheet, cuts: ReadonlySet<number>): Parts {
 }
 
 /**
+ * Whether every side cut lies between two parts, none inside one: so the cuts are the parts' own,
+ * and two sets of cuts that part the same cells are one way.
+ */
+export function cutBetweenParts(
+  sheet: Sheet,
+  cuts: ReadonlySet<number>,
+  of: readonly number[],
+): boolean {
+  const cells = innerOf(sheet).cells;
+  return [...cuts].every((i) => {
+    const [a, b] = cells[i] as readonly [number, number];
+    return of[a] !== of[b];
+  });
+}
+
+/** The names of the sides between two parts that a cut may part, each cell's part by index. */
+export function cutOfParts(sheet: Sheet, of: readonly number[]): string[] {
+  const inner = innerOf(sheet);
+  return inner.names.filter((_, i) => {
+    const [a, b] = inner.cells[i] as readonly [number, number];
+    return inner.open[i] && of[a] !== of[b];
+  });
+}
+
+/** Whether the cut the scene allows, by its operations as read, is a sketch. */
+export const cutSketched = (operations: ReadonlyMap<string, unknown>): boolean =>
+  (operations.get("cut") as CutOptions | undefined)?.sketch === true;
+
+/**
+ * The cut a goal reads, by the operations the scene allows: the scene's own, or none where it is a
+ * sketch, so that the goal reads the sheet as one that cuts nothing.
+ */
+export const goalCut = (operations: ReadonlyMap<string, unknown>): CutOptions | undefined =>
+  cutSketched(operations) ? undefined : (operations.get("cut") as CutOptions | undefined);
+
+/**
+ * The names of the sides between two cells of a sheet, in the order the kind counts them, which the
+ * scene's and an option's `sides` index.
+ */
+export const sidesBetween = (sheet: Sheet): readonly string[] => innerOf(sheet).names;
+
+/** The sides a scene's cut has cut before the first move, by their index. */
+export const givenCuts = (options: CutOptions | undefined): ReadonlySet<number> =>
+  new Set(options?.sides ?? []);
+
+/** The sides named, each between two cells that a cut may part, once; or undefined. */
+function readSides(
+  sheet: Sheet,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): number[] | undefined {
+  const before = errors.length;
+  const inner = innerOf(sheet);
+  const read: number[] = [];
+  array(value, path, errors, 1)?.forEach((name, i) => {
+    const at = pointer(path, i);
+    const side = typeof name === "string" ? inner.index.get(name) : undefined;
+    if (side === undefined) {
+      errors.push({ path: at, message: "a side between two cells of the sheet, as v2:B" });
+    } else if (!inner.open[side]) {
+      errors.push({ path: at, message: "a side beside a hole or on a wall, which no cut parts" });
+    } else if (read.includes(side)) {
+      errors.push({ path: at, message: "a side named twice" });
+    } else read.push(side);
+  });
+  return errors.length > before ? undefined : read.sort((a, b) => a - b);
+}
+
+/**
  * The sides a cut from side i parts, as the scene runs it: the side alone; the sides along its
  * line next to it, both ways, while both their cells lie in its part; or its whole line.
  */
@@ -200,6 +279,19 @@ export const cut: Operation<CutOptions> = {
             "How far a cut runs from the side a move names: side, that side alone; part, along its line through the part it lies in, from edge to edge of the part, as a sheet of stamps is torn; line, along its whole line across the sheet. side where left out.",
           enum: [...alongs],
         },
+        sides: {
+          description:
+            "The sides cut before the first move, each once, each between two cells with no hole beside it and no wall on it: the cut a task's option draws, as its thick lines. None where left out.",
+          type: "array",
+          items: { description: "A side cut.", $ref: "#/$defs/side" },
+          minItems: 1,
+          uniqueItems: true,
+        },
+        sketch: {
+          description:
+            "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, no goal reads them — a goal reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
+          const: true,
+        },
       },
       unevaluatedProperties: false,
     },
@@ -223,20 +315,35 @@ export const cut: Operation<CutOptions> = {
       },
     },
   },
+  flat: true,
 
-  read(value, _sheet, path, errors) {
+  read(value, sheet, path, errors) {
     const before = errors.length;
-    const o = object(value, path, errors, [], ["along"]);
+    const o = object(value, path, errors, [], ["along", "sides", "sketch"]);
     const along =
       o?.along === undefined
         ? "side"
         : (string(o.along, pointer(path, "along"), errors, alongs, `one of ${alongs.join(", ")}`) as
             | Along
             | undefined);
-    return errors.length > before || along === undefined ? undefined : { along };
+    const sides =
+      o?.sides === undefined
+        ? undefined
+        : readSides(sheet, o.sides, pointer(path, "sides"), errors);
+    const sketch = o !== undefined && Object.hasOwn(o, "sketch");
+    if (sketch && o.sketch !== true) {
+      errors.push({ path: pointer(path, "sketch"), message: "true, or left out" });
+    }
+    return errors.length > before || along === undefined
+      ? undefined
+      : { along, ...(sides === undefined ? {} : { sides }), ...(sketch ? { sketch } : {}) };
   },
 
-  start: (): Json => [],
+  // A sketch brings no goal closer: the kind gives the search none of its moves.
+  shows: (options) => options.sketch === true,
+
+  start: (sheet, options): Json =>
+    (options.sides ?? []).map((side) => innerOf(sheet).names[side] as string),
 
   play(sheet, options, state, move) {
     const errors: SceneError[] = [];
@@ -298,7 +405,21 @@ function stateParts(sheet: Sheet, goal: Cuts, state: State): Parts | undefined {
   return cuts === undefined ? undefined : partsOf(sheet, cuts);
 }
 
-/** Adds an error where the scene allows no cut. */
+/** Adds an error where the scene's cut is a sketch, for a goal that asks cuts. */
+export function noSketch(
+  operations: ReadonlyMap<string, unknown>,
+  path: string,
+  errors: SceneError[],
+): void {
+  if (cutSketched(operations)) {
+    errors.push({
+      path,
+      message: "the scene's cut is a sketch, which no goal reads, so the goal's sheet is never cut",
+    });
+  }
+}
+
+/** Adds an error where the scene allows no cut, or one that is a sketch. */
 function needsCut(
   operations: ReadonlyMap<string, unknown>,
   path: string,
@@ -307,6 +428,7 @@ function needsCut(
   if (!operations.has("cut")) {
     errors.push({ path, message: "the scene allows no operation cut, so the sheet is never cut" });
   }
+  noSketch(operations, path, errors);
 }
 
 const empty = (description: string): Schema => ({
@@ -324,7 +446,7 @@ export const parts: Goal<Cuts> = {
   read(value, _sheet, path, errors, operations) {
     return object(value, path, errors, []) === undefined
       ? undefined
-      : { cuts: operations.get("cut") !== undefined };
+      : { cuts: goalCut(operations) !== undefined };
   },
   meets: (sheet, goal, state) => stateParts(sheet, goal, state) !== undefined,
   asks: (sheet, goal) => ({
@@ -390,7 +512,7 @@ export const cutWays: Goal<Ways> = {
     const others = [...operations]
       .filter(([named, options]) => named !== "cut" && options !== undefined)
       .map(([named]) => named);
-    if (operations.get("cut") !== undefined && others.length > 0) {
+    if (goalCut(operations) !== undefined && others.length > 0) {
       errors.push({
         path,
         message: `the scene allows ${others.join(", ")} beside cut: a count of ways counts the cut's states alone`,
@@ -404,14 +526,10 @@ export const cutWays: Goal<Ways> = {
       return false;
     }
     const { of, sizes } = partsOf(sheet, cuts);
-    const cells = innerOf(sheet).cells;
     return (
       sizes.length === goal.parts &&
       sizes.every((size) => size === sizes[0]) &&
-      [...cuts].every((i) => {
-        const [a, b] = cells[i] as readonly [number, number];
-        return of[a] !== of[b];
-      })
+      cutBetweenParts(sheet, cuts, of)
     );
   },
   asks: () => ({ key: "count" }),
@@ -471,7 +589,7 @@ function readCount(
     errors.push({ path: pointer(path, "edge"), message: "true or false" });
     return undefined;
   }
-  return { cuts: operations.get("cut") !== undefined, edge: o.edge === true };
+  return { cuts: goalCut(operations) !== undefined, edge: o.edge === true };
 }
 
 /** The nodes of the grid, every one or those on an edge; the key is the most. */

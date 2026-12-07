@@ -1,0 +1,86 @@
+{
+  "description": "count-objects-hens-pigs-legs: the legs of three hens, 2 each, and two pigs, 4 each; 14.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "hen",
+            "label": "hen"
+          },
+          {
+            "id": "pig",
+            "label": "pig"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "cards": [
+          {
+            "id": "g-hen-1",
+            "picture": "hen",
+            "signs": {
+              "kind": "hen"
+            }
+          },
+          {
+            "id": "g-hen-2",
+            "picture": "hen",
+            "signs": {
+              "kind": "hen"
+            }
+          },
+          {
+            "id": "g-hen-3",
+            "picture": "hen",
+            "signs": {
+              "kind": "hen"
+            }
+          },
+          {
+            "id": "g-pig-1",
+            "picture": "pig",
+            "signs": {
+              "kind": "pig"
+            }
+          },
+          {
+            "id": "g-pig-2",
+            "picture": "pig",
+            "signs": {
+              "kind": "pig"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "parts": "kind",
+      "each": {
+        "hen": 2,
+        "pig": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "cards": ["g-hen-1", "g-hen-2", "g-hen-3", "g-pig-1", "g-pig-2"],
+      "each": [2, 2, 2, 4, 4]
+    }
+  }
+}

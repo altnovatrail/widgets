@@ -1,0 +1,23 @@
+{
+  "description": "Hands swapped at 12 o'clock, where both point at 12: the picture is 12 o'clock itself, so the clock would show a time the kind says it does not. Refused at the member.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [{ "id": "a", "time": "12:00", "swapped": true }, { "id": "b", "time": "6:00" }],
+      "rows": [["a", "b"]]
+    },
+    "operations": { "choose": { "among": ["a", "b"] } },
+    "goal": { "which": { "time": "6:00" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/dial/clocks/0/swapped",
+        "message": "a clock whose hands point apart: at 12:00 swapped hands show 12:00"
+      }
+    ]
+  }
+}

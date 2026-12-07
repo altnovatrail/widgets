@@ -1,0 +1,97 @@
+{
+  "description": "The task pieces-robot-pair: a robot of 9 squares on 4 by 3, A1, A3 and D2 cut out, and five pieces, A a T of four, B an L of four, C a U of five, D a P of five, E a square of four, each laid once, turned but never turned over, two at a time. The key is the pieces A and C, the task's key. C as drawn makes the legs, and A turned half round the head and the body.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 3,
+      "holes": ["A1", "A3", "D2"]
+    },
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2", "A3", "B2"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "B1", "C1", "C2"]
+          },
+          {
+            "id": "c",
+            "cells": ["A1", "A2", "A3", "B1", "B3"]
+          },
+          {
+            "id": "d",
+            "cells": ["A1", "A2", "B1", "B2", "C1"]
+          },
+          {
+            "id": "e",
+            "cells": ["A1", "A2", "B1", "B2"]
+          }
+        ],
+        "flip": false,
+        "pieces": 2
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2", "C3", "D1", "D3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["C1", "C2", "C3", "D1", "D3"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "B1", "B2", "B3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A2", "B1", "B2", "B3"], ["C1", "C2", "C3", "D1", "D3"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-a", "figure-c"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "a",
+          "cells": ["A2", "B1", "B2", "B3"]
+        },
+        {
+          "figure": "c",
+          "cells": ["C1", "C2", "C3", "D1", "D3"]
+        }
+      ]
+    }
+  }
+}

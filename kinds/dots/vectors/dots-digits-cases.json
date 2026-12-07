@@ -1,0 +1,234 @@
+{
+  "description": "The moves of sticks on a text and their refusals, on a sum of seven symbols with no goal. A stick is lifted from a place that holds one, or the move is refused no-stick: a place with no stick, a symbol the text lacks. It is put on a place of the text, or no-place; of its own number, the digits side by side, or other-number: a digit of another number, a sign, and a sign's own stick never moves; and on a place with no stick, or taken, the place it was lifted from too. The top of the 0 moved to the top of the 1 beside it is one number's move: a 7 and no digit. A stick laid on a place with none counts one more; where one lies it is refused taken, and at what is no place of the text no-place. What is no two places is not-a-move, and a pick is of an operation the scene does not play. A thing the box lacks is not-in-box.",
+  "scene": {
+    "text": "10+2=12",
+    "box": [1, 2],
+    "operations": {
+      "lay": {},
+      "move": {},
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "symbols": {
+        "s1": ["lower-right", "upper-right"],
+        "s2": ["bottom", "lower-left", "lower-right", "top", "upper-left", "upper-right"],
+        "s3": ["across", "upright"],
+        "s4": ["bottom", "lower-left", "middle", "top", "upper-right"],
+        "s5": ["lower", "upper"],
+        "s6": ["lower-right", "upper-right"],
+        "s7": ["bottom", "lower-left", "middle", "top", "upper-right"]
+      },
+      "moves": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s1:top",
+            "to": "s1:middle"
+          }
+        },
+        "refused": "no-stick"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s8:top",
+            "to": "s1:middle"
+          }
+        },
+        "refused": "no-stick"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:top",
+            "to": "s2:across"
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:top",
+            "to": "s4:middle"
+          }
+        },
+        "refused": "other-number"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:top",
+            "to": "s3:upright"
+          }
+        },
+        "refused": "other-number"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s3:upright",
+            "to": "s2:middle"
+          }
+        },
+        "refused": "other-number"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:top",
+            "to": "s2:bottom"
+          }
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:top",
+            "to": "s2:top"
+          }
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:top",
+            "to": "s1:top"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "top", "upper-right"],
+            "s2": ["bottom", "lower-left", "lower-right", "upper-left", "upper-right"],
+            "s3": ["across", "upright"],
+            "s4": ["bottom", "lower-left", "middle", "top", "upper-right"],
+            "s5": ["lower", "upper"],
+            "s6": ["lower-right", "upper-right"],
+            "s7": ["bottom", "lower-left", "middle", "top", "upper-right"]
+          },
+          "moves": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:bottom"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "move": "s2:bottom"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:bottom",
+            "to": "s2:middle",
+            "more": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lay": "s2:top"
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "top", "upper-right"],
+            "s2": ["bottom", "lower-left", "lower-right", "top", "upper-left", "upper-right"],
+            "s3": ["across", "upright"],
+            "s4": ["bottom", "lower-left", "middle", "top", "upper-right"],
+            "s5": ["lower", "upper"],
+            "s6": ["lower-right", "upper-right"],
+            "s7": ["bottom", "lower-left", "middle", "top", "upper-right"]
+          },
+          "moves": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "s2:top"
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "lay": "s4:middle"
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "lay": "s3:top"
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "lay": "2.0-3.0"
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "choose": "s1"
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "top", "upper-right"],
+            "s2": ["bottom", "lower-left", "lower-right", "top", "upper-left", "upper-right"],
+            "s3": ["across", "upright"],
+            "s4": ["bottom", "lower-left", "middle", "top", "upper-right"],
+            "s5": ["lower", "upper"],
+            "s6": ["lower-right", "upper-right"],
+            "s7": ["bottom", "lower-left", "middle", "top", "upper-right"]
+          },
+          "moves": 2,
+          "chosen": 1
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

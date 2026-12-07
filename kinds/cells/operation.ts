@@ -11,6 +11,22 @@ import type { Sheet, State } from "./sheet.js";
  */
 export type Schema = { readonly [keyword: string]: Json };
 
+/** What an operation that reads more of the scene than its own parameters is bound by. */
+export interface Beside {
+  readonly sheet: Sheet;
+  /** The scene's own operations, each by its name with its parameters as read. */
+  readonly operations: ReadonlyMap<string, unknown>;
+  /**
+   * The scene's options in its order, each by its ID with the operations the option itself sets,
+   * never the scene's it stands beside, their parameters as read; none where the scene gives no
+   * options.
+   */
+  readonly options?: readonly {
+    readonly id: string;
+    readonly operations: ReadonlyMap<string, unknown>;
+  }[];
+}
+
 export interface Operation<Options = unknown> {
   /** The operation's name: its member in a scene's "operations" and in a move. */
   readonly name: string;
@@ -30,10 +46,51 @@ export interface Operation<Options = unknown> {
     };
   };
   /**
+   * The operations of the kind a scene may not allow beside this one, each by its name with why a
+   * learner could not play both: the kind refuses such a scene at this operation, and its schema
+   * says the same.
+   */
+  readonly apart?: readonly { readonly name: string; readonly why: string }[];
+  /**
+   * The operations of the kind a scene allows beside this one whenever it allows this one, each by
+   * its name with why: this one's moves read the other's parameters, as the candidates of a cell
+   * are things of the box of fill. The kind refuses a scene without one at this operation, and its
+   * schema says the same of the scene's own operations.
+   */
+  readonly needs?: readonly { readonly name: string; readonly why: string }[];
+  /**
+   * Whether a scene seen flat may allow the operation: the flat panel lays only the operations a
+   * lesson has laid on it, so the kind refuses any other beside the view, at the operation, and its
+   * schema says the same.
+   */
+  readonly flat?: true;
+  /**
+   * Whether the operation's move is a showing made a move, as a fork's option is: its member of the
+   * state changes nothing a goal reads, and it lists no move for the search to try, so a state that
+   * holds one is no state of the scene's graph. The kind gives the solver such a state with the
+   * member as the scene starts it.
+   */
+  readonly showing?: true;
+  /**
+   * Whether the operation is such a showing by its parameters, where only some scenes make it one,
+   * as a cut that is a sketch: the kind then sets its member back for the solver as it does a
+   * showing's, and gives the search none of the moves the operation lists.
+   */
+  shows?(options: Options): boolean;
+  /**
    * The parameters, read as schema.options has them, by the sheet the scene has; undefined where
    * they cannot be read, with their errors added, so the parameters themselves are never undefined.
    */
   read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]): Options | undefined;
+  /**
+   * The parameters the rules take, where the operation reads more of the scene than its own
+   * parameters and the sheet — the scene's other operations, its options' —, as the pieces laid
+   * over one another are a set's figures or the options' own: given the parameters as read once
+   * the whole scene has read with no error, or undefined with its errors added. Such an operation
+   * is the scene's own: an option's are never played, so the kind refuses it among them, and its
+   * schema says the same.
+   */
+  bind?(options: Options, scene: Beside, path: string, errors: SceneError[]): Options | undefined;
   /** The value of the operation's own member of the state at the scene's start. */
   start?(sheet: Sheet, options: Options): Json;
   /** The value of the second member at the scene's start, or undefined where the state holds none. */
@@ -61,8 +118,8 @@ export interface Goal<Options = unknown> {
   /** The goal's parameters in a scene. */
   readonly schema: Schema;
   /**
-   * The form of its key, where the goal asks measures, a key that is no one number: one more form
-   * of the kind's key beside the search core's.
+   * The form of its key, where the goal asks a key that is no one number — measures, or the part
+   * of a thing —: one more form of the kind's key beside the search core's.
    */
   readonly key?: Schema;
   /**
@@ -82,18 +139,57 @@ export interface Goal<Options = unknown> {
   ): Options | undefined;
   meets(sheet: Sheet, options: Options, state: State): boolean;
   /**
+   * Why the goal, as read, stands beside a task's options alone, as a statement no state of the
+   * scene's operations can show: the kind refuses it at the goal on a scene with none; undefined
+   * where a state may meet it.
+   */
+  alone?(options: Options): string | undefined;
+  /**
    * What the goal asks of the scene's state graph where it is not the fewest moves: a count of the
    * states that meet it, the greatest or least measure of one, or the measures every one shares,
    * whose form key gives.
    */
   asks?(sheet: Sheet, options: Options): Ask<State>;
+  /**
+   * Whether the scene's operations, as read, lead to the goal, told off the scene with no search,
+   * and what shows it: a goal that gives it stands beside a scene's options, each of which the goal
+   * reads with the option's operations, and the one that fits is the key. Only a scene that reads
+   * is asked.
+   */
+  fits?(sheet: Sheet, options: Options): { readonly fits: boolean; readonly witness: Witness };
+  /**
+   * Whether the sheet an option shows, of the scene's size, is what the scene's operations lead
+   * to as the goal asks, and what shows it: a goal that gives it stands beside options that are
+   * pictures, each option's sheet, in place of fits; or why the goal cannot compare that sheet,
+   * which the kind refuses at it. Only a scene that reads is asked.
+   */
+  fitsSheet?(
+    sheet: Sheet,
+    options: Options,
+    shown: Sheet,
+  ): { readonly fits: boolean; readonly witness: Witness } | { readonly refused: string };
+  /**
+   * Whether each option leads to the goal, told of the options together, as which figure is not
+   * like the others, and what shows it: each option's parameters as the goal reads them with the
+   * option's operations, in the scene's order, and one answer for each. A goal that gives it, in
+   * place of fits, stands beside options alone, and the kind refuses it on a scene with none. Only
+   * a scene whose every option reads is asked.
+   */
+  fitsAmong?(
+    sheet: Sheet,
+    each: readonly Options[],
+  ): readonly { readonly fits: boolean; readonly witness: Witness }[];
 }
+
+/** What shows a key read off the scene, in the kind's own form. */
+export type Witness = { readonly [member: string]: Json };
 
 /** The operations and goals of the kind, and the version of its schema they make. */
 export interface Registry {
   /**
    * The version of the kind's schema, "major.minor": a new operation or goal is the next minor
-   * version, and a change of one a scene, a move or a state already uses is the next major one.
+   * version, as is a refusal of operations together that no scene uses, and a change of one a
+   * scene, a move or a state already uses is the next major one.
    */
   readonly version: string;
   /** In the order a state's moves are listed in, and a proof's path with them. */

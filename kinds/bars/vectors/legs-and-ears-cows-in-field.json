@@ -1,0 +1,86 @@
+{
+  "description": "The task legs-and-ears-cows-in-field: three cows in the field, 4 legs each, 12; its options the key and the trap values.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cow": {
+          "picture": "cow",
+          "parts": 4,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "field",
+          "items": {
+            "cow": 3
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        }
+      ]
+    },
+    "goal": {
+      "parts": {
+        "of": "cow"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": "12"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "things": ["field-1", "field-2", "field-3"],
+      "each": [4, 4, 4]
+    }
+  }
+}

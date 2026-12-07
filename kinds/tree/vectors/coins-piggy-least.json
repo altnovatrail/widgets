@@ -1,0 +1,104 @@
+{
+  "description": "The task coins-piggy-least: of three piggy banks B holds the least, 7, against 10 and 8; A and B together a trap; the key holder-B; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "piggy",
+          "label": "A",
+          "coins": [10]
+        },
+        {
+          "id": "B",
+          "look": "piggy",
+          "label": "B",
+          "coins": [5, 2]
+        },
+        {
+          "id": "C",
+          "look": "piggy",
+          "label": "C",
+          "coins": [2, 2, 2, 2]
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "A",
+        "label": "A"
+      },
+      {
+        "id": "C",
+        "label": "C"
+      },
+      {
+        "id": "a-and-b",
+        "label": "A and B"
+      },
+      {
+        "id": "B",
+        "label": "B"
+      },
+      {
+        "id": "same",
+        "label": "They all hold the same"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "least"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "A"
+        },
+        "state": {
+          "chosen": "A"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "B"
+        },
+        "state": {
+          "chosen": "B"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "B"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["holder-B"],
+    "asks": "parts",
+    "witness": {
+      "holders": {
+        "A": [10],
+        "B": [5, 7],
+        "C": [2, 4, 6, 8]
+      }
+    }
+  }
+}

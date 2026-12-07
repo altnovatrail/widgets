@@ -1,0 +1,73 @@
+{
+  "description": "A scene that plays the pick alone, with no box: its state holds the pieces shaded and no number chosen, and a choice is refused. No state meets the goal, since none holds an answer; the count is the key, the long shape's two squares.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [0, 4],
+      "E": [4, 4],
+      "F": [8, 4]
+    },
+    "lines": [["A", "B", "C"], ["D", "E", "F"], ["A", "D"], ["B", "E"], ["C", "F"]],
+    "operations": {
+      "pick": {}
+    },
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 2
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A", "B", "E", "D"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B", "C", "F", "E"]
+        }
+      ]
+    }
+  }
+}

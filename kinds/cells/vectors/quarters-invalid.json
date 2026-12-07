@@ -1,0 +1,66 @@
+{
+  "description": "A sheet of 2 by 2, A1 a hole and B1 red, whose quarters the kind refuses: a quarter of the hole cut out, one off the sheet, one named twice, every quarter of B2 cut out, a colour on a quarter of the red cell and one on a quarter cut out, and a colour not of the sheet's.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "holes": ["A1"],
+      "marks": {
+        "B1": {
+          "color": "red"
+        }
+      },
+      "quarter_holes": [
+        "A1:top",
+        "C1:top",
+        "A2:top",
+        "A2:top",
+        "B2:top",
+        "B2:right",
+        "B2:bottom",
+        "B2:left"
+      ],
+      "quarter_colors": {
+        "B1:top": "blue",
+        "A2:top": "green",
+        "A2:left": "purple"
+      }
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/quarter_holes/0",
+        "message": "a quarter of a hole"
+      },
+      {
+        "path": "/sheet/quarter_holes/1",
+        "message": "no quarter C1:top on a sheet of 2 × 2"
+      },
+      {
+        "path": "/sheet/quarter_holes/3",
+        "message": "a quarter cut out twice"
+      },
+      {
+        "path": "/sheet/quarter_holes/7",
+        "message": "every quarter of the cell cut out: the cell is a hole"
+      },
+      {
+        "path": "/sheet/quarter_colors/B1:top",
+        "message": "a quarter of a cell that carries a colour: give the cell's colour by its quarters"
+      },
+      {
+        "path": "/sheet/quarter_colors/A2:top",
+        "message": "a colour on a quarter cut out"
+      },
+      {
+        "path": "/sheet/quarter_colors/A2:left",
+        "message": "one of red, blue, green, yellow"
+      }
+    ]
+  }
+}

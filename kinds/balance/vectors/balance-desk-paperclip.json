@@ -1,0 +1,98 @@
+{
+  "description": "The task balance-desk-paperclip: two balances. Balance 1, an alarm clock on the left pan, which is lower, a paperclip and a key on the right; balance 2, the paperclip on the left pan, the key on the right, which is lower. The goal asks the lightest, and the key is the paperclip's option, the task's Paperclip: the clock is heavier than each thing of the other pan, the key than the paperclip. A tap on the key meets nothing.",
+  "scene": {
+    "things": {
+      "alarm-clock": {
+        "picture": "alarm-clock"
+      },
+      "paperclip": {
+        "picture": "paperclip"
+      },
+      "key": {
+        "picture": "key"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "alarm-clock"
+          }
+        ],
+        "right": [
+          {
+            "thing": "paperclip"
+          },
+          {
+            "thing": "key"
+          }
+        ],
+        "tilt": "left"
+      },
+      {
+        "left": [
+          {
+            "thing": "paperclip"
+          }
+        ],
+        "right": [
+          {
+            "thing": "key"
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["key", "paperclip", "alarm-clock", "same", "untold"],
+    "goal": {
+      "which": "lightest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "key"
+        },
+        "state": {
+          "chosen": "key"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "paperclip"
+        },
+        "state": {
+          "chosen": "paperclip"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-paperclip"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "alarm-clock",
+          "than": ["paperclip", "key"]
+        },
+        {
+          "balance": 2,
+          "heavier": "key",
+          "than": ["paperclip"]
+        }
+      ]
+    }
+  }
+}

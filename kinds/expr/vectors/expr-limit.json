@@ -1,0 +1,26 @@
+{
+  "description": "Four places to fill beside eight cards, four numbers and four operations: the state graph passes the kind's limit of states, and the scene does not decide.",
+  "scene": {
+    "chain": {
+      "ops": ["+1", "+1"],
+      "tiles": [null, null, 5]
+    },
+    "turned": [null, null],
+    "box": [1, 2, 3, 4, "-1", "+1", "-2", "+2"],
+    "goal": {
+      "run": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "limit"
+  }
+}

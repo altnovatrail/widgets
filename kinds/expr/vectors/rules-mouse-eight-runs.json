@@ -1,0 +1,86 @@
+{
+  "description": "The task rules-mouse-eight-runs, \"A mouse sits on the cheese. Each move, it runs along one arrow. The start arrow is not a move. Where is the mouse after eight moves?\" The cheese is a tail into the ring cup, book, shoe: no arrow goes back to it. Its options laid as Pip's box: the key is the part of the book, with the nine things the walk passes. The book chosen meets the goal; the cheese, the start, does not.",
+  "scene": {
+    "things": {
+      "cheese": {
+        "picture": "cheese"
+      },
+      "cup": {
+        "picture": "cup"
+      },
+      "book": {
+        "picture": "book"
+      },
+      "shoe": {
+        "picture": "shoe"
+      },
+      "spoon": {
+        "picture": "spoon"
+      }
+    },
+    "walk": {
+      "states": [
+        {
+          "thing": "cheese",
+          "to": "cup"
+        },
+        {
+          "thing": "cup",
+          "to": "book"
+        },
+        {
+          "thing": "book",
+          "to": "shoe"
+        },
+        {
+          "thing": "shoe",
+          "to": "cup"
+        }
+      ],
+      "start": "cheese"
+    },
+    "box": ["book", "cheese", "cup", "shoe", "spoon"],
+    "goal": {
+      "after": 8
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "cheese"
+        },
+        "state": {
+          "hops": 0,
+          "chosen": "cheese"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "book"
+        },
+        "state": {
+          "hops": 0,
+          "chosen": "book"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-book"],
+    "asks": "parts",
+    "witness": {
+      "walk": ["cheese", "cup", "book", "shoe", "cup", "book", "shoe", "cup", "book"]
+    }
+  }
+}

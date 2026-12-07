@@ -1,0 +1,134 @@
+{
+  "description": "The task who-has-what-houses-one-to-four: Ilse, Davi, Erin and Fumi live in houses 1 to 4; Davi in house 2, Erin next to Davi, Fumi not at an end. The goal asks who is in house 4, Ilse, the box the task's options in their order. A tap on Fumi meets nothing, on Ilse the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "ilse",
+        "name": "Ilse"
+      },
+      {
+        "id": "davi",
+        "name": "Davi"
+      },
+      {
+        "id": "erin",
+        "name": "Erin"
+      },
+      {
+        "id": "fumi",
+        "name": "Fumi"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "house",
+        "count": 4
+      }
+    },
+    "clues": [
+      {
+        "id": "davi-two",
+        "who": "davi",
+        "at": ["2"]
+      },
+      {
+        "id": "erin-next-davi",
+        "who": "erin",
+        "next-to": "davi"
+      },
+      {
+        "id": "fumi-not-end",
+        "who": "fumi",
+        "not-at": ["1", "4"]
+      }
+    ],
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["erin", "fumi", "ilse", "untold", "davi"],
+    "goal": {
+      "match": {
+        "at": "4"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "fumi"
+        },
+        "state": {
+          "chosen": "fumi"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ilse"
+        },
+        "state": {
+          "chosen": "ilse"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ilse"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "davi",
+          "lost": ["1", "3", "4"],
+          "left": ["2"],
+          "by": ["davi-two"]
+        },
+        {
+          "name": "ilse",
+          "lost": ["2"],
+          "left": ["1", "3", "4"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "erin",
+          "lost": ["2", "4"],
+          "left": ["1", "3"],
+          "by": ["erin-next-davi"]
+        },
+        {
+          "name": "fumi",
+          "lost": ["1", "2", "4"],
+          "left": ["3"],
+          "by": ["fumi-not-end", "one-each"]
+        },
+        {
+          "name": "ilse",
+          "lost": ["3"],
+          "left": ["1", "4"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "erin",
+          "lost": ["3"],
+          "left": ["1"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ilse",
+          "lost": ["1"],
+          "left": ["4"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

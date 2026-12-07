@@ -1,0 +1,39 @@
+{
+  "description": "Operations a scene of sticks does not play: a pick and a copy, of pieces it has none of, a check, of bands it has none of, and a stick laid on a scene with no empty place; each refused at its place, by the schema too.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "operations": {
+      "pick": {},
+      "keep": {},
+      "check": {},
+      "lay": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/pick",
+        "message": "the pieces of a drawing or of a sheet of paper: a scene of sticks has none"
+      },
+      {
+        "path": "/operations/keep",
+        "message": "the pieces of a drawing or of a sheet of paper: a scene of sticks has none"
+      },
+      {
+        "path": "/operations/check",
+        "message": "the scene's bands, whose sides and corners the operation lays"
+      },
+      {
+        "path": "/operations/lay",
+        "message": "the scene's empty places or its text, on a place of which the operation lays"
+      }
+    ]
+  }
+}

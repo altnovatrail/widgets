@@ -1,0 +1,240 @@
+{
+  "description": "The riddle of the lesson of pieces, by spec's brief draft/lesson-pieces/: Pip's mat, a sheet of 3 by 3 seen flat, blue tiles but on the hole B2, B3 and C3, a corner of three; four pieces, each an option that gives the polyomino one shape, turned but never turned over — A three in a line, B a corner of three drawn the other way round, C two squares, D a block of four. The goal asks the piece that fills the hole, B turned half round, the key; the witness tells of each how it lies over the hole at its best: A one square left over and one bare, C one bare, D one left over. The tap on A meets nothing, the tap on B the goal, and B tapped again is let go. An option the scene lacks and a figure laid, which the scene does not allow, are refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "A2": {
+          "color": "blue"
+        },
+        "A3": {
+          "color": "blue"
+        },
+        "B1": {
+          "color": "blue"
+        },
+        "C1": {
+          "color": "blue"
+        },
+        "C2": {
+          "color": "blue"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "A3"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "B1", "B2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "B1", "B2"]],
+            "flip": false
+          }
+        }
+      }
+    ],
+    "goal": {
+      "shape_fills": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "A2": {
+          "color": "blue"
+        },
+        "A3": {
+          "color": "blue"
+        },
+        "B1": {
+          "color": "blue"
+        },
+        "C1": {
+          "color": "blue"
+        },
+        "C2": {
+          "color": "blue"
+        }
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "A3": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "C1": {
+              "color": "blue"
+            },
+            "C2": {
+              "color": "blue"
+            }
+          },
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "A3": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "C1": {
+              "color": "blue"
+            },
+            "C2": {
+              "color": "blue"
+            }
+          },
+          "option": "b"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "A3": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "C1": {
+              "color": "blue"
+            },
+            "C2": {
+              "color": "blue"
+            }
+          },
+          "option": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "option": "e"
+        },
+        "refused": "not-an-option"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "B3", "C3"]
+            }
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "over": 1,
+          "bare": 1
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "over": 0,
+          "bare": 0
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "over": 0,
+          "bare": 1
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "over": 1,
+          "bare": 0
+        }
+      ]
+    }
+  }
+}

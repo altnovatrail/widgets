@@ -1,0 +1,129 @@
+{
+  "description": "The task enumeration-sun-or-moon-sky: the sun or the moon with one flying thing of four, 8 skies; the options the key and its traps.",
+  "scene": {
+    "things": {
+      "sun": {
+        "picture": "sun"
+      },
+      "moon": {
+        "picture": "moon"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "balloon": {
+        "picture": "balloon"
+      },
+      "bird": {
+        "picture": "bird"
+      },
+      "helicopter": {
+        "picture": "helicopter"
+      }
+    },
+    "levels": [
+      {
+        "things": ["sun", "moon"]
+      },
+      {
+        "things": ["kite", "balloon", "bird", "helicopter"]
+      }
+    ],
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      },
+      {
+        "id": "16",
+        "label": "16"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "sun"
+        },
+        "state": {
+          "grown": ["root", "sun"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "grown": ["root", "sun"],
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "moon"
+        },
+        "state": {
+          "grown": ["moon", "root", "sun"],
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "grown": ["moon", "root", "sun"],
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "sun.kite",
+        "sun.balloon",
+        "sun.bird",
+        "sun.helicopter",
+        "moon.kite",
+        "moon.balloon",
+        "moon.bird",
+        "moon.helicopter"
+      ]
+    }
+  }
+}

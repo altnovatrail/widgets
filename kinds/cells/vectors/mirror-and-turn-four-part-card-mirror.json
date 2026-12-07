@@ -1,0 +1,253 @@
+{
+  "description": "The task mirror-and-turn-four-part-card-mirror: a card of four squares, the top left red and the top right yellow, a black dot, blue here, at its bottom left corner, in a mirror at its right. A swaps the colours and leaves the dot, B moves the dot and leaves the colours, C is the mirror below, E a half turn; D, yellow and red swapped and the dot at the bottom right, is the key. A mirror at the right lays the card as D shows it.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "A2": {
+          "color": "yellow"
+        }
+      },
+      "node_marks": {
+        "v0:h2": {
+          "color": "blue"
+        }
+      }
+    },
+    "operations": {
+      "card": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "red"
+            }
+          },
+          "node_marks": {
+            "v0:h2": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "yellow"
+            }
+          },
+          "node_marks": {
+            "v2:h2": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "B1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "yellow"
+            }
+          },
+          "node_marks": {
+            "v0:h0": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "red"
+            }
+          },
+          "node_marks": {
+            "v2:h2": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "B1": {
+              "color": "yellow"
+            },
+            "B2": {
+              "color": "red"
+            }
+          },
+          "node_marks": {
+            "v2:h0": {
+              "color": "blue"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "card_as": {
+        "mirror": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "A2": {
+          "color": "yellow"
+        }
+      },
+      "card": {
+        "turn": 0,
+        "mirrored": false
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "card": {
+            "mirror": "right"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "yellow"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "yellow"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          },
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "yellow"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          },
+          "option": "d"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["v0:h2", "v2:h2"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["A1", "A2"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A1", "A2", "B1", "B2", "v0:h0", "v2:h2"]
+        },
+        {
+          "option": "d",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["A1", "A2", "B1", "B2", "v2:h0", "v2:h2"]
+        }
+      ]
+    }
+  }
+}

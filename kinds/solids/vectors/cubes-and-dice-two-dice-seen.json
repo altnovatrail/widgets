@@ -1,0 +1,88 @@
+{
+  "description": "The task cubes-and-dice-two-dice-seen: two dice in view, the first with 3 dots on top, 2 on the front and 6 on the right, the second with 1, 4 and 2: 11 and 7, 18 dots in sight. 11, the first die alone, meets nothing; 18 meets the goal.",
+  "scene": {
+    "dice": [
+      {
+        "id": "a",
+        "top": 3,
+        "front": 2,
+        "right": 6
+      },
+      {
+        "id": "b",
+        "top": 1,
+        "front": 4,
+        "right": 2
+      }
+    ],
+    "box": [
+      {
+        "number": 6
+      },
+      {
+        "number": 7
+      },
+      {
+        "number": 11
+      },
+      {
+        "number": 16
+      },
+      {
+        "number": 18
+      }
+    ],
+    "goal": {
+      "seen": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "11"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "11",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "18"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "18",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "faces": {
+        "a-top": 3,
+        "a-front": 2,
+        "a-right": 6,
+        "b-top": 1,
+        "b-front": 4,
+        "b-right": 2
+      }
+    }
+  }
+}

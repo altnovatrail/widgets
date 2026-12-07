@@ -1,0 +1,201 @@
+{
+  "description": "count-objects-big-fruit-basket: the fruit most of in the basket, five small strawberries over two big watermelons; Strawberry.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "watermelon",
+            "label": "watermelon"
+          },
+          {
+            "id": "strawberry",
+            "label": "strawberry"
+          },
+          {
+            "id": "lemon",
+            "label": "lemon"
+          },
+          {
+            "id": "pineapple",
+            "label": "pineapple"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "g-watermelon-1",
+            "picture": "watermelon",
+            "signs": {
+              "kind": "watermelon"
+            }
+          },
+          {
+            "id": "g-watermelon-2",
+            "picture": "watermelon",
+            "signs": {
+              "kind": "watermelon"
+            }
+          },
+          {
+            "id": "g-strawberry-1",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry"
+            }
+          },
+          {
+            "id": "g-strawberry-2",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry"
+            }
+          },
+          {
+            "id": "g-strawberry-3",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry"
+            }
+          },
+          {
+            "id": "g-strawberry-4",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry"
+            }
+          },
+          {
+            "id": "g-strawberry-5",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry"
+            }
+          },
+          {
+            "id": "g-lemon-1",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon"
+            }
+          },
+          {
+            "id": "g-lemon-2",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon"
+            }
+          },
+          {
+            "id": "g-lemon-3",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon"
+            }
+          },
+          {
+            "id": "g-lemon-4",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon"
+            }
+          },
+          {
+            "id": "g-pineapple-1",
+            "picture": "pineapple",
+            "signs": {
+              "kind": "pineapple"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "watermelon",
+        "label": "Watermelon",
+        "sign": "kind",
+        "values": ["watermelon"]
+      },
+      {
+        "id": "strawberry",
+        "label": "Strawberry",
+        "sign": "kind",
+        "values": ["strawberry"]
+      },
+      {
+        "id": "lemon",
+        "label": "Lemon",
+        "sign": "kind",
+        "values": ["lemon"]
+      },
+      {
+        "id": "pineapple",
+        "label": "Pineapple",
+        "sign": "kind",
+        "values": ["pineapple"]
+      },
+      {
+        "id": "untold",
+        "label": "It cannot be told"
+      }
+    ],
+    "goal": {
+      "most": "kind"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["strawberry"],
+    "asks": "parts",
+    "witness": {
+      "cards": [
+        "g-watermelon-1",
+        "g-watermelon-2",
+        "g-strawberry-1",
+        "g-strawberry-2",
+        "g-strawberry-3",
+        "g-strawberry-4",
+        "g-strawberry-5",
+        "g-lemon-1",
+        "g-lemon-2",
+        "g-lemon-3",
+        "g-lemon-4",
+        "g-pineapple-1"
+      ],
+      "values": [
+        {
+          "value": "watermelon",
+          "count": 2
+        },
+        {
+          "value": "strawberry",
+          "count": 5
+        },
+        {
+          "value": "lemon",
+          "count": 4
+        },
+        {
+          "value": "pineapple",
+          "count": 1
+        }
+      ],
+      "option": "strawberry"
+    }
+  }
+}

@@ -14,6 +14,7 @@ import {
   cases,
   ENGINES,
   engines,
+  pointIn,
   reply,
   spokenIn,
   TEST_KIND,
@@ -85,6 +86,16 @@ describe("the host's page", () => {
         JSON.stringify({ scene: { rows: 3 }, start, sequences: [[{ move: {}, state: {} }]] }),
       );
       expect(firstScene("bare", repository)).toEqual({ rows: 3 });
+      // The vector of the kind's cases opens before the tasks' vectors named before it.
+      writeFileSync(
+        join(folder, "cases.json"),
+        JSON.stringify({ scene: { rows: 4 }, start, sequences: [[{ move: {}, state: {} }]] }),
+      );
+      expect(firstScene("bare", repository)).toEqual({ rows: 4 });
+      expect(firstScene("line")).toEqual(
+        vectorScenes("line").find((s) => s.name === "cases")?.scene,
+      );
+      rmSync(join(folder, "cases.json"));
       rmSync(join(folder, "b-still.json"));
       rmSync(join(folder, "c-moves.json"));
       expect(() => firstScene("bare", repository)).toThrow(
@@ -245,6 +256,46 @@ describe("the engines of a run", () => {
   });
 });
 
+describe("a touch on a part", () => {
+  test("lands on the centre of its box, or within the largest polygon of its outline", () => {
+    const box = { x: 10, y: 20, width: 40, height: 30 };
+    expect(pointIn(box)).toEqual({ x: 30, y: 35 });
+    const top = [
+      { x: 10, y: 20 },
+      { x: 30, y: 20 },
+      { x: 20, y: 30 },
+    ];
+    const front = [
+      { x: 10, y: 30 },
+      { x: 40, y: 30 },
+      { x: 40, y: 50 },
+      { x: 10, y: 50 },
+    ];
+    const at = pointIn({ ...box, outline: [top, front] });
+    expect(at.x).toBeCloseTo(25);
+    expect(at.y).toBeCloseTo(40);
+    expect(pointIn({ ...box, outline: [] })).toEqual({ x: 30, y: 35 });
+    expect(() => pointIn(undefined)).toThrow("the widget reports no such part");
+  });
+
+  test("lands within a polygon not convex, whose centroid lies outside it", () => {
+    // A C open to the right: its centroid lies in the opening, left of which its back stands.
+    const c = [
+      { x: 0, y: 0 },
+      { x: 30, y: 0 },
+      { x: 30, y: 10 },
+      { x: 10, y: 10 },
+      { x: 10, y: 20 },
+      { x: 30, y: 20 },
+      { x: 30, y: 30 },
+      { x: 0, y: 30 },
+    ];
+    const at = pointIn({ x: 0, y: 0, width: 30, height: 30, outline: [c] });
+    expect(at.y).toBeCloseTo(15);
+    expect(at.x).toBeCloseTo(5);
+  });
+});
+
 describe("the test host's own kind", () => {
   test("is bundled from template/ as a kind's bundle is, and is no kind of the release", async () => {
     const own = await testKind();
@@ -357,6 +408,64 @@ describe("the conformance of a widget's messages", () => {
       "message 1 (state) is version 2 after version 0",
       "message 2 (parts) says version 1 at version 2",
       "message 3 (parts): part A1 changed at 3",
+    ]);
+  });
+
+  test("takes a part's outline the protocol takes, and names one its schema refuses or that leaves its box", () => {
+    const outlined = (outline: unknown): Kept => ({
+      jsonrpc: "2.0",
+      method: "parts",
+      params: {
+        version: 0,
+        parts: [
+          {
+            id: "A1",
+            label: "A1",
+            box: { x: 0, y: 0, width: 10, height: 10 },
+            outline,
+            changed: 0,
+          },
+        ],
+      },
+    });
+    const spec = (name: string): Kept =>
+      parse(
+        readFileSync(
+          new URL(`../widget-protocol/examples/to-host/${name}.yaml`, import.meta.url),
+          "utf8",
+        ),
+      );
+    const corners = [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 0, y: 10 },
+    ];
+    expect(
+      conformed({
+        document: "cells.html",
+        sent: [init],
+        received: [ready, spec("valid/parts-notification-3"), outlined([corners])],
+      }),
+    ).toEqual([]);
+    expect(
+      conformed({
+        document: "cells.html",
+        sent: [init],
+        received: [
+          ready,
+          spec("invalid/parts-notification-4"),
+          spec("invalid/parts-notification-5"),
+          outlined([corners.map(({ x, y }) => ({ x: x + 1, y }))]),
+        ],
+      }),
+    ).toEqual([
+      expect.stringMatching(
+        /^message 1 \(parts\) fails the schema: .*minItems at #\/params\/parts\/0\/outline\/0/,
+      ),
+      expect.stringMatching(
+        /^message 2 \(parts\) fails the schema: .*unevaluatedProperties at #\/params\/parts\/0\/outline\/0\/2/,
+      ),
+      "message 3 (parts): part A1: polygon 0 of its outline leaves its box",
     ]);
   });
 
@@ -482,11 +591,11 @@ describe("spec's conformance tests", () => {
     expect(caseErrors({ side: "host", title: "No document.", must: ["Nothing."] })).not.toEqual([]);
   });
 
-  test("speak to a bundle in its own version, but where a case names a higher or another major one", () => {
-    const init = (protocol: unknown) => ({
+  test("speak to a bundle in its own version a case's init marked scene of its major one, and run no case of a later minor one", () => {
+    const init = (protocol: unknown, scene = true) => ({
       over: "port" as const,
       from: "parent" as const,
-      scene: true,
+      scene,
       message: { jsonrpc: "2.0", id: 1, method: "init", params: { protocol, seed: "1" } },
     });
     const connect = { over: "window" as const, from: "parent" as const, message: {} };
@@ -495,6 +604,7 @@ describe("spec's conformance tests", () => {
       connect,
       init("1.0"),
       init("1.1"),
+      init("1.0", false),
       init("2.0"),
       init("0.3"),
       init(1),
@@ -504,20 +614,25 @@ describe("spec's conformance tests", () => {
       connect,
       init("1.1"),
       init("1.1"),
+      init("1.0", false),
       init("2.0"),
       init("0.3"),
       init(1),
       unreadable,
     ]);
-    expect(spokenIn([init("10.0"), init("1.2"), init("1.x")], "1.1")).toEqual([
+    expect(spokenIn([init("10.0"), init("1.x"), init("0.1")], "1.1")).toEqual([
       init("10.0"),
-      init("1.2"),
       init("1.x"),
+      init("0.1"),
     ]);
     expect(spokenIn([init("2.3")], "2.10")).toEqual([init("2.10")]);
-    // Every widget case of the copy is then one a widget of this version answers as written.
+    expect(spokenIn([init("1.0"), init("1.2")], "1.1")).toBeUndefined();
+    expect(spokenIn([init("2.10")], "2.9")).toBeUndefined();
+    expect(spokenIn([init("1.2", false)], "1.1")).toEqual([init("1.2", false)]);
+    // Every widget case of the copy that runs is then one a widget of this version answers as
+    // written; one of a later minor version is skipped by the engines' file.
     for (const { name, steps: written = [] } of cases("widget")) {
-      const versions = spokenIn(written, protocolVersion)
+      const versions = (spokenIn(written, protocolVersion) ?? [])
         .map((step) => (step.message as { params?: { protocol?: unknown } }).params?.protocol)
         .filter(
           (named) =>

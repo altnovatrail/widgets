@@ -1,0 +1,122 @@
+{
+  "description": "Stones on a board of 3 by 4, a rock on B2 that blocks and a flower on A3 that does not: the step from A2 onto the rock is refused, stone, and onto the flower taken; the bishop on A1 never passes the rock to C3, blocked, nor lands on it, stone; the knight on C4 never lands on it, and jumps to A3. A tap on an option, where the scene has none, is refused as an operation the scene does not allow. The scene has no goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "things": {
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        },
+        "flower": {
+          "picture": "tulip"
+        }
+      },
+      "holds": {
+        "B2": "rock",
+        "A3": "flower"
+      }
+    },
+    "operations": {
+      "step": {
+        "cell": "A2"
+      },
+      "knight": {
+        "cell": "C4"
+      },
+      "bishop": {
+        "cell": "A1"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "A2",
+      "knight_at": "C4",
+      "bishop_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "B2"
+          }
+        },
+        "refused": "stone"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A3",
+          "knight_at": "C4",
+          "bishop_at": "A1"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "bishop": {
+            "to": "C3"
+          }
+        },
+        "refused": "blocked"
+      },
+      {
+        "move": {
+          "bishop": {
+            "to": "B2"
+          }
+        },
+        "refused": "stone"
+      }
+    ],
+    [
+      {
+        "move": {
+          "knight": {
+            "to": "B2"
+          }
+        },
+        "refused": "stone"
+      },
+      {
+        "move": {
+          "knight": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A2",
+          "knight_at": "A3",
+          "bishop_at": "A1"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "option": "a"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

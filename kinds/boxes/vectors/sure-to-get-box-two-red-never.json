@@ -1,0 +1,58 @@
+{
+  "description": "The task sure-to-get-box-two-red-never, its bag played by the bag: it keeps what is wanted away to the last ball, unreachable.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "yellow",
+          "count": 6
+        },
+        {
+          "color": "red",
+          "count": 1
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 2,
+        "of": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 7
+        },
+        "state": {
+          "out": {
+            "yellow": 6,
+            "red": 1
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 2, 2, 2, 2, 2, 2, 1]
+    },
+    "ends": []
+  }
+}

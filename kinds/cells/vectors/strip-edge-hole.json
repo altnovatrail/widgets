@@ -1,0 +1,66 @@
+{
+  "description": "A refusal of an arrow onto a hole: on a row of three cells with a hole on A3, a strip from A1 of right, right is refused at its second arrow, and the figure stays on A2; with paint allowed too, the strip's place and the paint keep apart.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "holes": ["A3"]
+    },
+    "operations": {
+      "paint": {
+        "color": "red"
+      },
+      "strip": {
+        "from": "A1",
+        "arrows": ["right", "right"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "hole"
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {
+            "A2": {
+              "color": "red"
+            }
+          },
+          "strip_at": 1
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "description": "The task cubes-and-dice-hidden-faces: a die in view, 5 dots on top, 3 on the front and 1 on the right. The faces out of sight are across from them: 2 on the bottom, 4 on the back and 6 on the left, 12 dots. 9, the faces in sight, the trap answered-other-question, meets nothing; 12 meets the goal.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 5,
+        "front": 3,
+        "right": 1
+      }
+    ],
+    "box": [
+      {
+        "number": 2
+      },
+      {
+        "number": 7
+      },
+      {
+        "number": 9
+      },
+      {
+        "number": 10
+      },
+      {
+        "number": 12
+      }
+    ],
+    "goal": {
+      "hidden": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "9",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "12",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "faces": {
+        "die-bottom": 2,
+        "die-back": 4,
+        "die-left": 6
+      }
+    }
+  }
+}

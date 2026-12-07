@@ -1,0 +1,107 @@
+{
+  "description": "Leila's note of digits, 1, 2, 3, 4: FROG, of GORF, FOG, FROM, FORG and FROG.",
+  "scene": {
+    "signs": {
+      "one": {
+        "digit": 1
+      },
+      "two": {
+        "digit": 2
+      },
+      "three": {
+        "digit": 3
+      },
+      "four": {
+        "digit": 4
+      },
+      "five": {
+        "digit": 5
+      }
+    },
+    "key": [
+      {
+        "value": "F",
+        "code": ["one"]
+      },
+      {
+        "value": "R",
+        "code": ["two"]
+      },
+      {
+        "value": "O",
+        "code": ["three"]
+      },
+      {
+        "value": "G",
+        "code": ["four"]
+      },
+      {
+        "value": "M",
+        "code": ["five"]
+      }
+    ],
+    "note": [["one"], ["two"], ["three"], ["four"]],
+    "box": [
+      {
+        "id": "gorf",
+        "text": "GORF"
+      },
+      {
+        "id": "fog",
+        "text": "FOG"
+      },
+      {
+        "id": "from",
+        "text": "FROM"
+      },
+      {
+        "id": "forg",
+        "text": "FORG"
+      },
+      {
+        "id": "frog",
+        "text": "FROG"
+      }
+    ],
+    "goal": {
+      "decode": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-frog"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3", "key-4"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-4", "key-5"],
+          "left": ["key-3"]
+        },
+        {
+          "at": "note-4",
+          "lost": ["key-1", "key-2", "key-3", "key-5"],
+          "left": ["key-4"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,251 @@
+{
+  "handles": [
+    {
+      "name": "highlight",
+      "description": "Highlight parts of the widget, by the IDs its parts carry, so that the learner looks there. A highlight stays until clear, until your next reply, or until its part changes.",
+      "inputSchema": {
+        "description": "The parts to highlight.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["parts"],
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "camera",
+      "description": "Turn the widget's camera to frame the parts named, by their IDs, or the whole widget where none are named. The state does not change.",
+      "inputSchema": {
+        "description": "The parts to frame; none for the whole widget.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "clear",
+      "description": "Take away every highlight and showing your calls laid on the widget. The state does not change.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "undo",
+      "description": "Bring back the widget's state from before its last change: the learner's last move, an earlier call of this reply, or the whole of an earlier reply of yours. Refused where there is no change to undo.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "reset",
+      "description": "Lay again the state the widget started from: the scene's own, or in a lesson the view of the step shown. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "paint",
+      "description": "Paint a square of a grid the scene gives to paint, or empty a painted one, as the learner would by a tap on it. A grid draws a view of the building from a side, one column for each place or row as the eye meets them from the left and as high as the tallest tower, or from above, one row of squares for each row of the building, row 1 the front. Refused on a square of no grid to paint, past its grid, or of a view given or asked with \"?\". The learner can undo it.",
+      "inputSchema": {
+        "description": "The square.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The square's part, \"view-<id>-<column>-<level>\": its view's ID, its column from the left and its level from the floor, from above its row, 1 the front.",
+            "type": "string",
+            "pattern": "^view-[a-z][a-z0-9]*(-[a-z0-9]+)*-[1-5]-[1-4]$",
+            "maxLength": 21
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose a thing of Pip's box, as the learner would by a tap on it: a picture of the building, a side, a building or a card of a number; it takes the place of the one chosen before, and the one chosen again is let go. Refused on a thing the box lacks. The learner can undo it.",
+      "inputSchema": {
+        "description": "The thing.",
+        "type": "object",
+        "properties": {
+          "thing": {
+            "description": "A thing of Pip's box, by its ID: its part is \"box-<id>\"; a card's ID is its number in figures.",
+            "type": "string",
+            "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|0|[1-9][0-9]?)$",
+            "maxLength": 12
+          }
+        },
+        "required": ["thing"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "look",
+      "description": "Put the eye at a side of the building, as a lesson's fork does by its option: the building is drawn turned so that side faces the reader, the view from there is laid beside the view the scene names to look at, and the column where the two differ is ringed — the place of a column one of them lacks, else the first whose height differs —, none where they are alike. The same side again leaves it. Only where the scene names a view to look at; refused elsewhere. The learner can undo it.",
+      "inputSchema": {
+        "description": "The side.",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "The side the eye looks from.",
+            "type": "string",
+            "enum": ["front", "back", "left", "right"]
+          }
+        },
+        "required": ["from"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "fill",
+      "description": "Write a card's number on a square of the plan, as the learner would by a tap on the square and then on the card of Pip's box: how many cubes stand on that square, in place of the number written there before. Only where the scene lays the plan; refused elsewhere, on a square of no floor, on a square the statement does not name, on a number of no card of the box, and on a number no tower may be high. The learner can undo it.",
+      "inputSchema": {
+        "description": "The square and the number.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The square, by its tower's part, \"back-2\": its own part is \"plan-<at>\".",
+            "type": "string",
+            "pattern": "^(back|front)-[1-5]$"
+          },
+          "number": {
+            "description": "The card's number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          }
+        },
+        "required": ["at", "number"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "add",
+      "description": "Put a cube on a tower of the row the question asks made into a wall, as the learner would by a tap on the tower or on its empty place: the cube is drawn in another colour on top of the tower. Only where the question asks a wall; refused elsewhere, on a place past the wall's end, and on a tower as high as the wall. The learner can undo it.",
+      "inputSchema": {
+        "description": "The tower.",
+        "type": "object",
+        "properties": {
+          "tower": {
+            "description": "The tower, by its part, a place of the wall past the row's end too.",
+            "type": "string",
+            "pattern": "^front-[1-5]$"
+          }
+        },
+        "required": ["tower"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "suppose",
+      "description": "Suppose dots on a flat face of \"?\", as a lesson's fork does by its option: the dots are laid faded on the face, and each face of its die in sight that breaks them is ringed with it — the face across from it where the two do not make 7, and a face that shows the same dots —, none where they may be. The same again leaves them, and the next move clears them. Only where the scene names the supposition; refused elsewhere, on no flat face of the scene, and on a face whose dots are laid. The learner can undo it.",
+      "inputSchema": {
+        "description": "The face and the dots.",
+        "type": "object",
+        "properties": {
+          "face": {
+            "description": "The flat face, by its ID: its part is \"face-<id>\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "dots": {
+            "description": "The dots supposed.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          }
+        },
+        "required": ["face", "dots"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer of the scene's question, read off the scene: the thing of Pip's box that answers ringed — a picture, a side, a building or a card of a number —; where the question asks the view from a side or from above, that view painted faded in the solver's colour in each grid of that side the scene gives to paint or asks with \"?\"; where it asks the dots across from a face, those dots laid in the solver's colour on the flat face asked; and where it asks the plan filled, each square's number written in the solver's colour, over what the learner wrote there. It chooses, paints and writes nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no question.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_makers",
+      "description": "Show what makes a view of the building, read off its towers: in each column of the view from a side, the tower that makes it — the tallest of its line, and of those the nearest to the eye — outlined in the solver's colour, and the towers the view does not show faded; from above, every tower outlined, as each makes its square. With no side named, the side the question asks the view from, or the side of the thing that answers it. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a wall, or a question of which building it is —, and with no side named where the question names none.",
+      "inputSchema": {
+        "description": "The side of the view, or none.",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "The side the view is seen from, or above it.",
+            "type": "string",
+            "enum": ["front", "back", "left", "right", "top"]
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_hidden",
+      "description": "Show the cubes the drawing hides, read off the building as it is drawn: each cube no face of which is in sight behind, beside and under other cubes, brought out whole at the building's left in the solver's colour, level with its place, a dashed line to the place, which a dashed outline marks. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a wall, or a question of which building it is —, and where the drawing hides no cube.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_count",
+      "description": "Count the cubes one by one, read off the building: each cube numbered from 1, tower by tower as the building is drawn — the back row from the left, then the front row — and each tower from its top cube down to the table, its number on a disc in the solver's colour on the cube; a cube the drawing hides is brought out at the building's left, as show_hidden lays it, and numbered there in its turn. Buildings beside are counted on, so the last number is how many cubes there are. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a wall, or a question of which building it is.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    }
+  ]
+}

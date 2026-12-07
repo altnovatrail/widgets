@@ -1,0 +1,27 @@
+{
+  "description": "Sheets the wheel refuses: a second sheet beside a day, at the second.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "mon",
+      "sheets": [
+        { "at": "mon", "tag": "today", "day": 3 },
+        { "at": "tue", "tag": "tomorrow", "day": 4 }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/wheel/sheets/1", "message": "one sheet beside a day, and no more" }]
+  }
+}

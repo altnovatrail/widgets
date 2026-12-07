@@ -12,8 +12,7 @@ import { type RectangleOptions, rectangleOf } from "../../kinds/cells/rectangle.
 import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
 import { type GridNode, nodeAt, type Side, sideAt, sideCells } from "../../kinds/cells/side.js";
 import { countedOf, isLeft, type SieveOptions } from "../../kinds/cells/sieve.js";
-import { type Edge, type GridLine, gridLines } from "./geometry.js";
-import type { Toward } from "./gesture.js";
+import { type Edge, type GridLine, gridLines, type Toward } from "./geometry.js";
 
 /** A place of the sheet: a cell's own square, with what lies on it now. */
 export interface Place {

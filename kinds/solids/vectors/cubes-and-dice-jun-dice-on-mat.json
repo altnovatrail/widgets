@@ -1,0 +1,90 @@
+{
+  "description": "The task cubes-and-dice-jun-dice-on-mat: two dice in view, A with 4 dots on top, 5 on the front and 6 on the right, B with 6, 3 and 5. A hides 3, 2 and 1, B hides 1, 4 and 2: 13 dots, the witness naming each face out of sight by its die. 6, die A alone, meets nothing; 13 meets the goal.",
+  "scene": {
+    "dice": [
+      {
+        "id": "a",
+        "top": 4,
+        "front": 5,
+        "right": 6,
+        "label": "A"
+      },
+      {
+        "id": "b",
+        "top": 6,
+        "front": 3,
+        "right": 5,
+        "label": "B"
+      }
+    ],
+    "box": [
+      {
+        "number": 6
+      },
+      {
+        "number": 7
+      },
+      {
+        "number": 11
+      },
+      {
+        "number": 13
+      },
+      {
+        "number": 14
+      }
+    ],
+    "goal": {
+      "hidden": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "13"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "13",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "faces": {
+        "a-bottom": 3,
+        "a-back": 2,
+        "a-left": 1,
+        "b-bottom": 1,
+        "b-back": 4,
+        "b-left": 2
+      }
+    }
+  }
+}

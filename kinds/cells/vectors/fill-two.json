@@ -1,0 +1,42 @@
+{
+  "description": "A board of one row of 5 and a set of lines of two, three and five, two at a time: the line of five alone covers the board, and so do the lines of two and three, so the kind refuses the scene, whose answer would be no one choice.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 5
+    },
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "A2", "A3"]
+          },
+          {
+            "id": "c",
+            "cells": ["A1", "A2", "A3", "A4", "A5"]
+          }
+        ],
+        "pieces": 2
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/polyomino_fill",
+        "message": "two choices of the set's figures cover the cells to fill, a and b, then c: the answer is one choice"
+      }
+    ]
+  }
+}

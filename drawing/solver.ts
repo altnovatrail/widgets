@@ -17,9 +17,14 @@ export interface Mark {
   readonly label?: string;
 }
 
-/** The parts a move acts on, given with the state it leads to, by the IDs the drawing gives them. */
+/**
+ * The parts a move acts on, given with the state it leads to, by the IDs the drawing gives them;
+ * and the state it is played from where that is not the state the drawing lays, as a later move of
+ * the best path is played from the state the one before it leads to.
+ */
 export type PartsOf<State extends Json, Move extends Json> = (
   stage: Stage<State, Move>,
+  from?: State,
 ) => readonly string[];
 
 // Best first: a part that several moves act on shows the best of their outcomes.
@@ -48,7 +53,7 @@ export function solverMarks<State extends Json, Move extends Json>(
   if (shows.has("best_path")) {
     const numbers = new Map<string, number[]>();
     answers.best.forEach((stage, i) => {
-      for (const id of partsOf(stage)) {
+      for (const id of partsOf(stage, answers.best[i - 1]?.state)) {
         numbers.set(id, [...(numbers.get(id) ?? []), i + 1]);
       }
     });
@@ -122,6 +127,12 @@ export interface SolverWords {
   /** The moves to the nearest state a count counts, 0 on one. */
   counted(n: number): string;
   readonly noneCounted: string;
+  /**
+   * Where the key is read off the scene — a part, a value, values, or that the clues leave the
+   * answer open, "It cannot be told" — and no move leads to a state that
+   * meets the goal: the answer stands, though no move shows it.
+   */
+  readonly readOff: string;
   /** The moves to a state of a maximum's or a minimum's extreme measure, 0 on one. */
   best(n: number): string;
   /** The goal met on a maximum or a minimum where its extreme can no longer be reached. */
@@ -134,7 +145,8 @@ export interface SolverWords {
 /**
  * What the bar says of the distance, in the words of what the key asks: a count leads to a state
  * counted, a maximum or a minimum to its extreme, and where that is lost while the goal is met or
- * still within reach, it says so rather than that the goal cannot be reached.
+ * still within reach, it says so rather than that the goal cannot be reached; a key read off the
+ * scene that no move reaches stands, and it says so.
  */
 export function distanceLine<State extends Json, Move extends Json>(
   said: SolverWords,
@@ -142,6 +154,10 @@ export function distanceLine<State extends Json, Move extends Json>(
 ): string {
   const { asks, distance, nearest } = answers;
   if (asks === "count") return distance === null ? said.noneCounted : said.counted(distance);
+  const read = asks === "parts" || asks === "value" || asks === "values" || asks === "untold";
+  if (read && distance === null) {
+    return said.readOff;
+  }
   if (asks === "max" || asks === "min") {
     if (distance !== null) return said.best(distance);
     if (nearest !== null) return nearest === 0 ? said.metShort : said.short;

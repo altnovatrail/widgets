@@ -1,0 +1,111 @@
+{
+  "description": "The task clocks-washing-dry-how-long: the first clock, at half past 2, shows when Lin hangs out the washing, and the second, at half past 6, when it is dry. The key is 4: 3, 4, 5, 6. Three hops, the trap off-by-one, meet nothing, and the fourth meets the goal.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "first",
+          "time": "2:30"
+        },
+        {
+          "id": "second",
+          "time": "6:30"
+        }
+      ],
+      "rows": [["first", "second"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["first"]
+      }
+    },
+    "goal": {
+      "how-long": {
+        "from": "first",
+        "to": "second"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "first": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "first",
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": {
+            "first": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "first",
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": {
+            "first": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "first",
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": {
+            "first": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "first",
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": {
+            "first": 4
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "from": "first",
+      "start": [2, 30],
+      "by": 4,
+      "lands": [3, 4, 5, 6],
+      "to": "second",
+      "end": [6, 30]
+    }
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "description": "The answer of the lesson's fork, the same four houses with the goal: who lives in house 3, Teo, circled in Pip's box once the options are tried. Teo chosen meets it; Lio and Mae, the brief's wrong circles, do not.",
+  "scene": {
+    "who": [
+      {
+        "id": "lio",
+        "name": "Lio"
+      },
+      {
+        "id": "mae",
+        "name": "Mae"
+      },
+      {
+        "id": "teo",
+        "name": "Teo"
+      },
+      {
+        "id": "una",
+        "name": "Una"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "house",
+        "count": 4
+      }
+    },
+    "given": {
+      "una": "4"
+    },
+    "clues": [
+      {
+        "id": "mae-not-next-una",
+        "who": "mae",
+        "not-next-to": "una"
+      },
+      {
+        "id": "teo-not-next-mae",
+        "who": "teo",
+        "not-next-to": "mae"
+      }
+    ],
+    "box": ["lio", "mae", "teo"],
+    "goal": {
+      "match": {
+        "at": "3"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "lio"
+        },
+        "state": {
+          "chosen": "lio"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "mae"
+        },
+        "state": {
+          "chosen": "mae"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "teo"
+        },
+        "state": {
+          "chosen": "teo"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-teo"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "una",
+          "lost": ["1", "2", "3"],
+          "left": ["4"],
+          "by": ["given"]
+        },
+        {
+          "name": "lio",
+          "lost": ["4"],
+          "left": ["1", "2", "3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "mae",
+          "lost": ["3", "4"],
+          "left": ["1", "2"],
+          "by": ["mae-not-next-una", "one-each"]
+        },
+        {
+          "name": "teo",
+          "lost": ["4"],
+          "left": ["1", "2", "3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "mae",
+          "lost": ["2"],
+          "left": ["1"],
+          "tried": [
+            {
+              "name": "lio",
+              "lost": ["2"],
+              "left": ["1", "3"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "teo",
+              "lost": ["1", "2", "3"],
+              "left": [],
+              "by": ["teo-not-next-mae", "one-each"]
+            }
+          ]
+        },
+        {
+          "name": "lio",
+          "lost": ["1"],
+          "left": ["2", "3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "teo",
+          "lost": ["1", "2"],
+          "left": ["3"],
+          "by": ["teo-not-next-mae", "one-each"]
+        },
+        {
+          "name": "lio",
+          "lost": ["3"],
+          "left": ["2"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

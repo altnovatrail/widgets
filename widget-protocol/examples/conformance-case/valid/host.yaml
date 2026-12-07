@@ -3,6 +3,6 @@ side: host
 title: A widget that takes the port and never answers init is failed in the host's time, though it connected.
 document: silent
 must:
-  - Shows the widget's place as a skeleton from the moment the iframe goes into the page.
+  - Shows the widget's panel as a skeleton from the moment the iframe goes into the page.
   - Fails the widget once its time for ready has passed since the iframe went into the page, though the widget took the port.
-  - On failing it, closes the port and shows the widget's place as failed, never a blank.
+  - On failing it, closes the port and shows the widget's panel as failed, never a blank.

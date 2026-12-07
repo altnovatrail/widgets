@@ -1,0 +1,66 @@
+{
+  "description": "A box that holds no word the note says is refused at the box, naming the reading.",
+  "scene": {
+    "signs": {
+      "circle-red": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "square-blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      }
+    },
+    "key": [
+      {
+        "value": "S",
+        "code": ["circle-red"]
+      },
+      {
+        "value": "U",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "N",
+        "code": ["square-blue"]
+      },
+      {
+        "value": "B",
+        "code": ["star-yellow"]
+      }
+    ],
+    "note": [["circle-red"], ["triangle-green"], ["square-blue"]],
+    "box": [
+      {
+        "id": "nus",
+        "text": "NUS"
+      },
+      {
+        "id": "bun",
+        "text": "BUN"
+      }
+    ],
+    "goal": {
+      "decode": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds one word the note says, SUN"
+      }
+    ]
+  }
+}

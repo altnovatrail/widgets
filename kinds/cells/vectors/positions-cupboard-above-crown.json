@@ -1,0 +1,105 @@
+{
+  "description": "The task positions-cupboard-above-crown: a cupboard of 4 by 4 squares, some empty. The goal counts the things above the crown, D2, in its column: the lantern and the candle, the empty A2 not counted, 2, the task's key. A tap on the crown, counted in the task's trap of 3, meets nothing; a tap on the lantern meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "cup": {
+          "picture": "cup"
+        },
+        "teapot": {
+          "picture": "teapot"
+        },
+        "spoon": {
+          "picture": "spoon"
+        },
+        "candle": {
+          "picture": "candle"
+        },
+        "bucket": {
+          "picture": "bucket"
+        },
+        "lantern": {
+          "picture": "lantern"
+        },
+        "key": {
+          "picture": "key"
+        },
+        "umbrella": {
+          "picture": "umbrella"
+        },
+        "crown": {
+          "picture": "crown"
+        },
+        "hat": {
+          "picture": "hat"
+        }
+      },
+      "holds": {
+        "A1": "cup",
+        "A3": "teapot",
+        "B1": "spoon",
+        "B2": "candle",
+        "B4": "bucket",
+        "C2": "lantern",
+        "C3": "key",
+        "D1": "umbrella",
+        "D2": "crown",
+        "D4": "hat"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_count": {
+        "of": "crown",
+        "side": "up"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "D2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "D2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "C2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "counted": ["C2", "B2"]
+    }
+  }
+}

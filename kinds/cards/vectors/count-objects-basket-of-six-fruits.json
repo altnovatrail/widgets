@@ -1,0 +1,310 @@
+{
+  "description": "count-objects-basket-of-six-fruits: the basket with exactly six fruits, the carrots and onions no fruit; B, and an option that names a group or none for each answer.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "apple",
+            "label": "apple"
+          },
+          {
+            "id": "carrot",
+            "label": "carrot"
+          },
+          {
+            "id": "pear",
+            "label": "pear"
+          },
+          {
+            "id": "lemon",
+            "label": "lemon"
+          },
+          {
+            "id": "banana",
+            "label": "banana"
+          },
+          {
+            "id": "kiwi",
+            "label": "kiwi"
+          },
+          {
+            "id": "onion",
+            "label": "onion"
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "label": "family",
+        "values": [
+          {
+            "id": "fruit",
+            "label": "fruit"
+          },
+          {
+            "id": "vegetable",
+            "label": "vegetable"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "A",
+        "label": "A",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "A-apple-1",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "A-apple-2",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "A-apple-3",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "A-apple-4",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "A-carrot-1",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "A-carrot-2",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "B-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-pear-2",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-pear-3",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-lemon-1",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-lemon-2",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-lemon-3",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon",
+              "family": "fruit"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "C",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "C-banana-1",
+            "picture": "banana",
+            "signs": {
+              "kind": "banana",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "C-banana-2",
+            "picture": "banana",
+            "signs": {
+              "kind": "banana",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "C-kiwi-1",
+            "picture": "kiwi",
+            "signs": {
+              "kind": "kiwi",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "C-kiwi-2",
+            "picture": "kiwi",
+            "signs": {
+              "kind": "kiwi",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "C-kiwi-3",
+            "picture": "kiwi",
+            "signs": {
+              "kind": "kiwi",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "C-onion-1",
+            "picture": "onion",
+            "signs": {
+              "kind": "onion",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "C-onion-2",
+            "picture": "onion",
+            "signs": {
+              "kind": "onion",
+              "family": "vegetable"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "groups": ["A"]
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "groups": ["B"]
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "groups": ["C"]
+      },
+      {
+        "id": "o-ab",
+        "label": "A and B",
+        "groups": ["A", "B"]
+      },
+      {
+        "id": "o-none",
+        "label": "None of them",
+        "groups": []
+      }
+    ],
+    "goal": {
+      "group-holds": {
+        "sign": "family",
+        "is": "fruit"
+      },
+      "number": 6
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["o-b"],
+    "asks": "parts",
+    "witness": {
+      "cards": [
+        "A-apple-1",
+        "A-apple-2",
+        "A-apple-3",
+        "A-apple-4",
+        "B-pear-1",
+        "B-pear-2",
+        "B-pear-3",
+        "B-lemon-1",
+        "B-lemon-2",
+        "B-lemon-3",
+        "C-banana-1",
+        "C-banana-2",
+        "C-kiwi-1",
+        "C-kiwi-2",
+        "C-kiwi-3"
+      ],
+      "groups": [
+        {
+          "group": "A",
+          "count": 4
+        },
+        {
+          "group": "B",
+          "count": 6
+        },
+        {
+          "group": "C",
+          "count": 5
+        }
+      ],
+      "option": "o-b"
+    }
+  }
+}

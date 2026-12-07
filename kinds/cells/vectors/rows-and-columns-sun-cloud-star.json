@@ -1,0 +1,97 @@
+{
+  "description": "The task rows-and-columns-sun-cloud-star: a sun, a cloud and a star once in each row and each column of a square of 3 by 3, every cell given but the \"?\" on A2. Its row gives the star and the sun, so the cloud goes there, the task's key, in one step. A fill of the \"?\" with the star, the task's trap of the thing beside it, meets nothing; with the cloud it meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "sun": {
+          "picture": "sun"
+        },
+        "cloud": {
+          "picture": "cloud"
+        },
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        }
+      },
+      "holds": {
+        "A1": "star",
+        "A3": "sun",
+        "B1": "sun",
+        "B2": "star",
+        "B3": "cloud",
+        "C1": "cloud",
+        "C2": "sun",
+        "C3": "star"
+      },
+      "asked": "A2"
+    },
+    "operations": {
+      "fill": {
+        "box": ["sun", "cloud", "star"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "A2",
+            "thing": "star"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A2": "star"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A2",
+            "thing": "cloud"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A2": "cloud"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-cloud"],
+    "asks": "parts",
+    "witness": {
+      "at": "A2",
+      "steps": [
+        {
+          "cell": "A2",
+          "lost": ["sun", "star"],
+          "left": ["cloud"],
+          "by": ["row-A"]
+        }
+      ]
+    }
+  }
+}

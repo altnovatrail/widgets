@@ -1,0 +1,412 @@
+/* The panel of solids: a building's floor and its cubes' faces in sight — the top lightest, the
+   front darker, the right darkest, every edge grey —, a cube a learner put on in blue, the arrow at
+   its front and its word; a view's squares, empty and filled, its ground and its caption, a view
+   asked as a dashed box with "?", the ring where the eye's view differs or a supposition breaks;
+   the plan's squares, the ground framed and the rest dotted, the one chosen and the numbers
+   written; a die white in either theme with dark dots, its flat faces with "?" or dots, faded where
+   supposed; Pip's box with its hairlines, a side's words and a card with its number; the solver's
+   showings in green, an answer's squares, numbers and dots, the towers that make a view and those
+   faded, a hidden cube brought out and the cubes counted; the marks over
+   them — the thing chosen, a lesson's parts and its next tap, the tutor's highlights and the keys'
+   cursor —, in the light theme and the dark one, which init and settings choose by data-theme on
+   the root. A figure drawn small in the box has thinner edges. No font is fetched: the system's own
+   faces serve. */
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1d2433;
+  --muted: #5d6862;
+  --hair: #dadfd6;
+  --floor: #eef1f6;
+  --floor-edge: #c9d0dc;
+  --cube-top: #ffffff;
+  --cube-front: #e9edf3;
+  --cube-right: #c9d0dc;
+  --cube-edge: #5b6577;
+  --square: #ffffff;
+  --square-edge: #c9d0dc;
+  --filled: #c9d0dc;
+  --ask: #eef1f6;
+  --ring: #d23f2a;
+  --card: #ffffff;
+  --card-edge: #c4cbc2;
+  --added-top: #dbe7ff;
+  --added-front: #b6cbf4;
+  --added-right: #8eaee6;
+  --plan-square: #ffffff;
+  --chosen: #fbe3a6;
+  --die-top: #ffffff;
+  --die-front: #f1f3f7;
+  --die-right: #dfe4eb;
+  --die-edge: #5b6577;
+  --dot: #1d2433;
+  --violet: #6844d4;
+  --blue: #0071e3;
+  --amber: #d9881a;
+  --green: #1d7a52;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --hair: #2d3531;
+  --floor: #232b27;
+  --floor-edge: #46514b;
+  --cube-top: #d9dee6;
+  --cube-front: #a9b2bf;
+  --cube-right: #7c8696;
+  --cube-edge: #141824;
+  --square: #232b27;
+  --square-edge: #46514b;
+  --filled: #8d97a6;
+  --ask: #232b27;
+  --ring: #ff7a5f;
+  --card: #232b27;
+  --card-edge: #46514b;
+  --added-top: #a9c2f0;
+  --added-front: #7f9fd6;
+  --added-right: #5d7cb4;
+  --plan-square: #232b27;
+  --chosen: #6a5a2c;
+  --die-top: #e9edf2;
+  --die-front: #d3d9e2;
+  --die-right: #b8c1ce;
+  --die-edge: #141824;
+  --dot: #141824;
+  --violet: #a98cff;
+  --blue: #4f9bff;
+  --amber: #ffb04a;
+  --green: #3fae7a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms. */
+.solids {
+  display: block;
+}
+.solids svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.solids svg:focus {
+  outline: none;
+}
+.floor {
+  fill: var(--floor);
+  stroke: var(--floor-edge);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+.cube-top,
+.cube-front,
+.cube-right {
+  stroke: var(--cube-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+.cube-top {
+  fill: var(--cube-top);
+}
+.cube-front {
+  fill: var(--cube-front);
+}
+.cube-right {
+  fill: var(--cube-right);
+}
+.added.cube-top {
+  fill: var(--added-top);
+}
+.added.cube-front {
+  fill: var(--added-front);
+}
+.added.cube-right {
+  fill: var(--added-right);
+}
+.plan-square {
+  fill: var(--plan-square);
+  stroke: var(--square-edge);
+  stroke-width: 1.5px;
+  stroke-dasharray: 2 4;
+}
+.plan-square.framed {
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-dasharray: none;
+}
+.plan-chosen {
+  fill: var(--chosen);
+}
+.plan-number {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.die-face,
+.flat-face {
+  stroke: var(--die-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+.die-top,
+.flat-face {
+  fill: var(--die-top);
+}
+.die-front {
+  fill: var(--die-front);
+}
+.die-right {
+  fill: var(--die-right);
+}
+.die-dot {
+  fill: var(--dot);
+}
+.die-dot.faded {
+  opacity: 0.35;
+}
+.flat-ask {
+  fill: var(--dot);
+  font-weight: 700;
+}
+.arrow {
+  fill: var(--ink);
+}
+.arrow-words,
+.caption,
+.side-words,
+.card-number,
+.ask-sign {
+  fill: var(--ink);
+}
+.caption,
+.arrow-words {
+  font-weight: 600;
+}
+.card-number,
+.ask-sign {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.square {
+  fill: var(--square);
+  stroke: var(--square-edge);
+  stroke-width: 1.5px;
+}
+.square.filled {
+  fill: var(--filled);
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.ground {
+  fill: var(--ink);
+}
+.ask {
+  fill: var(--ask);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-dasharray: 6 5;
+}
+.ring {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 2.5px;
+}
+.hair {
+  fill: var(--hair);
+}
+.card {
+  fill: var(--card);
+  stroke: var(--card-edge);
+  stroke-width: 1px;
+}
+.small.cube-top,
+.small.cube-front,
+.small.cube-right,
+.small.floor,
+.small.square {
+  stroke-width: 1px;
+}
+.small.square.filled {
+  stroke-width: 1.25px;
+}
+/* The solver's showings the tutor asks for, in the solver's green: the squares of an answer
+   painted faded over their grid, the towers that make a view outlined along their faces in sight,
+   the towers it does not show faded, and the thing of Pip's box that answers ringed within the
+   ring of the thing chosen. */
+.answer-square {
+  fill: var(--green);
+  fill-opacity: 0.45;
+  stroke: var(--green);
+  stroke-width: 1.5px;
+}
+.maker {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.faded.cube-top,
+.faded.cube-front,
+.faded.cube-right {
+  opacity: 0.3;
+}
+.mark.answer {
+  stroke: var(--green);
+  stroke-width: 2.5;
+}
+/* The answer's number on a square of the plan, over a ground that hides what the learner wrote, and
+   its dots on a flat face. */
+.plan-answer {
+  fill: var(--plan-square);
+}
+.plan-number.answer,
+.die-dot.answer {
+  fill: var(--green);
+}
+.die-dot.answer {
+  fill-opacity: 0.7;
+}
+/* A cube the drawing hides: its place outlined over the cubes that hide it, a line from the place
+   to the cube brought out, whole, its top lightest and its right darkest as a cube's are; and a
+   counted cube's number on a disc, the number in the stage's colour, which reads on it in either
+   theme. */
+.hidden-place {
+  fill: var(--green);
+  fill-opacity: 0.15;
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+}
+.hidden-line {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-dasharray: 4 3;
+}
+.out.cube-top,
+.out.cube-front,
+.out.cube-right {
+  fill: var(--green);
+  stroke: var(--green);
+  stroke-width: 2px;
+}
+.out.cube-top {
+  fill-opacity: 0.15;
+}
+.out.cube-front {
+  fill-opacity: 0.3;
+}
+.out.cube-right {
+  fill-opacity: 0.45;
+}
+.count-disc {
+  fill: var(--green);
+  stroke: var(--stage);
+  stroke-width: 1px;
+}
+.count-number {
+  fill: var(--stage);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* The marks round a part, each kind at its own distance: the thing chosen ringed in blue; a
+   lesson's part, its next tap, the tutor's highlight and the keys' cursor. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+}
+.mark.chosen {
+  stroke: var(--blue);
+  stroke-width: 3;
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid; before init the theme is unknown, so the
+   host's page shows through and the shapes suit either. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}

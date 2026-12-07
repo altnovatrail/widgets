@@ -1,0 +1,48 @@
+{
+  "description": "The furthest a goal of a page counts: 30 days after the first Thursday of a month of 31 days whose 1st is a Thursday, so from the 1st to the 31st. The peg stands 30 days from its start there, which a hop of 20 and one of 10 reach; a day more is off the page.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "thu",
+      "length": 31,
+      "start": 1
+    },
+    "operations": { "hop": {} },
+    "goal": { "date-after": { "from": { "day": "thu", "nth": 1 }, "days": 30 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 20 } }, "state": { "hops": 20 }, "goal": false },
+      { "move": { "hop": { "by": 10 } }, "state": { "hops": 30 }, "goal": true },
+      { "move": { "hop": { "by": 1 } }, "refused": "off-page" }
+    ]
+  ],
+  "proof": {
+    "key": 31,
+    "asks": "value",
+    "witness": {
+      "from": 1,
+      "day": "thu",
+      "nth": 1,
+      "dates": [1],
+      "by": 30,
+      "lands": [
+        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+        27, 28, 29, 30, 31
+      ],
+      "date": 31,
+      "start": 1,
+      "hops": 30
+    }
+  }
+}

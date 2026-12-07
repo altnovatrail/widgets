@@ -1,0 +1,120 @@
+{
+  "description": "The task enumeration-missing-owl-fox-card: an owl or a fox with the sun or the moon, three cards shown; the way missing the fox with the sun, the option C whose picture shows it; the others the task's traps.",
+  "scene": {
+    "things": {
+      "owl": {
+        "picture": "owl"
+      },
+      "fox": {
+        "picture": "fox"
+      },
+      "sun": {
+        "picture": "sun"
+      },
+      "moon": {
+        "picture": "moon"
+      }
+    },
+    "levels": [
+      {
+        "things": ["owl", "fox"]
+      },
+      {
+        "things": ["sun", "moon"]
+      }
+    ],
+    "options": [
+      {
+        "id": "a",
+        "label": "A",
+        "things": ["owl", "moon"]
+      },
+      {
+        "id": "b",
+        "label": "B",
+        "things": ["sun", "moon"]
+      },
+      {
+        "id": "c",
+        "label": "C",
+        "things": ["fox", "sun"]
+      },
+      {
+        "id": "d",
+        "label": "D",
+        "things": ["owl", "fox"]
+      },
+      {
+        "id": "e",
+        "label": "E",
+        "things": ["fox", "moon"]
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "missing",
+        "shown": ["owl.sun", "fox.moon", "owl.moon"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "fox"
+        },
+        "state": {
+          "grown": ["fox", "root"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "grown": ["fox", "root"],
+          "chosen": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "grown": ["fox", "root"],
+          "chosen": "c"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "grown": ["fox", "root"],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["fox.sun"],
+    "asks": "parts",
+    "witness": {
+      "ways": ["owl.sun", "owl.moon", "fox.sun", "fox.moon"]
+    }
+  }
+}

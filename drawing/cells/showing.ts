@@ -4,6 +4,7 @@
 import type { Move } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Answers, Lesson, Solver, Stage } from "../../shell/widget.js";
+import type { SceneShowings } from "../handles.js";
 import {
   allMarks,
   barLines,
@@ -13,6 +14,7 @@ import {
   type Shown,
   type SolverWords,
 } from "../solver.js";
+import type { FlatShowing } from "./flatShowing.js";
 import type { Picture } from "./picture.js";
 
 import { redraws } from "./tableRectangle.js";
@@ -38,8 +40,12 @@ export interface TurnTo {
   readonly elevation?: number;
 }
 
-/** What the drawing of cells shows for its kind's handles, beside the shell's highlights. */
-export interface Showings {
+/**
+ * What the drawing of cells shows for its kind's handles, beside the shell's highlights: the
+ * switch of the names and the solver's answers on either drawing, the eye's turn on the table, and
+ * the showings of a goal of things, read off the scene, on the flat panel.
+ */
+export interface Showings extends SceneShowings<FlatShowing> {
   /** Writes each cell's name in it, until clear. */
   names(): void;
   /**
@@ -47,7 +53,10 @@ export interface Showings {
    * another version, and at clear.
    */
   solver(shown: Shown, answers: Answers<State, Move>, version: number): void;
-  /** Turns the eye, which stays where it is turned until the learner or the tutor turns it again. */
+  /**
+   * Turns the eye of the table, which stays where it is turned until the learner or the tutor
+   * turns it again.
+   */
   turn(to: TurnTo): void;
 }
 

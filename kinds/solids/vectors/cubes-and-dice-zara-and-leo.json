@@ -1,0 +1,86 @@
+{
+  "description": "The task cubes-and-dice-zara-and-leo: two buildings, each in one row — Zara's, 2, 2 and 2 cubes, the building, and Leo's, 1 and 3, beside it —, the ground \"row\" for both. The count counts both, 6 and 4: 10, the witness naming Leo's towers by his ID. 6, Zara's alone, the trap answered-other-question, meets nothing; 10 meets the goal.",
+  "scene": {
+    "building": {
+      "rows": [[2, 2, 2]],
+      "label": "Zara"
+    },
+    "beside": [
+      {
+        "id": "leo",
+        "rows": [[1, 3]],
+        "label": "Leo"
+      }
+    ],
+    "ground": "row",
+    "box": [
+      {
+        "number": 4
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 9
+      },
+      {
+        "number": 10
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "10",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "towers": {
+        "front-1": 2,
+        "front-2": 2,
+        "front-3": 2,
+        "leo-front-1": 1,
+        "leo-front-2": 3
+      },
+      "hidden": []
+    }
+  }
+}

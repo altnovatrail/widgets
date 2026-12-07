@@ -1,0 +1,98 @@
+{
+  "description": "The task views-two-towers-front: Two towers of 3 and 1 cubes side by side, from the front: A, columns of 3 and 1. B, left and right swapped, meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "scene": {
+    "building": {
+      "rows": [[3, 1]]
+    },
+    "views": [
+      {
+        "id": "q",
+        "from": "front",
+        "ask": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [3, 1]
+      },
+      {
+        "id": "b",
+        "shows": [1, 3]
+      },
+      {
+        "id": "c",
+        "top": [[1, 1]]
+      },
+      {
+        "id": "d",
+        "shows": [3]
+      },
+      {
+        "id": "e",
+        "shows": [3, 2]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "From the front"
+    },
+    "goal": {
+      "view": "front"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "b",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-a"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["front-1", "front-2"],
+      "others": []
+    }
+  }
+}

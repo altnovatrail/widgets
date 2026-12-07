@@ -1,0 +1,195 @@
+{
+  "description": "The task rules-apple-card-two-steps, \"Kai's row of fruit changes by the card, step by step. How many fruits are in the row after two steps?\" The card turns an apple into an apple and two pears; the row starts as apple, lemon. The key is the length of the row after two steps, read off the scene with no search, with the rows the steps make. The rows written thing by thing meet the goal; once both are written whole, a put is refused, and a thing the box lacks too.",
+  "scene": {
+    "things": {
+      "apple": {
+        "picture": "apple"
+      },
+      "pear": {
+        "picture": "pear"
+      },
+      "lemon": {
+        "picture": "lemon"
+      },
+      "melon": {
+        "picture": "melon"
+      }
+    },
+    "rules": {
+      "cards": [
+        {
+          "from": "apple",
+          "to": ["apple", "pear", "pear"]
+        }
+      ],
+      "row": ["apple", "lemon"]
+    },
+    "box": ["apple", "pear", "lemon"],
+    "goal": {
+      "length": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rows": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "thing": "apple"
+          }
+        },
+        "state": {
+          "rows": [["apple"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "pear"
+          }
+        },
+        "state": {
+          "rows": [["apple", "pear"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "pear"
+          }
+        },
+        "state": {
+          "rows": [["apple", "pear", "pear"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "lemon"
+          }
+        },
+        "state": {
+          "rows": [["apple", "pear", "pear", "lemon"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "apple"
+          }
+        },
+        "state": {
+          "rows": [["apple", "pear", "pear", "lemon"], ["apple"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "pear"
+          }
+        },
+        "state": {
+          "rows": [["apple", "pear", "pear", "lemon"], ["apple", "pear"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "pear"
+          }
+        },
+        "state": {
+          "rows": [["apple", "pear", "pear", "lemon"], ["apple", "pear", "pear"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "pear"
+          }
+        },
+        "state": {
+          "rows": [["apple", "pear", "pear", "lemon"], ["apple", "pear", "pear", "pear"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "pear"
+          }
+        },
+        "state": {
+          "rows": [["apple", "pear", "pear", "lemon"], ["apple", "pear", "pear", "pear", "pear"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "lemon"
+          }
+        },
+        "state": {
+          "rows": [
+            ["apple", "pear", "pear", "lemon"],
+            ["apple", "pear", "pear", "pear", "pear", "lemon"]
+          ],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "apple"
+          }
+        },
+        "refused": "written"
+      }
+    ],
+    [
+      {
+        "move": {
+          "put": {
+            "thing": "melon"
+          }
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "rows": [
+        ["apple", "pear", "pear", "lemon"],
+        ["apple", "pear", "pear", "pear", "pear", "lemon"]
+      ]
+    }
+  }
+}

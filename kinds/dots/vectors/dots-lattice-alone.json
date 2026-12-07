@@ -1,0 +1,25 @@
+{
+  "description": "A lattice that says neither bands nor sticks, under a count of sticks: told that one of the two is missing, and nothing that holds of bands or of sticks alone; refused by the schema too.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 3
+    },
+    "goal": {
+      "count": {
+        "of": "sticks"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "the member \"bands\" or \"sticks\" is missing"
+      }
+    ]
+  }
+}

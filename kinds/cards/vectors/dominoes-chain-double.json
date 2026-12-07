@@ -1,0 +1,49 @@
+{
+  "description": "dominoes-chain-double: the chain 2|5, 5|5, 5|?, 1|3; the ? touches the 1 of the next tile, past the double: 1.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [2, 5]
+          },
+          {
+            "id": "t2",
+            "tile": [5, 5]
+          },
+          {
+            "id": "t3",
+            "tile": [5, "?"]
+          },
+          {
+            "id": "t4",
+            "tile": [1, 3]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "half"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "half": "half:t3:2",
+      "touches": "half:t4:1",
+      "dots": 1
+    }
+  }
+}

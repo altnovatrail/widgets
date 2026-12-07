@@ -1,0 +1,160 @@
+{
+  "description": "The moves of a scene of sticks: two squares side by side with room for a third, a box, a stick laid and a number chosen. A stick is laid on an empty place and stays; a tap where one lies, the scene's or one laid, is refused taken; what names no empty place — a number, a place of the lattice the scene leaves out, a name of no place — no-place; a move of two members not-a-move; a pick op-not-in-scene. The choice of 10, the sticks of a row of three, meets the goal and let go meets it no more; the third square laid meets it with no number chosen, and with 9, a wrong one, chosen too. In the second sequence two of its three sticks are laid: no row yet.",
+  "scene": {
+    "lattice": {
+      "across": 4,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "empty": ["2.0-3.0", "2.1-3.1", "3.0-3.1"],
+    "box": [7, 9, 10],
+    "operations": {
+      "lay": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "sticks",
+        "row": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "laid": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": 3
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "lay": "0.0-0.1"
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "lay": "0.0-1.0-2.0"
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "lay": "3.0-3.1"
+        },
+        "state": {
+          "laid": ["3.0-3.1"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "3.0-3.1"
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "laid": ["3.0-3.1"],
+          "chosen": 10
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "laid": ["3.0-3.1"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "2.0-3.0",
+          "choose": 7
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "lay": "2.1-3.1"
+        },
+        "state": {
+          "laid": ["2.1-3.1", "3.0-3.1"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "2.0-3.0"
+        },
+        "state": {
+          "laid": ["2.0-3.0", "2.1-3.1", "3.0-3.1"],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "laid": ["2.0-3.0", "2.1-3.1", "3.0-3.1"],
+          "chosen": 9
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": "2.0-3.0"
+        },
+        "state": {
+          "laid": ["2.0-3.0"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "2.1-3.1"
+        },
+        "state": {
+          "laid": ["2.0-3.0", "2.1-3.1"],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "tally": [4, 7, 10]
+    }
+  }
+}

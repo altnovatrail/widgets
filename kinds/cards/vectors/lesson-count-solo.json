@@ -1,0 +1,211 @@
+{
+  "description": "A task of the lesson's own stage on counting, its slot anywhere: the birds of two trees, 8, its options the key and the trap values, for the pen.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "bird",
+            "label": "bird"
+          },
+          {
+            "id": "owl",
+            "label": "owl"
+          },
+          {
+            "id": "parrot",
+            "label": "parrot"
+          },
+          {
+            "id": "apple",
+            "label": "apple"
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "label": "family",
+        "values": [
+          {
+            "id": "bird",
+            "label": "bird"
+          },
+          {
+            "id": "fruit",
+            "label": "fruit"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "t1",
+        "holder": "tree",
+        "cards": [
+          {
+            "id": "t1-bird-1",
+            "picture": "bird",
+            "signs": {
+              "kind": "bird",
+              "family": "bird"
+            }
+          },
+          {
+            "id": "t1-bird-2",
+            "picture": "bird",
+            "signs": {
+              "kind": "bird",
+              "family": "bird"
+            }
+          },
+          {
+            "id": "t1-bird-3",
+            "picture": "bird",
+            "signs": {
+              "kind": "bird",
+              "family": "bird"
+            }
+          },
+          {
+            "id": "t1-owl-1",
+            "picture": "owl",
+            "signs": {
+              "kind": "owl",
+              "family": "bird"
+            }
+          },
+          {
+            "id": "t1-owl-2",
+            "picture": "owl",
+            "signs": {
+              "kind": "owl",
+              "family": "bird"
+            }
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "holder": "tree",
+        "cards": [
+          {
+            "id": "t2-parrot-1",
+            "picture": "parrot",
+            "signs": {
+              "kind": "parrot",
+              "family": "bird"
+            }
+          },
+          {
+            "id": "t2-parrot-2",
+            "picture": "parrot",
+            "signs": {
+              "kind": "parrot",
+              "family": "bird"
+            }
+          },
+          {
+            "id": "t2-bird-1",
+            "picture": "bird",
+            "signs": {
+              "kind": "bird",
+              "family": "bird"
+            }
+          },
+          {
+            "id": "t2-apple-1",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "t2-apple-2",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "t2-apple-3",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "t2-apple-4",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "n4",
+        "label": "4",
+        "number": 4
+      },
+      {
+        "id": "n5",
+        "label": "5",
+        "number": 5
+      },
+      {
+        "id": "n7",
+        "label": "7",
+        "number": 7
+      },
+      {
+        "id": "n8",
+        "label": "8",
+        "number": 8
+      },
+      {
+        "id": "n12",
+        "label": "12",
+        "number": 12
+      }
+    ],
+    "goal": {
+      "count": {
+        "sign": "family",
+        "is": "bird"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "cards": [
+        "t1-bird-1",
+        "t1-bird-2",
+        "t1-bird-3",
+        "t1-owl-1",
+        "t1-owl-2",
+        "t2-parrot-1",
+        "t2-parrot-2",
+        "t2-bird-1"
+      ],
+      "option": "n8"
+    }
+  }
+}

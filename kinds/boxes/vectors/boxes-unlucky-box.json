@@ -1,0 +1,188 @@
+{
+  "description": "The lesson's riddle and Шкатулка, played by taps: a jar of 4 green and 2 yellow balls, Pip wanting a yellow one; every green ball out, 4, the unluckiest handful, and a number chosen.",
+  "scene": {
+    "bag": {
+      "look": "jar",
+      "balls": [
+        {
+          "color": "green",
+          "count": 4
+        },
+        {
+          "color": "yellow",
+          "count": 2
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      }
+    ],
+    "moves": ["out", "choose"],
+    "goal": {
+      "unlucky": {
+        "k": 1,
+        "of": "yellow"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {},
+      "chosen": null
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 3
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 4
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "out": {
+            "green": 4
+          },
+          "chosen": "5"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "green": 4,
+            "yellow": 1
+          },
+          "chosen": "5"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "out": {},
+          "chosen": "2"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "out": {},
+          "chosen": "5"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "out": {},
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "green": 4
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

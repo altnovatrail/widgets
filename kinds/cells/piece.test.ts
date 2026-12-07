@@ -121,6 +121,81 @@ describe("a step", () => {
   });
 });
 
+describe("a step's look", () => {
+  const sheet = { rows: 2, cols: 2 };
+  const errorsOf = (operations: unknown, view?: string) => {
+    const r = cells.read({ sheet, operations, ...(view === undefined ? {} : { view }) });
+    return r.ok ? [] : r.errors;
+  };
+
+  test("is read beside its cell, and changes no state and no move", () => {
+    const plain = read({ sheet, operations: { step: { cell: "A1" } } });
+    for (const figure of [{ picture: "hedgehog" }, { letter: "R" }, { bead: "red" }]) {
+      const drawn = read({ sheet, operations: { step: { cell: "A1", figure } } });
+      expect(drawn.operations[0]?.options).toEqual({ cell: 0, parity: false, figure });
+      expect(cells.start(drawn)).toEqual(cells.start(plain));
+      expect(cells.moves(drawn, cells.start(drawn))).toEqual(
+        cells.moves(plain, cells.start(plain)),
+      );
+    }
+    expect(plain.operations[0]?.options).toEqual({ cell: 0, parity: false });
+  });
+
+  test("faces no way and is a look of the set", () => {
+    const at = "/operations/step/figure";
+    expect(errorsOf({ step: { cell: "A1", figure: { picture: "dragon", faces: "us" } } })).toEqual([
+      { path: `${at}/faces`, message: "no member of this name is allowed here" },
+      { path: `${at}/picture`, message: expect.any(String) },
+    ]);
+    expect(errorsOf({ step: { cell: "A1", figure: "hedgehog" } })).toEqual([
+      { path: at, message: expect.any(String) },
+    ]);
+    expect(errorsOf({ step: { cell: "A1", figure: { picture: "frog", blocks: true } } })).toEqual([
+      { path: `${at}/blocks`, message: "no member of this name is allowed here" },
+    ]);
+  });
+
+  test("is the step's alone: another piece is its glyph", () => {
+    const figure = { picture: "horse" };
+    expect(errorsOf({ knight: { cell: "A1", figure }, bishop: { cell: "A1", figure } })).toEqual([
+      { path: "/operations/knight/figure", message: "no member of this name is allowed here" },
+      { path: "/operations/bishop/figure", message: "no member of this name is allowed here" },
+    ]);
+  });
+
+  test("stands on the flat panel, which lays no other piece", () => {
+    expect(step.flat).toBe(true);
+    expect(errorsOf({ step: { cell: "A1", figure: { picture: "frog" } } }, "flat")).toEqual([]);
+    const refused = (name: string) => ({
+      path: `/operations/${name}`,
+      message: `the scene is seen flat, and the flat panel lays no operation ${name}`,
+    });
+    expect(errorsOf({ knight: { cell: "A1" }, bishop: { cell: "A1" } }, "flat")).toEqual([
+      refused("knight"),
+      refused("bishop"),
+    ]);
+  });
+});
+
+describe("the fork of the lesson of paths", () => {
+  const { scene: input } = vector("paths-fork");
+  const g = graph(input);
+  const left = (cell: string) => g.at({ marks: {}, step_at: cell })?.distance;
+
+  test("has a graph of the cells the hedgehog reaches, the fewest steps left from each", () => {
+    expect(g.nodes.length).toBe(7);
+    expect(left("B1")).toBe(4);
+    // The trap goes down: the way on is back up, so five are left, six in all.
+    expect(left("C1")).toBe(5);
+    expect(left("A1")).toBe(3);
+    expect(left("B3")).toBe(0);
+  });
+
+  test("puts the hedgehog on no rock", () => {
+    for (const rock of ["B2", "C2"]) expect(g.at({ marks: {}, step_at: rock })).toBeUndefined();
+  });
+});
+
 describe("a knight", () => {
   const scene = read({
     sheet: { rows: 3, cols: 3, holes: ["B2", "C2"], walls: [["A1", "A2"]] },
@@ -454,6 +529,21 @@ describe("the schema of the kind", () => {
     const base = { sheet: { rows: 1, cols: 1 }, operations: {} };
     expect(sceneValid({ ...base, goal: { step_on: {} } })).toBe(false);
     expect(sceneValid({ ...base, operations: { knight: { cell: "a1" } } })).toBe(false);
+  });
+
+  test("takes a step's look and a step seen flat, as the reading does, and no other piece's", () => {
+    const sheet = { rows: 2, cols: 2 };
+    const figure = { picture: "hedgehog" };
+    const valid = (operations: unknown, view?: string) =>
+      sceneValid({ sheet, operations, ...(view === undefined ? {} : { view }) });
+    expect(valid({ step: { cell: "A1", figure } })).toBe(true);
+    expect(valid({ step: { cell: "A1", figure } }, "flat")).toBe(true);
+    expect(valid({ step: { cell: "A1", figure: { ...figure, faces: "us" } } })).toBe(false);
+    expect(valid({ step: { cell: "A1", figure: { picture: "dragon" } } })).toBe(false);
+    expect(valid({ knight: { cell: "A1", figure } })).toBe(false);
+    expect(valid({ bishop: { cell: "A1", figure } })).toBe(false);
+    expect(valid({ knight: { cell: "A1" } }, "flat")).toBe(false);
+    expect(step.schema.options).toEqual(schema.$defs.operations.properties.step);
   });
 
   test("gives each piece its own operation and goal", () => {

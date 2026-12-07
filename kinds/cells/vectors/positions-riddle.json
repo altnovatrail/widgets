@@ -1,0 +1,111 @@
+{
+  "description": "The riddle of the lesson of positions, by spec's brief draft/lesson-positions/: six animals wait for the bus in a row, a sheet of one row seen flat, and the goal asks who stands fourth from the right — the mouse 1, the rabbit 2, the hedgehog 3, the owl 4, A3, the key, its way the three counted before it. A tap on the hedgehog, fourth from the left, the trap of the other end, meets nothing; a tap on the owl meets the goal, and the same tap again lets it go.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 6,
+      "things": {
+        "fox": {
+          "picture": "fox"
+        },
+        "bear": {
+          "picture": "bear"
+        },
+        "owl": {
+          "picture": "owl"
+        },
+        "hedgehog": {
+          "picture": "hedgehog"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        },
+        "mouse": {
+          "picture": "mouse"
+        }
+      },
+      "holds": {
+        "A1": "fox",
+        "A2": "bear",
+        "A3": "owl",
+        "A4": "hedgehog",
+        "A5": "rabbit",
+        "A6": "mouse"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "nth": 4,
+        "end": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A3"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "B1"
+          }
+        },
+        "refused": "no-cell"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-owl"],
+    "asks": "parts",
+    "witness": {
+      "at": "A3",
+      "way": ["A6", "A5", "A4"]
+    }
+  }
+}

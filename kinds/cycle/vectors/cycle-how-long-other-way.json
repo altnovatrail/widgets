@@ -1,0 +1,111 @@
+{
+  "description": "The hours of the goal how-long are counted on, never the picture: from 3 o'clock to 10 o'clock is 7 hours. Clock A turned five hours back shows 10 o'clock and meets nothing; turned on from there by a whole turn it stands seven hours on and meets the goal.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "3:00"
+        },
+        {
+          "id": "B",
+          "time": "10:00"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"]
+      }
+    },
+    "goal": {
+      "how-long": {
+        "from": "A",
+        "to": "B"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": -5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 12
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 7
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 7
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "from": "A",
+      "start": [3, 0],
+      "by": 7,
+      "lands": [4, 5, 6, 7, 8, 9, 10],
+      "to": "B",
+      "end": [10, 0]
+    }
+  }
+}

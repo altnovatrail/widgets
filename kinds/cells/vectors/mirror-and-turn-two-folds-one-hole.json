@@ -1,0 +1,229 @@
+{
+  "description": "The task mirror-and-turn-two-folds-one-hole: a square sheet of 4 by 4 folded left onto right along v2, then top onto bottom along h2, four layers, one round hole punched at row 1, column 2 of the folded sheet, C4. Opened, the last fold gives it a twin above h2, B4, the first a twin of each left of v2, B1 and C1: the key B. A and C miss the first fold, D lays the twins a column off, E misses the last. The learner's two folds and the punch lay the four holes, which meets the goal once B is chosen.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {
+      "paper": {
+        "lines": ["v2", "h2"]
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "B4": {},
+            "C4": {}
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "B1": {},
+            "B4": {},
+            "C1": {},
+            "C4": {}
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "C4": {}
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "A2": {},
+            "A4": {},
+            "C2": {},
+            "C4": {}
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "C1": {},
+            "C4": {}
+          }
+        }
+      }
+    ],
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v2",
+            "lay": "left"
+          },
+          {
+            "line": "h2",
+            "lay": "top"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "C4"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folded": {}
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A1": "A4",
+              "A2": "A3",
+              "B1": "B4",
+              "B2": "B3",
+              "C1": "C4",
+              "C2": "C3",
+              "D1": "D4",
+              "D2": "D3"
+            }
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A1": "D4",
+              "A2": "D3",
+              "A3": "D3",
+              "A4": "D4",
+              "B1": "C4",
+              "B2": "C3",
+              "B3": "C3",
+              "B4": "C4",
+              "C1": "C4",
+              "C2": "C3",
+              "D1": "D4",
+              "D2": "D3"
+            }
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C4"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["B1", "B4", "C1", "C4"]
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["B1", "B4", "C1", "C4"]
+          },
+          "option": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["B1", "C1"]
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["B1", "B4", "C1"]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["A2", "A4", "B1", "B4", "C1", "C2"]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["B1", "B4"]
+        }
+      ]
+    }
+  }
+}

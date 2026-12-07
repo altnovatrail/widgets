@@ -1,0 +1,44 @@
+{
+  "description": "The task calendar-match-three-days-on, a task in words: the match is 3 days after today, and yesterday was Tuesday. The sheet yesterday stands by Tuesday with the peg on it; today is Wednesday. The key is Saturday, four hops from the sheet: one to today, then Thursday, Friday, Saturday. Three hops from the sheet, to Friday, are the trap wrong-start.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "wed",
+      "start": "tue",
+      "sheets": [{ "at": "tue", "tag": "yesterday" }]
+    },
+    "operations": { "hop": {} },
+    "goal": { "after": { "days": 3 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 2 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 3 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 4 }, "goal": true }
+    ],
+    [{ "move": { "hop": { "by": 4 } }, "state": { "hops": 4 }, "goal": true }]
+  ],
+  "proof": {
+    "key": ["sat"],
+    "asks": "parts",
+    "witness": {
+      "from": "wed",
+      "by": 3,
+      "lands": ["thu", "fri", "sat"],
+      "day": "sat",
+      "start": "tue",
+      "hops": 4
+    }
+  }
+}

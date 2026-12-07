@@ -1,12 +1,22 @@
 // The drawing of line as SVG in the widget's document: the bar, the counters, the stage with the
-// line, its places and numbers, the posts and the gaps between them, the cuts, the jumper and the
-// stretch a goal asks, and the jumps' buttons; the learner's taps, strokes and keys as moves; and
-// the marks of the tutor, a lesson's step and the solver, with the posts or the gaps counted. What
-// lies where and what a touch means is worked out in layout.ts, picture.ts, gesture.ts and
-// showing.ts; this module lays it and listens. The only motion is the jumper's hop, frame by frame
-// while it runs.
+// line, its places and numbers, the things on them, the posts and the gaps between them, the cuts,
+// the jumper and the stretch a goal asks, a notebook's letters under a row of things, a queue's
+// names under their pictures and the option "It cannot be told" in Pip's box, the part supposed
+// and where it breaks, the queue tried and the clue it breaks, a line of gears with its panel of
+// ways and the ways supposed, the jumps' buttons and the button of leaving a queue; the learner's
+// taps, strokes and keys as moves; and the marks of the tutor, a lesson's step and the solver, with
+// the posts or the gaps counted, the copies and the answer of a row's rule, the answer and a step
+// of a queue, and the answer of gears. What lies where and what a touch means is worked out in
+// layout.ts, picture.ts, thing.ts, gesture.ts, change.ts, turn.ts, gears.ts, showing.ts, rule.ts,
+// letters.ts, suppose.ts, told.ts and chain.ts; this module lays it and listens. The only motion is the
+// jumper's hop, frame by frame while it runs.
+
+import type { Way } from "../../kinds/line/gears.js";
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
+import type { PatternOptions } from "../../kinds/line/pattern.js";
+import { UNTOLD } from "../../kinds/line/things.js";
+import type { GearsOptions } from "../../kinds/line/turn.js";
 import type { Size } from "../../shell/messages.js";
 import type {
   Answers,
@@ -17,10 +27,16 @@ import type {
   Surface,
   View,
 } from "../../shell/widget.js";
+import { squeeze } from "../panelDrawing.js";
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
-import { cursorStep, enterDoes, jumpMove, keyMove, landing, release } from "./gesture.js";
+import { cellCentre, nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
+import { chainAnswer, chainLaid } from "./chain.js";
+import { changeMove, chosenName, LEAVES } from "./change.js";
+import { gearFigures, PANEL, panelSign, shownGears } from "./gears.js";
+import { enterDoes, itemStep, jumpMove, keyTap, landing, release, type Tapped } from "./gesture.js";
 import {
+  type Box,
   band,
   beside,
   between,
@@ -33,26 +49,35 @@ import {
   hopCurve,
   JUMPER,
   LABEL,
-  LABEL_OFF,
   type Layout,
   layout,
+  nameOf,
   onScreen,
   onStage,
   POST,
   type Point,
   perch,
+  roundedBox,
   track,
   whole,
 } from "./layout.js";
+import { lettersLaid } from "./letters.js";
 import {
   counterText,
+  gearName,
   indexOf,
+  itemId,
+  itemLabel,
   jumps,
   type Picture,
+  pastPlaces,
   picture,
   placeLabel,
+  raised,
   stageParts,
 } from "./picture.js";
+import { answerOf, type Copy, copiesOf, ruleGoal, ruleLaid } from "./rule.js";
+import { attributes, type Drawn } from "./shapes.js";
 import {
   type Counting,
   counts,
@@ -61,8 +86,21 @@ import {
   partClasses,
   type Showings,
   stageMarks,
+  type Told,
 } from "./showing.js";
-import { type Language, language, refusal, text } from "./text.js";
+import { supposedLaid, triedLaid, waysBreak } from "./suppose.js";
+import { type Language, language, refusal, stepLine, text } from "./text.js";
+import { heldFigures, placed, thingFigures } from "./thing.js";
+import { toldLaid } from "./told.js";
+import { nameSize } from "./words.js";
+
+/** A box drawn a distance in from each side. */
+const inset = (b: Box, by: number): Box => ({
+  x: b.x + by,
+  y: b.y + by,
+  width: b.width - 2 * by,
+  height: b.height - 2 * by,
+});
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -81,16 +119,34 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #counters?: HTMLElement;
   #svg?: SVGSVGElement;
   #jumps?: HTMLElement;
+  /** The button of leaving a queue that changes, under the jumps' row. */
+  #leave?: HTMLButtonElement;
   #highlights: readonly string[] = [];
   /** What the tutor showed of the solver, at the version it showed it for. */
   #tutor?: Tutor<State, Move> & { readonly version: number; readonly shows: Set<Shown> };
   /** What the tutor counted along the line. */
   readonly #counting = new Set<Counting>();
+  /** The copies of the row's part the tutor outlined, on the scene shown. */
+  #copies: readonly Copy[] = [];
+  /** The answer of the goal of patterns the tutor showed, at the version it showed it for. */
+  #answer?: { readonly goal: PatternOptions; readonly version: number };
+  /** The answer or the step of a queue the tutor showed, at the version it showed it for. */
+  #told?: { readonly told: Told; readonly version: number };
+  /** The answer of the goal of gears the tutor showed, at the version it showed it for. */
+  #chain?: { readonly goal: GearsOptions; readonly version: number };
   readonly #layer = layerKeeper<State>();
   #framed?: Framed;
   /** The parts the camera frames, so a new width frames them again on its layout. */
   #cameraParts: readonly string[] = [];
+  /** The keys' item: a place by its index, or past the places a thing of Pip's box. */
   #focus = 0;
+  /**
+   * The place chosen for a fill, by its number, until a thing of the box goes on it; on a queue
+   * that changes, the place of the name chosen, or the place a name joins on.
+   */
+  #picked?: number;
+  /** The place the keys' cursor last stood on, where it goes back to from the box. */
+  #back = 0;
   #press?: { readonly id: number; readonly at: Point };
   #hop?: { readonly from: number; readonly to: number; readonly began: number };
   #frame?: { readonly request: number; readonly timer: ReturnType<typeof setTimeout> };
@@ -124,13 +180,27 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     stage.append(svg);
     const jumpsRow = doc.createElement("div");
     jumpsRow.className = "jumps";
-    root.append(laid.element, counters, stage, jumpsRow);
+    const changes = doc.createElement("div");
+    changes.className = "changes";
+    const leave = doc.createElement("button");
+    leave.type = "button";
+    leave.addEventListener("click", () => {
+      const shown = this.#shown;
+      const name = shown === undefined ? undefined : chosenName(shown, this.#picked);
+      if (name === undefined) return;
+      // The button hides once the name has left, so the keys go back to the stage.
+      if (doc.activeElement === leave) svg.focus();
+      this.#play(changeMove("leaves", name));
+    });
+    changes.append(leave);
+    root.append(laid.element, counters, stage, jumpsRow, changes);
     doc.body.replaceChildren(root);
     this.#bar = laid;
     this.#root = root;
     this.#counters = counters;
     this.#svg = svg;
     this.#jumps = jumpsRow;
+    this.#leave = leave;
     svg.addEventListener("pointerdown", (event) => this.#down(event));
     svg.addEventListener("pointerup", (event) => this.#up(event));
     svg.addEventListener("pointercancel", () => {
@@ -141,13 +211,13 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     svg.addEventListener("blur", () => this.#lay());
     this.#view = view;
     this.#shown = picture(view.scene, view.state);
-    this.#layout = layout(view.scene.line, this.#width());
+    this.#layout = this.#layoutAt(this.#width());
     this.settings(settings);
     this.#asked = this.size().height ?? -1;
     new ResizeObserver(() => {
       const width = this.#width();
       if (width !== this.#layout?.width) {
-        this.#layout = layout((this.#view as View<Scene, State, Move>).scene.line, width);
+        this.#layout = this.#layoutAt(width);
         this.#framed = this.#frameOf(this.#cameraParts);
       }
       const height = this.size().height ?? -1;
@@ -164,15 +234,22 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const before = this.#shown;
     const scene = view.scene !== this.#view?.scene;
     if (this.#tutor?.version !== view.version) this.#tutor = undefined;
+    if (this.#answer?.version !== view.version) this.#answer = undefined;
+    if (this.#told?.version !== view.version) this.#told = undefined;
+    if (this.#chain?.version !== view.version) this.#chain = undefined;
+    if (scene) this.#copies = [];
     this.#view = view;
     this.#shown = picture(view.scene, view.state);
     this.#cancelFrame();
     this.#hop = undefined;
+    // A place chosen for a fill is let go by every new state: the fill made, undone or reset.
+    this.#picked = undefined;
     if (scene) {
       this.#focus = 0;
+      this.#back = 0;
       this.#framed = undefined;
       this.#cameraParts = [];
-      this.#layout = layout(view.scene.line, this.#width());
+      this.#layout = this.#layoutAt(this.#width());
     }
     const from = before?.jumper?.at;
     const to = this.#shown.jumper?.at;
@@ -254,6 +331,15 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         box: element(button),
       });
     }
+    const leaving = chosenName(shown, this.#picked);
+    if (leaving !== undefined && this.#leave !== undefined) {
+      parts.push({
+        id: LEAVES,
+        label: text(this.#lang).leaves(nameOf(shown.line.things.get(leaving)) ?? leaving),
+        look: "",
+        box: element(this.#leave),
+      });
+    }
     return parts;
   }
 
@@ -272,6 +358,10 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   clear(): void {
     this.#tutor = undefined;
     this.#counting.clear();
+    this.#copies = [];
+    this.#answer = undefined;
+    this.#told = undefined;
+    this.#chain = undefined;
     if (this.#framed !== undefined) this.#owed = true;
     this.#framed = undefined;
     this.#cameraParts = [];
@@ -280,6 +370,26 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
 
   count(what: Counting): void {
     this.#counting.add(what);
+    this.#lay();
+  }
+
+  period(copies: readonly Copy[]): void {
+    this.#copies = copies;
+    this.#lay();
+  }
+
+  answer(goal: PatternOptions, version: number): void {
+    this.#answer = { goal, version };
+    this.#lay();
+  }
+
+  told(told: Told, version: number): void {
+    this.#told = { told, version };
+    this.#lay();
+  }
+
+  chain(goal: GearsOptions, version: number): void {
+    this.#chain = { goal, version };
     this.#lay();
   }
 
@@ -308,6 +418,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     return boxes.length === 0 ? undefined : framing(l, boxes);
   }
 
+  #layoutAt(width: number): Layout {
+    const shown = this.#shown as Picture;
+    return layout(shown.line, width, raised(shown));
+  }
+
   #width(): number {
     const width = this.#svg?.parentElement?.clientWidth ?? 0;
     return width > 0 ? width : NOMINAL;
@@ -326,7 +441,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #play(move: Move): void {
     this.#bar?.say("");
     const taken = this.#surface.play(move);
-    if (!taken.ok) this.#bar?.say(refusal(taken.reason, this.#lang));
+    if (!taken.ok) {
+      this.#bar?.say(refusal(taken.reason, this.#lang, (this.#shown?.gears ?? null) !== null));
+    }
   }
 
   #point(event: PointerEvent): Point {
@@ -348,10 +465,36 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#press = undefined;
     if (press === undefined || press.id !== event.pointerId || l === undefined) return;
     if (shown === undefined) return;
-    const meant = release(shown, l, press.at, this.#point(event), this.#fit().scale);
+    const meant = release(shown, l, press.at, this.#point(event), this.#fit().scale, this.#picked);
     if (meant.focus !== undefined) this.#focus = meant.focus;
+    if (this.#focus < l.spots.length) this.#back = this.#focus;
+    if (meant.cutHow) this.#bar?.say(text(this.#lang).cutHow);
+    else this.#tapped(meant);
+  }
+
+  // Plays what a tap or Enter meant, and lays or says the place it chooses for a fill or a join,
+  // or the name it chooses to change.
+  #tapped(meant: Tapped): void {
+    const shown = this.#shown as Picture;
+    const said = text(this.#lang);
+    if (meant.picked !== undefined) {
+      this.#picked = meant.picked ?? undefined;
+      const name = chosenName(shown, this.#picked);
+      if (shown.gears !== null && meant.picked !== null) {
+        const gear = gearName(shown.gears, shown.line.first, meant.picked, this.#lang);
+        this.#bar?.say(said.gearChosen(gear));
+      } else if (name !== undefined) {
+        this.#bar?.say(said.nameChosen(nameOf(shown.line.things.get(name)) ?? name));
+      } else if (meant.picked !== null) {
+        this.#bar?.say(said.picked(placeLabel(shown, meant.picked, this.#lang)));
+      } else {
+        this.#bar?.say("");
+      }
+      this.#lay();
+    }
     if (meant.move !== undefined) this.#play(meant.move);
-    else if (meant.cutHow) this.#bar?.say(text(this.#lang).cutHow);
+    else if (meant.pickFirst)
+      this.#bar?.say(shown.gears === null ? said.pickFirst : said.gearFirst);
   }
 
   #key(event: KeyboardEvent): void {
@@ -359,18 +502,20 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const shown = this.#shown;
     if (l === undefined || shown === undefined || event.target !== this.#svg) return;
     const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const to = bare ? cursorStep(l.shape, l.spots.length, this.#focus, event.key) : undefined;
-    const place = l.spots[this.#focus]?.number as number;
+    const places = l.spots.length;
+    if (this.#focus < places) this.#back = this.#focus;
+    const to = bare
+      ? itemStep(l.shape, places, pastPlaces(shown), this.#focus, event.key, this.#back)
+      : undefined;
     if (to !== undefined) {
       event.preventDefault();
       this.#focus = to;
-      this.#bar?.say(placeLabel(shown, l.spots[to]?.number as number, this.#lang));
+      this.#bar?.say(itemLabel(shown, to, this.#lang));
       this.#lay();
     } else if (bare && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       if (event.repeat) return;
-      const move = keyMove(shown, place, event.shiftKey);
-      if (move !== undefined) this.#play(move);
+      this.#tapped(keyTap(shown, this.#focus, event.shiftKey, this.#picked));
     }
   }
 
@@ -385,23 +530,19 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const said = text(this.#lang);
     const line = shown.line;
     const view = this.#view as View<Scene, State, Move>;
-    const cursor = this.#doc.activeElement === svg ? l.spots[this.#focus]?.number : undefined;
-    const marks = lineMarks(
-      shown,
-      view.lesson,
-      this.#tutor,
-      this.#highlights,
-      cursor === undefined ? undefined : String(cursor),
-    );
+    const cursor = this.#doc.activeElement === svg ? itemId(shown, this.#focus) : undefined;
+    const marks = lineMarks(shown, view.lesson, this.#tutor, this.#highlights, cursor);
     const classes = (base: string, id: string) => {
       const more = partClasses(id, marks);
       return more === "" ? base : `${base} ${more}`;
     };
-    this.#bar?.solver(
-      barLines(said, view.lesson?.solver, this.#tutor, (layers) =>
+    const step = this.#told?.told.step;
+    this.#bar?.solver([
+      ...barLines(said, view.lesson?.solver, this.#tutor, (layers) =>
         this.#layer(view, view.state, layers),
       ),
-    );
+      ...(step === undefined ? [] : [stepLine(step, this.#lang)]),
+    ]);
 
     const chips = shown.counters.map((counted) => {
       const words = counterText(counted, this.#lang);
@@ -453,15 +594,19 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       button.className = classes("jump", way);
       button.textContent = said.jump(way === "back", l.shape === "upright");
     }
+    this.#layLeave(shown, classes);
 
     const does = enterDoes(shown);
     svg.setAttribute(
       "aria-label",
       [
-        said.line(line.places, line.first, line.first + line.places - 1, l.shape),
-        said.keys,
+        ...(shown.gears === null
+          ? [said.line(line.places, line.first, line.first + line.places - 1, l.shape), said.keys]
+          : [said.gears(line.places, l.shape === "upright", shown.gears.gears.apart.length > 0)]),
         ...(does === undefined ? [] : [said.enter(does)]),
         ...(shown.post && shown.cut ? [said.shiftCut] : []),
+        ...(shown.queue !== null ? [said.changeKeys] : shown.box.length > 0 ? [said.boxKeys] : []),
+        ...(shown.gears !== null && shown.turn ? [said.gearKeys] : []),
       ].join(" "),
     );
     svg.setAttribute("width", String(l.width));
@@ -470,6 +615,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     svg.setAttribute("viewBox", `${framed.x} ${framed.y} ${framed.width} ${framed.height}`);
     svg.dataset.shape = l.shape;
     svg.replaceChildren(...this.#stage(shown, l, marks));
+    squeeze(svg);
     this.#placeJumper();
     if (this.#hop !== undefined) this.#nextFrame();
     else if (this.#owed) {
@@ -478,12 +624,69 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     }
   }
 
+  // The button of leaving: its row keeps its height on a queue that changes, so the widget does not
+  // grow under the finger when a name is chosen; the button shows, and is a part, only while one is.
+  // Its part's coming and going is word the shell is owed.
+  #layLeave(shown: Picture, classes: (base: string, id: string) => string): void {
+    const button = this.#leave as HTMLButtonElement;
+    const row = button.parentElement as HTMLElement;
+    row.hidden = shown.queue === null;
+    const name = chosenName(shown, this.#picked);
+    const showing = name !== undefined;
+    if (button.classList.contains("shown") !== showing) this.#owed = true;
+    button.className = classes(showing ? "leave shown" : "leave", LEAVES);
+    button.disabled = !showing;
+    const said = text(this.#lang);
+    button.textContent = `↑ ${said.leave}`;
+    button.setAttribute(
+      "aria-label",
+      showing ? said.leaves(nameOf(shown.line.things.get(name)) ?? name) : said.leave,
+    );
+  }
+
   // What the stage draws, back to front.
   #stage(shown: Picture, l: Layout, marks: readonly Mark[]): SVGElement[] {
     const line = shown.line;
     const at = (place: number) => indexOf(line, place);
     const out: SVGElement[] = [];
     const laid = stageMarks(shown, l, marks);
+    // A line of gears has no things, posts, cuts or jumper, and no goal of a row or a queue to show.
+    if (shown.gears !== null && l.gear !== undefined) {
+      const picked = l.spots.find((spot) => spot.number === this.#picked);
+      if (picked !== undefined) out.push(this.#circle("picked", picked.at, l.thing / 2 + 4));
+      const state = (this.#view as View<Scene, State, Move>).state;
+      const answer =
+        this.#chain === undefined ? undefined : chainAnswer(line, this.#chain.goal, state);
+      out.push(...this.#gears(shown, l, answer?.ways));
+      const breaks = waysBreak(shown, l);
+      if (breaks !== undefined) out.push(this.#circle("break", breaks.at, breaks.r));
+      if (answer !== undefined) {
+        const kept = laid.flatMap((mark) =>
+          "label" in mark && mark.label !== undefined ? [mark.label] : [],
+        );
+        const chain = chainLaid(line, l, answer, kept);
+        for (const frame of chain.frames) {
+          out.push(this.#circle(frame.right ? "answer right" : "answer", frame.at, frame.r));
+        }
+        if (chain.panel !== undefined) {
+          out.push(this.#el("path", "answer right", { d: chain.panel }));
+        }
+        for (const number of chain.numbers) {
+          out.push(this.#text("counted", number.at, number.text));
+        }
+      }
+      out.push(...this.#rings(laid));
+      this.#jumper = undefined;
+      return out;
+    }
+    const view = this.#view as View<Scene, State, Move>;
+    const rule = ruleLaid(
+      shown,
+      l,
+      this.#copies,
+      this.#answer === undefined ? undefined : answerOf(line, this.#answer.goal, view.state),
+      laid.flatMap((mark) => ("label" in mark && mark.label !== undefined ? [mark.label] : [])),
+    );
     const jumperMarked = marks.some(
       (mark) => mark.id === "jumper" && (mark.kind === "highlight" || mark.kind === "lesson"),
     );
@@ -494,7 +697,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         }),
       );
     }
-    out.push(this.#el("path", "track", { d: track(l) }));
+    out.push(this.#el("path", l.under > 0 ? "track hair" : "track", { d: track(l) }));
     for (const gap of shown.gaps) {
       const d = between(l, at(gap[0]), at(gap[1]));
       out.push(this.#el("path", "gap", { d }));
@@ -502,10 +705,26 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     for (const mark of laid) {
       if ("band" in mark) out.push(this.#el("path", `mark-band ${mark.kind}`, { d: mark.band }));
     }
+    for (const d of rule.copies) out.push(this.#el("path", "copy", { d }));
     l.spots.forEach((spot, i) => {
-      out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
+      // A thing marks its place itself, a tick only a bare place.
+      if (shown.held === null) out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
+      if (spot.number === this.#picked) {
+        out.push(this.#circle("picked", spot.at, l.thing / 2 + 4));
+      }
+      const held = shown.held?.[i];
+      if (held !== undefined) {
+        const g = this.#el("g", "thing", { transform: placed(spot.at, l.thing) });
+        g.append(...heldFigures(held, line.things).map((drawn) => this.#figure(drawn)));
+        out.push(g);
+        const name = held === null ? undefined : nameOf(line.things.get(held));
+        if (name !== undefined && l.names !== undefined) {
+          const at = { x: spot.at.x, y: spot.at.y + l.names.off };
+          out.push(this.#name("thing-name", at, name, l.names.room));
+        }
+      }
       if (l.labelled[i]) {
-        const p = beside(spot, -LABEL_OFF);
+        const p = beside(spot, -l.numberOff);
         const label = this.#el("text", "label", {
           x: String(p.x),
           y: String(p.y),
@@ -517,6 +736,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         out.push(label);
       }
     });
+    out.push(...this.#letters(shown, l));
+    out.push(...this.#supposed(shown, l));
     for (const place of shown.cuts) {
       const spot = l.spots[at(place)];
       if (spot === undefined) continue;
@@ -544,8 +765,21 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     }
     for (const place of shown.posts) {
       const spot = l.spots[at(place)];
-      if (spot !== undefined) out.push(this.#line("post", beside(spot, 2), beside(spot, POST)));
+      if (spot === undefined) continue;
+      out.push(this.#line("post", beside(spot, 2 + l.out), beside(spot, POST + l.out)));
     }
+    out.push(...this.#box(shown, l));
+    for (const shows of rule.things) {
+      out.push(this.#el("path", "answer-ground", { d: shows.ground }));
+      const g = this.#el("g", "thing shown", { transform: placed(shows.at, shows.side) });
+      g.append(...thingFigures(shows.thing).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+    }
+    for (const frame of rule.frames) {
+      out.push(this.#el("path", frame.right ? "answer right" : "answer", { d: frame.outline }));
+    }
+    for (const number of rule.numbers) out.push(this.#text("counted", number.at, number.text));
+    out.push(...this.#toldOn(shown, l));
     out.push(...this.#rings(laid));
     for (const counted of counts(shown, l, this.#counting)) {
       out.push(this.#text(`count ${counted.what}`, counted.at, counted.text));
@@ -564,12 +798,195 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     return out;
   }
 
-  // The rings of the marks on places, the keys' cursor among them, and the best path's numbers.
+  // A line of gears: each gear with what it shows, its number where the gears have no letters, and
+  // the panel of ways under them, a hairline above it and between its cells.
+  #gears(shown: Picture, l: Layout, answered?: ReadonlyMap<number, Way>): SVGElement[] {
+    const out: SVGElement[] = [];
+    const laid = shownGears(shown.gears, l, answered);
+    for (const gear of laid) {
+      const g = this.#el("g", "gear", {});
+      g.append(...gearFigures(gear).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+    }
+    l.spots.forEach((spot, i) => {
+      if (l.labelled[i])
+        out.push(this.#text("label", beside(spot, -l.numberOff), String(spot.number)));
+    });
+    const ways = l.ways;
+    if (ways === undefined) return out;
+    out.push(
+      this.#line(
+        "rule",
+        { x: ways.rule.from, y: ways.rule.y },
+        { x: ways.rule.to, y: ways.rule.y },
+      ),
+    );
+    ways.cells.forEach((cell, i) => {
+      if (i > 0) {
+        out.push(
+          this.#line(
+            "rule",
+            { x: cell.x, y: cell.y + 4 },
+            { x: cell.x, y: cell.y + cell.height - 4 },
+          ),
+        );
+      }
+      const g = this.#el("g", "way", {});
+      g.append(...panelSign(PANEL[i] as Way, cellCentre(cell)).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+    });
+    return out;
+  }
+
+  // The notebook's letters under the row and the bars between the copies of its part, by the rule
+  // the scene's goal reads where it has one.
+  #letters(shown: Picture, l: Layout): SVGElement[] {
+    const view = this.#view as View<Scene, State, Move>;
+    const goal = ruleGoal(view.scene);
+    const laid = lettersLaid(
+      shown,
+      l,
+      copiesOf(shown.line, typeof goal === "string" ? undefined : goal.pattern),
+    );
+    const size = String(l.letters?.size ?? LABEL);
+    const out: SVGElement[] = laid.letters.map((letter) => {
+      const element = this.#text("letter", letter.at, letter.text);
+      element.setAttribute("font-size", size);
+      return element;
+    });
+    for (const bar of laid.bars) out.push(this.#line("letter-bar", bar.from, bar.to));
+    return out;
+  }
+
+  // The part supposed: its things small at the corners of the things it is held against, each on
+  // a disc, and the ring round the place where it breaks.
+  #supposed(shown: Picture, l: Layout): SVGElement[] {
+    const laid = supposedLaid(shown, l);
+    const out: SVGElement[] = [];
+    for (const supposed of laid.things) {
+      out.push(this.#circle("supposed-disc", supposed.at, supposed.disc));
+      const g = this.#el("g", "thing supposed", { transform: placed(supposed.at, supposed.side) });
+      g.append(...thingFigures(supposed.thing).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+    }
+    if (laid.breaks !== undefined) out.push(this.#circle("break", laid.breaks.at, laid.breaks.r));
+    const tried = triedLaid(shown, l);
+    for (const name of tried.names) {
+      out.push(this.#el("path", "tried-ground", { d: roundedBox(name.ground, 4) }));
+      const g = this.#el("g", "thing tried", { transform: placed(name.at, name.side) });
+      g.append(...thingFigures(name.thing).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+      if (name.name !== undefined) {
+        out.push(this.#name("thing-name tried", name.name.at, name.name.text, name.name.room));
+      }
+    }
+    for (const ring of tried.rings) out.push(this.#circle("break", ring.at, ring.r));
+    return out;
+  }
+
+  // A showing of a queue: its names faded on their places, crossed where a step takes the place,
+  // the places it leaves bare, the frames in Pip's box and the rings round places.
+  #toldOn(shown: Picture, l: Layout): SVGElement[] {
+    if (this.#told === undefined) return [];
+    const laid = toldLaid(shown, l, this.#told.told);
+    const out: SVGElement[] = [];
+    for (const ground of laid.bare) {
+      out.push(this.#el("path", "tried-ground", { d: roundedBox(ground, 4) }));
+    }
+    for (const name of laid.names) {
+      out.push(this.#el("path", "tried-ground", { d: roundedBox(name.ground, 4) }));
+      const g = this.#el("g", "thing told", { transform: placed(name.at, name.side) });
+      g.append(...thingFigures(name.thing).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+      if (name.name !== undefined) {
+        out.push(this.#name("thing-name told", name.name.at, name.name.text, name.name.room));
+      }
+      for (const [from, to] of name.cross) out.push(this.#line("crossed", from, to));
+    }
+    for (const d of laid.frames) out.push(this.#el("path", "answer right", { d }));
+    for (const ring of laid.rings) out.push(this.#circle("told-ring", ring.at, ring.r));
+    return out;
+  }
+
+  // A name, at the size its room allows, kept to the room by the drawing where its face runs wider.
+  #name(className: string, at: Point, name: string, room: number): SVGElement {
+    const element = this.#text(className, at, name);
+    element.setAttribute("font-size", String(nameSize(name, room)));
+    element.dataset.room = String(room);
+    return element;
+  }
+
+  // Pip's box: the hairline above it, its caption, and its things in their cells, the one chosen
+  // on a disc of its own, hairlines between the cells.
+  #box(shown: Picture, l: Layout): SVGElement[] {
+    const laid = l.box;
+    if (laid === undefined) return [];
+    const out: SVGElement[] = [
+      this.#line(
+        "rule",
+        { x: laid.rule.from, y: laid.rule.y },
+        { x: laid.rule.to, y: laid.rule.y },
+      ),
+    ];
+    const caption = this.#text("caption", laid.caption, text(this.#lang).box);
+    caption.setAttribute("text-anchor", laid.caption.anchor);
+    out.push(caption);
+    shown.box.forEach((id, i) => {
+      const cell = laid.cells[i];
+      if (cell === undefined) return;
+      // A hairline between two cells of one line, none before a line's first.
+      if (laid.cells[i - 1]?.y === cell.y) {
+        out.push(
+          this.#line(
+            "rule",
+            { x: cell.x, y: cell.y + 4 },
+            { x: cell.x, y: cell.y + cell.height - 4 },
+          ),
+        );
+      }
+      if (id === UNTOLD) {
+        out.push(...this.#untold(shown, cell));
+        return;
+      }
+      const thing = shown.line.things.get(id);
+      if (thing === undefined) return;
+      const at = thingCentre(laid, i);
+      if (shown.chosen === id) out.push(this.#circle("chosen", at, laid.size / 2 + 4));
+      const g = this.#el("g", "thing", { transform: placed(at, laid.size) });
+      g.append(...thingFigures(thing).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+      const name = nameOf(thing);
+      if (name !== undefined)
+        out.push(this.#name("thing-name", nameCentre(laid, i), name, nameRoom(laid, i)));
+    });
+    return out;
+  }
+
+  // The option "It cannot be told": its words on one line or two, centred in their cell, on a
+  // rounded ground of the marks' violet where it is chosen.
+  #untold(shown: Picture, cell: Box): SVGElement[] {
+    const out: SVGElement[] = [];
+    if (shown.chosen === UNTOLD) {
+      out.push(this.#el("path", "chosen", { d: roundedBox(inset(cell, 3), 8) }));
+    }
+    for (const line of untoldLines(cell, shown.line.untold ?? "")) {
+      const element = this.#text("untold", line.at, line.text);
+      element.dataset.room = String(line.room);
+      out.push(element);
+    }
+    return out;
+  }
+
+  // The rings of the marks on places, the keys' cursor among them, and the best path's numbers;
+  // the outlines of a group of places, a gap between places and Pip's box.
   #rings(laid: readonly Laid[]): SVGElement[] {
     const out: SVGElement[] = [];
     for (const mark of laid) {
-      if (!("ring" in mark)) continue;
+      if ("outline" in mark)
+        out.push(this.#el("path", `mark-outline ${mark.kind}`, { d: mark.outline }));
       const kind = mark.kind === "cursor" ? "cursor" : `mark ${mark.kind}`;
+      if ("frame" in mark) out.push(this.#el("path", kind, { d: mark.frame }));
+      if (!("ring" in mark)) continue;
       out.push(this.#circle(kind, mark.ring.at, mark.ring.r));
       if (mark.label !== undefined) out.push(this.#text("step", mark.label.at, mark.label.text));
     }
@@ -627,6 +1044,14 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const element = this.#doc.createElementNS(SVG, name);
     if (className !== "") element.setAttribute("class", className);
     for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    return element;
+  }
+
+  // A figure of a thing as its SVG element, a text's words its content.
+  #figure(drawn: Drawn): SVGElement {
+    const { class: className = "", ...rest } = attributes(drawn);
+    const element = this.#el(drawn.el, className, rest);
+    if (drawn.el === "text") element.textContent = drawn.text;
     return element;
   }
 

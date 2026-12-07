@@ -1,0 +1,35 @@
+{
+  "description": "The building of the riddle with a box that lacks its view from behind, 3, 1 and 2: refused, since no tap could choose the answer.",
+  "scene": {
+    "building": {
+      "rows": [[2, 1, 3]]
+    },
+    "box": [
+      {
+        "id": "a",
+        "shows": [2, 1, 3]
+      },
+      {
+        "id": "b",
+        "top": [[1, 1, 1]]
+      }
+    ],
+    "words": {
+      "arrow": "Front"
+    },
+    "goal": {
+      "view": "back"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a picture of the building's view from the back"
+      }
+    ]
+  }
+}

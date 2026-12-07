@@ -1,0 +1,69 @@
+{
+  "description": "The fork's balances asked the chain heaviest first: the car is under the tractor and under the helicopter, but no balance weighs the tractor against the helicopter, so the steps leave two rows open and the scene is refused at /goal.",
+  "scene": {
+    "things": {
+      "car": {
+        "picture": "car",
+        "name": "car"
+      },
+      "tractor": {
+        "picture": "tractor",
+        "name": "tractor"
+      },
+      "helicopter": {
+        "picture": "helicopter",
+        "name": "helicopter"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "car"
+          }
+        ],
+        "right": [
+          {
+            "thing": "tractor"
+          }
+        ],
+        "tilt": "right"
+      },
+      {
+        "left": [
+          {
+            "thing": "helicopter"
+          }
+        ],
+        "right": [
+          {
+            "thing": "car"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["car", "tractor", "helicopter", "same", "untold"],
+    "words": {
+      "same": "They weigh the same",
+      "untold": "It cannot be told"
+    },
+    "goal": {
+      "order": "heaviest-first"
+    },
+    "order": {
+      "places": 3
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "balances whose steps put every thing in one chain, heaviest first"
+      }
+    ]
+  }
+}

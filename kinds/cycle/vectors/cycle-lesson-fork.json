@@ -1,0 +1,55 @@
+{
+  "description": "The fork of the lesson on clock times: Pip's train gets in at the time on clock T, 2 o'clock, after a trip of 3 hours, and clock T turns. Each option of the fork is one hop of its own: on 3 hours, to 5 o'clock, the trap reversed-relation; back to 12 and stop, two hours, the trap past-twelve; back 3 hours, to 11 o'clock, which alone meets the goal. The key is 11 o'clock, the short hand landing on 1, 12 and 11.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [{ "id": "T", "time": "2:00", "label": "T" }],
+      "rows": [["T"]]
+    },
+    "operations": { "hop": { "clocks": ["T"] } },
+    "goal": { "earlier": { "from": "T", "hours": [3] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "T": 0 } }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "hop": { "clock": "T", "by": 3 } },
+        "state": { "hops": { "T": 3 } },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": { "hop": { "clock": "T", "by": -2 } },
+        "state": { "hops": { "T": -2 } },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "T", "by": -1 } },
+        "state": { "hops": { "T": -3 } },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": { "hop": { "clock": "T", "by": -3 } },
+        "state": { "hops": { "T": -3 } },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [11, 0],
+    "asks": "values",
+    "witness": {
+      "from": "T",
+      "start": [2, 0],
+      "by": -3,
+      "lands": [1, 12, 11],
+      "time": [11, 0],
+      "long": 12,
+      "short": [11]
+    }
+  }
+}

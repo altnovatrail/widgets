@@ -1,0 +1,590 @@
+// A scene of the kind balance: things, each by an ID of its own with how it looks; balances, each
+// with the things on its two pans, so many of each, and which pan is lower or that it is level; the
+// options a tap chooses the answer among — a thing, "They weigh the same", "It cannot be told" —, or
+// the moves a learner makes on level balances in their place, where a pan may hold numbers too,
+// each a weight of its own, as a row of shapes "= 14" reads; and the goal: which thing is the
+// heaviest or the lightest, which ball of like ones is heavier or lighter than the rest, how many
+// of one thing weigh as much as some things, or which number some things stand for, with numbers
+// beside them, as "a star + 5", or the row of the chain the balances tell, heaviest first. Beside
+// the options, the words of those that are no thing, in the lesson's language; the row of the
+// chain a tap fills; and whether a tap supposes a thing the heaviest or the lightest, as a fork
+// plays it. In place of options and moves, Pip's box of numbers beside rows of shapes, each a level
+// balance: a tap on a number answers which number some shapes stand for, or writes it in a shape,
+// and the goal of the shapes' numbers asks them written; a supposition there takes a shape or a
+// number off one side of a row. The reading never reaches the core of constraints: that some
+// weights fit the balances, and the answer, are the kind's to find.
+import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
+import type { Read, SceneError } from "../../cores/kind.js";
+import {
+  idPattern,
+  type Look,
+  maxIdLength,
+  maxWords,
+  type Picture,
+  pictures,
+  readLook,
+} from "../line/things.js";
+
+/** The options that are no thing: "They weigh the same" and "It cannot be told". */
+export const words = ["same", "untold"] as const;
+export type Word = (typeof words)[number];
+
+/**
+ * The fewest and the most things a scene names: one, as a row of one shape against a number, and
+ * two at least where a tap chooses the answer.
+ */
+export const minThings = 1;
+export const minThingsChosen = 2;
+export const maxThings = 8;
+
+/**
+ * The fewest and the most places of the row of the chain: three, as the chains of the topic's tasks
+ * run, the row's room on a phone, 36 CSS px a place with a ">" of 16 between.
+ */
+export const minPlaces = 2;
+export const maxPlaces = 3;
+
+/** The order the row of the chain is asked in. */
+export const orders = ["heaviest-first"] as const;
+export type Order = (typeof orders)[number];
+
+/** The most balances a scene lays. */
+export const maxBalances = 6;
+
+/** The most items on a pan, each a thing with its count. */
+export const maxItems = 4;
+
+/** The most of one thing on a pan. */
+export const maxCount = 9;
+
+/** The most a pan's numbers come to together, each number a weight of its own. */
+export const maxNumber = 99;
+
+/** The most options a tap chooses among. */
+export const maxOptions = 10;
+
+/**
+ * The fewest and the most numbers of Pip's box: six, the box of the lesson's key, the box's room on
+ * a phone, pills of 40 CSS px with gaps of 6.
+ */
+export const minBox = 2;
+export const maxBox = 6;
+
+/** Which pan is lower, or that the balance is level. */
+export const tilts = ["left", "right", "level"] as const;
+export type Tilt = (typeof tilts)[number];
+
+/** What the goal asks: which thing is the heaviest, or the lightest. */
+export const extremes = ["heaviest", "lightest"] as const;
+export type Extreme = (typeof extremes)[number];
+
+/** Which way the one ball of like balls differs from the rest. */
+export const odds = ["heavier", "lighter"] as const;
+export type Odd = (typeof odds)[number];
+
+/**
+ * The moves a learner may make on the balances, each keeping a level balance level: take one thing
+ * off both pans, put in a thing's place what weighs as much as it by another balance, share both
+ * pans alike.
+ */
+export const weighings = ["off", "swap", "share"] as const;
+export type Weighing = (typeof weighings)[number];
+
+/** A thing on a pan, so many of it. */
+export interface Item {
+  readonly thing: string;
+  readonly count: number;
+}
+
+/** A pan as the scene lays it: its things, and its numbers in the scene's order, none for most. */
+interface Pan {
+  readonly items: readonly Item[];
+  readonly numbers: readonly number[];
+}
+
+export interface Balance {
+  /** The things on the left pan, its numbers apart. */
+  readonly left: readonly Item[];
+  readonly right: readonly Item[];
+  /** The numbers on each pan, in the scene's order, each a weight of its own. */
+  readonly numbers: { readonly left: readonly number[]; readonly right: readonly number[] };
+  readonly tilt: Tilt;
+}
+
+/**
+ * What the balances are asked: the heaviest or the lightest thing; the row of the chain, every thing
+ * in it heaviest first; the one ball, of like balls, that is heavier or lighter than the rest; how
+ * many of one thing, count, weigh as much as the things
+ * as, on a pan of their own; or which number the things of weight stand for together, with the
+ * numbers beside them, as "a star + 5", on a pan of their own.
+ */
+export type Goal =
+  | { readonly which: Extreme }
+  | { readonly order: Order }
+  | { readonly odd: Odd }
+  | { readonly count: string; readonly as: readonly Item[] }
+  | { readonly weight: readonly Item[]; readonly numbers: readonly number[] }
+  | { readonly values: readonly Item[]; readonly numbers: readonly number[] };
+
+/**
+ * The things asked, on the pan of the "?", where the goal asks a count or a number, or the shapes'
+ * numbers beside a "?".
+ */
+export function askedOf(goal: Goal | null): readonly Item[] | undefined {
+  if (goal !== null && "as" in goal) return goal.as;
+  if (goal !== null && "weight" in goal) return goal.weight;
+  if (goal !== null && "values" in goal) return goal.values;
+  return undefined;
+}
+
+/** The numbers beside the things asked on the pan of the "?", in the scene's order; none for a count. */
+export const askedNumbersOf = (goal: Goal | null): readonly number[] =>
+  goal !== null && "numbers" in goal ? goal.numbers : [];
+
+export interface Scene {
+  /** Every thing the scene names, by its ID, in the scene's order. */
+  readonly things: ReadonlyMap<string, Look<Picture>>;
+  readonly balances: readonly Balance[];
+  /** The options a tap chooses among, things by their IDs and the words, in the order shown. */
+  readonly options: readonly string[];
+  /** The moves a learner may make on the balances, in the order of weighings; none with options. */
+  readonly moves: readonly Weighing[];
+  /** Pip's box of numbers, in the order shown, in place of options and moves; none for most. */
+  readonly box: readonly number[];
+  readonly goal: Goal | null;
+  /** The words of the options that are no thing, in the lesson's language; none where not given. */
+  readonly words: Readonly<Partial<Record<Word, string>>>;
+  /** The places of the row of the chain, counted from 1; 0 where the scene lays no row. */
+  readonly places: number;
+  /**
+   * Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal; beside
+   * a box, whether a fork's option supposes a shape or a number off one side of a row.
+   */
+  readonly suppose: boolean;
+}
+
+/** The part of an option on the widget, which a key of the kind names. */
+export const optionPart = (option: string): string => `option-${option}`;
+
+/** The part of a number of Pip's box on the widget. */
+export const numberPart = (n: number): string => `number-${n}`;
+
+function readThings(value: unknown, errors: SceneError[]): Map<string, Look<Picture>> {
+  const things = new Map<string, Look<Picture>>();
+  if (!isObject(value)) {
+    errors.push({ path: "/things", message: "an object" });
+    return things;
+  }
+  const ids = Object.keys(value);
+  if (ids.length < minThings || ids.length > maxThings) {
+    errors.push({ path: "/things", message: `${minThings} to ${maxThings} things` });
+  }
+  for (const id of ids) {
+    const at = pointer("/things", id);
+    if (id.search(idPattern) === -1 || id.length > maxIdLength) {
+      errors.push({ path: at, message: `an ID in kebab-case, at most ${maxIdLength} characters` });
+      continue;
+    }
+    if ((words as readonly string[]).includes(id)) {
+      errors.push({ path: at, message: "an ID other than same and untold, the options' words" });
+      continue;
+    }
+    // The panel names the copies of a thing on a pan by its ID and their number, "basketball-2".
+    if (
+      ids.some((other) => id.startsWith(`${other}-`) && /^\d+$/.test(id.slice(other.length + 1)))
+    ) {
+      errors.push({ path: at, message: "an ID other than another thing's and a number" });
+      continue;
+    }
+    const before = errors.length;
+    const thing = readLook(value[id], at, errors, pictures);
+    if (thing === undefined && errors.length === before) {
+      errors.push({ path: at, message: "a thing: a bead, a shape, a card or a picture" });
+    }
+    if (thing !== undefined) things.set(id, thing);
+  }
+  return things;
+}
+
+/**
+ * A pan's things, and its numbers, each {"number": 14}, a weight of its own, as many as the scene
+ * lays, which come to at most maxNumber together; or, where numbersRefused says why, things alone.
+ */
+function readPan(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  things: ReadonlyMap<string, unknown>,
+  numbersRefused?: string,
+): Pan {
+  const items: Item[] = [];
+  const numbers: number[] = [];
+  array(value, path, errors, 1, maxItems)?.forEach((item, i) => {
+    const at = pointer(path, i);
+    if (isObject(item) && Object.hasOwn(item, "number")) {
+      if (numbersRefused !== undefined) {
+        errors.push({ path: at, message: numbersRefused });
+        return;
+      }
+      const o = object(item, at, errors, ["number"]);
+      if (o === undefined) return;
+      const n = integer(o.number, pointer(at, "number"), errors, 1, maxNumber);
+      if (n !== undefined) numbers.push(n);
+      return;
+    }
+    const o = object(item, at, errors, ["thing"], ["count"]);
+    if (o === undefined) return;
+    const thing = o.thing;
+    if (typeof thing !== "string" || !things.has(thing)) {
+      errors.push({ path: pointer(at, "thing"), message: "the ID of a thing of the scene" });
+      return;
+    }
+    if (items.some((other) => other.thing === thing)) {
+      errors.push({ path: pointer(at, "thing"), message: "a thing once on a pan" });
+      return;
+    }
+    const count =
+      o.count === undefined ? 1 : integer(o.count, pointer(at, "count"), errors, 1, maxCount);
+    if (count !== undefined) items.push({ thing, count });
+  });
+  if (numbers.reduce((sum, n) => sum + n, 0) > maxNumber) {
+    errors.push({ path, message: `numbers that come to at most ${maxNumber} on a pan` });
+  }
+  return { items, numbers };
+}
+
+function readBalances(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, unknown>,
+  numbersRefused: string | undefined,
+): Balance[] {
+  const balances: Balance[] = [];
+  array(value, "/balances", errors, 1, maxBalances)?.forEach((item, i) => {
+    const at = pointer("/balances", i);
+    const o = object(item, at, errors, ["left", "right", "tilt"]);
+    if (o === undefined) return;
+    const left = readPan(o.left, pointer(at, "left"), errors, things, numbersRefused);
+    const right = readPan(o.right, pointer(at, "right"), errors, things, numbersRefused);
+    const tilt = string(o.tilt, pointer(at, "tilt"), errors, tilts, "left, right or level");
+    if (tilt === undefined) return;
+    balances.push({
+      left: left.items,
+      right: right.items,
+      numbers: { left: left.numbers, right: right.numbers },
+      tilt: tilt as Tilt,
+    });
+  });
+  return balances;
+}
+
+function readOptions(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, unknown>,
+): string[] {
+  const options: string[] = [];
+  if (value === undefined) return options;
+  array(value, "/options", errors, 2, maxOptions)?.forEach((item, i) => {
+    const at = pointer("/options", i);
+    if (
+      typeof item !== "string" ||
+      !(things.has(item) || (words as readonly string[]).includes(item))
+    ) {
+      errors.push({ path: at, message: "a thing by its ID, same or untold" });
+    } else if (options.includes(item)) {
+      errors.push({ path: at, message: "an option named twice" });
+    } else {
+      options.push(item);
+    }
+  });
+  return options;
+}
+
+function readMoves(value: unknown, errors: SceneError[]): Weighing[] {
+  const moves: Weighing[] = [];
+  if (value === undefined) return moves;
+  array(value, "/moves", errors, 1, weighings.length)?.forEach((item, i) => {
+    const at = pointer("/moves", i);
+    const name = string(item, at, errors, weighings, "off, swap or share") as Weighing | undefined;
+    if (name === undefined) return;
+    if (moves.includes(name)) {
+      errors.push({ path: at, message: "a move named twice" });
+    } else {
+      moves.push(name);
+    }
+  });
+  // In the order of weighings, whatever the scene's, as the solver lists them.
+  return weighings.filter((name) => moves.includes(name));
+}
+
+const asked = "a thing: the things asked hold no number";
+
+function readCount(
+  value: Readonly<Record<string, unknown>>,
+  errors: SceneError[],
+  things: ReadonlyMap<string, unknown>,
+): Scene["goal"] {
+  const o = object(value, "/goal", errors, ["count", "as"]);
+  if (o === undefined) return null;
+  const before = errors.length;
+  const as = readPan(o.as, "/goal/as", errors, things, asked).items;
+  const count = o.count;
+  if (typeof count !== "string" || !things.has(count)) {
+    errors.push({ path: "/goal/count", message: "the ID of a thing of the scene" });
+    return null;
+  }
+  if (errors.length > before) return null;
+  if (as.every((item) => item.thing === count)) {
+    errors.push({ path: "/goal/as", message: "a thing other than the thing counted" });
+    return null;
+  }
+  return { count, as };
+}
+
+function readGoal(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, unknown>,
+): Scene["goal"] {
+  if (value === undefined) return null;
+  if (isObject(value) && Object.hasOwn(value, "count")) return readCount(value, errors, things);
+  for (const member of ["weight", "values"] as const) {
+    if (!isObject(value) || !Object.hasOwn(value, member)) continue;
+    const o = object(value, "/goal", errors, [member]);
+    if (o === undefined) return null;
+    const before = errors.length;
+    const at = `/goal/${member}`;
+    // The shapes' numbers are written in the shapes, so no number stands beside them.
+    const refused =
+      member === "values" ? "a thing: the shapes' numbers ask none beside them" : undefined;
+    const { items, numbers } = readPan(o[member], at, errors, things, refused);
+    if (errors.length > before) return null;
+    if (items.length === 0) {
+      errors.push({ path: at, message: "a thing at least: numbers alone ask nothing" });
+      return null;
+    }
+    return member === "weight" ? { weight: items, numbers } : { values: items, numbers };
+  }
+  if (isObject(value) && Object.hasOwn(value, "odd")) {
+    const o = object(value, "/goal", errors, ["odd"]);
+    if (o === undefined) return null;
+    const odd = string(o.odd, "/goal/odd", errors, odds, "heavier or lighter");
+    return odd === undefined ? null : { odd: odd as Odd };
+  }
+  if (isObject(value) && Object.hasOwn(value, "order")) {
+    const o = object(value, "/goal", errors, ["order"]);
+    if (o === undefined) return null;
+    const order = string(o.order, "/goal/order", errors, orders, "heaviest-first, the order asked");
+    return order === undefined ? null : { order: order as Order };
+  }
+  const o = object(value, "/goal", errors, ["which"]);
+  if (o === undefined) return null;
+  const which = string(o.which, "/goal/which", errors, extremes, "heaviest or lightest");
+  return which === undefined ? null : { which: which as Extreme };
+}
+
+/**
+ * The words of the options that are no thing, each of 1 to maxWords characters, not only spaces:
+ * one for each such option the scene lays, and none for an option it does not.
+ */
+function readWords(
+  value: unknown,
+  errors: SceneError[],
+  options: readonly string[],
+): Partial<Record<Word, string>> {
+  const given: Partial<Record<Word, string>> = {};
+  if (value === undefined) return given;
+  const o = object(value, "/words", errors, [], words);
+  if (o === undefined) return given;
+  if (Object.keys(o).length === 0) {
+    errors.push({ path: "/words", message: "the words of an option at least" });
+  }
+  for (const word of words) {
+    const text = o[word];
+    if (text === undefined) {
+      if (options.includes(word)) {
+        errors.push({ path: "/words", message: `the words of the option ${word}` });
+      }
+      continue;
+    }
+    const at = pointer("/words", word);
+    if (typeof text !== "string" || !/\S/.test(text) || [...text].length > maxWords) {
+      errors.push({ path: at, message: `words of 1 to ${maxWords} characters, not only spaces` });
+    } else if (options.includes(word)) {
+      given[word] = text;
+    } else {
+      errors.push({ path: at, message: "words only of an option the scene lays" });
+    }
+  }
+  return given;
+}
+
+/** The places of the row of the chain, {"places": 3}, at most one for each thing; 0 for no row. */
+function readRow(value: unknown, errors: SceneError[], things: number): number {
+  if (value === undefined) return 0;
+  const o = object(value, "/order", errors, ["places"]);
+  if (o === undefined) return 0;
+  const places = integer(o.places, "/order/places", errors, minPlaces, maxPlaces);
+  if (places === undefined) return 0;
+  if (places > things) {
+    errors.push({ path: "/order/places", message: "at most one place for each thing" });
+  }
+  return places;
+}
+
+/**
+ * The members beside the options — their words, the row of the chain and the supposition —, which
+ * need options; the goal of the chain needs the row, a place for each thing, and a supposition the
+ * goal of the heaviest or the lightest, by which a thing is supposed so.
+ */
+function readBeside(
+  o: Readonly<Record<string, unknown>>,
+  errors: SceneError[],
+  options: readonly string[],
+  named: number,
+  goal: Goal | null,
+): Pick<Scene, "words" | "places" | "suppose"> {
+  for (const member of ["words", "order"]) {
+    if (o[member] !== undefined && o.options === undefined) {
+      errors.push({
+        path: `/${member}`,
+        message: 'the member "options": it stands beside the options a tap chooses among',
+      });
+    }
+  }
+  if (o.suppose !== undefined && o.options === undefined && o.box === undefined) {
+    errors.push({
+      path: "/suppose",
+      message: 'the member "options" or "box": a supposition stands beside them',
+    });
+  }
+  const given = readWords(o.words, errors, options);
+  const places = readRow(o.order, errors, named);
+  if (goal !== null && "order" in goal && places === 0 && o.order === undefined) {
+    errors.push({ path: "", message: 'the member "order": the row of the chain the goal asks' });
+  }
+  if (goal !== null && "order" in goal && places > 0 && places < named) {
+    errors.push({
+      path: "/order/places",
+      message: "a place for each thing, the chain of them all",
+    });
+  }
+  if (o.suppose !== undefined && typeof o.suppose !== "boolean") {
+    errors.push({ path: "/suppose", message: "true or false" });
+  }
+  const suppose = o.suppose === true;
+  // A goal given that failed to read has its own error, and may still be a goal which.
+  const which = isObject(o.goal) && Object.hasOwn(o.goal, "which");
+  if (suppose && o.options !== undefined && !which && (goal !== null || o.goal === undefined)) {
+    errors.push({
+      path: "/suppose",
+      message: "the goal which, by which a thing is supposed the heaviest or the lightest",
+    });
+  }
+  return { words: given, places, suppose };
+}
+
+/** Pip's box: minBox to maxBox numbers from 1 to maxNumber, each once, in the order shown. */
+function readBox(value: unknown, errors: SceneError[]): number[] {
+  const box: number[] = [];
+  if (value === undefined) return box;
+  array(value, "/box", errors, minBox, maxBox)?.forEach((item, i) => {
+    const at = pointer("/box", i);
+    const n = integer(item, at, errors, 1, maxNumber);
+    if (n === undefined) return;
+    if (box.includes(n)) {
+      errors.push({ path: at, message: "a number once in the box" });
+    } else {
+      box.push(n);
+    }
+  });
+  return box;
+}
+
+/**
+ * What the goal's answer needs: moves reach a count; moves, or a tap on the box, a number; the
+ * shapes' numbers are written from the box; any other goal's answer is a tap on an option.
+ */
+function needsOf(o: Readonly<Record<string, unknown>>, errors: SceneError[]): void {
+  const goal = o.goal;
+  if (goal === undefined) return;
+  const has = (member: string) => isObject(goal) && Object.hasOwn(goal, member);
+  if (has("values")) {
+    if (o.box === undefined) {
+      errors.push({
+        path: "",
+        message: 'the member "box" is missing: its numbers are written in the shapes',
+      });
+    }
+  } else if (has("count") || has("weight")) {
+    if (o.moves === undefined && (has("count") || o.box === undefined)) {
+      errors.push({
+        path: "",
+        message: 'the member "moves" is missing: they reach a count or a number',
+      });
+    }
+  } else if (o.options === undefined) {
+    errors.push({ path: "", message: 'the member "options" is missing: a goal\'s answer is one' });
+  }
+}
+
+/**
+ * A scene of the kind, or every error it names. Options, moves and a box are one of the three: a
+ * tap chooses the answer, the learner changes the balances, or a tap on the box answers rows of
+ * shapes or writes their numbers; the pans of the last two may hold numbers, as may the things a
+ * number asks, and nothing else. A goal of a count needs moves, of a number moves or a box, of the
+ * shapes' numbers a box, and any other goal options; a row beside a box is level.
+ */
+export function readScene(input: unknown): Read<Scene> {
+  const errors: SceneError[] = [];
+  const o = object(
+    input,
+    "",
+    errors,
+    ["things", "balances"],
+    ["options", "moves", "box", "goal", "words", "order", "suppose"],
+  );
+  if (o === undefined) return { ok: false, errors };
+  const things = readThings(o.things, errors);
+  const numbers =
+    o.moves === undefined && o.box === undefined
+      ? "a thing: a number lies only on a balance of moves or beside a box"
+      : undefined;
+  const balances = readBalances(o.balances, errors, things, numbers);
+  const options = readOptions(o.options, errors, things);
+  const moves = readMoves(o.moves, errors);
+  const box = readBox(o.box, errors);
+  const goal = readGoal(o.goal, errors, things);
+  const named = isObject(o.things) ? Object.keys(o.things).length : 0;
+  if (o.options !== undefined && named >= minThings && named < minThingsChosen) {
+    errors.push({
+      path: "/things",
+      message: `${minThingsChosen} things at least, for a tap to choose`,
+    });
+  }
+  if (o.options !== undefined && o.moves !== undefined) {
+    errors.push({ path: "", message: "options or moves, not both: a tap or the balances changed" });
+  }
+  if (o.box !== undefined && (o.options !== undefined || o.moves !== undefined)) {
+    errors.push({
+      path: "/box",
+      message: "a box beside no options nor moves: a tap on its numbers answers the rows",
+    });
+  }
+  needsOf(o, errors);
+  if (o.box !== undefined) {
+    // A row beside the box is "… = …", a level balance.
+    balances.forEach((b, i) => {
+      if (b.tilt !== "level") {
+        errors.push({
+          path: pointer(pointer("/balances", i), "tilt"),
+          message: "level: a row of the box",
+        });
+      }
+    });
+  }
+  const beside = readBeside(o, errors, options, named, goal);
+  if (errors.length > 0) return { ok: false, errors };
+  return { ok: true, scene: { things, balances, options, moves, box, goal, ...beside } };
+}

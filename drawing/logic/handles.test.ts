@@ -1,0 +1,245 @@
+// The handles of logic through the shell, in Node with a panel that lays nothing: the file keeps
+// the schema of handles and leads with the shell's own, its arguments the kind's schema's; choose,
+// fill and suppose play every scene vector as the rules do; show_step and show_answer give the
+// panel what they read off the scene, or are refused; a hint is a highlight of a part the panel
+// lays; and on a task's scene in child mode the shell's handles pass while the kind's, of the class
+// solve, are refused.
+import { describe, expect, test } from "vitest";
+import type { Json } from "../../cores/kind.ts";
+import type { Move, Scene, State } from "../../kinds/logic/kind.ts";
+import file from "../../kinds/logic/logic.handles.json" with { type: "json" };
+import schema from "../../kinds/logic/logic.schema.json" with { type: "json" };
+import { Handles } from "../../shell/handles.ts";
+import type { HandleSpec } from "../../shell/widget.ts";
+import {
+  fileOfHandles,
+  openStand,
+  playEveryVector,
+  Stand,
+  vectorsWithStart,
+} from "../handles.fixture.ts";
+import { logicHandles, spec } from "./handles.ts";
+import { layout, panelParts } from "./layout.ts";
+import { answerShown, type Showing, stepShown } from "./told.ts";
+import { jsonOf, named, vectors as read } from "./vectors.fixture.ts";
+import { logicWidget } from "./widget.ts";
+
+type Node = { readonly [keyword: string]: unknown };
+const folder = new URL("../../kinds/logic/vectors/", import.meta.url);
+
+// A panel that lays nothing: its parts are the layout's at the test host's width.
+const stand = () =>
+  new Stand<Scene, State, Move, Showing>((view) =>
+    panelParts(view.scene, layout(view.scene, 640), "en"),
+  );
+
+const widget = () => logicWidget(stand);
+
+const opened = (params: Record<string, unknown>) => openStand(logicWidget, stand, params);
+
+const scene = (name: string): Json => jsonOf(name) as Json;
+
+// The handle that plays a move, its arguments the move's: an item chosen is named by `thing`.
+function handleOf(move: Move): { readonly name: string; readonly args: Json } {
+  const m = move as { readonly [op: string]: Json };
+  const [op] = Object.keys(m);
+  if (op === "fill" || op === "suppose") return { name: op, args: m[op] as Json };
+  if (op === "choose") return { name: op, args: { thing: m.choose as Json } };
+  return { name: "", args: {} };
+}
+
+fileOfHandles("logic", file, new Handles(widget()).list(), logicHandles, { spec });
+
+describe("the arguments of the handles of logic", () => {
+  const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
+  const props = (name: string) =>
+    specs.find((h) => h.name === name)?.inputSchema.properties as { [name: string]: Node };
+  const handles = new Handles(widget());
+
+  test("name a member as the kind's schema does, and a place or a card beside it", () => {
+    const { pattern, maxLength } = schema.$defs["member-id"];
+    const member = pattern.slice(1, -1);
+    expect(props("fill").thing).toMatchObject({ type: "string", pattern, maxLength });
+    expect(props("fill").at).toMatchObject({ pattern: `^(${member}|[1-4])$`, maxLength });
+    expect(props("choose").thing).toMatchObject({ pattern: `^(${member}|[1-9])$`, maxLength });
+    const pairs = props("suppose").pairs as { [keyword: string]: Node };
+    expect(pairs.propertyNames).toMatchObject({ pattern, maxLength });
+    expect(pairs.additionalProperties).toMatchObject({ pattern: props("fill").at?.pattern });
+    expect(new RegExp(schema.$defs.place.pattern).source).toBe("^(1|2|3|4)$");
+  });
+
+  test("take every member, place and item of every scene vector, and nothing past the schema", () => {
+    for (const { file: name, scene: s } of read) {
+      for (const who of s.who) {
+        for (const what of s.what) {
+          expect(handles.fits("fill", { at: what.id, thing: who.id }), name).toBe(true);
+          // Beside a row the box holds names alone, so a place is a slot, never a member put there.
+          expect(handles.fits("fill", { at: who.id, thing: what.id }), name).toBe(s.row === null);
+          expect(handles.fits("suppose", { pairs: { [who.id]: what.id } }), name).toBe(true);
+        }
+      }
+      for (const item of s.box) expect(handles.fits("choose", { thing: item }), name).toBe(true);
+    }
+    const past: [string, Json][] = [
+      ["fill", { at: "5", thing: "kit" }],
+      ["fill", { at: "drum", thing: "1" }],
+      ["fill", { at: "drum", thing: "Kit" }],
+      ["fill", { at: "drum", thing: "a-name-too-long" }],
+      ["fill", { at: "drum" }],
+      ["choose", { thing: "0" }],
+      ["choose", { thing: "box-kit", more: 1 }],
+      ["suppose", { pairs: {} }],
+      ["suppose", { pairs: { Kit: "drum" } }],
+      ["suppose", { pairs: { kit: "5" } }],
+      ["suppose", { pairs: { kit: 1 } }],
+      ["show_step", { n: 0 }],
+      ["show_step", { n: 101 }],
+      ["show_step", { n: 1.5 }],
+      ["show_step", {}],
+      ["show_answer", { n: 1 }],
+    ];
+    for (const [handle, args] of past) {
+      expect(handles.fits(handle, args), `${handle} ${JSON.stringify(args)}`).toBe(false);
+    }
+  });
+
+  test("are three moves and two showings, all of the class solve", () => {
+    expect(logicHandles.map((h) => [h.name, h.class])).toEqual([
+      ["choose", "solve"],
+      ["fill", "solve"],
+      ["suppose", "solve"],
+      ["show_step", "solve"],
+      ["show_answer", "solve"],
+    ]);
+  });
+});
+
+describe("the handles of logic through the shell", () => {
+  test("play every scene vector as the rules do, in grown-up mode", async () => {
+    const vectors = vectorsWithStart<Scene, State, Move>(folder);
+    expect(await playEveryVector(vectors, widget, handleOf)).toBeGreaterThan(60);
+  });
+
+  test("on a task's scene in child mode, pass the shell's handles and refuse the kind's", async () => {
+    const task = await opened({ scene: scene("who-has-what-hat-scarf-umbrella"), mode: "child" });
+    const args: { [handle: string]: Json } = {
+      choose: { thing: "umbrella" },
+      fill: { at: "yuki", thing: "hat" },
+      suppose: { pairs: { yuki: "hat" } },
+      show_step: { n: 1 },
+    };
+    for (const handle of logicHandles) {
+      expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({
+        outcome: "refused",
+        version: 0,
+        reason: "not-allowed",
+      });
+    }
+    expect(await task.call("highlight", { parts: ["row:yuki", "col:hat"] }, 0)).toMatchObject({
+      outcome: "done",
+      version: 0,
+    });
+    expect(task.stand().highlighted.at(-1)).toEqual(["row:yuki", "col:hat"]);
+    expect(task.stand().shown).toEqual([]);
+  });
+
+  test("show a step and the answer, each at the version it is made at", async () => {
+    const key = await opened({ scene: scene("logic-lesson-key") });
+    expect(await key.call("fill", { at: "kite", thing: "zuri" }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { pairs: { zuri: "kite" }, chosen: null },
+    });
+    expect(await key.call("show_step", { n: 2 }, 1)).toMatchObject({ outcome: "done", version: 1 });
+    expect(await key.call("show_answer", {}, 1)).toMatchObject({ outcome: "done", version: 1 });
+    const read = named("logic-lesson-key");
+    expect(key.stand().shown).toEqual([
+      { showing: stepShown(read, 2), version: 1 },
+      { showing: answerShown(read), version: 1 },
+    ]);
+    expect(key.stand().shown[0]?.showing.step).toEqual({ n: 2, by: [1] });
+  });
+
+  test("refuse a showing with nothing to show, a move the rules refuse, and arguments past their schema", async () => {
+    const refused = async (name: string, handle: string, reason: string, args: Json = {}) => {
+      const w = await opened({ scene: scene(name) });
+      expect(await w.call(handle, args, 0), `${name} ${handle}`).toMatchObject({
+        outcome: "refused",
+        reason,
+      });
+      expect(w.stand().shown).toEqual([]);
+    };
+    await refused("logic-no-goal", "show_answer", "no-goal");
+    await refused("logic-lesson-fork", "show_answer", "no-goal");
+    await refused("logic-lesson-fork", "show_step", "no-goal", { n: 1 });
+    await refused("who-has-what-treats-undecided", "show_step", "no-steps", { n: 1 });
+    await refused("logic-cases", "show_step", "nothing-to-mark", { n: 1 });
+    await refused("logic-lesson-key", "show_step", "no-step", { n: 5 });
+    await refused("logic-lesson-key", "show_step", "bad-arguments", { n: 0 });
+    await refused("logic-lesson-key", "fill", "no-slot", { at: "kit", thing: "drum" });
+    await refused("logic-lesson-key", "fill", "not-in-box", { at: "drum", thing: "abe" });
+    await refused("logic-lesson-riddle", "fill", "op-not-in-scene", { at: "cat", thing: "nia" });
+    await refused("logic-lesson-fork", "fill", "given", { at: "4", thing: "mae" });
+    await refused("logic-lesson-key", "fill", "bad-arguments", { at: "slot:drum", thing: "kit" });
+    await refused("logic-lesson-key", "choose", "not-in-box", { thing: "drum" });
+    await refused("logic-lesson-key", "choose", "bad-arguments", { thing: "box-kit!" });
+    await refused("logic-lesson-key", "suppose", "op-not-in-scene", { pairs: { kit: "drum" } });
+    await refused("logic-lesson-fork", "suppose", "given", { pairs: { una: "1" } });
+    await refused("logic-lesson-fork", "suppose", "no-member", { pairs: { abe: "1" } });
+    await refused("logic-lesson-fork", "suppose", "twice", { pairs: { mae: "1", teo: "1" } });
+    await refused("logic-lesson-fork", "suppose", "bad-arguments", { pairs: {} });
+  });
+
+  test("lay a hint as a highlight of a part the panel lays, and refuse one it does not lay", async () => {
+    const key = await opened({ scene: scene("logic-lesson-key") });
+    for (const part of ["row:zuri", "col:kite", "row:kit", "col:drum"]) {
+      expect(await key.call("highlight", { parts: [part] }, 0), part).toMatchObject({
+        outcome: "done",
+      });
+      expect(key.stand().highlighted.at(-1)).toEqual([part]);
+    }
+    expect(await key.call("highlight", { parts: ["3"] }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    const fork = await opened({ scene: scene("logic-lesson-fork") });
+    expect(await fork.call("highlight", { parts: ["3"] }, 0)).toMatchObject({ outcome: "done" });
+    const riddle = await opened({ scene: scene("logic-lesson-riddle") });
+    expect(await riddle.call("highlight", { parts: ["row:otto"] }, 0)).toMatchObject({
+      outcome: "done",
+    });
+  });
+
+  test("play, show and take back in a lesson's segment in child mode", async () => {
+    const lesson = await opened({
+      mode: "child",
+      segment: {
+        scenes: { fork: scene("logic-lesson-fork"), answer: scene("logic-lesson-fork-answer") },
+        steps: [
+          { scene: "fork", moves: [] },
+          { scene: "answer", moves: [] },
+        ],
+      },
+    });
+    expect(await lesson.call("suppose", { pairs: { mae: "2" } }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { pairs: {}, chosen: null, supposed: { pairs: { mae: "2" } } },
+    });
+    expect(await lesson.call("fill", { at: "1", thing: "mae" }, 1)).toMatchObject({
+      outcome: "done",
+      version: 2,
+      state: { pairs: { mae: "1" } },
+    });
+    // The fork's scene asks nothing, so it has no answer to show.
+    expect(await lesson.call("show_answer", {}, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "no-goal",
+    });
+    expect(await lesson.call("reset", {}, 2)).toMatchObject({
+      outcome: "done",
+      version: 3,
+      state: { pairs: {}, chosen: null, supposed: null },
+    });
+  });
+});

@@ -1,0 +1,81 @@
+{
+  "description": "The task balance-eggs-pie: one balance, two eggs and a piece of cake on the left pan, a pie on the right, which is lower. The goal asks the heaviest, and the key is the pie's option, the task's Pie: the pie alone on the lower pan is heavier than each thing of the other. A tap on the egg meets nothing, a tap on the pie meets the goal.",
+  "scene": {
+    "things": {
+      "egg": {
+        "picture": "egg"
+      },
+      "cake": {
+        "picture": "cake"
+      },
+      "pie": {
+        "picture": "pie"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "egg",
+            "count": 2
+          },
+          {
+            "thing": "cake"
+          }
+        ],
+        "right": [
+          {
+            "thing": "pie"
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["egg", "same", "untold", "cake", "pie"],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "egg"
+        },
+        "state": {
+          "chosen": "egg"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "pie"
+        },
+        "state": {
+          "chosen": "pie"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-pie"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "pie",
+          "than": ["egg", "cake"]
+        }
+      ]
+    }
+  }
+}

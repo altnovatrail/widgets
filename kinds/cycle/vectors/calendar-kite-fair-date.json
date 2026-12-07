@@ -1,0 +1,33 @@
+{
+  "description": "The task calendar-kite-fair-date, in words: yesterday was the 11th, and the kite fair is 5 days after today. A strip of dates, the 6th to the 19th, the peg on yesterday, the 11th; the goal counts from today, the 12th, and the key is the 17th. The peg hops one day to today and five more: six hops meet the goal. Five hops from yesterday are the 16th, the trap that counts from yesterday, and meet nothing.",
+  "scene": {
+    "strip": { "first": 6, "last": 19, "start": 11 },
+    "operations": { "hop": {} },
+    "goal": { "date-after": { "from": 12, "days": 5 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 2 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 3 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 4 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 5 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 6 }, "goal": true }
+    ],
+    [{ "move": { "hop": { "by": 5 } }, "state": { "hops": 5 }, "goal": false }]
+  ],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "from": 12,
+      "by": 5,
+      "lands": [13, 14, 15, 16, 17],
+      "date": 17,
+      "start": 11,
+      "hops": 6
+    }
+  }
+}

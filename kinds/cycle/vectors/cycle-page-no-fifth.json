@@ -1,0 +1,25 @@
+{
+  "description": "The fifth day of a name in a month that has four of it, which a page refuses: a month of 30 days whose 1st is a Monday has no fifth Wednesday.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "mon",
+      "length": 30
+    },
+    "goal": { "date-after": { "from": { "day": "wed", "nth": 5 }, "days": 1 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/goal/date-after/from/nth", "message": "a day the month has so many of" }]
+  }
+}

@@ -295,6 +295,33 @@ describe("a touch", () => {
       ]);
       expect(relay(scene, state, laid, 5, flip)).toEqual({ reason: "not-a-shape" });
     });
+
+    test("of a set, turned over into another figure's shape, is refused", () => {
+      // An L of four and its mirror, two figures of a set that is never turned over.
+      const inSet = cells.read({
+        sheet: { rows: 3, cols: 3 },
+        operations: {
+          polyomino: {
+            set: [
+              { id: "a", cells: ["A1", "B1", "C1", "C2"] },
+              { id: "b", cells: ["A2", "B2", "C2", "C1"] },
+            ],
+            flip: false,
+          },
+        },
+      });
+      if (!inSet.ok) throw new Error(JSON.stringify(inSet.errors));
+      const one: State = { marks: {}, polyomino: [["A1", "B1", "C1", "C2"]] };
+      const shownOne = picture(inSet.scene, one);
+      const over = figureKey(shownOne, 0, "f") as Placing;
+      expect(relay(inSet.scene, one, shownOne, 0, over)).toEqual({ reason: "not-a-shape" });
+      expect(relay(inSet.scene, one, shownOne, 0, carried(shownOne, 0, 1))).toEqual({
+        moves: [
+          { polyomino: { lift: { cell: "A1" } } },
+          { polyomino: { lay: { cells: ["A2", "B2", "C2", "C3"] } } },
+        ],
+      });
+    });
   });
 
   test("on a tab folds the sheet, or lays the paper's narrower part over", () => {

@@ -1,0 +1,158 @@
+{
+  "description": "The task who-has-what-four-islands-bisi: Rhys, Zeki, Bisi and Anouk live on four islands in a row; Rhys on the left one, Zeki and Bisi next to Anouk, Zeki not next to Rhys. The goal asks which island from the left is Bisi's, 2, the box the task's options in their order. A tap on the card 4 meets nothing, on the card 2 the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "rhys",
+        "name": "Rhys"
+      },
+      {
+        "id": "zeki",
+        "name": "Zeki"
+      },
+      {
+        "id": "bisi",
+        "name": "Bisi"
+      },
+      {
+        "id": "anouk",
+        "name": "Anouk"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "island",
+        "count": 4
+      }
+    },
+    "clues": [
+      {
+        "id": "rhys-left",
+        "who": "rhys",
+        "at": ["1"]
+      },
+      {
+        "id": "zeki-next-anouk",
+        "who": "zeki",
+        "next-to": "anouk"
+      },
+      {
+        "id": "bisi-next-anouk",
+        "who": "bisi",
+        "next-to": "anouk"
+      },
+      {
+        "id": "zeki-not-next-rhys",
+        "who": "zeki",
+        "not-next-to": "rhys"
+      }
+    ],
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["4", "3", "1", "2", "untold"],
+    "goal": {
+      "match": {
+        "place-of": "bisi"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "name": "rhys",
+          "lost": ["2", "3", "4"],
+          "left": ["1"],
+          "by": ["rhys-left"]
+        },
+        {
+          "name": "zeki",
+          "lost": ["1", "2"],
+          "left": ["3", "4"],
+          "by": ["zeki-not-next-rhys", "one-each"]
+        },
+        {
+          "name": "bisi",
+          "lost": ["1"],
+          "left": ["2", "3", "4"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "anouk",
+          "lost": ["1"],
+          "left": ["2", "3", "4"],
+          "by": ["zeki-next-anouk"]
+        },
+        {
+          "name": "zeki",
+          "lost": ["3"],
+          "left": ["4"],
+          "tried": [
+            {
+              "name": "bisi",
+              "lost": ["3"],
+              "left": ["2", "4"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "anouk",
+              "lost": ["2", "3", "4"],
+              "left": [],
+              "by": ["zeki-next-anouk", "bisi-next-anouk"]
+            }
+          ]
+        },
+        {
+          "name": "bisi",
+          "lost": ["4"],
+          "left": ["2", "3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "anouk",
+          "lost": ["2", "4"],
+          "left": ["3"],
+          "by": ["zeki-next-anouk"]
+        },
+        {
+          "name": "bisi",
+          "lost": ["3"],
+          "left": ["2"],
+          "by": ["bisi-next-anouk"]
+        }
+      ]
+    }
+  }
+}

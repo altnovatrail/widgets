@@ -1,0 +1,103 @@
+{
+  "description": "Ezra's wet note of pairs, the middle a smudge and a triangle, E or N: NET, of TEN, NET, NUT, NEW and WET.",
+  "scene": {
+    "signs": {
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "triangle-purple": {
+        "shape": "triangle",
+        "color": "purple"
+      },
+      "square-green": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "key": [
+      {
+        "value": "N",
+        "code": ["circle-blue", "triangle-purple"]
+      },
+      {
+        "value": "E",
+        "code": ["triangle-purple", "triangle-purple"]
+      },
+      {
+        "value": "T",
+        "code": ["square-green", "circle-blue"]
+      },
+      {
+        "value": "U",
+        "code": ["triangle-purple", "square-green"]
+      },
+      {
+        "value": "W",
+        "code": ["square-green", "square-green"]
+      }
+    ],
+    "note": [
+      ["circle-blue", "triangle-purple"],
+      ["?", "triangle-purple"],
+      ["square-green", "circle-blue"]
+    ],
+    "box": [
+      {
+        "id": "ten",
+        "text": "TEN"
+      },
+      {
+        "id": "net",
+        "text": "NET"
+      },
+      {
+        "id": "nut",
+        "text": "NUT"
+      },
+      {
+        "id": "new",
+        "text": "NEW"
+      },
+      {
+        "id": "wet",
+        "text": "WET"
+      }
+    ],
+    "goal": {
+      "could-be": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-net"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-4", "key-5"],
+          "left": ["key-3"]
+        }
+      ]
+    }
+  }
+}

@@ -221,6 +221,13 @@ describe("a registry", () => {
     expect(() => cellsKind({ ...testRegistry, operations: [twice] }, 1)).toThrow(/marked/);
     const camel = { ...idle, name: "doNothing" };
     expect(() => cellsKind({ ...testRegistry, operations: [camel] }, 1)).toThrow(/doNothing/);
+    const option = { ...idle, name: "option" };
+    expect(() => cellsKind({ ...testRegistry, operations: [option] }, 1)).toThrow(/an option/);
+    const member = {
+      ...tally,
+      schema: { ...tally.schema, state: { member: "option", schema: {} } },
+    };
+    expect(() => cellsKind({ ...testRegistry, operations: [member] }, 1)).toThrow(/option/);
   });
 
   test("refuses a member of the state that the marks or another operation have", () => {
@@ -253,6 +260,59 @@ describe("a registry", () => {
     expect(() => cellsKind({ ...testRegistry, operations: [unstarted] }, 1)).toThrow(/second/);
     const started = { ...tally, startBeside: () => true };
     expect(() => cellsKind({ ...testRegistry, operations: [started] }, 1)).toThrow(/second/);
+  });
+
+  test("refuses a showing made a move that keeps no member of the state to set back", () => {
+    const shown = { ...idle, showing: true as const };
+    expect(() => cellsKind({ ...testRegistry, operations: [shown] }, 1)).toThrow(/idle.*showing/);
+    const kept = { ...tally, showing: true as const };
+    expect(() => cellsKind({ ...testRegistry, operations: [kept] }, 1)).not.toThrow();
+    // One that is a showing by its parameters keeps a member too.
+    const some = { ...idle, shows: () => false };
+    expect(() => cellsKind({ ...testRegistry, operations: [some] }, 1)).toThrow(/idle.*showing/);
+  });
+
+  test("sets back the member of an operation that is a showing by the scene's parameters alone", () => {
+    const shown: Operation<number> = { ...tally, shows: (most) => most > 4 };
+    const showing = cellsKind({ ...testRegistry, operations: [shown] }, 10);
+    const states = [5, 4].map((most) => {
+      const r = showing.read({ sheet: { rows: 1, cols: 1 }, operations: { tally: { most } } });
+      if (!r.ok) throw new Error(JSON.stringify(r.errors));
+      const start = showing.start(r.scene);
+      const counted = { ...start, count: 3 };
+      return { start, counted, graph: showing.graphState?.(r.scene, counted) };
+    });
+    expect(states[0]?.graph).toEqual(states[0]?.start);
+    expect(states[1]?.graph).toBe(states[1]?.counted);
+    // The search is given no move of it, though the operation lists one, and the move still plays.
+    const moves = [5, 4].map((most) => {
+      const r = showing.read({ sheet: { rows: 1, cols: 1 }, operations: { tally: { most } } });
+      if (!r.ok) throw new Error(JSON.stringify(r.errors));
+      const start = showing.start(r.scene);
+      expect(showing.play(r.scene, start, { tally: {} }, { version: 0, seed: "0" }).ok).toBe(true);
+      return showing.moves(r.scene, start);
+    });
+    expect(moves).toEqual([[], [{ tally: {} }]]);
+  });
+
+  test("gives the solver a state with a showing's member as the scene starts it, and any other state itself", () => {
+    const shown = { ...tally, showing: true as const };
+    const showing = cellsKind({ ...testRegistry, operations: [mark, shown] }, 10);
+    const r = showing.read({
+      sheet: { rows: 1, cols: 1 },
+      operations: { mark: { color: "red" }, tally: { most: 5 } },
+    });
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    const start = showing.start(r.scene);
+    expect(showing.graphState?.(r.scene, start)).toBe(start);
+    const counted = { ...start, count: 3 };
+    expect(showing.graphState?.(r.scene, counted)).toEqual(start);
+    // A state from outside that lacks the member is left as it is, and so is a scene without one.
+    const { count: _, ...lacking } = counted;
+    expect(showing.graphState?.(r.scene, lacking)).toBe(lacking);
+    const plain = read({ sheet: { rows: 1, cols: 1 }, operations: { tally: { most: 5 } } });
+    const state = { ...kind.start(plain), count: 3 };
+    expect(kind.graphState?.(plain, state)).toBe(state);
   });
 
   test("refuses an operation that keeps a member and does not start it, or the other way", () => {
@@ -456,6 +516,292 @@ describe("the goal and the proof", () => {
   });
 });
 
+describe("operations apart", () => {
+  const apart = { ...tally, apart: [{ name: "mark", why: "both count the cells" }] };
+  const registryApart = { ...testRegistry, operations: [mark, apart, idle] };
+  const both = { sheet: { rows: 1, cols: 1 }, operations: { mark: { color: "red" }, tally: {} } };
+
+  test("refuse a scene that allows both, at the operation apart, its parameters read or not", () => {
+    expect(cellsKind(registryApart, 10).read(both)).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: "/operations/tally",
+          message: "the scene allows mark beside tally: both count the cells",
+        },
+        { path: "/operations/tally", message: 'the member "most" is missing' },
+      ],
+    });
+    const one = cellsKind(registryApart, 10).read({ ...both, operations: { tally: { most: 1 } } });
+    expect(one.ok).toBe(true);
+  });
+
+  test("refuse an option's operation beside the scene's, from either side, at the option's", () => {
+    const withOption = (own: object, option: object) =>
+      cellsKind(registryApart, 10).read({
+        sheet: { rows: 1, cols: 1 },
+        operations: own,
+        options: [
+          { id: "a", operations: option },
+          { id: "b", operations: {} },
+        ],
+      });
+    const why = "both count the cells";
+    expect(withOption({ mark: { color: "red" } }, { tally: { most: 1 } })).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: "/options/0/operations/tally",
+          message: `the scene allows mark beside tally: ${why}`,
+        },
+      ],
+    });
+    expect(withOption({ tally: { most: 1 } }, { mark: { color: "red" } })).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: "/options/0/operations/mark",
+          message: `the scene allows tally beside mark: ${why}`,
+        },
+      ],
+    });
+    // The option's mark takes the place of the scene's, and the pair is named once.
+    expect(
+      withOption({ mark: { color: "red" } }, { mark: { color: "red" }, tally: { most: 1 } }),
+    ).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: "/options/0/operations/tally",
+          message: `the scene allows mark beside tally: ${why}`,
+        },
+      ],
+    });
+    // An option's tally takes the place of the scene's: no pair is apart.
+    expect(withOption({ tally: { most: 1 } }, { tally: { most: 2 } }).ok).toBe(true);
+  });
+
+  test("are said by the schema too", () => {
+    const schema = cellsSchema(registryApart);
+    expect(conventions(schema)).toEqual([]);
+    const valid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(schema)
+      .compile({ $ref: schemaId("1.3") });
+    expect(valid({ ...both, operations: { mark: { color: "red" }, tally: { most: 1 } } })).toBe(
+      false,
+    );
+    expect(valid({ ...both, operations: { tally: { most: 1 } } })).toBe(true);
+    expect(cellsSchema(testRegistry).$defs).not.toHaveProperty("operations.allOf");
+  });
+
+  test("name another operation of the registry, with why, each pair once", () => {
+    const named = (...apart: { name: string; why: string }[]) => ({ ...tally, apart });
+    const kindOf =
+      (...operations: Operation[]) =>
+      () =>
+        cellsKind({ ...testRegistry, operations }, 1);
+    expect(kindOf(mark, named({ name: "tally", why: "x" }))).toThrow(
+      "the operation tally names itself apart",
+    );
+    expect(kindOf(mark, named({ name: "fold", why: "x" }))).toThrow(
+      "the operation tally is apart from fold, which the kind lacks",
+    );
+    expect(kindOf(mark, named({ name: "mark", why: "" }))).toThrow(
+      "the operation tally says no why it is apart from mark",
+    );
+    const twice = named({ name: "mark", why: "x" }, { name: "mark", why: "y" });
+    expect(kindOf(mark, twice)).toThrow("the operations mark and tally are named apart twice");
+    const back = { ...mark, apart: [{ name: "tally", why: "x" }] };
+    expect(kindOf(back, named({ name: "mark", why: "x" }))).toThrow(
+      "the operations mark and tally are named apart twice",
+    );
+  });
+});
+
+describe("an operation that needs another", () => {
+  const needy = { ...tally, needs: [{ name: "mark", why: "it counts the cells marked" }] };
+  const registryNeeds = { ...testRegistry, operations: [mark, needy, idle] };
+  const sheet = { rows: 1, cols: 1 };
+
+  test("is refused in a scene without the other, at the operation, and taken beside it", () => {
+    const needing = cellsKind(registryNeeds, 10);
+    expect(needing.read({ sheet, operations: { tally: { most: 1 } } })).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: "/operations/tally",
+          message: "the scene allows tally without mark: it counts the cells marked",
+        },
+      ],
+    });
+    const both = { tally: { most: 1 }, mark: { color: "red" } };
+    expect(needing.read({ sheet, operations: both }).ok).toBe(true);
+  });
+
+  test("is said by the schema of the scene's own operations, and of no option's", () => {
+    const schema = cellsSchema(registryNeeds);
+    expect(conventions(schema)).toEqual([]);
+    const valid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(schema)
+      .compile({ $ref: schemaId("1.3") });
+    expect(valid({ sheet, operations: { tally: { most: 1 } } })).toBe(false);
+    expect(valid({ sheet, operations: { tally: { most: 1 }, mark: { color: "red" } } })).toBe(true);
+    const option = {
+      sheet,
+      operations: { mark: { color: "red" } },
+      options: [
+        { id: "a", operations: { tally: { most: 1 } } },
+        { id: "b", operations: {} },
+      ],
+    };
+    expect(valid(option)).toBe(true);
+    expect(cellsKind(registryNeeds, 10).read(option).ok).toBe(true);
+    expect(cellsSchema(testRegistry).properties).not.toHaveProperty("operations.dependentRequired");
+  });
+
+  test("names another operation of the registry, with why", () => {
+    const named = (needs: { name: string; why: string }) => () =>
+      cellsKind({ ...testRegistry, operations: [mark, { ...tally, needs: [needs] }] }, 1);
+    expect(named({ name: "tally", why: "x" })).toThrow(
+      "the operation tally needs tally, no other of the kind",
+    );
+    expect(named({ name: "fold", why: "x" })).toThrow(
+      "the operation tally needs fold, no other of the kind",
+    );
+    expect(named({ name: "mark", why: "" })).toThrow(
+      "the operation tally says no why it needs mark",
+    );
+  });
+});
+
+describe("a scene seen flat", () => {
+  const laid: Operation<Color> = { ...mark, flat: true };
+  const registryFlat = { ...testRegistry, operations: [laid, tally, idle] };
+  const flat = cellsKind(registryFlat, 10);
+  const sheet = { rows: 1, cols: 1 };
+  const no = (name: string) =>
+    `the scene is seen flat, and the flat panel lays no operation ${name}`;
+
+  test("keeps its view, and a scene that names none has none", () => {
+    const seen = flat.read({ sheet, view: "flat", operations: { mark: { color: "red" } } });
+    expect(seen.ok && seen.scene.view).toBe("flat");
+    const on = flat.read({ sheet, operations: { mark: { color: "red" }, tally: { most: 1 } } });
+    expect(on.ok && "view" in on.scene).toBe(false);
+  });
+
+  test("allows the operations the flat panel lays alone, each other refused at it", () => {
+    const operations = { mark: { color: "red" }, tally: {}, idle: {} };
+    expect(flat.read({ sheet, view: "flat", operations })).toEqual({
+      ok: false,
+      errors: [
+        { path: "/operations/tally", message: no("tally") },
+        { path: "/operations/tally", message: 'the member "most" is missing' },
+        { path: "/operations/idle", message: no("idle") },
+      ],
+    });
+    // The states and the moves are those of the scene on the table: no rule reads the view.
+    const seen = flat.read({ sheet, view: "flat", operations: { mark: { color: "red" } } });
+    const on = flat.read({ sheet, operations: { mark: { color: "red" } } });
+    expect(seen.ok && on.ok && flat.start(seen.scene)).toEqual(on.ok && flat.start(on.scene));
+    expect(seen.ok && on.ok && flat.moves(seen.scene, flat.start(seen.scene))).toEqual(
+      on.ok && flat.moves(on.scene, flat.start(on.scene)),
+    );
+  });
+
+  test("refuses an option's operation the flat panel does not lay, at the option's", () => {
+    const options = [
+      { id: "a", operations: { tally: { most: 1 } } },
+      { id: "b", operations: { mark: { color: "blue" } } },
+    ];
+    expect(flat.read({ sheet, view: "flat", operations: {}, options })).toEqual({
+      ok: false,
+      errors: [{ path: "/options/0/operations/tally", message: no("tally") }],
+    });
+    expect(flat.read({ sheet, operations: {}, options }).ok).toBe(true);
+  });
+
+  test("names a view that is none, alone, and refuses no operation for it", () => {
+    const message = '"flat", the one view a scene names';
+    for (const view of ["table", "", 1, null, ["flat"]]) {
+      expect(flat.read({ sheet, view, operations: { tally: { most: 1 } } })).toEqual({
+        ok: false,
+        errors: [{ path: "/view", message }],
+      });
+    }
+  });
+
+  test("is said by the schema too, of the scene's operations and of an option's", () => {
+    const schema = cellsSchema(registryFlat);
+    expect(conventions(schema)).toEqual([]);
+    const valid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(schema)
+      .compile({ $ref: schemaId("1.3") });
+    const operations = { mark: { color: "red" } };
+    expect(valid({ sheet, view: "flat", operations })).toBe(true);
+    expect(valid({ sheet, view: "flat", operations: {} })).toBe(true);
+    expect(valid({ sheet, view: "table", operations })).toBe(false);
+    expect(valid({ sheet, view: "flat", operations: { ...operations, tally: { most: 1 } } })).toBe(
+      false,
+    );
+    expect(valid({ sheet, operations: { ...operations, tally: { most: 1 } } })).toBe(true);
+    const options = [
+      { id: "a", operations: { tally: { most: 1 } } },
+      { id: "b", operations },
+    ];
+    expect(valid({ sheet, view: "flat", operations: {}, options })).toBe(false);
+    expect(valid({ sheet, operations: {}, options })).toBe(true);
+    const laidOptions = [
+      { id: "a", operations },
+      { id: "b", sheet },
+    ];
+    expect(valid({ sheet, view: "flat", operations: {}, options: laidOptions })).toBe(true);
+  });
+
+  test("allows no operation where the registry's flat panel lays none", () => {
+    const schema = cellsSchema(testRegistry);
+    expect(conventions(schema)).toEqual([]);
+    const valid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(schema)
+      .compile({ $ref: schemaId("1.3") });
+    expect(valid({ sheet, view: "flat", operations: {} })).toBe(true);
+    expect(valid({ sheet, view: "flat", operations: { mark: { color: "red" } } })).toBe(false);
+    expect(kind.read({ sheet, view: "flat", operations: { mark: { color: "red" } } })).toEqual({
+      ok: false,
+      errors: [{ path: "/operations/mark", message: no("mark") }],
+    });
+  });
+
+  test("lays the step, the paper, the cut, the figures, the tap, the strip, the card, the fill, the candidates, the count from an end and a piece laid over of the kind", () => {
+    expect(registry.operations.filter((op) => op.flat === true).map((op) => op.name)).toEqual([
+      "step",
+      "paper",
+      "cut",
+      "polyomino",
+      "choose",
+      "strip",
+      "card",
+      "fill",
+      "candidates",
+      "count_from",
+      "lay_on",
+    ]);
+    const valid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(cellsSchema(registry))
+      .compile({ $ref: schemaId(registry.version) });
+    const row = { rows: 1, cols: 2, things: { cat: { picture: "cat" } }, holds: { A1: "cat" } };
+    const lesson = { sheet: row, view: "flat", operations: { choose: {}, count_from: {} } };
+    expect(valid(lesson)).toBe(true);
+    expect(cellsKind(registry, 10).read(lesson).ok).toBe(true);
+    const painted = { ...lesson, operations: { choose: {}, paint: { color: "red" } } };
+    expect(valid(painted)).toBe(false);
+    expect(cellsKind(registry, 10).read(painted)).toEqual({
+      ok: false,
+      errors: [{ path: "/operations/paint", message: no("paint") }],
+    });
+    expect(valid({ ...painted, view: undefined })).toBe(true);
+  });
+});
+
 describe("the schema", () => {
   test("of the registry is the file kinds/cells/cells.schema.json", async () => {
     const text = `${JSON.stringify(cellsSchema(registry), null, 2)}\n`;
@@ -475,8 +821,8 @@ describe("the schema", () => {
   test("names a part that breaks the conventions", () => {
     const open = { ...idle, schema: { options: { type: "object" }, move: { nullable: true } } };
     expect(conventions(cellsSchema({ ...testRegistry, operations: [open] }))).toEqual([
-      "/properties/operations/properties/idle: no description",
-      "/properties/operations/properties/idle: an object not closed at its place",
+      "/$defs/operations/properties/idle: no description",
+      "/$defs/operations/properties/idle: an object not closed at its place",
       "/$defs/move/properties/idle: the keyword nullable",
       "/$defs/move/properties/idle: no description",
     ]);

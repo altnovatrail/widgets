@@ -22,7 +22,7 @@ The documents under `docs/` are in English, but for the epic archives `docs/plan
 - [docs/sources.md](docs/sources.md) — the records of the facts no run checks — a law, terms, a price, a license, a page with no version — each with its address, the date read and a quote, kept by its opening; a claim in another document cites its one record, as `sources 1.1`. A library's documentation or code at a version or commit is a link beside the claim, and NovaTrail's and MathTrail's files are git, at a commit. The results of a measurement go to `docs/measurements.md`, which the first measurement starts, cited as `measurements 1`; `docs/architecture.md` holds neither.
 - [RUN.md](RUN.md) — the work plan, in epics: its rules, in its section Rules, and table 1 with the current epic's tasks, run one at a time. A done task's body and its gist sentence move to its epic's archive in `docs/plan/` at once.
 - `run/` — the plan's other tables, each a file opening with its rules: the epics for later, [run/EPICS.md](run/EPICS.md); the questions to the author, [run/QUESTIONS.md](run/QUESTIONS.md); the technical debt, [run/DEBT.md](run/DEBT.md); the open tasks outside an epic, [run/TASKS.md](run/TASKS.md), of which a task reads only its own body. The questions and the debt are never read whole: a task takes the rows that it and its sections name, and those that `grep -n` finds by the paths and parts it changes (rule 2 of RUN.md).
-- `spec/` — spec at `v0.27.0`, a git submodule and read-only here: the platform's vocabulary, formats, contracts, documents and decisions, and the rules imported below. Its documents are under `spec/docs/`. spec's own CLAUDE.md and AGENTS.md are spec's working rules, not this repository's: if either is ever loaded from `spec/`, it does not apply here.
+- `spec/` — spec at `v0.30.0`, a git submodule and read-only here: the platform's vocabulary, formats, contracts, documents and decisions, and the rules imported below. Its documents are under `spec/docs/`. spec's own CLAUDE.md and AGENTS.md are spec's working rules, not this repository's: if either is ever loaded from `spec/`, it does not apply here.
 
 ## Shared rules
 
@@ -38,8 +38,10 @@ Its rules, one for each part:
 
 - [.claude/rules/typescript.md](.claude/rules/typescript.md) — the TypeScript code: the scripts and their tests, the copies of spec's module format and widget protocol that the tests and the bundles read, with the tools, the CI and the packages they are checked with.
 - [.claude/rules/layer.md](.claude/rules/layer.md) — the layer of cores and kinds: its purity, a kind's schema and its scene vectors.
+- [.claude/rules/cores.md](.claude/rules/cores.md) — the shared cores of solvers: what a kind computes on them, never by a search or an arithmetic of its own.
 - [.claude/rules/shell.md](.claude/rules/shell.md) — the shell: the widget's side of the protocol every kind shares, its program with the DOM and what it may not reach.
 - [.claude/rules/drawing.md](.claude/rules/drawing.md) — a kind's drawing, the entry and look of its bundle and the bundle's script.
-- [.claude/rules/look.md](.claude/rules/look.md) — the scripts that shoot, compare and time a drawing.
+- [.claude/rules/engines.md](.claude/rules/engines.md) — a drawing's tests in the engines, the shares of its scene vectors and their sample.
+- [.claude/rules/look.md](.claude/rules/look.md) — the scripts that shoot, compare and time a drawing, and the page that measures a card's characters on a device.
 - [.claude/rules/template.md](.claude/rules/template.md) — the test host: its page and origins, the harness of the tests in the engines, the check of every message, the misbehaving widgets, spec's conformance tests, its own kind that draws at random and the author's page.
 - [.claude/rules/release.md](.claude/rules/release.md) — the release: its workflow, the files `just release-files` writes and the list of withdrawn bundles, which only grows.

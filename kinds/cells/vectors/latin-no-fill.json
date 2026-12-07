@@ -1,0 +1,42 @@
+{
+  "description": "The goal of a latin square on a scene that allows no fill is refused: the box of fill names the things of the square.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "owl": {
+          "picture": "owl"
+        },
+        "fox": {
+          "picture": "fox"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        }
+      },
+      "holds": {
+        "A1": "owl",
+        "A2": "fox",
+        "B3": "owl",
+        "C1": "rabbit"
+      },
+      "asked": "B2"
+    },
+    "operations": {},
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/latin",
+        "message": "the scene allows no operation fill, whose box fills the square"
+      }
+    ]
+  }
+}

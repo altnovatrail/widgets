@@ -1,0 +1,111 @@
+{
+  "description": "The task patterns-bracelet-top-bead on a ring of twelve, clockwise from the top: a \"?\", then yellow star, blue diamond, pink heart, again and again; the \"?\" opens the first copy, so the part is read from place 4, whole three times. The key is the pink heart, the task's key; a tap on the blue diamond, the bead just before, meets nothing.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "pink-heart": {
+          "shape": "heart",
+          "color": "pink"
+        },
+        "blue-diamond": {
+          "shape": "diamond",
+          "color": "blue"
+        },
+        "yellow-star": {
+          "shape": "star",
+          "color": "yellow"
+        },
+        "pink-star": {
+          "shape": "star",
+          "color": "pink"
+        },
+        "yellow-heart": {
+          "shape": "heart",
+          "color": "yellow"
+        }
+      },
+      "holds": [
+        "?",
+        "yellow-star",
+        "blue-diamond",
+        "pink-heart",
+        "yellow-star",
+        "blue-diamond",
+        "pink-heart",
+        "yellow-star",
+        "blue-diamond",
+        "pink-heart",
+        "yellow-star",
+        "blue-diamond"
+      ],
+      "box": ["pink-heart", "blue-diamond", "yellow-star", "pink-star", "yellow-heart"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "blue-diamond"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "blue-diamond"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "pink-heart"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "pink-heart"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-pink-heart"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "part": ["pink-heart", "yellow-star", "blue-diamond"],
+        "copies": [4, 7, 10]
+      },
+      "row": [
+        "pink-heart",
+        "yellow-star",
+        "blue-diamond",
+        "pink-heart",
+        "yellow-star",
+        "blue-diamond",
+        "pink-heart",
+        "yellow-star",
+        "blue-diamond",
+        "pink-heart",
+        "yellow-star",
+        "blue-diamond"
+      ]
+    }
+  }
+}

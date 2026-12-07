@@ -1,0 +1,21 @@
+{
+  "description": "One stick moved in a sum makes a sum: beside a box of numbers the goal is refused.",
+  "scene": {
+    "text": "4+5=6",
+    "box": [8, 9],
+    "goal": {
+      "move-one": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "sums, each {\"id\", \"sum\"}: one stick moved makes a sum"
+      }
+    ]
+  }
+}

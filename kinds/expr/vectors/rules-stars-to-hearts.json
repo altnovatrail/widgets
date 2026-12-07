@@ -1,0 +1,114 @@
+{
+  "description": "The task rules-stars-to-hearts, \"Every star in the row turns into a heart and a moon. How many hearts does the row have after that?\" The heart in the middle has no card and stays. The key is the count of hearts after one step, 3.",
+  "scene": {
+    "things": {
+      "star": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "heart": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "moon": {
+        "shape": "moon",
+        "color": "blue"
+      }
+    },
+    "rules": {
+      "cards": [
+        {
+          "from": "star",
+          "to": ["heart", "moon"]
+        }
+      ],
+      "row": ["star", "heart", "star"]
+    },
+    "box": ["heart", "moon", "star"],
+    "goal": {
+      "count": {
+        "thing": "heart",
+        "after": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rows": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "thing": "heart"
+          }
+        },
+        "state": {
+          "rows": [["heart"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "moon"
+          }
+        },
+        "state": {
+          "rows": [["heart", "moon"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "heart"
+          }
+        },
+        "state": {
+          "rows": [["heart", "moon", "heart"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "heart"
+          }
+        },
+        "state": {
+          "rows": [["heart", "moon", "heart", "heart"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "moon"
+          }
+        },
+        "state": {
+          "rows": [["heart", "moon", "heart", "heart", "moon"]],
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "rows": [["heart", "moon", "heart", "heart", "moon"]]
+    }
+  }
+}

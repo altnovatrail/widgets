@@ -1,0 +1,37 @@
+{
+  "description": "A sheet of squared paper against the schema: no cell across, thirteen down and a member the sheet does not name; and points beside the sheet, which draws the scene in their place.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0]
+    },
+    "paper": {
+      "across": 0,
+      "down": 13,
+      "cell": 2
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points",
+        "message": "no member beside a sheet of paper"
+      },
+      {
+        "path": "/paper/cell",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/paper/across",
+        "message": "a whole number from 1 to 12"
+      },
+      {
+        "path": "/paper/down",
+        "message": "a whole number from 1 to 12"
+      }
+    ]
+  }
+}

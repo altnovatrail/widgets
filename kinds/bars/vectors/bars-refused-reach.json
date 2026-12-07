@@ -1,0 +1,51 @@
+{
+  "description": "The goal reach where no count of the thing makes the whole: a cat in the yard, hens behind the fence, a bar of 11 socks, which leaves 7 legs to hens of 2. Refused at the goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cat": {
+          "picture": "cat",
+          "parts": 4,
+          "part": "leg"
+        },
+        "hen": {
+          "picture": "hen",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "yard",
+          "holder": "yard",
+          "items": {
+            "cat": 1
+          }
+        },
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {}
+        }
+      ],
+      "whole": 11
+    },
+    "goal": {
+      "reach": {
+        "thing": "hen",
+        "to": "fence"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/reach",
+        "message": "a whole that things of the kind added make, one or more"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": "A given brick that is not the sum of the two given under it, and a second \"?\", are refused at the brick.",
+  "scene": {
+    "wall": [[10], [4, 5], ["?", "?", 2]]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/wall/2/1",
+        "message": "one \"?\" at most"
+      },
+      {
+        "path": "/wall/0/0",
+        "message": "the sum of the two bricks under it, 9"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "description": "A turned machine whose box lacks the opposite of a box: no state meets the goal, and the key is unreachable, the whole graph its witness.",
+  "scene": {
+    "chain": {
+      "ops": ["+5", "-3"],
+      "tiles": [1, null, null]
+    },
+    "turned": [null, null],
+    "box": ["+3", "-3"],
+    "goal": {
+      "turned": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+3"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 6, 12, 8]
+    },
+    "ends": []
+  }
+}

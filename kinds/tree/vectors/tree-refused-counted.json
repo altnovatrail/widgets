@@ -1,0 +1,48 @@
+{
+  "description": "A goal read off the holders that the kind refuses as it reads: hands A and B of 5 each tie for the most.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "hand",
+          "label": "A",
+          "coins": [5]
+        },
+        {
+          "id": "B",
+          "look": "hand",
+          "label": "B",
+          "coins": [2, 2, 1]
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "a",
+        "label": "A"
+      },
+      {
+        "id": "b",
+        "label": "B"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "most"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/coins",
+        "message": "one holder alone with the most money"
+      }
+    ]
+  }
+}

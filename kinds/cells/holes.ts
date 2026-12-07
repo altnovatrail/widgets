@@ -17,7 +17,7 @@ export interface HolesOptions {
  * where it is no paper. A name that is no cell of the sheet, or a hole, is left out: a state
  * reported from outside the kind may hold one, and no punch goes through it.
  */
-function punchedOf(sheet: Sheet, state: State): ReadonlySet<number> | undefined {
+export function punchedOf(sheet: Sheet, state: State): ReadonlySet<number> | undefined {
   const paper = state.paper;
   if (!isObject(paper) || !Array.isArray(paper.punched)) {
     return undefined;

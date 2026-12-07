@@ -1,0 +1,83 @@
+{
+  "description": "A scene the schema takes and the kind refuses, each error at its place: a group of a thing the scene does not name, two groups of one ID, two options of one ID, more than 20 things in all, and a goal that reads a thing the scene lacks.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "pond",
+          "items": {
+            "duck": 12
+          }
+        },
+        {
+          "id": "yard",
+          "items": {
+            "duck": 9
+          }
+        },
+        {
+          "id": "yard",
+          "items": {
+            "duck": 1
+          }
+        },
+        {
+          "id": "lake",
+          "items": {
+            "swan": 1
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "2",
+          "label": "2"
+        }
+      ]
+    },
+    "goal": {
+      "parts": {
+        "of": "swan",
+        "in": "pen"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bars/groups/2/id",
+        "message": "a group's ID of its own"
+      },
+      {
+        "path": "/bars/groups/3/items/swan",
+        "message": "a thing of the scene"
+      },
+      {
+        "path": "/bars/groups",
+        "message": "at most 20 things in all"
+      },
+      {
+        "path": "/bars/options/1/id",
+        "message": "an option's ID of its own"
+      },
+      {
+        "path": "/goal/parts/of",
+        "message": "a thing of the scene"
+      }
+    ]
+  }
+}

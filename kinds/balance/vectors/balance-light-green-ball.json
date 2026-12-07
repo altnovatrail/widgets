@@ -1,0 +1,113 @@
+{
+  "description": "The task balance-light-green-ball: five green balls, one lighter than the rest, E on no balance; balance 1 tips to the left with A and B against C and D, balance 2 to the right with C and A against D and B. The key is ball C's option, the task's: the light ball lies on the higher pan, so balance 1 leaves C or D, and balance 2 leaves C. A tap on E meets nothing, a tap on C meets the goal.",
+  "scene": {
+    "things": {
+      "a": {
+        "bead": "green"
+      },
+      "b": {
+        "bead": "green"
+      },
+      "c": {
+        "bead": "green"
+      },
+      "d": {
+        "bead": "green"
+      },
+      "e": {
+        "bead": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "a"
+          },
+          {
+            "thing": "b"
+          }
+        ],
+        "right": [
+          {
+            "thing": "c"
+          },
+          {
+            "thing": "d"
+          }
+        ],
+        "tilt": "left"
+      },
+      {
+        "left": [
+          {
+            "thing": "c"
+          },
+          {
+            "thing": "a"
+          }
+        ],
+        "right": [
+          {
+            "thing": "d"
+          },
+          {
+            "thing": "b"
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["a", "b", "c", "d", "e"],
+    "goal": {
+      "odd": "lighter"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "e"
+        },
+        "state": {
+          "chosen": "e"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "chosen": "c"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "lost": ["a", "b", "e"],
+          "left": ["c", "d"]
+        },
+        {
+          "balance": 2,
+          "lost": ["d"],
+          "left": ["c"]
+        }
+      ]
+    }
+  }
+}

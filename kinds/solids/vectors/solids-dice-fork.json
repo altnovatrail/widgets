@@ -1,0 +1,138 @@
+{
+  "description": "The fork of the lesson of cubes and dice: a die in view, 6 dots on top, 4 on the front and 5 on the right, its bottom beside it, flat, with \"?\", and Pip's box 2, 3 and 5. Each option supposes its dots on the bottom from the start: 3, which the panel rings with the top, as 6 and 3 do not make 7; 6, the top's own dots; 1, no ring. The same supposition again leaves the state, and the next move, a card chosen, clears it. The scene has no goal: the circle after it is a mark.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 6,
+        "front": 4,
+        "right": 5
+      }
+    ],
+    "faces": [
+      {
+        "id": "bottom",
+        "of": "die",
+        "face": "bottom",
+        "label": "bottom"
+      }
+    ],
+    "box": [
+      {
+        "number": 2
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 5
+      }
+    ],
+    "suppose": true
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 3
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "face": "bottom",
+            "dots": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 3
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "face": "bottom",
+            "dots": 3
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 6
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "face": "bottom",
+            "dots": 6
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 1
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "face": "bottom",
+            "dots": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null,
+          "supposed": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

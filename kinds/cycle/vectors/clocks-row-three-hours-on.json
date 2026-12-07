@@ -1,0 +1,52 @@
+{
+  "description": "The task clocks-row-three-hours-on: four clocks in a row — 5 o'clock, 8 o'clock, 11 o'clock and a \"?\" —, each the same number of hours after the one before. The step is 3, and the key is 2 o'clock: 12, 1, 2.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "a",
+          "time": "5:00"
+        },
+        {
+          "id": "b",
+          "time": "8:00"
+        },
+        {
+          "id": "c",
+          "time": "11:00"
+        },
+        {
+          "id": "d",
+          "time": "?"
+        }
+      ],
+      "rows": [["a", "b", "c", "d"]]
+    },
+    "goal": {
+      "next": {
+        "row": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": [2, 0],
+    "asks": "values",
+    "witness": {
+      "asked": "d",
+      "from": "c",
+      "start": [11, 0],
+      "by": 3,
+      "lands": [12, 1, 2],
+      "time": [2, 0],
+      "long": 12,
+      "short": [2]
+    }
+  }
+}

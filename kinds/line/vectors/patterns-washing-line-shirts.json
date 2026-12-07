@@ -1,0 +1,71 @@
+{
+  "description": "The task patterns-washing-line-shirts: a line of eleven, dress, T-shirt, dress twice and five empty places, the part of three ending with a copy cut short at the line's end. The key is 4, the T-shirts on the line, the task's key.",
+  "scene": {
+    "line": {
+      "places": 11,
+      "first": 1,
+      "things": {
+        "dress": {
+          "picture": "dress"
+        },
+        "t-shirt": {
+          "picture": "t-shirt"
+        }
+      },
+      "holds": [
+        "dress",
+        "t-shirt",
+        "dress",
+        "dress",
+        "t-shirt",
+        "dress",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "box": ["dress", "t-shirt"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "count": "t-shirt"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["dress", "t-shirt", "dress"],
+        "copies": [1, 4]
+      },
+      "row": [
+        "dress",
+        "t-shirt",
+        "dress",
+        "dress",
+        "t-shirt",
+        "dress",
+        "dress",
+        "t-shirt",
+        "dress",
+        "dress",
+        "t-shirt"
+      ]
+    }
+  }
+}

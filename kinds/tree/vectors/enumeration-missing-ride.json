@@ -1,0 +1,123 @@
+{
+  "description": "The task enumeration-missing-ride: a cat or a dog in a car, a bus or a tractor, five rides shown; the way missing the dog in the bus, the option E whose picture shows it, the bus before the dog; the others the task's traps.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "dog": {
+        "picture": "dog"
+      },
+      "car": {
+        "picture": "car"
+      },
+      "bus": {
+        "picture": "bus"
+      },
+      "tractor": {
+        "picture": "tractor"
+      }
+    },
+    "levels": [
+      {
+        "things": ["cat", "dog"]
+      },
+      {
+        "things": ["car", "bus", "tractor"]
+      }
+    ],
+    "options": [
+      {
+        "id": "a",
+        "label": "A",
+        "things": ["cat", "bus"]
+      },
+      {
+        "id": "b",
+        "label": "B",
+        "things": ["cat", "dog"]
+      },
+      {
+        "id": "c",
+        "label": "C",
+        "things": ["bus", "tractor"]
+      },
+      {
+        "id": "d",
+        "label": "D",
+        "things": ["dog", "car"]
+      },
+      {
+        "id": "e",
+        "label": "E",
+        "things": ["bus", "dog"]
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "missing",
+        "shown": ["cat.car", "cat.bus", "dog.car", "cat.tractor", "dog.tractor"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "dog"
+        },
+        "state": {
+          "grown": ["dog", "root"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "grown": ["dog", "root"],
+          "chosen": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "e"
+        },
+        "state": {
+          "grown": ["dog", "root"],
+          "chosen": "e"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "e"
+        },
+        "state": {
+          "grown": ["dog", "root"],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["dog.bus"],
+    "asks": "parts",
+    "witness": {
+      "ways": ["cat.car", "cat.bus", "cat.tractor", "dog.car", "dog.bus", "dog.tractor"]
+    }
+  }
+}

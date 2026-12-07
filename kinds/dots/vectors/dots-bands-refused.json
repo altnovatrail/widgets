@@ -1,0 +1,64 @@
+{
+  "description": "Bands the schema takes and the kind refuses, each at its place: a corner past the lattice's side; a peg on a straight side given as a corner, since a band turns at each of its corners; a band that crosses itself, a bow; and an ID and a colour that a band before has.",
+  "scene": {
+    "lattice": {
+      "across": 8,
+      "down": 6,
+      "look": "pegs"
+    },
+    "bands": [
+      {
+        "id": "a",
+        "color": "red",
+        "corners": [[0, 0], [1, 0], [0, 6]]
+      },
+      {
+        "id": "b",
+        "color": "blue",
+        "corners": [[0, 0], [1, 0], [2, 0], [2, 2], [0, 2]]
+      },
+      {
+        "id": "c",
+        "color": "green",
+        "corners": [[3, 0], [5, 2], [5, 0], [3, 2]]
+      },
+      {
+        "id": "d",
+        "color": "orange",
+        "corners": [[6, 0], [7, 0], [6, 1]]
+      },
+      {
+        "id": "d",
+        "color": "orange",
+        "corners": [[6, 3], [7, 3], [6, 4]]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bands/0/corners/2/1",
+        "message": "a whole number from 0 to 5"
+      },
+      {
+        "path": "/bands/1/corners/1",
+        "message": "a peg the band turns at: one on a straight side is no corner"
+      },
+      {
+        "path": "/bands/2/corners",
+        "message": "a band that touches itself nowhere"
+      },
+      {
+        "path": "/bands/4/id",
+        "message": "an ID one band has"
+      },
+      {
+        "path": "/bands/4/color",
+        "message": "a colour one band has"
+      }
+    ]
+  }
+}

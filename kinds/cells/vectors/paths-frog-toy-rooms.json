@@ -1,0 +1,122 @@
+{
+  "description": "The task paths-frog-toy-rooms, which the lesson of paths lays in its practice, seen flat: a board of 3 by 3 of rooms, the frog a step on A1, drawn as its picture, with doors between A1 and A2, A2 and B2, B2 and C2, C1 and C2, A3 and B3, B3 and C3, and a wall on every other side. The frog reaches the football alone, on C1, the task's key; the kite beside it is behind a wall, the drum, the balloon and the teddy bear in rooms its way never enters. A step through the wall to B1 is refused; the way through the doors meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "doors": [["A1", "A2"], ["A2", "B2"], ["B2", "C2"], ["C1", "C2"], ["A3", "B3"], ["B3", "C3"]],
+      "things": {
+        "drum": {
+          "picture": "drum"
+        },
+        "kite": {
+          "picture": "kite"
+        },
+        "balloon": {
+          "picture": "balloon"
+        },
+        "football": {
+          "picture": "football"
+        },
+        "teddy-bear": {
+          "picture": "teddy-bear"
+        }
+      },
+      "holds": {
+        "A3": "drum",
+        "B1": "kite",
+        "B3": "balloon",
+        "C1": "football",
+        "C3": "teddy-bear"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "step": {
+        "cell": "A1",
+        "figure": {
+          "picture": "frog"
+        }
+      }
+    },
+    "goal": {
+      "step_reach_thing": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "refused": "wall"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C1"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-football"],
+    "asks": "parts",
+    "witness": {
+      "at": "C1",
+      "way": ["A1", "A2", "B2", "C2"]
+    }
+  }
+}

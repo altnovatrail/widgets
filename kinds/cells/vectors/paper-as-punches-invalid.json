@@ -1,0 +1,59 @@
+{
+  "description": "Punches the kind refuses on paper folded right onto left along v2: a place off the paper, a place punched twice, and a shape turned with no sign.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4
+    },
+    "operations": {
+      "paper": {
+        "lines": ["v2"]
+      }
+    },
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v2",
+            "lay": "right"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "A4"
+          },
+          {
+            "cell": "A1"
+          },
+          {
+            "cell": "A1",
+            "sign": "star"
+          },
+          {
+            "cell": "B1",
+            "turned": 1
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/paper_as/punches/0",
+        "message": "a place on the paper, where it refuses off-paper"
+      },
+      {
+        "path": "/goal/paper_as/punches/2",
+        "message": "a place punched twice"
+      },
+      {
+        "path": "/goal/paper_as/punches/3/turned",
+        "message": "only a sign is turned or mirrored"
+      }
+    ]
+  }
+}

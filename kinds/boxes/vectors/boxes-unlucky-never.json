@@ -1,0 +1,156 @@
+{
+  "description": "What the bag can keep from the child to the last ball, of the task sure-to-get-box-two-red-never: 6 yellow and 1 red, two red wanted; every ball out still lacks it, 7.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "yellow",
+          "count": 6
+        },
+        {
+          "color": "red",
+          "count": 1
+        }
+      ]
+    },
+    "moves": ["out"],
+    "goal": {
+      "unlucky": {
+        "k": 2,
+        "of": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "yellow": 1,
+            "red": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "yellow": 2,
+            "red": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "red": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "yellow": 4,
+            "red": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "yellow": 5,
+            "red": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "yellow": 6,
+            "red": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "out": "yellow"
+        },
+        {
+          "out": "yellow"
+        },
+        {
+          "out": "yellow"
+        },
+        {
+          "out": "yellow"
+        },
+        {
+          "out": "yellow"
+        },
+        {
+          "out": "yellow"
+        },
+        {
+          "out": "red"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "yellow": 6,
+          "red": 1
+        }
+      }
+    ]
+  }
+}

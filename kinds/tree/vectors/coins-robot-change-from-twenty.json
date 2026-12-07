@@ -1,0 +1,99 @@
+{
+  "description": "The task coins-robot-change-from-twenty: a robot of 13 paid with a coin of 20, a hand of its own, gets 7 back, counting up from 13 to 20; the key 7; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "hand",
+          "look": "hand",
+          "coins": [20]
+        }
+      ],
+      "goods": [
+        {
+          "id": "robot",
+          "picture": "robot",
+          "price": 13
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      },
+      {
+        "id": "13",
+        "label": "13"
+      },
+      {
+        "id": "20",
+        "label": "20"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "change",
+        "good": "robot",
+        "paid": "hand"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "13"
+        },
+        "state": {
+          "chosen": "13"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "chosen": "7"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "holders": {
+        "hand": [20]
+      },
+      "counting": [13, 14, 15, 16, 17, 18, 19, 20]
+    }
+  }
+}

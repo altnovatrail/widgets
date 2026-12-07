@@ -1,0 +1,28 @@
+{
+  "description": "An invalid strip only shown: a strip to fill that is only shown, whose empty arrow no move could then try. The kind names the error and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "arrows": ["right", null],
+        "box": ["down", "left"],
+        "shown": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/strip/shown",
+        "message": "a strip only shown beside an empty arrow, which no move could then try"
+      }
+    ]
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "description": "The task who-has-what-creature-legs-colour: Taini, Bram and Lupe each drew one of three creatures, A red with two legs, B blue with four, C red with four; Bram's is not red, Lupe's has four legs. The goal asks who drew A, Taini, the box the task's options in their order. A tap on Bram meets nothing, on Taini the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "taini",
+        "name": "Taini"
+      },
+      {
+        "id": "bram",
+        "name": "Bram"
+      },
+      {
+        "id": "lupe",
+        "name": "Lupe"
+      }
+    ],
+    "what": {
+      "signs": [
+        {
+          "id": "colour",
+          "label": "colour",
+          "values": [
+            {
+              "id": "red",
+              "label": "red"
+            },
+            {
+              "id": "blue",
+              "label": "blue"
+            }
+          ]
+        },
+        {
+          "id": "pattern",
+          "label": "pattern",
+          "values": [
+            {
+              "id": "plain",
+              "label": "plain"
+            },
+            {
+              "id": "stripes",
+              "label": "stripes"
+            },
+            {
+              "id": "spots",
+              "label": "spots"
+            }
+          ]
+        },
+        {
+          "id": "eyes",
+          "label": "eyes",
+          "values": [
+            {
+              "id": "1",
+              "label": "one eye"
+            },
+            {
+              "id": "2",
+              "label": "two eyes"
+            },
+            {
+              "id": "3",
+              "label": "three eyes"
+            }
+          ]
+        },
+        {
+          "id": "horns",
+          "label": "horns",
+          "values": [
+            {
+              "id": "no",
+              "label": "no horns"
+            },
+            {
+              "id": "yes",
+              "label": "horns"
+            }
+          ]
+        },
+        {
+          "id": "hat",
+          "label": "hat",
+          "values": [
+            {
+              "id": "no",
+              "label": "no hat"
+            },
+            {
+              "id": "yes",
+              "label": "a hat"
+            }
+          ]
+        },
+        {
+          "id": "legs",
+          "label": "legs",
+          "values": [
+            {
+              "id": "2",
+              "label": "two legs"
+            },
+            {
+              "id": "4",
+              "label": "four legs"
+            }
+          ]
+        },
+        {
+          "id": "tail",
+          "label": "tail",
+          "values": [
+            {
+              "id": "no",
+              "label": "no tail"
+            },
+            {
+              "id": "yes",
+              "label": "a tail"
+            }
+          ]
+        }
+      ],
+      "cards": [
+        {
+          "id": "a",
+          "name": "A",
+          "signs": {
+            "colour": "red",
+            "pattern": "plain",
+            "eyes": "2",
+            "horns": "no",
+            "hat": "no",
+            "legs": "2",
+            "tail": "no"
+          }
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "signs": {
+            "colour": "blue",
+            "pattern": "plain",
+            "eyes": "2",
+            "horns": "no",
+            "hat": "no",
+            "legs": "4",
+            "tail": "no"
+          }
+        },
+        {
+          "id": "c",
+          "name": "C",
+          "signs": {
+            "colour": "red",
+            "pattern": "plain",
+            "eyes": "2",
+            "horns": "no",
+            "hat": "no",
+            "legs": "4",
+            "tail": "no"
+          }
+        }
+      ]
+    },
+    "clues": [
+      {
+        "id": "bram-not-red",
+        "who": "bram",
+        "signs": {
+          "sign": "colour",
+          "not": "red"
+        }
+      },
+      {
+        "id": "lupe-four-legs",
+        "who": "lupe",
+        "signs": {
+          "sign": "legs",
+          "is": "4"
+        }
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nobody"
+    },
+    "box": ["bram", "lupe", "none", "untold", "taini"],
+    "goal": {
+      "match": {
+        "whose": "a"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "bram"
+        },
+        "state": {
+          "chosen": "bram"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "taini"
+        },
+        "state": {
+          "chosen": "taini"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-taini"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "bram",
+          "lost": ["a", "c"],
+          "left": ["b"],
+          "by": ["bram-not-red"]
+        },
+        {
+          "name": "taini",
+          "lost": ["b"],
+          "left": ["a", "c"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "lupe",
+          "lost": ["a", "b"],
+          "left": ["c"],
+          "by": ["lupe-four-legs", "one-each"]
+        },
+        {
+          "name": "taini",
+          "lost": ["c"],
+          "left": ["a"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

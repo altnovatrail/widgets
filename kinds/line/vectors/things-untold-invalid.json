@@ -1,0 +1,36 @@
+{
+  "description": "The option \"It cannot be told\" where the kind refuses it: on a place, and named by the line's things but kept out of Pip's box.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["red", "untold", "?"],
+      "box": ["red"]
+    },
+    "operations": {
+      "fill": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/holds/1",
+        "message": "a thing a place holds, never \"untold\", which stands in Pip's box alone"
+      },
+      {
+        "path": "/line/box",
+        "message": "Pip's box, holding the thing \"untold\" the line's things name"
+      }
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "description": "The task rules-frog-hops-with-arrows, \"A frog starts on the rock. Each hop takes it along one arrow. Where is the frog after three hops?\" The states round a ring, as the picture draws them clockwise — rock, leaf, log, shell —, the arrows going the other way round. Its options laid as Pip's box, in their order: the key is the part of the leaf, where the walk stops, with the things it passes. Three hops meet the goal with nothing chosen; a wrong thing chosen speaks for the answer, and the leaf chosen meets it.",
+  "scene": {
+    "things": {
+      "rock": {
+        "picture": "rock"
+      },
+      "leaf": {
+        "picture": "maple-leaf"
+      },
+      "log": {
+        "picture": "log"
+      },
+      "shell": {
+        "picture": "shell"
+      },
+      "clover": {
+        "picture": "clover"
+      }
+    },
+    "walk": {
+      "states": [
+        {
+          "thing": "rock",
+          "to": "shell"
+        },
+        {
+          "thing": "leaf",
+          "to": "rock"
+        },
+        {
+          "thing": "log",
+          "to": "leaf"
+        },
+        {
+          "thing": "shell",
+          "to": "log"
+        }
+      ],
+      "start": "rock"
+    },
+    "box": ["shell", "log", "rock", "leaf", "clover"],
+    "goal": {
+      "after": 3
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 3,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "shell"
+        },
+        "state": {
+          "hops": 3,
+          "chosen": "shell"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "leaf"
+        },
+        "state": {
+          "hops": 3,
+          "chosen": "leaf"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-leaf"],
+    "asks": "parts",
+    "witness": {
+      "walk": ["rock", "shell", "log", "leaf"]
+    }
+  }
+}

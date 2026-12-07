@@ -1,0 +1,113 @@
+{
+  "description": "The task compare-groups-strawberry-pickers: Zoe's basket of 12 strawberries and Max's of 7, the rows aligned: Zoe's outnumber Max's by 5. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "strawberry": {
+          "picture": "strawberry"
+        }
+      },
+      "groups": [
+        {
+          "id": "zoe",
+          "holder": "basket",
+          "label": "Zoe",
+          "items": {
+            "strawberry": 12
+          }
+        },
+        {
+          "id": "max",
+          "holder": "basket",
+          "label": "Max",
+          "items": {
+            "strawberry": 7
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "19",
+          "label": "19"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "zoe"
+        },
+        "b": {
+          "in": "max"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": "5"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "a": [
+        "zoe-1",
+        "zoe-2",
+        "zoe-3",
+        "zoe-4",
+        "zoe-5",
+        "zoe-6",
+        "zoe-7",
+        "zoe-8",
+        "zoe-9",
+        "zoe-10",
+        "zoe-11",
+        "zoe-12"
+      ],
+      "b": ["max-1", "max-2", "max-3", "max-4", "max-5", "max-6", "max-7"]
+    }
+  }
+}

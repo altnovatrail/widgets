@@ -1,0 +1,77 @@
+{
+  "description": "A lattice and its bands against the schema: points beside them, which they stand in place of; one peg across, fourteen down, a look of another name; a band with no colour, an ID in capitals, a colour no band has, two corners, a corner of three numbers and one past the largest lattice.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0]
+    },
+    "lattice": {
+      "across": 1,
+      "down": 14,
+      "look": "nails"
+    },
+    "bands": [
+      {
+        "id": "a",
+        "corners": [[0, 0], [1, 0], [0, 1]]
+      },
+      {
+        "id": "B",
+        "color": "white",
+        "corners": [[0, 0], [1, 0]]
+      },
+      {
+        "id": "c",
+        "color": "red",
+        "corners": [[0, 0, 0], [13, 0], [0, 1]]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points",
+        "message": "no member beside a lattice and its bands"
+      },
+      {
+        "path": "/lattice/across",
+        "message": "a whole number from 2 to 13"
+      },
+      {
+        "path": "/lattice/down",
+        "message": "a whole number from 2 to 13"
+      },
+      {
+        "path": "/lattice/look",
+        "message": "one of pegs, dots"
+      },
+      {
+        "path": "/bands/0",
+        "message": "the member \"color\" is missing"
+      },
+      {
+        "path": "/bands/1/id",
+        "message": "an ID in kebab-case, at most 12 characters"
+      },
+      {
+        "path": "/bands/1/color",
+        "message": "one of red, orange, yellow, green, blue, purple, pink"
+      },
+      {
+        "path": "/bands/1/corners",
+        "message": "an array of 3 to 8 items"
+      },
+      {
+        "path": "/bands/2/corners/0",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/bands/2/corners/1/0",
+        "message": "a whole number from 0 to 12"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "description": "A band inside another, their sides sharing no place: refused at the later of the two, whichever holds the other.",
+  "scene": {
+    "lattice": {
+      "across": 12,
+      "down": 6,
+      "look": "pegs"
+    },
+    "bands": [
+      {
+        "id": "a",
+        "color": "red",
+        "corners": [[0, 0], [5, 0], [5, 5], [0, 5]]
+      },
+      {
+        "id": "b",
+        "color": "blue",
+        "corners": [[1, 1], [3, 1], [2, 3]]
+      },
+      {
+        "id": "c",
+        "color": "green",
+        "corners": [[8, 2], [9, 2], [9, 3], [8, 3]]
+      },
+      {
+        "id": "d",
+        "color": "orange",
+        "corners": [[7, 0], [11, 1], [10, 5], [6, 4]]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bands/1",
+        "message": "a band apart from \"a\": one lies inside the other"
+      },
+      {
+        "path": "/bands/3",
+        "message": "a band apart from \"c\": one lies inside the other"
+      }
+    ]
+  }
+}

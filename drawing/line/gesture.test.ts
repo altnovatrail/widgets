@@ -8,10 +8,12 @@ import {
   cutMove,
   DRIFT,
   enterDoes,
+  itemStep,
   jumpMove,
-  keyMove,
+  keyTap,
   landing,
   release,
+  tapItem,
   tapMove,
 } from "./gesture.ts";
 import { layout } from "./layout.ts";
@@ -162,9 +164,95 @@ describe("Enter on a place", () => {
       posts: [],
       cuts: [],
     });
-    expect(keyMove(both, 3, false)).toEqual({ post: { at: 3 } });
-    expect(keyMove(both, 3, true)).toEqual(cutMove(3));
+    expect(keyTap(both, 3, false, undefined)).toEqual({ move: { post: { at: 3 } } });
+    expect(keyTap(both, 3, true, undefined)).toEqual({ move: cutMove(3) });
     const posts = picture(scene({ line: { places: 5 }, operations: { post: {} } }), { posts: [] });
-    expect(keyMove(posts, 3, true)).toEqual({ post: { at: 3 } });
+    expect(keyTap(posts, 3, true, undefined)).toEqual({ move: { post: { at: 3 } } });
+  });
+});
+
+describe("a tap on Pip's box and on a place to fill", () => {
+  const things = { red: { bead: "red" }, blue: { bead: "blue" } };
+  const row = (operations: Record<string, unknown>) =>
+    picture(
+      scene({
+        line: {
+          places: 4,
+          first: 1,
+          things,
+          holds: ["red", "blue", "?", null],
+          box: ["red", "blue"],
+        },
+        operations,
+      }),
+      { posts: [], filled: {}, chosen: null },
+    );
+
+  test("chooses a place to fill, then puts the thing of the box tapped on it", () => {
+    const shown = row({ fill: {} });
+    expect(tapItem(shown, 2, undefined)).toEqual({ picked: 3 });
+    expect(tapItem(shown, 3, 3)).toEqual({ picked: 4 });
+    // The box's things come past the places: the second is blue.
+    expect(tapItem(shown, 5, 4)).toEqual({
+      move: { fill: { at: 4, thing: "blue" } },
+      picked: null,
+    });
+    // A place the row gives a thing is no place to fill.
+    expect(tapItem(shown, 0, undefined)).toEqual({});
+    // Tapped again, the place chosen is let go.
+    expect(tapItem(shown, 2, 3)).toEqual({ picked: null });
+  });
+
+  test("says to tap a place first where the box only fills, and chooses where it may", () => {
+    expect(tapItem(row({ fill: {} }), 4, undefined)).toEqual({ pickFirst: true });
+    expect(tapItem(row({ choose: {} }), 4, undefined)).toEqual({ move: { choose: "red" } });
+    expect(tapItem(row({ fill: {}, choose: {} }), 4, 3)).toEqual({
+      move: { fill: { at: 3, thing: "red" } },
+      picked: null,
+    });
+    expect(tapItem(row({ choose: {} }), 2, undefined)).toEqual({});
+    expect(tapItem(row({ choose: {} }), 9, undefined)).toEqual({});
+  });
+
+  test("puts a post on the place chosen when it is tapped again, where posts go", () => {
+    const shown = row({ post: {}, fill: {} });
+    expect(tapItem(shown, 2, undefined)).toEqual({ picked: 3 });
+    expect(tapItem(shown, 2, 3)).toEqual({ move: { post: { at: 3 } }, picked: null });
+    expect(tapItem(shown, 0, undefined)).toEqual({ move: { post: { at: 1 } } });
+    expect(keyTap(shown, 2, false, undefined)).toEqual({ picked: 3 });
+  });
+
+  test("goes to a thing of the box by its cell, past the places", () => {
+    const shown = row({ choose: {} });
+    const l = layout(shown.line, 298);
+    const cell = l.box?.cells[1] as { x: number; y: number; width: number; height: number };
+    const middle = { x: cell.x + cell.width / 2, y: cell.y + cell.height / 2 };
+    expect(release(shown, l, middle, middle, 1)).toEqual({ move: { choose: "blue" }, focus: 5 });
+    const spot = l.spots[2]?.at as { x: number; y: number };
+    expect(release(row({ fill: {} }), l, spot, spot, 1)).toEqual({ picked: 3, focus: 2 });
+  });
+
+  test("takes the keys down to the box and back to the place they left", () => {
+    // A row of 4 places and a box of 3: the box's things are items 4 to 6.
+    const step = (shape: "row" | "round" | "upright", index: number, key: string) =>
+      itemStep(shape, 4, 3, index, key, 2);
+    expect(step("row", 1, "ArrowDown")).toBe(4);
+    expect(step("row", 3, "ArrowRight")).toBe(4);
+    expect(step("row", 1, "ArrowRight")).toBe(2);
+    expect(step("row", 1, "End")).toBe(3);
+    expect(step("round", 3, "ArrowRight")).toBe(0);
+    expect(step("round", 0, "ArrowLeft")).toBe(3);
+    expect(step("round", 1, "ArrowDown")).toBe(4);
+    expect(step("round", 1, "ArrowUp")).toBeUndefined();
+    expect(step("upright", 1, "ArrowRight")).toBe(4);
+    expect(step("upright", 1, "ArrowUp")).toBe(2);
+    expect(step("row", 5, "ArrowUp")).toBe(2);
+    expect(step("row", 5, "ArrowRight")).toBe(6);
+    expect(step("row", 6, "ArrowRight")).toBe(6);
+    expect(step("row", 4, "ArrowLeft")).toBe(4);
+    expect(step("row", 6, "Home")).toBe(4);
+    expect(step("row", 4, "End")).toBe(6);
+    expect(step("row", 4, "ArrowDown")).toBeUndefined();
+    expect(itemStep("row", 4, 0, 3, "ArrowRight", 0)).toBe(3);
   });
 });

@@ -1,0 +1,63 @@
+{
+  "description": "A set of tangram pieces the kind refuses: an ID in capitals, quarters not joined across their sides, a quarter named twice, two pieces of one shape as they turn, and no piece at once.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {
+      "tangram": {
+        "set": [
+          {
+            "id": "A",
+            "quarters": ["A1:top", "A1:right", "A1:bottom", "A1:left"]
+          },
+          {
+            "id": "apart",
+            "quarters": ["A1:top", "A1:bottom"]
+          },
+          {
+            "id": "twice",
+            "quarters": ["A1:top", "A1:top"]
+          },
+          {
+            "id": "up",
+            "quarters": ["A1:top", "A1:left"]
+          },
+          {
+            "id": "down",
+            "quarters": ["A1:bottom", "A1:left"]
+          }
+        ],
+        "pieces": 0
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/tangram/set/0/id",
+        "message": "an ID in kebab-case, at most 12 characters"
+      },
+      {
+        "path": "/operations/tangram/set/1/quarters",
+        "message": "quarters not joined across their sides into one piece"
+      },
+      {
+        "path": "/operations/tangram/set/2/quarters/1",
+        "message": "a quarter named twice"
+      },
+      {
+        "path": "/operations/tangram/set/4/quarters",
+        "message": "the pieces up and down are one shape, so a piece laid would not tell which"
+      },
+      {
+        "path": "/operations/tangram/pieces",
+        "message": "a whole number from 1 to 10"
+      }
+    ]
+  }
+}

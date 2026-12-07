@@ -1,0 +1,37 @@
+{
+  "description": "An invalid goal of a strip: on a row of two cells, a cat on A2, the figure from A1 goes right, then up, off the sheet, so it never lands. The kind names the arrow at the goal and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2,
+      "things": {
+        "cat": {
+          "picture": "cat"
+        }
+      },
+      "holds": {
+        "A2": "cat"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "arrows": ["right", "up"]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_end",
+        "message": "the arrow at item 2 of the strip leads the figure off the sheet from A2, so it never lands"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.1/common.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.2/common.schema.json",
   "title": "Common definitions of the widget protocol",
   "description": "The definitions the messages to the widget and to the host share: the versions of the protocol and of the state, the seed, the mode, the interface's settings, names and codes, and the parts of a widget with their boxes and its size.",
   "$defs": {
@@ -79,6 +79,15 @@
           "$ref": "#/$defs/box",
           "unevaluatedProperties": false
         },
+        "outline": {
+          "description": "Its outline where a box is too coarse — the faces in sight of a part the kind draws in depth, whose box overlaps its neighbours', or a piece of a figure that is no rectangle: one polygon or more in the widget's CSS pixels, within the box, each of an area above 0 and overlapping none of the others. A part with an outline is read against it, not its box: its middle is the centroid of its polygons, their areas taken together, and a point lies on it when it lies within one of them.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/polygon"
+          }
+        },
         "changed": {
           "description": "The state's version at which the part last changed; a mark made for version v holds on to it while this is at most v.",
           "$ref": "#/$defs/state_version"
@@ -119,6 +128,34 @@
         "y",
         "width",
         "height"
+      ]
+    },
+    "polygon": {
+      "description": "A polygon in the widget's CSS pixels: its corners in order round it, the last joined to the first, its sides crossing none of the others.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/point",
+        "unevaluatedProperties": false
+      }
+    },
+    "point": {
+      "description": "A point in the widget's CSS pixels, from the top left corner of its document.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "Its distance from the left edge.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Its distance from the top edge.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
       ]
     },
     "size": {

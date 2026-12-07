@@ -1,0 +1,98 @@
+{
+  "description": "The task views-two-rows-from-behind: Two rows, the back row 2, 0 and 2 cubes, the front row 3, 1 and 0, from behind: from the front the columns are 3, 1 and 2, and from behind left and right swap places, 2, 1 and 3, D. A, the view from the front, is the trap back-not-swapped and meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "scene": {
+    "building": {
+      "rows": [[2, 0, 2], [3, 1, 0]]
+    },
+    "views": [
+      {
+        "id": "q",
+        "from": "back",
+        "ask": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [3, 1, 2]
+      },
+      {
+        "id": "b",
+        "shows": [2, 0, 2]
+      },
+      {
+        "id": "c",
+        "top": [[1, 0, 1], [1, 1, 0]]
+      },
+      {
+        "id": "d",
+        "shows": [2, 1, 3]
+      },
+      {
+        "id": "e",
+        "shows": [2, 1, 2]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "back": "From behind"
+    },
+    "goal": {
+      "view": "back"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "d"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "d",
+          "eye": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "d"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-d"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["back-3", "front-2", "front-1"],
+      "others": ["back-1"]
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "description": "The task coins-piggy-banks-gap: piggy bank A, 15, holds 4 more than B, 11, counting up from 11 to 15; the key 4; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "piggy",
+          "label": "A",
+          "coins": [10, 5]
+        },
+        {
+          "id": "B",
+          "look": "piggy",
+          "label": "B",
+          "coins": [2, 2, 2, 2, 1, 1, 1]
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "11",
+        "label": "11"
+      },
+      {
+        "id": "15",
+        "label": "15"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "difference",
+        "a": "A",
+        "b": "B"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": "5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "holders": {
+        "A": [10, 15],
+        "B": [2, 4, 6, 8, 9, 10, 11]
+      },
+      "counting": [11, 12, 13, 14, 15]
+    }
+  }
+}

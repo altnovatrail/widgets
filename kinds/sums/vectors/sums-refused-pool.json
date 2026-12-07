@@ -1,0 +1,26 @@
+{
+  "description": "A pool of cards that fills no figure: the fork's triangle with the cards 3, 4 and 4, so the bottom right corner and the \"?\" cannot both take a card.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "slots": [5, "?", null, 2, null, 1],
+      "sum": 12
+    },
+    "box": [3, 4, 4],
+    "once": true,
+    "goal": {
+      "value": "slot-2"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/value",
+        "message": "a figure the cards of the box fill, each once"
+      }
+    ]
+  }
+}
