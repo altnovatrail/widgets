@@ -393,6 +393,9 @@ const flat = {
       `${letter}, ${parts} ${parts === 1 ? "part" : "parts"}`,
     side: (a: string, b: string) => `side between ${a} and ${b}`,
     cut: "cut",
+    // The tones a showing tints the parts of the sheet in, in the order of the look's tones.
+    inPart: (tone: number) =>
+      `in the ${["orange", "blue", "green", "violet", "yellow", "pink", "teal", "grey"][tone] ?? ""} part`,
     box: "Pip's box",
     play: "Next arrow",
     idle: "no arrow to play",
@@ -444,6 +447,8 @@ const flat = {
       `${letter}, ${parts} ${counted(parts, "часть", "части", "частей")}`,
     side: (a: string, b: string) => `сторона между ${a} и ${b}`,
     cut: "разрезана",
+    inPart: (tone: number) =>
+      `в ${["оранжевой", "голубой", "зелёной", "сиреневой", "жёлтой", "розовой", "бирюзовой", "серой"][tone] ?? ""} части`,
     box: "Коробка Пипа",
     play: "Следующая стрелка",
     idle: "нет стрелки",

@@ -105,10 +105,12 @@ bundleInEngines("cells", (on) => {
       if (!read.ok) throw new Error(`${file} is no scene`);
       const at = await parts();
       const aimed = targets(read.scene, flatLayout(read.scene, PLAYED_AT));
-      // A count from an end is the one move no tap makes, and a strip only shown has no move at
-      // all: a scene that plays either alone has no target.
+      // A count from an end and a lay of one piece or part over another are the moves no tap
+      // makes, and a strip only shown has no move at all: a scene that plays these alone, as the
+      // mat of the lesson of cutting, has no target.
       const tapped = Object.entries(vector.scene.operations).filter(
-        ([op, set]) => op !== "count_from" && (set as { shown?: boolean }).shown !== true,
+        ([op, set]) =>
+          op !== "count_from" && op !== "lay_on" && (set as { shown?: boolean }).shown !== true,
       );
       const offered = read.scene.options?.ids ?? [];
       expect(aimed.length > 0, file).toBe(tapped.length + offered.length > 0);

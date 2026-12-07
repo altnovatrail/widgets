@@ -22,6 +22,7 @@ import type { StagePart } from "../panel.js";
 import { countedAt, countFigures } from "./flatCount.js";
 import {
   type CopiesLaid,
+  type CutsTold,
   copiesFigures,
   copiesLayout,
   copiesParts,
@@ -169,6 +170,11 @@ export interface FlatLayout {
   /** The pieces under them all, where the scene has pieces. */
   readonly pieces: PiecesLaid | null;
   /**
+   * How many of the figures, at their head, are the cells' squares: a showing tints the parts of
+   * the sheet over them and under the tiles, the walls and all else.
+   */
+  readonly ground: number;
+  /**
    * What the panel draws that no state changes, back to front: each cell's square but a hole's, a
    * tile's over it, the walls' bands, the frames of the strip's arrows, the hairlines of Pip's box,
    * the frames of the options' arrows and the pieces' letters.
@@ -250,6 +256,7 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
     options: told?.laid ?? null,
     copies,
     pieces: laid,
+    ground: ground.length,
     figures: [
       ...ground,
       ...tileFigures(scene, cells),
@@ -333,10 +340,11 @@ export function flatShown(
  * Every part of the panel in its order, with its box, its label in the interface language and what
  * it shows of the state: each cell by its name, its label what it holds — a thing's name, a tile of
  * its colour, "empty", "hole" —, its look that it is chosen, its number in a count and the piece
- * that covers it or that the tutor shows over it; each thing by the part a key names, its box its
- * cell's, its look what its part is laid over; each side a tap cuts, by its name, its look that it
- * is cut; then the strip's parts, the options' rows or copies, the walkers and the pieces, as the
- * panel holds them.
+ * that covers it or that the tutor shows over it, and the part the tutor tints it in; each thing by
+ * the part a key names, its box its cell's, its look what its part is laid over; each side a tap
+ * cuts, by its name, its look that it is cut; then the strip's parts, the options' rows or copies —
+ * a copy's look that the tutor shows it the answer —, the walkers and the pieces, as the panel
+ * holds them.
  */
 export function flatParts(
   scene: Scene,
@@ -344,7 +352,7 @@ export function flatParts(
   l: FlatLayout,
   lang: Language,
   held: Held = HELD_NONE,
-  told?: PiecesTold,
+  told?: PiecesTold & CutsTold & { readonly key?: string },
 ): readonly StagePart[] {
   const { sheet } = scene;
   const w = flatWords(lang);
@@ -363,6 +371,7 @@ export function flatParts(
     const n = counted.get(i);
     const under = covered.get(i);
     const faded = shown.get(i);
+    const tint = told?.tints?.[i] ?? -1;
     return {
       id: cellName(sheet, i),
       label: holds(i),
@@ -371,6 +380,7 @@ export function flatParts(
         ...(n === undefined ? [] : [String(n)]),
         ...(under === undefined ? [] : [w.under(under)]),
         ...(faded === undefined ? [] : [w.shownUnder(faded)]),
+        ...(tint < 0 ? [] : [w.inPart(tint)]),
       ].join(", "),
       box,
     };
@@ -395,7 +405,7 @@ export function flatParts(
     ...(offered === undefined || l.options === null
       ? []
       : optionsParts(offered, l.options, chosenRow(scene, state), lang)),
-    ...(l.copies === null ? [] : copiesParts(scene, state, l.copies, lang)),
+    ...(l.copies === null ? [] : copiesParts(scene, state, l.copies, lang, told?.key)),
     ...walkerParts(sheet, walkersOf(scene, state), l.cells, l.thing, lang),
     ...(l.pieces === null ? [] : piecesParts(scene, state, l.pieces, lang, held, told)),
   ];

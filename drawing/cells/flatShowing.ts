@@ -22,6 +22,7 @@ import { allMarks, barLines, type Mark, type Shown, type Tutor } from "../solver
 import { FLAT_SIZES, type FlatLayout } from "./flat.js";
 import { cornerPill, pillFigures, pillHolds } from "./flatCount.js";
 import { coverFigures, slotBox } from "./flatCover.js";
+import { type CutsTold, optionCuts, tintFigures } from "./flatCuts.js";
 import { optionStrips, ROW_PAD } from "./flatOptions.js";
 import { type PiecesTold, piecesOf } from "./flatPieces.js";
 import { arrowPart, BOX_PART, boxArrowPart, PLAY_PART } from "./flatStrip.js";
@@ -44,10 +45,10 @@ export interface Tried {
  * What the flat panel keeps of the tutor's showings at a version: the cells of the way of a goal,
  * numbered in turn from 1, and, where the way is that of an option's strip, the option tried; the
  * cells of the goal's answer, or the option that is the answer; the pieces of the answer, by their
- * parts, and the pieces laid faded over the hole; and the solver's answers with the showings asked
- * of them.
+ * parts, and the pieces laid faded over the hole; the parts of the sheet, tinted; and the solver's
+ * answers with the showings asked of them.
  */
-export interface FlatShowing extends PiecesTold {
+export interface FlatShowing extends PiecesTold, CutsTold {
   readonly way?: readonly number[];
   readonly tried?: Tried;
   readonly answer?: readonly number[];
@@ -94,6 +95,8 @@ function optionShown(
 ): FlatShowing | string {
   const { answer } = options;
   if (answer === undefined) return "no-goal";
+  // The answer among the copies of the options' cuts is the copy ringed; a cut has no way.
+  if (shown === "answer" && optionCuts(scene) !== undefined) return { key: answer.id };
   if (optionStrips(scene) === undefined) return "no-position";
   const id = option ?? answer.id;
   if (typeof id !== "string" || !options.ids.includes(id)) return "not-an-option";
@@ -168,13 +171,20 @@ export function joined(earlier: FlatShowing, showing: FlatShowing): FlatShowing 
  * The parts a move acts on, on the flat panel: the cell chosen or stepped to, ▶ for the strip's
  * next arrow, for an arrow put its place on the strip and the arrow of Pip's box, the row of the
  * option tapped, the cells a figure is laid on or the cell it is lifted from, and the piece laid
- * over another and that piece; a count from an end acts on no part.
+ * over another and that piece, or of a part of the sheet laid over another the letter of each; a
+ * count from an end acts on no part.
  */
 export function moveParts(scene: Scene, move: Move): readonly string[] {
   const [name] = Object.keys(move);
   const held = (move as Record<string, unknown>)[name as string];
   if (name === OPTION) return typeof held === "string" ? [optionPart(held)] : [];
   const inner = (held ?? {}) as Record<string, unknown>;
+  if (name === "lay_on" && inner.part !== undefined) {
+    const things = scene.sheet.things;
+    return [inner.part, inner.on].flatMap((id) =>
+      typeof id === "string" && things?.has(id) === true ? [thingPart(id)] : [],
+    );
+  }
   if (name === "lay_on") {
     const pieces = piecesOf(scene)?.pieces ?? [];
     return [inner.piece, inner.on].flatMap((id) =>
@@ -311,7 +321,9 @@ function cellsOf(scene: Scene, id: string): readonly number[] {
 }
 
 /**
- * What the panel lays for the tutor and a lesson's step, in two layers, each back to front. Under
+ * What the panel lays for the tutor and a lesson's step, in three layers, each back to front. The
+ * parts of the sheet the tutor tints, each cell's square in its part's tone, over the squares and
+ * under all else the panel draws, the walls and the things among it. Under
  * what the state lays — Pip's finger, a count's number, the ring of the cell chosen, none of which
  * a mark may hide —, all that lies on the sheet: each cell's name in its bottom left corner, where
  * the names are asked; a lesson's parts, dashed, and the tutor's highlights, a cell an outline on
@@ -331,7 +343,11 @@ export function shownFigures(
   l: FlatLayout,
   parts: readonly StagePart[],
   asked: FlatAsked,
-): { readonly under: readonly Drawn[]; readonly over: readonly Drawn[] } {
+): {
+  readonly tints: readonly Drawn[];
+  readonly under: readonly Drawn[];
+  readonly over: readonly Drawn[];
+} {
   const { sheet } = scene;
   const size = FLAT_SIZES[l.device].number;
   const boxes = new Map(parts.map((p) => [p.id, p.box] as const));
@@ -425,7 +441,8 @@ export function shownFigures(
   }
   // A piece laid faded over the hole lies over the figures the learner laid there.
   const cover = coverFigures(asked.showing?.cover ?? [], l);
-  return { under: [...names, ...outlines, ...rings], over: [...cover, ...over] };
+  const tints = tintFigures(asked.showing?.tints ?? [], l.cells);
+  return { tints, under: [...names, ...outlines, ...rings], over: [...cover, ...over] };
 }
 
 /**

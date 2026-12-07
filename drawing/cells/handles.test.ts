@@ -3,8 +3,9 @@
 // the rules do, every scene vector's moves among them; the solver's showings reach the drawing, at
 // a state that shows a count too; the way and the answer of a goal of things and of a strip's end
 // are read off a scene seen flat, and refused on the table, as the eye's turn is on the flat panel;
-// a task's option is chosen by its handle and its strip tried by the way's; and on a task's scene
-// in child mode every handle of the class solve is refused.
+// a task's option is chosen by its handle and its strip tried by the way's; a piece, or a part of
+// the sheet, is laid over another, the parts of the sheet are tinted and the copy of the answer's
+// cut is ringed; and on a task's scene in child mode every handle of the class solve is refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
@@ -385,11 +386,19 @@ describe("the handles of cells through the shell", () => {
       outcome: "refused",
       reason: "not-a-piece",
     });
-    // The parts of a sheet are laid by another form, which the handle does not take yet.
+    // A part of the sheet is no piece where the scene gives pieces; a form of neither, or of
+    // both, the handle does not take.
     expect(await cases.call("lay_on", { part: "a", on: "b" }, 2)).toMatchObject({
       outcome: "refused",
-      reason: "bad-arguments",
+      reason: "not-a-piece",
     });
+    const forms: readonly Json[] = [{ on: "b" }, { part: "a" }, { piece: "b", part: "a", on: "c" }];
+    for (const args of forms) {
+      expect(await cases.call("lay_on", args, 2), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
     // The piece laid over is no state of the graph: the solver answers as with none laid.
     expect(await cases.call("show_best_path", {}, 2)).toMatchObject({ outcome: "done" });
     const answers = cases.stand().solved[0]?.answers as Answers<State, Move>;
@@ -473,6 +482,51 @@ describe("the handles of cells through the shell", () => {
     const loose = await opened({ scene: open });
     expect(await loose.call("show_answer", {}, 0)).toMatchObject({ reason: "no-goal" });
     expect(await loose.call("show_cover", { piece: "c" }, 0)).toMatchObject({ outcome: "done" });
+  });
+
+  test("lay a part of the mat over another by its handle, tint the parts of the sheet, and ring the copy of the answer's cut", async () => {
+    const fork = await opened({ scene: vector("cutting-fork.json").scene as unknown as Json });
+    expect(await fork.call("lay_on", { part: "c", on: "a" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { laid_on: { part: "c", on: "a" } },
+    });
+    expect(await fork.call("lay_on", { part: "a", on: "a" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "same-part",
+    });
+    expect(await fork.call("lay_on", { piece: "b", on: "a" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "not-a-part",
+    });
+    expect(await fork.call("show_parts", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(await fork.call("show_answer", {}, 1)).toMatchObject({ reason: "no-goal" });
+    expect(fork.stand().shown).toEqual([
+      { showing: { tints: [0, 0, 1, 0, 1, 1, 2, 2, 2] }, version: 1 },
+    ]);
+    // The bar of the key: one part until cut, an option's cut tinted without being made.
+    const key = await opened({ scene: vector("cutting-key.json").scene as unknown as Json });
+    expect(await key.call("show_parts", {}, 0)).toMatchObject({ reason: "nothing-to-show" });
+    expect(await key.call("show_parts", { option: "z" }, 0)).toMatchObject({
+      reason: "not-an-option",
+    });
+    expect(await key.call("show_parts", { option: "B" }, 0)).toMatchObject({
+      reason: "bad-arguments",
+    });
+    expect(await key.call("show_parts", { option: "c" }, 0)).toMatchObject({ outcome: "done" });
+    expect(await key.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
+    expect(await key.call("show_way", {}, 0)).toMatchObject({ reason: "no-position" });
+    for (const side of ["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]) {
+      await key.call("cut", { side }, key.stand().view?.version ?? 0);
+    }
+    expect(await key.call("show_parts", {}, 5)).toMatchObject({ outcome: "done", version: 5 });
+    const b = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1];
+    expect(key.stand().shown.map((s) => s.showing)).toEqual([
+      { tints: [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1] },
+      { key: "b" },
+      { tints: b },
+    ]);
+    const table = await opened({ scene: written("cutting-ways-zigzag-shape") as Json });
+    expect(await table.call("show_parts", {}, 0)).toMatchObject({ reason: "not-seen-flat" });
   });
 
   test("show the solver's answers at a state that shows a count, as at the state without it", async () => {

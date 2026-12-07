@@ -3,8 +3,9 @@
 // the pieces under them, and what the state lays over them — the arrows put, the walkers, the
 // figures laid, a count's numbers, the ring of the cell or of the option chosen —; what the tutor
 // and a lesson's step show — the highlights, the cells' names, the way and the answer of a goal of
-// things, the solver's marks, and its lines under the panel —; the arrow of the strip or the piece
-// chosen and the keys' cursor, marked over the panel; and the learner's taps and keys as moves.
+// things, the parts of the sheet tinted, the solver's marks, and its lines under the panel —; the
+// arrow of the strip or the piece chosen and the keys' cursor, marked over the panel; and the
+// learner's taps and keys as moves.
 // What lies where is worked out in flat.ts and the modules it names, what a touch means in
 // flatGesture.ts, what is shown in flatShowing.ts; the document, its touch, keys and camera are the
 // panel's every kind shares, panelDrawing.ts; this module lays what is the panel's own. Nothing
@@ -167,7 +168,10 @@ export class FlatDrawing
       ),
       keys: w.keys(writes(scene, l), l.pieces?.lays === true),
       figures: [
-        ...l.figures.map((drawn) => this.figure(drawn)),
+        // The tutor's tints of the parts lie on the cells' squares, under the walls and the things.
+        ...l.figures.slice(0, l.ground).map((drawn) => this.figure(drawn)),
+        ...shown.tints.map((drawn) => this.figure(drawn)),
+        ...l.figures.slice(l.ground).map((drawn) => this.figure(drawn)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         ...(box === null ? [] : [this.caption("flat-caption", box.caption, w.box)]),
         // A mark on the sheet lies under what the state lays, so no ring hides Pip's finger or a

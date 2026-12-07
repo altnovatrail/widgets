@@ -104,8 +104,8 @@ interface Laid {
 
 /**
  * What the flat panel lays and the table does not: the operations it plays — by a tap, or, a count
- * from an end and a piece laid over another, which no tap makes, by its handle alone, as a lesson's
- * fork plays them —, and the members of the sheet beyond those both lay. A scene seen flat is
+ * from an end and a piece or a part of the sheet laid over another, which no tap makes, by its
+ * handle alone, as a lesson's fork plays them —, and the members of the sheet beyond those both lay. A scene seen flat is
  * drawn where it allows and names nothing but these and what both lay; a scene on the table, where
  * it has none of them.
  */
@@ -249,14 +249,6 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
       !(
         operations.includes("cut") &&
         operations.some((name) => [...CELL_TAPS, "polyomino"].includes(name))
-      ) &&
-      // A piece is laid over another where the scene gives pieces. The parts of its own sheet, laid
-      // where it gives none, the panel lays, but neither a tap nor the handle, which takes a piece
-      // alone, plays their lay yet.
-      !(
-        operations.includes("lay_on") &&
-        !operations.includes("polyomino") &&
-        options === undefined
       ) &&
       (options === undefined || optionsLaid(options, operations))
     );

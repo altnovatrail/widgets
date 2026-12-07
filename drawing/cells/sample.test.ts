@@ -149,11 +149,11 @@ describe("what a vector draws", () => {
     expect(board({}, { polyomino: { cells: 2 }, strip: { from: "A1", arrows: ["right"] } })).toBe(
       true,
     );
-    // A piece laid over another is laid, and played by its handle; the parts of the sheet itself,
-    // laid over one another where the scene gives no piece, are not laid yet.
+    // A piece laid over another is laid, and played by its handle, and so are the parts of the
+    // sheet itself, laid over one another where the scene gives no piece, cut or not.
     expect(board({}, { polyomino: { cells: 2 }, lay_on: {} })).toBe(true);
-    expect(board({}, { cut: {}, lay_on: {} })).toBe(false);
-    expect(board({}, { lay_on: {} })).toBe(false);
+    expect(board({}, { cut: {}, lay_on: {} })).toBe(true);
+    expect(board({}, { lay_on: {} })).toBe(true);
     // A cut is laid, and its sides tapped, where no cell's own tap would take the same touch.
     expect(board({}, { cut: { sketch: true } })).toBe(true);
     expect(board({}, { cut: {}, polyomino: { cells: 2 } })).toBe(false);

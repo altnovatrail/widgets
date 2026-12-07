@@ -6,7 +6,8 @@
 // and a side cut is a slit through the paper to the table, edged as the sheet is, so the parts it
 // makes read as pieces of paper with nothing moved. A part of the sheet laid over another lies
 // faded on the sheet where it covers that part the most, the squares left over and left bare
-// ringed. No state moves a box here.
+// ringed. The tutor tints the parts of the sheet apart, as it is cut or as an option would cut it.
+// No state moves a box here.
 import { type CutOptions, cut, cutsOf, partsOf, sidesBetween } from "../../kinds/cells/cut.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { LAY_ON, type LayOn, laidOver, partLaidOn } from "../../kinds/cells/lay.js";
@@ -247,20 +248,24 @@ export function copiesShown(scene: Scene, state: State, laid: CopiesLaid): reado
 /**
  * The copies' parts, in their order: each the part a key names, "option-<id>", its box its copy
  * and its letter, its label its letter and how many parts its cut leaves, its look that it is
- * chosen.
+ * chosen and that the tutor shows it the answer, where the option named the answer is it.
  */
 export function copiesParts(
   scene: Scene,
   state: State,
   laid: CopiesLaid,
   lang: Language,
+  answer?: string,
 ): readonly StagePart[] {
   const w = flatWords(lang);
   const chosen = scene.options === undefined ? undefined : chosenOption(scene.options, state);
   return laid.copies.map(({ cut: option, box }) => ({
     id: optionPart(option.id),
     label: w.cutOption(option.letter, option.count),
-    look: option.id === chosen ? w.chosen : "",
+    look: [
+      ...(option.id === chosen ? [w.chosen] : []),
+      ...(option.id === answer ? [w.answer] : []),
+    ].join(", "),
     box,
   }));
 }
@@ -428,4 +433,51 @@ export function partLaidLook(
   const under = laid === undefined ? undefined : scene.sheet.things?.get(laid.on);
   if (laid === undefined || under === undefined) return new Map();
   return new Map([[thingPart(laid.part), flatWords(lang).laidOn(flatThingName(under, lang))]]);
+}
+
+/**
+ * What the tutor shows of the parts of the sheet, which the cells under it say: the part of each
+ * cell, -1 for a hole, each part tinted in a tone of its own.
+ */
+export interface CutsTold {
+  readonly tints?: readonly number[];
+}
+
+/**
+ * The parts of the sheet the tutor tints, the child's "colour each piece", or why there is nothing
+ * to tint: as the state's cuts, the walls and the holes leave the sheet, or, an option named, as
+ * that option's cut would leave it, its cut not made. Refused on the table, where no part is drawn,
+ * `not-seen-flat`; for an option the scene lacks or whose cut the panel lays no copy of,
+ * `not-an-option`; where the sheet left is one part, `nothing-to-show`; and where it is more parts
+ * than there are tints, which would tint two parts alike, `too-many-parts`. No count is said.
+ */
+export function partsShown(scene: Scene, state: State, option?: unknown): CutsTold | string {
+  if (scene.view !== "flat") return "not-seen-flat";
+  let laid: { readonly tints: readonly number[]; readonly count: number };
+  if (option === undefined) {
+    const { of, sizes } = partsOf(scene.sheet, cutsOf(scene.sheet, state) ?? new Set<number>());
+    laid = { tints: of, count: sizes.length };
+  } else {
+    const named = optionCuts(scene)?.find((cut) => cut.id === option);
+    if (named === undefined) return "not-an-option";
+    laid = { tints: named.parts, count: named.count };
+  }
+  if (laid.count < 2) return "nothing-to-show";
+  return laid.count > TINTS ? "too-many-parts" : { tints: laid.tints };
+}
+
+/**
+ * How many tones tell the parts of the sheet apart, each part its own, so that the child counts
+ * the colours: the copies' four and four more.
+ */
+export const TINTS = 8;
+
+/** The tint of each cell of the sheet by its part, each part its own tone; none on a hole. */
+export function tintFigures(tints: readonly number[], cells: readonly Box[]): readonly Drawn[] {
+  return tints.flatMap((part, c) => {
+    const box = cells[c];
+    return part < 0 || box === undefined
+      ? []
+      : [rect(`flat-tint part-${part}`, box.x, box.y, box.width, box.height)];
+  });
 }

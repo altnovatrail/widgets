@@ -277,25 +277,48 @@
     },
     {
       "name": "lay_on",
-      "description": "Lay a piece of the scene over another piece, or over the hole of the board, as a lesson's fork does with its option: the piece lies faded in the way that covers the most, turned by quarters only, and each square left over and each left bare is ringed. It answers nothing: the piece is shown, and which piece is asked stays the learner's to find; another lay takes its place. Only where the scene allows it and gives pieces, a set's figures or a task's options; refused on an ID no piece has, and over the hole of a sheet that has none. The learner can undo it.",
+      "description": "Lay a piece of the scene over another piece, or over the hole of the board, or a part of the sheet over another part, as a lesson's fork does with its option: it lies faded in the way that covers the most, turned by quarters only, and each square left over and each left bare is ringed. It answers nothing: what is laid is shown, and which is asked stays the learner's to find; another lay takes its place. Only where the scene allows it; a piece where the scene gives pieces, a set's figures or a task's options, refused on an ID no piece has and over the hole of a sheet that has none; a part where it gives none, named by the letter one of its cells holds, as the sheet is cut now, refused on a letter the sheet lacks and for two letters of one part. The learner can undo it.",
       "inputSchema": {
-        "description": "The piece laid, and the piece it is laid over.",
+        "description": "A piece and the piece it is laid over, or a part of the sheet and the part it is laid over.",
         "type": "object",
-        "properties": {
-          "piece": {
-            "description": "The piece laid, by its ID: a figure of the set, as its part figure-<id> names it, or an option, as option-<id>.",
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-            "maxLength": 12
+        "oneOf": [
+          {
+            "description": "A piece of the scene, laid over another piece or over the hole.",
+            "properties": {
+              "piece": {
+                "description": "The piece laid, by its ID: a figure of the set, as its part figure-<id> names it, or an option, as option-<id>.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12
+              },
+              "on": {
+                "description": "The piece it is laid over, by its ID; left out, the hole of the board.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12
+              }
+            },
+            "required": ["piece"]
           },
-          "on": {
-            "description": "The piece it is laid over, by its ID; left out, the hole of the board.",
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-            "maxLength": 12
+          {
+            "description": "A part of the sheet, laid over another, where the scene gives no piece.",
+            "properties": {
+              "part": {
+                "description": "The part laid, by the ID of the thing one of its cells holds, its letter, as its part thing-<id> names it.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12
+              },
+              "on": {
+                "description": "The part it is laid over, by the ID of the thing one of its cells holds.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12
+              }
+            },
+            "required": ["part", "on"]
           }
-        },
-        "required": ["piece"],
+        ],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -517,7 +540,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, its slot and its letter. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
+      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, its slot and its letter; on a task's options of cuts, round the copy of the option whose cut the goal asks. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -534,6 +557,24 @@
         "properties": {
           "piece": {
             "description": "The piece's ID, a figure of the set or an option, as its part figure-<id> or option-<id> names it; left out, each piece of the answer.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_parts",
+      "description": "Tint each part of the sheet, on a sheet seen from above, in a colour of its own, as the learner colours each piece: the parts as the sheet is cut now, by the cuts made, its walls and its holes; or, an option named, as that option's cut would leave it, its cut not made. It says no count, changes no state, and stays until clear, your next reply or the next move. Refused on an option the scene lacks or whose cut is no copy under the sheet, where the sheet is one part or more than eight, and on a sheet on the table.",
+      "inputSchema": {
+        "description": "The option whose cut to tint by; nothing else.",
+        "type": "object",
+        "properties": {
+          "option": {
+            "description": "The option's ID, as its part option-<id> names it; left out, the sheet as it is cut now.",
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "maxLength": 12
