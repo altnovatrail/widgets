@@ -1,0 +1,213 @@
+{
+  "description": "The kind's cases the test host opens first: the fork's jar of 4 red, 2 green and 1 white ball, two of one colour wanted, that a tap plays every way — a row's ball out, the button's draw and a choice of six options, the most a scene lays, in one line on a phone —, the button's words the module's, Russian and as long as the schema lets them — a red ball out, a green one, a draw that gives white, an option chosen, another in its place and the one chosen let go by a second tap; then the bag emptied by draws, the button refused at the last.",
+  "scene": {
+    "bag": {
+      "look": "jar",
+      "balls": [
+        {
+          "color": "red",
+          "count": 4
+        },
+        {
+          "color": "green",
+          "count": 2
+        },
+        {
+          "color": "white",
+          "count": 1
+        }
+      ]
+    },
+    "draw": {
+      "label": "Вытащи один шар не глядя"
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      }
+    ],
+    "moves": ["out", "draw", "choose"],
+    "goal": {
+      "sure": {
+        "k": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 1,
+            "white": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 1,
+            "white": 1
+          },
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 1,
+            "white": 1
+          },
+          "chosen": "5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 1,
+            "white": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 7
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "green": 2,
+            "white": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "refused": "empty"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 2,
+          "green": 1,
+          "white": 1
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

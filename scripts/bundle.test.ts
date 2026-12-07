@@ -34,6 +34,7 @@ describe("a kind's bundle", () => {
     expect(kinds()).toEqual([
       "balance",
       "bars",
+      "boxes",
       "cards",
       "cells",
       "cycle",
@@ -71,6 +72,20 @@ describe("a kind's bundle", () => {
       );
       expect(selectors, kind).toContain(":root:not([data-theme])");
       expect(selectors, kind).toContain(":root:not([data-theme]) body");
+    }
+  });
+
+  // A token a shared look paints with and the kind's look leaves undefined paints nothing, with no
+  // error in any engine: an empty slot's dashed ring would vanish.
+  test("defines every token its look and the shared looks it imports paint with", () => {
+    for (const kind of kinds()) {
+      const look = lookOf(fileURLToPath(new URL(`../drawing/${kind}/`, import.meta.url)));
+      const defined = new Set([...look.matchAll(/(--[a-z0-9-]+)\s*:/g)].map(([, name]) => name));
+      const used = new Set([...look.matchAll(/var\((--[a-z0-9-]+)/g)].map(([, name]) => name));
+      expect(
+        [...used].filter((name) => !defined.has(name)),
+        kind,
+      ).toEqual([]);
     }
   });
 

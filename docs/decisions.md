@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R231.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R232.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5186,3 +5186,21 @@
 - a row, the bag or the button a target where its move is refused — a tap that does nothing.
 
 — *Consequence:* `drawing/boxes/layout.ts`; `drawing/boxes/shown.ts`; `drawing/boxes/text.ts`; `drawing/boxes/pictures.ts`; `drawing/boxes/vectors.fixture.ts`; `drawing/boxes/layout.test.ts`; `drawing/boxes/shown.test.ts`; `drawing/boxes/pictures.test.ts`; `drawing/panel.ts`; `drawing/panel.test.ts`; `drawing/bars/layout.ts`; `drawing/bars/shown.ts`; `drawing/tree/shown.ts`; `drawing/tree/coinsShown.ts`; `docs/architecture.md`.
+
+## The panel of `boxes` in the widget's document
+
+**R231. The panel of `boxes` is one panel's drawing, `drawing/boxes/boxesDrawing.ts`, on `PanelDrawing`, laid from the scene and the width alone; what a touch means is `drawing/boxes/gesture.ts`, its marks the shared `allMarks` round each part's box by `markBox`, with no module of its own. Each target is one tap and one move — a row with a ball still in `out`, the button and, where the scene plays `draw` and not `out`, the bag a draw of one, an option `choose` —, and the panel holds nothing chosen and keeps no line for a refusal. A draw of n balls is n taps; a lesson's fork plays it at once by its view. After a ball out or a draw the panel says the box the ball went to as it stands. Nothing moves. The bundle `boxes.html` comes in a release, and the test host opens first `kinds/boxes/vectors/cases.json`, the fork's jar that plays all three taps, with six options and the button's words Russian at the schema's longest.**
+
+- **The engines** play a vector's draw of n by n taps of the button, each a version, and `UNHANDLED` of `drawing/boxes/sample.ts` names `out`, `draw` and `choose` until the kind's handles come.
+- **The tokens**: a kind's look defines every token the shared looks it imports paint with — an undefined one paints nothing, with no error, as an empty slot's ring would vanish —, which `scripts/bundle.test.ts` holds for every kind.
+
+— *Why:* the brief has a tap take a colour — the child acts the unluckiest handful out — and a tap on the button or the bag take a ball without looking, one at a time, as Pip does at step 4; a draw of several balls is a fork's option, the lesson's, which the shell plays from the step's view on every kind. The targets are worked out from the state, so every tap is a move the rules take, as on `tree`. A draw's colour is the bag's choice, which the child hears only by the box it fills: saying the bag or the button would tell nothing new. The layout already keeps every ball and slot where it stood, so the panel lays nothing anew at a new state. The first vector by name, `boxes-cases`, lays no button and no option, and no vector of the kind lays six options with a button or a long Cyrillic label, which the brief's phone and a Russian module ask of the panel; one vector of cases shows all of it to the engines, the test host and the author's shots. `bars`' and `tree`'s marks modules only pass their moves to `allMarks`, and a third copy is what the shared modules are for.
+
+— *Rejected:*
+- a tap on a ball of a row, rather than anywhere on its row — a ball is 22 px on a phone, and any ball of the colour plays the same move;
+- a pill or a stepper for a draw of several balls — the brief's fork is the lesson's question, and a child draws one at a time;
+- saying the bag after a draw, "jar of balls, 8 balls" — it hides the colour the bag gave;
+- a module of marks for `boxes`, as `bars` and `tree` have — it would only repeat a call of the shared one;
+- the Russian button and six options as vectors of their own — the test host's cases already need a scene that plays every tap, and a vector more lengthens the shares for nothing new.
+
+— *Consequence:* `drawing/boxes/boxesDrawing.ts`; `drawing/boxes/gesture.ts`; `drawing/boxes/gesture.test.ts`; `drawing/boxes/widget.ts`; `drawing/boxes/widget.test.ts`; `drawing/boxes/main.ts`; `drawing/boxes/style.css`; `drawing/boxes/sample.ts`; `drawing/boxes/sample.test.ts`; `drawing/boxes/play.engines.ts`; `drawing/boxes/engines.test.ts`; `drawing/boxes/vectors-1.engines.test.ts`; `drawing/boxes/vectors-2.engines.test.ts`; `kinds/boxes/vectors/cases.json`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `.claude/rules/drawing.md`; `docs/architecture.md`.

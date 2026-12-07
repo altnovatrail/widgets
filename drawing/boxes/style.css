@@ -1,0 +1,177 @@
+/* The panel of boxes: the bag on its holder's backdrop with its rim, the balls inside in a row for
+   each colour, a ball taken leaving its dashed ring; a hairline; the table, a box for each colour,
+   a white tray with a hairline edge, its colour's ball small at its left end and its slots' dashed
+   rings; the button that takes a ball without looking, white with a hairline edge, its hidden ball
+   and its words in the ink; the options as pills, the one chosen ringed; the marks over them — a
+   lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; and the skeleton
+   the document shows before its first frame. A ball and a ring take the shared look of a thing,
+   the bag the shared look of holders. The light theme and the dark one are chosen by data-theme on
+   the root, which init and settings set. No font is fetched: the system's own faces serve. */
+@import "../things.css";
+@import "../holders.css";
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --hair: #8a948e;
+  --track: #8a948e;
+  --violet: #6844d4;
+  --blue: #0071e3;
+  --amber: #d9881a;
+  --green: #1d7a52;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --hair: #7d8882;
+  --track: #7d8882;
+  --violet: #a98cff;
+  --blue: #4f9bff;
+  --amber: #ffb04a;
+  --green: #3fae7a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* Before init the theme is unknown, so the host's page shows through. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms; the
+   keys' cursor is its own mark, so the panel shows no outline of focus, a click's either, which
+   Chromium draws round an SVG it focuses by the pointer. */
+.boxes {
+  display: block;
+}
+.boxes svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.boxes svg:focus {
+  outline: none;
+}
+/* The hairline between the bag and the table. */
+.rule {
+  fill: var(--hair);
+}
+/* A box on the table, and the button with its words. */
+.tray,
+.button {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.button-face {
+  fill: var(--ink);
+  font-weight: 600;
+}
+/* The options, pills of the scene's labels, and the one chosen ringed. */
+.option {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.option-face {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.option-chosen {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3px;
+}
+/* The marks on a part: what points at the part — a lesson's mark, its next tap, the tutor's
+   highlight —, told apart by colour and dashes, the highlight's shifted into the gaps of the
+   lesson's; and the keys' cursor. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+  stroke-dashoffset: 5;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid: shapes that suit either theme. */
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}
