@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R214.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R215.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4840,3 +4840,25 @@
 - the showings' line in the drawing's handles — it is the solver's, on the same graph as the draw; the handles, their arguments and what they lay stay with the drawing.
 
 — *Consequence:* `kinds/boxes/bag.ts`; `kinds/boxes/scene.ts`; `kinds/boxes/kind.ts`; `kinds/boxes/parts.ts`; `kinds/boxes/schema.ts`; `kinds/boxes/boxes.schema.json`; `kinds/boxes/vectors/`; `kinds/boxes/kind.test.ts`; `cores/kind.ts`; `cores/search.ts`; `cores/games.ts`; `scripts/package.test.ts`; `.claude/rules/cores.md`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The drawing of ways of `tree`
+
+**R214. What the panel of `tree` lays of a scene of ways is worked out with no DOM in `drawing/tree/` — `layout.ts`, `shown.ts`, `text.ts` — from the scene, the width, the order its tree is laid in and the state, at the brief's sizes: the choices in groups over a hairline, the tree from its root at the left edge, a column for each level and a row for each leaf of the tree grown whole, each other node at the middle of its first and last leaf, the tick cells, and the options as pills in centred lines. The rows are never closer than a phone's 32: on a phone they keep 32 whatever the count, so the stickers' twenty leaves take 640 and the panel is as tall as that asks; on an iPad they narrow from 52 to keep the tree within 640, down to 32. Where the columns pass the panel, as a map's walk of eight places on a phone, the spine's gaps narrow first to their least, then the cells, each column still at least 24 across.**
+
+- **The rows kept**: where the scene plays `grow-all`, the rows of the order of the more leaves, so a fork that lays the tree anew moves no option.
+- **The room of a tick cell** is kept where the scene asks tick cells or where a leaf may be joined, whose "=" stands in its place.
+- **A map's roads** lay no choices: the places stand in the tree's columns.
+- **A friend with a picture** has its name under it among the choices; in a tree's cell, 32 high, the picture alone, its name in the part's label.
+- **An option that shows things** lays its label and then their pictures in its pill.
+
+— *Why:* the sheet reads a stroke across a leaf against its row, and the brief sets a phone's rows at 32 for that, so a phone keeps them and the tree's height is the count of its leaves; the brief counted the stickers' 640 itself, and a sheet holds a panel taller than the screen as it holds a long task. An iPad's rows have room to give, and a tree within 640 stays on one screen there. The width of a walk is the count of its places, which a phone cannot hold at the brief's sizes even at five with name tags; the gaps carry only a branch's turn, so they give first, and the cells give only what is left, each keeping a target of 24. A fork's options are tapped and then circled, so they keep their place. Five pills that each show two pictures pass a phone's line, so they wrap as `bars`' and `cards`' do.
+
+— *Rejected:*
+- rows closer than 32 on a phone for a tree of many leaves — a stroke across a leaf would run into the next;
+- two columns of leaves, or a subtree not grown folded — the list in order would break, and a node would move under a mark when it grows;
+- a walk scrolled sideways under a camera, or its start dropped from the tree — the start is a node and its part, and the whole branch would not be seen at once;
+- the rows of the order the state lays alone — a fork's options would jump when it lays the other order;
+- a map's places laid as a group of choices — the map's picture is the statement's, and its places do not make a level;
+- the options in one line however wide — five pills with pictures pass a phone's panel.
+
+— *Consequence:* `drawing/tree/layout.ts`; `drawing/tree/shown.ts`; `drawing/tree/text.ts`; `drawing/tree/vectors.fixture.ts`; `drawing/tree/layout.test.ts`; `drawing/tree/shown.test.ts`; `docs/architecture.md`.
