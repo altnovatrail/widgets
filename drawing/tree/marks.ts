@@ -6,7 +6,7 @@
 // one outline round them all, as the brief's hint names a run of leaves. The option chosen is the
 // state's, ringed with it.
 
-import type { Move, State } from "../../kinds/tree/kind.js";
+import type { Move, Scene, State } from "../../kinds/tree/kind.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { allMarks, type Mark } from "../solver.js";
@@ -15,15 +15,17 @@ import { movedParts } from "./gesture.js";
 /**
  * Every mark on the panel, in the order it lays them, the last over the others: the solver's
  * answer, a lesson's parts and its next tap where the step shows the best path, the tutor's
- * highlights and the keys' cursor.
+ * highlights and the keys' cursor. A next take of a holder's coin marks the first of its value.
  */
 export function panelMarks(
   lesson: Lesson<State, Move> | undefined,
   highlights: readonly string[],
   cursor: string | undefined,
   answer: readonly Mark[] = [],
+  scene?: Scene,
 ): readonly Mark[] {
-  return [...answer, ...allMarks(movedParts, lesson, undefined, highlights, cursor)];
+  const moved = (stage: { readonly move: Move }) => movedParts(stage, scene);
+  return [...answer, ...allMarks(moved, lesson, undefined, highlights, cursor)];
 }
 
 /** The kinds of mark that a run of cells one under another takes as one outline round them all. */

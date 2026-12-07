@@ -1,10 +1,11 @@
 // What the engines' tests of tree share: the scene vectors with a start, those the engines play —
 // their scene drawn —, a move made by touch on the parts the widget reports — a node grown by a
-// tap on it, an option chosen by a tap on its pill —, or by its handle where no tap makes it — a
-// fork's grow-all —, and the plays of the vectors, split into shares, as every kind's are in
-// `drawing/play.engines.ts`: each vector played at once with reduced motion; the panel has no
-// motion of its own.
+// tap on it, an option chosen by a tap on its pill, a coin taken or a value tried by a tap on a
+// coin or a kind —, or by its handle where no tap makes it — a fork's grow-all —, and the plays of
+// the vectors, split into shares, as every kind's are in `drawing/play.engines.ts`: each vector
+// played at once with reduced motion; the panel has no motion of its own.
 
+import { tree } from "../../kinds/tree/index.ts";
 import type { Move } from "../../kinds/tree/kind.ts";
 import { parts as partsOf } from "../../template/harness.ts";
 import {
@@ -30,12 +31,15 @@ export const vectors = all.filter(({ vector }) => isDrawn(vector));
 export const named = namedIn(all);
 
 /**
- * A move as the learner makes it: a tap on the node it grows or the option it chooses; a fork's
- * grow-all, which no tap makes, as the tutor's call of its handle.
+ * A move as the learner makes it: a tap on the node it grows, the option it chooses, the first coin
+ * of a holder of the value it takes, the kind of the strip it takes or tries; a fork's grow-all,
+ * which no tap makes, as the tutor's call of its handle.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("grow-all" in move) return byHandle(page, "grow_all", move["grow-all"]);
-  const [id] = movedParts({ move });
+  const read = tree.read(vector.scene);
+  if (!read.ok) throw new Error(`${JSON.stringify(vector.scene).slice(0, 80)}: no scene of tree`);
+  const [id] = movedParts({ move }, read.scene);
   if (id === undefined) throw new Error(`no tap makes ${JSON.stringify(move)}`);
   const part = (await partsOf(page)).get(id);
   if (part === undefined)

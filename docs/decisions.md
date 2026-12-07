@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R223.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R224.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4886,7 +4886,7 @@
 
 ## The panel of ways of `tree` in the widget's document
 
-**R216. The panel of `tree` that lays a scene of ways is one panel's drawing, `drawing/tree/treeDrawing.ts`, on `PanelDrawing`, its tree laid in the order the state holds and laid anew only when a new state holds another; what a touch means is `drawing/tree/gesture.ts`, its marks `drawing/tree/marks.ts`, each a rectangle round its part's box by `markBox`, which moves from `bars` into `drawing/panel.ts`. Each target is one tap and one move — a node laid and not grown with children `grow`, an option `choose` — and the panel holds nothing chosen; no target's move is one the rules refuse, so the panel keeps no line for a refusal. A fork's `grow-all` is no tap: a lesson's fork plays it by its view, and the engines' shares by its handle. Nothing moves: a node grown lays its children at once. After a tap the panel says the part as it stands. The bundle `tree.html` comes in a release; a scene of coins lays a bare panel by `UNDRAWN_SCENE`, and the test host opens first `kinds/tree/vectors/cases.json`, a map whose first parts after the root are taps.**
+**R216. The panel of `tree` that lays a scene of ways is one panel's drawing, `drawing/tree/treeDrawing.ts`, on `PanelDrawing`, its tree laid in the order the state holds and laid anew only when a new state holds another; what a touch means is `drawing/tree/gesture.ts`, its marks `drawing/tree/marks.ts`, each a rectangle round its part's box by `markBox`, which moves from `bars` into `drawing/panel.ts`. Each target is one tap and one move — a node laid and not grown with children `grow`, an option `choose` — and the panel holds nothing chosen; no target's move is one the rules refuse, so the panel keeps no line for a refusal. A fork's `grow-all` is no tap: a lesson's fork plays it by its view, and the engines' shares by its handle. Nothing moves: a node grown lays its children at once. After a tap the panel says the part as it stands. The bundle `tree.html` comes in a release, and the test host opens first `kinds/tree/vectors/cases.json`, a map whose first parts after the root are taps.**
 
 - **The order**: the layout is laid for the state's order, `orderOf`; a new state of another order, a fork's, lays it anew, and the rows kept for the order of the more leaves leave the options where they stood.
 - **The look**: the shared look of a thing paints a name tag's card and name as any thing's; the root's dot is open until it is grown.
@@ -4964,7 +4964,6 @@
 - **A guess** is the value in violet in the hidden coin's dashed violet ring.
 - **The option chosen** is ringed, and so is the holder whose ID it is.
 - **Sizes the brief leaves open**: on an iPad a tag 52 by 34 and the strip's kinds 64 apart, the phone's scaled as the coins are.
-- **What a tap acts on** is left to the panel that takes the taps.
 
 — *Why:* the brief sets "a coin 32 CSS px, 36 apart" and "larger for 10 and 20": with every disc 32, the larger would pass 36 and touch, so the largest disc is the coin's size and a part's box stays one size for every value, which a mark and a tap read alike. The brief's "four holders two by two, each 145 wide, three coins a line" is the rule for any count: four in one line of a phone leave a coin a line. A coin's part is its place, `purse.3`, so the coins keep the scene's order and a coin taken leaves its ring where it lay; balanced lines keep a holder's shape even, and a frame fitted by the figures that draw it keeps a finger, a clasp or a snout off a coin at every size. The tray is "where the coins taken lie, biggest first", and the counting on, "5, 7, 8", reads it from the left whatever holder or the strip a coin came from. A guess is a value tried, not a coin shown: drawn as a coin it would read as one the statement gives. A holder's choice is an option of its ID, so the child sees it on the holder too.
 
@@ -5019,3 +5018,22 @@
 - refusing two strips that write the word apart from the box — two such strips are alike, which the box refuses already.
 
 — *Consequence:* `kinds/cipher/`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The panel of coins of `tree`
+
+**R223. The panel of `tree` lays a scene of coins in the same document as one of ways, `drawing/tree/treeDrawing.ts`, the mode chosen by `drawing/tree/modes.ts`; what a tap on coins means is `drawing/tree/gesture.ts`. Each target is one tap and one move: a coin of a holder not taken and not hidden `take` of that coin, any coin of its value; a kind of the strip `take` or `guess`, as the scene plays; a holder whose ID an option has, by its label or frame, and an option `choose`. A holder's coins come before it in the targets' order, so a tap on a coin takes it, and one on a coin that takes nothing, taken, hidden or with the tray full, chooses the holder. A full tray takes no coin, so no target's move is refused and the panel keeps no line for a refusal. After a take the panel says the tray, "tray, 5, 2, 1" — the coin taken where the scene has no tray —; after a guess the hidden coin; after a choice the part chosen. A lesson's next take marks the first coin of its value in its holder. Two holders of a look with no label and no letter are said "hand 1", "hand 2".**
+
+- **The tray's part** shows the coins it holds, "5, 2, 1", as its look.
+- **`take` and `guess`** stand in `UNHANDLED` until their handles; the engines play every vector of coins by touch.
+
+— *Why:* the brief has "a tap on a coin of a holder takes one coin of its value", so any coin of the value is a target, and the ring lands where a state lays it — on the last coin of the value left —, the state holding values, not places. A vector's move names any coin of the value, even one already a ring; the first coin of the value is laid until all of it is taken, so a lesson's mark and the engines' tap go there. The tray is what step 2 of the key checks and what the counting on reads, so a take says it whole, from a holder or from the strip. A holder's frame holds its coins: were the holder first, no coin inside it could be tapped. Holders of one look with neither label nor letter read alike to a screen reader, which their place among them tells apart.
+
+— *Rejected:*
+- one target for each value, the first coin — a tap on another coin of the value would do nothing, against the brief;
+- the ring on the coin tapped — the state does not hold the place, so undo and a lesson's view would lay it elsewhere;
+- a coin that takes nothing left dead inside a holder that chooses — where a holder chooses, as in "which purse holds the most?", its coins take nothing, and a tap on them is a tap on the purse;
+- a separate drawing for coins — the shell gives a kind one drawing, and the panel's document, keys, camera and marks are the same;
+- a take saying the coin taken alone — the payment, which the step checks, would not be heard;
+- a holder named by its ID — an ID is the module's word in its own language, beside the interface's.
+
+— *Consequence:* `drawing/tree/treeDrawing.ts`; `drawing/tree/modes.ts`; `drawing/tree/gesture.ts`; `drawing/tree/marks.ts`; `drawing/tree/coinsShown.ts`; `drawing/tree/text.ts`; `drawing/tree/layout.ts`; `drawing/tree/sample.ts`; `drawing/tree/play.engines.ts`; their tests, `drawing/tree/gesture.test.ts`, `drawing/tree/coinsShown.test.ts`, `drawing/tree/sample.test.ts`, `drawing/tree/handles.test.ts` and `drawing/tree/engines.test.ts`; `docs/architecture.md`.

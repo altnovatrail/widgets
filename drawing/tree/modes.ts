@@ -1,0 +1,35 @@
+// The panel of tree in either of its modes, with no DOM: a scene of ways is laid by layout.ts and
+// what a state lays over it by shown.ts, a scene of coins by coinsLayout.ts and coinsShown.ts. The
+// panel's document asks this module alone which, so the two modes never meet in one layout.
+
+import { orderOf, type Scene, type State } from "../../kinds/tree/kind.js";
+import type { Stamp } from "../cells/flatThings.js";
+import type { Drawn } from "../line/shapes.js";
+import type { StagePart } from "../panel.js";
+import { type CoinsLayout, coinsLayout } from "./coinsLayout.js";
+import { coinsPartsOf, coinsShownFigures } from "./coinsShown.js";
+import { inWays, type Layout, layout } from "./layout.js";
+import { partsOf, shownFigures } from "./shown.js";
+import type { Language } from "./text.js";
+
+/** The panel laid in either mode. */
+export type TreeLayout = Layout | CoinsLayout;
+
+/** Whether a layout is of the mode of coins. */
+export const isCoins = (l: TreeLayout): l is CoinsLayout => "holders" in l;
+
+/** The panel laid for a scene at a width: a tree of ways in the order the state holds, or coins. */
+export const laidFor = (scene: Scene, width: number, state: State): TreeLayout =>
+  inWays(scene) ? layout(scene, width, orderOf(scene, state)) : coinsLayout(scene, width);
+
+/** Every part the panel reports at a state, in the keys' order, in the layout's mode. */
+export const partsAt = (l: TreeLayout, scene: Scene, state: State, lang: Language): StagePart[] =>
+  isCoins(l) ? coinsPartsOf(l, scene, state, lang) : partsOf(l, scene, state, lang);
+
+/** What a state lays over the layout, in the layout's mode. */
+export const figuresAt = (
+  l: TreeLayout,
+  scene: Scene,
+  state: State,
+): { figures: Drawn[]; stamps: Stamp[] } =>
+  isCoins(l) ? coinsShownFigures(l, scene, state) : shownFigures(l, scene, state);

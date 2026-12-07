@@ -5,14 +5,16 @@
 // another and let go; the fork's two options as a lesson's view plays them, the tree laid anew in
 // each order and the options where they stood; the presses the panel takes, the keys, the tutor's
 // camera and highlights, a run of leaves one outline, the solver's ways and answer gone at a tap,
-// the settings, the brief's sizes on a phone's panel, and a scene of coins laid bare. The scene
+// the settings, the brief's sizes on a phone's panel; of coins, step 2 of the key paid by taps,
+// nothing moved, the fork's coin of 2 played on by taps, a purse chosen by its frame, a kind tried
+// on the hidden coins and let go, and the brief's sizes on a phone's panel. The scene
 // vectors themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as
 // play.engines.ts splits them. Every message the widget sends is held to the protocol by the test
 // host. The engines are those the environment's ENGINES names, all three without it.
 
 import { beforeAll, expect, test } from "vitest";
 import { tree } from "../../kinds/tree/index.ts";
-import { orderOf, type State } from "../../kinds/tree/kind.ts";
+import type { State } from "../../kinds/tree/kind.ts";
 import {
   type Box,
   quiet,
@@ -32,8 +34,8 @@ import {
   undoKeys,
   viewStep,
 } from "../play.engines.ts";
-import { targets } from "./gesture.ts";
-import { layout } from "./layout.ts";
+import { reachOf } from "./gesture.ts";
+import { laidFor } from "./modes.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
 import { SAMPLE } from "./sample.ts";
 
@@ -82,7 +84,7 @@ bundleInEngines("tree", (on) => {
   pressing(on, { panel: "tree", scene: key(), part: "bus", mark: null });
 
   test(
-    "gives every node to grow and every option 24 by 24, on every scene vector the engine plays",
+    "gives every target 24 by 24 — a node to grow, a coin, a kind, a holder, an option —, on every scene vector the engine plays",
     everyVector,
     async () => {
       for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
@@ -91,9 +93,8 @@ bundleInEngines("tree", (on) => {
         const read = tree.read(vector.scene);
         if (!read.ok) throw new Error(`${file} is no scene of the kind`);
         const start = ((vector.start as { state?: unknown }).state ?? {}) as State;
-        const l = layout(read.scene, 640, orderOf(read.scene, start));
         const at = await parts();
-        for (const t of targets(l, read.scene, start)) {
+        for (const t of reachOf(laidFor(read.scene, 640, start), read.scene, start)) {
           expect(at.get(t.id)?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(at.get(t.id)?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
         }
@@ -278,11 +279,104 @@ bundleInEngines("tree", (on) => {
     },
   );
 
-  test("lays a scene of coins bare, with no part, until its own panel", slow, async () => {
-    const coins = await open(named("tree-coins-key.json").scene);
-    expect(coins.result).toMatchObject({ kind: "tree", parts: [] });
-    expect(await (await frame()).locator('svg[aria-label="Coins."]').count()).toBe(1);
-  });
+  test(
+    "pays the key's boat by taps, step 2: 5, 2 and 1 in the tray, rings where they lay, nothing moved",
+    slow,
+    async () => {
+      await open(named("tree-coins-key.json").scene);
+      const f = await frame();
+      expect(await f.locator('svg[aria-label^="Coins."]').count()).toBe(1);
+      expect(await f.locator("g.holder.purse > *").count()).toBeGreaterThan(1);
+      const before = boxesOf(await parts());
+      for (const coin of ["purse.1", "purse.3", "purse.4"]) await tapOn(coin);
+      expect(await stateAt(3)).toEqual({ taken: { purse: [5, 2, 1] } });
+      await settled(tab);
+      expect(await status()).toBe("tray, 5, 2, 1");
+      expect((await told("tray.3"))?.label).toBe("1");
+      expect(boxesOf(await parts())).toEqual(before);
+      // A coin taken is a ring where it lay and takes no tap.
+      await tapOn("purse.6");
+      await tapOn("purse.5");
+      expect(await stateAt(4)).toEqual({ taken: { purse: [5, 2, 1, 1] } });
+    },
+  );
+
+  test(
+    "plays the fork's coin of 2 by a lesson's view, then three more coins of 2 by taps: 8 paid",
+    slow,
+    async () => {
+      const step = {
+        scene: "fork",
+        moves: [],
+        fork: [
+          { option: 0, move: { take: "hand.1" } },
+          { option: 1, move: { take: "hand.3" } },
+        ],
+      };
+      const fork = named("tree-coins-fork.json").scene;
+      await openSegment(tab, { scenes: { fork }, steps: [step] });
+      await viewStep(tab, 0, 0);
+      expect(await stateAt(1)).toEqual({ taken: { hand: [5] } });
+      await viewStep(tab, 0, 1);
+      expect(await stateAt(2)).toEqual({ taken: { hand: [2] } });
+      await settled(tab);
+      for (let tap = 0; tap < 3; tap++) await tapOn("hand.3");
+      expect(await stateAt(5)).toEqual({ taken: { hand: [2, 2, 2, 2] } });
+    },
+  );
+
+  test(
+    "chooses a purse by a tap on its frame, ringed with its option, and lets it go at its option",
+    slow,
+    async () => {
+      await open(named("coins-four-purses-most.json").scene);
+      const f = await frame();
+      await tapOn("holder-B");
+      expect(await stateAt(1)).toEqual({ chosen: "B" });
+      expect(await status()).toBe("B, chosen");
+      await f.locator("rect.option-chosen").nth(1).waitFor();
+      await tapOn("option-B");
+      expect(await stateAt(2)).toEqual({ chosen: null });
+      await f.locator("rect.option-chosen").first().waitFor({ state: "detached" });
+    },
+  );
+
+  test(
+    "tries a kind of the strip on the hidden coins by a tap, and lets it go at a second",
+    slow,
+    async () => {
+      await open(named("coins-guitar-two-hidden.json").scene);
+      await tapOn("strip-2");
+      expect(await stateAt(1)).toEqual({ guess: 2, chosen: null });
+      expect(await status()).toBe("hidden, guess 2");
+      await tapOn("strip-2");
+      expect(await stateAt(2)).toEqual({ guess: null, chosen: null });
+    },
+  );
+
+  test(
+    "lays the brief's coins on a phone's panel of 298: a coin and a slot 32, a tag 36 by 24, an option 44 by 36",
+    slow,
+    async () => {
+      await open(named("tree-coins-key.json").scene);
+      const wide = await frameWidth(tab, "298px");
+      try {
+        await quiet(tab);
+        const at = await parts();
+        for (const id of ["purse.1", "tray.1"]) {
+          expect((at.get(id) as Box).width, id).toBeCloseTo(32, 0);
+          expect((at.get(id) as Box).height, id).toBeCloseTo(32, 0);
+        }
+        expect((at.get("tag-boat") as Box).width).toBeCloseTo(36, 0);
+        expect((at.get("tag-boat") as Box).height).toBeCloseTo(24, 0);
+        expect((at.get("option-6") as Box).width).toBeCloseTo(44, 0);
+        expect((at.get("option-6") as Box).height).toBeCloseTo(36, 0);
+      } finally {
+        await frameWidth(tab, wide);
+        await settled(tab);
+      }
+    },
+  );
 
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(key());

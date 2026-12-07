@@ -10,7 +10,7 @@ import type { Stamp } from "../cells/flatThings.ts";
 import { bounds } from "../line/shapes.ts";
 import { type CoinsLayout, coinsLayout } from "./coinsLayout.ts";
 import { coinsPartsOf, coinsShownFigures, inTray, takenPlaces } from "./coinsShown.ts";
-import { coinVectors, namedCoins, PANEL, WIDTHS, within } from "./vectors.fixture.ts";
+import { coinVectors, namedCoins, PANEL, sceneOf, WIDTHS, within } from "./vectors.fixture.ts";
 
 const key = namedCoins("tree-coins-key");
 
@@ -73,7 +73,8 @@ describe("what a state lays", () => {
       "пусто",
     ]);
     expect(parts.find((p) => p.id === "tag-boat")?.label).toBe("цена 8");
-    expect(parts.find((p) => p.id === "tray")?.label).toBe("лоток");
+    expect(parts.find((p) => p.id === "tray")).toMatchObject({ label: "лоток", look: "5, 2, 1" });
+    expect(coinsPartsOf(l, key, {}, "en").find((p) => p.id === "tray")?.look).toBe("");
   });
 
   test("the places a list takes, and the tray's coins from the holders and the strip", () => {
@@ -143,6 +144,20 @@ describe("what a state lays", () => {
     const piggy = namedCoins("coins-piggy-ones-and-twos");
     const pl = coinsLayout(piggy, PANEL);
     expect(coinsPartsOf(pl, piggy, {}, "ru")[0]?.label).toBe("копилка");
+  });
+
+  test("two holders of a look with no label and no letter are said by their places among them", () => {
+    const hand = (id: string) => ({ id, look: "hand", coins: [5] });
+    const scene = sceneOf({
+      coins: { holders: [hand("sam"), hand("lia"), hand("B"), { ...hand("raj"), look: "purse" }] },
+    });
+    const l = coinsLayout(scene, PANEL);
+    const said = (lang: "en" | "ru") =>
+      coinsPartsOf(l, scene, {}, lang)
+        .filter((p) => p.id.startsWith("holder-"))
+        .map((p) => p.label);
+    expect(said("en")).toEqual(["hand 1", "hand 2", "hand B", "purse"]);
+    expect(said("ru")).toEqual(["рука 1", "рука 2", "рука B", "кошелёк"]);
   });
 });
 

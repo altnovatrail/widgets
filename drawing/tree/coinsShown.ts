@@ -27,7 +27,7 @@ import { chosenRing } from "./shown.js";
 import {
   coinLabel,
   guessLabel,
-  holderLabel,
+  holderLabels,
   kindLabel,
   type Language,
   optionLabel,
@@ -121,6 +121,10 @@ export function coinsPartsOf(
   const seen = seenOf(scene, state);
   const words = said(lang);
   const tray = inTray(seen.taken);
+  const holders = holderLabels(
+    l.holders.map((h) => h.holder),
+    lang,
+  );
   return [
     ...l.goods.flatMap(({ good, box, tag }): StagePart[] => [
       { id: goodPart(good.id), label: thingName({ picture: good.picture }, lang), look: "", box },
@@ -131,7 +135,7 @@ export function coinsPartsOf(
       return [
         {
           id: h.id,
-          label: holderLabel(h.holder, lang),
+          label: holders.get(h.holder.id) as string,
           look: h.holder.id === seen.chosen ? words.chosen : "",
           box: h.box,
         },
@@ -154,7 +158,7 @@ export function coinsPartsOf(
     ...(l.tray === null
       ? []
       : [
-          { id: TRAY, label: words.tray, look: "", box: l.tray },
+          { id: TRAY, label: words.tray, look: tray.join(", "), box: l.tray },
           ...l.slots.map((box, i) => {
             const coin = tray[i];
             return {

@@ -122,12 +122,23 @@ export const shownLook = (
     .filter((said) => said !== "")
     .join(", ");
 
-/** A holder: its label where the scene gives one, else its look, with its letter where it has one, "hand A". */
-export const holderLabel = (holder: Holder, lang: Language): string => {
-  if (holder.label !== null) return holder.label;
-  const look = words[lang].holders[holder.look];
-  return /^[A-Z]$/.test(holder.id) ? `${look} ${holder.id}` : look;
-};
+/**
+ * Each holder's words, by its ID: its label where the scene gives one, else its look, with its
+ * letter where its ID is one, "hand A"; where two or more holders of a look have neither, each with
+ * its place among them, "hand 1", "hand 2", so no two read alike.
+ */
+export function holderLabels(holders: readonly Holder[], lang: Language): Map<string, string> {
+  const bare = (h: Holder): boolean => h.label === null && !/^[A-Z]$/.test(h.id);
+  const labels = new Map<string, string>();
+  for (const holder of holders) {
+    const look = words[lang].holders[holder.look];
+    const kin = holders.filter((h) => h.look === holder.look && bare(h));
+    if (holder.label !== null) labels.set(holder.id, holder.label);
+    else if (!bare(holder)) labels.set(holder.id, `${look} ${holder.id}`);
+    else labels.set(holder.id, kin.length > 1 ? `${look} ${kin.indexOf(holder) + 1}` : look);
+  }
+  return labels;
+}
 
 /** A coin: its value, or "hidden". */
 export const coinLabel = (coin: Coin, lang: Language): string =>

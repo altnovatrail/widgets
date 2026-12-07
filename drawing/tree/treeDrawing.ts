@@ -1,24 +1,26 @@
-// The panel of tree as SVG in the widget's document, in the mode of ways: the choices, each group's
+// The panel of tree as SVG in the widget's document. In the mode of ways: the choices, each group's
 // label over its things, a hairline, the options' pills and their pictures; the state over them —
 // the root's dot, the nodes laid in their cells, the branches of each node grown, a leaf joined
 // faded with "=", the tick cells, the option chosen ringed —; the solver's showings the tutor asks,
 // the tree laid whole and faded where not grown, the ways numbered, the leaves struck out and the
-// answer ringed; the marks over them — a lesson's parts and its next tap, the tutor's highlights,
-// a run of neighbouring nodes one outline, and the keys' cursor —; and the learner's taps and keys
-// as moves. A fork's option lays the tree anew in its order, every node where it stays in it. What
-// lies where, what a state and a showing lay and what a touch means are worked out in layout.ts,
-// shown.ts, showings.ts, gesture.ts and marks.ts; the document, its touch, keys, camera, frames and
-// the showings kept by their version are the panel's every kind shares, panelDrawing.ts; this
-// module lays what is the kind's own. A scene of coins lays a bare panel until its own.
+// answer ringed. In the mode of coins: the shelf, the holders and their coins, the strip, the tray
+// and the options; the state over them — the coins taken, rings in their holders and coins in the
+// tray, the value tried on the hidden coins, the option and the holder chosen ringed. In both, the
+// marks over them — a lesson's parts and its next tap, the tutor's highlights, a run of
+// neighbouring nodes one outline, and the keys' cursor —; and the learner's taps and keys as moves.
+// A fork's option lays the tree anew in its order, every node where it stays in it. What lies
+// where, what a state and a showing lay and what a touch means are worked out in modes.ts and the
+// modules it names, showings.ts, gesture.ts and marks.ts; the document, its touch, keys, camera,
+// frames and the showings kept by their version are the panel's every kind shares,
+// panelDrawing.ts; this module lays what is the kind's own.
 import { type Move, orderOf, type Scene, type State } from "../../kinds/tree/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
 import { markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
-import { type Target, tapSaid, targets } from "./gesture.js";
-import { inWays, type Layout, layout, unlaid } from "./layout.js";
+import { reachOf, type Target, tapSaid } from "./gesture.js";
 import { outlined, panelMarks } from "./marks.js";
+import { figuresAt, isCoins, laidFor, partsAt, type TreeLayout } from "./modes.js";
 import { joined, markBoxes, type Showing, shownLaid, shownSaid } from "./showings.js";
-import { partsOf, shownFigures } from "./shown.js";
 import { said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
@@ -27,7 +29,7 @@ export class TreeDrawing extends ShowingPanelDrawing<
   Scene,
   State,
   Move,
-  Layout,
+  TreeLayout,
   Target,
   never,
   Showing
@@ -37,26 +39,30 @@ export class TreeDrawing extends ShowingPanelDrawing<
   }
 
   // The tree is laid in the order the state holds: a fork's grow-all may lay it in the other.
-  protected laidOut(scene: Scene, width: number): Layout {
-    if (!inWays(scene)) return unlaid(width, scene.order);
-    return layout(scene, width, orderOf(scene, this.view?.state ?? {}));
+  protected laidOut(scene: Scene, width: number): TreeLayout {
+    return laidFor(scene, width, this.view?.state ?? {});
   }
 
-  protected shown(view: Seen, l: Layout): readonly StagePart[] {
-    const parts = partsOf(l, view.scene, view.state, this.lang);
-    const showing = this.showing(view);
+  protected shown(view: Seen, l: TreeLayout): readonly StagePart[] {
+    const parts = partsAt(l, view.scene, view.state, this.lang);
+    // The handles refuse every showing on a scene of coins, so none is said or laid there.
+    const showing = isCoins(l) ? undefined : this.showing(view);
     return showing === undefined ? parts : shownSaid(parts, showing, this.lang);
   }
 
-  protected reach(view: Seen, l: Layout): readonly Target[] {
-    return targets(l, view.scene, view.state);
+  protected reach(view: Seen, l: TreeLayout): readonly Target[] {
+    return reachOf(l, view.scene, view.state);
   }
 
-  // A new state in another order lays the tree anew; any other keeps every node where it stands.
+  // A new state in another order lays the tree anew; any other keeps every node and every coin
+  // where it stands.
   protected turned(scene: boolean, state: boolean): void {
     const view = this.view;
+    const l = this.layout;
     if (!state || scene || view === undefined) return;
-    if (this.layout?.order !== orderOf(view.scene, view.state)) this.relay();
+    if (l === undefined || (!isCoins(l) && l.order !== orderOf(view.scene, view.state))) {
+      this.relay();
+    }
   }
 
   // The parts' labels are the interface's; the boxes stay where they were.
@@ -80,7 +86,7 @@ export class TreeDrawing extends ShowingPanelDrawing<
   // A tap's move played — the panel holds nothing chosen, and the rules refuse no target's move —,
   // and the part it acted on said as it stands; a tap the shell refuses, as on a widget failed,
   // says nothing.
-  protected entered(_view: Seen, _l: Layout, target: Target): void {
+  protected entered(_view: Seen, _l: TreeLayout, target: Target): void {
     const taken = this.surface.play(target.move);
     const view = this.view;
     const l = this.layout;
@@ -89,22 +95,33 @@ export class TreeDrawing extends ShowingPanelDrawing<
     this.lay();
   }
 
-  protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
+  protected draw(view: Seen, l: TreeLayout, cursor: string | undefined): Laid {
     const words = said(this.lang);
-    const state = shownFigures(l, view.scene, view.state);
-    const showing = this.showing(view);
-    const shown = showing === undefined ? undefined : shownLaid(l, view.scene, view.state, showing);
-    const run = outlined(
-      panelMarks(view.lesson, this.highlights, cursor, shown?.marks),
-      markBoxes(l, this.shown(view, l), showing),
-      new Set(l.nodes.keys()),
-    );
+    const state = figuresAt(l, view.scene, view.state);
+    const parts = this.shown(view, l);
+    const showing = isCoins(l) ? undefined : this.showing(view);
+    const shown =
+      showing === undefined || isCoins(l)
+        ? undefined
+        : shownLaid(l, view.scene, view.state, showing);
+    const marks = panelMarks(view.lesson, this.highlights, cursor, shown?.marks, view.scene);
+    const run = isCoins(l)
+      ? { marks, boxes: new Map(parts.map((part) => [part.id, part.box] as const)) }
+      : outlined(marks, markBoxes(l, parts, showing), new Set(l.nodes.keys()));
     return {
-      label: inWays(view.scene) ? words.panel : words.coins,
+      label: isCoins(l) ? words.coins : words.panel,
       keys: words.keys,
       figures: [
         ...l.figures.map((drawn) => this.figure(drawn)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
+        // Each holder's frame, in the shared look of holders, under its coins.
+        ...(isCoins(l) ? l.holders : [])
+          .filter((h) => h.figures.length > 0)
+          .map((h) => {
+            const frame = this.el("g", `holder ${h.holder.look}`, {});
+            frame.append(...h.figures.map((drawn) => this.figure(drawn)));
+            return frame;
+          }),
         ...state.figures.map((drawn) => this.figure(drawn)),
         ...state.stamps.map((stamp) => this.stamp(stamp)),
         // The faded nodes under the numbers and strokes laid on them.

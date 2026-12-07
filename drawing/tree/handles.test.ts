@@ -6,7 +6,7 @@
 // kind's, of the class solve, are refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
-import { type Move, orderOf, type Scene, type State } from "../../kinds/tree/kind.ts";
+import type { Move, Scene, State } from "../../kinds/tree/kind.ts";
 import file from "../../kinds/tree/tree.handles.json" with { type: "json" };
 import schema from "../../kinds/tree/tree.schema.json" with { type: "json" };
 import { Handles } from "../../shell/handles.ts";
@@ -19,10 +19,8 @@ import {
   vectorsWithStart,
 } from "../handles.fixture.ts";
 import { spec, treeHandles } from "./handles.ts";
-import { inWays, layout, unlaid } from "./layout.ts";
-import { isDrawn } from "./sample.ts";
+import { laidFor, partsAt } from "./modes.ts";
 import { answerShown, type Showing, waysShown } from "./showings.ts";
-import { partsOf } from "./shown.ts";
 import { folder, named } from "./vectors.fixture.ts";
 import { treeWidget } from "./widget.ts";
 
@@ -31,15 +29,15 @@ type Node = { readonly [keyword: string]: unknown };
 // A panel that lays nothing: its parts are those of the state at the test host's width.
 const stand = () =>
   new Stand<Scene, State, Move, Showing>(({ scene, state }) =>
-    inWays(scene)
-      ? partsOf(layout(scene, 640, orderOf(scene, state)), scene, state, "en")
-      : partsOf(unlaid(640, scene.order), scene, state, "en"),
+    partsAt(laidFor(scene, 640, state), scene, state, "en"),
   );
 const widget = () => treeWidget(stand);
 const opened = (params: Record<string, unknown>) => openStand(treeWidget, stand, params);
 const vectors = vectorsWithStart<Json, State, Move>(folder);
 // The vectors of the mode of ways: a scene of coins plays its moves by handles of their own.
-const ofWays = vectorsWithStart<Scene, State, Move>(folder).filter(({ vector }) => isDrawn(vector));
+const ofWays = vectorsWithStart<Scene, State, Move>(folder).filter(
+  ({ vector }) => !Object.hasOwn(vector.scene, "coins"),
+);
 const scene = (name: string): Json =>
   (vectors.find((v) => v.name === `${name}.json`)?.vector.scene ?? null) as Json;
 
