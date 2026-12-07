@@ -8,6 +8,7 @@
 // the pieces of the answer ringed and a piece laid faded over the hole, and the solver's lines
 // under the panel. Every mark lies inside its part or on its sides, and none changes a box.
 import { isObject } from "../../cores/json.js";
+import { CARD, type Lie } from "../../kinds/cells/card.js";
 import { graphState, type Move, type Scene } from "../../kinds/cells/kind.js";
 import { OPTION, type Options, optionPart } from "../../kinds/cells/options.js";
 import { directions } from "../../kinds/cells/path.js";
@@ -19,11 +20,13 @@ import { type Box, boxRound } from "../frame.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { allMarks, barLines, type Mark, type Shown, type Tutor } from "../solver.js";
-import { FLAT_SIZES, type FlatLayout } from "./flat.js";
+import { FLAT_SIZES, type FlatLayout, resultAt } from "./flat.js";
+import { MIRROR_PART, resultFigures, TURN_PART } from "./flatCard.js";
 import { cornerPill, pillFigures, pillHolds } from "./flatCount.js";
 import { coverFigures, slotBox } from "./flatCover.js";
 import { type CutsTold, optionCuts, tintFigures } from "./flatCuts.js";
 import { optionStrips, ROW_PAD } from "./flatOptions.js";
+import { optionPictures, type SheetDrawn } from "./flatPictures.js";
 import { type PiecesTold, piecesOf } from "./flatPieces.js";
 import { arrowPart, BOX_PART, boxArrowPart, PLAY_PART } from "./flatStrip.js";
 import { type Language, text } from "./text.js";
@@ -45,14 +48,16 @@ export interface Tried {
  * What the flat panel keeps of the tutor's showings at a version: the cells of the way of a goal,
  * numbered in turn from 1, and, where the way is that of an option's strip, the option tried; the
  * cells of the goal's answer, or the option that is the answer; the pieces of the answer, by their
- * parts, and the pieces laid faded over the hole; the parts of the sheet, tinted; and the solver's
- * answers with the showings asked of them.
+ * parts, and the pieces laid faded over the hole; the parts of the sheet, tinted; the card as the
+ * goal asks it to lie, laid faded beside it; and the solver's answers with the showings asked of
+ * them.
  */
 export interface FlatShowing extends PiecesTold, CutsTold {
   readonly way?: readonly number[];
   readonly tried?: Tried;
   readonly answer?: readonly number[];
   readonly key?: string;
+  readonly result?: Lie;
   readonly solver?: Tutor<State, Move>;
 }
 
@@ -95,8 +100,10 @@ function optionShown(
 ): FlatShowing | string {
   const { answer } = options;
   if (answer === undefined) return "no-goal";
-  // The answer among the copies of the options' cuts is the copy ringed; a cut has no way.
-  if (shown === "answer" && optionCuts(scene) !== undefined) return { key: answer.id };
+  // The answer among the copies of the options' cuts, or among the pictures of the card, is the
+  // copy or the picture ringed; neither has a way.
+  const copied = optionCuts(scene) !== undefined || optionPictures(scene) !== undefined;
+  if (shown === "answer" && copied) return { key: answer.id };
   if (optionStrips(scene) === undefined) return "no-position";
   const id = option ?? answer.id;
   if (typeof id !== "string" || !options.ids.includes(id)) return "not-an-option";
@@ -171,14 +178,15 @@ export function joined(earlier: FlatShowing, showing: FlatShowing): FlatShowing 
  * The parts a move acts on, on the flat panel: the cell chosen or stepped to, ▶ for the strip's
  * next arrow, for an arrow put its place on the strip and the arrow of Pip's box, the row of the
  * option tapped, the cells a figure is laid on or the cell it is lifted from, and the piece laid
- * over another and that piece, or of a part of the sheet laid over another the letter of each; a
- * count from an end acts on no part.
+ * over another and that piece, or of a part of the sheet laid over another the letter of each, ⟳
+ * for a turn of the card and the mirror for a mirror; a count from an end acts on no part.
  */
 export function moveParts(scene: Scene, move: Move): readonly string[] {
   const [name] = Object.keys(move);
   const held = (move as Record<string, unknown>)[name as string];
   if (name === OPTION) return typeof held === "string" ? [optionPart(held)] : [];
   const inner = (held ?? {}) as Record<string, unknown>;
+  if (name === CARD) return [inner.mirror === undefined ? TURN_PART : MIRROR_PART];
   if (name === "lay_on" && inner.part !== undefined) {
     const things = scene.sheet.things;
     return [inner.part, inner.on].flatMap((id) =>
@@ -336,7 +344,8 @@ function cellsOf(scene: Scene, id: string): readonly number[] {
  * on the strip's parts, ▶, Pip's box, the options' rows and the pieces, whose own figures would hide them: an outline on the
  * part's box, Pip's box a little out, a piece's on its slot and its letter, the solver's rings, the
  * row of the option tried and of the option that is the answer, ringed as the way and the answer
- * are, and a piece of the answer, ringed round its slot and its letter.
+ * are, and a piece of the answer, ringed round its slot and its letter. Apart from them, the card
+ * as the goal asks it to lie, faded beside the card, where nothing else lies.
  */
 export function shownFigures(
   scene: Scene,
@@ -347,6 +356,7 @@ export function shownFigures(
   readonly tints: readonly Drawn[];
   readonly under: readonly Drawn[];
   readonly over: readonly Drawn[];
+  readonly result: SheetDrawn;
 } {
   const { sheet } = scene;
   const size = FLAT_SIZES[l.device].number;
@@ -449,7 +459,13 @@ export function shownFigures(
   // A piece laid faded over the hole lies over the figures the learner laid there.
   const cover = coverFigures(asked.showing?.cover ?? [], l);
   const tints = tintFigures(asked.showing?.tints ?? [], l.cells);
-  return { tints, under: [...names, ...outlines, ...rings], over: [...cover, ...over] };
+  const lie = asked.showing?.result;
+  const beside = lie === undefined ? undefined : resultAt(scene, l);
+  const result =
+    lie === undefined || beside === undefined
+      ? { figures: [], stamps: [] }
+      : resultFigures(sheet, beside, lie);
+  return { tints, under: [...names, ...outlines, ...rings], over: [...cover, ...over], result };
 }
 
 /**

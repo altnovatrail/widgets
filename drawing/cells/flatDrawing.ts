@@ -3,7 +3,8 @@
 // the pieces under them, and what the state lays over them — the arrows put, the walkers, the
 // figures laid, a count's numbers, the ring of the cell or of the option chosen —; what the tutor
 // and a lesson's step show — the highlights, the cells' names, the way and the answer of a goal of
-// things, the parts of the sheet tinted, the solver's marks, and its lines under the panel —; the
+// things, the parts of the sheet tinted, the card as the goal lays it, faded beside the card, the
+// solver's marks, and its lines under the panel —; the
 // arrow of the strip or the piece chosen and the keys' cursor, marked over the panel; and the
 // learner's taps and keys as moves.
 // What lies where is worked out in flat.ts and the modules it names, what a touch means in
@@ -210,6 +211,8 @@ export class FlatDrawing
         ...over.stamps.map((stamp) => this.stamp(stamp)),
         ...over.figures.map((drawn) => this.figure(drawn)),
         ...shown.over.map((drawn) => this.figure(drawn)),
+        ...shown.result.figures.map((drawn) => this.figure(drawn)),
+        ...shown.result.stamps.map((stamp) => this.stamp(stamp)),
         ...this.marked(
           flatMarks(this.chosen?.arrow ?? null, cursor, picked?.piece.part),
           this.boxes(view, l),

@@ -648,6 +648,19 @@ body {
   fill: var(--ink);
   pointer-events: none;
 }
+/* The card as the goal asks it to lie, which the tutor lays beside the card: faded, in a dashed
+   frame of the solver's green, so that it reads as shown and never as the card. */
+.flat-result {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.flat-result-edge {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
 /* Paper on the flat panel: a cell it is folded off, the stage under a dashed outline; a part folded
    over, its back; a line it folds along, dashed across it. */
 .flat-paper-off {

@@ -391,6 +391,7 @@ const flat = {
               `the card ${["", "turned a quarter", "turned half round", "turned three quarters"][turn]}`,
             ]),
       ].join(", "),
+    result: (lie: string) => `the card as the goal asks, shown: ${lie}`,
     under: (letter: string) => (letter === "" ? "under a piece" : `under the piece ${letter}`),
     piece: (letter: string, squares: number) =>
       `${letter === "" ? "piece" : letter}, ${squares} ${squares === 1 ? "square" : "squares"}`,
@@ -469,6 +470,7 @@ const flat = {
               `карточка ${["", "повёрнута на четверть", "повёрнута на пол-оборота", "повёрнута на три четверти"][turn]}`,
             ]),
       ].join(", "),
+    result: (lie: string) => `карточка, как просит задача, показана: ${lie}`,
     under: (letter: string) => (letter === "" ? "под фигурой" : `под фигурой ${letter}`),
     piece: (letter: string, squares: number) =>
       `${letter === "" ? "фигура" : letter}, ${squares} ${counted(squares, "клетка", "клетки", "клеток")}`,

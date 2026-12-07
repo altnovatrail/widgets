@@ -6,9 +6,19 @@
 // way clock hands go, and a tap on the mirror shows the card as the mirror does. A turn plays as the
 // card turning about its centre, a mirror as the card turning over about its middle line along the
 // mirror, each in a piece's time. The parts follow the card: a square's box is the square it lies on.
-import { afterMove, CARD, type Edge, type Lie, lieOf, upright } from "../../kinds/cells/card.js";
+// The solver's result, the card as the goal's turn or mirror leaves it, lies faded beside the card.
+import {
+  afterMove,
+  CARD,
+  type CardAs,
+  cardAs,
+  type Edge,
+  type Lie,
+  lieOf,
+  upright,
+} from "../../kinds/cells/card.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
-import { cellName, type State } from "../../kinds/cells/sheet.js";
+import { cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { type Drawn, path, rect } from "../line/shapes.js";
@@ -17,6 +27,7 @@ import {
   aboutPoint,
   cellAt,
   isNode,
+  PICTURE_SIZES,
   placeMarks,
   placeOn,
   type SheetDrawn,
@@ -272,3 +283,88 @@ export const cardCentre = (sheet: Box): readonly [number, number] => [
   sheet.x + sheet.width / 2,
   sheet.y + sheet.height / 2,
 ];
+
+/**
+ * How the goal asks the card to lie, for the solver's showing of the result, or why there is none
+ * to show: the scene lies on the table, `not-seen-flat`; it has no goal, `no-goal`; its goal asks
+ * no turn or mirror of the card, `no-card`.
+ */
+export function resultShown(scene: Scene): { readonly result: Lie } | string {
+  if (scene.view !== "flat") return "not-seen-flat";
+  if (scene.goal === null) return "no-goal";
+  if (scene.goal.goal.name !== cardAs.name) return "no-card";
+  return { result: (scene.goal.options as CardAs).lie };
+}
+
+/** The part of the card the result shows, faded beside the card. */
+export const RESULT_PART = "result";
+
+/**
+ * The squares of the card a showing lays faded beside the card: at its side away from ⟳, past the
+ * mirror where it stands at that side, by the gap ⟳ keeps, as large as a picture's cells or as the
+ * room to the panel's edge allows, its middle level with the card's. No other part lies there, so
+ * nothing the learner taps is covered.
+ */
+export function resultCells(
+  laid: CardLaid,
+  sheet: Box,
+  n: number,
+  width: number,
+  on: Device,
+  edge: number,
+): readonly Box[] {
+  const s = CARD_SIZES[on];
+  const left = laid.turn.x > sheet.x;
+  const past = s.gap + (laid.mirror?.edge === (left ? "left" : "right") ? s.bar + s.off : 0);
+  const room = left ? sheet.x - past - edge : width - edge - (sheet.x + sheet.width + past);
+  const cell = Math.max(1, Math.min(PICTURE_SIZES[on].cell, Math.floor(room / n)));
+  const size = cell * n;
+  const x = left ? sheet.x - past - size : sheet.x + sheet.width + past;
+  const y = sheet.y + Math.round((sheet.height - size) / 2);
+  return Array.from({ length: n * n }, (_, i) => ({
+    x: x + (i % n) * cell,
+    y: y + Math.floor(i / n) * cell,
+    width: cell,
+    height: cell,
+  }));
+}
+
+/** The box round the squares of a card. */
+const aroundCells = (cells: readonly Box[]): Box => {
+  const [first, last] = [cells[0], cells.at(-1)];
+  if (first === undefined || last === undefined) return { x: 0, y: 0, width: 0, height: 0 };
+  return {
+    x: first.x,
+    y: first.y,
+    width: last.x + last.width - first.x,
+    height: last.y + last.height - first.y,
+  };
+};
+
+/**
+ * The card as the goal's lie leaves it, faded on its squares beside the card — its squares, tiles,
+ * dots and bands, and its signs — in a dashed frame of the solver's green.
+ */
+export function resultFigures(sheet: Sheet, cells: readonly Box[], lie: Lie): SheetDrawn {
+  const drawn = sheetFigures(sheet, cells, lie);
+  const faded = (look: string) => `${look} flat-result`;
+  const frame = aroundCells(cells);
+  return {
+    figures: [
+      ...drawn.figures.map((figure) => ({ ...figure, look: faded(figure.look) })),
+      rect("flat-result-edge", frame.x, frame.y, frame.width, frame.height, 2),
+    ],
+    stamps: drawn.stamps.map((stamp) => ({ ...stamp, look: faded(stamp.look) })),
+  };
+}
+
+/** The part of the card shown faded: its box the card's squares, its label how the goal lays it. */
+export function resultPart(cells: readonly Box[], lie: Lie, lang: Language): StagePart {
+  const w = flatWords(lang);
+  return {
+    id: RESULT_PART,
+    label: w.result(w.lie(lie.turn, lie.mirrored)),
+    look: "",
+    box: aroundCells(cells),
+  };
+}

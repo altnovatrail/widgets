@@ -3,17 +3,19 @@
 // the best path, each move's outcome, the distance and the graph's layers —; and the way and the
 // answer of a goal read off the scene with no search, on a sheet seen flat, the way of an option's
 // strip tried among them, and of a scene of pieces the pieces of the answer and a piece laid faded
-// over the hole, and the parts of the sheet tinted apart, as it is cut or as an option would cut it;
-// all of the class solve. And the switches
-// of the drawing and the eye's turn, of the class show, from the module of show handles. A new
-// operation of the registry comes with its handle here and in the file of handles, once the drawing
-// plays it: until then it stands in `UNDRAWN` of sample.ts, or, where the flat panel plays it by a
-// tap before its handle is written, in `UNHANDLED` there.
+// over the hole, the parts of the sheet tinted apart, as it is cut or as an option would cut it,
+// and the card as the goal turns or mirrors it, laid faded beside it; all of the class solve. And
+// the switches of the drawing and the eye's turn, of the class show, from the module of show
+// handles. A new operation of the registry comes with its handle here and in the file of handles,
+// once the drawing plays it: until then it stands in `UNDRAWN` of sample.ts, or, where the flat
+// panel plays it by a tap before its handle is written, in `UNHANDLED` there.
 import type { Json } from "../../cores/kind.js";
+import { CARD } from "../../kinds/cells/card.js";
 import type { Move } from "../../kinds/cells/kind.js";
 import { OPTION } from "../../kinds/cells/options.js";
 import type { Arguments } from "../../shell/widget.js";
 import { moveHandle, sceneHandle, solverHandle } from "../handles.js";
+import { resultShown } from "./flatCard.js";
 import { pieceShown } from "./flatCover.js";
 import { partsShown } from "./flatCuts.js";
 import { type Placed, placeShown } from "./flatShowing.js";
@@ -61,6 +63,10 @@ export const cellsHandles: readonly CellsHandle[] = [
   // The strip's two moves, an arrow put and the next arrow done, are a handle each.
   move("strip_fill", (args) => ({ strip: { fill: args as { readonly [name: string]: Json } } })),
   move("strip", () => ({ strip: {} })),
+  // The card's two moves, a turn of quarters and a mirror at an edge, are a handle each, by the
+  // names the lesson gives them.
+  move("turn", (args) => ({ [CARD]: { turn: "clockwise", ...args } as Json })),
+  move("mirror", (args) => ({ [CARD]: { mirror: args.edge as Json } })),
   // The tap on a task's option is the kind's own move, the option's ID under its member.
   move("option", (args) => ({ [OPTION]: args.id as Json })),
   showing("show_best_path", "best_path"),
@@ -71,6 +77,7 @@ export const cellsHandles: readonly CellsHandle[] = [
   placed("show_answer", "answer"),
   sceneHandle(spec("show_cover"), (scene, args) => pieceShown(scene, "cover", args.piece)),
   sceneHandle(spec("show_parts"), (scene, args, state) => partsShown(scene, state, args.option)),
+  sceneHandle(spec("show_result"), (scene) => resultShown(scene)),
   showNames,
   turnCamera,
 ];

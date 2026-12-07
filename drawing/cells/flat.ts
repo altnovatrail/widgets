@@ -15,6 +15,7 @@
 // the cuts' in flatCuts.ts, the card's in flatCard.ts, the pictures' in flatPictures.ts, the
 // paper's in flatPaper.ts, a walker's in flatFigure.ts, a wall's in flatWalls.ts, a count's in
 // flatCount.ts, a thing's in flatThings.ts, a piece's in flatPieces.ts.
+import type { Lie } from "../../kinds/cells/card.js";
 import { chosenOf } from "../../kinds/cells/choose.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { cellName, type State } from "../../kinds/cells/sheet.js";
@@ -32,6 +33,8 @@ import {
   cardOf,
   cardParts,
   cardShown,
+  resultCells,
+  resultPart,
 } from "./flatCard.js";
 import { countedAt, countFigures } from "./flatCount.js";
 import {
@@ -415,7 +418,8 @@ export function flatShown(
  * that covers it or that the tutor shows over it, and the part the tutor tints it in; each thing by
  * the part a key names, its box its cell's, its look what its part is laid over; each side a tap
  * cuts, by its name, its look that it is cut; then the strip's parts, the options' rows or copies —
- * a copy's look that the tutor shows it the answer —, the walkers and the pieces, as the panel
+ * a copy's look that the tutor shows it the answer —, the card the tutor shows faded as the goal
+ * lays it, the walkers and the pieces, as the panel
  * holds them.
  */
 export function flatParts(
@@ -424,7 +428,7 @@ export function flatParts(
   l: FlatLayout,
   lang: Language,
   held: Held = HELD_NONE,
-  told?: PiecesTold & CutsTold & { readonly key?: string },
+  told?: PiecesTold & CutsTold & { readonly key?: string; readonly result?: Lie },
 ): readonly StagePart[] {
   const { sheet } = scene;
   const w = flatWords(lang);
@@ -461,6 +465,8 @@ export function flatParts(
       };
     });
   const cells = l.card === null ? sheetParts() : cardParts(scene, state, l.cells, l.card, lang);
+  const lie = told?.result;
+  const result = lie === undefined ? undefined : resultAt(scene, l);
   const laidOn = partLaidLook(scene, state, lang);
   const things = laidThings(sheet, l.cells).map(
     (t): StagePart => ({
@@ -484,7 +490,15 @@ export function flatParts(
       : optionsParts(offered, l.options, chosenRow(scene, state), lang)),
     ...(l.copies === null ? [] : copiesParts(scene, state, l.copies, lang, told?.key)),
     ...(l.pictures === null ? [] : picturesParts(scene, state, l.pictures, lang, told?.key)),
+    ...(result === undefined || lie === undefined ? [] : [resultPart(result, lie, lang)]),
     ...walkerParts(sheet, walkersOf(scene, state), l.cells, l.thing, lang),
     ...(l.pieces === null ? [] : piecesParts(scene, state, l.pieces, lang, held, told)),
   ];
+}
+
+/** The squares of the card the solver's result lays faded beside it; none where there is no card. */
+export function resultAt(scene: Scene, l: FlatLayout): readonly Box[] | undefined {
+  return l.card === null
+    ? undefined
+    : resultCells(l.card, l.sheet, scene.sheet.cols, l.width, l.device, FLAT_SIZES[l.device].edge);
 }

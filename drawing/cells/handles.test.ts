@@ -5,7 +5,9 @@
 // are read off a scene seen flat, and refused on the table, as the eye's turn is on the flat panel;
 // a task's option is chosen by its handle and its strip tried by the way's; a piece, or a part of
 // the sheet, is laid over another, the parts of the sheet are tinted and the copy of the answer's
-// cut is ringed; and on a task's scene in child mode every handle of the class solve is refused.
+// cut is ringed; the card is turned and mirrored, the picture of the answer ringed and the card
+// laid as the goal asks; and on a task's scene in child mode every handle of the class solve is
+// refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
@@ -102,6 +104,12 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const parts = Object.keys(inner);
   // The strip's next arrow is the handle of its name, an arrow put the handle of its part.
   if (operation === "strip" && parts.length === 0) return { name: "strip", args: {} };
+  // The card's turn takes its quarters alone, its mirror the edge.
+  if (operation === "card") {
+    const { turn, mirror, ...rest } = inner;
+    if (mirror !== undefined) return { name: "mirror", args: { edge: mirror, ...rest } };
+    return turn === "clockwise" ? { name: "turn", args: rest } : { name: "", args: {} };
+  }
   if (operation === "paper" || operation === "polyomino" || operation === "strip") {
     // A move of paper, of a figure or of the strip that is not one of its parts no handle makes.
     if (parts.length !== 1) return { name: "", args: {} };
@@ -162,13 +170,11 @@ describe("the arguments of the handles of cells", () => {
     const moveHandles = cellsHandles.filter(
       (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),
     );
-    // Every move the drawing plays has its handle, the tap on a task's option the last of them,
-    // but the card's, whose handles come with its showings.
-    expect(UNHANDLED).toEqual(["card"]);
+    // Every move the drawing plays has its handle, the tap on a task's option the last of them.
+    expect(UNHANDLED).toEqual([]);
     expect(moveHandles.map((handle) => handle.name)).toEqual([
       ...operations.filter(
-        (name) =>
-          name !== "paper" && name !== "polyomino" && name !== "rectangle" && name !== "strip",
+        (name) => !["paper", "polyomino", "rectangle", "strip", "card"].includes(name),
       ),
       "rectangle",
       "polyomino_lay",
@@ -177,6 +183,8 @@ describe("the arguments of the handles of cells", () => {
       "paper_punch",
       "strip_fill",
       "strip",
+      "turn",
+      "mirror",
       "option",
     ]);
   });
@@ -210,6 +218,7 @@ describe("the handles of cells through the shell", () => {
       count_from: { end: "left" },
       lay_on: { piece: "a" },
       strip_fill: { at: 1, arrow: "up" },
+      mirror: { edge: "right" },
       option: { id: "a" },
       turn_camera: { place: "above" },
     };
@@ -528,6 +537,52 @@ describe("the handles of cells through the shell", () => {
     ]);
     const table = await opened({ scene: written("cutting-ways-zigzag-shape") as Json });
     expect(await table.call("show_parts", {}, 0)).toMatchObject({ reason: "not-seen-flat" });
+  });
+
+  test("turn and mirror the card by their handles, ring the picture of the answer and lay the card as the goal asks", async () => {
+    const scene = (name: string) => vector(`mirror-and-turn-${name}.json`).scene as unknown as Json;
+    expect(vectors.map((v) => v.name)).toContain("mirror-and-turn-fork.json");
+    const fork = await opened({ scene: scene("fork") });
+    // The fork's two options: a half turn in one move, and the mirror at the right.
+    expect(await fork.call("turn", { quarters: 2 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { card: { turn: 2, mirrored: false } },
+    });
+    expect(await fork.call("mirror", { edge: "right" }, 1)).toMatchObject({
+      outcome: "done",
+      state: { card: { turn: 2, mirrored: true } },
+    });
+    expect(await fork.call("turn", {}, 2)).toMatchObject({
+      state: { card: { turn: 3, mirrored: true } },
+    });
+    // The scene's mirror stands at the right: another edge is refused, as more quarters are.
+    expect(await fork.call("mirror", { edge: "bottom" }, 3)).toMatchObject({ reason: "no-mirror" });
+    expect(await fork.call("mirror", {}, 3)).toMatchObject({ reason: "bad-arguments" });
+    expect(await fork.call("turn", { quarters: 4 }, 3)).toMatchObject({ reason: "bad-arguments" });
+    expect(await fork.call("show_answer", {}, 3)).toMatchObject({ outcome: "done" });
+    expect(await fork.call("show_result", {}, 3)).toMatchObject({ outcome: "done" });
+    expect(await fork.call("show_way", {}, 3)).toMatchObject({ reason: "no-position" });
+    expect(fork.stand().shown.map((s) => s.showing)).toEqual([
+      { key: "b" },
+      { result: { turn: 0, mirrored: true } },
+    ]);
+    // The riddle's mirror below lays the card mirrored and half turned; the key's quarter, turned.
+    for (const [name, result] of [
+      ["riddle", { turn: 2, mirrored: true }],
+      ["key", { turn: 1, mirrored: false }],
+    ] as const) {
+      const widget = await opened({ scene: scene(name) });
+      expect(await widget.call("show_result", {}, 0)).toMatchObject({ outcome: "done" });
+      expect(widget.stand().shown[0]?.showing, name).toEqual({ result });
+    }
+    // No goal, a goal that asks the card no lie, and a card on the table show none.
+    const { goal: _, ...open } = scene("fork") as Record<string, Json>;
+    const loose = await opened({ scene: open });
+    expect(await loose.call("show_result", {}, 0)).toMatchObject({ reason: "no-goal" });
+    const things = await opened({ scene: vector("positions-key.json").scene as unknown as Json });
+    expect(await things.call("show_result", {}, 0)).toMatchObject({ reason: "no-card" });
+    const table = await opened({ scene: written("mirror-and-turn-four-part-card-mirror") as Json });
+    expect(await table.call("show_result", {}, 0)).toMatchObject({ reason: "not-seen-flat" });
   });
 
   test("show the solver's answers at a state that shows a count, as at the state without it", async () => {

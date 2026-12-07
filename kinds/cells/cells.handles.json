@@ -462,6 +462,41 @@
       "class": "solve"
     },
     {
+      "name": "turn",
+      "description": "Turn the card on the table so many quarters the way clock hands go, about its middle, in one move, as the learner's taps on ⟳ do a quarter each, or a fork's option a half turn: every colour, dot, band and sign goes along. Only where the scene allows the card; refused on another number of quarters. The learner can undo it.",
+      "inputSchema": {
+        "description": "The quarters to turn; nothing else.",
+        "type": "object",
+        "properties": {
+          "quarters": {
+            "description": "Quarter turns clockwise in the one move, 2 a half turn; 1 where left out.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "mirror",
+      "description": "Show the card as a mirror at one of its edges shows it, as the learner's tap on the mirror does: at the left or the right, left and right change and top and bottom stay; at the top or the bottom, top and bottom change. Only where the scene allows the card; where the scene stands its own mirror, at that edge alone, refused at another. The learner can undo it.",
+      "inputSchema": {
+        "description": "The edge the mirror stands at.",
+        "type": "object",
+        "properties": {
+          "edge": {
+            "description": "The card's edge, as the part mirror names the scene's own.",
+            "enum": ["top", "right", "bottom", "left"]
+          }
+        },
+        "required": ["edge"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "option",
       "description": "Choose an option of the task, as the learner's tap on its row or on its piece does, the answer to which of the options leads to the goal: the row or the piece chosen is ringed, another takes its place, and the option chosen again is let go. It plays no option's strip: show_way tries one. Only where the scene has options; refused on an ID no option has. The learner can undo it.",
       "inputSchema": {
@@ -540,7 +575,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, its slot and its letter; on a task's options of cuts, round the copy of the option whose cut the goal asks. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
+      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, its slot and its letter; on a task's options of cuts, round the copy of the option whose cut the goal asks; on a task's options of pictures of the card, round the picture of the option the goal asks, its card and its letter. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -580,6 +615,16 @@
             "maxLength": 12
           }
         },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_result",
+      "description": "Show beside the card, faded in a dashed green frame, the card as the turn or the mirror the goal asks leaves it, every colour, dot and sign where it goes, so that the learner compares the pictures with it; the card itself does not move. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no turn or mirror of the card, and on a sheet that lies on the table.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
         "unevaluatedProperties": false
       },
       "class": "solve"

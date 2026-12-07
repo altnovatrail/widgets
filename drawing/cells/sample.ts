@@ -149,7 +149,7 @@ export const FLAT_OPTIONS: readonly string[] = ["strip", "polyomino", "cut"];
  * operation, or `option`, the tap on a task's option. Until each has its handle, the handles' tests
  * leave out every vector whose scene takes such a move.
  */
-export const UNHANDLED: readonly string[] = ["card"];
+export const UNHANDLED: readonly string[] = [];
 
 /** The operations whose move a tap on a cell of the flat panel makes before a piece's lay. */
 const CELL_TAPS: readonly string[] = ["choose", "step"];
