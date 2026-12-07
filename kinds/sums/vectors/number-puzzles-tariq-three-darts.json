@@ -1,0 +1,95 @@
+{
+  "description": "The task number-puzzles-tariq-three-darts: three darts at rings of 5, 3 and 1, darts sharing a ring allowed; 10, the task's key, the one option no three darts make; its key and traps laid as the options.",
+  "scene": {
+    "targets": [
+      {
+        "id": "tariq",
+        "label": "Tariq",
+        "rings": [5, 3, 1]
+      }
+    ],
+    "options": [3, 7, 10, 11, 15],
+    "goal": {
+      "impossible": 3
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "darts": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "throw": {
+            "board": "tariq",
+            "ring": 1
+          }
+        },
+        "state": {
+          "darts": {
+            "tariq": [1]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "throw": {
+            "board": "tariq",
+            "ring": 3
+          }
+        },
+        "state": {
+          "darts": {
+            "tariq": [1, 3]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "throw": {
+            "board": "tariq",
+            "ring": 3
+          }
+        },
+        "state": {
+          "darts": {
+            "tariq": [1, 3, 3]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "darts": {
+            "tariq": [1, 3, 3]
+          },
+          "chosen": 10
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "board": "board-tariq",
+      "darts": 3,
+      "options": [3, 7, 10, 11, 15],
+      "made": [[1, 1, 1], [1, 1, 5], null, [1, 5, 5], [5, 5, 5]]
+    }
+  }
+}

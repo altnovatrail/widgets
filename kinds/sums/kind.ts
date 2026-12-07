@@ -4,9 +4,12 @@
 // a second place leaves the first. A tap on a card with no place chosen chooses it, choose, the
 // guess of a riddle, another card moving the choice and the one chosen letting it go. A fork's
 // option supposes a number in a place, suppose, which the next move takes away. Undo is the
-// shell's. The goal value asks the number on the "?", the goal fill the figure filled.
+// shell's. The goal value asks the number on the "?", the goal fill the figure filled. On a
+// target, a dart is thrown into a ring, throw, and an option chosen, choose; its goals ask a
+// board's score, the total the darts cannot make, or the board that scores the most or the fewest.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
+import { optionOf, playTarget, targetMoves, targetState } from "./darts.js";
 import { type Spot, toFill } from "./figure.js";
 import { readScene, type Scene } from "./scene.js";
 
@@ -21,23 +24,27 @@ export type Supposed = {
 /**
  * Where the scene has Pip's box: the number in each place filled, by its part, in the places'
  * order, so that two orders of the same fills are one JSON; the card chosen, by its number, or
- * null; and the number supposed, only while a supposition stands. A scene with no box plays
- * nothing, and its state is {}.
+ * null; and the number supposed, only while a supposition stands. On a target: the rings of the
+ * darts thrown, by the board's ID, ascending, where the scene throws any; and the option chosen,
+ * where it has options. A scene that plays nothing has the state {}.
  */
 export type State = {
   readonly filled?: { readonly [place: string]: number };
+  readonly darts?: { readonly [board: string]: readonly number[] };
   readonly chosen?: number | null;
   readonly supposed?: Supposed;
 };
 
 /**
- * A number of the box put into a place, by the place's part; a card chosen by its number; or a
- * number supposed in a place, a fork's option.
+ * A number of the box put into a place, by the place's part; a card, or an option of a target,
+ * chosen by its number; a number supposed in a place, a fork's option; or a dart thrown into a
+ * ring of a board, by its ID, the ring from 1, the centre.
  */
 export type Move =
   | { readonly fill: { readonly at: string; readonly number: number } }
   | { readonly choose: number }
-  | { readonly suppose: Supposed };
+  | { readonly suppose: Supposed }
+  | { readonly throw: { readonly board: string; readonly ring: number } };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
@@ -169,14 +176,15 @@ function suppose(scene: Scene, state: State, value: unknown): Played<State> {
   return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state), supposed) };
 }
 
-const moveNames = ["fill", "choose", "suppose"] as const;
+const moveNames = ["fill", "choose", "suppose", "throw"] as const;
 
 function play(scene: Scene, state: State, played: Move): Played<State> {
   const m: unknown = played;
   if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
   const named = moveNames.find((name) => Object.hasOwn(m, name));
   if (named === undefined) return refuse("not-a-move");
-  if (scene.box === null) return refuse("op-not-in-scene");
+  if (scene.targets !== null) return playTarget(scene, state, named, played);
+  if (scene.box === null || named === "throw") return refuse("op-not-in-scene");
   if (named === "fill") return fill(scene, state, m.fill);
   if (named === "suppose") return suppose(scene, state, m.suppose);
   if (typeof m.choose !== "number") return refuse("not-a-move");
@@ -191,6 +199,12 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
 function meets(scene: Scene, state: State): boolean {
   const goal = scene.goal;
   if (goal === null) return false;
+  // A board the goal names is mapped to the task's option by its label, outside the widget: no
+  // state of a target meets it.
+  if (goal.asks === "most" || goal.asks === "fewest") return false;
+  if (goal.asks === "score" || goal.asks === "impossible") {
+    return optionOf(scene, state) === goal.answer;
+  }
   const filled = filledOf(scene, state);
   if (goal.asks === "fill") {
     return [...goal.filling].every(([index, number]) => filled.get(index) === number);
@@ -203,7 +217,7 @@ function meets(scene: Scene, state: State): boolean {
  * The kind sums with its limits of states and of work. It refuses what is no move, not-a-move; a
  * move on a scene with no box, op-not-in-scene; a place the figure lacks, no-place, or one it gives
  * a number, given; a number the box lacks, not-in-box; and, in a pool, a choice or a supposition of
- * a number whose every card is in another place, used.
+ * a number whose every card is in another place, used. On a target, what `playTarget` refuses.
  */
 export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -212,19 +226,20 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
 
     read: (input: unknown): Read<Scene> => readScene(input),
 
-    start: (scene: Scene): State => stateOf(scene, new Map(), null),
+    start: (scene: Scene): State =>
+      scene.targets === null ? stateOf(scene, new Map(), null) : targetState(scene, [], null),
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play,
 
     // The fills of the "?" with each number of the box but the one there, the choice of each
     // number, and, from the start, the supposition on the "?" of each number but the one supposed,
-    // a fork's options: every fill of
-    // every place would make the box's numbers and one more to the power of the places to fill,
-    // past the limits on a wall of three rows. A goal's key is read off the scene by the core of
-    // constraints, so the graph serves a hint towards the "?" alone, and finds the learner's state
-    // after a fork's option.
+    // a fork's options: every fill of every place would make the box's numbers and one more to the
+    // power of the places to fill, past the limits on a wall of three rows. A goal's key is read
+    // off the scene by the core of constraints, so the graph serves a hint towards the "?" alone,
+    // and finds the learner's state after a fork's option. On a target, every throw and choice.
     moves(scene: Scene, state: State): readonly Move[] {
+      if (scene.targets !== null) return targetMoves(scene, state);
       const numbers = [...new Set(scene.box ?? [])];
       const filled = filledOf(scene, state);
       // In a pool a card in a place is chosen nowhere else.
@@ -255,9 +270,12 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
     asks: (scene: Scene): Ask<State> => {
       const goal = scene.goal;
       if (goal === null) return { key: "fewest" };
-      return goal.asks === "value"
-        ? { key: "value", value: goal.answer, witness: goal.witness }
-        : { key: "values", values: [...goal.filling.values()], witness: goal.witness };
+      if (goal.asks === "most" || goal.asks === "fewest") {
+        return { key: "parts", parts: [goal.board], witness: goal.witness };
+      }
+      return goal.asks === "fill"
+        ? { key: "values", values: [...goal.filling.values()], witness: goal.witness }
+        : { key: "value", value: goal.answer, witness: goal.witness };
     },
   };
 }

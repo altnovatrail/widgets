@@ -2,7 +2,8 @@
 // the "?" — a wall of number bricks, every brick above the bottom row the sum of the two under it,
 // or a magic triangle or cross of circles, each line's numbers adding up to its sum —; Pip's box of
 // number cards, which a tap puts into a place or chooses, perhaps a pool of cards each to use once;
-// and at most one goal, answered on the core of constraints as the scene is read.
+// or a target of darts on one to four boards, with the options a task offers; and at most one goal,
+// answered on the core of constraints, or read off the boards, as the scene is read.
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import type { Rule, Spot } from "./figure.js";
@@ -17,6 +18,13 @@ import {
   slotPart,
   tagPart,
 } from "./magic.js";
+import {
+  type Board,
+  readOptions,
+  readTargetGoal,
+  readTargets,
+  type TargetGoal,
+} from "./targets.js";
 import {
   type Brick,
   bricksOf,
@@ -48,15 +56,24 @@ export interface Scene {
   readonly places: readonly Spot[];
   /** The figure's rules: each brick above the bottom row, or each line. */
   readonly rules: readonly Rule[];
-  /** The magic figure, or null where the figure is a wall. */
+  /** The magic figure, or null where the figure is a wall or a target. */
   readonly magic: Magic | null;
+  /** The target's boards, or null where the figure is a wall or a magic figure. */
+  readonly targets: readonly Board[] | null;
+  /** The options a task offers beside a target, in the order it shows them; null where none. */
+  readonly options: readonly number[] | null;
+  /**
+   * The darts thrown at the target's one board, the number the goal impossible names; 0 where the
+   * scene throws none.
+   */
+  readonly throws: number;
   /** The "?", by its index among the places, or null where the figure asks none. */
   readonly asked: number | null;
   /** Pip's box, its numbers in the order it shows them, a number perhaps twice; null where none. */
   readonly box: readonly number[] | null;
   /** Whether the box is a pool of cards, each to go into one place. */
   readonly once: boolean;
-  readonly goal: Goal | null;
+  readonly goal: Goal | TargetGoal | null;
 }
 
 const brickMessage = `a whole number from 0 to ${maxNumber}, null or "?"`;
@@ -227,17 +244,23 @@ function readOnce(input: Record<string, unknown>, errors: SceneError[]): boolean
 function readFigure(
   input: Record<string, unknown>,
   errors: SceneError[],
-): Pick<Scene, "places" | "rules" | "magic"> | undefined {
-  const named = ["wall", "magic"].filter((name) => Object.hasOwn(input, name));
+): Pick<Scene, "places" | "rules" | "magic" | "targets"> | undefined {
+  const named = ["wall", "magic", "targets"].filter((name) => Object.hasOwn(input, name));
   if (named.length !== 1) {
-    errors.push({ path: "", message: 'one figure, "wall" or "magic"' });
+    errors.push({ path: "", message: 'one figure, "wall", "magic" or "targets"' });
     return undefined;
   }
   if (named[0] === "wall") {
     const bricks = readWall(input.wall, errors);
     return bricks === undefined
       ? undefined
-      : { places: bricks, rules: wallRules(bricks), magic: null };
+      : { places: bricks, rules: wallRules(bricks), magic: null, targets: null };
+  }
+  if (named[0] === "targets") {
+    const boards = readTargets(input.targets, errors);
+    return boards === undefined
+      ? undefined
+      : { places: [], rules: [], magic: null, targets: boards };
   }
   const read = readMagic(input.magic, errors);
   if (read === undefined) return undefined;
@@ -249,7 +272,23 @@ function readFigure(
       head: null,
     }),
   );
-  return { places: read.slots, rules, magic: read.magic };
+  return { places: read.slots, rules, magic: read.magic, targets: null };
+}
+
+/**
+ * Pip's box beside a wall or a magic figure, the options beside a target: each the other figure
+ * refuses: whether the member stands beside the other, with its error added.
+ */
+function astray(name: "box" | "options", targets: boolean, errors: SceneError[]): boolean {
+  if ((name === "options") === targets) return false;
+  errors.push({
+    path: `/${name}`,
+    message:
+      name === "box"
+        ? "Pip's box only beside a wall or a magic figure"
+        : "options only beside a target",
+  });
+  return true;
 }
 
 /** What the goals and a supposition read of a scene. */
@@ -266,25 +305,47 @@ export const figureOf = (scene: Scene): Figure => ({
  * second "?", a given brick that is not the sum of the two given under it, a line all given that
  * does not add up to its sum, a goal that asks a place other than the "?", a figure that tells the
  * "?" no number or two, or that has no filling or two where the goal fills it, a try the rule
- * cannot fill the wall from, and a box that lacks a number a goal's state needs; as the schema
- * does, a goal or a pool with no box.
+ * cannot fill the wall from, and a box that lacks a number a goal's state needs; on a target, two
+ * boards of one ID, a score of a board with no darts, darts thrown beside more than one board or
+ * with no options, options that leave the darts not exactly one total they cannot make or that
+ * lack the answer, and a tie for the most or the fewest; as the schema does, a goal or a pool with
+ * no box beside a wall or a magic figure, a box beside a target and options beside a wall or a
+ * magic figure.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   if (!isObject(input)) return { ok: false, errors: [{ path: "", message: "an object" }] };
-  object(input, "", errors, [], ["wall", "magic", "box", "once", "goal"]);
+  object(input, "", errors, [], ["wall", "magic", "targets", "box", "once", "options", "goal"]);
   const figure = readFigure(input, errors);
-  const box = input.box === undefined ? null : readBox(input.box, errors);
+  // Beside no one figure, the box and the options are read as they stand, with no figure to refuse.
+  const targets = figure === undefined ? null : figure.targets !== null;
+  const box =
+    input.box === undefined || (targets !== null && astray("box", targets, errors))
+      ? null
+      : readBox(input.box, errors);
+  const options =
+    input.options === undefined || (targets !== null && astray("options", targets, errors))
+      ? null
+      : readOptions(input.options, errors);
   const once = readOnce(input, errors);
-  if (figure === undefined || box === undefined || once === undefined || errors.length > 0) {
+  if (
+    figure === undefined ||
+    box === undefined ||
+    options === undefined ||
+    once === undefined ||
+    errors.length > 0
+  ) {
     return { ok: false, errors };
   }
-  const read = { ...figure, box, once };
+  const read = { ...figure, box, once, options };
   const goal =
     input.goal === undefined
       ? null
-      : readGoal(input.goal, { ...read, magic: figure.magic !== null }, errors);
+      : figure.targets === null
+        ? readGoal(input.goal, { ...read, magic: figure.magic !== null }, errors)
+        : readTargetGoal(input.goal, { boards: figure.targets, options }, errors);
   if (goal === undefined) return { ok: false, errors };
   const asked = figure.places.findIndex((spot) => spot.holds === "?");
-  return { ok: true, scene: { ...read, asked: asked < 0 ? null : asked, goal } };
+  const throws = goal?.asks === "impossible" ? (goal.witness.darts as number) : 0;
+  return { ok: true, scene: { ...read, asked: asked < 0 ? null : asked, goal, throws } };
 }

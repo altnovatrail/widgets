@@ -1,0 +1,74 @@
+{
+  "description": "The task number-puzzles-darts-score: rings of 6, 3 and 1 from the centre, two darts in the ring of 3 and one in the ring of 1; 7, the task's key; its key and traps laid as the options.",
+  "scene": {
+    "targets": [
+      {
+        "id": "a",
+        "rings": [6, 3, 1],
+        "hits": [2, 2, 3]
+      }
+    ],
+    "options": [3, 4, 6, 7, 10],
+    "goal": {
+      "score": "a"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "chosen": 7
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "chosen": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "board": "board-a",
+      "darts": ["board-a-dart-1", "board-a-dart-2", "board-a-dart-3"],
+      "each": [3, 3, 1]
+    }
+  }
+}

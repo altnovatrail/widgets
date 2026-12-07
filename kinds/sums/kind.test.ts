@@ -132,7 +132,9 @@ describe("the scene", () => {
 
   test("refuses with a path for each error", () => {
     expect(errorsOf(null)).toEqual([{ path: "", message: "an object" }]);
-    expect(errorsOf({})).toEqual([{ path: "", message: 'one figure, "wall" or "magic"' }]);
+    expect(errorsOf({})).toEqual([
+      { path: "", message: 'one figure, "wall", "magic" or "targets"' },
+    ]);
     expect(errorsOf({ wall: [[1]] })).toEqual([
       { path: "/wall", message: "an array of 2 to 3 items" },
     ]);
@@ -293,7 +295,7 @@ describe("the moves", () => {
       { fill: null },
       { choose: "3" },
       { choose: 3, fill: fill("brick-1-2", 3) },
-      { throw: 1 },
+      { jump: 1 },
     ]) {
       expect(refusal(scene, start, move)).toBe("not-a-move");
     }
@@ -442,7 +444,7 @@ describe("the magic figures", () => {
         ...more,
       });
     expect(errorsOf({ wall, magic: fork.magic })).toEqual([
-      { path: "", message: 'one figure, "wall" or "magic"' },
+      { path: "", message: 'one figure, "wall", "magic" or "targets"' },
     ]);
     expect(magic({})).toEqual([
       { path: "/magic", message: 'one of "sum", every line\'s, and "sums", each line\'s' },
@@ -815,7 +817,7 @@ describe("the schema", () => {
     for (const move of sums.moves(scene, state)) expect(moveValid(move)).toBe(true);
     expect(moveValid({ fill: { at: "brick-1-2", number: 3 }, choose: 3 })).toBe(false);
     expect(moveValid({ fill: { at: "brick-1-2" } })).toBe(false);
-    expect(moveValid({ choose: 21 })).toBe(false);
+    expect(moveValid({ choose: 81 })).toBe(false);
     const figure = read(fork);
     const supposed = play(figure, sums.start(figure), suppose("slot-2", 4));
     expect(stateValid(supposed)).toBe(true);
@@ -828,7 +830,7 @@ describe("the schema", () => {
     expect(keyValid(3)).toBe(true);
     expect(keyValid([5, 7, 12])).toBe(true);
     expect(keyValid([])).toBe(false);
-    expect(keyValid(21)).toBe(false);
+    expect(keyValid(81)).toBe(false);
     expect(keyValid("unreachable")).toBe(false);
   });
 });

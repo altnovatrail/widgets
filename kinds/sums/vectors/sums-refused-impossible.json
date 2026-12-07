@@ -1,0 +1,26 @@
+{
+  "description": "Options of which two totals cannot be made by two darts at rings of 5, 2 and 1 — 8 and 9 — are refused at the options.",
+  "scene": {
+    "targets": [
+      {
+        "id": "a",
+        "rings": [5, 2, 1]
+      }
+    ],
+    "options": [3, 8, 9],
+    "goal": {
+      "impossible": 2
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options",
+        "message": "exactly one option the darts cannot make: 8, 9 are"
+      }
+    ]
+  }
+}

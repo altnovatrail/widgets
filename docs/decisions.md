@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R219.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R220.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4938,3 +4938,21 @@
 - `show_answer` of `grown` refused as having no number — the tutor's walkthrough of step 2 shows the rides to tap.
 
 — *Consequence:* `kinds/tree/tree.handles.json`; `kinds/tree/kind.test.ts`; `drawing/tree/handles.ts`; `drawing/tree/showings.ts`; `drawing/tree/shown.ts`; `drawing/tree/marks.ts`; `drawing/tree/text.ts`; `drawing/tree/treeDrawing.ts`; `drawing/tree/widget.ts`; `drawing/tree/style.css`; `drawing/tree/sample.ts`; `drawing/tree/play.engines.ts`; their tests, `drawing/tree/handles.test.ts`, `drawing/tree/showings.test.ts`, `drawing/tree/marks.test.ts`, `drawing/tree/sample.test.ts`, `drawing/tree/widget.test.ts` and `drawing/tree/engines.test.ts`; `template/tree-ways.engines.test.ts`; `docs/architecture.md`.
+
+## The targets of `sums`
+
+**R219. A target of darts is the third figure of `sums`, `{"targets": [{"id", "label", "rings", "hits"}]}`: 1 to 4 boards, each an ID with no hyphen, a label where boards are compared, 2 or 3 ring scores from the centre out, 1 to 4 darts given by ring from 1; `options`, 2 to 6 whole numbers, only beside a target, as Pip's box stands only beside a wall or a magic figure. Parts are `board-<id>`, `board-<id>-ring-<n>`, `board-<id>-dart-<n>`, `board-<id>-total` and `option-<n>`. The darts thrown are the number the goal `{"impossible": n}` names, at the scene's one board, which has none given, beside options: `{"throw": {"board", "ring"}}` lands one, refused `no-board`, `no-ring`, `no-dart`, and `op-not-in-scene` where the goal names none; the state holds `"darts": {"<id>": [rings ascending]}` and, beside options, `"chosen"`, which `{"choose": n}` sets. `score` is a board's darts' scores added, read off them; `impossible` asks the core of constraints, for each option, for darts that make it — a variable a dart, its values the ring scores, a constraint `sum` — and refuses options that leave not exactly one; either is a key `value`, met where its option is chosen. `most` and `fewest` are the board's part, the key `parts`, read off the scores, a tie refused, every board labelled, no options beside them and no state meeting them. The schema is 1.2.**
+
+- **The darts thrown named by the goal.** The brief throws "up to the darts the scene names" only to list what darts can score, which the goal `impossible` asks; its number is the count, so no second member has to agree with it.
+- **A score read off, a total that cannot be made on the core.** A board's score adds numbers the scene gives, with no clue to answer, as `bars` counts parts; which total no darts make is an answer from clues, each dart a variable, so the core finds it, and its first darts for each option are the witness `show_totals` reads.
+- **A board compared by its part.** The key keeps the widget's IDs; the task's option names the board by its label, which the scene then needs on every board.
+
+— *Why:* spec's brief of the lesson of number puzzles sets out the target, its parts, `throw`, the four goals and their keys; the topic's eight targets — three scores, three totals that cannot be made, a most and a fewest — need no more, and `options` holds each task's numbers as the topic gives them.
+
+- the options as Pip's box — a box's cards go into places, and `not-in-box` and `used` would read a total as a card;
+- a member of a board that names the darts to throw — a count beside the goal's, which could disagree;
+- throws at every board with no darts given — four boards of four darts would make 35 to the fourth states, past the kind's limit;
+- a board's score on the core — a sum of numbers given asks no clue, and the darts' scores show the adding;
+- the label as the key of `most` — the mapping of a part to a text option is the format's, and a label may repeat where a part cannot.
+
+— *Consequence:* `kinds/sums/`; `docs/architecture.md`; `run/QUESTIONS.md`.

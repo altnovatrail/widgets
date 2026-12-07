@@ -1,0 +1,62 @@
+{
+  "description": "What the kind refuses of a target as it reads, each with its path: an ID that is no ID, a label too long, a ring of no score, one ring, a dart in a ring the board lacks, five darts, options too few.",
+  "scene": {
+    "targets": [
+      {
+        "id": "Aiko",
+        "label": "A name longer than twenty-four",
+        "rings": [0, 2]
+      },
+      {
+        "id": "b",
+        "rings": [4]
+      },
+      {
+        "id": "c",
+        "rings": [4, 2],
+        "hits": [3]
+      },
+      {
+        "id": "d",
+        "rings": [4, 2],
+        "hits": [1, 1, 1, 1, 1]
+      }
+    ],
+    "options": [1]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/targets/0/id",
+        "message": "small letters and digits from a letter, at most 12"
+      },
+      {
+        "path": "/targets/0/label",
+        "message": "a text of 1 to 24 characters"
+      },
+      {
+        "path": "/targets/0/rings/0",
+        "message": "a whole number from 1 to 20"
+      },
+      {
+        "path": "/targets/1/rings",
+        "message": "an array of 2 to 3 items"
+      },
+      {
+        "path": "/targets/2/hits/0",
+        "message": "a whole number from 1 to 2"
+      },
+      {
+        "path": "/targets/3/hits",
+        "message": "an array of 1 to 4 items"
+      },
+      {
+        "path": "/options",
+        "message": "an array of 2 to 6 items"
+      }
+    ]
+  }
+}

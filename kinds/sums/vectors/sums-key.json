@@ -177,7 +177,7 @@
       },
       {
         "move": {
-          "throw": 1
+          "jump": 1
         },
         "refused": "not-a-move"
       }

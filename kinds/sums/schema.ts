@@ -7,10 +7,22 @@
 import type { Json } from "../../cores/kind.js";
 import { maxSlots, shapeNames, shapes } from "./magic.js";
 import { maxBox, maxSum } from "./scene.js";
+import {
+  boardPattern,
+  maxBoards,
+  maxDarts,
+  maxLabel,
+  maxOptions,
+  maxRings,
+  maxScore,
+  minOptions,
+  minRings,
+  targetGoalNames,
+} from "./targets.js";
 import { maxNumber, maxRows } from "./wall.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.1";
+export const version = "1.2";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -142,6 +154,62 @@ const magic: Schema = {
   unevaluatedProperties: false,
 };
 
+/** A board of a target. */
+const board: Schema = {
+  description:
+    'A board of a target: its rings scoring from the centre out and its darts given. It is the part "board-<id>", its rings "board-<id>-ring-<n>" from the centre, its darts "board-<id>-dart-<n>" and its total "board-<id>-total".',
+  type: "object",
+  properties: {
+    id: {
+      description: `Its ID: small letters and digits from a letter, at most 12, each board's its own.`,
+      type: "string",
+      pattern: boardPattern.source,
+    },
+    label: {
+      description:
+        "The name under it, in the lesson's language, as the statement names it: required where boards are compared.",
+      type: "string",
+      minLength: 1,
+      maxLength: maxLabel,
+    },
+    rings: {
+      description: `Each ring's score from the centre out, ${minRings} or ${maxRings} rings.`,
+      type: "array",
+      items: { description: "A ring's score.", type: "integer", minimum: 1, maximum: maxNumber },
+      minItems: minRings,
+      maxItems: maxRings,
+    },
+    hits: {
+      description: `The darts given, each by its ring from 1, the centre, 1 to ${maxDarts}; absent where none hit it.`,
+      type: "array",
+      items: { description: "A dart's ring.", type: "integer", minimum: 1, maximum: maxRings },
+      minItems: 1,
+      maxItems: maxDarts,
+    },
+  },
+  required: ["id", "rings"],
+  unevaluatedProperties: false,
+};
+
+/** A whole number a board's darts may score: a score, a total, an option. */
+const score = (description: string): Schema => ({
+  description,
+  type: "integer",
+  minimum: 0,
+  maximum: maxScore,
+});
+
+/** The goals a figure's scene may ask, by their names, and the others refused. */
+const goalsOf = (names: readonly string[], description: string): Schema => ({
+  description,
+  propertyNames: { description: "A goal's name.", enum: [...names] },
+});
+
+/** A member named in a condition by its description alone, as Ajv's strict mode asks. */
+const optionsNamed = { options: { description: "The options." } };
+const boxNamed = { box: { description: "Pip's box." } };
+const impossibleNamed = { impossible: { description: "The darts thrown." } };
+
 /** The kind's scene schema. */
 export function sumsSchema(): Schema {
   return {
@@ -149,7 +217,7 @@ export function sumsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind sums",
     description:
-      'The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle or cross of circles, each line\'s numbers adding up to its sum; its places some given, some empty and at most one the "?", the place a task asks; Pip\'s box of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the "?" or the figure filled. A brick is the part "brick-<row>-<place>", its row from the bottom and its place from the left, the top of a wall of three "brick-3-1"; a circle "slot-<n>"; Pip\'s box "box", a card "box-5", a second card of one number "box-5-2". Under $defs, a brick, a move and a state of the kind, and the form of a scene\'s key.',
+      'The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle or cross of circles, each line\'s numbers adding up to its sum; its places some given, some empty and at most one the "?", the place a task asks; Pip\'s box of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the "?" or the figure filled. A brick is the part "brick-<row>-<place>", its row from the bottom and its place from the left, the top of a wall of three "brick-3-1"; a circle "slot-<n>"; Pip\'s box "box", a card "box-5", a second card of one number "box-5-2". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part "option-<n>". Under $defs, a brick, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       wall: {
@@ -158,6 +226,21 @@ export function sumsSchema(): Schema {
         oneOf: [wallOf(maxRows - 1), wallOf(maxRows)],
       },
       magic,
+      targets: {
+        description: `A target of darts: 1 to ${maxBoards} boards, in two lines of two where four, each by an ID of its own.`,
+        type: "array",
+        items: board,
+        minItems: 1,
+        maxItems: maxBoards,
+      },
+      options: {
+        description: `The numbers a task offers, ${minOptions} to ${maxOptions}, each once, in the order it shows them, only beside a target: a tap chooses one, and the goals score and impossible read them.`,
+        type: "array",
+        items: score("An option."),
+        minItems: minOptions,
+        maxItems: maxOptions,
+        uniqueItems: true,
+      },
       box: {
         description: `Pip's box: 1 to ${maxBox} number cards in the order it shows them, each a number to put into a place as often as asked, or, in a pool, into one place; a number may stand twice.`,
         type: "array",
@@ -172,7 +255,7 @@ export function sumsSchema(): Schema {
       },
       goal: {
         description:
-          'The goal, one, only beside Pip\'s box. value, the number on the "?", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the "?" holds that number, or, with nothing put there, where its card is chosen. A figure that leaves the "?" two numbers or none is refused. fill, every place to fill filled: true, to the figure\'s one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. In a pool a place takes only the box\'s cards, each once.',
+          "The goal, one: beside a wall or a magic figure value or fill, only beside Pip's box; beside a target score, impossible, most or fewest. value, the number on the \"?\", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the \"?\" holds that number, or, with nothing put there, where its card is chosen. A figure that leaves the \"?\" two numbers or none is refused. fill, every place to fill filled: true, to the figure's one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. In a pool a place takes only the box's cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target's one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task's option names it; its key is the board's part, no options beside it; a tie is refused.",
         type: "object",
         properties: {
           value: placeId('The "?", by its part.'),
@@ -189,6 +272,19 @@ export function sumsSchema(): Schema {
               },
             ],
           },
+          score: {
+            description: "A board with darts, by its ID.",
+            type: "string",
+            pattern: boardPattern.source,
+          },
+          impossible: {
+            description: "The darts thrown at the board.",
+            type: "integer",
+            minimum: 1,
+            maximum: maxDarts,
+          },
+          most: { description: "The board whose darts score the most.", const: true },
+          fewest: { description: "The board whose darts score the fewest.", const: true },
         },
         minProperties: 1,
         maxProperties: 1,
@@ -197,17 +293,54 @@ export function sumsSchema(): Schema {
     },
     oneOf: [
       {
-        description: "A wall.",
-        properties: { wall: { description: "The wall." } },
+        description: "A wall, with no options.",
+        properties: {
+          wall: { description: "The wall." },
+          goal: goalsOf(["value", "fill"], "A goal of a figure."),
+        },
         required: ["wall"],
+        dependentRequired: { goal: ["box"] },
+        not: { description: "No options.", properties: optionsNamed, required: ["options"] },
       },
       {
-        description: "A magic figure.",
-        properties: { magic: { description: "The figure." } },
+        description: "A magic figure, with no options.",
+        properties: {
+          magic: { description: "The figure." },
+          goal: goalsOf(["value", "fill"], "A goal of a figure."),
+        },
         required: ["magic"],
+        dependentRequired: { goal: ["box"] },
+        not: { description: "No options.", properties: optionsNamed, required: ["options"] },
+      },
+      {
+        description: "A target, with no box; the darts the goal impossible throws need options.",
+        properties: {
+          targets: { description: "The target." },
+          goal: goalsOf([...targetGoalNames], "A goal of a target."),
+        },
+        required: ["targets"],
+        not: { description: "No box.", properties: boxNamed, required: ["box"] },
+        if: {
+          description: "The goal impossible.",
+          properties: {
+            goal: {
+              description: "The goal.",
+              required: ["impossible"],
+              properties: impossibleNamed,
+              unevaluatedProperties: false,
+            },
+          },
+          required: ["goal"],
+        },
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "Options beside it.",
+          required: ["options"],
+          properties: optionsNamed,
+        },
       },
     ],
-    dependentRequired: { goal: ["box"], once: ["box"] },
+    dependentRequired: { once: ["box"] },
     unevaluatedProperties: false,
     $defs: {
       brick: {
@@ -242,10 +375,37 @@ export function sumsSchema(): Schema {
           },
           {
             description:
-              "A tap on a card with no place chosen: it is chosen, another moves the choice, the one chosen again lets it go.",
+              "A tap on a card with no place chosen, or on an option of a target: it is chosen, another moves the choice, the one chosen again lets it go.",
             type: "object",
-            properties: { choose: number("The card, by its number.") },
+            properties: { choose: score("The card or the option, by its number.") },
             required: ["choose"],
+          },
+          {
+            description:
+              "A tap on a ring of the board the goal impossible throws at: a dart lands there, up to the darts it names.",
+            type: "object",
+            properties: {
+              throw: {
+                description: "The board and the ring.",
+                type: "object",
+                properties: {
+                  board: {
+                    description: "The board, by its ID.",
+                    type: "string",
+                    pattern: boardPattern.source,
+                  },
+                  ring: {
+                    description: "The ring, from 1, the centre.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxRings,
+                  },
+                },
+                required: ["board", "ring"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["throw"],
           },
           {
             description:
@@ -269,7 +429,7 @@ export function sumsSchema(): Schema {
       },
       state: {
         description:
-          "On a scene with Pip's box, the places filled, the card chosen and, while a supposition stands, the number supposed; {} on one with no box, which plays nothing.",
+          "On a scene with Pip's box, the places filled, the card chosen and, while a supposition stands, the number supposed; on a target, the darts thrown where the scene throws any, and the option chosen where it has options; {} on a scene that plays nothing.",
         type: "object",
         properties: {
           filled: {
@@ -279,9 +439,31 @@ export function sumsSchema(): Schema {
             propertyNames: placeId("A place, by its part."),
             additionalProperties: number("Its number."),
           },
+          darts: {
+            description:
+              "The rings of the darts thrown, by the board's ID, ascending, so that two orders of the same throws give one JSON; a board none hit yet left out.",
+            type: "object",
+            propertyNames: {
+              description: "A board, by its ID.",
+              type: "string",
+              pattern: boardPattern.source,
+            },
+            additionalProperties: {
+              description: "Its darts' rings.",
+              type: "array",
+              items: {
+                description: "A ring, from 1, the centre.",
+                type: "integer",
+                minimum: 1,
+                maximum: maxRings,
+              },
+              minItems: 1,
+              maxItems: maxDarts,
+            },
+          },
           chosen: {
-            description: "The card chosen, by its number, or null where none is.",
-            anyOf: [number("The card's number."), { description: "None.", type: "null" }],
+            description: "The card or the option chosen, by its number, or null where none is.",
+            anyOf: [score("Its number."), { description: "None.", type: "null" }],
           },
           supposed: {
             description: "The number supposed and its place; absent where none is.",
@@ -297,9 +479,20 @@ export function sumsSchema(): Schema {
       },
       key: {
         description:
-          'The key of a scene, the form of the kind solver\'s proof, read off the figure by the core of constraints: the number on the "?" the goal value asks, or the number of each place to fill the goal fill asks, in the order of their parts.',
+          "The key of a scene, the form of the kind solver's proof, read off the figure by the core of constraints, or off a target's boards: the number on the \"?\" the goal value asks, a board's score, or the total its darts cannot make; the number of each place to fill the goal fill asks, in the order of their parts; or the board that scores the most or the fewest.",
         oneOf: [
-          number('The number on the "?".'),
+          score('The number on the "?", a score or a total.'),
+          {
+            description: "The board that scores the most or the fewest, by its part.",
+            type: "array",
+            items: {
+              description: "A board's part.",
+              type: "string",
+              pattern: `^board-${boardPattern.source.slice(1)}`,
+            },
+            minItems: 1,
+            maxItems: 1,
+          },
           {
             description: "The number of each place to fill, in the order of their parts.",
             type: "array",

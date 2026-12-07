@@ -1,0 +1,45 @@
+{
+  "description": "A target of two boards with darts and no goal, only to look at: its state {} and every move refused, op-not-in-scene.",
+  "scene": {
+    "targets": [
+      {
+        "id": "a",
+        "label": "Ana",
+        "rings": [3, 1],
+        "hits": [1, 2]
+      },
+      {
+        "id": "b",
+        "label": "Ben",
+        "rings": [3, 1]
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 3
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "throw": {
+            "board": "b",
+            "ring": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
