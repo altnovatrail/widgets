@@ -31,6 +31,7 @@ describe("the manifest", () => {
     expect(
       manifestProblems(manifest, [
         "balance",
+        "bars",
         "cards",
         "cells",
         "cycle",
@@ -63,6 +64,7 @@ describe("the manifest", () => {
     expect(
       manifestProblems(manifest, [
         "balance",
+        "bars",
         "cards",
         "cells",
         "cycle",
@@ -347,6 +349,14 @@ describe("the consumer", () => {
       vectors: () => ["figure-counting-two-lines-cross.json", "dots-lesson-key.json"],
     };
     expect(await consumerProblems(["dots"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give bars, and prove its keys of a number of parts and of a group", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["legs-and-ears-bikes-at-gate.json", "legs-and-ears-group-most-legs.json"],
+    };
+    expect(await consumerProblems(["bars"], two)).toEqual([]);
   });
 
   test("the tree's entry points give cycle, and prove its keys of a time and of a clock", async () => {

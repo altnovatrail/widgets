@@ -1,0 +1,105 @@
+{
+  "description": "The task legs-and-ears-group-most-legs: Mina's four ducks 8 legs, Joss's dog and three ducks 10, Tavi's two dogs 8: Joss.",
+  "scene": {
+    "bars": {
+      "things": {
+        "dog": {
+          "picture": "dog",
+          "parts": 4,
+          "part": "leg"
+        },
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "mina",
+          "label": "Mina",
+          "items": {
+            "duck": 4
+          }
+        },
+        {
+          "id": "joss",
+          "label": "Joss",
+          "items": {
+            "dog": 1,
+            "duck": 3
+          }
+        },
+        {
+          "id": "tavi",
+          "label": "Tavi",
+          "items": {
+            "dog": 2
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "mina",
+          "label": "Mina"
+        },
+        {
+          "id": "mina-joss",
+          "label": "Mina and Joss"
+        },
+        {
+          "id": "tavi",
+          "label": "Tavi"
+        },
+        {
+          "id": "mina-tavi",
+          "label": "Mina and Tavi"
+        },
+        {
+          "id": "joss",
+          "label": "Joss"
+        }
+      ]
+    },
+    "goal": {
+      "most-parts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "mina-tavi"
+        },
+        "state": {
+          "chosen": "mina-tavi"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "joss"
+        },
+        "state": {
+          "chosen": "joss"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["joss"],
+    "asks": "parts",
+    "witness": {
+      "groups": ["mina", "joss", "tavi"],
+      "parts": [8, 10, 8]
+    }
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/bars/1.0/bars.schema.json",
+  "title": "A scene of the widget kind bars",
+  "description": "Strips of parts: things, each a picture with the strip of its legs, wheels or ears under it, in groups side by side, each in its holder; the options a tap chooses among; and at most one goal — the parts of the things a selection takes, or the group whose things have the most. A group is the part of its ID, \"yard\"; a thing of it by its place from 1, its kinds in the order of their IDs, \"yard-1\"; an option \"option-5\". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "bars": {
+      "description": "What the panel lays: the things, the groups and the options.",
+      "type": "object",
+      "properties": {
+        "things": {
+          "description": "The things, each by an ID of its own, with how it looks.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A thing's ID.",
+            "$ref": "#/$defs/thing"
+          },
+          "additionalProperties": {
+            "description": "How the thing looks: its picture and, where it has them, its parts.",
+            "type": "object",
+            "properties": {
+              "picture": {
+                "description": "The picture, of the line's set.",
+                "enum": [
+                  "balloon",
+                  "bell",
+                  "bicycle",
+                  "boat",
+                  "bus",
+                  "car",
+                  "drum",
+                  "flag",
+                  "gift",
+                  "helicopter",
+                  "kite",
+                  "robot",
+                  "ship",
+                  "teddy-bear",
+                  "tractor",
+                  "trophy",
+                  "trumpet",
+                  "dress",
+                  "t-shirt",
+                  "lemon",
+                  "pear",
+                  "maple-leaf",
+                  "rock",
+                  "shell",
+                  "house",
+                  "tent",
+                  "juice-box",
+                  "girl",
+                  "boy",
+                  "bear",
+                  "camel",
+                  "chick",
+                  "cow",
+                  "crab",
+                  "duck",
+                  "elephant",
+                  "fox",
+                  "frog",
+                  "giraffe",
+                  "goat",
+                  "grasshopper",
+                  "hedgehog",
+                  "kangaroo",
+                  "koala",
+                  "monkey",
+                  "owl",
+                  "panda",
+                  "pig",
+                  "rabbit",
+                  "sheep",
+                  "tiger",
+                  "zebra",
+                  "egg",
+                  "cake",
+                  "pie",
+                  "apple",
+                  "banana",
+                  "peach",
+                  "strawberry",
+                  "hat",
+                  "boot",
+                  "scarf",
+                  "rocket",
+                  "nesting-doll",
+                  "guitar",
+                  "basketball",
+                  "brick",
+                  "cat",
+                  "mouse",
+                  "alarm-clock",
+                  "paperclip",
+                  "key",
+                  "pencil",
+                  "crayon",
+                  "ruler",
+                  "carrot",
+                  "pineapple",
+                  "teapot",
+                  "cup",
+                  "spoon",
+                  "basket",
+                  "melon",
+                  "potato",
+                  "cucumber",
+                  "onion",
+                  "book",
+                  "notebook",
+                  "green-apple",
+                  "kiwi",
+                  "mango",
+                  "watermelon",
+                  "tomato",
+                  "croissant",
+                  "doughnut",
+                  "rose",
+                  "football",
+                  "volleyball",
+                  "tennis-ball",
+                  "scooter",
+                  "bee",
+                  "bird",
+                  "butterfly",
+                  "fish",
+                  "hen",
+                  "horse",
+                  "parrot",
+                  "swan",
+                  "cupcake",
+                  "lollipop",
+                  "umbrella",
+                  "cap",
+                  "yo-yo",
+                  "turtle",
+                  "tulip",
+                  "sunflower",
+                  "castle",
+                  "island",
+                  "mountain",
+                  "aubergine",
+                  "broccoli",
+                  "corn",
+                  "garlic",
+                  "mushroom",
+                  "pepper",
+                  "bread",
+                  "clover",
+                  "cactus",
+                  "penguin",
+                  "snail",
+                  "blueberries",
+                  "cherries",
+                  "coconut",
+                  "grapes",
+                  "biscuit",
+                  "cheese",
+                  "honey",
+                  "milk",
+                  "pizza",
+                  "cloud",
+                  "fir-tree",
+                  "rainbow",
+                  "snowflake",
+                  "sun",
+                  "dog",
+                  "dolphin",
+                  "octopus",
+                  "whale",
+                  "gloves",
+                  "socks",
+                  "lion",
+                  "bucket",
+                  "candle",
+                  "crown",
+                  "lantern",
+                  "lorry",
+                  "ladybird",
+                  "palm-tree",
+                  "puzzle-piece",
+                  "tree",
+                  "snowman",
+                  "moon",
+                  "glasses",
+                  "shoe",
+                  "backpack",
+                  "ring",
+                  "button",
+                  "aeroplane",
+                  "cherry",
+                  "nut",
+                  "log",
+                  "star",
+                  "envelope"
+                ]
+              },
+              "parts": {
+                "description": "How many parts the thing has, drawn as the strip under it.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "part": {
+                "description": "What each part is, drawn by the kind as a small figure, no word.",
+                "enum": [
+                  "leg",
+                  "wheel",
+                  "ear"
+                ]
+              }
+            },
+            "required": [
+              "picture"
+            ],
+            "dependentRequired": {
+              "parts": [
+                "part"
+              ],
+              "part": [
+                "parts"
+              ]
+            },
+            "unevaluatedProperties": false
+          },
+          "minProperties": 1,
+          "maxProperties": 8
+        },
+        "groups": {
+          "description": "The groups, side by side from the left, 20 things in all at most.",
+          "type": "array",
+          "items": {
+            "description": "A group: its ID, its holder, its label and the things it holds.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The group's ID, which is its part.",
+                "$ref": "#/$defs/group"
+              },
+              "holder": {
+                "description": "What the group stands in: a yard, a pen, a fence that hides what is behind it, a tree, a plate, a basket or a pond; nothing where left out.",
+                "enum": [
+                  "yard",
+                  "pen",
+                  "fence",
+                  "tree",
+                  "plate",
+                  "basket",
+                  "pond"
+                ]
+              },
+              "label": {
+                "description": "The group's name, in the lesson's language, where the statement names it; none where left out.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              "items": {
+                "description": "Each kind of thing the group holds, by its ID, with how many; they stand in the order of their IDs.",
+                "type": "object",
+                "propertyNames": {
+                  "description": "A thing of the scene.",
+                  "$ref": "#/$defs/thing"
+                },
+                "additionalProperties": {
+                  "description": "How many of the thing the group holds.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "maxProperties": 2
+              }
+            },
+            "required": [
+              "id",
+              "items"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "options": {
+          "description": "The options a tap chooses among, pills under the panel, in the order the solver tries them. With a goal, one of them has the answer for its ID: the number in figures, or the group's ID.",
+          "type": "array",
+          "items": {
+            "description": "An option.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The option's ID, its part \"option-<id>\": kebab-case, at most 12 characters.",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "maxLength": 12
+              },
+              "label": {
+                "description": "The words on the pill, in the lesson's language.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "things",
+        "groups"
+      ],
+      "unevaluatedProperties": false
+    },
+    "operations": {
+      "description": "The operations the scene plays, by their names: none yet; a tap on an option is the scene's wherever it lays options.",
+      "type": "object",
+      "unevaluatedProperties": false
+    },
+    "goal": {
+      "description": "The goal, one, its answer read off the scene. Its key is the number or the group; a state meets it where the option chosen is the answer.",
+      "type": "object",
+      "properties": {
+        "parts": {
+          "description": "How many parts the things the selection takes have, each with parts.",
+          "$ref": "#/$defs/selection",
+          "unevaluatedProperties": false
+        },
+        "most-parts": {
+          "description": "The group whose things have the most parts, of two groups or more, each thing with parts, and no tie.",
+          "type": "object",
+          "unevaluatedProperties": false
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "bars"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "thing": {
+      "description": "A thing's ID: kebab-case, at most 12 characters.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12
+    },
+    "group": {
+      "description": "A group's ID: small letters and digits from a letter, at most 12 characters, and none of the words other parts begin with.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*$",
+      "maxLength": 12,
+      "not": {
+        "description": "A word other parts begin with.",
+        "enum": [
+          "whole",
+          "option",
+          "add",
+          "grow"
+        ]
+      }
+    },
+    "selection": {
+      "description": "The things a goal reads: those of a kind, those of a group, or those of a kind in a group; every thing of the scene where it names neither.",
+      "type": "object",
+      "properties": {
+        "of": {
+          "description": "The kind of thing.",
+          "$ref": "#/$defs/thing"
+        },
+        "in": {
+          "description": "The group.",
+          "$ref": "#/$defs/group"
+        }
+      }
+    },
+    "move": {
+      "description": "A tap on an option.",
+      "oneOf": [
+        {
+          "description": "A tap on an option: it is chosen, and the one chosen let go.",
+          "type": "object",
+          "properties": {
+            "choose": {
+              "description": "The option, by its ID.",
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "maxLength": 12
+            }
+          },
+          "required": [
+            "choose"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "description": "A member for what the scene plays.",
+      "type": "object",
+      "properties": {
+        "chosen": {
+          "description": "On a scene that lays options, the option chosen, or null where none is.",
+          "anyOf": [
+            {
+              "description": "The option, by its ID.",
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: how many parts the things a selection takes have, or the group whose things have the most, by its part.",
+      "oneOf": [
+        {
+          "description": "How many parts.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 80
+        },
+        {
+          "description": "The group, by its part.",
+          "type": "array",
+          "items": {
+            "description": "The group's ID, its length held by the pattern: a form of a key gives no maxLength.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]{0,11}$"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "description": "The task legs-and-ears-farm-four-friends: whose two animals have the most legs — Omar's two ducks 4, Lea's duck and cow 6, Siti's two cows 8, Ravi's cow and duck 6: Siti, by her group's part. The options are the task's, each by an ID of its own, the answer by the group's.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "cow": {
+          "picture": "cow",
+          "parts": 4,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "omar",
+          "label": "Omar",
+          "items": {
+            "duck": 2
+          }
+        },
+        {
+          "id": "lea",
+          "label": "Lea",
+          "items": {
+            "duck": 1,
+            "cow": 1
+          }
+        },
+        {
+          "id": "siti",
+          "label": "Siti",
+          "items": {
+            "cow": 2
+          }
+        },
+        {
+          "id": "ravi",
+          "label": "Ravi",
+          "items": {
+            "cow": 1,
+            "duck": 1
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "lea",
+          "label": "Lea"
+        },
+        {
+          "id": "same",
+          "label": "All the same"
+        },
+        {
+          "id": "omar",
+          "label": "Omar"
+        },
+        {
+          "id": "siti",
+          "label": "Siti"
+        },
+        {
+          "id": "ravi",
+          "label": "Ravi"
+        }
+      ]
+    },
+    "goal": {
+      "most-parts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "same"
+        },
+        "state": {
+          "chosen": "same"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "siti"
+        },
+        "state": {
+          "chosen": "siti"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["siti"],
+    "asks": "parts",
+    "witness": {
+      "groups": ["omar", "lea", "siti", "ravi"],
+      "parts": [4, 6, 8, 6]
+    }
+  }
+}

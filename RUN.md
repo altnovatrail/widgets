@@ -308,6 +308,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Решить при планировании:** `picture` — фигуры вида, как в брифе, или набор `line`, нужный `compare-groups` (рекомендация); держатели обеих тем — одним списком схемы 1.0; выбор `of`, `in` — одной формой с `difference` T243.
 - **Как проверить:** `just ci-lint`; тесты Node `kinds/bars/`; ключи задач модуля; `just build`, `scripts/package.test.ts`, `scripts/graphs.test.ts`; `docs-check-repo`.
 - **Разделы:** бриф `legs-and-ears`; docs/architecture.md 3.3; R26, R48, R56; `.claude/rules/layer.md`.
+- **Выяснилось при планировании (решено исполнителем; запись R183):** набор `line`; держатели — один список; выборка `{of?, in?}`; В72.
+- **Сделано (2026-12-07):** `kinds/bars/`, 17 векторов; `e6`; ci-lint, Node, пакет, docs-check, ревью; `just ci` — после слияния.
 
 #### T241. `bars` в слое: полоса целого, забор, `add`, цель `reach` — урок `legs-and-ears`
 

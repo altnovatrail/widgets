@@ -1,0 +1,268 @@
+// The JSON Schema 2020-12 of the kind bars: its root a scene, and under $defs a move, a state, the
+// selection a goal reads and the form of a scene's key, with the parts they share. It follows the
+// conventions of the module format's schemas, so that a validator in Go reads it as one in
+// JavaScript does; a scene that the kind refuses for a reason a schema cannot say — a group of a
+// thing the scene does not name, two groups or two options of one ID, more than 20 things in all,
+// a goal that reads a thing or a group the scene lacks, a selection that takes no thing or one
+// with no parts, a tie of the most parts, options none of which is the answer — may still match it.
+import type { Json } from "../../cores/kind.js";
+import { idPattern, maxIdLength, pictures } from "../line/things.js";
+import {
+  groupPattern,
+  holders,
+  maxGroups,
+  maxInGroup,
+  maxItems,
+  maxKinds,
+  maxLabel,
+  maxOptions,
+  maxParts,
+  minOptions,
+  optionPattern,
+  partNames,
+  reservedGroups,
+} from "./scene.js";
+
+/** The version of the kind's schema: a new member a scene may give is its next minor version. */
+export const version = "1.0";
+
+/** The $id of the kind's schema at a version: a name, which need not resolve. */
+export function schemaId(at: string): string {
+  return `https://altnovatrail.github.io/widgets/kinds/bars/${at}/bars.schema.json`;
+}
+
+type Schema = { readonly [keyword: string]: Json };
+
+const ref = (description: string, name: string): Schema => ({
+  description,
+  $ref: `#/$defs/${name}`,
+});
+
+const label = (description: string): Schema => ({
+  description,
+  type: "string",
+  minLength: 1,
+  maxLength: maxLabel,
+});
+
+/** The kind's scene schema, assembled from its parts. */
+export function barsSchema(): Schema {
+  return {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    $id: schemaId(version),
+    title: "A scene of the widget kind bars",
+    description:
+      'Strips of parts: things, each a picture with the strip of its legs, wheels or ears under it, in groups side by side, each in its holder; the options a tap chooses among; and at most one goal — the parts of the things a selection takes, or the group whose things have the most. A group is the part of its ID, "yard"; a thing of it by its place from 1, its kinds in the order of their IDs, "yard-1"; an option "option-5". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene\'s key.',
+    type: "object",
+    properties: {
+      bars: {
+        description: "What the panel lays: the things, the groups and the options.",
+        type: "object",
+        properties: {
+          things: {
+            description: "The things, each by an ID of its own, with how it looks.",
+            type: "object",
+            propertyNames: ref("A thing's ID.", "thing"),
+            additionalProperties: {
+              description: "How the thing looks: its picture and, where it has them, its parts.",
+              type: "object",
+              properties: {
+                picture: { description: "The picture, of the line's set.", enum: [...pictures] },
+                parts: {
+                  description: "How many parts the thing has, drawn as the strip under it.",
+                  type: "integer",
+                  minimum: 1,
+                  maximum: maxParts,
+                },
+                part: {
+                  description: "What each part is, drawn by the kind as a small figure, no word.",
+                  enum: [...partNames],
+                },
+              },
+              required: ["picture"],
+              dependentRequired: { parts: ["part"], part: ["parts"] },
+              unevaluatedProperties: false,
+            },
+            minProperties: 1,
+            maxProperties: maxKinds,
+          },
+          groups: {
+            description: `The groups, side by side from the left, ${maxItems} things in all at most.`,
+            type: "array",
+            items: {
+              description: "A group: its ID, its holder, its label and the things it holds.",
+              type: "object",
+              properties: {
+                id: ref("The group's ID, which is its part.", "group"),
+                holder: {
+                  description:
+                    "What the group stands in: a yard, a pen, a fence that hides what is behind it, a tree, a plate, a basket or a pond; nothing where left out.",
+                  enum: [...holders],
+                },
+                label: label(
+                  "The group's name, in the lesson's language, where the statement names it; none where left out.",
+                ),
+                items: {
+                  description:
+                    "Each kind of thing the group holds, by its ID, with how many; they stand in the order of their IDs.",
+                  type: "object",
+                  propertyNames: ref("A thing of the scene.", "thing"),
+                  additionalProperties: {
+                    description: "How many of the thing the group holds.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxItems,
+                  },
+                  maxProperties: maxInGroup,
+                },
+              },
+              required: ["id", "items"],
+              unevaluatedProperties: false,
+            },
+            minItems: 1,
+            maxItems: maxGroups,
+          },
+          options: {
+            description:
+              "The options a tap chooses among, pills under the panel, in the order the solver tries them. With a goal, one of them has the answer for its ID: the number in figures, or the group's ID.",
+            type: "array",
+            items: {
+              description: "An option.",
+              type: "object",
+              properties: {
+                id: {
+                  description: `The option's ID, its part "option-<id>": kebab-case, at most ${maxIdLength} characters.`,
+                  type: "string",
+                  pattern: optionPattern.source,
+                  maxLength: maxIdLength,
+                },
+                label: label("The words on the pill, in the lesson's language."),
+              },
+              required: ["id", "label"],
+              unevaluatedProperties: false,
+            },
+            minItems: minOptions,
+            maxItems: maxOptions,
+          },
+        },
+        required: ["things", "groups"],
+        unevaluatedProperties: false,
+      },
+      operations: {
+        description:
+          "The operations the scene plays, by their names: none yet; a tap on an option is the scene's wherever it lays options.",
+        type: "object",
+        unevaluatedProperties: false,
+      },
+      goal: {
+        description:
+          "The goal, one, its answer read off the scene. Its key is the number or the group; a state meets it where the option chosen is the answer.",
+        type: "object",
+        properties: {
+          parts: {
+            ...ref(
+              "How many parts the things the selection takes have, each with parts.",
+              "selection",
+            ),
+            unevaluatedProperties: false,
+          },
+          "most-parts": {
+            description:
+              "The group whose things have the most parts, of two groups or more, each thing with parts, and no tie.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
+        },
+        minProperties: 1,
+        maxProperties: 1,
+        unevaluatedProperties: false,
+      },
+    },
+    required: ["bars"],
+    unevaluatedProperties: false,
+    $defs: {
+      thing: {
+        description: `A thing's ID: kebab-case, at most ${maxIdLength} characters.`,
+        type: "string",
+        pattern: idPattern.source,
+        maxLength: maxIdLength,
+      },
+      group: {
+        description: `A group's ID: small letters and digits from a letter, at most ${maxIdLength} characters, and none of the words other parts begin with.`,
+        type: "string",
+        pattern: groupPattern.source,
+        maxLength: maxIdLength,
+        not: { description: "A word other parts begin with.", enum: [...reservedGroups] },
+      },
+      selection: {
+        description:
+          "The things a goal reads: those of a kind, those of a group, or those of a kind in a group; every thing of the scene where it names neither.",
+        type: "object",
+        properties: {
+          of: ref("The kind of thing.", "thing"),
+          in: ref("The group.", "group"),
+        },
+      },
+      move: {
+        description: "A tap on an option.",
+        oneOf: [
+          {
+            description: "A tap on an option: it is chosen, and the one chosen let go.",
+            type: "object",
+            properties: {
+              choose: {
+                description: "The option, by its ID.",
+                type: "string",
+                pattern: optionPattern.source,
+                maxLength: maxIdLength,
+              },
+            },
+            required: ["choose"],
+          },
+        ],
+      },
+      state: {
+        description: "A member for what the scene plays.",
+        type: "object",
+        properties: {
+          chosen: {
+            description: "On a scene that lays options, the option chosen, or null where none is.",
+            anyOf: [
+              {
+                description: "The option, by its ID.",
+                type: "string",
+                pattern: optionPattern.source,
+                maxLength: maxIdLength,
+              },
+              { description: "None.", type: "null" },
+            ],
+          },
+        },
+      },
+      key: {
+        description:
+          "The key of a scene, the form of the kind solver's proof: how many parts the things a selection takes have, or the group whose things have the most, by its part.",
+        oneOf: [
+          {
+            description: "How many parts.",
+            type: "integer",
+            minimum: 1,
+            maximum: maxItems * maxParts,
+          },
+          {
+            description: "The group, by its part.",
+            type: "array",
+            items: {
+              description:
+                "The group's ID, its length held by the pattern: a form of a key gives no maxLength.",
+              type: "string",
+              pattern: `^[a-z][a-z0-9]{0,${maxIdLength - 1}}$`,
+            },
+            minItems: 1,
+            maxItems: 1,
+          },
+        ],
+      },
+    },
+  };
+}

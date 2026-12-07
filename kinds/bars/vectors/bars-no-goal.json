@@ -1,0 +1,90 @@
+{
+  "description": "A scene of every holder's group with options and no goal: the taps choose, and there is nothing to prove.",
+  "scene": {
+    "bars": {
+      "things": {
+        "apple": {
+          "picture": "apple"
+        },
+        "bird": {
+          "picture": "bird"
+        },
+        "cupcake": {
+          "picture": "cupcake"
+        }
+      },
+      "groups": [
+        {
+          "id": "tree",
+          "holder": "tree",
+          "label": "Tree",
+          "items": {
+            "apple": 3,
+            "bird": 2
+          }
+        },
+        {
+          "id": "plate",
+          "holder": "plate",
+          "items": {
+            "cupcake": 4
+          }
+        },
+        {
+          "id": "basket",
+          "holder": "basket",
+          "items": {
+            "apple": 5
+          }
+        },
+        {
+          "id": "pond",
+          "holder": "pond",
+          "items": {}
+        }
+      ],
+      "options": [
+        {
+          "id": "1",
+          "label": "1"
+        },
+        {
+          "id": "2",
+          "label": "2"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "chosen": "1"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

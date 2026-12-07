@@ -45,6 +45,13 @@
     "./kinds/balance/balance.schema.json": "./kinds/balance/balance.schema.json",
     "./kinds/balance/balance.handles.json": "./kinds/balance/balance.handles.json",
     "./kinds/balance/vectors/*": "./kinds/balance/vectors/*",
+    "./kinds/bars": {
+      "types": "./lib/kinds/bars/index.d.ts",
+      "default": "./lib/kinds/bars/index.js"
+    },
+    "./kinds/bars/bars.schema.json": "./kinds/bars/bars.schema.json",
+    "./kinds/bars/bars.handles.json": "./kinds/bars/bars.handles.json",
+    "./kinds/bars/vectors/*": "./kinds/bars/vectors/*",
     "./kinds/cards": {
       "types": "./lib/kinds/cards/index.d.ts",
       "default": "./lib/kinds/cards/index.js"

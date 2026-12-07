@@ -1,0 +1,363 @@
+// A scene of the kind bars, in its mode of parts: things, each a picture of the line's set with
+// the strip of its parts under it — legs, wheels or ears —, in groups, each in its holder; the
+// options, pills a tap chooses among; and at most one goal — parts, the parts of the things a
+// selection takes, or most-parts, the group whose things have the most. The reading finds no
+// answer: what a goal asks is the kind's.
+import { array, integer, map, object, pointer, string } from "../../cores/json.js";
+import type { Read, SceneError } from "../../cores/kind.js";
+import { idPattern, maxIdLength, type Picture, pictures } from "../line/things.js";
+
+/** What a thing's parts are, each drawn by the kind as a small figure, with no word. */
+export const partNames = ["leg", "wheel", "ear"] as const;
+export type PartName = (typeof partNames)[number];
+
+/** The most parts one thing has. */
+export const maxParts = 4;
+
+/**
+ * What a group stands in: a yard, a pen, or a fence that hides what is behind it, of the topic of
+ * legs and ears; a tree, a plate, a basket or a pond, of the topic of comparing groups.
+ */
+export const holders = ["yard", "pen", "fence", "tree", "plate", "basket", "pond"] as const;
+export type Holder = (typeof holders)[number];
+
+/** The most things a scene names: two in each of the most groups. */
+export const maxKinds = 8;
+
+/** The most groups a scene lays side by side. */
+export const maxGroups = 4;
+
+/** The most things of a kind, or of all kinds together, a scene's groups hold. */
+export const maxItems = 20;
+
+/** The most kinds of things one group holds. */
+export const maxInGroup = 2;
+
+/** The fewest and the most options a tap chooses among: a phone's line of pills. */
+export const minOptions = 2;
+export const maxOptions = 6;
+
+/** The longest label of a group or an option, in characters. */
+export const maxLabel = 24;
+
+/**
+ * A group's ID: small letters and digits from a letter, with no hyphen, so that a thing of it,
+ * "yard-1", reads one way; and none of the words the other parts begin with.
+ */
+export const groupPattern = /^[a-z][a-z0-9]*$/;
+export const reservedGroups = ["whole", "option", "add", "grow"] as const;
+
+/** An option's ID: kebab-case, from a letter or a digit, as a number in figures, "12", is. */
+export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** The goals a scene may ask, one at most. */
+export const goalNames = ["parts", "most-parts"] as const;
+
+export interface Thing {
+  readonly picture: Picture;
+  /** How many parts it has, 1 to 4, and what they are; null each for a thing with no strip. */
+  readonly parts: number | null;
+  readonly part: PartName | null;
+}
+
+export interface Group {
+  readonly id: string;
+  readonly holder: Holder | null;
+  readonly label: string | null;
+  /** Each kind of thing it holds, with how many, in the order of their IDs. */
+  readonly items: readonly (readonly [thing: string, count: number])[];
+}
+
+export interface Option {
+  readonly id: string;
+  readonly label: string;
+}
+
+/**
+ * The things a goal reads: those of a kind, `of`, those of a group, `in`, or those of a kind in a
+ * group; every thing of the scene where it names neither.
+ */
+export interface Selection {
+  readonly of: string | null;
+  readonly in: string | null;
+}
+
+export type Goal =
+  | { readonly asks: "parts"; readonly selection: Selection }
+  | { readonly asks: "most-parts" };
+
+export interface Scene {
+  readonly things: ReadonlyMap<string, Thing>;
+  readonly groups: readonly Group[];
+  /** The options a tap chooses among, in the scene's order; null where the scene lays none. */
+  readonly options: readonly Option[] | null;
+  readonly goal: Goal | null;
+}
+
+/** The part of the n-th thing of a group, from 1. */
+export const thingPart = (group: string, n: number): string => `${group}-${n}`;
+
+/** A text of 1 to maxLabel characters, as the schema's lengths count them. */
+function readLabel(value: unknown, path: string, errors: SceneError[]): string | undefined {
+  const length = typeof value === "string" ? [...value].length : 0;
+  if (typeof value !== "string" || length < 1 || length > maxLabel) {
+    errors.push({ path, message: `a text of 1 to ${maxLabel} characters` });
+    return undefined;
+  }
+  return value;
+}
+
+const thingId = (id: string): boolean => id.length <= maxIdLength && idPattern.test(id);
+
+function readThing(value: unknown, path: string, errors: SceneError[]): Thing | undefined {
+  const members = object(value, path, errors, ["picture"], ["parts", "part"]);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  const picture = string(
+    members.picture,
+    pointer(path, "picture"),
+    errors,
+    pictures,
+    "a picture of the set",
+  );
+  const parts =
+    members.parts === undefined
+      ? null
+      : integer(members.parts, pointer(path, "parts"), errors, 1, maxParts);
+  const part =
+    members.part === undefined
+      ? null
+      : string(
+          members.part,
+          pointer(path, "part"),
+          errors,
+          partNames,
+          `one of ${partNames.join(", ")}`,
+        );
+  if ((members.parts === undefined) !== (members.part === undefined)) {
+    const missing = members.parts === undefined ? "parts" : "part";
+    errors.push({ path, message: `the member "${missing}" is missing` });
+  }
+  if (
+    errors.length > before ||
+    picture === undefined ||
+    parts === undefined ||
+    part === undefined
+  ) {
+    return undefined;
+  }
+  return { picture: picture as Picture, parts, part: part as PartName | null };
+}
+
+function readThings(value: unknown, errors: SceneError[]): Map<string, Thing> | undefined {
+  const path = "/bars/things";
+  const members = map(value, path, errors);
+  if (members === undefined) return undefined;
+  const ids = Object.keys(members);
+  const before = errors.length;
+  if (ids.length < 1 || ids.length > maxKinds) {
+    errors.push({ path, message: `1 to ${maxKinds} things` });
+  }
+  const things = new Map<string, Thing>();
+  for (const id of ids) {
+    const at = pointer(path, id);
+    if (!thingId(id)) {
+      errors.push({ path: at, message: `an ID in kebab-case of 1 to ${maxIdLength} characters` });
+    }
+    const thing = readThing(members[id], at, errors);
+    if (thing !== undefined) things.set(id, thing);
+  }
+  return errors.length > before ? undefined : things;
+}
+
+function readItems(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+): Group["items"] | undefined {
+  const members = map(value, path, errors);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  // By their IDs, so that a scene written again with its members in another order reads the same.
+  const ids = Object.keys(members).sort((a, b) => Number(a > b) - Number(a < b));
+  if (ids.length > maxInGroup) {
+    errors.push({ path, message: `at most ${maxInGroup} kinds of things` });
+  }
+  const items: (readonly [string, number])[] = [];
+  for (const id of ids) {
+    const at = pointer(path, id);
+    if (things !== undefined && !things.has(id)) {
+      errors.push({ path: at, message: "a thing of the scene" });
+    }
+    const count = integer(members[id], at, errors, 1, maxItems);
+    if (count !== undefined) items.push([id, count]);
+  }
+  return errors.length > before ? undefined : items;
+}
+
+function readGroup(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+): Group | undefined {
+  const members = object(value, path, errors, ["id", "items"], ["holder", "label"]);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  const id = members.id;
+  const idOk =
+    typeof id === "string" &&
+    id.length <= maxIdLength &&
+    groupPattern.test(id) &&
+    !(reservedGroups as readonly string[]).includes(id);
+  if (!idOk) {
+    errors.push({
+      path: pointer(path, "id"),
+      message: `a group's ID: 1 to ${maxIdLength} small letters and digits from a letter, and no word of a part`,
+    });
+  }
+  const holder =
+    members.holder === undefined
+      ? null
+      : string(
+          members.holder,
+          pointer(path, "holder"),
+          errors,
+          holders,
+          `one of ${holders.join(", ")}`,
+        );
+  const label =
+    members.label === undefined ? null : readLabel(members.label, pointer(path, "label"), errors);
+  const items = readItems(members.items, pointer(path, "items"), errors, things);
+  if (
+    errors.length > before ||
+    holder === undefined ||
+    label === undefined ||
+    items === undefined
+  ) {
+    return undefined;
+  }
+  return { id: id as string, holder: holder as Holder | null, label, items };
+}
+
+function readGroups(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+): Group[] | undefined {
+  const path = "/bars/groups";
+  const items = array(value, path, errors, 1, maxGroups);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const groups: Group[] = [];
+  for (const [i, item] of items.entries()) {
+    const group = readGroup(item, pointer(path, i), errors, things);
+    if (group === undefined) continue;
+    if (groups.some((other) => other.id === group.id)) {
+      errors.push({ path: pointer(pointer(path, i), "id"), message: "a group's ID of its own" });
+    } else {
+      groups.push(group);
+    }
+  }
+  const all = groups.reduce((sum, group) => sum + group.items.reduce((n, [, c]) => n + c, 0), 0);
+  if (all > maxItems) errors.push({ path, message: `at most ${maxItems} things in all` });
+  return errors.length > before ? undefined : groups;
+}
+
+function readOptions(value: unknown, errors: SceneError[]): Option[] | undefined {
+  const path = "/bars/options";
+  const items = array(value, path, errors, minOptions, maxOptions);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const options: Option[] = [];
+  for (const [i, item] of items.entries()) {
+    const at = pointer(path, i);
+    const members = object(item, at, errors, ["id", "label"]);
+    if (members === undefined) continue;
+    const id = members.id;
+    if (typeof id !== "string" || id.length > maxIdLength || !optionPattern.test(id)) {
+      errors.push({
+        path: pointer(at, "id"),
+        message: `an option's ID in kebab-case of 1 to ${maxIdLength} characters`,
+      });
+    } else if (options.some((other) => other.id === id)) {
+      errors.push({ path: pointer(at, "id"), message: "an option's ID of its own" });
+    }
+    const label = readLabel(members.label, pointer(at, "label"), errors);
+    if (typeof id === "string" && label !== undefined) options.push({ id, label });
+  }
+  return errors.length > before ? undefined : options;
+}
+
+function readGoal(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+  groups: readonly Group[] | undefined,
+): Goal | undefined {
+  const path = "/goal";
+  const members = object(value, path, errors, [], goalNames);
+  if (members === undefined) return undefined;
+  const given = goalNames.filter((name) => Object.hasOwn(members, name));
+  if (given.length !== 1) {
+    errors.push({ path, message: `one goal, of ${goalNames.join(", ")}` });
+    return undefined;
+  }
+  if (given[0] === "most-parts") {
+    const most = object(members["most-parts"], pointer(path, "most-parts"), errors, []);
+    return most === undefined ? undefined : { asks: "most-parts" };
+  }
+  const at = pointer(path, "parts");
+  const parts = object(members.parts, at, errors, [], ["of", "in"]);
+  if (parts === undefined) return undefined;
+  const before = errors.length;
+  const of = parts.of;
+  const inGroup = parts.in;
+  if (of !== undefined && (typeof of !== "string" || (things !== undefined && !things.has(of)))) {
+    errors.push({ path: pointer(at, "of"), message: "a thing of the scene" });
+  }
+  if (
+    inGroup !== undefined &&
+    (typeof inGroup !== "string" ||
+      (groups !== undefined && !groups.some((group) => group.id === inGroup)))
+  ) {
+    errors.push({ path: pointer(at, "in"), message: "a group of the scene" });
+  }
+  if (errors.length > before) return undefined;
+  return {
+    asks: "parts",
+    selection: {
+      of: (of as string | undefined) ?? null,
+      in: (inGroup as string | undefined) ?? null,
+    },
+  };
+}
+
+/**
+ * A scene read by the kind's schema, and refused where the schema cannot say it: a group of a
+ * thing the scene does not name, two groups of one ID, more than maxItems things in all, two
+ * options of one ID, and a goal that reads a thing or a group the scene lacks.
+ */
+export function readScene(input: unknown): Read<Scene> {
+  const errors: SceneError[] = [];
+  const root = object(input, "", errors, ["bars"], ["operations", "goal"]);
+  if (root === undefined) return { ok: false, errors };
+  const bars = object(root.bars, "/bars", errors, ["things", "groups"], ["options"]);
+  const things = bars === undefined ? undefined : readThings(bars.things, errors);
+  const groups = bars === undefined ? undefined : readGroups(bars.groups, errors, things);
+  const options =
+    bars === undefined || bars.options === undefined ? null : readOptions(bars.options, errors);
+  if (root.operations !== undefined) object(root.operations, "/operations", errors, []);
+  const goal = root.goal === undefined ? null : readGoal(root.goal, errors, things, groups);
+  if (
+    things === undefined ||
+    groups === undefined ||
+    options === undefined ||
+    goal === undefined ||
+    errors.length > 0
+  ) {
+    return { ok: false, errors };
+  }
+  return { ok: true, scene: { things, groups, options, goal } };
+}

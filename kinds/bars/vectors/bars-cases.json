@@ -1,0 +1,161 @@
+{
+  "description": "The moves on a farm of a yard and a pen, the goal the hens' legs in the pen, 6: an option chosen, another in its place, the one chosen let go by a second tap, and what the kind refuses — an option the scene does not lay, a group's ID, a choice that is no text, a move of no operation of the kind, of two members and of none.",
+  "scene": {
+    "bars": {
+      "things": {
+        "dog": {
+          "picture": "dog",
+          "parts": 4,
+          "part": "leg"
+        },
+        "hen": {
+          "picture": "hen",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "yard",
+          "holder": "yard",
+          "items": {
+            "dog": 1,
+            "hen": 2
+          }
+        },
+        {
+          "id": "pen",
+          "holder": "pen",
+          "items": {
+            "hen": 3
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        }
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "parts": {
+        "of": "hen",
+        "in": "pen"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "chosen": "10"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "refused": "no-option"
+      },
+      {
+        "move": {
+          "choose": "yard"
+        },
+        "refused": "no-option"
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": null
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "add": {
+            "to": "pen",
+            "thing": "hen",
+            "count": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "6",
+          "more": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {},
+        "refused": "not-a-move"
+      },
+      {
+        "move": "6",
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "things": ["pen-1", "pen-2", "pen-3"],
+      "each": [2, 2, 2]
+    }
+  }
+}
