@@ -10,7 +10,7 @@ import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import type { Square } from "../../kinds/cells/polyomino.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
-import { named, PANEL, read, stateAfter, within } from "./flat.fixture.ts";
+import { flatVectors, named, PANEL, read, stateAfter, within } from "./flat.fixture.ts";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.ts";
 import {
   boardLaid,
@@ -549,6 +549,67 @@ describe("what a state lays of the pieces", () => {
     expect(piecesParts(cases, hole, laid, "en", held)[2]?.look).toBe(
       "turned a quarter, laid over the hole",
     );
+  });
+
+  test("keeps a piece laid over another within that piece's slot and the panel, at 298, 390 and 640", () => {
+    // The fork's T over A lies with its foot in A's notch, so the slots keep their sizes.
+    expect(piecesOf(fork)?.pieces.map((piece) => piece.around)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    const option = (id: string, cells: string[]) => ({
+      id,
+      operations: { polyomino: { shapes: [cells], flip: false } },
+    });
+    // However a line of four lies over a square of four, two squares stick out: the square's slot
+    // is four cells across, the square in its middle, and the line's two.
+    const square = read({
+      sheet: { rows: 4, cols: 4 },
+      view: "flat",
+      operations: { lay_on: {} },
+      options: [option("a", ["A1", "A2", "B1", "B2"]), option("b", ["A1", "A2", "A3", "A4"])],
+    });
+    expect(piecesOf(square)?.pieces.map(span)).toEqual([4, 4]);
+    // The square lies in its slot where the line laid over it fits beside it; the line, whose slot
+    // a square laid over it never passes, in the slot's middle.
+    expect(piecesOf(square)?.pieces.map((piece) => piece.around !== undefined)).toEqual([
+      true,
+      false,
+    ]);
+    const scenes = [...flatVectors, { file: "a line over a square", scene: square }];
+    for (const { file, scene } of scenes) {
+      const ids = [...(piecesOf(scene)?.pieces ?? [])].flatMap(({ id }) => id ?? []);
+      if (!scene.operations.some(({ op }) => op.name === "lay_on") || ids.length < 2) continue;
+      for (const width of [PANEL, 390, PAGE_WIDTH]) {
+        const { l, laid } = laidOf(scene, width);
+        const panel = { x: 0, y: 0, width, height: l.height };
+        const start = piecesParts(scene, kind.start(scene), laid, "en");
+        for (const { piece: below, slot } of laid.slots) {
+          const on = below.id;
+          if (on === undefined) continue;
+          for (const piece of ids.filter((id) => id !== on)) {
+            const state = stateAfter(scene, { lay_on: { piece, on } });
+            const drawn = piecesShown(scene, state, laid, l.cells).filter(
+              (f) => f.look === "flat-over" || f.look === "flat-left",
+            );
+            expect(drawn.length, `${file}: ${piece} over ${on}`).toBeGreaterThan(0);
+            for (const figure of drawn) {
+              if (figure.el !== "rect") throw new Error("a square is a rectangle");
+              expect(within(figure, slot), `${file} at ${width}`).toBe(true);
+              expect(within(figure, panel)).toBe(true);
+            }
+            // A lay moves no piece in its slot, and each lies within its own.
+            const boxes = piecesParts(scene, state, laid, "en").map((p) => p.box);
+            expect(boxes).toEqual(start.map((p) => p.box));
+            for (const [i, box] of boxes.entries()) {
+              expect(within(box, laid.slots[i]?.slot ?? panel), `${file} at ${width}`).toBe(true);
+            }
+          }
+        }
+      }
+    }
   });
 
   test("lays nothing over a hole where the panel lays no board, nor of a state that names no piece", () => {

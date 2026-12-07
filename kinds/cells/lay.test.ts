@@ -10,7 +10,16 @@ import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { shapeFills } from "./fills.ts";
 import { cells } from "./index.ts";
 import type { Move, Scene } from "./kind.ts";
-import { type LayOn, laidOn, laidOver, layOn, layOver, partLaidOn } from "./lay.ts";
+import {
+  type LayOn,
+  laidOn,
+  laidOver,
+  layOn,
+  layOver,
+  layOverPiece,
+  partLaidOn,
+  pastBox,
+} from "./lay.ts";
 import { forms, type Square } from "./polyomino.ts";
 import { registry } from "./registry.ts";
 import type { State } from "./sheet.ts";
@@ -126,6 +135,20 @@ describe("a piece laid over squares", () => {
     });
   });
 
+  test("over a piece, of the ways that cover as many takes the one that stays within the piece's box", () => {
+    // The T's foot in the L's notch, not past its side, where the panel has drawn the L.
+    expect(layOverPiece(tee, ell[0] as Square[])).toEqual({
+      squares: squares("0,0 1,0 1,1 2,0"),
+      over: squares("1,1"),
+      bare: squares("2,1"),
+    });
+    // A line of four over a square of four sticks out however it lies: what is left stays past it.
+    const line = forms(squares("0,0 0,1 0,2 0,3"), true, false);
+    const lay = layOverPiece(line, squares("0,0 0,1 1,0 1,1"));
+    expect(lay.over).toHaveLength(2);
+    expect(lay.squares.filter(pastBox(squares("0,0 0,1 1,0 1,1")))).toHaveLength(2);
+  });
+
   test("of the ways that cover as many takes the first way the piece lies, then the highest and the leftmost", () => {
     const domino = forms(squares("0,0 0,1"), true, false);
     // Lying, as the scene draws it, before standing; along the top row before the bottom one.
@@ -170,7 +193,7 @@ describe("lay_on", () => {
     const d = play(scene, b, { piece: "d", on: "a" }) as State;
     expect(d.laid_on).toEqual({ piece: "d", on: "a" });
     expect(laidOver(scene.sheet, bound(scene), d)).toMatchObject({
-      over: squares("1,-1"),
+      over: squares("1,1"),
       bare: squares("2,1"),
     });
     // The same again is the state itself.

@@ -212,8 +212,23 @@ export function laidOver(sheet: Sheet, options: LayOn, state: State): Lay | unde
   if (laid === undefined) return undefined;
   const piece = options.pieces.get(laid.piece) as Piece;
   if (laid.on === undefined) return layOver(piece, options.hole, holeOf(sheet).off);
-  return layOver(piece, (options.pieces.get(laid.on) as Piece)[0] as readonly Square[]);
+  return layOverPiece(piece, (options.pieces.get(laid.on) as Piece)[0] as readonly Square[]);
 }
+
+/** Whether a square lies past the box round squares at their grid's corner. */
+export function pastBox(squares: readonly Square[]): (square: Square) => boolean {
+  const rows = Math.max(0, ...squares.map(([r]) => r));
+  const cols = Math.max(0, ...squares.map(([, c]) => c));
+  return ([r, c]) => r < 0 || c < 0 || r > rows || c > cols;
+}
+
+/**
+ * A piece laid over another as the scene draws it, on that piece's grid: of the ways that cover as
+ * many, the one with the fewest squares past the box round the piece under, so that what is left
+ * over stays beside it where a way lets it, where the panel has drawn that piece.
+ */
+export const layOverPiece = (piece: Piece, on: readonly Square[]): Lay =>
+  layOver(piece, on, pastBox(on));
 
 function refuse(reason: string): Played<State> {
   return { ok: false, reason };

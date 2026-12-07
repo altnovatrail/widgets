@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R242.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R243.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5376,3 +5376,17 @@
 - `no-note` as the refusal of a scene with neither a note nor a word — the rules refuse a supposition with no note by that name, and a scene with a word alone is shown.
 
 — *Consequence:* `kinds/cipher/cipher.handles.json`; `kinds/cipher/kind.test.ts`; `drawing/cipher/handles.ts`; `drawing/cipher/handles.test.ts`; `drawing/cipher/showings.ts`; `drawing/cipher/showings.test.ts`; `drawing/cipher/shown.ts`; `drawing/cipher/text.ts`; `drawing/cipher/cipherDrawing.ts`; `drawing/cipher/widget.ts`; `drawing/cipher/widget.test.ts`; `drawing/cipher/style.css`; `drawing/cipher/sample.ts`; `drawing/cipher/sample.test.ts`; `drawing/cipher/play.engines.ts`; `drawing/badge.ts`; `template/cipher.engines.test.ts`; `docs/architecture.md`.
+
+## A piece laid over another within its slot of `cells`
+
+**R242. A piece laid over another stays within the slot of the piece under it on the flat panel of `cells`, at every width. Of the ways that cover as many of its squares, the layer lays a piece over a piece in the one with the fewest squares past the box round the piece under it, `layOverPiece` of `kinds/cells/lay.ts`: the fork's T over A puts its foot in A's notch, left over and ringed, A's toe bare and ringed. Where a piece would still pass the slot of the piece under it however it lies, as a line of four over a square of four, that slot holds it, `around` of the piece in `drawing/cells/flatPieces.ts`, worked out from the scene alone: the slot is as many cells across as the piece and each such piece laid over it together, and the piece, as the scene draws it, lies where that whole is in the slot's middle; turned, in the slot's middle.**
+
+— *Why:* the fork's T laid over A by the old order of ways, the scene's own first and then the highest and the leftmost, stuck its foot out at A's left, half a cell past the slot, where the panel's edge cut it and its red ring at the test host's width. The foot in the notch is a square left over all the same, which the brief asks the child to see, and the four pieces keep their slots of three cells, so the fork the child compares looks as it did. A room worked out from the scene keeps the panel's rule that no state changes its layout: a lay moves no piece and changes no part's box, so a pen's ring round A stays round A, and a lesson's step compares the same parts.
+
+— *Rejected:*
+- a slot grown for every piece laid over it by the old order of ways — the fork's B would take four cells for the T laid over it, a lay the lesson never makes, and stand wider than the three it is compared with;
+- the piece under, with what is laid over it, centred anew in its slot by the state — a lay would move A and its box under a finger and a pen's mark;
+- what sticks out clipped by the slot, or drawn over the next slot — the square left over is what the fork shows;
+- the same order for a piece over the hole — there the fewest squares off the board already keep it on the board.
+
+— *Consequence:* `kinds/cells/lay.ts`; `kinds/cells/lay.test.ts`; `drawing/cells/flatPieces.ts`; `drawing/cells/flatPieces.test.ts`; `docs/architecture.md`.

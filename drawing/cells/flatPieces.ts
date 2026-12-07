@@ -7,10 +7,18 @@
 // its slot an outline, and a tap on the figure or on that outline lifts it. An option's piece is
 // only chosen, by the kind's tap on an option. Which piece is chosen and how each lies in its slot
 // are the panel's, and no state holds them. A piece laid over another, or over the hole, lies faded
-// there, the squares left over and left bare ringed.
+// there, the squares left over and left bare ringed; the slot of a piece another may be laid over
+// holds what of it sticks out, so that nothing laid over passes the slot.
 
 import type { Move, Scene } from "../../kinds/cells/kind.js";
-import { LAY_ON, type Lay, type LayOn, laidOn, laidOver } from "../../kinds/cells/lay.js";
+import {
+  LAY_ON,
+  type Lay,
+  type LayOn,
+  laidOn,
+  laidOver,
+  layOverPiece,
+} from "../../kinds/cells/lay.js";
 import { OPTION, optionPart } from "../../kinds/cells/options.js";
 import {
   bareCells,
@@ -42,6 +50,11 @@ export interface Piece {
   readonly letter: string;
   /** Every way it may lie, each at its grid's corner, the scene's own first. */
   readonly ways: readonly (readonly Square[])[];
+  /**
+   * Where a piece of the scene laid over it would pass its slot: its squares as the scene draws it
+   * and those of each piece laid over it that would, on its own grid, which its slot holds.
+   */
+  readonly around?: readonly Square[];
 }
 
 /** The pieces of a scene, in the scene's order. */
@@ -104,6 +117,41 @@ function shapesOf(
  * polyomino one shape and nothing else. Undefined where the scene has none of them.
  */
 export function piecesOf(scene: Scene): Pieces | undefined {
+  const pieces = piecesApart(scene);
+  return pieces === undefined ? undefined : withRoom(scene, pieces);
+}
+
+/** Whether a square passes the slot of a way of a piece that lies in the slot's middle. */
+function pastSlot(way: readonly Square[]): (square: Square) => boolean {
+  const cells = across(way);
+  const down = (cells - 1 - Math.max(0, ...way.map(([r]) => r))) / 2;
+  const right = (cells - 1 - Math.max(0, ...way.map(([, c]) => c))) / 2;
+  return ([r, c]) => r + down < 0 || r + down + 1 > cells || c + right < 0 || c + right + 1 > cells;
+}
+
+/**
+ * The pieces with the room each needs for another laid over it: where the scene lays a piece over
+ * another, each other piece laid over it as the layer lays it, and those that would pass its slot
+ * kept with its own.
+ */
+function withRoom(scene: Scene, pieces: Pieces): Pieces {
+  const lay = scene.operations.find(({ op }) => op.name === LAY_ON)?.options as LayOn | undefined;
+  if (lay === undefined) return pieces;
+  return {
+    ...pieces,
+    pieces: pieces.pieces.map((piece) => {
+      const own = piece.ways[0];
+      if (piece.id === undefined || own === undefined || !lay.pieces.has(piece.id)) return piece;
+      const past = pastSlot(own);
+      const out = [...lay.pieces]
+        .flatMap(([id, other]) => (id === piece.id ? [] : [layOverPiece(other, own).squares]))
+        .filter((squares) => squares.some(past));
+      return out.length === 0 ? piece : { ...piece, around: [...own, ...out.flat()] };
+    }),
+  };
+}
+
+function piecesApart(scene: Scene): Pieces | undefined {
   const own = polyominoOf(scene);
   if (own?.set !== undefined) {
     const letters = optionLetters(own.set.map(({ id }) => id));
@@ -160,11 +208,23 @@ export function boardLaid(scene: Scene, pieces: Pieces | undefined): boolean {
   );
 }
 
-/** How many cells across the slot of a piece is: its longest side, as the scene draws it. */
-export function span(piece: Piece): number {
-  const first = piece.ways[0] ?? [];
-  return 1 + Math.max(0, ...first.flat());
+/** The least and the most row, or column, of squares and of the square 0, 0. */
+function ends(squares: readonly Square[], of: (square: Square) => number): [number, number] {
+  const at = squares.map(of);
+  return [Math.min(0, ...at), Math.max(0, ...at)];
 }
+
+/** How many cells across the box round squares and the square 0, 0 is, at its longest side. */
+function across(squares: readonly Square[]): number {
+  const [[top, bottom], [left, right]] = [ends(squares, ([r]) => r), ends(squares, ([, c]) => c)];
+  return 1 + Math.max(bottom - top, right - left);
+}
+
+/**
+ * How many cells across the slot of a piece is: its longest side, as the scene draws it, or more
+ * where a piece laid over it would pass a slot that size.
+ */
+export const span = (piece: Piece): number => across(piece.around ?? piece.ways[0] ?? []);
 
 /**
  * The sizes of the pieces in CSS px, on one device, by the brief of the lesson of pieces: the most
@@ -190,7 +250,7 @@ export const LAID_TYPE = 0.5;
 /** A piece where it lies under the board. */
 export interface LaidPiece {
   readonly piece: Piece;
-  /** Its slot, a square as many cells across as the piece's longest side. */
+  /** Its slot, a square as many cells across as `span` gives. */
   readonly slot: Box;
   /** The slot and the room of its letter with a margin: the tap's target. */
   readonly box: Box;
@@ -213,9 +273,10 @@ export const piecesRoom = (width: number, on: Device): number =>
 
 /**
  * The pieces laid on a panel of a width from a height down, at a cell's side: each in a square
- * slot as many cells across as its longest side, so that it turns within it, the slots side by
- * side with a gap, a slot going on to the next line where it would pass the room, each line
- * centred and its slots standing on one level, the letters in a line under them.
+ * slot as many cells across as its longest side, so that it turns within it, or as `span` widens it
+ * for a piece laid over it, the slots side by side with a gap, a slot going on to the next line where
+ * it would pass the room, each line centred and its slots standing on one level, the letters in a
+ * line under them.
  */
 export function piecesLayout(
   { pieces, lays }: Pieces,
@@ -328,14 +389,23 @@ export function turnSaid(piece: Piece, way: number, lang: Language): readonly st
   ];
 }
 
-/** The corner of the grid of squares laid in the middle of a slot. */
+/** The corner of the grid whose squares, with its square 0, 0, are laid in the middle of a slot. */
 function cornerIn(slot: Box, squares: readonly Square[], side: number): Point {
-  const rows = 1 + Math.max(0, ...squares.map(([r]) => r));
-  const cols = 1 + Math.max(0, ...squares.map(([, c]) => c));
+  const [[top, bottom], [left, right]] = [ends(squares, ([r]) => r), ends(squares, ([, c]) => c)];
   return {
-    x: slot.x + (slot.width - cols * side) / 2,
-    y: slot.y + (slot.height - rows * side) / 2,
+    x: slot.x + (slot.width - (right - left + 1) * side) / 2 - left * side,
+    y: slot.y + (slot.height - (bottom - top + 1) * side) / 2 - top * side,
   };
+}
+
+/**
+ * The corner of a piece's grid in its slot as it lies one of its ways, by its place: the scene's
+ * own amid the room the pieces laid over it need, so that a lay moves it nowhere; any other in the
+ * slot's middle.
+ */
+function cornerOf({ piece, slot }: LaidPiece, way: number, side: number): Point {
+  const squares = way === 0 ? (piece.around ?? piece.ways[0]) : piece.ways[way];
+  return cornerIn(slot, squares ?? [], side);
 }
 
 /** The box round squares of a side on a grid whose corner is given. */
@@ -524,8 +594,7 @@ function laidOverFigures(
   const over = lay === undefined ? undefined : laidOver(scene.sheet, lay.options, state);
   if (lay === undefined || over === undefined) return [];
   const under = lay.on === null ? undefined : laid.slots[lay.on];
-  const corner =
-    under === undefined ? board : cornerIn(under.slot, under.piece.ways[0] ?? [], laid.side);
+  const corner = under === undefined ? board : cornerOf(under, 0, laid.side);
   if (corner === null) return [];
   return overFigures({ piece: "flat-over", ring: "flat-left" }, over, corner, laid.side);
 }
@@ -570,9 +639,10 @@ export function piecesShown(
   const figures = onBoard(scene, state, pieces);
   const under = laidOnOf(scene, state, pieces)?.on;
   const chosen = state[OPTION];
-  const inSlots = laid.slots.flatMap(({ piece, slot }, at) => {
-    const way = piece.ways[slotWay(pieces, at, figures, held, under)] ?? [];
-    const corner = cornerIn(slot, way, laid.side);
+  const inSlots = laid.slots.flatMap((slotted, at) => {
+    const kept = slotWay(pieces, at, figures, held, under);
+    const way = slotted.piece.ways[kept] ?? [];
+    const corner = cornerOf(slotted, kept, laid.side);
     return gone(pieces, at, figures)
       ? [edgeFigure("flat-piece-gone", way, corner, laid.side)]
       : squaresFigures("flat-piece", way, corner, laid.side);
@@ -669,7 +739,8 @@ export function piecesParts(
   const pieces = piecesIn(laid);
   const figures = onBoard(scene, state, pieces);
   const lay = laidOnOf(scene, state, pieces);
-  return laid.slots.map(({ piece, slot }, at): StagePart => {
+  return laid.slots.map((slotted, at): StagePart => {
+    const { piece } = slotted;
     const kept = slotWay(pieces, at, figures, held, lay?.on);
     const way = piece.ways[kept] ?? [];
     const over =
@@ -688,7 +759,7 @@ export function piecesParts(
         ...(told?.pieces?.includes(piece.part) === true ? [w.answer] : []),
         ...(told?.cover?.some((c) => c.part === piece.part) === true ? [w.shownOn] : []),
       ].join(", "),
-      box: boxOf(way, cornerIn(slot, way, laid.side), laid.side),
+      box: boxOf(way, cornerOf(slotted, kept, laid.side), laid.side),
     };
   });
 }
