@@ -42,6 +42,7 @@ describe("a kind's bundle", () => {
       "line",
       "logic",
       "solids",
+      "tree",
     ]);
   });
 

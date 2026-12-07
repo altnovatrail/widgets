@@ -2,7 +2,7 @@
 // reports it, the target a touch taps, the keys' cursor over the parts a tap acts on and what a
 // screen reader is told of the part it reaches, the lesson's step that lets a part chosen go, the
 // showings a kind reads off its scene kept by the version they were made at, a motion's share
-// eased, and a mark's rectangle kept within the panel. The module with the document,
+// eased, and a mark's rectangle round a part's box kept within the panel. The module with the document,
 // panelDrawing.ts, plays them.
 import type { Box, Point } from "./frame.js";
 
@@ -141,4 +141,29 @@ export function inPanel<M extends Box>(
   const right = Math.min(m.x + m.width, panel.width - HALF_STROKE);
   const bottom = Math.min(m.y + m.height, panel.height - HALF_STROKE);
   return { ...m, x, y, width: right - x, height: bottom - y };
+}
+
+/** How far out of a part's box a mark is drawn: the keys' cursor on its edge, any other 2 round it. */
+const markOut = (kind: string): number => (kind === "cursor" ? 0 : 2);
+
+/** The radius of a part's corners under a mark: an option's pill round at its ends, any other a little. */
+const MARK_CORNER = 4;
+
+/**
+ * The rectangle of a mark round its part's box, within a panel of a size, on a panel whose parts
+ * are boxes: round an option's pill, `option-…`, as a pill, round any other part with its corners a
+ * little round; what points at a part 2 out of it, the cursor on its edge.
+ */
+export function markBox(
+  mark: { readonly id: string; readonly kind: string },
+  box: Box,
+  panel: { readonly width: number; readonly height: number },
+): Box & { readonly r: number } {
+  const out = markOut(mark.kind);
+  const m = inPanel(
+    { x: box.x - out, y: box.y - out, width: box.width + 2 * out, height: box.height + 2 * out },
+    panel,
+  );
+  const pill = mark.id.startsWith("option-");
+  return { ...m, r: (pill ? box.height / 2 : MARK_CORNER) + out };
 }

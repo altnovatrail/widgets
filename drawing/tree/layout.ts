@@ -530,6 +530,30 @@ function layOptions(
 }
 
 /**
+ * The panel of a scene of coins until its own layout: bare, at a width and the room above and
+ * under all, with no part and nothing a tap acts on.
+ */
+export function unlaid(width: number, order: Order): Layout {
+  const on = device(width);
+  const s = SIZES[on];
+  return {
+    device: on,
+    width,
+    height: 2 * s.top,
+    order,
+    row: s.tree.row,
+    tree: { x: s.edge, y: s.top, width: 0, height: 0 },
+    gap: s.tree.gap,
+    groups: [],
+    nodes: new Map(),
+    joined: new Map(),
+    options: [],
+    figures: [],
+    stamps: [],
+  };
+}
+
+/**
  * The panel laid for a scene of the mode of ways at a width, its tree in an order — the scene's
  * own where none is given.
  */

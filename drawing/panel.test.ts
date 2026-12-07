@@ -1,6 +1,7 @@
 // What every panel of one SVG works out alike: the target a touch taps, a lesson's step told from
 // another, the keys' cursor, what a screen reader is told of the part it reaches, the showings kept
-// by the version they were made at, a motion's share eased, and a mark kept within the panel.
+// by the version they were made at, a motion's share eased, and a mark round its part kept within
+// the panel.
 import { describe, expect, test } from "vitest";
 import {
   cursorSaid,
@@ -13,6 +14,7 @@ import {
   keptAt,
   keptWith,
   lessonStep,
+  markBox,
   tapIn,
   tappedOn,
 } from "./panel.ts";
@@ -144,6 +146,36 @@ describe("a mark at the panel's edge", () => {
   test("stays as it is where it lies inside", () => {
     const inside = { x: 20, y: 20, width: 40, height: 40, r: 8 };
     expect(inPanel(inside, panel)).toEqual(inside);
+  });
+});
+
+describe("a mark's rectangle round a part's box", () => {
+  const panel = { width: 298, height: 300 };
+  const box = { x: 100, y: 100, width: 44, height: 36 };
+
+  test("lies 2 round what it points at, the cursor on the edge", () => {
+    expect(markBox({ id: "add-fence-duck", kind: "highlight" }, box, panel)).toEqual({
+      x: 98,
+      y: 98,
+      width: 48,
+      height: 40,
+      r: 6,
+    });
+    expect(markBox({ id: "add-fence-duck", kind: "cursor" }, box, panel)).toEqual({ ...box, r: 4 });
+  });
+
+  test("is a pill round an option", () => {
+    expect(markBox({ id: "option-5", kind: "hint" }, box, panel).r).toBe(20);
+  });
+
+  test("keeps within the panel", () => {
+    const m = markBox(
+      { id: "yard", kind: "lesson" },
+      { x: 0, y: 0, width: 298, height: 50 },
+      panel,
+    );
+    expect(m.x).toBeGreaterThan(0);
+    expect(m.x + m.width).toBeLessThan(298);
   });
 });
 

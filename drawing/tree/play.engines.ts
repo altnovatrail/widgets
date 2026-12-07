@@ -1,0 +1,43 @@
+// What the engines' tests of tree share: the scene vectors with a start, those the engines play —
+// their scene drawn and every move a tap —, a move made by touch on the parts the widget reports —
+// a node grown by a tap on it, an option chosen by a tap on its pill —, and the plays of the
+// vectors, split into shares, as every kind's are in `drawing/play.engines.ts`: each vector played
+// at once with reduced motion; the panel has no motion of its own.
+
+import type { Move } from "../../kinds/tree/kind.ts";
+import { parts as partsOf } from "../../template/harness.ts";
+import { click, namedIn, type Played, playable, stillPlays, type Tab } from "../play.engines.ts";
+import { movedParts } from "./gesture.ts";
+import { isPlayed, SAMPLE } from "./sample.ts";
+
+export type Vector = Played<unknown, Move>;
+
+const all = playable<Vector>(new URL("../../kinds/tree/vectors/", import.meta.url));
+
+/** The scene vectors of tree the engines play, by their files' names. */
+export const vectors = all.filter(({ vector }) => isPlayed(vector));
+
+/** The scene vector of a file with a start, played or not. */
+export const named = namedIn(all);
+
+/** A move as the learner makes it: a tap on the node it grows or the option it chooses. */
+export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
+  const [id] = movedParts({ move });
+  if (id === undefined) throw new Error(`no tap makes ${JSON.stringify(move)}`);
+  const part = (await partsOf(page)).get(id);
+  if (part === undefined)
+    throw new Error(`${JSON.stringify(vector.scene).slice(0, 80)}: no part ${id}`);
+  await click(page, part);
+}
+
+/**
+ * The plays of the panel: how long a vector's plays take, as a count; the files of the shares,
+ * `vectors-<n>.engines.test.ts` beside this module, in order; and the plays of a share of the scene
+ * vectors, in Chromium every vector the engines play, in WebKit and Firefox the sample `SAMPLE`.
+ */
+export const { weight, shares, playShare } = stillPlays(import.meta.url, {
+  kind: "tree",
+  vectors,
+  sample: SAMPLE,
+  touch,
+});

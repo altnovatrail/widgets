@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R216.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R217.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4883,3 +4883,21 @@
 - a limit of the kind's own — the graph is tiny, and the core of constraints keeps its one limit.
 
 — *Consequence:* `kinds/sums/`; `kinds/vectors.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `shell/shell.test.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The panel of ways of `tree` in the widget's document
+
+**R216. The panel of `tree` that lays a scene of ways is one panel's drawing, `drawing/tree/treeDrawing.ts`, on `PanelDrawing`, its tree laid in the order the state holds and laid anew only when a new state holds another; what a touch means is `drawing/tree/gesture.ts`, its marks `drawing/tree/marks.ts`, each a rectangle round its part's box by `markBox`, which moves from `bars` into `drawing/panel.ts`. Each target is one tap and one move — a node laid and not grown with children `grow`, an option `choose` — and the panel holds nothing chosen; no target's move is one the rules refuse, so the panel keeps no line for a refusal. A fork's `grow-all` is no tap: a lesson's fork plays it by its view, and the engines' shares leave out a vector that plays it, by `UNTAPPED` of `drawing/tree/sample.ts`, until its handle. Nothing moves: a node grown lays its children at once. After a tap the panel says the part as it stands. The bundle `tree.html` comes in a release; a scene of coins lays a bare panel by `UNDRAWN_SCENE`, and the test host opens first `kinds/tree/vectors/cases.json`, a map whose first parts after the root are taps.**
+
+- **The order**: the layout is laid for the state's order, `orderOf`; a new state of another order, a fork's, lays it anew, and the rows kept for the order of the more leaves leave the options where they stood.
+- **The look**: the shared look of a thing paints a name tag's card and name as any thing's; the root's dot is open until it is grown.
+
+— *Why:* the brief's Развилка is "a tap on an option, then pen", the option a question of the lesson's fork, not a pill of the panel: the shell plays a fork's move from the step's position by the view, as on every kind, so the panel needs no tap of its own for it, only to lay the tree in the order the state holds. The targets are worked out from the state — a node not grown, an option —, so every tap is a move the rules take, and a line under the panel would stand empty. The brief has the tree keep its layout so that no node moves under a mark; a growth timed over a few hundred milliseconds would add nothing a child counts, unlike `bars`' socks. The scene vectors of tasks are named by their tasks, and the first by name is a scene of coins, which lays no part yet; the test host taps the first parts it reports, which on a scene of levels are the choices, none a target. `bars` laid its marks round boxes exactly so, and a second kind writing it again is what the shared panel is for.
+
+— *Rejected:*
+- a pill of the panel for each fork's option, tapped for `grow-all` — the fork's question is the lesson's, laid by `app`, and its options are words, not the scene's options;
+- the children of a node grown sliding out of it — they would cross the marks the host keeps, and the brief lays the tree still;
+- a vector that plays `grow-all` played by a lesson's view in the shares — each view starts the history again, and the vector's versions would not be its own; its handle plays it, as a fork's supposition of `line` is;
+- the coins laid by the layout of ways until their own — a scene of coins has no tree, and a panel that looks right but lies wrong would pass the engines unseen;
+- `tree-cases` renamed `cases.json` — its levels report the choices first, none a target, so the test host's taps would play nothing.
+
+— *Consequence:* `drawing/tree/treeDrawing.ts`; `drawing/tree/gesture.ts`; `drawing/tree/marks.ts`; `drawing/tree/layout.ts`; `drawing/tree/text.ts`; `drawing/tree/sample.ts`; `drawing/tree/widget.ts`; `drawing/tree/main.ts`; `drawing/tree/style.css`; `drawing/tree/play.engines.ts`; `drawing/tree/engines.test.ts`; `drawing/tree/vectors-1.engines.test.ts`; `drawing/tree/vectors-2.engines.test.ts`; `drawing/panel.ts`; `drawing/panel.test.ts`; `drawing/bars/marks.ts`; `drawing/bars/marks.test.ts`; `drawing/bars/barsDrawing.ts`; `kinds/tree/vectors/cases.json`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `docs/architecture.md`.

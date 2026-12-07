@@ -1,8 +1,9 @@
-// The words of the panel of tree in the interface language: the parts' labels for a screen reader
-// and the log of calls — the root, a node by its branch, "car, drum", a leaf joined as the same way
-// as one above, a leaf's tick cell, a group of the choices by its label or its place, an option by
-// its label and the things its picture shows — and what a part shows of a state. A label and a
-// friend's name are said as the scene gives them. A language it lacks falls back to English.
+// The words of the panel of tree in the interface language: the panel's name and what its keys do;
+// the parts' labels for a screen reader and the log of calls — the root, a node by its branch,
+// "car, drum", a leaf joined as the same way as one above, a leaf's tick cell, a group of the
+// choices by its label or its place, an option by its label and the things its picture shows — and
+// what a part shows of a state. A label and a friend's name are said as the scene gives them. A
+// language it lacks falls back to English.
 
 import type { Thing } from "../../kinds/tree/scene.js";
 import { type Language, thingName } from "../line/text.js";
@@ -11,6 +12,9 @@ export { type Language, language } from "../line/text.js";
 
 const words = {
   en: {
+    panel: "A tree of ways.",
+    coins: "Coins.",
+    keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
     root: "root",
     grown: "grown",
     chosen: "chosen",
@@ -20,6 +24,9 @@ const words = {
     tick: "tick cell",
   },
   ru: {
+    panel: "Дерево вариантов.",
+    coins: "Монеты.",
+    keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
     root: "корень",
     grown: "раскрыт",
     chosen: "выбран",

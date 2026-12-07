@@ -16,11 +16,11 @@
 import { countsOf } from "../../kinds/bars/counts.js";
 import { chosenOf, type Move, type Scene, type State } from "../../kinds/bars/kind.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
-import type { StagePart } from "../panel.js";
+import { markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type Target, tapSaid, targets } from "./gesture.js";
 import { type Figure, inParts, type Layout, layout } from "./layout.js";
-import { markBox, panelMarks } from "./marks.js";
+import { panelMarks } from "./marks.js";
 import { type Fill, fillMs, fillOf, unfilledAt } from "./motion.js";
 import { panelLayout, pickedFigures } from "./rows.js";
 import { joined, type Showing, shownLaid, shownSaid, spareOf } from "./showings.js";

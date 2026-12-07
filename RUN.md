@@ -275,6 +275,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Сделать:** `PanelDrawing`, как `cycle`; узел — `grow`, вариант — `choose`, вариант Развилки — `grow-all`; `main.ts`, стиль, бандл; движки, выборка; `UNDRAWN`; раздел; запись R.
 - **Как проверить:** `just ci-lint`; тесты Node; движки `drawing/tree/`; Ключ 2 касаниями; `just look --kind=tree`, обе темы, оба положения, `--phone`; `docs-check-repo`.
 - **Разделы:** раздел T260; R174; `.claude/rules/engines.md`, `release.md`.
+- **Выяснилось при планировании (решено исполнителем; запись R216):** `grow-all` — не касание: его играет вилка урока через `view`; векторы с ним ждут ручки (`UNTAPPED`); без движения и строки отказа; `markBox` — общий в `drawing/panel.ts`; `cases.json` — карта.
+- **Сделано (2026-12-07):** панель путей `tree` и бандл `tree.html` в выпуске, раздел 3.135; ветка `e6`; ci-lint, тесты Node, движки `drawing/tree/`, docs-check-repo; полный `just ci` — на `e6` после слияния.
 
 #### T262. `tree`: ручки, показы и урок `enumeration` на тестовом хосте
 
