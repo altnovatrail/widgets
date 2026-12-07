@@ -1,9 +1,11 @@
-// The goals of a wall, each answered on the core of constraints, never by a search or an arithmetic
-// of the kind's own: a variable for each brick to fill, its values the numbers a brick holds; for
-// each brick above the bottom row a constraint `linear`, itself less the two under it equal to 0,
-// the numbers given taken to its total, named by the brick's part. The "?" is the question of the
-// core's `tell`, and the whole filling the derivation's end, so each answer comes with the steps
-// that a hint and a walkthrough show.
+// The goals of a figure, each answered on the core of constraints, never by a search or an
+// arithmetic of the kind's own: a variable for each place to fill, its values the numbers a place
+// holds or, where the box is a pool of cards each to use once, the box's numbers; a constraint for
+// each rule, the numbers given taken to its total, named by its clue — for a brick above the
+// bottom row a constraint `linear`, itself less the two under it equal to 0, for a line a `sum`;
+// and for a pool a constraint `pool` of every place, named by the box. The "?" is the question of
+// the core's `tell`, and the whole filling the derivation's end, so each answer comes with the
+// steps that a hint and a walkthrough show.
 import {
   type Constraint,
   constraintsLimit,
@@ -15,77 +17,115 @@ import {
 } from "../../cores/constraints.js";
 import { integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
-import { maxNumber, type Place, stacks, toFill } from "./wall.js";
+import { type Rule, type Spot, toFill } from "./figure.js";
+import { maxNumber } from "./wall.js";
 
-/** The clue of a brick tried, as a step names it. */
+/** The clue of a place tried, as a step names it. */
 export const TRY = "try";
 
-/** The numbers a brick may hold, ascending: the domain of each brick to fill. */
+/** The clue of a pool of cards each to use once: Pip's box, by its part. */
+export const POOL = "box";
+
+/** The numbers a place may hold, ascending: the domain of each place to fill. */
 const numbers = Array.from({ length: maxNumber + 1 }, (_, n) => n);
 
-/** A wall as a problem of the core: the bricks to fill, its variables, and each clue's name. */
-export interface WallProblem {
+/** What the goals and a supposition read of a scene: its places, its rules and its box. */
+export interface Figure {
+  readonly places: readonly Spot[];
+  readonly rules: readonly Rule[];
+  /** Pip's box, its numbers in the order it shows them; null where none. */
+  readonly box: readonly number[] | null;
+  /** Whether the box is a pool of cards, each to go into one place. */
+  readonly once: boolean;
+  /** Whether the figure is a magic figure rather than a wall, as its errors name it. */
+  readonly magic: boolean;
+}
+
+/** A figure as a problem of the core: the places to fill, its variables, and each clue's name. */
+export interface FigureProblem {
   readonly problem: Problem;
-  /** The clue of each constraint, by its index: a brick's part, or TRY. */
+  /** The clue of each constraint, by its index: a brick's or a line's part, TRY or POOL. */
   readonly clues: readonly string[];
-  /** The index of the brick each variable stands for, in the bricks' order. */
+  /** The index of the place each variable stands for, in the places' order. */
   readonly places: readonly number[];
 }
 
+/** The box's numbers, ascending, each once. */
+export const cardsOf = (box: readonly number[]): number[] =>
+  [...new Set(box)].sort((a, b) => a - b);
+
 /**
- * The wall as a problem of the core. With bricks tried, each is held to its number by a constraint
- * `in`, the clue TRY, and only a brick to fill keeps its rule: the wall is filled up from the
- * number tried, and a given brick the filling breaks is the child's to see.
+ * The figure as a problem of the core. A place to fill takes the numbers 0 to maxNumber, or the
+ * box's where it is a pool, or the box's alone where cards is true, as a supposition lays only
+ * what a card can fill; one of fixed takes its one number. With places tried, each is held to its
+ * number by a constraint `in`, the clue TRY, and a rule whose brick above is given keeps none: the
+ * wall is filled up from the number tried, and a given brick the filling breaks is the child's to
+ * see. A rule with no place to fill is held as the scene is read, not by the core.
  */
-export function wallProblem(
-  bricks: readonly Place[],
-  tried?: ReadonlyMap<number, number>,
-): WallProblem {
-  const places = bricks.flatMap((brick, index) => (toFill(brick) ? [index] : []));
+export function figureProblem(
+  figure: Figure,
+  options: {
+    readonly tried?: ReadonlyMap<number, number>;
+    readonly fixed?: ReadonlyMap<number, number>;
+    readonly cards?: boolean;
+  } = {},
+): FigureProblem {
+  const { tried, fixed } = options;
+  const places = figure.places.flatMap((spot, index) => (toFill(spot) ? [index] : []));
   const variable = new Map(places.map((place, index) => [place, index]));
+  const own =
+    figure.box !== null && (figure.once || options.cards === true) ? cardsOf(figure.box) : numbers;
   const constraints: Constraint[] = [];
   const clues: string[] = [];
   for (const [place, number] of tried ?? []) {
     constraints.push({ kind: "in", variable: variable.get(place) as number, values: [number] });
     clues.push(TRY);
   }
-  for (const { top, under } of stacks(bricks)) {
-    const brick = bricks[top] as Place;
-    if (tried !== undefined && !toFill(brick)) continue;
+  for (const rule of figure.rules) {
+    if (tried !== undefined && rule.head !== null && !toFill(figure.places[rule.head] as Spot)) {
+      continue;
+    }
     const terms: Term[] = [];
-    let total = 0;
-    for (const [at, factor] of [
-      [top, 1],
-      [under[0], -1],
-      [under[1], -1],
-    ] as const) {
+    let total = rule.total;
+    for (const { at, factor } of rule.terms) {
       const v = variable.get(at);
-      if (v === undefined) total -= factor * ((bricks[at] as Place).holds as number);
+      if (v === undefined) total -= factor * ((figure.places[at] as Spot).holds as number);
       else terms.push({ variable: v, factor });
     }
-    // A brick and the two under it all given are held to the rule as the wall is read.
     if (terms.length === 0) continue;
-    constraints.push({ kind: "linear", terms, relation: "equal", total });
-    clues.push(brick.id);
+    constraints.push(
+      terms.every((term) => term.factor === 1)
+        ? { kind: "sum", variables: terms.map((term) => term.variable), total }
+        : { kind: "linear", terms, relation: "equal", total },
+    );
+    clues.push(rule.clue);
   }
-  return { problem: { domains: places.map(() => numbers), constraints }, clues, places };
+  if (figure.once && figure.box !== null && places.length > 0) {
+    constraints.push({ kind: "pool", variables: places.map((_, v) => v), values: figure.box });
+    clues.push(POOL);
+  }
+  const domains = places.map((place) => {
+    const number = fixed?.get(place);
+    return number === undefined ? own : [number];
+  });
+  return { problem: { domains, constraints }, clues, places };
 }
 
-/** A step of the derivation as the witness writes it: bricks and clues by their parts. */
-function stepJson(bricks: readonly Place[], wall: WallProblem, step: Step): Json {
+/** A step of the derivation as the witness writes it: places and clues by their parts. */
+function stepJson(places: readonly Spot[], figure: FigureProblem, step: Step): Json {
   const json: Record<string, Json> = {
-    place: (bricks[wall.places[step.variable] as number] as Place).id,
+    place: (places[figure.places[step.variable] as number] as Spot).id,
     lost: [...step.lost],
     left: [...step.left],
   };
-  if ("by" in step) json.by = [...new Set(step.by.map((index) => wall.clues[index] as string))];
-  else json.tried = step.tried.map((inner) => stepJson(bricks, wall, inner));
+  if ("by" in step) json.by = [...new Set(step.by.map((index) => figure.clues[index] as string))];
+  else json.tried = step.tried.map((inner) => stepJson(places, figure, inner));
   return json;
 }
 
 /**
- * The goal of a scene: the number on the "?", or every brick to fill filled — to the wall's one
- * filling, or from the bricks tried by the rule alone —; each with its key, read off the scene by
+ * The goal of a scene: the number on the "?", or every place to fill filled — to the figure's one
+ * filling, or from the places tried by the rule alone —; each with its key, read off the scene by
  * the core, and the witness that shows it.
  */
 export type Goal =
@@ -98,91 +138,113 @@ export type Goal =
     }
   | {
       readonly asks: "fill";
-      /** The number each brick to fill holds once filled, by the brick's index, in its order. */
+      /** The number each place to fill holds once filled, by the place's index, in its order. */
       readonly filling: ReadonlyMap<number, number>;
       readonly witness: { readonly [member: string]: Json };
     };
 
 const valueOk = (n: number, box: readonly number[]): boolean => box.includes(n);
 
-// Past the core's one limit of work: a wall of three rows stays far within it, but a reading
-// names what it could not decide rather than a fault the wall does not have.
-const passed = "a wall the core of constraints decides within its limit of work";
-const none = `a wall some numbers from 0 to ${maxNumber} fill`;
+/** The words of a figure's errors, a wall's or a magic figure's, and its places'. */
+const words = (figure: Figure) =>
+  figure.magic
+    ? { figure: "figure", place: "circle", rule: "its line's sum" }
+    : { figure: "wall", place: "brick", rule: "the sum of the two under it" };
 
-/** Why a wall gives the "?" no one number, by what the core's tell answers. */
-const valueFaults = {
-  undecided: passed,
-  untold: 'a wall that tells the number on "?": two fillings differ there',
-  none,
-} as const;
+/** Why a figure gives the "?" no one number, by what the core's tell answers. */
+function valueFault(figure: Figure, outcome: "undecided" | "untold" | "none"): string {
+  const w = words(figure);
+  if (outcome === "undecided") {
+    // Past the core's one limit of work: a figure of the kind stays far within it, but a reading
+    // names what it could not decide rather than a fault the figure does not have.
+    return `a ${w.figure} the core of constraints decides within its limit of work`;
+  }
+  return outcome === "untold"
+    ? `a ${w.figure} that tells the number on "?": two fillings differ there`
+    : none(figure);
+}
 
-/** Why a wall, or a try on it, gives no one filling, by how the core's derivation ends. */
-const fillFaults = {
-  wall: {
-    undecided: passed,
-    open: "a wall with one filling: two fillings differ",
-    contradiction: none,
-  },
-  try: {
-    undecided: passed,
-    open: "a try that fills every empty brick, each the sum of the two under it",
-    contradiction: `a try the rule fills the wall from, with numbers from 0 to ${maxNumber}`,
-  },
-} as const;
+const none = (figure: Figure): string =>
+  figure.once
+    ? `a ${words(figure).figure} the cards of the box fill, each once`
+    : `a ${words(figure).figure} some numbers from 0 to ${maxNumber} fill`;
+
+/** Why a figure, or a try on it, gives no one filling, by how the core's derivation ends. */
+function fillFault(
+  figure: Figure,
+  tried: boolean,
+  why: "undecided" | "open" | "contradiction",
+): string {
+  const w = words(figure);
+  if (why === "undecided") return valueFault(figure, why);
+  if (!tried) {
+    return why === "open" ? `a ${w.figure} with one filling: two fillings differ` : none(figure);
+  }
+  if (why === "open") return `a try that fills every empty ${w.place}, each ${w.rule}`;
+  const within = figure.once ? "the cards of the box each once" : `numbers from 0 to ${maxNumber}`;
+  return `a try the rule fills the ${w.figure} from, with ${within}`;
+}
 
 /** The number on the "?" and its derivation, or undefined with its error added. */
 function readValue(
   value: unknown,
-  bricks: readonly Place[],
+  figure: Figure,
   box: readonly number[],
   errors: SceneError[],
 ): Goal | undefined {
   const path = "/goal/value";
-  const asked = bricks.findIndex((brick) => brick.holds === "?");
-  const id = bricks[asked]?.id;
+  const asked = figure.places.findIndex((spot) => spot.holds === "?");
+  const id = figure.places[asked]?.id;
   if (id === undefined || value !== id) {
+    const w = words(figure).figure;
     errors.push({
       path,
       message:
-        id === undefined ? 'a wall with a "?", which the goal asks' : `the "?" of the wall, ${id}`,
+        id === undefined ? `a ${w} with a "?", which the goal asks` : `the "?" of the ${w}, ${id}`,
     });
     return undefined;
   }
-  const wall = wallProblem(bricks);
-  const told = tell(wall.problem, { variable: wall.places.indexOf(asked) }, constraintsLimit);
+  const made = figureProblem(figure);
+  const told = tell(made.problem, { variable: made.places.indexOf(asked) }, constraintsLimit);
   if ("undecided" in told || told.outcome !== "told") {
-    errors.push({ path, message: valueFaults["undecided" in told ? "undecided" : told.outcome] });
+    errors.push({
+      path,
+      message: valueFault(figure, "undecided" in told ? "undecided" : told.outcome),
+    });
     return undefined;
   }
   if (!valueOk(told.value, box)) {
     errors.push({ path: "/box", message: `a box that holds the answer, ${told.value}` });
     return undefined;
   }
-  const steps = told.steps.map((step) => stepJson(bricks, wall, step));
+  const steps = told.steps.map((step) => stepJson(figure.places, made, step));
   return { asks: "value", at: asked, answer: told.value, witness: { at: id, steps } };
 }
 
-/** The bricks tried, each a brick to fill and a number of the box; none where it is true. */
+/** The places tried, each a place to fill and a number of the box; null where it is true. */
 function readTried(
   value: unknown,
-  bricks: readonly Place[],
+  figure: Figure,
   box: readonly number[],
   errors: SceneError[],
 ): ReadonlyMap<number, number> | null | undefined {
   const path = "/goal/fill";
   if (value === true) return null;
+  const w = words(figure);
   if (!isObject(value) || Object.keys(value).length === 0) {
-    errors.push({ path, message: "true, or the bricks tried, at least one, each with its number" });
+    errors.push({
+      path,
+      message: `true, or the ${w.place}s tried, at least one, each with its number`,
+    });
     return undefined;
   }
   const before = errors.length;
   const tried = new Map<number, number>();
   for (const [id, number] of Object.entries(value)) {
     const at = pointer(path, id);
-    const place = bricks.findIndex((brick) => brick.id === id);
-    if (place < 0 || !toFill(bricks[place] as Place)) {
-      errors.push({ path: at, message: 'an empty brick or the "?" of the wall' });
+    const place = figure.places.findIndex((spot) => spot.id === id);
+    if (place < 0 || !toFill(figure.places[place] as Spot)) {
+      errors.push({ path: at, message: `an empty ${w.place} or the "?" of the ${w.figure}` });
       continue;
     }
     const n = integer(number, at, errors, 0, maxNumber);
@@ -195,29 +257,30 @@ function readTried(
   return errors.length > before ? undefined : tried;
 }
 
-/** Every brick to fill filled, and the derivation, or undefined with its error added. */
+/** Every place to fill filled, and the derivation, or undefined with its error added. */
 function readFill(
   value: unknown,
-  bricks: readonly Place[],
+  figure: Figure,
   box: readonly number[],
   errors: SceneError[],
 ): Goal | undefined {
   const path = "/goal/fill";
-  if (!bricks.some(toFill)) {
-    errors.push({ path, message: 'a wall with a brick to fill, empty or the "?"' });
+  const w = words(figure);
+  if (!figure.places.some(toFill)) {
+    errors.push({ path, message: `a ${w.figure} with a ${w.place} to fill, empty or the "?"` });
     return undefined;
   }
-  const tried = readTried(value, bricks, box, errors);
+  const tried = readTried(value, figure, box, errors);
   if (tried === undefined) return undefined;
-  const wall = wallProblem(bricks, tried ?? undefined);
-  const derived = derive(wall.problem, constraintsLimit);
+  const made = figureProblem(figure, tried === null ? {} : { tried });
+  const derived = derive(made.problem, constraintsLimit);
   if ("undecided" in derived || derived.end !== "solved") {
     const why = "undecided" in derived ? "undecided" : (derived.end as "open" | "contradiction");
-    errors.push({ path, message: fillFaults[tried === null ? "wall" : "try"][why] });
+    errors.push({ path, message: fillFault(figure, tried !== null, why) });
     return undefined;
   }
   const filling = new Map(
-    wall.places.map((place, v) => [place, (derived.domains[v] as readonly number[])[0] as number]),
+    made.places.map((place, v) => [place, (derived.domains[v] as readonly number[])[0] as number]),
   );
   const lacks = [...new Set(filling.values())].filter((n) => !valueOk(n, box));
   if (lacks.length > 0) {
@@ -228,8 +291,8 @@ function readFill(
     return undefined;
   }
   const witness = {
-    places: wall.places.map((place) => (bricks[place] as Place).id),
-    steps: derived.steps.map((step) => stepJson(bricks, wall, step)),
+    places: made.places.map((place) => (figure.places[place] as Spot).id),
+    steps: derived.steps.map((step) => stepJson(figure.places, made, step)),
   };
   return { asks: "fill", filling, witness };
 }
@@ -241,12 +304,7 @@ export const goalNames = ["value", "fill"] as const;
  * The scene's goal, answered on the core, or undefined with its errors added: a goal only beside
  * Pip's box, whose numbers a state meets it with, and the box only holding the answer.
  */
-export function readGoal(
-  value: unknown,
-  bricks: readonly Place[],
-  box: readonly number[] | null,
-  errors: SceneError[],
-): Goal | undefined {
+export function readGoal(value: unknown, figure: Figure, errors: SceneError[]): Goal | undefined {
   const path = "/goal";
   const before = errors.length;
   const members = object(value, path, errors, [], [...goalNames]);
@@ -257,11 +315,12 @@ export function readGoal(
     errors.push({ path, message: `one goal, ${goalNames.join(" or ")}` });
     return undefined;
   }
+  const box = figure.box;
   if (box === null) {
     errors.push({ path, message: "a goal only beside Pip's box, whose numbers meet it" });
     return undefined;
   }
   return asks === "value"
-    ? readValue(members.value, bricks, box, errors)
-    : readFill(members.fill, bricks, box, errors);
+    ? readValue(members.value, figure, box, errors)
+    : readFill(members.fill, figure, box, errors);
 }

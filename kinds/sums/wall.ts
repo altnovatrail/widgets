@@ -2,6 +2,7 @@
 // above the bottom row the sum of the two under it. A brick holds a number, nothing, or the "?",
 // the one a task asks. The wall's bricks are kept from the bottom row up, each row from the left —
 // the order of their parts, `brick-<row>-<place>`, and of the variables of its problem.
+import type { Rule } from "./figure.js";
 
 /** What a brick holds: a number, nothing — null —, or the "?". */
 export type Brick = number | null | "?";
@@ -37,9 +38,6 @@ export function bricksOf(wall: readonly (readonly Brick[])[]): Place[] {
     );
 }
 
-/** Whether a brick is one to fill: empty, or the "?". */
-export const toFill = (place: Place): boolean => typeof place.holds !== "number";
-
 /**
  * The index of each brick above the bottom row, with the indexes of the two it sits on: the brick
  * of row r and place p sits on the bricks of row r - 1 at p and p + 1.
@@ -54,4 +52,18 @@ export function stacks(
     const right = at.get(brickPart(brick.row - 1, brick.place + 1)) as number;
     return [{ top, under: [left, right] as [number, number] }];
   });
+}
+
+/** The wall's rules, a brick above the bottom row less the two under it equal to 0, by its part. */
+export function wallRules(bricks: readonly Place[]): Rule[] {
+  return stacks(bricks).map(({ top, under }) => ({
+    clue: (bricks[top] as Place).id,
+    terms: [
+      { at: top, factor: 1 },
+      { at: under[0], factor: -1 },
+      { at: under[1], factor: -1 },
+    ],
+    total: 0,
+    head: top,
+  }));
 }

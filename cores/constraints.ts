@@ -33,6 +33,8 @@ export const untoldKeySchema: Json = {
  * - `in`, the variable takes one of the values, `out`, none of them: Mei is at the right end, Kim
  *   is not first;
  * - `distinct`, no two of the variables take one value: names on places, a row of a square;
+ * - `pool`, the variables take values of the list, none more often than the list holds it: cards
+ *   each to use once, two cards of one number among them;
  * - `less`, a takes a smaller value than b: older, taller, stands in front;
  * - `next`, b takes a's value and one more: Leo stands just in front of Eva;
  * - `adjacent`, a's and b's values differ by one, `apart`, by anything else: neighbours and not;
@@ -44,6 +46,11 @@ export const untoldKeySchema: Json = {
 export type Constraint =
   | { readonly kind: "in" | "out"; readonly variable: number; readonly values: readonly number[] }
   | { readonly kind: "distinct"; readonly variables: readonly number[] }
+  | {
+      readonly kind: "pool";
+      readonly variables: readonly number[];
+      readonly values: readonly number[];
+    }
   | {
       readonly kind: "less" | "next" | "adjacent" | "apart";
       readonly a: number;
@@ -207,6 +214,22 @@ function watched(problem: Problem): (readonly Check[])[] {
         }
         break;
       }
+      case "pool": {
+        const members = ordered(constraint.variables.map(variable));
+        const counts = countsOf(constraint.values);
+        for (const at of members) {
+          const before = members.filter((member) => member < at);
+          watch[at]?.push({
+            work: members.length,
+            holds: (values) => {
+              const value = values[at] as number;
+              const taken = before.filter((member) => values[member] === value).length;
+              return taken < (counts.get(value) ?? 0);
+            },
+          });
+        }
+        break;
+      }
       case "less":
       case "next":
       case "adjacent":
@@ -310,6 +333,18 @@ const pairs: Readonly<
   adjacent: (a, b) => Math.abs(a - b) === 1,
   apart: (a, b) => Math.abs(a - b) !== 1,
 };
+
+// How often a pool holds each of its values; a value that is no safe integer is a fault.
+function countsOf(values: readonly number[]): Map<number, number> {
+  if (!values.every((value) => Number.isSafeInteger(value))) {
+    throw new RangeError("the values of a pool are safe integers");
+  }
+  const counts = new Map<number, number>();
+  for (const value of values) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return counts;
+}
 
 // The variables in ascending order, each once: a constraint that names one twice is a fault.
 function ordered(variables: readonly number[]): number[] {
@@ -489,6 +524,116 @@ export function tell(problem: Problem, question: Question, workLimit: number): T
   });
 }
 
+/** A value a constraint gives a variable: every other variable it names has one value left. */
+export interface Forcing {
+  readonly variable: number;
+  readonly value: number;
+  /** The constraint, by its index in the problem. */
+  readonly by: number;
+}
+
+export type Forced =
+  | {
+      readonly steps: readonly Forcing[];
+      /**
+       * held, every variable has one value and every constraint holds; open, some variable has more
+       * and no constraint breaks or leaves a variable with no value.
+       */
+      readonly end: "held" | "open";
+      readonly work: number;
+    }
+  | {
+      readonly steps: readonly Forcing[];
+      /** The first constraint, in the problem's order, whose variables all have one value and that breaks. */
+      readonly end: "broken";
+      readonly constraint: number;
+      readonly work: number;
+    }
+  | {
+      readonly steps: readonly Forcing[];
+      /** The first constraint that leaves its one variable with more than one value none it may take. */
+      readonly end: "stuck";
+      readonly constraint: number;
+      readonly variable: number;
+      readonly work: number;
+    }
+  | { readonly undecided: "limit"; readonly work: number };
+
+// The constraints that say which values a variable may take, not which one it takes: a card of a
+// pool, a value kept in or out. The others give a variable its value.
+const allows = (constraint: Constraint): boolean =>
+  constraint.kind === "in" ||
+  constraint.kind === "out" ||
+  constraint.kind === "distinct" ||
+  constraint.kind === "pool";
+
+/**
+ * What the values fixed — each variable with one value in its domain, a supposition among them —
+ * force, step by step, as a child fills a figure from a number tried. A constraint that is not
+ * `in`, `out`, `distinct` or `pool` and leaves one variable with more than one value, every other
+ * it names having one, gives it its value where exactly one value of its domain meets it and the
+ * constraints of what values it may take let it, as the side of a triangle with one empty circle
+ * gives the circle its number while a card is left for it; each step is the first such, in the
+ * problem's order, and one that gives nothing is passed for the next. The
+ * steps end where no constraint gives a value: then at the first constraint whose variables all
+ * have one value and that breaks, as a side whose three numbers do not make its sum; else at the
+ * first that leaves its one variable none it may take, as a side that needs a number no card
+ * left holds; else held or open. Unlike derive, it never narrows a variable to a range and never
+ * tries a value: it lays what a supposition gives, not the answer. The work counts each value a
+ * constraint's check tries as one; past workLimit it is undecided. Throws where the problem is
+ * none, as solve does.
+ */
+export function force(problem: Problem, workLimit: number): Forced {
+  const budget = begin(problem, workLimit);
+  const domains = problem.domains.map((domain) => [...domain]);
+  const fixed = (variable: number): boolean => (domains[variable] as number[]).length === 1;
+  const lets = (variable: number, value: number): boolean =>
+    problem.constraints.every(
+      (constraint) =>
+        !allows(constraint) ||
+        !members(constraint).includes(variable) ||
+        holds(constraint, variable, value, domains, budget),
+    );
+  // The rules, by their index, that leave one variable free: that variable, and the values of its
+  // domain each meets, the values it may take among them.
+  const free = (): { index: number; variable: number; meets: number[]; let: number[] }[] =>
+    problem.constraints.flatMap((constraint, index) => {
+      if (allows(constraint)) return [];
+      const open = members(constraint).filter((member) => !fixed(member));
+      const variable = open[0];
+      if (variable === undefined || open.length > 1) return [];
+      const meets = (domains[variable] as number[]).filter((value) =>
+        holds(constraint, variable, value, domains, budget),
+      );
+      return [{ index, variable, meets, let: meets.filter((value) => lets(variable, value)) }];
+    });
+  return within<Unworked<Exclude<Forced, { undecided: "limit" }>>>(budget, () => {
+    const steps: Forcing[] = [];
+    for (;;) {
+      const gives = free().find((rule) => rule.meets.length === 1 && rule.let.length === 1);
+      if (gives === undefined) break;
+      const value = gives.let[0] as number;
+      domains[gives.variable] = [value];
+      steps.push({ variable: gives.variable, value, by: gives.index });
+    }
+    const broken = problem.constraints.findIndex((constraint) => {
+      const named = members(constraint);
+      const first = named[0];
+      return (
+        first !== undefined &&
+        named.every(fixed) &&
+        !holds(constraint, first, (domains[first] as number[])[0] as number, domains, budget)
+      );
+    });
+    if (broken >= 0) return { steps, end: "broken", constraint: broken };
+    const stuck = free().find((rule) => rule.let.length === 0);
+    if (stuck !== undefined) {
+      return { steps, end: "stuck", constraint: stuck.index, variable: stuck.variable };
+    }
+    return { steps, end: domains.every((_, variable) => fixed(variable)) ? "held" : "open" };
+  });
+}
+
 // The limit checked and the problem read as the search reads it, which throws on one that is none.
 function begin(problem: Problem, workLimit: number): Budget {
   if (!(workLimit >= 0)) {
@@ -642,6 +787,21 @@ function holds(
         domains,
         budget,
       );
+    case "pool": {
+      budget.count();
+      const counts = countsOf(constraint.values);
+      const left = counts.get(value) ?? 0;
+      if (left === 0) {
+        return false;
+      }
+      counts.set(value, left - 1);
+      return pooledFrom(
+        constraint.variables.filter((member) => member !== variable),
+        counts,
+        domains,
+        budget,
+      );
+    }
     case "sum": {
       const others = constraint.variables.filter((member) => member !== variable);
       return reaches(others, constraint.total - value, domains, budget);
@@ -730,6 +890,30 @@ function distinctFrom(
   });
 }
 
+// Whether the members can take values left to them, none more often than the pool still holds it.
+function pooledFrom(
+  members: readonly number[],
+  counts: Map<number, number>,
+  domains: readonly (readonly number[])[],
+  budget: Budget,
+): boolean {
+  const [member, ...rest] = members;
+  if (member === undefined) {
+    return true;
+  }
+  return (domains[member] as readonly number[]).some((value) => {
+    budget.count();
+    const left = counts.get(value) ?? 0;
+    if (left === 0) {
+      return false;
+    }
+    counts.set(value, left - 1);
+    const filled = pooledFrom(rest, counts, domains, budget);
+    counts.set(value, left);
+    return filled;
+  });
+}
+
 // Whether values left to the members add up to the total; a total past what they can add at least
 // or at most is refused before a value is tried.
 function reaches(
@@ -765,6 +949,7 @@ function members(constraint: Constraint): readonly number[] {
     case "out":
       return [constraint.variable];
     case "distinct":
+    case "pool":
     case "sum":
       return constraint.variables;
     case "linear":

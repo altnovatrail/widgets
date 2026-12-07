@@ -1,0 +1,83 @@
+{
+  "description": "The task number-puzzles-cross-of-ten of the topic: a cross, the row 2, 5 and \"?\", the column 3, 5 and 2, each adding up to 10; 3 on the \"?\", the task's key, its traps 8, 7, 5 and 4 laid as Pip's box beside it. 7, the row so far, meets nothing; 3 meets the goal.",
+  "scene": {
+    "magic": {
+      "shape": "cross",
+      "slots": [3, 2, 5, "?", 2],
+      "sum": 10
+    },
+    "box": [3, 4, 5, 7, 8],
+    "goal": {
+      "value": "slot-4"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-4": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-4": 3
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "filled": {},
+          "chosen": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "at": "slot-4",
+      "steps": [
+        {
+          "place": "slot-4",
+          "lost": [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [3],
+          "by": ["line-row"]
+        }
+      ]
+    }
+  }
+}

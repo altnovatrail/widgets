@@ -1,0 +1,106 @@
+{
+  "description": "The task number-puzzles-triangle-ten of the topic: a triangle, each side adding up to 10, clockwise from the top corner 2, \"?\", an empty corner, 6, 1 and an empty circle. The bottom gives its corner 3, then the right side the \"?\" 5, the task's key, its traps 3, 8, 4 and 6 laid as Pip's box beside it; the left circle is 7, which the box need not hold.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "slots": [2, "?", null, 6, 1, null],
+      "sum": 10
+    },
+    "box": [3, 4, 5, 6, 8],
+    "goal": {
+      "value": "slot-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 3,
+            "slot-3": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 5,
+            "slot-3": 3
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "at": "slot-2",
+      "steps": [
+        {
+          "place": "slot-2",
+          "lost": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+          "by": ["line-right"]
+        },
+        {
+          "place": "slot-3",
+          "lost": [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [3],
+          "by": ["line-right", "line-bottom"]
+        },
+        {
+          "place": "slot-2",
+          "lost": [0, 1, 2, 3, 4, 6, 7, 8],
+          "left": [5],
+          "by": ["line-right"]
+        },
+        {
+          "place": "slot-6",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [7],
+          "by": ["line-left"]
+        }
+      ]
+    }
+  }
+}

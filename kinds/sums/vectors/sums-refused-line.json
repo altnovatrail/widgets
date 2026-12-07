@@ -1,0 +1,25 @@
+{
+  "description": "A line all given that does not add up to its sum: the bottom of a triangle, 4, 2 and 6, against its tag 11.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "slots": [5, null, 4, 2, 6, null],
+      "sums": {
+        "right": 12,
+        "bottom": 11,
+        "left": 12
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/magic/sums/bottom",
+        "message": "the sum of the numbers of line-bottom, 12"
+      }
+    ]
+  }
+}

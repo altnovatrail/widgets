@@ -1,0 +1,22 @@
+{
+  "description": "A pool with no box beside it.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "slots": [5, "?", null, 2, null, 1],
+      "sum": 12
+    },
+    "once": true
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/once",
+        "message": "a pool only beside Pip's box"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "description": "The task number-puzzles-cross-of-twelve of the topic: a cross, the row 6, an empty box and 1, the column \"?\", the empty box and 3, each adding up to 12. The row gives the middle 5, then the column the \"?\" 4, the task's key, its traps 9, 5, 7 and 3 laid as Pip's box beside it. 5, the middle's number, on the \"?\" meets nothing; 4 does.",
+  "scene": {
+    "magic": {
+      "shape": "cross",
+      "slots": ["?", 6, null, 1, 3],
+      "sum": 12
+    },
+    "box": [3, 4, 5, 7, 9],
+    "goal": {
+      "value": "slot-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 5,
+            "slot-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 4,
+            "slot-3": 5
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "at": "slot-1",
+      "steps": [
+        {
+          "place": "slot-1",
+          "lost": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+          "by": ["line-column"]
+        },
+        {
+          "place": "slot-3",
+          "lost": [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [5],
+          "by": ["line-row"]
+        },
+        {
+          "place": "slot-1",
+          "lost": [0, 1, 2, 3, 5, 6, 7, 8, 9],
+          "left": [4],
+          "by": ["line-column"]
+        }
+      ]
+    }
+  }
+}

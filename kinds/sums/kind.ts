@@ -1,96 +1,190 @@
-// The kind sums: a wall of number bricks with Pip's box of number cards under it. A tap on a brick
-// to fill, then on a card, puts the card's number there, fill; a tap on a card with no brick chosen
-// chooses it, choose, the guess of a riddle, another card moving the choice and the one chosen
-// letting it go. Undo is the shell's. The goal value asks the number on the "?", the goal fill the
-// wall filled.
+// The kind sums: a figure of number places — a wall of bricks, a magic triangle or cross of
+// circles — with Pip's box of number cards under it. A tap on a place to fill, then on a card, puts
+// the card's number there, fill; where the box is a pool of cards each to use once, a card put into
+// a second place leaves the first. A tap on a card with no place chosen chooses it, choose, the
+// guess of a riddle, another card moving the choice and the one chosen letting it go. A fork's
+// option supposes a number in a place, suppose, which the next move takes away. Undo is the
+// shell's. The goal value asks the number on the "?", the goal fill the figure filled.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
+import { type Spot, toFill } from "./figure.js";
 import { readScene, type Scene } from "./scene.js";
-import type { Place } from "./wall.js";
-import { toFill } from "./wall.js";
 
 export type { Scene } from "./scene.js";
 
-/**
- * Where the scene has Pip's box: the number in each brick filled, by its part, in the bricks'
- * order, so that two orders of the same fills are one JSON; the card chosen, by its number, or
- * null. A scene with no box plays nothing, and its state is {}.
- */
-export type State = {
-  readonly filled?: { readonly [brick: string]: number };
-  readonly chosen?: number | null;
+/** A number supposed in a place, by the place's part. */
+export type Supposed = {
+  readonly at: string;
+  readonly number: number;
 };
 
-/** A number of the box put into a brick, by the brick's part; or a card chosen by its number. */
+/**
+ * Where the scene has Pip's box: the number in each place filled, by its part, in the places'
+ * order, so that two orders of the same fills are one JSON; the card chosen, by its number, or
+ * null; and the number supposed, only while a supposition stands. A scene with no box plays
+ * nothing, and its state is {}.
+ */
+export type State = {
+  readonly filled?: { readonly [place: string]: number };
+  readonly chosen?: number | null;
+  readonly supposed?: Supposed;
+};
+
+/**
+ * A number of the box put into a place, by the place's part; a card chosen by its number; or a
+ * number supposed in a place, a fork's option.
+ */
 export type Move =
   | { readonly fill: { readonly at: string; readonly number: number } }
-  | { readonly choose: number };
+  | { readonly choose: number }
+  | { readonly suppose: Supposed };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
+/** How many cards of a number the box holds. */
+const cardsOf = (scene: Scene, number: number): number =>
+  scene.box?.filter((card) => card === number).length ?? 0;
+
 /**
- * The number in each brick a state fills, by the brick's index; from outside, a brick that is none
- * to fill, or a number the box lacks, counts as not filled.
+ * The number in each place a state fills, by the place's index; from outside, a place that is none
+ * to fill, a number the box lacks, or, in a pool, a number past its cards in the places' order,
+ * counts as not filled.
  */
 export function filledOf(scene: Scene, state: State): ReadonlyMap<number, number> {
   const value: unknown = isObject(state) ? state.filled : undefined;
   const filled = new Map<number, number>();
   if (!isObject(value)) return filled;
-  scene.bricks.forEach((brick, index) => {
-    const number = value[brick.id];
-    if (toFill(brick) && typeof number === "number" && scene.box?.includes(number) === true) {
-      filled.set(index, number);
-    }
+  const spent = new Map<number, number>();
+  scene.places.forEach((spot, index) => {
+    const number = value[spot.id];
+    if (!toFill(spot) || typeof number !== "number" || scene.box?.includes(number) !== true) return;
+    const used = spent.get(number) ?? 0;
+    if (scene.once && used >= cardsOf(scene, number)) return;
+    spent.set(number, used + 1);
+    filled.set(index, number);
   });
   return filled;
 }
 
-/** The card a state holds chosen; a number the box lacks counts as none. */
+/**
+ * The card a state holds chosen; a number the box lacks, or in a pool one whose every card is in a
+ * place, counts as none.
+ */
 export function chosenOf(scene: Scene, state: State): number | null {
   const value: unknown = isObject(state) ? state.chosen : undefined;
-  return typeof value === "number" && scene.box?.includes(value) === true ? value : null;
+  if (typeof value !== "number" || scene.box?.includes(value) !== true) return null;
+  return spent(scene, filledOf(scene, state), value) ? null : value;
 }
 
-/** A state of the scene: the fills in the bricks' order, and the card chosen, where it has a box. */
-function stateOf(scene: Scene, filled: ReadonlyMap<number, number>, chosen: number | null): State {
+/**
+ * Whether every card of the number is in a place other than the one given, in a pool: the card is
+ * spent, and the number cannot be chosen or supposed there.
+ */
+function spent(scene: Scene, filled: ReadonlyMap<number, number>, number: number, at = -1) {
+  const elsewhere = [...filled].filter(([index, n]) => index !== at && n === number).length;
+  return scene.once && elsewhere >= cardsOf(scene, number);
+}
+
+/** A state of the scene: the fills in the places' order, the card chosen, the number supposed. */
+function stateOf(
+  scene: Scene,
+  filled: ReadonlyMap<number, number>,
+  chosen: number | null,
+  supposed: Supposed | null = null,
+): State {
   if (scene.box === null) return {};
   const fills: Record<string, number> = {};
-  scene.bricks.forEach((brick, index) => {
+  scene.places.forEach((spot, index) => {
     const number = filled.get(index);
-    if (number !== undefined) fills[brick.id] = number;
+    if (number !== undefined) fills[spot.id] = number;
   });
-  return { filled: fills, chosen };
+  // A fill that spends the card chosen in a pool lets the choice go.
+  const kept = chosen !== null && spent(scene, filled, chosen) ? null : chosen;
+  return supposed === null
+    ? { filled: fills, chosen: kept }
+    : { filled: fills, chosen: kept, supposed };
 }
 
-function fill(scene: Scene, state: State, value: unknown): Played<State> {
+/**
+ * A place and a number as fill and suppose name them, by the place's index: a place to fill and a
+ * number of the box; or why not.
+ */
+function placed(
+  scene: Scene,
+  value: unknown,
+): { readonly index: number; readonly number: number } | string {
   if (
     !isObject(value) ||
     Object.keys(value).length !== 2 ||
     typeof value.at !== "string" ||
     typeof value.number !== "number"
   ) {
-    return refuse("not-a-move");
+    return "not-a-move";
   }
-  const index = scene.bricks.findIndex((brick) => brick.id === value.at);
-  if (index < 0) return refuse("no-place");
-  if (!toFill(scene.bricks[index] as Place)) return refuse("given");
-  if (scene.box?.includes(value.number) !== true) return refuse("not-in-box");
+  const index = scene.places.findIndex((spot) => spot.id === value.at);
+  if (index < 0) return "no-place";
+  if (!toFill(scene.places[index] as Spot)) return "given";
+  if (scene.box?.includes(value.number) !== true) return "not-in-box";
+  return { index, number: value.number };
+}
+
+/**
+ * The number supposed in a state, by the place's index; from outside, one no move could suppose
+ * counts as none.
+ */
+export function supposedOf(
+  scene: Scene,
+  state: State,
+): { readonly index: number; readonly number: number } | null {
+  const value: unknown = isObject(state) ? state.supposed : undefined;
+  if (value === undefined || scene.box === null) return null;
+  const at = placed(scene, value);
+  if (typeof at === "string" || spent(scene, filledOf(scene, state), at.number, at.index)) {
+    return null;
+  }
+  return at;
+}
+
+function fill(scene: Scene, state: State, value: unknown): Played<State> {
+  const at = placed(scene, value);
+  if (typeof at === "string") return refuse(at);
   const filled = new Map(filledOf(scene, state));
-  filled.set(index, value.number);
+  if (spent(scene, filled, at.number, at.index)) {
+    // The card leaves the first place that holds it, as a tap moves a card of a pool.
+    const first = [...filled.keys()].find(
+      (index) => index !== at.index && filled.get(index) === at.number,
+    );
+    filled.delete(first as number);
+  }
+  filled.set(at.index, at.number);
   return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state)) };
 }
+
+function suppose(scene: Scene, state: State, value: unknown): Played<State> {
+  const at = placed(scene, value);
+  if (typeof at === "string") return refuse(at);
+  const filled = filledOf(scene, state);
+  if (spent(scene, filled, at.number, at.index)) return refuse("used");
+  const supposed = { at: (scene.places[at.index] as Spot).id, number: at.number };
+  return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state), supposed) };
+}
+
+const moveNames = ["fill", "choose", "suppose"] as const;
 
 function play(scene: Scene, state: State, played: Move): Played<State> {
   const m: unknown = played;
   if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
-  const named = Object.hasOwn(m, "fill") ? "fill" : Object.hasOwn(m, "choose") ? "choose" : null;
-  if (named === null) return refuse("not-a-move");
+  const named = moveNames.find((name) => Object.hasOwn(m, name));
+  if (named === undefined) return refuse("not-a-move");
   if (scene.box === null) return refuse("op-not-in-scene");
   if (named === "fill") return fill(scene, state, m.fill);
+  if (named === "suppose") return suppose(scene, state, m.suppose);
   if (typeof m.choose !== "number") return refuse("not-a-move");
   if (!scene.box.includes(m.choose)) return refuse("not-in-box");
-  const chosen = chosenOf(scene, state) === m.choose ? null : m.choose;
-  return { ok: true, state: stateOf(scene, filledOf(scene, state), chosen) };
+  const filled = filledOf(scene, state);
+  if (chosenOf(scene, state) === m.choose) return { ok: true, state: stateOf(scene, filled, null) };
+  if (spent(scene, filled, m.choose)) return refuse("used");
+  return { ok: true, state: stateOf(scene, filled, m.choose) };
 }
 
 /** Whether a state meets the scene's goal; never for a scene with none. */
@@ -107,8 +201,9 @@ function meets(scene: Scene, state: State): boolean {
 
 /**
  * The kind sums with its limits of states and of work. It refuses what is no move, not-a-move; a
- * move on a scene with no box, op-not-in-scene; a brick the wall lacks, no-place, or one it gives a
- * number, given; a number the box lacks, not-in-box.
+ * move on a scene with no box, op-not-in-scene; a place the figure lacks, no-place, or one it gives
+ * a number, given; a number the box lacks, not-in-box; and, in a pool, a choice or a supposition of
+ * a number whose every card is in another place, used.
  */
 export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -122,25 +217,35 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play,
 
-    // The fills of the "?" with each number of the box but the one there, then the choice of each
-    // number: every fill of every brick would make the box's numbers and one more to the power of
-    // the bricks to fill, past the limits on a wall of three rows. A goal's key is read off the
-    // scene by the core of constraints, so the graph serves a hint towards the "?" alone.
+    // The fills of the "?" with each number of the box but the one there, the choice of each
+    // number, and, from the start, the supposition on the "?" of each number but the one supposed,
+    // a fork's options: every fill of
+    // every place would make the box's numbers and one more to the power of the places to fill,
+    // past the limits on a wall of three rows. A goal's key is read off the scene by the core of
+    // constraints, so the graph serves a hint towards the "?" alone, and finds the learner's state
+    // after a fork's option.
     moves(scene: Scene, state: State): readonly Move[] {
       const numbers = [...new Set(scene.box ?? [])];
+      const filled = filledOf(scene, state);
+      // In a pool a card in a place is chosen nowhere else.
+      const choices = numbers
+        .filter((number) => !spent(scene, filled, number))
+        .map((number): Move => ({ choose: number }));
       const asked = scene.asked;
-      const put = asked === null ? undefined : filledOf(scene, state).get(asked);
-      const fills =
-        asked === null
-          ? []
-          : numbers
-              .filter((number) => number !== put)
-              .map(
-                (number): Move => ({
-                  fill: { at: (scene.bricks[asked] as Place).id, number },
-                }),
-              );
-      return [...fills, ...numbers.map((number): Move => ({ choose: number }))];
+      if (asked === null) return choices;
+      const at = (scene.places[asked] as Spot).id;
+      const put = filled.get(asked);
+      // A fork plays its options from the scene's start, so only there are they listed: from every
+      // state they would make the graph eleven times as large.
+      const fresh = filled.size === 0 && chosenOf(scene, state) === null;
+      const supposed = supposedOf(scene, state);
+      const other = supposed?.index === asked ? supposed.number : undefined;
+      const supposing = fresh ? numbers.filter((n) => n !== other) : [];
+      return [
+        ...numbers.filter((n) => n !== put).map((number): Move => ({ fill: { at, number } })),
+        ...choices,
+        ...supposing.map((number): Move => ({ suppose: { at, number } })),
+      ];
     },
 
     hasGoal: (scene: Scene) => scene.goal !== null,

@@ -3,6 +3,7 @@ import {
   type Constraint,
   type Derived,
   derive,
+  force,
   type Problem,
   type Solution,
   type Solved,
@@ -756,5 +757,159 @@ describe("derive and tell", () => {
     expect(() => tell(tents, { holder: 2 }, -1)).toThrow("limit of work");
     expect(() => derive(tents, Number.NaN)).toThrow("limit of work");
     expect(() => derive({ domains: [[2, 1]], constraints: [] }, LIMIT)).toThrow(RangeError);
+  });
+});
+
+describe("pool", () => {
+  const pool = (count: number, values: number[], domain: number[]): Problem => ({
+    domains: Array.from({ length: count }, () => domain),
+    constraints: [{ kind: "pool", variables: [0, 1, 2].slice(0, count), values }],
+  });
+
+  test("takes each value of the list no more often than the list holds it", () => {
+    expect(found(solve(pool(3, [5, 3, 5], [3, 5]), LIMIT, true)).solutions).toEqual([
+      [3, 5, 5],
+      [5, 3, 5],
+      [5, 5, 3],
+    ]);
+    // Of values each once it is distinct, the values kept to the list.
+    expect(found(solve(pool(2, [3, 5], [1, 3, 5]), LIMIT, true)).solutions).toEqual([
+      [3, 5],
+      [5, 3],
+    ]);
+    expect(found(solve(pool(3, [5, 5], [5]), LIMIT)).outcome).toBe("none");
+  });
+
+  test("derives what the cards left allow, a second card of one number counted", () => {
+    const cards: Problem = {
+      domains: [
+        [3, 5],
+        [3, 5],
+        [3, 5],
+      ],
+      constraints: [
+        { kind: "in", variable: 0, values: [3] },
+        { kind: "pool", variables: [0, 1, 2], values: [3, 5, 5] },
+      ],
+    };
+    const { steps, end, domains } = derived(derive(cards, LIMIT));
+    expect(steps.map(line)).toEqual(["0:3 by 0", "1:5 by 1", "2:5 by 1"]);
+    expect([end, domains]).toEqual(["solved", [[3], [5], [5]]]);
+    expect(told(tell(cards, { variable: 2 }, LIMIT))).toMatchObject({ outcome: "told", value: 5 });
+    // A value the pool lacks is refused at once.
+    const lacks = derived(derive(pool(1, [3], [1, 3]), LIMIT));
+    expect(lacks.steps.map(line)).toEqual(["0:3 by 0"]);
+  });
+
+  test("refuses values that are no safe integers", () => {
+    expect(() => solve(pool(1, [1.5], [1]), LIMIT)).toThrow(
+      "the values of a pool are safe integers",
+    );
+  });
+});
+
+describe("force", () => {
+  // The lesson's triangle, each side 12: the "?", the bottom right corner and the bottom left one,
+  // the cards 3, 4 and 6 each once; the right side 5 with the "?" and the corner, the bottom the
+  // two corners with 2, the left the bottom left corner with 1 and 5.
+  const triangle = (supposed?: number): Problem => ({
+    domains: [supposed === undefined ? [3, 4, 6] : [supposed], [3, 4, 6], [3, 4, 6]],
+    constraints: [
+      { kind: "sum", variables: [0, 1], total: 7 },
+      { kind: "sum", variables: [1, 2], total: 10 },
+      { kind: "sum", variables: [2], total: 6 },
+      { kind: "pool", variables: [0, 1, 2], values: [3, 4, 6] },
+    ],
+  });
+
+  test("lays what a supposition forces, then the first rule it breaks", () => {
+    // 4 gives the corner 3 by the right side; the bottom needs 7, no card, so the left side gives
+    // its corner 6 first, and the bottom, 3, 2 and 6, breaks.
+    expect(force(triangle(4), LIMIT)).toMatchObject({
+      steps: [
+        { variable: 1, value: 3, by: 0 },
+        { variable: 2, value: 6, by: 2 },
+      ],
+      end: "broken",
+      constraint: 1,
+    });
+  });
+
+  test("ends at the first rule that leaves its one variable no value it may take", () => {
+    // 6 leaves the right side needing 1, no card, and the left side 6, a card spent.
+    expect(force(triangle(6), LIMIT)).toMatchObject({
+      steps: [],
+      end: "stuck",
+      constraint: 0,
+      variable: 1,
+    });
+  });
+
+  test("holds where every variable gets its value and every rule holds", () => {
+    expect(force(triangle(3), LIMIT)).toMatchObject({
+      steps: [
+        { variable: 1, value: 4, by: 0 },
+        { variable: 2, value: 6, by: 1 },
+      ],
+      end: "held",
+    });
+    // With nothing supposed the left side's one empty corner comes first.
+    expect(force(triangle(), LIMIT)).toMatchObject({
+      steps: [
+        { variable: 2, value: 6, by: 2 },
+        { variable: 1, value: 4, by: 1 },
+        { variable: 0, value: 3, by: 0 },
+      ],
+      end: "held",
+    });
+  });
+
+  test("forces by sums with factors, as a wall's bricks", () => {
+    // The lesson's key wall, 5 tried in the "?": the middle row 7 and 12, the top 15 broken.
+    const box = [2, 3, 4, 5, 6, 7, 9, 10, 12];
+    const term = (variable: number, factor: number) => ({ variable, factor });
+    const wall: Problem = {
+      domains: [[5], box, box],
+      constraints: [
+        { kind: "linear", terms: [term(1, 1), term(0, -1)], relation: "equal", total: 2 },
+        { kind: "linear", terms: [term(2, 1), term(0, -1)], relation: "equal", total: 7 },
+        { kind: "linear", terms: [term(1, -1), term(2, -1)], relation: "equal", total: -15 },
+      ],
+    };
+    expect(force(wall, LIMIT)).toMatchObject({
+      steps: [
+        { variable: 1, value: 7, by: 0 },
+        { variable: 2, value: 12, by: 1 },
+      ],
+      end: "broken",
+      constraint: 2,
+    });
+  });
+
+  test("leaves open what no rule gives one value, and gives nothing by a rule of many", () => {
+    const open: Problem = {
+      domains: [[1, 2, 3], [1, 2, 3], [0]],
+      constraints: [
+        { kind: "sum", variables: [0, 1], total: 4 },
+        { kind: "less", a: 2, b: 1 },
+        { kind: "out", variable: 0, values: [3] },
+      ],
+    };
+    expect(force(open, LIMIT)).toMatchObject({ steps: [], end: "open" });
+    // A value kept out breaks where it is fixed.
+    const out: Problem = {
+      domains: [[3]],
+      constraints: [{ kind: "out", variable: 0, values: [3] }],
+    };
+    expect(force(out, LIMIT)).toMatchObject({ steps: [], end: "broken", constraint: 0 });
+  });
+
+  test("counts its work the same on every run, undecided past the limit", () => {
+    const first = force(triangle(4), LIMIT);
+    expect(force(triangle(4), LIMIT)).toEqual(first);
+    expect(force(triangle(4), first.work)).toEqual(first);
+    expect(force(triangle(4), first.work - 1)).toEqual({ undecided: "limit", work: first.work });
+    expect(() => force(triangle(4), -1)).toThrow("limit of work");
+    expect(() => force({ domains: [[2, 1]], constraints: [] }, LIMIT)).toThrow(RangeError);
   });
 });

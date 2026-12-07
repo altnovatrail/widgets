@@ -1,0 +1,87 @@
+{
+  "description": "The task number-puzzles-triangle-own-sums of the topic: a triangle, each side its own sum, the right side 4, 5 and 2 to 11, the bottom 2, 6 and 1 to 9, the left 1, \"?\" and 4 to 12; 7 on the \"?\", the task's key, its traps 8, 11, 4 and 6 laid as Pip's box beside it. The tags are parts of their own.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "slots": [4, 5, 2, 6, 1, "?"],
+      "sums": {
+        "right": 11,
+        "bottom": 9,
+        "left": 12
+      }
+    },
+    "box": [4, 6, 7, 8, 11],
+    "goal": {
+      "value": "slot-6"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-6": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "filled": {
+            "slot-6": 8
+          },
+          "chosen": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-6": 7
+          },
+          "chosen": 7
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "at": "slot-6",
+      "steps": [
+        {
+          "place": "slot-6",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [7],
+          "by": ["line-left"]
+        }
+      ]
+    }
+  }
+}

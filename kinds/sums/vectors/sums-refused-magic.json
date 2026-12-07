@@ -1,0 +1,29 @@
+{
+  "description": "What the kind refuses of a magic figure it reads: a cross of six circles, and both a sum and sums.",
+  "scene": {
+    "magic": {
+      "shape": "cross",
+      "slots": ["?", 5, 1, 2, 3, 4],
+      "sum": 10,
+      "sums": {
+        "row": 1,
+        "column": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/magic/slots",
+        "message": "an array of exactly 5 items"
+      },
+      {
+        "path": "/magic",
+        "message": "one of \"sum\", every line's, and \"sums\", each line's"
+      }
+    ]
+  }
+}

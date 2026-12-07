@@ -1,0 +1,206 @@
+{
+  "description": "A cross with no goal, every side 10, the left box 1, and a pool of two cards of 5 and one of 2. Two boxes take a 5 each; a third 5 leaves the first box for the third; the card 5 is then chosen and supposed nowhere but where it stands; a supposition holds where its card is free, and the next fill takes it away. A place the cross lacks, one given, a number the box lacks and a supposition that is no move are refused.",
+  "scene": {
+    "magic": {
+      "shape": "cross",
+      "slots": [null, 1, null, null, null],
+      "sum": 10
+    },
+    "box": [5, 5, 2],
+    "once": true
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 5,
+            "slot-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5,
+            "slot-4": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "refused": "used"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-1",
+            "number": 5
+          }
+        },
+        "refused": "used"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5,
+            "slot-4": 5
+          },
+          "chosen": null,
+          "supposed": {
+            "at": "slot-3",
+            "number": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5,
+            "slot-4": 5
+          },
+          "chosen": null,
+          "supposed": {
+            "at": "slot-1",
+            "number": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5,
+            "slot-4": 5,
+            "slot-5": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 5
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 5
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 7
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-1",
+            "number": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-1"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": 5
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

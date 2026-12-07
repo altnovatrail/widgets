@@ -4,12 +4,14 @@ import { constraintsLimit, derive, solve } from "../../cores/constraints.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
-import { TRY, wallProblem } from "./goals.ts";
+import { figureProblem, POOL, TRY } from "./goals.ts";
 import { limit, sums, workLimit } from "./index.ts";
 import { chosenOf, filledOf, type Move, type Scene, type State } from "./kind.ts";
 import { parts } from "./parts.ts";
+import { figureOf } from "./scene.ts";
 import { schemaId, sumsSchema, version } from "./schema.ts";
 import handles from "./sums.handles.json" with { type: "json" };
+import { supposition } from "./suppose.ts";
 import { type Brick, bricksOf, stacks } from "./wall.ts";
 
 const read = (input: unknown): Scene => {
@@ -59,7 +61,7 @@ describe("the wall", () => {
   });
 
   test("is a problem of the core: a brick to fill a variable, a brick above a constraint linear", () => {
-    const { problem, clues, places } = wallProblem(bricksOf(wall));
+    const { problem, clues, places } = figureProblem(figureOf(read({ wall })));
     expect(places).toEqual([1, 3, 4]);
     expect(clues).toEqual(["brick-2-1", "brick-2-2", "brick-3-1"]);
     expect(problem.constraints).toEqual([
@@ -99,7 +101,9 @@ describe("the wall", () => {
   });
 
   test("tried, holds each brick tried and keeps the rule of a brick to fill alone", () => {
-    const { problem, clues } = wallProblem(bricksOf(wall), new Map([[1, 5]]));
+    const { problem, clues } = figureProblem(figureOf(read({ wall })), {
+      tried: new Map([[1, 5]]),
+    });
     expect(clues).toEqual([TRY, "brick-2-1", "brick-2-2"]);
     expect(problem.constraints[0]).toEqual({ kind: "in", variable: 0, values: [5] });
     const derived = derive(problem, constraintsLimit);
@@ -128,7 +132,7 @@ describe("the scene", () => {
 
   test("refuses with a path for each error", () => {
     expect(errorsOf(null)).toEqual([{ path: "", message: "an object" }]);
-    expect(errorsOf({})).toEqual([{ path: "", message: 'the member "wall" is missing' }]);
+    expect(errorsOf({})).toEqual([{ path: "", message: 'one figure, "wall" or "magic"' }]);
     expect(errorsOf({ wall: [[1]] })).toEqual([
       { path: "/wall", message: "an array of 2 to 3 items" },
     ]);
@@ -298,16 +302,22 @@ describe("the moves", () => {
     expect(refusal(look, {}, { choose: 3 })).toBe("op-not-in-scene");
   });
 
-  test('list the fills of the "?" by each number of the box but the one there, then each choice', () => {
+  test('list the fills of the "?" but the one there, each choice, the suppositions of the "?"', () => {
     const cases = read({ wall: [["?"], [null, 4]], box: [5, 5, 9] });
+    const suppose = (number: number): Move => ({ suppose: { at: "brick-2-1", number } });
     expect(sums.moves(cases, sums.start(cases))).toEqual([
       fill("brick-2-1", 5),
       fill("brick-2-1", 9),
       { choose: 5 },
       { choose: 9 },
+      suppose(5),
+      suppose(9),
     ]);
     const filled = play(cases, sums.start(cases), fill("brick-2-1", 9));
+    // A fork's options stand at the start alone.
     expect(sums.moves(cases, filled)).toEqual([fill("brick-2-1", 5), { choose: 5 }, { choose: 9 }]);
+    const supposed = play(cases, sums.start(cases), suppose(5));
+    expect(sums.moves(cases, supposed).slice(-1)).toEqual([suppose(9)]);
     const noAsk = read({ wall: [[null], [2, 3]], box: [5] });
     expect(sums.moves(noAsk, sums.start(noAsk))).toEqual([{ choose: 5 }]);
     expect(sums.moves(read({ wall }), {})).toEqual([]);
@@ -362,8 +372,297 @@ describe("the goals", () => {
   });
 });
 
+// The lesson's fork: a triangle, each side 12, the cards 3, 4 and 6 each once.
+const fork = {
+  magic: { shape: "triangle", slots: [5, "?", null, 2, null, 1], sum: 12 },
+  box: [3, 4, 6],
+  once: true,
+  goal: { value: "slot-2" },
+};
+const suppose = (at: string, number: number): Move => ({ suppose: { at, number } });
+
+describe("the magic figures", () => {
+  test("read the circles, each line with its sum and its tag, a line a sum of the core", () => {
+    const scene = read(fork);
+    expect(scene.places.map((spot) => spot.holds)).toEqual([5, "?", null, 2, null, 1]);
+    expect(scene.magic?.lines).toEqual([
+      { name: "right", id: "line-right", slots: [0, 1, 2], sum: 12, tag: null },
+      { name: "bottom", id: "line-bottom", slots: [2, 3, 4], sum: 12, tag: null },
+      { name: "left", id: "line-left", slots: [4, 5, 0], sum: 12, tag: null },
+    ]);
+    expect([scene.asked, scene.once, scene.goal]).toMatchObject([1, true, { answer: 3 }]);
+    const { problem, clues } = figureProblem(figureOf(scene));
+    expect(clues).toEqual(["line-right", "line-bottom", "line-left", POOL]);
+    expect(problem.domains).toEqual([
+      [3, 4, 6],
+      [3, 4, 6],
+      [3, 4, 6],
+    ]);
+    expect(problem.constraints).toEqual([
+      { kind: "sum", variables: [0, 1], total: 7 },
+      { kind: "sum", variables: [1, 2], total: 10 },
+      { kind: "sum", variables: [2], total: 6 },
+      { kind: "pool", variables: [0, 1, 2], values: [3, 4, 6] },
+    ]);
+    const cross = read({ magic: { shape: "cross", slots: [3, 2, 5, "?", 2], sum: 10 } });
+    expect(cross.magic?.lines.map((line) => [line.id, line.slots])).toEqual([
+      ["line-row", [1, 2, 3]],
+      ["line-column", [0, 2, 4]],
+    ]);
+  });
+
+  test("give the parts of the circles, the lines and their tags", () => {
+    const tagged = read({
+      magic: {
+        shape: "triangle",
+        slots: [4, 5, 2, 6, 1, "?"],
+        sums: { right: 11, bottom: 9, left: 12 },
+      },
+      box: [7],
+    });
+    expect(parts(tagged).map((part) => part.id)).toEqual([
+      ...["slot-1", "slot-2", "slot-3", "slot-4", "slot-5", "slot-6"],
+      ...["line-right", "line-bottom", "line-left", "sum-right", "sum-bottom", "sum-left"],
+      ...["box", "box-7"],
+    ]);
+    expect(parts(tagged)[8]).toEqual({
+      id: "line-left",
+      of: "line",
+      line: "left",
+      slots: ["slot-5", "slot-6", "slot-1"],
+    });
+    expect(parts(tagged)[11]).toEqual({ id: "sum-left", of: "tag", line: "left" });
+    expect(parts(read(fork)).filter((part) => part.of === "tag")).toEqual([]);
+  });
+
+  test("refuse with a path for each error", () => {
+    const magic = (members: object, more: object = {}) =>
+      errorsOf({
+        magic: { shape: "triangle", slots: [5, "?", null, 2, null, 1], ...members },
+        ...more,
+      });
+    expect(errorsOf({ wall, magic: fork.magic })).toEqual([
+      { path: "", message: 'one figure, "wall" or "magic"' },
+    ]);
+    expect(magic({})).toEqual([
+      { path: "/magic", message: 'one of "sum", every line\'s, and "sums", each line\'s' },
+    ]);
+    expect(magic({ sum: 61 })).toEqual([
+      { path: "/magic/sum", message: "a whole number from 0 to 60" },
+    ]);
+    expect(magic({ sums: { right: 12, left: 12.5 } })).toEqual([
+      { path: "/magic/sums", message: 'the member "bottom" is missing' },
+    ]);
+    expect(magic({ sums: { right: 12, bottom: -1, left: 12 } })).toEqual([
+      { path: "/magic/sums/bottom", message: "a whole number from 0 to 60" },
+    ]);
+    expect(magic({ sum: 12, slots: ["?", "?", 1, 2, 3, "x"] })).toEqual([
+      { path: "/magic/slots/5", message: 'a whole number from 0 to 20, null or "?"' },
+    ]);
+    expect(magic({ sum: 12, slots: ["?", "?", 1, 2, 3, 4] })).toEqual([
+      { path: "/magic/slots/1", message: 'one "?" at most' },
+      { path: "/magic/sum", message: "the sum of the numbers of line-bottom, 6" },
+    ]);
+    expect(magic({ sum: 12, slots: [5, 4, 2, 2, 8, 1] })).toEqual([
+      { path: "/magic/sum", message: "the sum of the numbers of line-right, 11" },
+      { path: "/magic/sum", message: "the sum of the numbers of line-left, 14" },
+    ]);
+    expect(errorsOf({ magic: { shape: 3, slots: [], sum: 1 } })).toEqual([
+      { path: "/magic/shape", message: "one of triangle, cross" },
+    ]);
+    expect(errorsOf({ magic: { slots: [] } })).toEqual([
+      { path: "/magic", message: 'the member "shape" is missing' },
+    ]);
+    expect(magic({ sum: 12 }, { once: true })).toEqual([
+      { path: "/once", message: "a pool only beside Pip's box" },
+    ]);
+    expect(magic({ sum: 12 }, { box: [3], once: "yes" })).toEqual([
+      { path: "/once", message: "true or false" },
+    ]);
+  });
+
+  test("answer their goals on the core, a pool's cards each once", () => {
+    const goal = (members: object, more: object = {}) =>
+      errorsOf({ ...fork, goal: members, ...more });
+    expect(proofJson(prove(sums, { ...fork, goal: { fill: true } }, "0"))).toMatchObject({
+      key: [3, 4, 6],
+      witness: { places: ["slot-2", "slot-3", "slot-5"] },
+    });
+    expect(goal({ value: "slot-3" })).toEqual([
+      { path: "/goal/value", message: 'the "?" of the figure, slot-2' },
+    ]);
+    expect(goal({ value: "slot-2" }, { box: [3, 4, 4] })).toEqual([
+      { path: "/goal/value", message: "a figure the cards of the box fill, each once" },
+    ]);
+    // With the left circle empty too, no side but the right holds one empty circle.
+    const open = { once: false, magic: { ...fork.magic, slots: [5, "?", null, 2, null, null] } };
+    expect(goal({ value: "slot-2" }, open)).toEqual([
+      {
+        path: "/goal/value",
+        message: 'a figure that tells the number on "?": two fillings differ there',
+      },
+    ]);
+    expect(goal({ fill: true }, open)).toEqual([
+      { path: "/goal/fill", message: "a figure with one filling: two fillings differ" },
+    ]);
+    expect(goal({ fill: { "slot-1": 3 } })).toEqual([
+      { path: "/goal/fill/slot-1", message: 'an empty circle or the "?" of the figure' },
+    ]);
+    expect(goal({ fill: { "slot-2": 4 } })).toEqual([
+      {
+        path: "/goal/fill",
+        message: "a try the rule fills the figure from, with the cards of the box each once",
+      },
+    ]);
+    expect(goal({ fill: [] })).toEqual([
+      {
+        path: "/goal/fill",
+        message: "true, or the circles tried, at least one, each with its number",
+      },
+    ]);
+    expect(
+      goal({ value: "slot-2" }, { magic: { ...fork.magic, slots: [5, 3, 4, 2, 6, 1] } }),
+    ).toEqual([{ path: "/goal/value", message: 'a figure with a "?", which the goal asks' }]);
+    expect(goal({ fill: true }, { magic: { ...fork.magic, slots: [5, 3, 4, 2, 6, 1] } })).toEqual([
+      { path: "/goal/fill", message: 'a figure with a circle to fill, empty or the "?"' },
+    ]);
+    expect(goal({ fill: true }, { magic: { ...fork.magic, sum: 30 } })).toEqual([
+      { path: "/goal/fill", message: "a figure the cards of the box fill, each once" },
+    ]);
+  });
+});
+
+describe("the pool", () => {
+  const scene = read({ ...fork, box: [3, 4, 4, 6], goal: undefined });
+  const start = sums.start(scene);
+
+  test("moves a card spent to its new place, from the first that holds it", () => {
+    const twice = play(scene, start, fill("slot-2", 4), fill("slot-3", 4));
+    expect(twice.filled).toEqual({ "slot-2": 4, "slot-3": 4 });
+    expect(play(scene, twice, fill("slot-5", 4)).filled).toEqual({ "slot-3": 4, "slot-5": 4 });
+    // A place filled again with its own number keeps it.
+    expect(play(scene, twice, fill("slot-2", 4)).filled).toEqual(twice.filled);
+  });
+
+  test("refuses a choice or a supposition of a card every copy of which is elsewhere", () => {
+    const twice = play(scene, start, fill("slot-2", 4), fill("slot-3", 4));
+    expect(refusal(scene, twice, { choose: 4 })).toBe("used");
+    expect(refusal(scene, twice, suppose("slot-5", 4))).toBe("used");
+    expect(play(scene, twice, suppose("slot-3", 4)).supposed).toEqual({ at: "slot-3", number: 4 });
+    expect(play(scene, twice, { choose: 6 }).chosen).toBe(6);
+    expect(sums.moves(scene, twice).filter((move) => "choose" in move)).toEqual([
+      { choose: 3 },
+      { choose: 6 },
+    ]);
+  });
+
+  test("lets a card chosen go, and a fill that spends it lets the choice go", () => {
+    const chosen = play(scene, start, { choose: 6 });
+    expect(play(scene, chosen, { choose: 6 }).chosen).toBeNull();
+    const spent = play(scene, chosen, fill("slot-2", 6));
+    expect(spent).toEqual({ filled: { "slot-2": 6 }, chosen: null });
+    expect(chosenOf(scene, { filled: { "slot-2": 6 }, chosen: 6 })).toBeNull();
+    expect(play(scene, start, { choose: 4 }, fill("slot-2", 4)).chosen).toBe(4);
+  });
+
+  test("reads a state from outside: a fill past a card's copies, in the places' order, as none", () => {
+    expect(
+      filledOf(scene, { filled: { "slot-2": 4, "slot-3": 4, "slot-5": 4, "slot-6": 3 } }),
+    ).toEqual(
+      new Map([
+        [1, 4],
+        [2, 4],
+      ]),
+    );
+  });
+});
+
+describe("the supposition", () => {
+  const scene = read(fork);
+  const start = sums.start(scene);
+  const of = (move: Move, from: State = start) => supposition(scene, play(scene, from, move));
+
+  test("plays the fork's three options as the brief lays them", () => {
+    expect(of(suppose("slot-2", 4))).toEqual({
+      at: "slot-2",
+      number: 4,
+      forced: [
+        { at: "slot-3", number: 3, by: "line-right" },
+        { at: "slot-5", number: 6, by: "line-left" },
+      ],
+      ring: "line-bottom",
+    });
+    expect(of(suppose("slot-2", 6))).toEqual({
+      at: "slot-2",
+      number: 6,
+      forced: [],
+      ring: "slot-3",
+    });
+    expect(of(suppose("slot-2", 3))).toMatchObject({
+      forced: [
+        { at: "slot-3", number: 4 },
+        { at: "slot-5", number: 6 },
+      ],
+      ring: null,
+    });
+  });
+
+  test("meets nothing, and goes with the next move", () => {
+    const supposed = play(scene, start, suppose("slot-2", 3));
+    expect(sums.meets(scene, supposed)).toBe(false);
+    expect(supposed).toEqual({ filled: {}, chosen: null, supposed: { at: "slot-2", number: 3 } });
+    expect(play(scene, supposed, { choose: 3 })).toEqual({ filled: {}, chosen: 3 });
+    expect(play(scene, supposed, suppose("slot-2", 4)).supposed).toEqual({
+      at: "slot-2",
+      number: 4,
+    });
+    expect(supposition(scene, start)).toBeNull();
+  });
+
+  test("reads the state's fills beside it", () => {
+    const filled = play(scene, start, fill("slot-3", 4));
+    expect(of(suppose("slot-5", 6), filled)).toEqual({
+      at: "slot-5",
+      number: 6,
+      forced: [{ at: "slot-2", number: 3, by: "line-right" }],
+      ring: null,
+    });
+  });
+
+  test("lays a wall's bricks and rings the brick above that breaks", () => {
+    const wallScene = read(key);
+    expect(supposition(wallScene, sums.start(wallScene))).toBeNull();
+    const supposed = play(wallScene, sums.start(wallScene), suppose("brick-1-2", 5));
+    expect(supposition(wallScene, supposed)).toEqual({
+      at: "brick-1-2",
+      number: 5,
+      forced: [
+        { at: "brick-2-1", number: 7, by: "brick-2-1" },
+        { at: "brick-2-2", number: 12, by: "brick-2-2" },
+      ],
+      ring: "brick-3-1",
+    });
+  });
+
+  test("refuses what no move supposes, and forces nothing past the limit of work", () => {
+    expect(refusal(scene, start, suppose("slot-1", 3))).toBe("given");
+    expect(refusal(scene, start, suppose("slot-7", 3))).toBe("no-place");
+    expect(refusal(scene, start, suppose("slot-2", 5))).toBe("not-in-box");
+    expect(refusal(scene, start, { suppose: { at: "slot-2" } })).toBe("not-a-move");
+    expect(refusal(read({ wall }), {}, suppose("brick-1-2", 3))).toBe("op-not-in-scene");
+    expect(supposition(scene, { ...start, supposed: { at: "slot-1", number: 5 } })).toBeNull();
+    expect(supposition(scene, { ...start, supposed: { at: "slot-2", number: 4 } }, 0)).toEqual({
+      at: "slot-2",
+      number: 4,
+      forced: [],
+      ring: null,
+    });
+  });
+});
+
 describe("the limits", () => {
-  // The most states a wall's graph holds: a "?" and a box of ten numbers, each filled and chosen.
+  // The most states a wall's graph holds: a "?" and a box of ten numbers, each filled and chosen,
+  // and each supposed from the start.
   const largest = {
     wall: [["?"], [null, null], [null, null, null]],
     box: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
@@ -371,9 +670,9 @@ describe("the limits", () => {
 
   test('hold the largest box beside a "?" far within both', () => {
     const graph = stateGraph(sums, largest, "0");
-    expect(graph.ok && graph.graph.nodes.length).toBe(11 * 11);
+    expect(graph.ok && graph.graph.nodes.length).toBe(11 * 11 + 10);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 20);
-    expect(11 * 11).toBeLessThan(limit);
+    expect(11 * 11 + 10).toBeLessThan(limit);
   });
 });
 
@@ -438,6 +737,67 @@ describe("the schema", () => {
     ["a goal of another brick", { ...key, goal: { value: "brick-2-1" } }, true, false],
     ["a box that lacks the answer", { ...key, box: [5] }, true, false],
     ["a try of a brick given", { ...key, goal: { fill: { "brick-1-1": 2 } } }, true, false],
+    ["the fork", fork, true, true],
+    ["a cross", { magic: { shape: "cross", slots: [3, 2, 5, "?", 2], sum: 10 } }, true, true],
+    [
+      "a triangle's own sums",
+      {
+        magic: {
+          shape: "triangle",
+          slots: fork.magic.slots,
+          sums: { right: 12, bottom: 12, left: 12 },
+        },
+      },
+      true,
+      true,
+    ],
+    [
+      "a cross's own sums",
+      { magic: { shape: "cross", slots: [3, 2, 5, "?", 2], sums: { row: 10, column: 10 } } },
+      true,
+      true,
+    ],
+    ["a pool false", { ...fork, once: false }, true, true],
+    ["a wall and a figure", { wall, magic: fork.magic }, false, false],
+    ["no figure", { box }, false, false],
+    ["a shape unknown", { magic: { ...fork.magic, shape: "square" } }, false, false],
+    [
+      "a triangle of five",
+      { magic: { ...fork.magic, slots: [5, "?", null, 2, null] } },
+      false,
+      false,
+    ],
+    ["a cross of six", { magic: { ...fork.magic, shape: "cross" } }, false, false],
+    ["no sum", { magic: { shape: "triangle", slots: fork.magic.slots } }, false, false],
+    [
+      "a sum and sums",
+      { magic: { ...fork.magic, sums: { right: 12, bottom: 12, left: 12 } } },
+      false,
+      false,
+    ],
+    [
+      "a cross's sums on a triangle",
+      { magic: { shape: "triangle", slots: fork.magic.slots, sums: { row: 10, column: 10 } } },
+      false,
+      false,
+    ],
+    [
+      "a triangle's sums short",
+      { magic: { shape: "triangle", slots: fork.magic.slots, sums: { right: 12, left: 12 } } },
+      false,
+      false,
+    ],
+    ["a sum past 60", { magic: { ...fork.magic, sum: 61 } }, false, false],
+    ["a pool with no box", { magic: fork.magic, once: true }, false, false],
+    ["a pool of no boolean", { ...fork, once: 1 }, false, false],
+    ["a member no figure has", { magic: { ...fork.magic, shown: 1 } }, false, false],
+    [
+      "a line all given that misses its sum",
+      { magic: { ...fork.magic, slots: [5, 4, 2, 2, 8, 1] } },
+      true,
+      false,
+    ],
+    ["a pool that fills nothing", { ...fork, box: [3, 4, 4] }, true, false],
   ];
 
   test.each(samples)("%s: the schema %s, the kind %s", (_, scene, schema, kind) => {
@@ -456,6 +816,15 @@ describe("the schema", () => {
     expect(moveValid({ fill: { at: "brick-1-2", number: 3 }, choose: 3 })).toBe(false);
     expect(moveValid({ fill: { at: "brick-1-2" } })).toBe(false);
     expect(moveValid({ choose: 21 })).toBe(false);
+    const figure = read(fork);
+    const supposed = play(figure, sums.start(figure), suppose("slot-2", 4));
+    expect(stateValid(supposed)).toBe(true);
+    expect(stateValid({ ...supposed, supposed: { at: "slot-7", number: 4 } })).toBe(false);
+    expect(stateValid({ ...supposed, supposed: { at: "slot-2" } })).toBe(false);
+    for (const move of sums.moves(figure, sums.start(figure))) expect(moveValid(move)).toBe(true);
+    expect(moveValid({ suppose: { at: "slot-2", number: 4, more: 1 } })).toBe(false);
+    expect(keyValid([3, 4, 6])).toBe(true);
+    expect(keyValid([1, 2, 3, 4, 5, 6, 7])).toBe(false);
     expect(keyValid(3)).toBe(true);
     expect(keyValid([5, 7, 12])).toBe(true);
     expect(keyValid([])).toBe(false);

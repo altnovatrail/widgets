@@ -1,28 +1,67 @@
-// A scene of the kind sums, the number figure: a wall of number bricks, every brick above the
-// bottom row the sum of the two under it, some given, some empty and one perhaps the "?"; Pip's box
-// of number cards, which a tap puts into a brick or chooses; and at most one goal, answered on the
-// core of constraints as the scene is read.
+// A scene of the kind sums, the number figure: a figure of places that hold a number, nothing or
+// the "?" — a wall of number bricks, every brick above the bottom row the sum of the two under it,
+// or a magic triangle or cross of circles, each line's numbers adding up to its sum —; Pip's box of
+// number cards, which a tap puts into a place or chooses, perhaps a pool of cards each to use once;
+// and at most one goal, answered on the core of constraints as the scene is read.
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
-import { type Goal, readGoal } from "./goals.js";
-import { type Brick, bricksOf, maxNumber, maxRows, minRows, type Place, stacks } from "./wall.js";
+import type { Rule, Spot } from "./figure.js";
+import { type Figure, type Goal, readGoal } from "./goals.js";
+import {
+  type Line,
+  linePart,
+  lineSlots,
+  type Shape,
+  shapeNames,
+  shapes,
+  slotPart,
+  tagPart,
+} from "./magic.js";
+import {
+  type Brick,
+  bricksOf,
+  maxNumber,
+  maxRows,
+  minRows,
+  type Place,
+  stacks,
+  wallRules,
+} from "./wall.js";
 
 /** The most cards of Pip's box: two lines of five on a phone. */
 export const maxBox = 10;
 
+/** The largest sum of a line: three circles of the largest number. */
+export const maxSum = lineSlots * maxNumber;
+
+/** A magic figure: its shape and its lines, in the shape's order. */
+export interface Magic {
+  readonly shape: Shape;
+  readonly lines: readonly Line[];
+}
+
 export interface Scene {
-  /** The wall's bricks, from the bottom row up, each row from the left. */
-  readonly bricks: readonly Place[];
-  /** The "?", by its index among the bricks, or null where the wall asks none. */
+  /**
+   * The figure's places in the order of their parts: a wall's bricks from the bottom row up, each
+   * row from the left, each a Place with its row and place; or a magic figure's circles.
+   */
+  readonly places: readonly Spot[];
+  /** The figure's rules: each brick above the bottom row, or each line. */
+  readonly rules: readonly Rule[];
+  /** The magic figure, or null where the figure is a wall. */
+  readonly magic: Magic | null;
+  /** The "?", by its index among the places, or null where the figure asks none. */
   readonly asked: number | null;
   /** Pip's box, its numbers in the order it shows them, a number perhaps twice; null where none. */
   readonly box: readonly number[] | null;
+  /** Whether the box is a pool of cards, each to go into one place. */
+  readonly once: boolean;
   readonly goal: Goal | null;
 }
 
 const brickMessage = `a whole number from 0 to ${maxNumber}, null or "?"`;
 
-/** A brick as the scene gives it, or undefined with its error added. */
+/** A brick or a circle as the scene gives it, or undefined with its error added. */
 function readBrick(value: unknown, path: string, errors: SceneError[]): Brick | undefined {
   if (value === null || value === "?") return value;
   if (typeof value !== "number") {
@@ -35,6 +74,13 @@ function readBrick(value: unknown, path: string, errors: SceneError[]): Brick | 
 /** The path of a brick in the scene's wall, given from the top. */
 const brickPath = (rows: number, brick: Place): string =>
   pointer(pointer("/wall", rows - brick.row), brick.place - 1);
+
+/** A second "?" and those after it refused, each at its path. */
+function oneAsked(places: readonly Spot[], path: (index: number) => string, errors: SceneError[]) {
+  const asked = places.flatMap((spot, index) => (spot.holds === "?" ? [index] : []));
+  for (const index of asked.slice(1))
+    errors.push({ path: path(index), message: 'one "?" at most' });
+}
 
 /**
  * The wall: 2 or 3 rows from the top, the top one brick, each row one longer than the one above; at
@@ -53,9 +99,7 @@ function readWall(value: unknown, errors: SceneError[]): Place[] | undefined {
   }
   if (errors.length > before) return undefined;
   const bricks = bricksOf(rows);
-  for (const brick of bricks.filter((each) => each.holds === "?").slice(1)) {
-    errors.push({ path: brickPath(rows.length, brick), message: 'one "?" at most' });
-  }
+  oneAsked(bricks, (index) => brickPath(rows.length, bricks[index] as Place), errors);
   for (const { top, under } of stacks(bricks)) {
     const held = [top, ...under].map((index) => (bricks[index] as Place).holds);
     const [above, left, right] = held;
@@ -72,6 +116,88 @@ function readWall(value: unknown, errors: SceneError[]): Place[] | undefined {
   return errors.length > before ? undefined : bricks;
 }
 
+/** The sum of every line, or each line's own, by its name; or undefined with its errors added. */
+function readSums(
+  magic: Record<string, unknown>,
+  shape: Shape,
+  errors: SceneError[],
+): { readonly tagged: boolean; readonly of: ReadonlyMap<string, number> } | undefined {
+  const named = ["sum", "sums"].filter((name) => Object.hasOwn(magic, name));
+  if (named.length !== 1) {
+    errors.push({
+      path: "/magic",
+      message: 'one of "sum", every line\'s, and "sums", each line\'s',
+    });
+    return undefined;
+  }
+  const names = shapes[shape].lines.map(([name]) => name as string);
+  if (named[0] === "sum") {
+    const sum = integer(magic.sum, "/magic/sum", errors, 0, maxSum);
+    return sum === undefined
+      ? undefined
+      : { tagged: false, of: new Map(names.map((n) => [n, sum])) };
+  }
+  const sums = object(magic.sums, "/magic/sums", errors, names);
+  if (sums === undefined) return undefined;
+  const before = errors.length;
+  const of = new Map(
+    names.map((name) => [
+      name,
+      integer(sums[name], pointer("/magic/sums", name), errors, 0, maxSum) as number,
+    ]),
+  );
+  return errors.length > before ? undefined : { tagged: true, of };
+}
+
+/**
+ * The magic figure: its shape, triangle or cross; its circles, as many as the shape has, clockwise
+ * from the top corner, or on a cross top, left, middle, right and bottom, at most one the "?"; and
+ * one sum for every line, or each line's own; a line all given adding up to its sum.
+ */
+function readMagic(
+  value: unknown,
+  errors: SceneError[],
+): { magic: Magic; slots: Spot[] } | undefined {
+  const before = errors.length;
+  const members = object(value, "/magic", errors, ["shape", "slots"], ["sum", "sums"]);
+  if (members === undefined || errors.length > before) return undefined;
+  const shape = members.shape as Shape;
+  if (typeof members.shape !== "string" || !shapeNames.includes(shape)) {
+    errors.push({ path: "/magic/shape", message: `one of ${shapeNames.join(", ")}` });
+    return undefined;
+  }
+  const count = shapes[shape].slots;
+  const items = array(members.slots, "/magic/slots", errors, count, count);
+  const sums = readSums(members, shape, errors);
+  if (items === undefined || sums === undefined) return undefined;
+  const holds = items.map((item, i) => readBrick(item, pointer("/magic/slots", i), errors));
+  if (errors.length > before) return undefined;
+  const slots = holds.map((brick, i): Spot => ({ id: slotPart(i + 1), holds: brick as Brick }));
+  oneAsked(slots, (index) => pointer("/magic/slots", index), errors);
+  const lines = shapes[shape].lines.map(
+    ([name, circles]): Line => ({
+      name,
+      id: linePart(name),
+      slots: circles.map((circle) => circle - 1),
+      sum: sums.of.get(name) as number,
+      tag: sums.tagged ? tagPart(name) : null,
+    }),
+  );
+  for (const line of lines) {
+    const numbers = line.slots.map((slot) => (slots[slot] as Spot).holds);
+    if (numbers.every((n) => typeof n === "number")) {
+      const made = (numbers as number[]).reduce((sum, n) => sum + n, 0);
+      if (made !== line.sum) {
+        errors.push({
+          path: sums.tagged ? pointer("/magic/sums", line.name) : "/magic/sum",
+          message: `the sum of the numbers of ${line.id}, ${made}`,
+        });
+      }
+    }
+  }
+  return errors.length > before ? undefined : { magic: { shape, lines }, slots };
+}
+
 /** Pip's box: 1 to maxBox numbers from 0 to maxNumber. */
 function readBox(value: unknown, errors: SceneError[]): number[] | undefined {
   const items = array(value, "/box", errors, 1, maxBox);
@@ -83,22 +209,82 @@ function readBox(value: unknown, errors: SceneError[]): number[] | undefined {
   return errors.length > before ? undefined : box;
 }
 
+/** Whether the box is a pool, a boolean only beside it; or undefined with its error added. */
+function readOnce(input: Record<string, unknown>, errors: SceneError[]): boolean | undefined {
+  if (input.once === undefined) return false;
+  if (typeof input.once !== "boolean") {
+    errors.push({ path: "/once", message: "true or false" });
+    return undefined;
+  }
+  if (input.box === undefined) {
+    errors.push({ path: "/once", message: "a pool only beside Pip's box" });
+    return undefined;
+  }
+  return input.once;
+}
+
+/** The figure the scene gives, its places and rules, or undefined with its errors added. */
+function readFigure(
+  input: Record<string, unknown>,
+  errors: SceneError[],
+): Pick<Scene, "places" | "rules" | "magic"> | undefined {
+  const named = ["wall", "magic"].filter((name) => Object.hasOwn(input, name));
+  if (named.length !== 1) {
+    errors.push({ path: "", message: 'one figure, "wall" or "magic"' });
+    return undefined;
+  }
+  if (named[0] === "wall") {
+    const bricks = readWall(input.wall, errors);
+    return bricks === undefined
+      ? undefined
+      : { places: bricks, rules: wallRules(bricks), magic: null };
+  }
+  const read = readMagic(input.magic, errors);
+  if (read === undefined) return undefined;
+  const rules = read.magic.lines.map(
+    (line): Rule => ({
+      clue: line.id,
+      terms: line.slots.map((at) => ({ at, factor: 1 })),
+      total: line.sum,
+      head: null,
+    }),
+  );
+  return { places: read.slots, rules, magic: read.magic };
+}
+
+/** What the goals and a supposition read of a scene. */
+export const figureOf = (scene: Scene): Figure => ({
+  places: scene.places,
+  rules: scene.rules,
+  box: scene.box,
+  once: scene.once,
+  magic: scene.magic !== null,
+});
+
 /**
  * A scene of sums as its schema has it, or every error it names. Beyond the schema it refuses a
- * second "?", a given brick that is not the sum of the two given under it, a goal that asks a
- * brick other than the "?", a wall that tells the "?" no number or two, or that has no filling or
- * two where the goal fills it, a try the rule cannot fill the wall from, and a box that lacks a
- * number a goal's state needs; as the schema does, a goal with no box.
+ * second "?", a given brick that is not the sum of the two given under it, a line all given that
+ * does not add up to its sum, a goal that asks a place other than the "?", a figure that tells the
+ * "?" no number or two, or that has no filling or two where the goal fills it, a try the rule
+ * cannot fill the wall from, and a box that lacks a number a goal's state needs; as the schema
+ * does, a goal or a pool with no box.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   if (!isObject(input)) return { ok: false, errors: [{ path: "", message: "an object" }] };
-  object(input, "", errors, ["wall"], ["box", "goal"]);
-  const bricks = Object.hasOwn(input, "wall") ? readWall(input.wall, errors) : undefined;
+  object(input, "", errors, [], ["wall", "magic", "box", "once", "goal"]);
+  const figure = readFigure(input, errors);
   const box = input.box === undefined ? null : readBox(input.box, errors);
-  if (bricks === undefined || box === undefined || errors.length > 0) return { ok: false, errors };
-  const goal = input.goal === undefined ? null : readGoal(input.goal, bricks, box, errors);
+  const once = readOnce(input, errors);
+  if (figure === undefined || box === undefined || once === undefined || errors.length > 0) {
+    return { ok: false, errors };
+  }
+  const read = { ...figure, box, once };
+  const goal =
+    input.goal === undefined
+      ? null
+      : readGoal(input.goal, { ...read, magic: figure.magic !== null }, errors);
   if (goal === undefined) return { ok: false, errors };
-  const asked = bricks.findIndex((brick) => brick.holds === "?");
-  return { ok: true, scene: { bricks, asked: asked < 0 ? null : asked, box, goal } };
+  const asked = figure.places.findIndex((spot) => spot.holds === "?");
+  return { ok: true, scene: { ...read, asked: asked < 0 ? null : asked, goal } };
 }
