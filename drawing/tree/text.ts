@@ -2,8 +2,9 @@
 // the parts' labels for a screen reader and the log of calls — the root, a node by its branch,
 // "car, drum", a leaf joined as the same way as one above, a leaf's tick cell, a group of the
 // choices by its label or its place, an option by its label and the things its picture shows — and
-// what a part shows of a state. A label and a friend's name are said as the scene gives them. A
-// language it lacks falls back to English.
+// what a part shows of a state and of the solver's showings: a way numbered, a leaf struck out, the
+// answer. A label and a friend's name are said as the scene gives them. A language it lacks falls
+// back to English.
 
 import type { Thing } from "../../kinds/tree/scene.js";
 import { type Language, thingName } from "../line/text.js";
@@ -22,6 +23,9 @@ const words = {
     level: "choice",
     same: "same as",
     tick: "tick cell",
+    way: "way",
+    struck: "struck out",
+    answer: "answer",
   },
   ru: {
     panel: "Дерево вариантов.",
@@ -34,6 +38,9 @@ const words = {
     level: "выбор",
     same: "то же, что",
     tick: "клетка для отметки",
+    way: "вариант",
+    struck: "вычеркнут",
+    answer: "ответ",
   },
 } as const;
 
@@ -79,3 +86,19 @@ export const optionLabel = (
   option.things === undefined
     ? option.label
     : `${option.label}: ${branchLabel(things, option.things, lang)}`;
+
+/**
+ * What a part says of the solver's showings, after what the state says: a way numbered "way 3", a
+ * leaf struck out "struck out", a part ringed "answer"; each that holds, in that order.
+ */
+export const shownLook = (
+  shown: { readonly way: number | undefined; readonly struck: boolean; readonly answer: boolean },
+  lang: Language,
+): string =>
+  [
+    shown.way === undefined ? "" : `${words[lang].way} ${shown.way}`,
+    shown.struck ? words[lang].struck : "",
+    shown.answer ? words[lang].answer : "",
+  ]
+    .filter((said) => said !== "")
+    .join(", ");

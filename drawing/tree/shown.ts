@@ -31,7 +31,7 @@ const CHOSEN_OUT = 3;
 export const tickPart = (leaf: string): string => `tick:${leaf}`;
 
 /** The nodes a state holds grown that the layout's tree has. */
-const grownIn = (l: Layout, scene: Scene, state: State): ReadonlySet<string> =>
+export const grownIn = (l: Layout, scene: Scene, state: State): ReadonlySet<string> =>
   new Set([...grownOf(scene, state)].filter((id) => l.nodes.has(id)));
 
 /** The nodes laid at a state, top to bottom: the root, and every child of a node grown. */
@@ -42,8 +42,8 @@ export function laidAt(l: Layout, grown: ReadonlySet<string>): LaidNode[] {
 // A hundredth of a pixel is finer than the screen shows, and keeps a path short.
 const r = (value: number): number => Math.round(value * 100) / 100;
 
-/** The branches of a node grown: to the spine in the gap, along it, and on to each child. */
-function branchOf(l: Layout, from: LaidNode): Drawn {
+/** The branches of a node in a look: to the spine in the gap, along it, and on to each child. */
+export function branchOf(l: Layout, from: LaidNode, look = "branch"): Drawn {
   const children = from.node.children.map((id) => l.nodes.get(id) as LaidNode);
   const spine = r((children[0] as LaidNode).box.x - l.gap / 2);
   const ys = [from.y, ...children.map((c) => c.y)];
@@ -52,7 +52,7 @@ function branchOf(l: Layout, from: LaidNode): Drawn {
     `M${spine} ${r(Math.min(...ys))}V${r(Math.max(...ys))}`,
     ...children.map((c) => `M${spine} ${r(c.y)}H${r(c.seen.x)}`),
   ];
-  return path("branch", d.join(""));
+  return path(look, d.join(""));
 }
 
 /**

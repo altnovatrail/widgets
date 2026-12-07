@@ -23,7 +23,7 @@ export const SAMPLE: readonly string[] = [
   "enumeration-paper-masks.json",
   "enumeration-two-of-five-stickers.json",
   "tree-cases.json",
-  "tree-lesson-riddle.json",
+  "tree-group-cases.json",
   "tree-look.json",
 ];
 
@@ -41,33 +41,18 @@ export const UNDRAWN_SCENE: readonly string[] = ["coins"];
  * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
  * file names one, a tutor makes it by no call. The list is empty once every move has its handle.
  */
-export const UNHANDLED: readonly string[] = ["grow", "choose"];
+export const UNHANDLED: readonly string[] = [];
 
-/**
- * The moves no tap makes, which the engines make by the kind's handle once its handles file names
- * it — a fork's grow-all, which a lesson's fork plays by its view —: until then they leave out every
- * vector that plays one. The list is empty once each has its handle.
- */
-export const UNTAPPED: readonly string[] = ["grow-all"];
-
-/** Whether the panel draws every member the vector's scene names. */
+/** Whether the panel draws every member the vector's scene names, which the engines then play. */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
   Object.keys(isObject(vector.scene) ? vector.scene : {}).every(
     (name) => !UNDRAWN_SCENE.includes(name),
   );
 
-/** Whether the engines play a vector: its scene drawn, and none of its moves one no tap makes yet. */
-export const isPlayed = (vector: Sampled): boolean =>
-  isDrawn(vector) &&
-  vector.sequences.every((sequence) =>
-    sequence.every(
-      ({ move }) => !isObject(move) || Object.keys(move).every((op) => !UNTAPPED.includes(op)),
-    ),
-  );
-
-/** What a tap plays to a state, read off the move and the state before it. */
+/** What a move plays to a state, read off the move and the state before it. */
 function played(move: Record<string, unknown>, before: Record<string, unknown>, state: unknown) {
   if ("grow" in move) return "grow";
+  if ("grow-all" in move) return "grow-all";
   const now = isObject(state) ? state : {};
   if (now.chosen === null) return "a choice let go";
   return (before.chosen ?? null) === null ? "choose" : "choose in place of another";
@@ -98,13 +83,14 @@ function laid(scene: Scene, found: Set<string>): void {
 }
 
 /**
- * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each tap it
- * plays to a state — a grow, a choice, one in place of another and one let go. A vector the
- * kind does not take, with no start, or that the engines do not play draws nothing.
+ * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each move it
+ * plays to a state — a grow, a fork's grow-all, a choice, one in place of another and one let go.
+ * A vector the kind does not take, with no start, or whose scene the panel does not draw draws
+ * nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined || !isPlayed(vector)) return found;
+  if (vector.start === undefined || !isDrawn(vector)) return found;
   const read = tree.read(vector.scene);
   if (!read.ok) return found;
   laid(read.scene, found);

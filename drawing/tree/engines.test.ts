@@ -4,11 +4,11 @@
 // the lesson's key by taps, every ride grown and nothing of the key's moved; an option chosen,
 // another and let go; the fork's two options as a lesson's view plays them, the tree laid anew in
 // each order and the options where they stood; the presses the panel takes, the keys, the tutor's
-// camera and highlights, the settings, the brief's sizes on a phone's panel, and a scene of coins
-// laid bare. The scene vectors themselves are played by the files of their shares,
-// `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every message the widget sends is
-// held to the protocol by the test host. The engines are those the environment's ENGINES names,
-// all three without it.
+// camera and highlights, a run of leaves one outline, the solver's ways and answer gone at a tap,
+// the settings, the brief's sizes on a phone's panel, and a scene of coins laid bare. The scene
+// vectors themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as
+// play.engines.ts splits them. Every message the widget sends is held to the protocol by the test
+// host. The engines are those the environment's ENGINES names, all three without it.
 
 import { beforeAll, expect, test } from "vitest";
 import { tree } from "../../kinds/tree/index.ts";
@@ -222,6 +222,40 @@ bundleInEngines("tree", (on) => {
     await f.locator(".mark.highlight").first().waitFor();
     expect(await f.locator("rect.mark.highlight").count()).toBe(3);
   });
+
+  test(
+    "lays the tutor's ways and answer over the key's start, a run of leaves one outline, all gone at a tap",
+    slow,
+    async () => {
+      await open(key());
+      const f = await frame();
+      for (const [batch, handle] of ["show_ways", "show_answer"].entries()) {
+        expect(await call(handle, {}, 0, batch + 1)).toMatchObject({
+          result: { outcome: "done", version: 0 },
+        });
+      }
+      await settled(tab);
+      expect(await f.locator("text.shown-way").allTextContents()).toEqual([
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+      ]);
+      expect(await f.locator("g.thing.faded").count()).toBe(6);
+      expect(await f.locator("path.branch.faded").count()).toBe(3);
+      expect(await f.locator("rect.mark.answer").count()).toBe(1);
+      for (const ride of ["bus", "ship", "car"]) await tapOn(ride);
+      await settled(tab);
+      expect(await f.locator("text.shown-way, rect.mark.answer, g.thing.faded").count()).toBe(0);
+      expect(await call("highlight", { parts: ["bus.kite", "bus.drum"] }, 3, 3)).toMatchObject({
+        result: { outcome: "done" },
+      });
+      await f.locator(".mark.highlight").first().waitFor();
+      expect(await f.locator("rect.mark.highlight").count()).toBe(1);
+    },
+  );
 
   test(
     "lays the brief's sizes on a phone's panel of 298: a cell 40 by 32, the root's target 24, an option 44 by 36",

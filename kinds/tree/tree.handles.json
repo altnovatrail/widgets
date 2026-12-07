@@ -76,6 +76,80 @@
         "unevaluatedProperties": false
       },
       "class": "rewind"
+    },
+    {
+      "name": "grow",
+      "description": "Grow a node of the tree, as the learner does by a tap on it: its children are laid, the next choices of its branch, each where it stays. Refused for a node the tree lacks or has not laid, for one grown already, for a leaf, and on a scene that does not play grow. The learner can undo it.",
+      "inputSchema": {
+        "description": "The node to grow.",
+        "type": "object",
+        "properties": {
+          "node": {
+            "description": "The node, by its ID, which is its part: \"root\", or the things of its branch from the root joined by dots, as \"bus\" or \"bus.kite\", or on a map the places of a walk.",
+            "type": "string",
+            "pattern": "^(root|[a-z][a-z0-9]*(-[a-z0-9]+)*(\\.[a-z][a-z0-9]*(-[a-z0-9]+)*){0,7})$",
+            "maxLength": 39
+          }
+        },
+        "required": ["node"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "grow_all",
+      "description": "Grow every node of one group's tree at once, in an order, as a fork's option does: \"any\", each thing with every other, so that a set comes once for each of its orders, the leaves that repeat a set faded with \"=\"; or \"after\", each thing with those after it, so that each set comes once. The tree is laid anew in that order, whatever was grown before, and the option chosen stays; the scene's own order where none is named. Refused where the tree stands whole in that order already, and on a scene that does not play grow-all. The learner can undo it.",
+      "inputSchema": {
+        "description": "The order; none for the scene's.",
+        "type": "object",
+        "properties": {
+          "order": {
+            "description": "The order the tree is laid in.",
+            "enum": ["any", "after"]
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose an option, as the learner does by a tap on its pill — the guess of a riddle, the answer of a task: another option moves the choice, and the one chosen, chosen again, is let go. Refused for an option the scene does not lay and on a scene that does not play choose. The learner can undo it.",
+      "inputSchema": {
+        "description": "The option to choose.",
+        "type": "object",
+        "properties": {
+          "option": {
+            "description": "The option, by its ID, as \"6\"; its part is \"option-6\".",
+            "type": "string",
+            "pattern": "^([A-Z]|[a-z0-9]+(-[a-z0-9]+)*)$",
+            "maxLength": 12
+          }
+        },
+        "required": ["option"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_ways",
+      "description": "Show the ways the scene counts, in green, whatever its goal: the whole tree laid, faded where the state has not grown it; each way numbered from 1 at its leaf, in the tree's order, top to bottom; and each other leaf that is no way struck out — one a rule of the statement takes away, or a walk that ends short of the end or misses the place to pass. A leaf that repeats a way stays faded with its \"=\", unnumbered. It grows and chooses nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of coins, and where the tree stands in the order \"after\" of ways that are lists, which lays fewer ways than it counts: grow it in the order \"any\" first.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer of the scene's goal, in green: of how many ways, the ways numbered and the leaves struck out as show_ways lays them, and the option of the count ringed; of the way a picture misses, the whole tree laid, faded where not grown, the way's leaf ringed and the option that shows it ringed; of the tree grown whole, the whole tree laid, faded where not grown, and each node still to grow ringed. It grows and chooses nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, on a scene of coins, where the tree stands in the order \"after\" of ways that are lists, and on a tree grown whole already whose goal asks it grown.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
     }
   ]
 }

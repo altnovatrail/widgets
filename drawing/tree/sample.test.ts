@@ -1,21 +1,19 @@
 // The sample of scene vectors played in WebKit and Firefox: between them its vectors draw each
 // thing that any vector the engines play draws, and each draws a thing that no other of the sample
-// does, so a new member of the scene or a tap with no vector of the sample fails here, and so does
+// does, so a new member of the scene or a move with no vector of the sample fails here, and so does
 // a sample that grows past what it needs. Beside it, what waits for its own task: the scenes of
-// coins, the moves with no handle of the kind's own, and the fork's move no tap makes.
+// coins, and the moves the panel plays with no handle of the kind's own.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
 import {
   isDrawn,
-  isPlayed,
   PLAYED_AT,
   SAMPLE,
   type Sampled,
   things,
   UNDRAWN_SCENE,
   UNHANDLED,
-  UNTAPPED,
 } from "./sample.ts";
 
 const folder = new URL("../../kinds/tree/vectors/", import.meta.url);
@@ -73,12 +71,15 @@ describe("what a vector draws", () => {
     }
   });
 
-  test("is nothing for a vector the kind does not take, with no start, or that the engines do not play", () => {
+  test("is nothing for a vector the kind does not take, with no start, or whose scene the panel does not draw", () => {
     const key = vectorOf("tree-lesson-key");
     expect(things({ scene: key.scene, sequences: [] }).size).toBe(0);
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
     expect(things(vectorOf("tree-coins-key")).size).toBe(0);
-    expect(things(vectorOf("tree-lesson-fork")).size).toBe(0);
+  });
+
+  test("names a fork's grow-all, which the engines play by its handle", () => {
+    expect([...things(vectorOf("tree-lesson-fork"))]).toContain("grow-all");
   });
 });
 
@@ -90,20 +91,12 @@ describe("what waits for its own task", () => {
     expect(isDrawn({ scene: "no scene" })).toBe(true);
   });
 
-  test("leaves out a vector that plays the fork's grow-all, which no tap makes, until its handle", () => {
-    expect(UNTAPPED).toEqual(["grow-all"]);
-    expect(isPlayed(vectorOf("tree-lesson-fork"))).toBe(false);
-    expect(isPlayed(vectorOf("tree-group-cases"))).toBe(false);
-    expect(isPlayed(vectorOf("tree-lesson-key"))).toBe(true);
-    expect(isPlayed({ scene: {}, sequences: [[{ move: "no move" }]] })).toBe(true);
-  });
-
-  test("names the moves the panel plays with no handle of the kind's own, none of which its handles file has", () => {
+  test("names no move the panel plays with no handle of the kind's own", () => {
     const file = JSON.parse(
       readFileSync(new URL("../../kinds/tree/tree.handles.json", import.meta.url), "utf8"),
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual(["grow", "choose"]);
-    for (const move of [...UNHANDLED, ...UNTAPPED]) expect(names, move).not.toContain(move);
+    expect(UNHANDLED).toEqual([]);
+    for (const move of ["grow", "grow_all", "choose"]) expect(names, move).toContain(move);
   });
 });
