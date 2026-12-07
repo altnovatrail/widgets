@@ -1,0 +1,29 @@
+/* The panel of cipher: the signs of a code key — a shape of a colour and a digit's card in the
+   shared look of a thing, an arrow, a dot and a dash in the ink, a sign rain smudged a grey blot
+   that stands out on the stage by at least 3 to 1 in either theme. The light theme and the dark
+   one are chosen by data-theme on the root, which init and settings set. */
+@import "../things.css";
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --track: #8a948e;
+  --violet: #6844d4;
+  --smudge: #6f7c88;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --track: #7d8882;
+  --violet: #a98cff;
+  --smudge: #8d99a5;
+  color-scheme: dark;
+}
+.thing .sign {
+  fill: var(--ink);
+}
+.thing .smudge {
+  fill: var(--smudge);
+}

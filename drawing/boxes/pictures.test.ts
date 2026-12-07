@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { colors, looks } from "../../kinds/boxes/scene.ts";
 import { colors as lineColors } from "../../kinds/line/things.ts";
+import { contrast, themes } from "../boxes.fixture.ts";
 import type { Box } from "../frame.ts";
 import { bounds, type Drawn, VIEW } from "../line/shapes.ts";
 import { PAINTS, thingFigures } from "../line/thing.ts";
@@ -25,9 +26,7 @@ import {
 } from "./pictures.ts";
 
 const css = readFileSync(new URL("../things.css", import.meta.url), "utf8");
-const [light, dark] = css.split(':root[data-theme="dark"]') as [string, string];
-const token = (theme: string, name: string): string =>
-  (theme.match(new RegExp(`--thing-${name}: (#[0-9a-f]{6});`)) as RegExpMatchArray)[1] as string;
+const thingThemes = themes(css);
 
 const within = (inner: Box | ReturnType<typeof bounds>, outer: Box): boolean => {
   const b = "x0" in inner ? inner : bounds({ el: "rect", look: "", ...inner, rx: 0 });
@@ -39,19 +38,6 @@ const within = (inner: Box | ReturnType<typeof bounds>, outer: Box): boolean => 
   );
 };
 const square: Box = { x: 0, y: 0, width: VIEW, height: VIEW };
-
-// The relative luminance of a colour of the look, by WCAG 2.2's formula.
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-const contrast = (a: string, b: string): number => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-  return (hi + 0.05) / (lo + 0.05);
-};
 
 describe("a ball", () => {
   test("of each colour lies within its square, its body in a paint of the thing's look", () => {
@@ -89,9 +75,9 @@ describe("a ball", () => {
       for (const f of mark)
         expect(within(bounds(f), { x: 28, y: 28, width: 44, height: 44 }), color).toBe(true);
       expect(css).toContain(`.thing .m-${color} {`);
-      for (const theme of [light, dark])
+      for (const token of thingThemes)
         expect(
-          contrast(token(theme, BALL_PAINTS[color]), token(theme, `${color}-mark`)),
+          contrast(token(`--thing-${BALL_PAINTS[color]}`), token(`--thing-${color}-mark`)),
           color,
         ).toBeGreaterThanOrEqual(4.5);
     }
