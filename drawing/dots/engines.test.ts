@@ -3,8 +3,8 @@
 // run —, played by touch on the parts the widget reports: every target a finger's size and every
 // piece and band with its outline, step 4 of the lesson's key kept by taps to the brief's state
 // with the copies in the count's order, the copies' refusals said under the panel, a touch that is
-// no tap, the presses the panel takes, the keys, the tutor's camera and highlights, the settings,
-// and the brief's sizes at a phone's width with a second line of copies on the brief's panel; the
+// no tap, the presses the panel takes, the keys, the tutor's camera and highlights, the solver's
+// figures and answer the tutor shows and what lets them go, the settings, and the brief's sizes at a phone's width with a second line of copies on the brief's panel; the
 // fork's options by their view, a band checked and let go by taps and the keys, and the fork's pegs
 // on the brief's panel. The scene vectors themselves are played
 // by the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them.
@@ -274,6 +274,53 @@ bundleInEngines("dots", (on) => {
       expect(await frame.locator("rect.mark.highlight").count()).toBe(2);
     },
   );
+
+  test(
+    "lays the figures the tutor shows in a line under the copies, the panel taller and nothing moved, frames the answer, and lets them go at the next state and at clear",
+    slow,
+    async () => {
+      await open(named("dots-lesson-key-copies.json").scene);
+      const frame = await widgetFrame(tab);
+      const shown = () => frame.locator("rect.copy.shown").count();
+      await settled(tab);
+      const before = await parts();
+      const high = (await panel()).height;
+      expect(await call("show_figures", { size: 1 }, 0, 1)).toMatchObject({
+        result: { outcome: "done", version: 0 },
+      });
+      await expect.poll(shown).toBe(3);
+      expect(await call("show_answer", {}, 0, 1)).toMatchObject({ result: { outcome: "done" } });
+      await expect.poll(shown).toBe(6);
+      expect(await frame.locator("rect.mark.answer").count()).toBe(1);
+      await settled(tab);
+      const after = await parts();
+      for (const [id, box] of before) expect(after.get(id), id).toEqual(box);
+      const line = after.get("shown") as Box;
+      expect(line.y).toBeGreaterThan((after.get("copy-new") as Box).y);
+      await expect.poll(async () => (await panel()).height).toBeGreaterThan(high + 40);
+      // The learner's tap is a new state: the showing goes, and the panel is as high as it was.
+      await tapOn("piece-1");
+      await stateAt(1);
+      await expect.poll(shown).toBe(0);
+      await expect.poll(async () => (await panel()).height).toBeCloseTo(high, 0);
+      expect((await parts()).has("shown")).toBe(false);
+      expect(await call("show_answer", {}, 1, 2)).toMatchObject({ result: { outcome: "done" } });
+      await expect.poll(shown).toBe(6);
+      expect(await call("clear", {}, 1, 2)).toMatchObject({ result: { outcome: "done" } });
+      await expect.poll(shown).toBe(0);
+      expect(await frame.locator(".mark.answer").count()).toBe(0);
+    },
+  );
+
+  test("rings the bands of the answer on the fork, and refuses its figures", slow, async () => {
+    await open(named("dots-lesson-fork.json").scene);
+    const frame = await widgetFrame(tab);
+    expect(await call("show_answer", {}, 0, 1)).toMatchObject({ result: { outcome: "done" } });
+    await expect.poll(() => frame.locator("path.mark.answer").count()).toBe(2);
+    expect(await call("show_figures", {}, 0, 2)).toMatchObject({
+      result: { outcome: "refused", reason: "no-drawing" },
+    });
+  });
 
   test(
     "lays the brief's sizes at a phone's width, and on the brief's panel of 298 a seventh place on a second line, the panel a line higher and nothing above moved",

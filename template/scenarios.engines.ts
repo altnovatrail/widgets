@@ -136,6 +136,11 @@ export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" =
     calls: readonly Call[],
   ) => reply(tab(), answers, calls);
 
+  const drawn = async (selector: string) => {
+    await quiet(tab());
+    return (await widgetFrame(tab())).locator(selector).count();
+  };
+
   return {
     tab,
     /** Opens the widget with the scenarios' seed, language, theme and no motion, and waits until it stands. */
@@ -157,9 +162,27 @@ export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" =
       (await sendReply({ version, batch }, [{ handle: "highlight", arguments: { parts: ids } }]))[0]
         ?.result,
     /** How many of the widget's elements a selector matches, once the widget stands. */
-    drawn: async (selector: string) => {
-      await quiet(tab());
-      return (await widgetFrame(tab())).locator(selector).count();
+    drawn,
+    /**
+     * The calls of one reply, each held done at the version, as a showing is; how many of the
+     * widget's elements each selector then matches.
+     */
+    shows: async (
+      version: number,
+      batch: number,
+      calls: readonly Call[],
+      selectors: readonly string[],
+    ) => {
+      const answers = await sendReply({ version, batch }, calls);
+      expect(answers.map((a) => a.result)).toEqual(calls.map(() => ({ outcome: "done", version })));
+      const laid: number[] = [];
+      for (const selector of selectors) laid.push(await drawn(selector));
+      return laid;
+    },
+    /** A move of the tutor's, one reply of its own, held done at the next version. */
+    moved: async (version: number, batch: number, handle: string, args: object) => {
+      const [answer] = await sendReply({ version, batch }, [{ handle, arguments: { ...args } }]);
+      expect(answer?.result, handle).toEqual({ outcome: "done", version: version + 1 });
     },
     /** The text of the widget's element a selector finds, once the widget stands. */
     words: async (selector: string) => {

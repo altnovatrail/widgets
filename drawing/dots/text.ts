@@ -1,8 +1,9 @@
 // The words of the panel of dots in the interface language: the parts' labels for a screen reader
 // and the log of calls — a piece by its number, a point by its name, a stretch of a line by its two
 // points, a band by its colour and its side by its number, Pip's box and its numbers, the line of
-// copies, its empty copy and a copy by its pieces — and what a part shows of the state, a band
-// checked and its sides' steps among it —; the panel's name and its keys; and what it says of a tap
+// copies, its empty copy and a copy by its pieces, the line of figures the tutor shows — and what a
+// part shows of the state, a band checked and its sides' steps among it, and of the tutor's showing,
+// the answer and the figures shown —; the panel's name and its keys; and what it says of a tap
 // the rules refuse. A point's name is said as the scene gives it. A language it lacks falls back
 // to English.
 
@@ -41,6 +42,9 @@ const words = {
     cornerRinged: "ringed",
     across: "across",
     down: "down",
+    answer: "answer",
+    shown: "Figures shown",
+    figures: "figures",
   },
   ru: {
     piece: "Кусок",
@@ -70,6 +74,9 @@ const words = {
     cornerRinged: "обведён",
     across: "вбок",
     down: "вниз",
+    answer: "ответ",
+    shown: "Показанные фигуры",
+    figures: "фигуры",
   },
 } as const;
 
@@ -109,6 +116,13 @@ export function copyLabel(copy: Copy, lang: Language): string {
   const w = words[lang];
   return `${w.copy}: ${copy.length === 1 ? w.one : w.many} ${copy.join(", ")}`;
 }
+
+/**
+ * What the line of figures the tutor shows says: each figure by its pieces, in their order,
+ * "figures: 1; 2; 1, 2".
+ */
+export const shownLook = (figures: readonly Copy[], lang: Language): string =>
+  `${words[lang].figures}: ${figures.map((figure) => figure.join(", ")).join("; ")}`;
 
 /** What the line of copies shows: how many are kept, "kept: 3". */
 export const keptLook = (count: number, lang: Language): string => `${words[lang].kept}: ${count}`;

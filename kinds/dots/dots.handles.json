@@ -78,6 +78,61 @@
       "class": "rewind"
     },
     {
+      "name": "pick",
+      "description": "Tap a piece of the drawing, as the learner would: a piece not shaded is shaded, a shaded one let go. The pieces shaded show one figure, which keep then keeps as a copy. Refused on a piece the drawing does not have, and on a scene that does not play pick. The learner can undo it.",
+      "inputSchema": {
+        "description": "The piece to tap.",
+        "type": "object",
+        "properties": {
+          "piece": {
+            "description": "A piece by its number, from 1, numbered by its middle from the left and then from the top: its part is \"piece-<n>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          }
+        },
+        "required": ["piece"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "keep",
+      "description": "Keep the pieces shaded as a copy, as a tap on the empty copy does: the copy goes into the line of copies, which lays the small ones first whatever order they were kept in, and the pieces are let go. A set of pieces that makes no figure is kept all the same. Refused where no piece is shaded, where those pieces are kept already, and on a scene that keeps no copies. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "drop",
+      "description": "Let a copy kept go, as a tap on it does. Refused where the state keeps no such copy, and on a scene that keeps no copies. The learner can undo it.",
+      "inputSchema": {
+        "description": "The copy to let go.",
+        "type": "object",
+        "properties": {
+          "copy": {
+            "description": "The copy by its pieces, ascending, as the state keeps it: its part is \"copy:<pieces>\", the pieces joined by dots.",
+            "type": "array",
+            "items": {
+              "description": "A piece of the copy, by its number.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24
+            },
+            "minItems": 1,
+            "maxItems": 24,
+            "uniqueItems": true
+          }
+        },
+        "required": ["copy"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "check",
       "description": "Check bands, as a fork's option does: each band named has its sides laid with their steps from peg to peg, a small square in each square corner and a ring round the first side or corner that keeps it from being a square, in place of any band checked before; the very bands checked, named again, are let go. A tap on a band checks that band alone. Refused on a band the scene does not have, and on a scene that does not play check. The learner can undo it.",
       "inputSchema": {
@@ -99,6 +154,64 @@
           }
         },
         "required": ["bands"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose a thing of Pip's box, as the learner would by a tap on it: a number, or a sum by its ID; the very thing chosen, chosen again, is let go. Refused on a thing the box does not hold, and on a scene that does not play choose. The learner can undo it.",
+      "inputSchema": {
+        "description": "The thing to choose.",
+        "type": "object",
+        "properties": {
+          "thing": {
+            "description": "A thing of Pip's box: its part is \"box-<number>\", or \"box-<id>\" for a sum.",
+            "oneOf": [
+              {
+                "description": "A number of the box.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              {
+                "description": "A sum's ID: kebab-case, at most 12 characters.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12
+              }
+            ]
+          }
+        },
+        "required": ["thing"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_figures",
+      "description": "Show the figures the scene's goal counts, as the count in order lists them: under the panel, past a hairline, a line of copies in green, each the drawing small with one figure shaded — those made of so many pieces, or every figure, small ones first, where no size is given. It changes nothing; two showings of one reply lie together, and they stay until clear, your next reply or the next change of the state. Refused where the scene has no goal, where its goal counts no figures of a drawing — bands, sticks or digits —, and where no figure is made of so many pieces.",
+      "inputSchema": {
+        "description": "The size of the figures to show; none for every figure.",
+        "type": "object",
+        "properties": {
+          "size": {
+            "description": "How many pieces each figure shown is made of.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer of the scene's goal: in green, a copy of every figure it counts in a line under the panel, or on a lattice each band that is the shape asked ringed along it; and the count framed in Pip's box, where the box holds it. It chooses nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, and where its goal counts neither figures of a drawing nor bands.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
         "unevaluatedProperties": false
       },
       "class": "solve"

@@ -18,19 +18,21 @@ const laid = stateLaid(l, held);
 const parts = shownParts(l, held, laid, "en");
 
 describe("the marks", () => {
-  test("are the number chosen, a lesson's parts and its next tap, the highlights and the cursor, in that order", () => {
+  test("are the number chosen, the answer shown, a lesson's parts and its next tap, the highlights and the cursor, in that order", () => {
     const lesson = {
       parts: ["piece-2"],
       solver: { shows: ["best_path"], best: [{ move: { pick: 3 }, state }] },
     } as unknown as Lesson<State, Move>;
-    expect(panelMarks(held, lesson, ["copy-new"], "box-3")).toEqual([
+    const answer = [{ id: "box-6", kind: "answer" }];
+    expect(panelMarks(held, answer, lesson, ["copy-new"], "box-3")).toEqual([
       { id: "box-6", kind: "chosen" },
+      { id: "box-6", kind: "answer" },
       { id: "piece-2", kind: "lesson" },
       { id: "piece-3", kind: "hint" },
       { id: "copy-new", kind: "highlight" },
       { id: "box-3", kind: "cursor" },
     ]);
-    expect(panelMarks(heldOf(scene, { picked: [] }), undefined, [], undefined)).toEqual([]);
+    expect(panelMarks(heldOf(scene, { picked: [] }), [], undefined, [], undefined)).toEqual([]);
   });
 
   test("lay a piece along its shape, and the cursor within the square it is tapped in", () => {
@@ -68,6 +70,7 @@ describe("the marks", () => {
       [
         { id: "seg:T-P", kind: "lesson" },
         { id: "box-6", kind: "chosen" },
+        { id: "box-6", kind: "answer" },
         { id: "copy:2", kind: "highlight" },
         { id: "copy-new", kind: "cursor" },
         { id: "piece-9", kind: "highlight" },
@@ -88,15 +91,22 @@ describe("the marks", () => {
       width: (item?.width ?? 0) - 6,
       rx: 3,
     });
+    // The answer framed within the ring of the number chosen.
     expect(figures[2]).toMatchObject({
+      look: "mark answer",
+      x: (item?.x ?? 0) + 7,
+      width: (item?.width ?? 0) - 14,
+      rx: 2,
+    });
+    expect(figures[3]).toMatchObject({
       look: "mark highlight",
       x: (copy?.x ?? 0) - 2,
       width: (copy?.width ?? 0) + 4,
       rx: 8,
     });
-    expect(figures[3]).toMatchObject({ look: "mark cursor", rx: 6 });
+    expect(figures[4]).toMatchObject({ look: "mark cursor", rx: 6 });
     // A part the panel lacks lays no mark.
-    expect(figures).toHaveLength(4);
+    expect(figures).toHaveLength(5);
   });
 
   test("lay a band along its shape, the cursor within its square, and a side along its band", () => {

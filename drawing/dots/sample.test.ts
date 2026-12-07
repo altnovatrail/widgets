@@ -1,8 +1,8 @@
 // The sample of scene vectors played in WebKit and Firefox: between them its vectors draw each
 // thing that any vector of the kind draws, and each draws a thing that no other of the sample does,
 // so a new member of the scene or a tap with no vector of the sample fails here, and so does a
-// sample that grows past what it needs. Beside it, the scenes the panel does not draw yet and the
-// moves it plays with no handle of the kind's own.
+// sample that grows past what it needs. Beside it, the scenes the panel does not draw yet, and a
+// handle for every move it plays by a tap.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
@@ -141,12 +141,14 @@ describe("what waits for its own task", () => {
     expect(isDrawn({ scene: "no scene" })).toBe(true);
   });
 
-  test("names the moves the panel plays with no handle of the kind's own, none of which its handles file has", () => {
+  test("names no move the panel plays with no handle of the kind's own: its handles file has each", () => {
     const file = JSON.parse(
       readFileSync(new URL("../../kinds/dots/dots.handles.json", import.meta.url), "utf8"),
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual(["pick", "keep", "drop", "choose"]);
-    for (const move of UNHANDLED) expect(names, move).not.toContain(move);
+    expect(UNHANDLED).toEqual([]);
+    for (const move of ["pick", "keep", "drop", "check", "choose"]) {
+      expect(names, move).toContain(move);
+    }
   });
 });

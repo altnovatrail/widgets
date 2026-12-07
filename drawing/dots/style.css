@@ -1,10 +1,11 @@
 /* The panel of dots: the lines of a drawing, 2 CSS px in the ink, with no frame, no dot and no
    letter; a piece shaded on a tint under them; the pegs or dots of a lattice, its bands and what a
-   check lays on them; the hairlines and caption of Pip's box; the line of
-   copies, each a small drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded
-   as the drawing's are; the marks over them — the number of Pip's box chosen, a lesson's parts and
-   its next tap, the tutor's highlights and the keys' cursor —; the line under the panel that says
-   why a tap was refused; and the skeleton the document shows before its first frame. A number of
+   check lays on them; the hairlines and caption of Pip's box; the line of copies, each a small
+   drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded as the drawing's
+   are; the figures the tutor shows, copies in the solver's green; the marks over them — the number
+   of Pip's box chosen, the answer framed or ringed in the solver's green, a lesson's parts and its
+   next tap, the tutor's highlights and the keys' cursor —; the line under the panel that says why
+   a tap was refused; and the skeleton the document shows before its first frame. A number of
    the box is painted by the shared look of a thing, in the light theme and the dark one, which
    init and settings choose by data-theme on the root; the look of a thing reads the surface, the
    track and the violet here beside the ink. No font is fetched: the system's own faces serve. */
@@ -171,6 +172,15 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* A figure the tutor shows: a copy framed and shaded in the solver's green. */
+.copy.shown {
+  stroke: var(--green);
+  stroke-width: 2px;
+}
+.copy-shade.shown {
+  fill: var(--green);
+  fill-opacity: 0.35;
+}
 /* The marks on a part: the number of Pip's box chosen ringed in blue within its cell; what points
    at the part — a lesson's mark, its next tap, the tutor's highlight —, along a piece's shape, a
    stretch's band or round any other part, told apart by colour and dashes, the highlight's shifted
@@ -183,6 +193,15 @@ body {
 .mark.chosen {
   stroke: var(--blue);
   stroke-width: 3;
+}
+.mark.answer {
+  stroke: var(--green);
+  stroke-width: 3;
+}
+/* A band of the answer has a wide halo along it, which a band of the same green still shows. */
+path.mark.answer {
+  stroke-width: 10;
+  stroke-opacity: 0.4;
 }
 .mark.lesson {
   stroke: var(--violet);

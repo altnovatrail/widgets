@@ -1,9 +1,9 @@
 // The marks of the panel of dots, worked out with no DOM: which parts are marked — the number of
-// Pip's box chosen, a lesson's parts and its next tap, the tutor's highlights, the keys' cursor —
-// and the figure each mark is drawn as. A piece or a band is marked along its shape, since the
-// boxes of a triangle's pieces overlap, and the keys' cursor on either is the square a finger taps;
-// a stretch of a line and a band's side are marked along their band; every other part by a
-// rectangle round its box or within it, kept within the panel.
+// Pip's box chosen, the answer the tutor shows, a lesson's parts and its next tap, the tutor's
+// highlights, the keys' cursor — and the figure each mark is drawn as. A piece or a band is marked
+// along its shape, since the boxes of a triangle's pieces overlap, and the keys' cursor on either
+// is the square a finger taps; a stretch of a line and a band's side are marked along their band;
+// every other part by a rectangle round its box or within it, kept within the panel.
 
 import { bandPart } from "../../kinds/dots/bands.js";
 import type { Move, State } from "../../kinds/dots/kind.js";
@@ -19,29 +19,32 @@ import type { Held } from "./showing.js";
 
 /**
  * Every mark on the panel, in the order it lays them, the last over the others: the number chosen,
- * a lesson's parts and its next tap where the step shows the best path, the tutor's highlights and
- * the keys' cursor.
+ * the marks of the answer the tutor shows, a lesson's parts and its next tap where the step shows
+ * the best path, the tutor's highlights and the keys' cursor.
  */
 export function panelMarks(
   held: Held,
+  answer: readonly Mark[],
   lesson: Lesson<State, Move> | undefined,
   highlights: readonly string[],
   cursor: string | undefined,
 ): readonly Mark[] {
   return [
     ...(held.chosen === null ? [] : [{ id: boxPart(held.chosen), kind: "chosen" }]),
+    ...answer,
     ...allMarks(movedParts, lesson, undefined, highlights, cursor),
   ];
 }
 
 /**
  * How far out of its part's box a rectangle of a mark is drawn: what the part holds, the number
- * chosen, lies within its cell, since the cells of the box share their edges; the cursor on the
- * edge; what points at the part — a lesson's mark, its next tap, the tutor's highlight — 2 round
- * it, which keeps two copies 4 apart told apart.
+ * chosen, lies within its cell, since the cells of the box share their edges, and the answer the
+ * tutor frames within that ring; the cursor on the edge; what points at the part — a lesson's
+ * mark, its next tap, the tutor's highlight — 2 round it, which keeps two copies 4 apart told apart.
  */
 function distance(kind: string): number {
   if (kind === "chosen") return -3;
+  if (kind === "answer") return -7;
   return kind === "cursor" ? 0 : 2;
 }
 

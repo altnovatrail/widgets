@@ -48,9 +48,23 @@ const placeBox = (room: CopiesRoom, index: number): Box => ({
  * keeps none. A piece the drawing lacks shades nothing.
  */
 export function copiesLaid(l: Layout, kept: readonly Copy[]): CopiesLaid | null {
-  const { copies: room, drawn } = l;
-  if (room === null || drawn === null) return null;
-  const places: LaidCopy[] = [null, ...[...kept].sort(bySize)].map((copy, index) => ({
+  return l.copies === null ? null : placesLaid(l, l.copies, [null, ...[...kept].sort(bySize)]);
+}
+
+/**
+ * Copies laid along a line in a room, in the order given, the empty copy as null; null where the
+ * scene draws no point. A look beside a copy's own names the solver's copies, `shown`.
+ */
+export function placesLaid(
+  l: Layout,
+  room: CopiesRoom,
+  copies: readonly (Copy | null)[],
+  look = "",
+): CopiesLaid | null {
+  const { drawn } = l;
+  if (drawn === null) return null;
+  const own = look === "" ? "" : ` ${look}`;
+  const places: LaidCopy[] = copies.map((copy, index) => ({
     id: copy === null ? newCopyPart : copyPart(copy),
     copy,
     box: placeBox(room, index),
@@ -74,12 +88,19 @@ export function copiesLaid(l: Layout, kept: readonly Copy[]): CopiesLaid | null 
     });
     const shaded = l.pieces.filter((piece) => copy?.includes(piece.number));
     return [
-      rect(copy === null ? "copy empty" : "copy", box.x, box.y, box.width, box.height, COPY_CORNER),
+      rect(
+        copy === null ? "copy empty" : `copy${own}`,
+        box.x,
+        box.y,
+        box.width,
+        box.height,
+        COPY_CORNER,
+      ),
       ...(shaded.length === 0
         ? []
         : [
             path(
-              "copy-shade",
+              `copy-shade${own}`,
               shaded.map((piece) => pathOf(piece.shape.map(small), true)).join(" "),
             ),
           ]),

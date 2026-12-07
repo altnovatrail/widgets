@@ -2,7 +2,8 @@
 // drawing: the pieces shaded, each its shape filled under the lines; the line of copies kept, with
 // the height the panel then asks, and the layout grown to it; what the bands checked lay; and
 // every part with what it shows — a piece shaded, the number of Pip's box chosen, how many copies
-// are kept, a band checked and its sides' steps.
+// are kept, a band checked and its sides' steps — and, while the tutor shows the solver's work,
+// what that showing tells of it: the figures shown, the answer framed or ringed.
 
 import { bandPart, type Laid, sidePart } from "../../kinds/dots/bands.js";
 import { type Copy, copiesPart } from "../../kinds/dots/copies.js";
@@ -20,7 +21,16 @@ import type { StagePart } from "../panel.js";
 import { type ChecksLaid, checksLaid } from "./checked.js";
 import { type CopiesLaid, copiesLaid } from "./copies.js";
 import { type Layout, panelParts, pathOf, SIZES } from "./layout.js";
-import { checkedLook, copyLabel, keptLook, type Language, said, sideLook } from "./text.js";
+import { SHOWN_PART, type Showing, type ShownLaid, shownLaid } from "./shown.js";
+import {
+  checkedLook,
+  copyLabel,
+  keptLook,
+  type Language,
+  said,
+  shownLook,
+  sideLook,
+} from "./text.js";
 
 /**
  * What a state holds, as the kind reads it: what is no piece, no copy, no band and no number counts
@@ -64,16 +74,18 @@ export function stateLaid(l: Layout, held: Held): StateLaid {
       .map((piece) => path("shaded", pathOf(piece.shape, true))),
     copies,
     checks: checksLaid(l, held.checked),
-    height: copies === null ? l.height : copies.box.y + copies.box.height + SIZES[l.device].top,
+    height: copies === null ? l.base : copies.box.y + copies.box.height + SIZES[l.device].top,
   };
 }
 
 /**
- * The layout grown, or shrunk back, to the height a state's copies take; the same layout where its
- * height is that already, so a state that keeps the line's count lays the panel as it stood.
+ * The layout grown, or shrunk back, to the height a state's copies take, and the line of figures a
+ * showing lays under them; the same layout where its height is that already, so a state that keeps
+ * the line's count lays the panel as it stood.
  */
-export function sized(l: Layout, scene: Scene, state: State): Layout {
-  const { height } = stateLaid(l, heldOf(scene, state));
+export function sized(l: Layout, scene: Scene, state: State, showing?: Showing): Layout {
+  const laid = stateLaid(l, heldOf(scene, state)).height;
+  const height = showing === undefined ? laid : shownLaid(l, laid, showing).height;
   return height === l.height ? l : { ...l, height };
 }
 
@@ -81,9 +93,17 @@ export function sized(l: Layout, scene: Scene, state: State): Layout {
  * Every part with what it shows of the state, in the panel's order: the layout's parts, a piece
  * "shaded", a band checked with its square corners and the corner ringed, each side of it by its
  * steps and the side ringed, and a number of the box "chosen"; then the line of copies, how many it
- * keeps, its empty copy and each copy kept, by its pieces.
+ * keeps, its empty copy and each copy kept, by its pieces. Where the tutor shows the solver's work,
+ * the number and the bands of the answer say "answer" too, and the line of figures shown, last,
+ * says each figure by its pieces.
  */
-export function shownParts(l: Layout, held: Held, laid: StateLaid, lang: Language): StagePart[] {
+export function shownParts(
+  l: Layout,
+  held: Held,
+  laid: StateLaid,
+  lang: Language,
+  told?: ShownLaid,
+): StagePart[] {
   const w = said(lang);
   const looks = new Map<string, string>([
     ...held.picked.map((piece): [string, string] => [piecePart(piece), w.shaded]),
@@ -96,6 +116,11 @@ export function shownParts(l: Layout, held: Held, laid: StateLaid, lang: Languag
       }),
     ]),
   ]);
+  for (const { id } of told?.marks ?? []) {
+    const look = looks.get(id);
+    looks.set(id, look === undefined ? w.answer : `${look}; ${w.answer}`);
+  }
+  const figures = told?.box ?? null;
   return [
     ...panelParts(l, lang).map((part) => ({ ...part, look: looks.get(part.id) ?? "" })),
     ...(laid.copies === null
@@ -113,6 +138,16 @@ export function shownParts(l: Layout, held: Held, laid: StateLaid, lang: Languag
             look: "",
             box: place.box,
           })),
+        ]),
+    ...(told === undefined || figures === null
+      ? []
+      : [
+          {
+            id: SHOWN_PART,
+            label: w.shown,
+            look: shownLook(told.showing.figures, lang),
+            box: figures,
+          },
         ]),
   ];
 }

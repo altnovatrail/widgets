@@ -132,6 +132,11 @@ export interface Layout {
   readonly width: number;
   /** The panel's height with one line of copies, where the scene keeps them. */
   readonly height: number;
+  /**
+   * That height as the scene lays it, which a layout grown to a state's copies or to a showing
+   * keeps, so that it is grown again from the scene's own.
+   */
+  readonly base: number;
   /** The box round the drawing; null where the scene draws no point. */
   readonly drawn: Box | null;
   /** Each line through its points, as it is drawn. */
@@ -228,11 +233,11 @@ function layDrawing(scene: Scene, s: Sizes, width: number, top: number): Drawing
 }
 
 /**
- * The room of the line of copies from a height down: as many places to a line as the panel holds
+ * The room of a line of copies from a height down: as many places to a line as the panel holds
  * with the least room between them, spread over the line up to the most room between two, the
  * line centred.
  */
-function copiesRoom(s: Sizes, width: number, top: number): CopiesRoom {
+export function copiesRoom(s: Sizes, width: number, top: number): CopiesRoom {
   const room = Math.max(s.copy.width, width - 2 * BOX_EDGE);
   const across = Math.max(1, Math.floor((room + LEAST_BETWEEN) / (s.copy.width + LEAST_BETWEEN)));
   const between =
@@ -311,6 +316,7 @@ export function layout(scene: Scene, width: number): Layout {
     device: on,
     width,
     height: bottom + after,
+    base: bottom + after,
     ...drawing,
     picks: scene.plays.has("pick") && drawing.pieces.every((piece) => piece.square.width >= TARGET),
     lattice,
