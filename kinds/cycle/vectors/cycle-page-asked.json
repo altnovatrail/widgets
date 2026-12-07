@@ -1,0 +1,45 @@
+{
+  "description": "A page with a date drawn as a \"?\", the 24th, a mark of a colour and a mark of a picture, and the day of the date under the \"?\" asked: the 1st under Sunday in a week that starts on Sunday, so the 24th is a Tuesday. The peg hops, and no date it stands on meets a goal of a day.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "sun", "label": "Sunday", "short": "Sun" },
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" }
+      ],
+      "first": "sun",
+      "length": 29,
+      "marks": { "3": "kite", "10": { "color": "green" } },
+      "ask": 24,
+      "start": 3
+    },
+    "operations": { "hop": {} },
+    "goal": { "weekday": { "date": 24 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 2 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 3 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 4 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 5 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 6 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 7 }, "goal": false }
+    ],
+    [
+      { "move": { "hop": { "by": 20 } }, "state": { "hops": 20 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 21 }, "goal": false }
+    ]
+  ],
+  "proof": {
+    "key": ["tue"],
+    "asks": "parts",
+    "witness": { "date": 24, "week": 4, "up": [17, 10, 3], "day": "tue" }
+  }
+}

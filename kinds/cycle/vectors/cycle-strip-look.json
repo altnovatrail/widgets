@@ -1,0 +1,15 @@
+{
+  "description": "The shortest strip, two dates, with a mark, a blot and nothing played: the date a day after the 30th is the 31st, under the blot, and the key stands with no state to meet it.",
+  "scene": {
+    "strip": { "first": 30, "last": 31, "marks": { "30": "balloon" }, "blots": [31] },
+    "goal": { "date-after": { "from": 30, "days": 1 } }
+  },
+  "seed": "0",
+  "start": { "state": {}, "goal": false },
+  "sequences": [],
+  "proof": {
+    "key": 31,
+    "asks": "value",
+    "witness": { "from": 30, "by": 1, "lands": [31], "date": 31 }
+  }
+}

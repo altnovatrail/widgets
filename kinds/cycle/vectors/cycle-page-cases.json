@@ -1,0 +1,51 @@
+{
+  "description": "The moves on a page with no goal, a month of 28 days, the peg on the 14th: two weeks on to the last date and no further, back to the 1st by a week and by 20 days and no further, and on again; and what the kind refuses — a hop of no days, of days past 20 or not whole, with no days, with a member more, the hop of a dial's clock, a hop that is no object, a tap, which a page does not play, a move of two operations, of none and of another name.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "mon",
+      "length": 28,
+      "start": 14
+    },
+    "operations": { "hop": { "week": true } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 14 } }, "state": { "hops": 14 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "refused": "off-page" },
+      { "move": { "hop": { "by": 7 } }, "refused": "off-page" },
+      { "move": { "hop": { "by": -7 } }, "state": { "hops": 7 }, "goal": false },
+      { "move": { "hop": { "by": -20 } }, "state": { "hops": -13 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "refused": "off-page" },
+      { "move": { "hop": { "by": -7 } }, "refused": "off-page" },
+      { "move": { "hop": { "by": 20 } }, "state": { "hops": 7 }, "goal": false },
+      { "move": { "hop": { "by": 7 } }, "state": { "hops": 14 }, "goal": false }
+    ],
+    [
+      { "move": { "hop": { "by": 0 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "by": 21 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "by": -21 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "by": 1.5 } }, "refused": "not-a-move" },
+      { "move": { "hop": {} }, "refused": "not-a-move" },
+      { "move": { "hop": { "by": 1, "more": 1 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "clock": "A", "by": 1 } }, "refused": "not-a-move" },
+      { "move": { "hop": 1 }, "refused": "not-a-move" },
+      { "move": { "choose": "mon" }, "refused": "op-not-in-scene" },
+      { "move": { "choose": 14 }, "refused": "op-not-in-scene" },
+      { "move": { "hop": { "by": 1 }, "choose": "mon" }, "refused": "not-a-move" },
+      { "move": {}, "refused": "not-a-move" },
+      { "move": { "turn": { "by": 1 } }, "refused": "not-a-move" }
+    ]
+  ],
+  "proof": { "undecided": "no-goal" }
+}

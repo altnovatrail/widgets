@@ -1,0 +1,13 @@
+{
+  "description": "A strip asked the day of a date, which the kind refuses as the schema does: a strip knows no day of the week.",
+  "scene": { "strip": { "first": 6, "last": 12 }, "goal": { "weekday": { "date": 8 } } },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/goal/weekday", "message": "no member of this name is allowed here" },
+      { "path": "/goal", "message": "one goal, of date-after" }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "description": "A date drawn two ways, which a page refuses: the 12th as a \"?\" under a blot.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "mon",
+      "length": 31,
+      "blots": [12],
+      "ask": 12
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/page/ask", "message": "a date with no mark and no blot on it" }]
+  }
+}

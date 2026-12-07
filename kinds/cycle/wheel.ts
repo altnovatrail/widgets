@@ -179,7 +179,11 @@ function readId(value: unknown, path: string, errors: SceneError[]): string | un
   return id;
 }
 
-function readDays(value: unknown, path: string, errors: SceneError[]): Day[] | undefined {
+/**
+ * The seven days read at their place, each with an ID and a name of its own: the days of a wheel
+ * round its circle, and those of a month's page over its columns.
+ */
+export function readDays(value: unknown, path: string, errors: SceneError[]): Day[] | undefined {
   const items = array(value, path, errors, weekDays, weekDays);
   if (items === undefined) return undefined;
   const days: Day[] = [];

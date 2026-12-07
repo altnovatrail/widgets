@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cycle/1.3/cycle.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cycle/1.4/cycle.schema.json",
   "title": "A scene of the widget kind cycle",
-  "description": "A scene of one of two modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock's, the clock to choose that shows a time, the whole hours from a clock's time to another's, or the time on the \"?\" that closes a row of clocks. A clock is the part of its ID, \"A\"; an hour of it \"A-9\"; the gap from an hour to the next \"A-9-10\", round past 12 \"A-12-1\"; its hands \"A-short\" and \"A-long\". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. A day is the part of its ID, \"sat\"; the gap from a day to the next \"sat-sun\"; the sheet beside a day \"sheet-sat\" and the sheet asked \"sheet-asked\"; the peg \"peg\"; the buttons \"back\", \"on\" and \"week\"; a cell of the strip of the days counted \"count-1\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A scene of one of four modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock's, the clock to choose that shows a time, the whole hours from a clock's time to another's, or the time on the \"?\" that closes a row of clocks. A clock is the part of its ID, \"A\"; an hour of it \"A-9\"; the gap from an hour to the next \"A-9-10\", round past 12 \"A-12-1\"; its hands \"A-short\" and \"A-long\". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. A day is the part of its ID, \"sat\"; the gap from a day to the next \"sat-sun\"; the sheet beside a day \"sheet-sat\" and the sheet asked \"sheet-asked\"; the peg \"peg\"; the buttons \"back\", \"on\" and \"week\"; a cell of the strip of the days counted \"count-1\". A page: the dates of a month in rows of weeks under the seven days, with a peg, the operation — the peg hopped from date to date — and at most one goal: the day of the week of a date, or the date so many days after a date. A strip: a few dates in a row, with the peg, its hop and the goal of the date after a date. A date is the part of its number, \"18\"; the heading of a column \"head-thu\"; a row of weeks of a page \"week-3\"; the peg and the buttons as on a wheel. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "dial": {
@@ -353,12 +353,181 @@
       ],
       "unevaluatedProperties": false
     },
+    "page": {
+      "description": "The month's page: the dates from the 1st to the month's last in rows of weeks, under seven columns headed by the days.",
+      "type": "object",
+      "properties": {
+        "days": {
+          "description": "The seven days over the columns, from the left, each with an ID and a name of its own.",
+          "type": "array",
+          "items": {
+            "description": "A day.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The day's ID, which is its part.",
+                "$ref": "#/$defs/day"
+              },
+              "label": {
+                "description": "The day's name in the lesson's language, as a task's option writes it.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              "short": {
+                "description": "The name written over the column.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "short"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 7,
+          "maxItems": 7
+        },
+        "first": {
+          "description": "The day of the 1st: the column the dates start under.",
+          "$ref": "#/$defs/day"
+        },
+        "length": {
+          "description": "The days of the month.",
+          "type": "integer",
+          "minimum": 28,
+          "maximum": 31
+        },
+        "marks": {
+          "description": "The marks, each under its date as the member's name: 4 at most, each on a date of the page that no blot covers and no \"?\" stands for.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A date.",
+            "type": "string",
+            "pattern": "^([1-9]|[12][0-9]|3[01])$"
+          },
+          "additionalProperties": {
+            "description": "The date's mark.",
+            "$ref": "#/$defs/mark",
+            "unevaluatedProperties": false
+          },
+          "maxProperties": 4
+        },
+        "blots": {
+          "description": "The dates under a blot, each once: the blot hides the date's number. Each is a date of the page.",
+          "type": "array",
+          "items": {
+            "description": "A date under a blot.",
+            "$ref": "#/$defs/date"
+          },
+          "maxItems": 14,
+          "uniqueItems": true
+        },
+        "ask": {
+          "description": "The date drawn as a \"?\" in place of its number, a date of the page under no blot and with no mark; none where null or left out.",
+          "oneOf": [
+            {
+              "description": "The date.",
+              "$ref": "#/$defs/date"
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        },
+        "start": {
+          "description": "The date the peg starts on, a date of the page; the page has no peg where left out. A scene that plays hop gives it.",
+          "$ref": "#/$defs/date"
+        },
+        "askDays": {
+          "description": "The days whose columns are headed by a \"?\" in place of the name, each once: 6 at most, so that one name at least is left to count the others from.",
+          "type": "array",
+          "items": {
+            "description": "A day of the page.",
+            "$ref": "#/$defs/day"
+          },
+          "maxItems": 6,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "days",
+        "first",
+        "length"
+      ],
+      "unevaluatedProperties": false
+    },
+    "strip": {
+      "description": "The strip: 2 to 14 dates of one month in a row, with no day of the week.",
+      "type": "object",
+      "properties": {
+        "first": {
+          "description": "The first date of the strip.",
+          "$ref": "#/$defs/date"
+        },
+        "last": {
+          "description": "The last date of the strip, 1 to 13 days after the first.",
+          "$ref": "#/$defs/date"
+        },
+        "marks": {
+          "description": "The marks, each under its date as the member's name: 4 at most, each on a date of the strip that no blot covers and no \"?\" stands for.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A date.",
+            "type": "string",
+            "pattern": "^([1-9]|[12][0-9]|3[01])$"
+          },
+          "additionalProperties": {
+            "description": "The date's mark.",
+            "$ref": "#/$defs/mark",
+            "unevaluatedProperties": false
+          },
+          "maxProperties": 4
+        },
+        "blots": {
+          "description": "The dates under a blot, each once: the blot hides the date's number. Each is a date of the strip.",
+          "type": "array",
+          "items": {
+            "description": "A date under a blot.",
+            "$ref": "#/$defs/date"
+          },
+          "maxItems": 14,
+          "uniqueItems": true
+        },
+        "ask": {
+          "description": "The date drawn as a \"?\" in place of its number, a date of the strip under no blot and with no mark; none where null or left out.",
+          "oneOf": [
+            {
+              "description": "The date.",
+              "$ref": "#/$defs/date"
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        },
+        "start": {
+          "description": "The date the peg starts on, a date of the strip; the strip has no peg where left out. A scene that plays hop gives it.",
+          "$ref": "#/$defs/date"
+        }
+      },
+      "required": [
+        "first",
+        "last"
+      ],
+      "unevaluatedProperties": false
+    },
     "operations": {
       "description": "The operations the scene plays, by their names; none where it plays none.",
       "type": "object",
       "properties": {
         "hop": {
-          "description": "On a dial, a clock that turns hops whole hours: its short hand a number for each hour, past 12 to 1 and back past 1 to 12, its long hand a whole turn, so half past stays half past; never past a whole turn from its start, either way. On a wheel, the peg hops whole days round it, past the last day to the first; never more than 20 days from its start, either way.",
+          "description": "On a dial, a clock that turns hops whole hours: its short hand a number for each hour, past 12 to 1 and back past 1 to 12, its long hand a whole turn, so half past stays half past; never past a whole turn from its start, either way. On a wheel, the peg hops whole days round it, past the last day to the first; never more than 20 days from its start, either way. On a page or a strip, the peg hops whole days from date to date, a week a row down the page; never off the dates laid.",
           "type": "object",
           "properties": {
             "clocks": {
@@ -373,7 +542,7 @@
               "uniqueItems": true
             },
             "week": {
-              "description": "On a wheel: whether a week is hopped at once, by a button of its own; false where left out.",
+              "description": "On a wheel, a page or a strip: whether a week is hopped at once, by a button of its own; false where left out.",
               "type": "boolean"
             }
           },
@@ -401,7 +570,7 @@
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none. Or, on a dial, how long: its key is the hours, a number, and a state meets it where the clock they are counted from stands turned on by them. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none.",
+      "description": "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none. Or, on a dial, how long: its key is the hours, a number, and a state meets it where the clock they are counted from stands turned on by them. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none. On a page, the day of a date: its key is the day, and no state meets it. On a page or a strip, the date after a date: its key is the date, a number, and a state meets it where the peg stands on that date.",
       "type": "object",
       "properties": {
         "read": {
@@ -547,6 +716,67 @@
             }
           },
           "unevaluatedProperties": false
+        },
+        "weekday": {
+          "description": "On a page: the day of the week a date stands under, whether its column's name is written or hidden.",
+          "type": "object",
+          "properties": {
+            "date": {
+              "description": "The date, one of the page.",
+              "$ref": "#/$defs/date"
+            }
+          },
+          "required": [
+            "date"
+          ],
+          "unevaluatedProperties": false
+        },
+        "date-after": {
+          "description": "On a page or a strip: the date so many days after a date, which lies on the dates laid, wherever the peg starts.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The date counted from: a date laid, or, on a page, the n-th day of a name, as the second Sunday.",
+              "oneOf": [
+                {
+                  "description": "A date.",
+                  "$ref": "#/$defs/date"
+                },
+                {
+                  "description": "The n-th day of a name of the month.",
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "description": "The day, one of the page.",
+                      "$ref": "#/$defs/day"
+                    },
+                    "nth": {
+                      "description": "Which of the month's days of that name, from 1.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "nth"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "days": {
+              "description": "The days.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          },
+          "required": [
+            "from",
+            "days"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -556,7 +786,7 @@
   },
   "oneOf": [
     {
-      "description": "A dial.",
+      "description": "A scene that gives dial.",
       "properties": {
         "dial": {
           "description": "The mode dial."
@@ -567,7 +797,7 @@
       ]
     },
     {
-      "description": "A wheel.",
+      "description": "A scene that gives wheel.",
       "properties": {
         "wheel": {
           "description": "The mode wheel."
@@ -576,13 +806,35 @@
       "required": [
         "wheel"
       ]
+    },
+    {
+      "description": "A scene that gives page.",
+      "properties": {
+        "page": {
+          "description": "The mode page."
+        }
+      },
+      "required": [
+        "page"
+      ]
+    },
+    {
+      "description": "A scene that gives strip.",
+      "properties": {
+        "strip": {
+          "description": "The mode strip."
+        }
+      },
+      "required": [
+        "strip"
+      ]
     }
   ],
   "allOf": [
     {
-      "description": "A scene plays and asks what its mode has: a dial its clocks that turn, its clocks to choose among and a goal of a time; a wheel its week, a choice with no member and a goal of a day.",
+      "description": "A dial plays and asks what a dial has: its clocks that turn, its clocks to choose among and a goal of a time or of hours.",
       "if": {
-        "description": "A dial.",
+        "description": "A scene that gives dial.",
         "properties": {
           "dial": {
             "description": "The mode dial."
@@ -599,7 +851,7 @@
             "description": "The operations of a dial.",
             "properties": {
               "hop": {
-                "description": "The hop of a dial.",
+                "description": "The operation hop of a dial.",
                 "properties": {
                   "clocks": {
                     "description": "The member clocks."
@@ -611,7 +863,7 @@
                 "unevaluatedProperties": false
               },
               "choose": {
-                "description": "The choice of a dial.",
+                "description": "The operation choose of a dial.",
                 "properties": {
                   "among": {
                     "description": "The member among."
@@ -650,15 +902,29 @@
             "unevaluatedProperties": false
           }
         }
+      }
+    },
+    {
+      "description": "A wheel plays and asks what a wheel has: its week, a choice with no member and a goal of a day.",
+      "if": {
+        "description": "A scene that gives wheel.",
+        "properties": {
+          "wheel": {
+            "description": "The mode wheel."
+          }
+        },
+        "required": [
+          "wheel"
+        ]
       },
-      "else": {
+      "then": {
         "description": "On a wheel.",
         "properties": {
           "operations": {
             "description": "The operations of a wheel.",
             "properties": {
               "hop": {
-                "description": "The hop of a wheel.",
+                "description": "The operation hop of a wheel.",
                 "properties": {
                   "week": {
                     "description": "The member week."
@@ -667,7 +933,7 @@
                 "unevaluatedProperties": false
               },
               "choose": {
-                "description": "The choice of a wheel.",
+                "description": "The operation choose of a wheel.",
                 "maxProperties": 0
               }
             },
@@ -684,6 +950,215 @@
               }
             },
             "unevaluatedProperties": false
+          }
+        }
+      }
+    },
+    {
+      "description": "A page plays and asks what a page has: the peg's hop and no choice, and a goal of a day or of a date; its peg that hops has a start.",
+      "if": {
+        "description": "A scene that gives page.",
+        "properties": {
+          "page": {
+            "description": "The mode page."
+          }
+        },
+        "required": [
+          "page"
+        ]
+      },
+      "then": {
+        "description": "On a page.",
+        "properties": {
+          "operations": {
+            "description": "The operations of a page.",
+            "properties": {
+              "hop": {
+                "description": "The operation hop of a page.",
+                "properties": {
+                  "week": {
+                    "description": "The member week."
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "The goal of a page.",
+            "properties": {
+              "weekday": {
+                "description": "The goal weekday."
+              },
+              "date-after": {
+                "description": "The goal date-after."
+              }
+            },
+            "unevaluatedProperties": false
+          }
+        },
+        "if": {
+          "description": "A scene that plays hop.",
+          "properties": {
+            "operations": {
+              "description": "The operations, hop among them.",
+              "properties": {
+                "hop": {
+                  "description": "The operation hop."
+                }
+              },
+              "required": [
+                "hop"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "operations"
+          ]
+        },
+        "then": {
+          "description": "The date the peg starts on.",
+          "properties": {
+            "page": {
+              "description": "The page, with the peg's start.",
+              "properties": {
+                "days": {
+                  "description": "The member days."
+                },
+                "first": {
+                  "description": "The member first."
+                },
+                "length": {
+                  "description": "The member length."
+                },
+                "marks": {
+                  "description": "The member marks."
+                },
+                "blots": {
+                  "description": "The member blots."
+                },
+                "ask": {
+                  "description": "The member ask."
+                },
+                "start": {
+                  "description": "The member start."
+                },
+                "askDays": {
+                  "description": "The member askDays."
+                }
+              },
+              "required": [
+                "start"
+              ],
+              "unevaluatedProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "A strip plays and asks what a strip has: the peg's hop and no choice, and the goal of a date counted from a date; its peg that hops has a start.",
+      "if": {
+        "description": "A scene that gives strip.",
+        "properties": {
+          "strip": {
+            "description": "The mode strip."
+          }
+        },
+        "required": [
+          "strip"
+        ]
+      },
+      "then": {
+        "description": "On a strip.",
+        "properties": {
+          "operations": {
+            "description": "The operations of a strip.",
+            "properties": {
+              "hop": {
+                "description": "The operation hop of a strip.",
+                "properties": {
+                  "week": {
+                    "description": "The member week."
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "The goal of a strip.",
+            "properties": {
+              "date-after": {
+                "description": "The goal date-after, counted from a date.",
+                "properties": {
+                  "from": {
+                    "description": "A date: a strip has no days.",
+                    "type": "integer"
+                  },
+                  "days": {
+                    "description": "The days."
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "unevaluatedProperties": false
+          }
+        },
+        "if": {
+          "description": "A scene that plays hop.",
+          "properties": {
+            "operations": {
+              "description": "The operations, hop among them.",
+              "properties": {
+                "hop": {
+                  "description": "The operation hop."
+                }
+              },
+              "required": [
+                "hop"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "operations"
+          ]
+        },
+        "then": {
+          "description": "The date the peg starts on.",
+          "properties": {
+            "strip": {
+              "description": "The strip, with the peg's start.",
+              "properties": {
+                "first": {
+                  "description": "The member first."
+                },
+                "last": {
+                  "description": "The member last."
+                },
+                "marks": {
+                  "description": "The member marks."
+                },
+                "blots": {
+                  "description": "The member blots."
+                },
+                "ask": {
+                  "description": "The member ask."
+                },
+                "start": {
+                  "description": "The member start."
+                }
+              },
+              "required": [
+                "start"
+              ],
+              "unevaluatedProperties": false
+            }
           }
         }
       }
@@ -760,6 +1235,12 @@
               "next": {
                 "description": "The goal next."
               },
+              "weekday": {
+                "description": "The goal weekday."
+              },
+              "date-after": {
+                "description": "The goal date-after."
+              },
               "after": {
                 "description": "The goal after.",
                 "maxProperties": 0
@@ -796,6 +1277,12 @@
               },
               "next": {
                 "description": "The goal next."
+              },
+              "weekday": {
+                "description": "The goal weekday."
+              },
+              "date-after": {
+                "description": "The goal date-after."
               },
               "after": {
                 "description": "The goal after.",
@@ -979,8 +1466,216 @@
         ]
       }
     },
+    "date": {
+      "description": "A date: a day of a month, by its number.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 31
+    },
+    "mark": {
+      "description": "A mark on a date: a picture drawn on it, or a colour its cell is filled with.",
+      "oneOf": [
+        {
+          "description": "A picture of the one set.",
+          "enum": [
+            "balloon",
+            "bell",
+            "bicycle",
+            "boat",
+            "bus",
+            "car",
+            "drum",
+            "flag",
+            "gift",
+            "helicopter",
+            "kite",
+            "robot",
+            "ship",
+            "teddy-bear",
+            "tractor",
+            "trophy",
+            "trumpet",
+            "dress",
+            "t-shirt",
+            "lemon",
+            "pear",
+            "maple-leaf",
+            "rock",
+            "shell",
+            "house",
+            "tent",
+            "juice-box",
+            "girl",
+            "boy",
+            "bear",
+            "camel",
+            "chick",
+            "cow",
+            "crab",
+            "duck",
+            "elephant",
+            "fox",
+            "frog",
+            "giraffe",
+            "goat",
+            "grasshopper",
+            "hedgehog",
+            "kangaroo",
+            "koala",
+            "monkey",
+            "owl",
+            "panda",
+            "pig",
+            "rabbit",
+            "sheep",
+            "tiger",
+            "zebra",
+            "egg",
+            "cake",
+            "pie",
+            "apple",
+            "banana",
+            "peach",
+            "strawberry",
+            "hat",
+            "boot",
+            "scarf",
+            "rocket",
+            "nesting-doll",
+            "guitar",
+            "basketball",
+            "brick",
+            "cat",
+            "mouse",
+            "alarm-clock",
+            "paperclip",
+            "key",
+            "pencil",
+            "crayon",
+            "ruler",
+            "carrot",
+            "pineapple",
+            "teapot",
+            "cup",
+            "spoon",
+            "basket",
+            "melon",
+            "potato",
+            "cucumber",
+            "onion",
+            "book",
+            "notebook",
+            "green-apple",
+            "kiwi",
+            "mango",
+            "watermelon",
+            "tomato",
+            "croissant",
+            "doughnut",
+            "rose",
+            "football",
+            "volleyball",
+            "tennis-ball",
+            "scooter",
+            "bee",
+            "bird",
+            "butterfly",
+            "fish",
+            "hen",
+            "horse",
+            "parrot",
+            "swan",
+            "cupcake",
+            "lollipop",
+            "umbrella",
+            "cap",
+            "yo-yo",
+            "turtle",
+            "tulip",
+            "sunflower",
+            "castle",
+            "island",
+            "mountain",
+            "aubergine",
+            "broccoli",
+            "corn",
+            "garlic",
+            "mushroom",
+            "pepper",
+            "bread",
+            "clover",
+            "cactus",
+            "penguin",
+            "snail",
+            "blueberries",
+            "cherries",
+            "coconut",
+            "grapes",
+            "biscuit",
+            "cheese",
+            "honey",
+            "milk",
+            "pizza",
+            "cloud",
+            "fir-tree",
+            "rainbow",
+            "snowflake",
+            "sun",
+            "dog",
+            "dolphin",
+            "octopus",
+            "whale",
+            "gloves",
+            "socks",
+            "lion",
+            "bucket",
+            "candle",
+            "crown",
+            "lantern",
+            "lorry",
+            "ladybird",
+            "palm-tree",
+            "puzzle-piece",
+            "tree",
+            "snowman",
+            "moon",
+            "glasses",
+            "shoe",
+            "backpack",
+            "ring",
+            "button",
+            "aeroplane",
+            "cherry",
+            "nut",
+            "log"
+          ]
+        },
+        {
+          "description": "A colour.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "color"
+          ]
+        }
+      ]
+    },
     "move": {
-      "description": "A hop of a clock that turns, a hop of the peg of a wheel, or a tap on a clock or on a day.",
+      "description": "A hop of a clock that turns, a hop of the peg of a wheel, a page or a strip, or a tap on a clock or on a day.",
       "oneOf": [
         {
           "description": "A hop: the clock turns by whole hours, on where the count is above 0 and back where it is below.",
@@ -1017,7 +1712,7 @@
           ]
         },
         {
-          "description": "A hop of the peg of a wheel: it goes round by whole days, on where the count is above 0 and back where it is below.",
+          "description": "A hop of the peg: round a wheel, or from date to date of a page or a strip, by whole days, on where the count is above 0 and back where it is below.",
           "type": "object",
           "properties": {
             "hop": {
@@ -1082,10 +1777,10 @@
               }
             },
             {
-              "description": "On a wheel, the whole days the peg stands hopped from its start, on above 0 and back below, 0 at its start.",
+              "description": "On a wheel, a page or a strip, the whole days the peg stands hopped from its start, on above 0 and back below, 0 at its start: within 20 days on a wheel, and on a date laid on a page or a strip.",
               "type": "integer",
-              "minimum": -20,
-              "maximum": 20
+              "minimum": -30,
+              "maximum": 30
             }
           ]
         },
@@ -1105,13 +1800,13 @@
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it, or the hours a goal of how long asks; on a wheel the day the goal asks.",
+      "description": "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it, or the hours a goal of how long asks; on a wheel the day the goal asks; on a page the day of a date; on a page or a strip the date after a date.",
       "oneOf": [
         {
-          "description": "How long: the whole hours from a clock's time to another's.",
+          "description": "A number: how long, the whole hours from a clock's time to another's, 1 to 11; or the date after a date.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 11
+          "maximum": 31
         },
         {
           "description": "A time: its hour, then its minutes.",
@@ -1135,7 +1830,7 @@
           "maxItems": 2
         },
         {
-          "description": "The clock to choose that shows the time asked, or the day of a wheel asked, by its part.",
+          "description": "The clock to choose that shows the time asked, or the day asked of a wheel or of a page, by its ID.",
           "type": "array",
           "items": {
             "description": "The clock, or the day: a day's ID is of a clock's form.",

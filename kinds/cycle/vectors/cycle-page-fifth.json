@@ -1,0 +1,35 @@
+{
+  "description": "The fifth day of a name: a month of 31 days whose 1st is a Thursday has five Thursdays, the last the 29th, and two days after it is the 31st. The witness names the five dates counted.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "thu",
+      "length": 31
+    },
+    "goal": { "date-after": { "from": { "day": "thu", "nth": 5 }, "days": 2 } }
+  },
+  "seed": "0",
+  "start": { "state": {}, "goal": false },
+  "sequences": [],
+  "proof": {
+    "key": 31,
+    "asks": "value",
+    "witness": {
+      "from": 29,
+      "day": "thu",
+      "nth": 5,
+      "dates": [1, 8, 15, 22, 29],
+      "by": 2,
+      "lands": [30, 31],
+      "date": 31
+    }
+  }
+}

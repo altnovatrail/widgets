@@ -1,0 +1,13 @@
+{
+  "description": "A goal of a strip counted from a date off the dates it lays, which it refuses: the 5th on a strip from the 6th to the 12th.",
+  "scene": {
+    "strip": { "first": 6, "last": 12 },
+    "goal": { "date-after": { "from": 5, "days": 2 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/goal/date-after/from", "message": "a whole number from 6 to 12" }]
+  }
+}

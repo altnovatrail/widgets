@@ -579,11 +579,16 @@ describe("the tasks of the topic", () => {
     expect(wheel.days.find((day) => dayPart(day.id) === part)?.label).toBe(key);
   });
 
-  test("every vector named by a task is of this table", () => {
-    const files = readdirSync(new URL("./vectors/", import.meta.url))
+  test("every vector of a wheel named by a task is of this table", () => {
+    const dir = new URL("./vectors/", import.meta.url);
+    const wheels = readdirSync(dir)
       .filter((file) => file.startsWith("calendar-"))
+      .filter((file) => {
+        const vector = JSON.parse(readFileSync(new URL(file, dir), "utf8")) as { scene: object };
+        return "wheel" in vector.scene;
+      })
       .map((file) => file.replace(/\.json$/, ""));
-    expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
+    expect(new Set(wheels)).toEqual(new Set(Object.keys(tasks)));
   });
 });
 
@@ -837,9 +842,10 @@ describe("the schema", () => {
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
+    // The form holds a page's peg too, up to 30 days from its start; a wheel's rules keep to 20.
     for (const state of [
-      { hops: 21 },
-      { hops: -21 },
+      { hops: 31 },
+      { hops: -31 },
       { hops: 1.5 },
       { hops: "3" },
       { hops: null },

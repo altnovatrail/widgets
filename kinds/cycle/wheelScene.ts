@@ -39,21 +39,28 @@ export interface WheelScene {
 
 type Operations = Pick<WheelScene, "hop" | "choose">;
 
+/**
+ * The hop of a peg read at its place, with whether a week is hopped at once, false where left out:
+ * a wheel's, and that of a month's page or a strip of dates.
+ */
+export function readHop(
+  value: unknown,
+  errors: SceneError[],
+): { readonly week: boolean } | undefined {
+  const at = "/operations/hop";
+  const given = object(value, at, errors, [], ["week"]);
+  const week = given?.week === undefined ? false : given.week;
+  if (typeof week !== "boolean") {
+    errors.push({ path: pointer(at, "week"), message: "true or false" });
+    return undefined;
+  }
+  return given === undefined ? undefined : { week };
+}
+
 function readOperations(value: unknown, errors: SceneError[]): Operations | undefined {
   const members = object(value, "/operations", errors, [], wheelOperationNames);
   if (members === undefined) return undefined;
-  let hop: WheelScene["hop"] | undefined = null;
-  if (members.hop !== undefined) {
-    const at = "/operations/hop";
-    const given = object(members.hop, at, errors, [], ["week"]);
-    const week = given?.week === undefined ? false : given.week;
-    if (typeof week !== "boolean") {
-      errors.push({ path: pointer(at, "week"), message: "true or false" });
-      hop = undefined;
-    } else {
-      hop = given === undefined ? undefined : { week };
-    }
-  }
+  const hop = members.hop === undefined ? null : readHop(members.hop, errors);
   const choose = members.choose !== undefined;
   // The choice has no member: every day of the wheel is one to tap.
   const whole = !choose || object(members.choose, "/operations/choose", errors, []) !== undefined;

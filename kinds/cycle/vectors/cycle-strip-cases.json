@@ -1,0 +1,21 @@
+{
+  "description": "The moves on a strip with no goal, the 18th to the 31st, the peg on the 18th: a week on, six days more to the last date and no further, back by 13 and no further; and a tap, which a strip does not play.",
+  "scene": {
+    "strip": { "first": 18, "last": 31, "start": 18 },
+    "operations": { "hop": { "week": true } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 7 } }, "state": { "hops": 7 }, "goal": false },
+      { "move": { "hop": { "by": 7 } }, "refused": "off-page" },
+      { "move": { "hop": { "by": 6 } }, "state": { "hops": 13 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "refused": "off-page" },
+      { "move": { "hop": { "by": -13 } }, "state": { "hops": 0 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "refused": "off-page" },
+      { "move": { "choose": "18" }, "refused": "op-not-in-scene" }
+    ]
+  ],
+  "proof": { "undecided": "no-goal" }
+}

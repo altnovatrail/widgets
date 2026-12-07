@@ -5,13 +5,13 @@ import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { type Dial, hoursOn, maxTurn, minShown, rowStep, type Time } from "./dial.ts";
 import { cycle } from "./index.ts";
-import { type DialScene, type Move, onWheel, type State } from "./kind.ts";
+import { type DialScene, type Move, onPage, onWheel, type State } from "./kind.ts";
 import { cycleSchema, schemaId, version } from "./schema.ts";
 
 const read = (input: unknown): DialScene => {
   const r = cycle.read(input);
   if (!r.ok) throw new Error(JSON.stringify(r.errors));
-  if (onWheel(r.scene)) throw new Error("a wheel, where these tests read a dial");
+  if (onWheel(r.scene) || onPage(r.scene)) throw new Error("no dial, where these tests read one");
   return r.scene;
 };
 

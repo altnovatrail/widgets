@@ -23,14 +23,22 @@ import {
   turned,
 } from "./dial.ts";
 import { cycle, limit, workLimit } from "./index.ts";
-import { chosenOf, type DialScene, hopsOf, type Move, onWheel, type State } from "./kind.ts";
+import {
+  chosenOf,
+  type DialScene,
+  hopsOf,
+  type Move,
+  onPage,
+  onWheel,
+  type State,
+} from "./kind.ts";
 import { maxTurning } from "./scene.ts";
 import { cycleSchema, schemaId, version } from "./schema.ts";
 
 const read = (input: unknown): DialScene => {
   const r = cycle.read(input);
   if (!r.ok) throw new Error(JSON.stringify(r.errors));
-  if (onWheel(r.scene)) throw new Error("a wheel, where these tests read a dial");
+  if (onWheel(r.scene) || onPage(r.scene)) throw new Error("no dial, where these tests read one");
   return r.scene;
 };
 
@@ -1262,7 +1270,8 @@ describe("the schema", () => {
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
-    for (const k of [[8, 0], [12, 30], [1, 30], ["D"], ["y"], 1, 4, 11] as Json[]) {
+    // A bare number is the hours of how long, or the date a page asks, up to the 31st.
+    for (const k of [[8, 0], [12, 30], [1, 30], ["D"], ["y"], 1, 4, 11, 31] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(true);
     }
     for (const k of [
@@ -1276,7 +1285,7 @@ describe("the schema", () => {
       ["A-9"],
       [],
       0,
-      12,
+      32,
       1.5,
       "8:00",
       "unreachable",

@@ -1,0 +1,28 @@
+{
+  "description": "The task calendar-cousin-red-day, on a page of July: the 1st under Tuesday, the 18th coloured red. On which day of the week is the red day? The key is the day its column is headed by, Friday: the witness names the row of the date and the dates over it up the column, the 11th and the 4th. No move of a page names a day, so no state meets the goal, and the key stands.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "tue",
+      "length": 31,
+      "marks": { "18": { "color": "red" } }
+    },
+    "goal": { "weekday": { "date": 18 } }
+  },
+  "seed": "0",
+  "start": { "state": {}, "goal": false },
+  "sequences": [],
+  "proof": {
+    "key": ["fri"],
+    "asks": "parts",
+    "witness": { "date": 18, "week": 3, "up": [11, 4], "day": "fri" }
+  }
+}

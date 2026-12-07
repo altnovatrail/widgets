@@ -1,0 +1,24 @@
+{
+  "description": "Dates a strip refuses, each at its place: a mark, a blot, a date asked and a start off the dates it lays, the 6th to the 12th.",
+  "scene": {
+    "strip": {
+      "first": 6,
+      "last": 12,
+      "marks": { "5": "fish" },
+      "blots": [13],
+      "ask": 14,
+      "start": 4
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/strip/marks/5", "message": "a date of the strip" },
+      { "path": "/strip/blots/0", "message": "a whole number from 6 to 12" },
+      { "path": "/strip/ask", "message": "a whole number from 6 to 12" },
+      { "path": "/strip/start", "message": "a whole number from 6 to 12" }
+    ]
+  }
+}

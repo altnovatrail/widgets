@@ -1,0 +1,37 @@
+{
+  "description": "The task calendar-chicks-hatch-four-days, which shows a torn-off sheet, the 12th, today, and names no day of the week: a strip of dates, the 8th to the 18th, the peg on the 12th. The chicks hatch 4 days after today: the key is the 16th, four hops on. Four hops back are the 8th, the trap that counts back, and meet nothing; a fifth is off the strip.",
+  "scene": {
+    "strip": { "first": 8, "last": 18, "start": 12 },
+    "operations": { "hop": {} },
+    "goal": { "date-after": { "from": 12, "days": 4 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 2 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 3 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 4 }, "goal": true }
+    ],
+    [
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -1 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -2 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -3 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -4 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "refused": "off-page" }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "from": 12,
+      "by": 4,
+      "lands": [13, 14, 15, 16],
+      "date": 16,
+      "start": 12,
+      "hops": 4
+    }
+  }
+}

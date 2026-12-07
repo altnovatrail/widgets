@@ -1,0 +1,28 @@
+{
+  "description": "The task calendar-gran-under-blot, on a page of August: the 1st under Saturday, six rows of weeks, the 13th under a blot. On which day of the week is the 13th? The key is Thursday, the day over the blot's column.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "sat",
+      "length": 31,
+      "blots": [13]
+    },
+    "goal": { "weekday": { "date": 13 } }
+  },
+  "seed": "0",
+  "start": { "state": {}, "goal": false },
+  "sequences": [],
+  "proof": {
+    "key": ["thu"],
+    "asks": "parts",
+    "witness": { "date": 13, "week": 3, "up": [6], "day": "thu" }
+  }
+}

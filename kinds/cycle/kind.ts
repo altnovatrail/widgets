@@ -11,8 +11,11 @@
 // wrong clock chosen meets none.
 //
 // A scene that gives the member wheel is of the kind's other mode, the seven days of the week with
-// a peg that hops round them: kinds/cycle/wheelScene.ts reads it, kinds/cycle/wheelPlay.ts has its
-// moves and its goal, and each function of the kind passes such a scene on to them.
+// a peg that hops round them: kinds/cycle/wheelScene.ts reads it, and kinds/cycle/wheelPlay.ts has
+// its moves and its goal. A scene that gives page or strip is of the mode of dates, a month's page
+// or a strip of them with a peg that hops from date to date: kinds/cycle/pageScene.ts reads it,
+// and kinds/cycle/pagePlay.ts has its moves and its goals. Each function of the kind passes a
+// scene of either on to its own.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
 import {
@@ -29,6 +32,16 @@ import {
   timeShown,
   turned,
 } from "./dial.js";
+import {
+  type PageMove,
+  type PageState,
+  pageAsks,
+  pageMeets,
+  pageMoves,
+  pagePlay,
+  pageStart,
+} from "./pagePlay.js";
+import { type PageScene, readPageScene } from "./pageScene.js";
 import { type Goal, readScene, type Scene as SceneRead } from "./scene.js";
 import {
   type WheelMove,
@@ -54,11 +67,25 @@ export type DialScene = SceneRead & {
   readonly answer: string | null;
 };
 
-/** A scene of cycle as the kind reads it: a dial's or a wheel's. */
-export type Scene = DialScene | WheelScene;
+/** A scene of cycle as the kind reads it: a dial's, a wheel's, or a page's or a strip's. */
+export type Scene = DialScene | WheelScene | PageScene;
 
 /** Whether a scene is a wheel's. */
 export const onWheel = (scene: Scene): scene is WheelScene => "wheel" in scene;
+
+/** Whether a scene is a month's page's or a strip's. */
+export const onPage = (scene: Scene): scene is PageScene => "page" in scene;
+
+/** What the kind does on a scene of each mode. */
+function byMode<T>(
+  scene: Scene,
+  dial: (scene: DialScene) => T,
+  wheel: (scene: WheelScene) => T,
+  page: (scene: PageScene) => T,
+): T {
+  if (onWheel(scene)) return wheel(scene);
+  return onPage(scene) ? page(scene) : dial(scene);
+}
 
 /**
  * A member for each operation the scene plays: the whole hours each clock that turns stands turned
@@ -69,16 +96,16 @@ export type DialState = {
   readonly chosen?: string | null;
 };
 
-/** A state of cycle: a dial's, or a wheel's, whose hops are the days of its one peg. */
-export type State = DialState | WheelState;
+/** A state of cycle: a dial's, or a wheel's or a page's, whose hops are the days of its one peg. */
+export type State = DialState | WheelState | PageState;
 
 /** A hop of a clock that turns, by whole hours on or back, or a tap on a clock, by its ID. */
 export type DialMove =
   | { readonly hop: { readonly clock: string; readonly by: number } }
   | { readonly choose: string };
 
-/** A move of cycle: a dial's or a wheel's. */
-export type Move = DialMove | WheelMove;
+/** A move of cycle: a dial's, a wheel's or a page's. */
+export type Move = DialMove | WheelMove | PageMove;
 
 const refuse = (reason: string): Played<DialState> => ({ ok: false, reason });
 
@@ -97,7 +124,7 @@ export function hopsOf(scene: DialScene, state: State, clock: string): number {
 }
 
 /** The clock a state holds chosen; one the scene does not choose among counts as none. */
-export function chosenOf(scene: DialScene, state: State): string | null {
+export function chosenOf(scene: DialScene, state: unknown): string | null {
   const value: unknown = isObject(state) ? state.chosen : undefined;
   return typeof value === "string" && scene.among?.includes(value) === true ? value : null;
 }
@@ -268,7 +295,8 @@ function askedOf(
  * clock's start either way, too-far; and a choice of a clock the scene does not choose among,
  * not-choosable. As it reads, it refuses a scene with a goal whose clocks to choose hold none that
  * shows the time asked, or more than one. On a wheel the peg's hop past 20 days from its start is
- * too-far as well, and a tap on no day of the wheel no-day.
+ * too-far as well, and a tap on no day of the wheel no-day. On a page or a strip the peg's hop off
+ * the dates laid is off-page.
  */
 export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -276,8 +304,11 @@ export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, 
     workLimit,
 
     read(input: unknown): Read<Scene> {
-      // A scene is of the mode whose member it gives; one that gives neither is read as a dial.
+      // A scene is of the mode whose member it gives; one that gives none is read as a dial.
       if (isObject(input) && Object.hasOwn(input, "wheel")) return readWheelScene(input);
+      if (isObject(input) && (Object.hasOwn(input, "page") || Object.hasOwn(input, "strip"))) {
+        return readPageScene(input);
+      }
       const read = readScene(input);
       if (!read.ok) return read;
       const { dial, among } = read.scene;
@@ -303,30 +334,43 @@ export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, 
     },
 
     start: (scene: Scene): State =>
-      onWheel(scene) ? wheelStart(scene) : stateOf(scene, () => 0, null),
+      byMode<State>(scene, (dial) => stateOf(dial, () => 0, null), wheelStart, pageStart),
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play: (scene: Scene, state: State, move: Move): Played<State> =>
-      onWheel(scene) ? wheelPlay(scene, state, move) : play(scene, state, move),
+      byMode<Played<State>>(
+        scene,
+        (dial) => play(dial, state, move),
+        (wheel) => wheelPlay(wheel, state, move),
+        (page) => pagePlay(page, state, move),
+      ),
 
     // Each clock that turns an hour on and an hour back, as its buttons hop it, then each clock to
     // choose, in the scene's order: a path of the solver hops hour by hour.
     moves: (scene: Scene): readonly Move[] =>
-      onWheel(scene)
-        ? wheelMoves(scene)
-        : [
-            ...(scene.turning ?? []).flatMap((clock): Move[] => [
-              { hop: { clock, by: 1 } },
-              { hop: { clock, by: -1 } },
-            ]),
-            ...(scene.among ?? []).map((id): Move => ({ choose: id })),
-          ],
+      byMode<readonly Move[]>(
+        scene,
+        (dial) => [
+          ...(dial.turning ?? []).flatMap((clock): Move[] => [
+            { hop: { clock, by: 1 } },
+            { hop: { clock, by: -1 } },
+          ]),
+          ...(dial.among ?? []).map((id): Move => ({ choose: id })),
+        ],
+        wheelMoves,
+        pageMoves,
+      ),
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
     meets: (scene: Scene, state: State): boolean =>
-      onWheel(scene) ? wheelMeets(scene, state) : meets(scene, state),
+      byMode(
+        scene,
+        (dial) => meets(dial, state),
+        (wheel) => wheelMeets(wheel, state),
+        (page) => pageMeets(page, state),
+      ),
 
-    asks: (scene: Scene): Ask<State> => (onWheel(scene) ? wheelAsks(scene) : asks(scene)),
+    asks: (scene: Scene): Ask<State> => byMode<Ask<State>>(scene, asks, wheelAsks, pageAsks),
   };
 }
