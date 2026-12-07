@@ -1,13 +1,14 @@
 // The sample of scene vectors played in WebKit and Firefox: between them its vectors draw each
 // thing that any vector the engines play draws, and each draws a thing that no other of the sample
 // does, so a new member of the scene or a move with no vector of the sample fails here, and so does
-// a sample that grows past what it needs. Beside it, what waits for its own task: the targets the
-// panel does not lay yet; every move it plays has its handle.
+// a sample that grows past what it needs. Beside it, what waits for its own task: the throw, which
+// the panel plays with no handle yet; the panel lays every member of the scene.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
 import {
   isDrawn,
+  isHandled,
   PLAYED_AT,
   SAMPLE,
   type Sampled,
@@ -84,28 +85,55 @@ describe("what a vector draws", () => {
     }
   });
 
-  test("is nothing for a vector the kind does not take, with no start, or not drawn", () => {
+  test("reads a target's boards, labels, darts, options and goal, and its throws and choices", () => {
+    expect([...things({ ...vectorOf("number-puzzles-most-points"), sequences: [] })]).toEqual([
+      "two lines of boards",
+      "a board's label",
+      "darts given",
+      "the goal of a board",
+    ]);
+    expect([...things(vectorOf("number-puzzles-nadia-two-darts"))]).toEqual([
+      "one board",
+      "a board's label",
+      "darts to throw",
+      "options",
+      "goal impossible",
+      "a throw",
+      "an option chosen",
+      "a choice let go",
+    ]);
+    expect([...things(vectorOf("sums-targets-look"))]).toEqual([
+      "a line of boards",
+      "a board's label",
+      "darts given",
+    ]);
+    expect([...things(vectorOf("number-puzzles-kai-two-darts"))]).toContain("goal score");
+  });
+
+  test("is nothing for a vector the kind does not take or with no start", () => {
     const key = vectorOf("sums-key");
     expect(things({ scene: key.scene, sequences: [] }).size).toBe(0);
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
-    expect(things(vectorOf("sums-targets-look")).size).toBe(0);
   });
 });
 
 describe("what waits for its own task", () => {
-  test("leaves out the targets, which lay a bare panel", () => {
-    expect(UNDRAWN_SCENE).toEqual(["targets"]);
-    expect(isDrawn(vectorOf("sums-targets-look"))).toBe(false);
-    expect(isDrawn(vectorOf("sums-key"))).toBe(true);
+  test("leaves out no member of the scene: the panel draws the targets too", () => {
+    expect(UNDRAWN_SCENE).toEqual([]);
+    expect(isDrawn(vectorOf("sums-targets-look"))).toBe(true);
     expect(isDrawn({ scene: "no scene" })).toBe(true);
   });
 
-  test("names no move the panel plays with no handle: its handles file has each", () => {
+  test("names the throw, which the panel plays with no handle yet, and the handles' tests leave out a vector that plays it", () => {
     const file = JSON.parse(
       readFileSync(new URL("../../kinds/sums/sums.handles.json", import.meta.url), "utf8"),
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual([]);
+    expect(UNHANDLED).toEqual(["throw"]);
     for (const move of ["fill", "choose", "suppose"]) expect(names, move).toContain(move);
+    for (const move of UNHANDLED) expect(names, move).not.toContain(move);
+    expect(isHandled(vectorOf("number-puzzles-nadia-two-darts"))).toBe(false);
+    expect(isHandled(vectorOf("number-puzzles-kai-two-darts"))).toBe(true);
+    expect(isHandled({ sequences: [[{ move: "no move" }]] })).toBe(true);
   });
 });

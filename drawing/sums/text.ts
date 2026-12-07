@@ -4,8 +4,8 @@
 // circles; a sum's tag by its line and its sum; a card by its number —, what a part shows of a
 // state — a card chosen, spent in a pool, a number supposed — and of a solver's showing — a
 // place's step and number, a number shown, a part ringed, the answer framed —, the panel's name
-// by its figure, what the keys do, and what the panel says of a place chosen and of a tap the rules
-// refused; a board of a target by its label or its place, its rings with their scores, its darts
+// by its figure, what the keys do on a figure and on a target, and what the panel says of a place
+// chosen and of a tap the rules refused — a card spent, every dart thrown —; a board of a target by its label or its place, its rings with their scores, its darts
 // and its total, an option by its number. Pip's box is named as line names it. A language it
 // lacks falls back to English.
 
@@ -39,11 +39,17 @@ const words = {
       wall: "A wall of number bricks.",
       triangle: "A magic triangle.",
       cross: "A magic cross.",
-      none: "Number targets.",
+      target: "Number targets.",
     } as Readonly<Record<string, string>>,
     keys: "Arrows move among the places to fill and the cards; Enter or Space taps there, Escape lets a place go.",
+    targetKeys: "Arrows move among the rings and the options; Enter or Space taps there.",
     picked: "tap a card of Pip's box to put it there.",
     used: "That card is in a place already: choose a place first to move it there.",
+    noDart: "Every dart is thrown: undo a throw to throw it again.",
+    thrown: (left: number) =>
+      left === 0
+        ? "a dart thrown, none left"
+        : `a dart thrown, ${left} ${left === 1 ? "dart" : "darts"} left`,
     refused: "That tap is not allowed.",
     board: (name: string) => `Board ${name}`,
     ring: (n: number, score: number) => `ring ${n}: scores ${score}`,
@@ -79,11 +85,15 @@ const words = {
       wall: "Стена из числовых кирпичей.",
       triangle: "Магический треугольник.",
       cross: "Магический крест.",
-      none: "Числовые мишени.",
+      target: "Числовые мишени.",
     } as Readonly<Record<string, string>>,
     keys: "Стрелки ведут по местам и карточкам; Enter или пробел касается там, Escape снимает выбор места.",
+    targetKeys: "Стрелки ведут по кольцам и вариантам; Enter или пробел касается там.",
     picked: "коснитесь карточки в коробке Пипа, чтобы поставить её сюда.",
     used: "Эта карточка уже стоит на месте: сначала выберите место, куда её переставить.",
+    noDart: "Все дротики брошены: отмените бросок, чтобы бросить снова.",
+    thrown: (left: number) =>
+      left === 0 ? "дротик брошен, больше не осталось" : `дротик брошен, осталось ${left}`,
     refused: "Так коснуться нельзя.",
     board: (name: string) => `Мишень ${name}`,
     ring: (n: number, score: number) => `кольцо ${n}: даёт ${score}`,

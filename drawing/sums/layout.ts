@@ -4,7 +4,8 @@
 // beside a line where the scene gives each line its own —; then, past a hairline, Pip's box, its
 // cards in cells, in balanced lines where one line cannot hold them. Each line of a figure is a
 // part of its own, its outline the band along its circles. What a state lays — the numbers, the
-// "?", the card chosen, a spent card faded — is shown.ts's. Nothing here names the DOM.
+// "?", the card chosen, a spent card faded — is shown.ts's. A target of darts is laid by
+// targetLayout.ts, which the panel's layout holds. Nothing here names the DOM.
 
 import { toFill } from "../../kinds/sums/figure.js";
 import type { Scene } from "../../kinds/sums/kind.js";
@@ -21,6 +22,7 @@ import {
   CAPTION_ROW,
 } from "../line/box.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
+import { type TargetLayout, targetLayout } from "./targetLayout.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
 export interface Sizes {
@@ -127,8 +129,8 @@ export interface Layout {
   readonly device: Device;
   readonly width: number;
   readonly height: number;
-  /** The figure's form, none for a scene this layout does not lay, and the box round all it lays. */
-  readonly form: "wall" | "triangle" | "cross" | "none";
+  /** The figure's form, a target where its own layout lays it, and the box round all it lays. */
+  readonly form: "wall" | "triangle" | "cross" | "target";
   readonly figure: Box;
   /** The bricks or the circles, in the order of the scene's places. */
   readonly places: readonly LaidPlace[];
@@ -143,6 +145,8 @@ export interface Layout {
   readonly type: number;
   /** What no state changes: the bricks and circles, the lines' hairlines, the tags, the box's hairlines. */
   readonly figures: readonly Drawn[];
+  /** A target of darts as its own layout lays it; null for a wall or a magic figure. */
+  readonly target: TargetLayout | null;
 }
 
 /** Whether a scene is a wall or a magic figure, which this layout lays. */
@@ -398,23 +402,24 @@ export function layout(scene: Scene, width: number): Layout {
     card: box?.size ?? 0,
     type: s.type,
     figures,
+    target: null,
   };
 }
 
 /**
- * The panel laid for any scene at a width: a wall or a magic figure as `layout` lays it; a target,
- * which a layout of its own lays, as its room alone, with no part.
+ * The panel laid for any scene at a width: a wall or a magic figure as `layout` lays it; a target
+ * as `targetLayout` lays it, with no place, line, tag or card of a figure.
  */
 export function panelLayout(scene: Scene, width: number): Layout {
   if (inFigure(scene)) return layout(scene, width);
-  const on = device(width);
-  const top = SIZES[on].top;
+  const target = targetLayout(scene, width);
+  const on = target.device;
   return {
     device: on,
     width,
-    height: 2 * top,
-    form: "none",
-    figure: { x: width / 2, y: top, width: 0, height: 0 },
+    height: target.height,
+    form: "target",
+    figure: { x: 0, y: 0, width, height: target.height },
     places: [],
     lines: [],
     tags: [],
@@ -423,6 +428,7 @@ export function panelLayout(scene: Scene, width: number): Layout {
     card: 0,
     type: SIZES[on].type,
     figures: [],
+    target,
   };
 }
 

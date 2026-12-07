@@ -9,6 +9,8 @@ import type { Lesson } from "../../shell/widget.ts";
 import { vectorsWithStart } from "../handles.fixture.ts";
 import {
   chosenAfter,
+  dartsLeft,
+  holds,
   mayRefuse,
   movedParts,
   refusalOf,
@@ -20,10 +22,12 @@ import {
 import { layout, panelLayout } from "./layout.ts";
 import { markShape, panelMarks, widened } from "./marks.ts";
 import { partsOf } from "./shown.ts";
+import { targetParts } from "./targetShown.ts";
 import { named, PANEL, WIDTHS } from "./vectors.fixture.ts";
 
 const key = named("sums-key");
 const fork = named("sums-fork");
+const nadia = named("number-puzzles-nadia-two-darts");
 const folder = new URL("../../kinds/sums/vectors/", import.meta.url);
 const AT = { version: 0, seed: "0" };
 
@@ -46,11 +50,55 @@ describe("the targets", () => {
     expect(targetOf(reach, "box-5")).toMatchObject({ card: 5 });
   });
 
-  test("a figure with no box, and a target, take no tap", () => {
+  test("a figure with no box, and a target with no darts to throw and no options, take no tap", () => {
     expect(targets(layout(named("sums-look"), PANEL), named("sums-look"))).toEqual([]);
     const darts = sums.read({ targets: [{ id: "a", rings: [3, 1], hits: [1] }] });
     if (!darts.ok) throw new Error("no scene");
     expect(targets(panelLayout(darts.scene, PANEL), darts.scene)).toEqual([]);
+    const most = named("number-puzzles-most-points");
+    expect(targets(panelLayout(most, PANEL), most)).toEqual([]);
+  });
+
+  test("on a target, the rings of the board thrown at from the centre, then each option", () => {
+    const reach = targets(panelLayout(nadia, PANEL), nadia);
+    expect(reach.map((t) => t.id)).toEqual([
+      "board-nadia-ring-1",
+      "board-nadia-ring-2",
+      "board-nadia-ring-3",
+      ...[2, 5, 8, 9, 12].map((n) => `option-${n}`),
+    ]);
+    expect(targetOf(reach, "board-nadia-ring-2")).toMatchObject({
+      ring: { board: "nadia", ring: 2 },
+    });
+    expect(targetOf(reach, "option-9")).toMatchObject({ option: 9 });
+    // A board of a score takes no throw: its options alone are targets.
+    const kai = named("number-puzzles-kai-two-darts");
+    expect(targets(panelLayout(kai, PANEL), kai).map((t) => t.id)).toEqual(
+      [2, 4, 5, 6, 7].map((n) => `option-${n}`),
+    );
+  });
+
+  test("a ring holds a touch between its edges alone, an option by its box", () => {
+    const l = panelLayout(nadia, PANEL);
+    const reach = targets(l, nadia);
+    const board = l.target?.boards[0];
+    if (board === undefined) throw new Error("no board");
+    const { x, y } = board.centre;
+    const at = (d: number) => ({ x: x + d, y });
+    const holding = (p: { x: number; y: number }) =>
+      reach.filter((t) => holds(t, p)).map((t) => t.id);
+    const [first, second, third] = board.rings;
+    expect(holding({ x, y })).toEqual(["board-nadia-ring-1"]);
+    expect(holding(at(((first?.outer ?? 0) + (second?.outer ?? 0)) / 2))).toEqual([
+      "board-nadia-ring-2",
+    ]);
+    expect(holding(at(-((second?.outer ?? 0) + (third?.outer ?? 0)) / 2))).toEqual([
+      "board-nadia-ring-3",
+    ]);
+    // The corner of the rings' box lies on none of them.
+    expect(holding({ x: x + board.radius - 1, y: y + board.radius - 1 })).toEqual([]);
+    const option = targetOf(reach, "option-9");
+    expect(holding({ x: option.box.x + 2, y: option.box.y + 2 })).toEqual(["option-9"]);
   });
 });
 
@@ -83,7 +131,41 @@ describe("a tap", () => {
     ]);
     expect(movedParts({ move: { choose: 5 } })).toEqual(["box-5"]);
     expect(movedParts({ move: { suppose: { at: "slot-2", number: 4 } } })).toEqual([]);
-    expect(movedParts({ move: { throw: { board: "a", ring: 1 } } })).toEqual([]);
+    expect(movedParts({ move: { throw: { board: "a", ring: 1 } } })).toEqual(["board-a-ring-1"]);
+    expect(movedParts({ move: { choose: 9 } }, true)).toEqual(["option-9"]);
+  });
+
+  test("on a ring throws a dart into it, on an option chooses it, with no place chosen after", () => {
+    const reach = targets(panelLayout(nadia, PANEL), nadia);
+    expect(tapOn(targetOf(reach, "board-nadia-ring-3"), null)).toEqual({
+      move: { throw: { board: "nadia", ring: 3 } },
+      place: null,
+    });
+    expect(tapOn(targetOf(reach, "option-9"), null)).toEqual({ move: { choose: 9 }, place: null });
+  });
+
+  test("plays every move of every target's vector by a tap on the part it marks, every ring and option 24 across and more", () => {
+    let played = 0;
+    for (const { name, vector } of vectorsWithStart<unknown, State, Move>(folder)) {
+      const read = sums.read(vector.scene);
+      if (!read.ok || read.scene.targets === null) continue;
+      for (const width of WIDTHS) {
+        const l = panelLayout(read.scene, width);
+        const at = targets(l, read.scene);
+        for (const t of at) {
+          const across = "ring" in t ? t.ring.outer - t.ring.inner : t.box.height;
+          expect(across, `${name} ${t.id}`).toBeGreaterThanOrEqual(24);
+          expect(t.box.width, `${name} ${t.id}`).toBeGreaterThanOrEqual(24);
+        }
+        for (const step of vector.sequences.flat()) {
+          if (step.state === undefined) continue;
+          const [id] = movedParts(step, true);
+          expect(tapOn(targetOf(at, id as string), null).move, name).toEqual(step.move);
+          played += 1;
+        }
+      }
+    }
+    expect(played).toBeGreaterThan(20);
   });
 
   test("plays every move of every vector the panel draws by the taps on the parts it marks, each 24 by 24 and more", () => {
@@ -116,9 +198,11 @@ describe("a tap", () => {
 });
 
 describe("a refusal", () => {
-  test("may come only on a scene with a pool", () => {
+  test("may come only on a scene with a pool or with darts to throw", () => {
     expect(mayRefuse(named("sums-pool-cases"))).toBe(true);
+    expect(mayRefuse(nadia)).toBe(true);
     expect(mayRefuse(key)).toBe(false);
+    expect(mayRefuse(named("number-puzzles-kai-two-darts"))).toBe(false);
   });
 
   test("is the reason of a move the rules refused, none of a move played or of no move", () => {
@@ -188,6 +272,46 @@ describe("what the panel says after a tap", () => {
       "Так коснуться нельзя.",
     );
   });
+
+  test("on a target, the ring a throw landed in and the darts left, the option chosen, and that every dart is thrown", () => {
+    const l = panelLayout(nadia, PANEL);
+    const t = l.target;
+    if (t === null) throw new Error("no target");
+    const reach = targets(l, nadia);
+    const ring = targetOf(reach, "board-nadia-ring-3");
+    const one = { darts: { nadia: [3] }, chosen: null };
+    const state = { darts: { nadia: [2, 3] }, chosen: null };
+    expect(dartsLeft(nadia, { darts: {}, chosen: null })).toBe(2);
+    expect(dartsLeft(nadia, one)).toBe(1);
+    expect(dartsLeft(nadia, state)).toBe(0);
+    const en = targetParts(t, nadia, state, "en");
+    expect(tapSaid(tapOn(ring, null), ring, en, undefined, "en", 1)).toBe(
+      "Board Nadia, ring 3: scores 1: a dart thrown, 1 dart left",
+    );
+    expect(tapSaid(tapOn(ring, null), ring, en, undefined, "en", 2)).toBe(
+      "Board Nadia, ring 3: scores 1: a dart thrown, 2 darts left",
+    );
+    expect(tapSaid(tapOn(ring, null), ring, en, undefined, "en", 0)).toBe(
+      "Board Nadia, ring 3: scores 1: a dart thrown, none left",
+    );
+    const ru = targetParts(t, nadia, state, "ru");
+    expect(tapSaid(tapOn(ring, null), ring, ru, undefined, "ru", 1)).toBe(
+      "Мишень Nadia, кольцо 3: даёт 1: дротик брошен, осталось 1",
+    );
+    expect(tapSaid(tapOn(ring, null), ring, ru, undefined, "ru")).toBe(
+      "Мишень Nadia, кольцо 3: даёт 1: дротик брошен, больше не осталось",
+    );
+    expect(tapSaid(tapOn(ring, null), ring, en, "no-dart", "en")).toBe(
+      "Every dart is thrown: undo a throw to throw it again.",
+    );
+    expect(tapSaid(tapOn(ring, null), ring, ru, "no-dart", "ru")).toBe(
+      "Все дротики брошены: отмените бросок, чтобы бросить снова.",
+    );
+    const option = targetOf(reach, "option-9");
+    const chosen = targetParts(t, nadia, { ...state, chosen: 9 }, "en");
+    expect(tapSaid(tapOn(option, null), option, chosen, undefined, "en")).toBe("Option 9, chosen");
+    expect(tapSaid(tapOn(option, null), option, en, undefined, "en")).toBe("Option 9");
+  });
 });
 
 describe("the marks", () => {
@@ -245,6 +369,40 @@ describe("the marks", () => {
       wall,
     );
     expect("rect" in edge && edge.rect.x).toBe(1.5);
+  });
+
+  test("on a target, a lesson's next tap marks the ring of a throw and the option of a choice", () => {
+    const next = lesson([], [{ move: { choose: 9 } }] as never);
+    expect(panelMarks(null, null, next, [], undefined, true)).toEqual([
+      { id: "option-9", kind: "hint" },
+    ]);
+    const thrown = lesson([], [{ move: { throw: { board: "nadia", ring: 2 } } }] as never);
+    expect(panelMarks(null, null, thrown, [], "option-2", true)).toEqual([
+      { id: "board-nadia-ring-2", kind: "hint" },
+      { id: "option-2", kind: "cursor" },
+    ]);
+  });
+
+  test("a ring's and a dart's mark a circle round them, an option's a pill, a board's a rectangle", () => {
+    const l = panelLayout(nadia, PANEL);
+    const t = l.target;
+    if (t === null) throw new Error("no target");
+    const state = { darts: { nadia: [1] }, chosen: null };
+    const parts = new Map(targetParts(t, nadia, state, "en").map((p) => [p.id, p]));
+    const shape = (id: string, kind = "cursor") =>
+      markShape({ id, kind }, parts.get(id) as never, l);
+    const ring = shape("board-nadia-ring-3");
+    const outer = t.boards[0]?.rings[2]?.outer ?? 0;
+    expect("rect" in ring && ring.rect).toMatchObject({ width: 2 * outer + 12, r: outer + 6 });
+    const dart = shape("board-nadia-dart-1");
+    expect("rect" in dart && dart.rect.r).toBeCloseTo(
+      (parts.get("board-nadia-dart-1")?.box.width ?? 0) / 2 + 6,
+    );
+    const option = shape("option-9", "hint");
+    if (!("rect" in option)) throw new Error("no rectangle");
+    expect(option.rect.r).toBeCloseTo(option.rect.height / 2);
+    const board = shape("board-nadia");
+    expect("rect" in board && board.rect.r).toBe(10);
   });
 
   test("keeps a line's mark within the panel", () => {

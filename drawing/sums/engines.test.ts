@@ -6,7 +6,9 @@
 // a choice of a spent card refused on the line under the panel; a given brick that takes no tap;
 // the fork's supposition laid faded with its ring on a widget resumed at it; the presses the panel
 // takes, the keys, the tutor's camera and highlights, the brief's sizes on a phone's panel, the
-// settings, and a target, which lays its room alone. The scene vectors themselves are played by
+// settings; and a target: the topic's task of a total two darts cannot make played by taps on the
+// rings and the options, a throw past the darts refused on the line under the panel, the keys, and
+// the brief's sizes of the boards on a phone's panel. The scene vectors themselves are played by
 // the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every
 // message the widget sends is held to the protocol by the test host. The engines are those the
 // environment's ENGINES names, all three without it.
@@ -53,6 +55,7 @@ const key = () => named("sums-key.json").scene;
 const riddle = () => named("sums-riddle.json").scene;
 const fork = () => named("sums-fork.json").scene;
 const pool = () => named("sums-pool-cases.json").scene;
+const nadia = () => named("number-puzzles-nadia-two-darts.json").scene;
 
 bundleInEngines("sums", (on) => {
   let tab: Tab;
@@ -282,11 +285,93 @@ bundleInEngines("sums", (on) => {
     },
   );
 
-  test("lays a target as its room alone, with no part", slow, async () => {
-    const ready = await open(named("sums-throw-cases.json").scene);
-    expect(ready.result).toMatchObject({ kind: "sums" });
-    expect((await parts()).size).toBe(0);
-  });
+  test(
+    "plays the topic's task of a total two darts cannot make by taps: two darts thrown, a third refused on the line under the panel, an option chosen and let go",
+    slow,
+    async () => {
+      await open(nadia());
+      const f = await frame();
+      expect(await f.locator(".bar-said").isHidden()).toBe(false);
+      expect(await f.locator("circle.dart").count()).toBe(2);
+      await tapOn("board-nadia-ring-3");
+      expect(await stateAt(1)).toEqual({ darts: { nadia: [3] }, chosen: null });
+      expect(await status()).toBe("Board Nadia, ring 3: scores 1: a dart thrown, 1 dart left");
+      await f.locator("circle.dart-slot").waitFor();
+      await tapOn("board-nadia-ring-2");
+      expect(await stateAt(2)).toEqual({ darts: { nadia: [2, 3] }, chosen: null });
+      expect(await f.locator("circle.dart-slot").count()).toBe(2);
+      await tapOn("board-nadia-ring-1");
+      await settled(tab);
+      expect(await states()).toHaveLength(2);
+      const said = "Every dart is thrown: undo a throw to throw it again.";
+      expect(await f.locator(".bar-said").textContent()).toBe(said);
+      await tapOn("option-9");
+      expect(await stateAt(3)).toEqual({ darts: { nadia: [2, 3] }, chosen: 9 });
+      await f.locator("rect.option-chosen").waitFor();
+      expect(await status()).toBe("Option 9, chosen");
+      expect(await f.locator(".bar-said").textContent()).toBe("");
+      await tapOn("option-9");
+      expect(await stateAt(4)).toEqual({ darts: { nadia: [2, 3] }, chosen: null });
+      await f.locator("rect.option-chosen").waitFor({ state: "detached" });
+    },
+  );
+
+  test(
+    "plays a target by keys: the arrows move along the rings and the options, Enter and Space tap",
+    slow,
+    async () => {
+      await open(nadia());
+      const f = await frame();
+      await f.locator("main.sums > svg").focus();
+      await tab.keyboard.press("ArrowRight");
+      expect(await status()).toBe("Board Nadia, ring 2: scores 4");
+      expect(await f.locator("rect.mark.cursor").count()).toBe(1);
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(1)).toEqual({ darts: { nadia: [2] }, chosen: null });
+      await tab.keyboard.press("End");
+      expect(await status()).toBe("Option 12");
+      await tab.keyboard.press(" ");
+      expect(await stateAt(2)).toEqual({ darts: { nadia: [2] }, chosen: 12 });
+    },
+  );
+
+  test(
+    "lays the brief's sizes of a target on a phone's panel of 298: the board thrown at 180 across, four boards of 130 in two lines, no tap on a board with no throw",
+    slow,
+    async () => {
+      await open(nadia());
+      let wide = await frameWidth(tab, "298px");
+      try {
+        await quiet(tab);
+        const thrown = (await parts()).get("board-nadia-ring-3") as Box;
+        expect(thrown.width).toBeCloseTo(180);
+        await tapOn("board-nadia-ring-1");
+        expect(await stateAt(1)).toEqual({ darts: { nadia: [1] }, chosen: null });
+      } finally {
+        await frameWidth(tab, wide);
+        await settled(tab);
+      }
+      // An opening lays the iframe at the test host's width again.
+      await open(named("number-puzzles-most-points.json").scene);
+      wide = await frameWidth(tab, "298px");
+      try {
+        await quiet(tab);
+        const at = await parts();
+        const aiko = at.get("board-aiko-ring-3") as Box;
+        const chidi = at.get("board-chidi-ring-3") as Box;
+        expect(aiko.width).toBeCloseTo(130);
+        expect((at.get("board-bram-ring-3") as Box).y).toBeCloseTo(aiko.y);
+        expect(chidi.y).toBeGreaterThan(aiko.y + aiko.height);
+        expect(await (await frame()).locator("circle.dart").count()).toBe(10);
+        await tapOn("board-aiko-ring-1");
+        await settled(tab);
+        expect(await states()).toHaveLength(0);
+      } finally {
+        await frameWidth(tab, wide);
+        await settled(tab);
+      }
+    },
+  );
 
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(key());

@@ -17,11 +17,15 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/sums/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "number-puzzles-kai-two-darts.json",
+  "number-puzzles-most-points.json",
+  "number-puzzles-nadia-two-darts.json",
   "number-puzzles-triangle-own-sums.json",
   "sums-cases.json",
   "sums-key-fill.json",
   "sums-pool-cases.json",
   "sums-riddle.json",
+  "sums-targets-look.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -29,16 +33,26 @@ export const PLAYED_AT = 640;
 
 /**
  * The members of the scene the panel does not draw yet: until it does, the engines and the sample
- * leave out every vector whose scene names one — the targets, which lay a bare panel. The list is
- * empty once the panel draws them.
+ * leave out every vector whose scene names one. The list is empty: the panel draws every member.
  */
-export const UNDRAWN_SCENE: readonly string[] = ["targets"];
+export const UNDRAWN_SCENE: readonly string[] = [];
 
 /**
- * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
- * file names one, a tutor makes it by no call. The list is empty once every move has its handle.
+ * The moves the panel plays by a tap with no handle of the kind's own yet — a dart thrown —: until
+ * the kind's handles file names one, a tutor makes it by no call, and the handles' tests leave out
+ * every vector that plays one. The list is empty once every move has its handle.
  */
-export const UNHANDLED: readonly string[] = [];
+export const UNHANDLED: readonly string[] = ["throw"];
+
+/** Whether every move a vector plays has its handle, none of them named in `UNHANDLED`. */
+export const isHandled = (vector: {
+  readonly sequences: readonly (readonly { readonly move: unknown }[])[];
+}): boolean =>
+  vector.sequences.every((sequence) =>
+    sequence.every(
+      ({ move }) => !isObject(move) || Object.keys(move).every((op) => !UNHANDLED.includes(op)),
+    ),
+  );
 
 /** Whether the panel draws every member the vector's scene names. */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
@@ -47,11 +61,33 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
   );
 
 /**
+ * What a target lays, each thing a few words: one board, a line of two or two lines, a label, the
+ * darts given, the darts to throw, the options, and the goal by what it asks — the most and the
+ * fewest, which lay alike, as the goal of a board.
+ */
+function laidTarget(scene: Scene, found: Set<string>): void {
+  const boards = scene.targets ?? [];
+  const lines = ["one board", "a line of boards", "two lines of boards", "two lines of boards"];
+  found.add(lines[boards.length - 1] as string);
+  if (boards.some((b) => b.label !== null)) found.add("a board's label");
+  if (boards.some((b) => b.hits.length > 0)) found.add("darts given");
+  if (scene.throws > 0) found.add("darts to throw");
+  if (scene.options !== null) found.add("options");
+  const asks = scene.goal?.asks;
+  if (asks === "most" || asks === "fewest") found.add("the goal of a board");
+  else if (asks !== undefined) found.add(`goal ${asks}`);
+}
+
+/**
  * What a scene lays, each thing a few words: its figure — a wall by its rows, a triangle or a
  * cross —, a place asked and an empty one, the tags of lines' own sums, Pip's box, a pool and a
- * number twice in it, and the goal by what it asks.
+ * number twice in it, and the goal by what it asks; or a target, as `laidTarget` reads it.
  */
 function laid(scene: Scene, found: Set<string>): void {
+  if (scene.targets !== null) {
+    laidTarget(scene, found);
+    return;
+  }
   const magic = scene.magic;
   if (magic === null) {
     const rows = Math.max(0, ...scene.places.map((p) => Number(p.id.split("-")[1])));
@@ -86,14 +122,17 @@ function played(
     return left ? "a fill that moves a card" : "a fill";
   }
   if (isObject(move.suppose)) return "a supposition";
+  if (isObject(move.throw)) return "a throw";
   if (now.chosen === null) return "a choice let go";
+  // A target's state holds no places: its choice is of an option, which a tap on its pill makes.
+  if (!("filled" in now)) return "an option chosen";
   return (before.chosen ?? null) === null ? "choose" : "choose in place of another";
 }
 
 /**
  * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each move it
  * plays to a state — a fill, one in place of another, one that moves a card of a pool, a choice,
- * one in place of another and one let go, a supposition. A vector the kind does not take, with no
+ * one in place of another and one let go, a supposition, a throw, an option chosen. A vector the kind does not take, with no
  * start, or whose scene the panel does not draw draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {

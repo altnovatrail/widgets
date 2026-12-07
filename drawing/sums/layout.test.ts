@@ -12,6 +12,7 @@ import {
   TARGET,
 } from "./layout.ts";
 import { targetsOf } from "./shown.ts";
+import { targetLayout } from "./targetLayout.ts";
 import { named, overlap, PANEL, sceneOf, vectors, WIDTHS, within } from "./vectors.fixture.ts";
 
 const place = (l: Layout, id: string) => {
@@ -282,15 +283,19 @@ describe("every vector of a wall or a magic figure", () => {
 });
 
 describe("a scene this layout does not lay", () => {
-  test("a target lays its room alone, with no part, at the device's sizes", () => {
+  test("a target is laid by its own layout, which the panel's holds, with no part of a figure", () => {
     const darts = sceneOf({ targets: [{ id: "a", rings: [3, 1], hits: [1] }] });
     expect(inFigure(darts)).toBe(false);
     for (const width of WIDTHS) {
       const l = panelLayout(darts, width);
-      expect(l).toMatchObject({ form: "none", width, places: [], cards: [], box: null });
+      const target = targetLayout(darts, width);
+      expect(l).toMatchObject({ form: "target", width, places: [], cards: [], box: null });
       expect(l.figures).toEqual([]);
-      expect(l.height).toBe(2 * SIZES[l.device].top);
+      expect(l.target).toEqual(target);
+      expect(l.height).toBe(target.height);
+      expect(l.device).toBe(target.device);
     }
     expect(panelLayout(named("sums-key"), PANEL)).toEqual(layout(named("sums-key"), PANEL));
+    expect(layout(named("sums-key"), PANEL).target).toBeNull();
   });
 });

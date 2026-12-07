@@ -2,7 +2,9 @@
 // supposition breaks at, the place chosen for the next card, a lesson's parts and its next tap, the
 // tutor's highlights and the keys' cursor — and the shape each is drawn as round its part: a
 // circle round a circle of a magic figure, a pill round a sum's tag, the band of a line widened
-// round it, a rectangle with its corners a little round round a brick, a card's cell or the box.
+// round it, a rectangle with its corners a little round round a brick, a card's cell or the box;
+// on a target a circle round a ring's outer edge or a dart, a pill round an option, a rectangle
+// round a board or its total.
 // Each kind of mark lies at its own distance, so that every one shows at once.
 
 import type { Move, State } from "../../kinds/sums/kind.js";
@@ -24,14 +26,19 @@ export function panelMarks(
   lesson: Lesson<State, Move> | undefined,
   highlights: readonly string[],
   cursor: string | undefined,
+  onTarget = false,
 ): readonly Mark[] {
   const ring = laid?.ring ?? null;
+  const moved = (stage: { readonly move: Move }) => movedParts(stage, onTarget);
   return [
     ...(ring === null ? [] : [{ id: ring, kind: "break" }]),
     ...(place === null ? [] : [{ id: place, kind: "picked" }]),
-    ...allMarks(movedParts, lesson, undefined, highlights, cursor),
+    ...allMarks(moved, lesson, undefined, highlights, cursor),
   ];
 }
+
+/** A target's parts a mark rings round: a ring or a dart of a board, and an option's pill. */
+const ROUND_ON_TARGET = /^(board-[a-z0-9]+-(ring|dart)-\d+|option-\d+)$/;
 
 /**
  * How far out from its part each kind of mark is drawn, each past the stroke of the one inside it:
@@ -87,7 +94,9 @@ export function markShape(
   panel: { readonly width: number; readonly height: number },
 ): MarkShape {
   const base = OUT[mark.kind] ?? 6;
-  const band = part.outline?.[0];
+  // A ring's outline is its disc or its halves: its mark is the circle round its outer edge.
+  const roundOnTarget = ROUND_ON_TARGET.test(part.id);
+  const band = roundOnTarget ? undefined : part.outline?.[0];
   if (band !== undefined) {
     return { polygon: widened(band, base).map((p) => pointInPanel(p, panel)) };
   }
@@ -98,6 +107,6 @@ export function markShape(
     { x: box.x - out, y: box.y - out, width: box.width + 2 * out, height: box.height + 2 * out },
     panel,
   );
-  const round = id.startsWith("slot-") || id.startsWith("sum-");
+  const round = id.startsWith("slot-") || id.startsWith("sum-") || roundOnTarget;
   return { rect: { ...rect, r: round ? Math.min(rect.width, rect.height) / 2 : CORNER + out } };
 }

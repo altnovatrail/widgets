@@ -1,10 +1,12 @@
 // What the engines' tests of sums share: the scene vectors with a start, those the engines play —
 // their scene drawn —, a move made by touch on the parts the widget reports — a card chosen by a
-// tap on it, a number put into a place by a tap on the place and then on a card of the number —, or
+// tap on it, a number put into a place by a tap on the place and then on a card of the number, a
+// dart thrown by a tap on its ring, an option chosen by a tap on its pill —, or
 // by its handle where no tap makes it — a fork's supposition —, and the plays of the vectors, split into shares, as
 // every kind's are in `drawing/play.engines.ts`. The panel has no motion, so each vector is played
 // once, at once.
 
+import { isObject } from "../../cores/json.ts";
 import type { Move } from "../../kinds/sums/kind.ts";
 import { parts as partsOf } from "../../template/harness.ts";
 import {
@@ -36,7 +38,8 @@ export const named = namedIn(all);
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("suppose" in move) return byHandle(page, "suppose", move.suppose);
-  const ids = movedParts({ move });
+  const onTarget = isObject(vector.scene) && "targets" in vector.scene;
+  const ids = movedParts({ move }, onTarget);
   if (ids.length === 0) throw new Error(`no tap makes ${JSON.stringify(move)}`);
   for (const id of ids) {
     const part = (await partsOf(page)).get(id);

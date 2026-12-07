@@ -21,19 +21,24 @@ import {
 } from "../handles.fixture.ts";
 import { spec, sumsHandles } from "./handles.ts";
 import { panelLayout } from "./layout.ts";
-import { isDrawn } from "./sample.ts";
+import { isDrawn, isHandled } from "./sample.ts";
 import type { Showing } from "./showings.ts";
 import { partsOf } from "./shown.ts";
+import { targetParts } from "./targetShown.ts";
 import { sumsWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
 const folder = new URL("../../kinds/sums/vectors/", import.meta.url);
 
-// A panel that lays nothing: its parts are the panel's at the test host's width.
+// A panel that lays nothing: its parts are the panel's at the test host's width, a figure's or a
+// target's.
 const stand = () =>
-  new Stand<Scene, State, Move, Showing>((view) =>
-    partsOf(panelLayout(view.scene, 640), view.scene, view.state, "en"),
-  );
+  new Stand<Scene, State, Move, Showing>((view) => {
+    const l = panelLayout(view.scene, 640);
+    return l.target === null
+      ? partsOf(l, view.scene, view.state, "en")
+      : targetParts(l.target, view.scene, view.state, "en");
+  });
 
 const widget = () => sumsWidget(stand);
 
@@ -97,9 +102,10 @@ describe("the arguments of the handles of sums", () => {
 });
 
 describe("the handles of sums through the shell", () => {
-  test("play every scene vector of a wall or a magic figure as the rules do, in grown-up mode", async () => {
-    const vectors = vectorsWithStart<Scene, State, Move>(folder).filter(({ vector }) =>
-      isDrawn(vector),
+  test("play every scene vector whose moves have their handles as the rules do, in grown-up mode", async () => {
+    // A vector that throws a dart waits for its handle; a target's choice of an option plays here.
+    const vectors = vectorsWithStart<Scene, State, Move>(folder).filter(
+      ({ vector }) => isDrawn(vector) && isHandled(vector),
     );
     expect(await playEveryVector(vectors, widget, handleOf)).toBeGreaterThan(60);
   });

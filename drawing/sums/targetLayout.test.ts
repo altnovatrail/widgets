@@ -228,9 +228,16 @@ describe("the rings and the darts", () => {
     const l = targetLayout(named("number-puzzles-nadia-two-darts"), PANEL);
     const nadia = board(l, "nadia");
     expect(nadia.rings.map((r) => r.outline.length)).toEqual([1, 2, 2]);
+    expect(nadia.rings.map((r) => r.outline.map((p) => p.length))).toEqual([
+      [14],
+      [30, 30],
+      [30, 30],
+    ]);
     for (const ring of nadia.rings) {
       expect(outlineProblems(ring.id, ring.box, ring.outline)).toEqual([]);
       for (const polygon of ring.outline) {
+        // The protocol holds a polygon to 32 corners at most.
+        expect(polygon.length).toBeLessThanOrEqual(32);
         for (const p of polygon) {
           expect(distance(p, nadia.centre)).toBeLessThanOrEqual(ring.outer + 0.01);
           expect(distance(p, nadia.centre)).toBeGreaterThanOrEqual(ring.inner - 0.01);

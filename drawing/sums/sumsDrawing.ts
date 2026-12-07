@@ -3,19 +3,23 @@
 // numbers put there, a fork's supposition faded, a pool's spent cards faded, the card chosen on its
 // disc —; the solver's showings the tutor calls — the steps and the answer —; the marks over them —
 // the rings of a showing, the part a supposition breaks at, the place chosen, a lesson's parts and
-// its next tap, the tutor's highlights and the keys' cursor —; and the learner's taps and keys as
-// moves. A target lays its room alone until its own layout comes. What lies where, what a state and
-// a showing lay and what a touch means are worked out in layout.ts, shown.ts, showings.ts,
-// gesture.ts and marks.ts; the
+// its next tap, the tutor's highlights and the keys' cursor —; or a target of darts — its boards,
+// rings, darts and totals, the darts thrown and still to throw, the options and the one chosen —;
+// and the learner's taps and keys as moves. What lies where, what a state and a showing lay and
+// what a touch means are worked out in layout.ts, targetLayout.ts, shown.ts, targetShown.ts,
+// showings.ts, gesture.ts and marks.ts; the
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
 // module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/sums/kind.js";
 import { type Supposition, supposition } from "../../kinds/sums/suppose.js";
 import type { Surface, View } from "../../shell/widget.js";
+import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import {
   chosenAfter,
+  dartsLeft,
+  holds,
   mayRefuse,
   refusalOf,
   type Target,
@@ -27,6 +31,7 @@ import { type Layout, panelLayout } from "./layout.js";
 import { markShape, panelMarks } from "./marks.js";
 import { joined, type Showing, shownLaid, shownSaid } from "./showings.js";
 import { partsOf, shownFigures } from "./shown.js";
+import { shownTargets, targetParts } from "./targetShown.js";
 import { boxLabel, said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
@@ -55,7 +60,10 @@ export class SumsDrawing extends ShowingPanelDrawing<
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
-    const parts = partsOf(l, view.scene, view.state, this.lang, this.#supposition(view));
+    const parts =
+      l.target === null
+        ? partsOf(l, view.scene, view.state, this.lang, this.#supposition(view))
+        : targetParts(l.target, view.scene, view.state, this.lang);
     return shownSaid(parts, this.showing(view), this.lang);
   }
 
@@ -63,7 +71,13 @@ export class SumsDrawing extends ShowingPanelDrawing<
     return targets(l, view.scene);
   }
 
-  // A scene with a pool keeps the line under the panel for the one tap the rules may refuse.
+  // A ring holds a touch between its edges, not across the box it shares with the rings within.
+  protected override holds(target: Target, p: Point): boolean {
+    return holds(target, p);
+  }
+
+  // A scene with a pool or with darts to throw keeps the line under the panel for the one tap the
+  // rules may refuse: a spent card's choice, or a throw past the darts.
   protected override refuses(scene: Scene): boolean {
     return mayRefuse(scene);
   }
@@ -88,7 +102,9 @@ export class SumsDrawing extends ShowingPanelDrawing<
     const refused = refusalOf(taken);
     this.chosen = chosenAfter(tap, before, refused) ?? undefined;
     const now = this.view ?? view;
-    const words = tapSaid(tap, target, this.shown(now, this.layout ?? l), refused, this.lang);
+    const laid = this.layout ?? l;
+    const left = dartsLeft(now.scene, now.state);
+    const words = tapSaid(tap, target, this.shown(now, laid), refused, this.lang, left);
     if (refused === undefined) this.say(words);
     else this.refuse(words);
     this.lay();
@@ -100,15 +116,18 @@ export class SumsDrawing extends ShowingPanelDrawing<
     const showing = shownLaid(l, this.showing(view));
     const state = shownFigures(l, view.scene, view.state, laid, this.showing(view)?.numbers);
     const parts = new Map(this.shown(view, l).map((part) => [part.id, part] as const));
+    const t = l.target;
     const marks = [
       ...showing.marks,
-      ...panelMarks(laid, this.chosen ?? null, view.lesson, this.highlights, cursor),
+      ...panelMarks(laid, this.chosen ?? null, view.lesson, this.highlights, cursor, t !== null),
     ];
     return {
       label: words.panel[l.form] ?? "",
-      keys: words.keys,
+      keys: t === null ? words.keys : words.targetKeys,
       figures: [
         ...l.figures.map((drawn) => this.figure(drawn)),
+        ...(t === null ? [] : t.figures.map((drawn) => this.figure(drawn))),
+        ...(t === null ? [] : shownTargets(t, view.scene, view.state)).map((d) => this.figure(d)),
         ...(l.box === null ? [] : [this.caption("caption", l.box.caption, boxLabel(this.lang))]),
         // The disc of the card chosen under its card.
         ...state.figures.map((drawn) => this.figure(drawn)),

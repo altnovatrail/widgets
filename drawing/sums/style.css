@@ -3,7 +3,7 @@
    a sum's tag a pill; each number in the ink, a number put into the "?" in violet, a supposition's
    numbers faded, the solver's showings in green; Pip's box, its hairlines, its caption and its
    cards in the shared look of a thing, a pool's spent card faded, the card chosen on a disc of the
-   violet; the marks over them — a showing's rings, the part a supposition breaks at, the place
+   violet; a target's rings, darts, labels, totals and options; the marks over them — a showing's rings, the part a supposition breaks at, the place
    chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
    line under the panel that says why the rules refused a tap; and the skeleton the document shows
    before its first frame. The light theme and the dark one are chosen by data-theme on the root,
@@ -25,6 +25,9 @@
   --red: #d23f2a;
   --amber: #d9881a;
   --green: #1d7a52;
+  --ring-1: #f4c7b4;
+  --ring-2: #ffffff;
+  --ring-3: #d6e6f5;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
@@ -45,6 +48,9 @@
   --red: #ff7a5f;
   --amber: #ffb04a;
   --green: #3fae7a;
+  --ring-1: #5c3326;
+  --ring-2: #1a201d;
+  --ring-3: #24384a;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -116,6 +122,64 @@ body {
   fill: var(--ink);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+/* A target of darts: each ring in a tint of its own, from the centre out, its score in the ink; a
+   board's label; a dart a disc of the ink edged in the surface, so it reads on any ring, the slot
+   of a dart thrown a dashed ring; a board's total an open dashed box; the options as pills, the
+   one chosen ringed in violet. */
+.ring {
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.ring-1 {
+  fill: var(--ring-1);
+}
+.ring-2 {
+  fill: var(--ring-2);
+}
+.ring-3 {
+  fill: var(--ring-3);
+}
+.ring-score,
+.board-label {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.board-label {
+  font-weight: 600;
+}
+.dart {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 1.5px;
+}
+.dart-slot {
+  fill: none;
+  stroke: var(--frame);
+  stroke-width: 1.25px;
+  stroke-dasharray: 3 3;
+}
+.total {
+  fill: var(--surface);
+  stroke: var(--frame);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+.option {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.option-face {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.option-chosen {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3px;
 }
 /* The numbers: given and put there in the ink, into the "?" and its sign in violet, a
    supposition's faded. */

@@ -96,8 +96,11 @@ const SCORE_UP = 0.45;
 /** The angle between two darts of one ring, which lie on the lower half of their ring. */
 const DART_STEP = Math.PI / 4.5;
 
-/** How many corners a quarter of a ring's outline has. */
-const QUARTER = 8;
+/**
+ * How many corners a quarter of a ring's outline has: a half of a ring is two arcs of a half
+ * circle, each of twice this and one more, which the protocol's 32 corners of a polygon hold.
+ */
+const QUARTER = 7;
 
 /** A ring as laid: its part, its number from 1, the centre, its score, its edges and outline. */
 export interface LaidRing {

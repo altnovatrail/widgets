@@ -1,32 +1,93 @@
 // What the learner's touch and keys mean on the panel of sums, with no DOM: a touch that starts and
-// ends on the same place to fill or card of Pip's box is a tap there, and what it plays depends on
-// the place chosen. A tap on a place to fill — an empty brick or circle, or the "?" — chooses it,
+// ends on the same target is a tap there, and what it plays depends on the place chosen. On a wall
+// or a magic figure a tap on a place to fill — an empty brick or circle, or the "?" — chooses it,
 // and on the place chosen lets it go; a tap on a card, with a place chosen, puts the card's number
 // there, the move fill, and with none chooses the card, the move choose, which the rules let go at
 // a second tap on the card chosen. In a pool a card spent in a place is a target too: a fill moves
 // it, and a choice of it, its every card spent, the rules refuse. A given brick or circle, a line,
-// a tag and the box take no tap: they are the pen's. A fork's supposition is no tap. The arrows
-// move a cursor along the targets — the places in the kind's order, then the cards —, and Enter or
-// Space taps there.
+// a tag and the box take no tap: they are the pen's. A fork's supposition is no tap. On a target a
+// tap on a ring of the board the darts are thrown at throws a dart there, the move throw, and a tap
+// on an option chooses it, the move choose, a second tap letting it go; once every dart is thrown
+// the rings stay targets and the rules refuse the throw. A board, a dart and a total take no tap:
+// which board scores the most is the task's option, outside the widget, and the total the child's
+// own sum. The arrows move a cursor along the targets — the places in the kind's order, then the
+// cards; or the rings from the centre out, then the options —, and Enter or Space taps there.
 
-import type { Move } from "../../kinds/sums/kind.js";
+import { dartsOf } from "../../kinds/sums/darts.js";
+import type { Move, State } from "../../kinds/sums/kind.js";
 import { cardPart } from "../../kinds/sums/parts.js";
 import type { Scene } from "../../kinds/sums/scene.js";
-import { type Aimed, cursorSaid, type StagePart } from "../panel.js";
+import { optionPart, ringPart } from "../../kinds/sums/targets.js";
+import type { Point } from "../frame.js";
+import { type Aimed, cursorSaid, inAimed, type StagePart } from "../panel.js";
 import type { Layout } from "./layout.js";
 import { targetsOf } from "./shown.js";
 import { type Language, said } from "./text.js";
 
-/** What a tap lands on: a place to fill, by its part, or a card of Pip's box, with its number. */
-export type Target = Aimed & ({ readonly place: true } | { readonly card: number });
+/** A ring a tap throws a dart into: its board's ID, its number from 1, the centre, and its edges. */
+export interface Ring {
+  readonly board: string;
+  readonly ring: number;
+  readonly centre: Point;
+  readonly inner: number;
+  readonly outer: number;
+}
 
-/** What a tap may land on, in the keys' order: each place to fill, then each card. */
+/**
+ * What a tap lands on: a place to fill, by its part, or a card of Pip's box, with its number; on a
+ * target, a ring of the board the darts are thrown at, or an option, with its number.
+ */
+export type Target = Aimed &
+  (
+    | { readonly place: true }
+    | { readonly card: number }
+    | { readonly ring: Ring }
+    | { readonly option: number }
+  );
+
+/** The targets of a target of darts: the rings of the board thrown at, from the centre, then the options. */
+function targetTargets(l: Layout, scene: Scene): Target[] {
+  const t = l.target;
+  if (t === null) return [];
+  const thrown = scene.throws > 0 ? t.boards[0] : undefined;
+  const rings = (thrown?.rings ?? []).map(
+    (r): Target => ({
+      id: r.id,
+      box: r.box,
+      ring: {
+        board: thrown?.board.id as string,
+        ring: r.ring,
+        centre: thrown?.centre as Point,
+        inner: r.inner,
+        outer: r.outer,
+      },
+    }),
+  );
+  const options = t.options.map(
+    (o): Target => ({ id: optionPart(o.option.number), box: o.box, option: o.option.number }),
+  );
+  return [...rings, ...options];
+}
+
+/** What a tap may land on, in the keys' order: each place to fill, then each card; or a target's. */
 export function targets(l: Layout, scene: Scene): readonly Target[] {
+  if (l.target !== null) return targetTargets(l, scene);
   const cards = new Map(l.cards.map((card) => [card.id, card.number] as const));
   return targetsOf(l, scene).map((aimed): Target => {
     const card = cards.get(aimed.id);
     return card === undefined ? { ...aimed, place: true } : { ...aimed, card };
   });
+}
+
+/**
+ * Whether a point of the stage lies on a target: on a ring between its inner edge and its outer,
+ * so a ring's box, which holds the rings within it, takes no tap of theirs; on any other by its box.
+ */
+export function holds(target: Target, p: Point): boolean {
+  if (!("ring" in target)) return inAimed(target, p);
+  const { centre, inner, outer } = target.ring;
+  const d = Math.hypot(p.x - centre.x, p.y - centre.y);
+  return d >= inner && d <= outer;
 }
 
 /**
@@ -41,6 +102,10 @@ export interface Tap {
 
 /** What a tap on a target does, with a place chosen, by its part, or none. */
 export function tapOn(target: Target, place: string | null): Tap {
+  if ("ring" in target) {
+    return { move: { throw: { board: target.ring.board, ring: target.ring.ring } }, place: null };
+  }
+  if ("option" in target) return { move: { choose: target.option }, place: null };
   if ("place" in target) {
     return target.id === place ? { place: null } : { place: target.id, picked: true };
   }
@@ -49,10 +114,11 @@ export function tapOn(target: Target, place: string | null): Tap {
 }
 
 /**
- * Whether the rules may refuse a tap on a scene: only a choice of a card of a pool whose every card
- * is in a place, so only a scene with a pool keeps a line under the panel for it.
+ * Whether the rules may refuse a tap on a scene: a choice of a card of a pool whose every card is
+ * in a place, or a throw once every dart is thrown, so only a scene with a pool or with darts to
+ * throw keeps a line under the panel for it.
  */
-export const mayRefuse = (scene: Scene): boolean => scene.once;
+export const mayRefuse = (scene: Scene): boolean => scene.once || scene.throws > 0;
 
 /** Why the rules refused a tap's move, or undefined where it played or played no move. */
 export const refusalOf = (
@@ -65,20 +131,27 @@ export const chosenAfter = (tap: Tap, before: string | null, refused: string | u
 
 /**
  * The parts a move acts on, as a tap makes it: the place a fill fills and its number's first card,
- * or the card a choice chooses; a lesson's next tap marks them. A supposition is a fork's option,
- * no tap's, and so is a throw on a target, which the panel does not lay yet: they mark none.
+ * the ring a throw throws into, or the card a choice chooses — on a target, the option —; a
+ * lesson's next tap marks them. A supposition is a fork's option, no tap's: it marks none.
  */
-export function movedParts(stage: { readonly move: Move }): readonly string[] {
+export function movedParts(stage: { readonly move: Move }, onTarget = false): readonly string[] {
   const move = stage.move;
   if ("fill" in move) return [move.fill.at, cardPart(move.fill.number, 1)];
-  if ("choose" in move) return [cardPart(move.choose, 1)];
+  if ("throw" in move) return [ringPart(move.throw.board, move.throw.ring)];
+  if ("choose" in move) return [onTarget ? optionPart(move.choose) : cardPart(move.choose, 1)];
   return [];
 }
 
+/** The darts still to throw at a state: those the scene throws, less those thrown. */
+export const dartsLeft = (scene: Scene, state: State): number =>
+  Math.max(0, scene.throws - dartsOf(scene, state).length);
+
 /**
  * What the panel says after a tap: the place it chose and that a card tapped goes there; why the
- * rules refused its move — a card spent, or another reason —; or the part it acted on as it stands,
- * the place a fill filled or the card a choice chose or let go; nothing where it let a place go.
+ * rules refused its move — a card spent, every dart thrown, or another reason —; or the part it
+ * acted on as it stands, the place a fill filled, the card or option a choice chose or let go; after
+ * a throw its ring and the darts left, which no later throw renumbers as it does the darts' parts;
+ * nothing where it let a place go.
  */
 export function tapSaid(
   tap: Tap,
@@ -86,13 +159,19 @@ export function tapSaid(
   parts: readonly Pick<StagePart, "id" | "label" | "look">[],
   refused: string | undefined,
   lang: Language,
+  left = 0,
 ): string {
   const w = said(lang);
-  if (refused !== undefined) return refused === "used" ? w.used : w.refused;
-  const part = (id: string | undefined) => parts.find((p) => p.id === id);
-  if (tap.picked) return `${part(tap.place ?? undefined)?.label ?? ""}: ${w.picked}`;
+  if (refused !== undefined) {
+    if (refused === "used") return w.used;
+    return refused === "no-dart" ? w.noDart : w.refused;
+  }
+  const part = (id: string | null | undefined) => parts.find((p) => p.id === id);
+  if (tap.picked) return `${part(tap.place)?.label ?? ""}: ${w.picked}`;
   if (tap.move === undefined) return "";
   if ("fill" in tap.move) return cursorSaid(part(tap.move.fill.at));
+  if ("throw" in tap.move) return `${part(target.id)?.label ?? ""}: ${w.thrown(left)}`;
+  if ("option" in target) return cursorSaid(part(target.id));
   // A tap on a spent card of a pool chooses the first card of its number left, which is said.
   const first = cardPart("choose" in tap.move ? tap.move.choose : 0, 1);
   const chosen = parts.find(
