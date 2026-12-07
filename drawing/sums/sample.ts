@@ -2,7 +2,7 @@
 // plays every vector: a few vectors that between them still draw each thing any vector draws, so
 // that an engine's own way with SVG or with a touch shows on each thing at least once, at a
 // fraction of the time. The panel has no motion, so the sample is played once. What a vector draws
-// is read from its scene and the taps it plays, so a new member of the scene counts here with no
+// is read from its scene and the moves it plays, so a new member of the scene counts here with no
 // change.
 import { isObject } from "../../cores/json.js";
 import { sums } from "../../kinds/sums/index.js";
@@ -38,40 +38,13 @@ export const UNDRAWN_SCENE: readonly string[] = ["targets"];
  * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
  * file names one, a tutor makes it by no call. The list is empty once every move has its handle.
  */
-export const UNHANDLED: readonly string[] = ["fill", "choose"];
-
-/**
- * The moves no tap makes, which the engines make by the kind's handle once its handles file names
- * it — a fork's supposition, which a lesson's fork plays by its view —: until then they play each
- * sequence up to its first such move, and none that opens with one. The list is empty once each
- * has its handle.
- */
-export const UNTAPPED: readonly string[] = ["suppose"];
+export const UNHANDLED: readonly string[] = [];
 
 /** Whether the panel draws every member the vector's scene names. */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
   Object.keys(isObject(vector.scene) ? vector.scene : {}).every(
     (name) => !UNDRAWN_SCENE.includes(name),
   );
-
-const isUntapped = (move: unknown): boolean =>
-  isObject(move) && Object.keys(move).some((op) => UNTAPPED.includes(op));
-
-/** What the engines play of a vector's sequences: each up to its first move no tap makes yet. */
-export function tapped<Step extends { readonly move: unknown }>(
-  sequences: readonly (readonly Step[])[],
-): Step[][] {
-  return sequences
-    .map((sequence) => {
-      const at = sequence.findIndex(({ move }) => isUntapped(move));
-      return at < 0 ? [...sequence] : sequence.slice(0, at);
-    })
-    .filter((sequence) => sequence.length > 0);
-}
-
-/** Whether the engines play a vector: its scene drawn, and a tap of it played where it has any. */
-export const isPlayed = (vector: Sampled): boolean =>
-  isDrawn(vector) && (vector.sequences.length === 0 || tapped(vector.sequences).length > 0);
 
 /**
  * What a scene lays, each thing a few words: its figure — a wall by its rows, a triangle or a
@@ -92,7 +65,10 @@ function laid(scene: Scene, found: Set<string>): void {
   if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);
 }
 
-/** What a tap plays to a state, read off the move and the states before and after it. */
+/**
+ * What a move plays to a state, read off the move and the states before and after it: a tap, or a
+ * fork's supposition, which the engines play by its handle.
+ */
 function played(
   move: Record<string, unknown>,
   before: Record<string, unknown>,
@@ -109,24 +85,25 @@ function played(
     );
     return left ? "a fill that moves a card" : "a fill";
   }
+  if (isObject(move.suppose)) return "a supposition";
   if (now.chosen === null) return "a choice let go";
   return (before.chosen ?? null) === null ? "choose" : "choose in place of another";
 }
 
 /**
- * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each tap it
+ * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each move it
  * plays to a state — a fill, one in place of another, one that moves a card of a pool, a choice,
- * one in place of another and one let go. A vector the kind does not take, with no start, or that
- * the engines do not play draws nothing.
+ * one in place of another and one let go, a supposition. A vector the kind does not take, with no
+ * start, or whose scene the panel does not draw draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined || !isPlayed(vector)) return found;
+  if (vector.start === undefined || !isDrawn(vector)) return found;
   const read = sums.read(vector.scene);
   if (!read.ok) return found;
   laid(read.scene, found);
   const start = isObject(vector.start) ? vector.start.state : undefined;
-  for (const sequence of tapped(vector.sequences)) {
+  for (const sequence of vector.sequences) {
     let before: Record<string, unknown> = isObject(start) ? start : {};
     for (const step of sequence) {
       if (!isObject(step.state) || !isObject(step.move)) continue;

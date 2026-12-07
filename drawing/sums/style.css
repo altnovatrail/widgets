@@ -1,13 +1,13 @@
 /* The panel of sums: a wall's bricks — a given one solid, one to fill a dashed outline, the "?"
    dashed in the marks' violet — or a magic figure's circles alike, a hairline along each line and
    a sum's tag a pill; each number in the ink, a number put into the "?" in violet, a supposition's
-   numbers faded; Pip's box, its hairlines, its caption and its cards in the shared look of a thing,
-   a pool's spent card faded, the card chosen on a disc of the violet; the marks over them — the
-   part a supposition breaks at, the place chosen, a lesson's parts and its next tap, the tutor's
-   highlights and the keys' cursor —; the line under the panel that says why the rules refused a
-   tap; and the skeleton the document shows before its first frame. The light theme and the dark
-   one are chosen by data-theme on the root, which init and settings set. No font is fetched: the
-   system's own faces serve. */
+   numbers faded, the solver's showings in green; Pip's box, its hairlines, its caption and its
+   cards in the shared look of a thing, a pool's spent card faded, the card chosen on a disc of the
+   violet; the marks over them — a showing's rings, the part a supposition breaks at, the place
+   chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
+   line under the panel that says why the rules refused a tap; and the skeleton the document shows
+   before its first frame. The light theme and the dark one are chosen by data-theme on the root,
+   which init and settings set. No font is fetched: the system's own faces serve. */
 @import "../things.css";
 :root {
   --stage: #f8f7f1;
@@ -132,6 +132,21 @@ body {
 .number.supposed {
   opacity: 0.45;
 }
+/* The solver's showings, in its green: a number shown faded over what the state lays, a step's
+   number in a white badge at its place, the rings of the steps and the "?" framed. */
+.number.shown {
+  fill: var(--green);
+  opacity: 0.75;
+}
+.shown-badge {
+  fill: var(--surface);
+  stroke: var(--green);
+  stroke-width: 1.25px;
+}
+.shown-way {
+  fill: var(--green);
+  font-weight: 700;
+}
 /* Pip's box: its hairlines and caption; a spent card faded; the disc behind the card chosen. */
 .rule {
   fill: var(--hair);
@@ -148,13 +163,20 @@ body {
   stroke: var(--violet);
   stroke-width: 2px;
 }
-/* The marks round a part, each kind at its own distance: the part a supposition breaks at in red,
-   the place chosen in violet on a tint; a lesson's part, its next tap, the tutor's highlight and
-   the keys' cursor. A line's mark is its band, its corners round. */
+/* The marks round a part, each kind at its own distance: a showing's rings in green, the part a
+   supposition breaks at in red, the place chosen in violet on a tint; a lesson's part, its next
+   tap, the tutor's highlight and the keys' cursor. A line's mark is its band, its corners round. */
 .mark {
   fill: none;
   stroke-width: 2.5;
   stroke-linejoin: round;
+}
+.mark.step {
+  stroke: var(--green);
+}
+.mark.answer {
+  stroke: var(--green);
+  stroke-width: 3;
 }
 .mark.break {
   stroke: var(--red);

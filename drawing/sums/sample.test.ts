@@ -2,22 +2,18 @@
 // thing that any vector the engines play draws, and each draws a thing that no other of the sample
 // does, so a new member of the scene or a move with no vector of the sample fails here, and so does
 // a sample that grows past what it needs. Beside it, what waits for its own task: the targets the
-// panel does not lay yet, the moves it plays with no handle of the kind's own, and the fork's
-// supposition, which no tap makes.
+// panel does not lay yet; every move it plays has its handle.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
 import {
   isDrawn,
-  isPlayed,
   PLAYED_AT,
   SAMPLE,
   type Sampled,
-  tapped,
   things,
   UNDRAWN_SCENE,
   UNHANDLED,
-  UNTAPPED,
 } from "./sample.ts";
 
 const folder = new URL("../../kinds/sums/vectors/", import.meta.url);
@@ -67,6 +63,10 @@ describe("what a vector draws", () => {
             { move: { choose: 5 }, state: { filled: {}, chosen: 5 } },
             { move: { choose: 5 }, state: { filled: {}, chosen: null } },
             { move: { choose: 9 } },
+            {
+              move: { suppose: { at: "brick-1-1", number: 9 } },
+              state: { filled: {}, chosen: 5, supposed: { at: "brick-1-1", number: 9 } },
+            },
           ],
         ],
       }),
@@ -78,18 +78,16 @@ describe("what a vector draws", () => {
       "choose",
       "choose in place of another",
       "a choice let go",
+      "a supposition",
     ]) {
       expect(played, tap).toContain(tap);
     }
   });
 
-  test("is nothing for a vector the kind does not take, with no start, or not played", () => {
+  test("is nothing for a vector the kind does not take, with no start, or not drawn", () => {
     const key = vectorOf("sums-key");
     expect(things({ scene: key.scene, sequences: [] }).size).toBe(0);
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
-    expect(
-      things({ ...vectorOf("sums-fork"), sequences: [[{ move: { suppose: {} } }]] }).size,
-    ).toBe(0);
     expect(things(vectorOf("sums-targets-look")).size).toBe(0);
   });
 });
@@ -102,24 +100,12 @@ describe("what waits for its own task", () => {
     expect(isDrawn({ scene: "no scene" })).toBe(true);
   });
 
-  test("plays each sequence up to the fork's supposition, which no tap makes, until its handle", () => {
-    expect(UNTAPPED).toEqual(["suppose"]);
-    const fill = { move: { fill: { at: "a", number: 1 } } };
-    const suppose = { move: { suppose: {} } };
-    expect(tapped([[fill, suppose, fill], [suppose, fill], [fill]])).toEqual([[fill], [fill]]);
-    expect(isPlayed(vectorOf("sums-fork"))).toBe(true);
-    expect(isPlayed(vectorOf("sums-pool-cases"))).toBe(true);
-    expect(isPlayed({ scene: {}, sequences: [[suppose]] })).toBe(false);
-    expect(isPlayed({ scene: {}, sequences: [] })).toBe(true);
-    expect(isPlayed({ scene: {}, sequences: [[{ move: "no move" }]] })).toBe(true);
-  });
-
-  test("names the moves the panel plays with no handle of the kind's own, none of which its handles file has", () => {
+  test("names no move the panel plays with no handle: its handles file has each", () => {
     const file = JSON.parse(
       readFileSync(new URL("../../kinds/sums/sums.handles.json", import.meta.url), "utf8"),
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual(["fill", "choose"]);
-    for (const move of [...UNHANDLED, ...UNTAPPED]) expect(names, move).not.toContain(move);
+    expect(UNHANDLED).toEqual([]);
+    for (const move of ["fill", "choose", "suppose"]) expect(names, move).toContain(move);
   });
 });

@@ -236,7 +236,7 @@ describe("the marks", () => {
     const bricks = new Map(partsOf(wall, key, sums.start(key), "en").map((p) => [p.id, p]));
     const brick = bricks.get("brick-2-1") as never as { box: { x: number; width: number } };
     const lessonMark = markShape({ id: "brick-2-1", kind: "lesson" }, brick as never, wall);
-    expect("rect" in lessonMark && lessonMark.rect.x).toBe(brick.box.x - 8);
+    expect("rect" in lessonMark && lessonMark.rect.x).toBe(brick.box.x - 12);
     const cursor = markShape({ id: "box-2", kind: "cursor" }, bricks.get("box-2") as never, wall);
     expect("rect" in cursor && cursor.rect.r).toBe(6);
     const edge = markShape(

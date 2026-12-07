@@ -36,15 +36,17 @@ export function panelMarks(
 /**
  * How far out from its part each kind of mark is drawn, each past the stroke of the one inside it:
  * the place chosen hugs its part, the ring of a supposition and the keys' cursor outside it, the
- * tutor's and the lesson's farther out.
+ * rings of the solver's showings past them, the tutor's and the lesson's farther out.
  */
 const OUT: Readonly<Record<string, number>> = {
   picked: 2,
   break: 4,
   cursor: 6,
-  highlight: 9,
-  lesson: 12,
-  hint: 15,
+  step: 8.5,
+  answer: 11,
+  highlight: 13.5,
+  lesson: 16,
+  hint: 18.5,
 };
 
 /** A card's cells and a wall's bricks touch their neighbours: their marks are drawn this much further in. */

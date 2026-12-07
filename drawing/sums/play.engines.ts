@@ -1,36 +1,41 @@
 // What the engines' tests of sums share: the scene vectors with a start, those the engines play —
-// their scene drawn, each sequence up to a move no tap makes yet —, a move made by touch on the parts
-// the widget reports — a card chosen by a tap on it, a number put into a place by a tap on the
-// place and then on a card of the number —, and the plays of the vectors, split into shares, as
+// their scene drawn —, a move made by touch on the parts the widget reports — a card chosen by a
+// tap on it, a number put into a place by a tap on the place and then on a card of the number —, or
+// by its handle where no tap makes it — a fork's supposition —, and the plays of the vectors, split into shares, as
 // every kind's are in `drawing/play.engines.ts`. The panel has no motion, so each vector is played
 // once, at once.
 
 import type { Move } from "../../kinds/sums/kind.ts";
 import { parts as partsOf } from "../../template/harness.ts";
-import { click, namedIn, type Played, playable, stillPlays, type Tab } from "../play.engines.ts";
+import {
+  byHandle,
+  click,
+  namedIn,
+  type Played,
+  playable,
+  stillPlays,
+  type Tab,
+} from "../play.engines.ts";
 import { movedParts } from "./gesture.ts";
-import { isPlayed, SAMPLE, tapped } from "./sample.ts";
+import { isDrawn, SAMPLE } from "./sample.ts";
 
 export type Vector = Played<unknown, Move>;
 
 const all = playable<Vector>(new URL("../../kinds/sums/vectors/", import.meta.url));
 
 /** The scene vectors of sums the engines play, by their files' names. */
-export const vectors = all
-  .filter(({ vector }) => isPlayed(vector))
-  .map(({ file, vector }) => ({
-    file,
-    vector: { ...vector, sequences: tapped(vector.sequences) },
-  }));
+export const vectors = all.filter(({ vector }) => isDrawn(vector));
 
 /** The scene vector of a file with a start, played or not. */
 export const named = namedIn(all);
 
 /**
  * A move as the learner makes it: a tap on each part it acts on in turn — the place a fill fills,
- * then the first card of its number; the card a choice chooses.
+ * then the first card of its number; the card a choice chooses —; a fork's supposition, which no
+ * tap makes, as the tutor's call of its handle.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
+  if ("suppose" in move) return byHandle(page, "suppose", move.suppose);
   const ids = movedParts({ move });
   if (ids.length === 0) throw new Error(`no tap makes ${JSON.stringify(move)}`);
   for (const id of ids) {

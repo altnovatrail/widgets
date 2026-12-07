@@ -1,10 +1,11 @@
 // What a state of a wall or a magic figure lays on the panel of sums, worked out with no DOM over
 // its layout: each place's number — given in ink, put there by the child in ink on its open
 // outline, the "?" in the violet of the marks until a number is put there, then that number in
-// violet —; a fork's supposition, the number supposed and what the rules then force faded in their
-// places; each card of Pip's box, faded where a pool's card is spent in a place, the card
-// chosen on a disc; every part with its label and what it shows; and what a tap acts on — each
-// place to fill, then each card — where the scene has a box.
+// violet —; a fork's supposition, the number supposed and what the rules then force faded in
+// their places; a solver's showing's numbers in its green, over what the state lays; each card of
+// Pip's box, faded where a pool's card is spent in a place, the card chosen on a disc; every part
+// with its label and what it shows; and what a tap acts on — each place to fill, then each card —
+// where the scene has a box.
 
 import { chosenOf, filledOf, type Scene, type State } from "../../kinds/sums/kind.js";
 import { cardPart, parts } from "../../kinds/sums/parts.js";
@@ -61,15 +62,17 @@ export function supposedNumbers(laid: Supposition | null): ReadonlyMap<string, n
 
 /**
  * What a state lays over the layout: each place's number or "?" — a supposition's numbers faded,
- * the one supposed in place of what was put there —, each card of the box, faded where it is
- * spent, and the disc behind the card chosen. The supposition is the state's, worked out by the
- * caller where it keeps one.
+ * the one supposed in place of what was put there, a solver's showing's numbers in the green over
+ * both —, each card of the box, faded where it is spent, and the disc behind the card chosen. The
+ * supposition is the state's, worked out by the caller where it keeps one; the numbers shown are
+ * the tutor's showings', by their places' parts.
  */
 export function shownFigures(
   l: Layout,
   scene: Scene,
   state: State,
   laid: Supposition | null = supposition(scene, state),
+  shown: ReadonlyMap<string, number> = new Map(),
 ): { figures: Drawn[]; stamps: Stamp[] } {
   const filled = filledOf(scene, state);
   const supposed = supposedNumbers(laid);
@@ -78,8 +81,10 @@ export function shownFigures(
     const holds = holdsOf(scene, place.index);
     const put = filled.get(place.index);
     const guess = supposed.get(place.id);
+    const told = shown.get(place.id);
     const { x, y } = place.at;
     if (typeof holds === "number") figures.push(words("number", x, y, l.type, String(holds)));
+    else if (told !== undefined) figures.push(words("number shown", x, y, l.type, String(told)));
     else if (guess !== undefined) {
       figures.push(words("number supposed", x, y, l.type, String(guess)));
     } else if (put !== undefined) {

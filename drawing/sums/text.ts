@@ -2,9 +2,10 @@
 // and the log of calls — a brick by its row from the bottom and its place, a circle by its place,
 // each with what the scene gives it, its number, the "?" or empty; a line by its name and its
 // circles; a sum's tag by its line and its sum; a card by its number —, what a part shows of a
-// state — a card chosen, spent in a pool, a number supposed —, the panel's name by its figure, what
-// the keys do, and what the panel says of a place chosen and of a tap the rules refused. Pip's box
-// is named as line names it. A language it lacks falls back to English.
+// state — a card chosen, spent in a pool, a number supposed — and of a solver's showing — a
+// place's step and number, a number shown, a part ringed, the answer framed —, the panel's name
+// by its figure, what the keys do, and what the panel says of a place chosen and of a tap the rules
+// refused. Pip's box is named as line names it. A language it lacks falls back to English.
 
 import { type Language, text } from "../line/text.js";
 
@@ -28,6 +29,10 @@ const words = {
     chosen: "chosen",
     spent: "used",
     supposed: (n: number) => `${n}, supposed`,
+    step: (n: number, number: number) => `step ${n}: ${number}`,
+    shown: (number: number) => `shown ${number}`,
+    ringed: "ringed",
+    answer: "answer",
     panel: {
       wall: "A wall of number bricks.",
       triangle: "A magic triangle.",
@@ -56,6 +61,10 @@ const words = {
     chosen: "выбрана",
     spent: "использована",
     supposed: (n: number) => `${n}, предположение`,
+    step: (n: number, number: number) => `шаг ${n}: ${number}`,
+    shown: (number: number) => `показано ${number}`,
+    ringed: "обведено",
+    answer: "ответ",
     panel: {
       wall: "Стена из числовых кирпичей.",
       triangle: "Магический треугольник.",
