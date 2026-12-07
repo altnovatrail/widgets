@@ -1,0 +1,457 @@
+// Where the panel of cycle lays a dial, in CSS pixels, from the scene and the width alone: the
+// scene's rows top down, each clock a round face of a size by how many stand in its line — a row
+// too long for a phone's panel goes on in a second line —, its twelve hours round it as numbers or
+// marks, its label under it and, under a clock that turns, its two buttons. A clock that turns, and
+// the clock a goal counts hours from, keep the buttons' room whatever the scene plays, so that the
+// key's first steps, drawn with no buttons, lay every hour where its step of taps lays it. Each
+// hour is laid with its box, each gap from an hour to the next with its frame turned with the ring,
+// and the gaps' room past the rim, where a hop is drawn and its number written. The state changes
+// nothing here: where the hands point, what is chosen and the hops made are showing.ts's. Nothing
+// here names the DOM.
+
+import {
+  type Clock,
+  clockOf,
+  clockPart,
+  type Face,
+  faceOf,
+  gapPart,
+  handPart,
+  hourAfter,
+  hourPart,
+  type Time,
+} from "../../kinds/cycle/dial.js";
+import type { DialScene } from "../../kinds/cycle/kind.js";
+import { type Device, device, reckon } from "../cards/picture.js";
+import { band } from "../dots/geometry.js";
+import { type Box, boxAround, type Point } from "../frame.js";
+import { GAP_LEAST, turnedFrame } from "../line/layout.js";
+import { bar, circle, type Drawn, rect, words } from "../line/shapes.js";
+import type { StagePart } from "../panel.js";
+import { buttonLabel, clockLabel, gapLabel, handLabel, hourLabel, type Language } from "./text.js";
+
+/** The parts of a clock's two buttons, which hop it an hour back and an hour on. */
+export type Button = "back" | "on";
+export const buttonPart = (clock: string, button: Button): string => `${clock}-${button}`;
+
+/** The sizes of the panel on a phone and on an iPad, in CSS px. */
+export interface Sizes {
+  /** The room above the first row and under the last. */
+  readonly top: number;
+  /** The room between two clocks of a line, and between two lines. */
+  readonly between: number;
+  readonly lines: number;
+  /** The most clocks of a line: a longer row goes on in a line under it. */
+  readonly perLine: number;
+  /** A clock's size, its rim across, by how many clocks stand in its line. */
+  readonly across: readonly number[];
+  /** A label's size, and the room between a label and the buttons under it. */
+  readonly label: number;
+  readonly under: number;
+}
+
+/**
+ * The sizes of the lesson's brief: on a phone of 390 CSS px, whose panel is 298 wide, a clock alone
+ * 200 across, two in a line 140 and three 92, a row of four two lines of two and a row of five a
+ * line of three over one of two; on an iPad, at the test host's 640, a clock alone 280 across and
+ * three in a line 150, every row in one line. A line the panel cannot hold at those sizes, with the
+ * room its gaps take past the rims, lays its clocks smaller.
+ */
+export const SIZES: Readonly<Record<Device, Sizes>> = {
+  phone: { top: 8, between: 8, lines: 12, perLine: 3, across: [200, 140, 92], label: 14, under: 6 },
+  ipad: {
+    top: 12,
+    between: 16,
+    lines: 16,
+    perLine: 5,
+    across: [280, 200, 150, 130, 110],
+    label: 16,
+    under: 8,
+  },
+};
+
+/** A button under a clock, and the room between its two: the brief's on either device. */
+export const BUTTON = { width: 44, height: 36, gap: 16 } as const;
+
+/**
+ * The shares of a clock's size, its rim across, that its face is laid by — the brief's on a clock
+ * of 200: its numbers 14 px high on a ring of radius 78, each hour's box 26 on a side, the gaps'
+ * frames 16 past the rim —; the marks of its hours, inside the rim; and its hands from the hub.
+ */
+export const SHARES = {
+  ring: 0.39,
+  number: 0.07,
+  hour: 0.13,
+  past: 0.08,
+  mark: { from: 0.43, to: 0.47, width: 0.012 },
+  long: { length: 0.33, width: 0.015 },
+  short: { length: 0.22, width: 0.04 },
+  hub: 0.025,
+  asked: 0.24,
+  hop: 0.06,
+} as const;
+
+/** The least sizes a number of the face and a hop's number are written at, and a hand drawn at. */
+const LEAST = { number: 8, hop: 10, long: 1.5, short: 3, mark: 1 } as const;
+
+/** The least room past a rim: a hop's number at its least size, and a pixel either side of it. */
+const LEAST_PAST = LEAST.hop + 2;
+
+/** How far the panel keeps a clock from its sides. */
+export const EDGE = 4;
+/** The least side of a target a finger taps. */
+export const TARGET = 24;
+/** The width of the band along a hand that a mark is read against. */
+export const HAND_BAND = 12;
+
+/** An hour of a clock: its number or mark, and the box round it. */
+export interface LaidHour {
+  readonly hour: number;
+  readonly at: Point;
+  readonly box: Box;
+  /** Whether the face writes its number; a mark alone where it does not. */
+  readonly written: boolean;
+}
+
+/** The gap from an hour to the next, with its frame turned with the ring. */
+export interface LaidGap {
+  readonly from: number;
+  readonly box: Box;
+  readonly corners: readonly Point[];
+  /** Where a hop across it writes its number, out from the rim. */
+  readonly hop: Point;
+}
+
+/** A clock's label, the words under it, and the room it is written in. */
+export interface LaidLabel {
+  readonly at: Point;
+  readonly size: number;
+  readonly room: number;
+  readonly text: string;
+}
+
+export interface LaidClock {
+  readonly clock: Clock;
+  /** Its name in the labels of parts: its label where the scene gives one, else its ID. */
+  readonly name: string;
+  readonly face: Face;
+  readonly centre: Point;
+  /** Its rim across. */
+  readonly size: number;
+  /** The square round its rim: the clock's part, a whole face that a tap chooses. */
+  readonly box: Box;
+  readonly chooses: boolean;
+  readonly turns: boolean;
+  /**
+   * Whether its hours, gaps and hands are parts: every clock's but a clock to choose, which is
+   * answered whole and whose numbers are too small for a mark to tell one from the next.
+   */
+  readonly parted: boolean;
+  readonly hours: readonly LaidHour[];
+  readonly gaps: readonly LaidGap[];
+  readonly label: LaidLabel | null;
+  /** The room of its buttons, where it keeps one; drawn where the clock turns. */
+  readonly buttons: Readonly<Record<Button, Box>> | null;
+}
+
+export interface Layout {
+  readonly device: Device;
+  readonly width: number;
+  readonly height: number;
+  /** The clocks in the order of the rows, top down, each row from the left. */
+  readonly clocks: readonly LaidClock[];
+  /** What no state changes, in the order it is laid: faces, marks, numbers, "?", labels, buttons. */
+  readonly figures: readonly Drawn[];
+}
+
+/** A point at a distance from a centre, at an angle from 12 o'clock, clockwise. */
+export const atAngle = (centre: Point, angle: number, distance: number): Point => ({
+  x: centre.x + distance * Math.sin(angle),
+  y: centre.y - distance * Math.cos(angle),
+});
+
+/** The angle of an hour of the face, and of a share of the way round it, from 12, clockwise. */
+const hourAngle = (hour: number): number => (hour * Math.PI) / 6;
+
+/** Whether a face writes an hour's number: every one, only 12, 3, 6 and 9, or none. */
+const writes = (face: Face, hour: number): boolean =>
+  face === "numbers" || (face === "quarters" && hour % 3 === 0);
+
+/** A face's numbers' size and the radius of their inner edge, which the gaps' frames start at. */
+const numberSize = (size: number): number => Math.max(LEAST.number, SHARES.number * size);
+const innerEdge = (size: number): number => SHARES.ring * size - numberSize(size) / 2;
+/** How far a clock's gaps reach past its rim, and the room a hop's number is written in there. */
+const pastRim = (size: number): number => Math.max(LEAST_PAST, SHARES.past * size);
+
+/**
+ * The most size a line of clocks holds in a room across, so many of them with their gaps' room past
+ * their rims: that room a share of the size, or, on a clock too small for it, its least.
+ */
+function lineSize(room: number, clocks: number, parted: number): number {
+  const shared = room / (clocks + 2 * parted * SHARES.past);
+  return parted === 0 || SHARES.past * shared >= LEAST_PAST
+    ? shared
+    : (room - 2 * parted * LEAST_PAST) / clocks;
+}
+
+/** A row's clocks in lines of a device's most, the lines as even as they go, the longer first. */
+export function linesOf(row: readonly string[], perLine: number): string[][] {
+  const per = Math.ceil(row.length / Math.ceil(row.length / perLine));
+  const lines: string[][] = [];
+  for (let i = 0; i < row.length; i += per) lines.push(row.slice(i, i + per));
+  return lines;
+}
+
+/** Whether the panel keeps a clock's buttons' room: it turns, or a goal counts hours from it. */
+function keepsButtons(scene: DialScene, id: string): boolean {
+  if (scene.turning?.includes(id) === true) return true;
+  const goal = scene.goal;
+  const counts = goal !== null && "from" in goal && goal.asks !== "next" && goal.from === id;
+  return counts && scene.among?.includes(id) !== true;
+}
+
+/** An hour of a clock: its number on the ring, or its mark inside the rim. */
+function hourOf(centre: Point, size: number, face: Face, hour: number): LaidHour {
+  const written = writes(face, hour);
+  const distance = written ? SHARES.ring * size : ((SHARES.mark.from + SHARES.mark.to) / 2) * size;
+  const at = atAngle(centre, hourAngle(hour), distance);
+  return { hour, at, box: boxAround([at], (SHARES.hour * size) / 2), written };
+}
+
+/**
+ * The gap from an hour to the next: across the ring from its numbers' inner edge to past the rim,
+ * so that a hop drawn outside the numbers lies in it; along it as wide as the ring is between the
+ * two hours at that inner edge, so that the frames of neighbouring gaps meet there and overlap
+ * nowhere.
+ */
+function gapOf(centre: Point, size: number, from: number): LaidGap {
+  const angle = hourAngle(from + 0.5);
+  // On a clock too small for it, the frame starts out where the ring holds the least frame between
+  // two hours, a little past the numbers' inner edge.
+  const inner = Math.max(innerEdge(size), GAP_LEAST / (2 * Math.sin(Math.PI / 12)));
+  const outer = size / 2 + pastRim(size);
+  const frame = turnedFrame(
+    atAngle(centre, angle, (inner + outer) / 2),
+    { x: Math.cos(angle), y: Math.sin(angle) },
+    2 * inner * Math.sin(Math.PI / 12),
+    outer - inner,
+  );
+  return {
+    from,
+    box: frame.box,
+    corners: frame.corners,
+    hop: atAngle(centre, angle, size / 2 + pastRim(size) / 2),
+  };
+}
+
+/** What a clock's face lays that no state changes: the face, its marks, its numbers, a "?". */
+function faceFigures(c: LaidClock): Drawn[] {
+  const { centre, size } = c;
+  const figures: Drawn[] = [
+    circle(c.chooses ? "face choosable" : "face", centre.x, centre.y, size / 2),
+  ];
+  const markWidth = Math.max(LEAST.mark, SHARES.mark.width * size);
+  for (let hour = 1; hour <= 12; hour++) {
+    const from = atAngle(centre, hourAngle(hour), SHARES.mark.from * size);
+    const to = atAngle(centre, hourAngle(hour), SHARES.mark.to * size);
+    figures.push(bar("mark", from.x, from.y, to.x, to.y, markWidth));
+  }
+  for (let hour = 1; hour <= 12; hour++) {
+    if (!writes(c.face, hour)) continue;
+    const at = atAngle(centre, hourAngle(hour), SHARES.ring * size);
+    figures.push(words("number", at.x, at.y, numberSize(size), String(hour)));
+  }
+  if (c.clock.time === null) {
+    figures.push(words("asked", centre.x, centre.y, SHARES.asked * size, "?"));
+  }
+  return figures;
+}
+
+/** A clock's buttons, each a box with its arrow and its digit. */
+function buttonFigures(boxes: Readonly<Record<Button, Box>>): Drawn[] {
+  return (["back", "on"] as const).flatMap((button) => {
+    const b = boxes[button];
+    const text = button === "back" ? "◀ 1" : "1 ▶";
+    return [
+      rect("button", b.x, b.y, b.width, b.height, 8),
+      words("button-face", b.x + b.width / 2, b.y + b.height / 2, 16, text),
+    ];
+  });
+}
+
+/** The panel laid for a dial's scene at a width. */
+export function layout(scene: DialScene, width: number): Layout {
+  const on = device(width);
+  const s = SIZES[on];
+  const clocks: LaidClock[] = [];
+  let top = s.top;
+  for (const row of scene.dial.rows) {
+    const lines = linesOf(row, s.perLine);
+    const asked = s.across[Math.min(s.across.length, lines[0]?.length ?? 1) - 1] as number;
+    const parted = (id: string) => scene.among?.includes(id) !== true;
+    // Every line of a row lays its clocks at one size: the most the widest of them holds.
+    const size = Math.max(
+      1,
+      Math.min(
+        asked,
+        ...lines.map((line) =>
+          lineSize(
+            width - 2 * EDGE - (line.length - 1) * s.between,
+            line.length,
+            line.filter(parted).length,
+          ),
+        ),
+      ),
+    );
+    for (const line of lines) {
+      const out = line.some(parted) ? pastRim(size) : 0;
+      const labelled = line.some((id) => (clockOf(scene.dial, id) as Clock).label !== null);
+      const kept = line.some((id) => keepsButtons(scene, id));
+      const cells = line.map((id) => size + (parted(id) ? 2 * pastRim(size) : 0));
+      let x = (width - cells.reduce((sum, w) => sum + w, 0) - (line.length - 1) * s.between) / 2;
+      const cy = top + out + size / 2;
+      const labelY = top + 2 * out + size + 0.75 * s.label;
+      const buttonsY = top + 2 * out + size + (labelled ? 1.5 * s.label : 0) + s.under;
+      for (const [i, id] of line.entries()) {
+        const clock = clockOf(scene.dial, id) as Clock;
+        const cell = cells[i] as number;
+        const centre = { x: x + cell / 2, y: cy };
+        x += cell + s.between;
+        const face = faceOf(scene.dial, clock);
+        const isParted = parted(id);
+        const hours = Array.from({ length: 12 }, (_, h) => hourOf(centre, size, face, h + 1));
+        // A button is a finger's target however narrow its clock's cell.
+        const button = Math.max(TARGET, Math.min(BUTTON.width, (cell - BUTTON.gap) / 2));
+        clocks.push({
+          clock,
+          name: clock.label ?? id,
+          face,
+          centre,
+          size,
+          box: boxAround([centre], size / 2),
+          chooses: !isParted,
+          turns: scene.turning?.includes(id) === true,
+          parted: isParted,
+          hours: isParted ? hours : [],
+          gaps: isParted ? hours.map(({ hour }) => gapOf(centre, size, hour)) : [],
+          label:
+            clock.label === null
+              ? null
+              : {
+                  at: { x: centre.x, y: labelY },
+                  // A long label is written smaller, so that it keeps within its cell.
+                  size: Math.min(s.label, cell / reckon(clock.label)),
+                  room: cell,
+                  text: clock.label,
+                },
+          buttons: keepsButtons(scene, id)
+            ? {
+                back: {
+                  x: centre.x - BUTTON.gap / 2 - button,
+                  y: buttonsY,
+                  width: button,
+                  height: BUTTON.height,
+                },
+                on: {
+                  x: centre.x + BUTTON.gap / 2,
+                  y: buttonsY,
+                  width: button,
+                  height: BUTTON.height,
+                },
+              }
+            : null,
+        });
+      }
+      top += 2 * out + size + (labelled ? 1.5 * s.label : 0) + (kept ? s.under + BUTTON.height : 0);
+      top += s.lines;
+    }
+  }
+  const figures: Drawn[] = clocks.flatMap((c) => [
+    ...faceFigures(c),
+    ...(c.label === null
+      ? []
+      : [words("label", c.label.at.x, c.label.at.y, c.label.size, c.label.text)]),
+    ...(c.turns && c.buttons !== null ? buttonFigures(c.buttons) : []),
+  ]);
+  return { device: on, width, height: top - s.lines + s.top, clocks, figures };
+}
+
+/** Where a clock's hands point at a time: each from the hub, the two swapped where the scene says. */
+export function handsAt(c: LaidClock, [hour, minutes]: Time): Record<"short" | "long", Point> {
+  const hourTurn = hourAngle((hour % 12) + minutes / 60);
+  const minuteTurn = (minutes * Math.PI) / 30;
+  const [short, long] = c.clock.swapped ? [minuteTurn, hourTurn] : [hourTurn, minuteTurn];
+  return {
+    short: atAngle(c.centre, short, SHARES.short.length * c.size),
+    long: atAngle(c.centre, long, SHARES.long.length * c.size),
+  };
+}
+
+/** A clock's hands at a time, and its hub over them, each look marked where it is the start's. */
+export function handFigures(c: LaidClock, time: Time, start: boolean): Drawn[] {
+  const tips = handsAt(c, time);
+  const { centre, size } = c;
+  const faded = start ? " start" : "";
+  const width = (hand: "short" | "long") => Math.max(LEAST[hand], SHARES[hand].width * size);
+  return [
+    bar(`hand-short${faded}`, centre.x, centre.y, tips.short.x, tips.short.y, width("short")),
+    bar(`hand-long${faded}`, centre.x, centre.y, tips.long.x, tips.long.y, width("long")),
+    ...(start ? [] : [circle("hub", centre.x, centre.y, SHARES.hub * size)]),
+  ];
+}
+
+/** A hop's number as it is written, out from the rim beside the gap it crossed. */
+export const hopFigure = (c: LaidClock, gap: LaidGap, hop: number): Drawn =>
+  words("hop", gap.hop.x, gap.hop.y, Math.max(LEAST.hop, SHARES.hop * c.size), String(hop));
+
+/** A part as the panel reports it before a state: its ID, its label, its box and its outline. */
+export type PanelPart = Omit<StagePart, "look">;
+
+/** A clock's own parts no state moves: the clock whole, then its hours and its gaps. */
+export function clockParts(c: LaidClock, lang: Language): PanelPart[] {
+  const id = c.clock.id;
+  return [
+    {
+      id: clockPart(id),
+      label: clockLabel(c.name, c.clock.time, c.clock.swapped, lang),
+      box: c.box,
+    },
+    ...c.hours.map((h) => ({
+      id: hourPart(id, h.hour),
+      label: hourLabel(c.name, h.hour, lang),
+      box: h.box,
+    })),
+    ...c.gaps.map((g) => ({
+      id: gapPart(id, g.from),
+      label: gapLabel(c.name, g.from, hourAfter(g.from), lang),
+      box: g.box,
+      outline: [g.corners],
+    })),
+  ];
+}
+
+/** A clock's hands at a time, each with the band along it, where its hours are parts. */
+export function handParts(c: LaidClock, time: Time | null, lang: Language): PanelPart[] {
+  if (time === null || !c.parted) return [];
+  const tips = handsAt(c, time);
+  return (["short", "long"] as const).map((hand) => {
+    const outline = [band(c.centre, tips[hand], HAND_BAND)];
+    return {
+      id: handPart(c.clock.id, hand),
+      label: handLabel(c.name, hand, lang),
+      box: boxAround(outline[0] as Point[], 0),
+      outline,
+    };
+  });
+}
+
+/** A clock's buttons, where it turns. */
+export function buttonParts(c: LaidClock, lang: Language): PanelPart[] {
+  if (!c.turns || c.buttons === null) return [];
+  const boxes = c.buttons;
+  return (["back", "on"] as const).map((button) => ({
+    id: buttonPart(c.clock.id, button),
+    label: buttonLabel(c.name, button, lang),
+    box: boxes[button],
+  }));
+}

@@ -615,32 +615,39 @@ export interface Frame {
   readonly box: Box;
   readonly along: number;
   readonly across: number;
+  /** Its four corners, turned with the way, as a part's outline takes them. */
+  readonly corners: readonly Point[];
   readonly outline: string;
+}
+
+/**
+ * A frame about a middle, its sides along a unit vector and across it, turned with it; as a box on
+ * the stage, round the frame turned.
+ */
+export function turnedFrame(mid: Point, u: Point, along: number, across: number): Frame {
+  const n = { x: -u.y, y: u.x };
+  const width = Math.abs(u.x) * along + Math.abs(u.y) * across;
+  const height = Math.abs(u.y) * along + Math.abs(u.x) * across;
+  const corner = (s: number, t: number) => add(add(mid, u, (s * along) / 2), n, (t * across) / 2);
+  const corners = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+  return {
+    box: { x: mid.x - width / 2, y: mid.y - height / 2, width, height },
+    along,
+    across,
+    corners,
+    outline: `M ${corners.map(pt).join(" L ")} Z`,
+  };
 }
 
 /**
  * The frame between two neighbours by their middles, each a thing of a side across the way between
  * them: centred between the two, as high across the way as a thing and along it the room between
- * the things, at least `GAP_LEAST`, so over their edges where they stand closer or touch; as a box
- * on the stage, round the frame turned with the way. The gaps of a line of things and the joints of
- * a chain of tiles are framed alike.
+ * the things, at least `GAP_LEAST`, so over their edges where they stand closer or touch. The gaps
+ * of a line of things and the joints of a chain of tiles are framed alike.
  */
 export function frameBetween(a: Point, b: Point, thing: number): Frame {
   const d = sub(b, a);
-  const u = unit(d);
-  const n = { x: -u.y, y: u.x };
-  const along = Math.max(GAP_LEAST, length(d) - thing);
-  const across = thing;
-  const width = Math.abs(u.x) * along + Math.abs(u.y) * across;
-  const height = Math.abs(u.y) * along + Math.abs(u.x) * across;
-  const mid = add(a, d, 0.5);
-  const corner = (s: number, t: number) => add(add(mid, u, (s * along) / 2), n, (t * across) / 2);
-  return {
-    box: { x: mid.x - width / 2, y: mid.y - height / 2, width, height },
-    along,
-    across,
-    outline: `M ${[corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)].map(pt).join(" L ")} Z`,
-  };
+  return turnedFrame(add(a, d, 0.5), unit(d), Math.max(GAP_LEAST, length(d) - thing), thing);
 }
 
 /** The frame of the gap between a place and the next, by the first's index, round a ring past the last. */

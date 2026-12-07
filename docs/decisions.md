@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R169.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R170.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3878,3 +3878,25 @@
 - the parts saying the state alone while a showing stands — what the screen shows and what the parts tell differ.
 
 — *Consequence:* `kinds/cells/lay.ts`; `kinds/cells/lay.test.ts`; `kinds/cells/cells.handles.json`; `drawing/cells/handles.ts`; `drawing/cells/flatCover.ts`; `drawing/cells/flatShowing.ts`; `drawing/cells/flatPieces.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/sample.ts`; `drawing/cells/play.engines.ts`; their tests, `drawing/cells/flatCover.test.ts` and `drawing/cells/handles.test.ts`; `template/cells-pieces.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## The drawing of the dial of `cycle`
+
+**R169. What a dial of `cycle` lays on its panel is worked out with no DOM in `drawing/cycle/` — `layout.ts`, `showing.ts`, `text.ts` — from the scene, the width and the state: the rows top down, a clock's size by how many stand in its line, at most three to a line on a phone, every row in one line on an iPad, the brief's sizes where the panel holds them with the room past each rim and smaller where it does not. The room of a clock's two buttons is kept under each clock that turns and under the clock a goal counts hours from, unless it is a clock to choose; the buttons are drawn under a clock that turns alone. A clock to choose is one part, its whole face; every other clock reports its hours, its gaps, each a frame turned with the ring by `turnedFrame` of `drawing/line/layout.ts`, and its hands. A hop's number is written beside the gap it crossed, out from the rim.**
+
+- **The gaps' frames** run across the ring from the numbers' inner edge to past the rim and along it as wide as the ring is between the two hours at that edge, so that neighbouring frames meet there and overlap nowhere; an hour's box lies over the ends of the frames on either side of it, as the brief's frame from the numbers' inner edge has it, a loop round a number being read by what it circles and a hop by the half of its points in a frame.
+- **The key's first steps** are laid on the key's scene with no `hop`: the room under clock A is kept by the goal, so every hour, gap and clock stands where the step of taps lays it.
+- **Rows on a phone**: four as two lines of two, five as three over two, every line of a row at one size.
+
+— *Why:* spec's brief of the lesson on clock times has the panel keep "the room of A's buttons" from step 1 and draw them from step 4, and gives one scene for the key. A widget knows no step, and a step's view carries no member of a kind, so the step's scene says it: the key's steps of the pen play no `hop`, which would put buttons there. What keeps the room is what the steps share, the goal's clock: the hops drawn with the pen are counted from it, and a clock to choose is answered whole, never turned. A rule read off the goal needs no member of the schema that an author might leave out and lay the key's steps at two heights, as `line` keeps its notebook's room by a member because nothing else of its scene tells the room. The brief draws three clocks to choose 92 across and calls the whole face the target: a clock's hour boxes there are 12 CSS px, which no finger and no loop of a pen tells apart, and the answer it gives is the clock; so it is one part, as a card of `cards` is. The brief's frame of a gap, 16 px past the rim and "about 40" along, would overlap its neighbours at the numbers' inner edge, where the ring is narrowest, and a mark there would be read in two gaps: frames as wide as the ring at that edge are 37 on the brief's clock and meet edge to edge. The brief's 140 for two clocks to look at leaves no room on a phone's panel of 298 for the frames past both rims, and frames that cross a neighbour's would read a hop on two clocks; so a line that cannot hold its clocks at the brief's sizes lays them smaller. Three to a line is the most the brief draws on a phone, and it sizes a row of four as two lines of two.
+
+— *Rejected:*
+- a member of the scene that keeps the buttons' room, as `line`'s `notebook` — a scene of the key's first steps that leaves it out would lay every hour higher than its step of taps, and the goal says it already;
+- the buttons on every step of the key, the room kept by `hop` — the brief draws them from step 4 alone, and a tap there would turn the clock the pen is counting on;
+- the buttons hidden by the widget until a step expects a state — the widget knows no step, and the view carries no member of a kind;
+- a clock to choose with its hours and gaps as parts — boxes of 12 CSS px that neither a finger nor a loop tells apart, 26 parts within one target;
+- the gap's frame about 40 along, as the brief words it — neighbouring frames overlap at the numbers' inner edge;
+- a wedge for a gap's frame — `line`'s ring frames its gaps by turned rectangles, and a second shape of frame is a second rule for the canvas's reading;
+- two clocks to look at 140 across on a phone, frames past their rims overlapping — a hop drawn between them would be read on both;
+- five clocks in a line on a phone — 52 CSS px across, numbers a child cannot read.
+
+— *Consequence:* `drawing/cycle/layout.ts`; `drawing/cycle/showing.ts`; `drawing/cycle/text.ts`; `drawing/cycle/layout.test.ts`; `drawing/cycle/showing.test.ts`; `drawing/cycle/vectors.fixture.ts`; `drawing/line/layout.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
