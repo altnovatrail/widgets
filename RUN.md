@@ -189,7 +189,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [ ] | T236 | `cycle`: рисунок страницы месяца и полосы дат — сетка, заголовки, метки, кляксы, «?», колышек | Claude | да | T233, T235 |
 | [ ] | T237 | `cycle`: панель страницы и полосы — `hop` по датам, «+7» рядом ниже, телефон, движки | Claude | да | T234, T236 |
 | [ ] | T238 | `cycle`: ручки, показы и урок `calendar` на тестовом хосте | Claude | да | T232, T237 |
-| [ ] | T239 | Переход на spec v0.30.0 | Claude | — | — |
+| [x] | T239 | Переход на spec v0.30.0 | Claude | — | — |
 | [ ] | T107 | `bars` в слое: головы и ноги, пары — темы `legs-and-ears`, `compare-groups` | Claude | да | T79 |
 | [ ] | T108 | `bars`: рисунок, бандл, ручки, тестовый хост | Claude | да | T107, T140, T215 |
 | [ ] | T109 | `tree` в слое: выбор по шагам — темы `coins`, `enumeration` | Claude | да | T79 |
@@ -322,14 +322,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Как проверить:** как T232, с `template/cycle-calendar.engines.test.ts`.
 - **Мой шаг:** пройти урок на странице автора, шаг 4 Ключа обоими путями и Развилку — и на телефоне.
 - **Разделы:** бриф `calendar`; docs/architecture.md 3.79, 3.83; разделы T232, T234, T237; R157, R161; Д62; В52, В55; `.claude/rules/template.md`.
-
-#### T239. Переход на spec v0.30.0
-
-- **Цель:** widgets на spec v0.30.0, последнем теге.
-- **Сделать:** подмодуль `spec/` — на тег v0.30.0; строки CLAUDE.md и RUN.md, где назван тег; `just widget-protocol` и `just random-vectors` — копии не меняются, если протокол и формат на теге те же (проверь `git -C spec diff v0.29.0 v0.30.0 --stat -- widget-protocol format`); `run/INBOX.md` spec на теге снял строки В30–В36 widgets — сверить, что их у нас нет; бюджеты `spec/tools/docs-check/budgets.json` (блок `repository`) — `docs-check-repo` зелёный; что ещё тег меняет для widgets — карточка `widgets` в `docs/architecture.md` spec, `docs/decisions.md` spec — сверить и поправить наши документы, если надо.
-- **Как проверить:** `just ci`; `docs-check-repo`; `git -C spec describe --tags --match "v*"` — v0.30.0.
-- **Разделы:** spec v0.30.0: `run/INBOX.md`, `tools/docs-check/budgets.json`, `docs/architecture.md` (карточка `widgets`).
-- **Сделано (2026-12-07):** `spec/` на v0.30.0, тег — в CLAUDE.md и RUN.md; протокол и формат на теге те же — `just widget-protocol` и `just random-vectors` копий не меняют; бюджеты тега меняют только блок `spec`; карточка `widgets` и записи spec, что касаются widgets, не менялись; строк В30–В36 в `run/QUESTIONS.md` нет; ветка `e6`; проверено `docs-check-repo`, `just ci-lint`, тестами Node, что читают `spec/` (полный `just ci` — на `e6` после слияния).
 
 #### T107. `bars` в слое: головы и ноги, пары — темы `legs-and-ears`, `compare-groups`
 
