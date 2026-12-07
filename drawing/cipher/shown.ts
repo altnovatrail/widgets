@@ -2,8 +2,9 @@
 // of the note the value of the line its slot holds; under each letter of the word the code of the
 // line its slot holds, in the slot's signs; a fork's supposition, each letter's code faded in the
 // row under the note in place of what a slot holds there, and the ring round the first code it does
-// not fit, or round the whole note; the ring round the thing of Pip's box chosen; every part with
-// its label and what it shows; and what a tap acts on.
+// not fit, or round the whole note; a solver's answer, each line it lays under a code or a letter
+// in the green over what the state lays there; the ring round the thing of Pip's box chosen; every
+// part with its label and what it shows; and what a tap acts on.
 
 import { codePart } from "../../kinds/cipher/goals.js";
 import { chosenOf, filledOf, type State } from "../../kinds/cipher/kind.js";
@@ -32,14 +33,17 @@ export function supposedLines(laid: Supposition | null): ReadonlyMap<string, num
 /**
  * What a state lays over the layout: each slot's line — its value under a code, its code under a
  * letter —; a supposition's codes faded under the note's, in place of a slot's value there, and its
- * ring; and the ring round the thing chosen. The supposition is the state's, worked out by the caller
- * where it keeps one.
+ * ring; a solver's answer over both, each line it lays under a code its value in the green, under a
+ * letter its code faded; and the ring round the thing chosen. The supposition is the state's, worked
+ * out by the caller where it keeps one; the lines shown are the tutor's answer's, by the parts of
+ * the codes and letters.
  */
 export function shownFigures(
   l: Layout,
   scene: Scene,
   state: State,
   laid: Supposition | null = supposition(scene, state),
+  shown: ReadonlyMap<string, number> = new Map(),
 ): { figures: Drawn[]; stamps: Stamp[] } {
   const figures: Drawn[] = [];
   const stamps: Stamp[] = [];
@@ -48,7 +52,11 @@ export function shownFigures(
   for (const [index, code] of l.codes.entries()) {
     const guess = supposed.get(code.id);
     const line = read.get(index);
-    if (guess !== undefined) {
+    const told = shown.get(code.id);
+    if (told !== undefined) {
+      const at = middleOf(code.slot.box);
+      figures.push(words("value shown", at.x, at.y, l.type, lineOf(scene, told).value));
+    } else if (guess !== undefined) {
       const faded = (scene.key[guess] as { code: readonly string[] }).code;
       stamps.push(...codeIn(faded, scene, code.slot.box, l.noteSign, "thing faded"));
     } else if (line !== undefined) {
@@ -60,10 +68,11 @@ export function shownFigures(
   }
   const written = filledOf(scene, state, "written");
   for (const [index, letter] of l.letters.entries()) {
-    const line = written.get(index);
+    const told = shown.get(letter.id);
+    const line = told ?? written.get(index);
     if (line === undefined) continue;
-    const code = (scene.key[line] as { code: readonly string[] }).code;
-    stamps.push(...codeIn(code, scene, letter.slot.box, l.wordSign));
+    const look = told === undefined ? "thing" : "thing shown";
+    stamps.push(...codeIn(lineOf(scene, line).code, scene, letter.slot.box, l.wordSign, look));
   }
   const ringed = ringedBox(l, laid);
   if (ringed !== null) {
@@ -87,12 +96,27 @@ export function shownFigures(
   return { figures, stamps };
 }
 
+/** A line of the key by its index. */
+const lineOf = (scene: Scene, index: number) =>
+  scene.key[index] as { readonly value: string; readonly code: readonly string[] };
+
 /** The box a supposition rings: the first code its word does not fit, the note, or none. */
 function ringedBox(l: Layout, laid: Supposition | null): Box | null {
   if (laid === null || laid.ring === null) return null;
   if (laid.ring === NOTE) return l.note;
   return l.codes.find((code) => code.id === laid.ring)?.box ?? null;
 }
+
+/**
+ * What a line laid under a part says: under a code of the note its value, under a letter of the
+ * word its code by name.
+ */
+export const underName =
+  (scene: Scene, lang: Language) =>
+  (at: string, index: number): string => {
+    const line = lineOf(scene, index);
+    return at.startsWith(NOTE) ? line.value : codeName(line.code, scene.signs, lang);
+  };
 
 /** A strip's codes by name, a code's signs apart by commas, two codes by a semicolon. */
 const stripName = (scene: Scene, strip: readonly (readonly string[])[], lang: Language): string =>

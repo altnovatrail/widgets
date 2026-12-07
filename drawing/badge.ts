@@ -11,8 +11,11 @@ export const BADGE = { phone: 10, ipad: 14 } as const;
 /** How far a badge's ends lie out from its number. */
 const PAD = 2;
 
-/** The badge of a number at the top right of a box, within it: a way's at its leaf's cell. */
-export function badgeOf(cell: Box, n: number, size: number): Drawn[] {
+/**
+ * The badge of a number at the top right of a box, within it: a way's at its leaf's cell; a text of
+ * several numbers, "1,3", where one thing is shown for each.
+ */
+export function badgeOf(cell: Box, n: number | string, size: number): Drawn[] {
   const text = String(n);
   const height = Math.min(cell.height, 1.4 * size);
   const width = Math.min(cell.width, Math.max(height, reckon(text) * size + 2 * PAD));

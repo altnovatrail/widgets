@@ -3,8 +3,7 @@
 // that an engine's own way with SVG or with a touch shows on each thing at least once, at a
 // fraction of the time. The panel has no motion, so the sample is played once. What a vector draws
 // is read from its scene and the moves it plays, so a new member of the scene counts here with no
-// change. Beside it, what waits for the kind's handles: the moves the panel plays with no handle of
-// the kind's own, and the fork's supposition, which no tap makes.
+// change. Every move the panel plays has its handle.
 import { isObject } from "../../cores/json.js";
 import { cipher } from "../../kinds/cipher/index.js";
 import type { Scene } from "../../kinds/cipher/kind.js";
@@ -20,10 +19,10 @@ export interface Sampled {
 /** The vectors of the sample, by their files in `kinds/cipher/vectors/`. */
 export const SAMPLE: readonly string[] = [
   "cipher-cases.json",
+  "cipher-fork-top.json",
   "cipher-look.json",
   "ciphers-card-cake-colours.json",
   "ciphers-number-code-frog.json",
-  "ciphers-rain-smudge-star.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -33,34 +32,7 @@ export const PLAYED_AT = 640;
  * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
  * file names one, a tutor makes it by no call. The list is empty once every move has its handle.
  */
-export const UNHANDLED: readonly string[] = ["fill", "choose"];
-
-/**
- * The moves no tap makes, which the engines make by the kind's handle once its handles file names
- * it — a fork's supposition, which a lesson's fork plays by its view —: until then they play each
- * sequence up to its first such move, and none that opens with one. The list is empty once each
- * has its handle.
- */
-export const UNTAPPED: readonly string[] = ["suppose"];
-
-const isUntapped = (move: unknown): boolean =>
-  isObject(move) && Object.keys(move).some((op) => UNTAPPED.includes(op));
-
-/** What the engines play of a vector's sequences: each up to its first move no tap makes yet. */
-export function tapped<Step extends { readonly move: unknown }>(
-  sequences: readonly (readonly Step[])[],
-): Step[][] {
-  return sequences
-    .map((sequence) => {
-      const at = sequence.findIndex(({ move }) => isUntapped(move));
-      return at < 0 ? [...sequence] : sequence.slice(0, at);
-    })
-    .filter((sequence) => sequence.length > 0);
-}
-
-/** Whether the engines play a vector: a tap of it played where it has any sequence. */
-export const isPlayed = (vector: Pick<Sampled, "sequences">): boolean =>
-  vector.sequences.length === 0 || tapped(vector.sequences).length > 0;
+export const UNHANDLED: readonly string[] = [];
 
 /**
  * What a scene lays, each thing a few words: the key in one column or two, each form of sign, a
@@ -81,7 +53,10 @@ function laid(scene: Scene, found: Set<string>): void {
   for (const thing of scene.box ?? []) found.add("text" in thing ? "Pip's words" : "Pip's strips");
 }
 
-/** What a tap plays to a state, read off the move and the states before and after it. */
+/**
+ * What a move plays to a state, read off the move and the states before and after it: a tap, or a
+ * fork's supposition, which the engines play by its handle.
+ */
 function played(
   move: Record<string, unknown>,
   before: Record<string, unknown>,
@@ -96,24 +71,25 @@ function played(
     if (held !== undefined) return "a fill in place of another";
     return at.startsWith("read-") ? "a fill under a code" : "a fill under a letter";
   }
+  if (typeof move.suppose === "string") return "a supposition";
   if (now.chosen === null) return "a choice let go";
   return (before.chosen ?? null) === null ? "choose" : "choose in place of another";
 }
 
 /**
- * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each tap it
+ * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each move it
  * plays to a state — a fill under a code or a letter, one in place of another, the same fill
- * again, a choice, one in place of another and one let go. A vector the kind does not take, with no start, or that the
- * engines do not play draws nothing.
+ * again, a choice, one in place of another and one let go, a supposition. A vector the kind does
+ * not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined || !isPlayed(vector)) return found;
+  if (vector.start === undefined) return found;
   const read = cipher.read(vector.scene);
   if (!read.ok) return found;
   laid(read.scene, found);
   const start = isObject(vector.start) ? vector.start.state : undefined;
-  for (const sequence of tapped(vector.sequences)) {
+  for (const sequence of vector.sequences) {
     let before: Record<string, unknown> = isObject(start) ? start : {};
     for (const step of sequence) {
       if (!isObject(step.state) || !isObject(step.move)) continue;

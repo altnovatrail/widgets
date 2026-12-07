@@ -4,11 +4,12 @@
    hairlines and its value in a white cell; the hairlines between the key, the note and the word,
    and Pip's box; a slot a dashed outline, the value a fill writes there in violet; the word's
    letters in the ink; Pip's words as pills and its strips in white cells, the thing chosen ringed;
-   a fork's supposition faded with its ring in red; the marks over them — the slot chosen in violet
-   on a tint, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; and
-   the skeleton the document shows before its first frame. The light theme and the dark one are
-   chosen by data-theme on the root, which init and settings set. No font is fetched: the
-   system's own faces serve. */
+   a fork's supposition faded with its ring in red; the solver's showings in green, its pairs'
+   badges and rings, its answer faded and its thing framed; the marks over them — the slot chosen
+   in violet on a tint, a lesson's parts and its next tap, the tutor's highlights and the keys'
+   cursor —; and the skeleton the document shows before its first frame. The light theme and the
+   dark one are chosen by data-theme on the root, which init and settings set. No font is fetched:
+   the system's own faces serve. */
 @import "../things.css";
 :root {
   --stage: #f8f7f1;
@@ -135,13 +136,38 @@ body {
   stroke: var(--red);
   stroke-width: 3px;
 }
-/* The marks on a part: the slot chosen in violet on a tint; what points at the part — a lesson's
-   mark, its next tap, the tutor's highlight —, told apart by colour and dashes, the highlight's
-   shifted into the gaps of the lesson's; and the keys' cursor. */
+/* The solver's showings, in its green: a value the answer lays under a code, a code it lays under
+   a letter faded, a pair's number in a white badge, the pairs ringed and the thing framed. */
+.value.shown {
+  fill: var(--green);
+  opacity: 0.75;
+}
+.thing.shown {
+  opacity: 0.6;
+}
+.shown-badge {
+  fill: var(--surface);
+  stroke: var(--green);
+  stroke-width: 1.25px;
+}
+.shown-way {
+  fill: var(--green);
+  font-weight: 700;
+}
+/* The marks on a part: a showing's rings in green; the slot chosen in violet on a tint; what points
+   at the part — a lesson's mark, its next tap, the tutor's highlight —, told apart by colour and
+   dashes, the highlight's shifted into the gaps of the lesson's; and the keys' cursor. */
 .mark {
   fill: none;
   stroke-width: 2.5;
   stroke-linejoin: round;
+}
+.mark.step {
+  stroke: var(--green);
+}
+.mark.answer {
+  stroke: var(--green);
+  stroke-width: 3;
 }
 .mark.picked {
   fill: var(--violet-band);

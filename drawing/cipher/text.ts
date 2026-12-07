@@ -4,7 +4,9 @@
 // label — the key, a line by its code and its value, the note, a code and a sign by their places,
 // a slot by what it stands under, the word and a letter, a thing of Pip's box as the line names
 // one, a strip by its codes —; and what a part shows of a state: a slot's value or code or empty, a
-// thing chosen, a code a supposition lays under the note and the one it rings; the panel's name,
+// thing chosen, a code a supposition lays under the note and the one it rings — and of a solver's
+// showing — a pair of the lookup and the lines it is, what the answer lays under a code or a
+// letter, the thing framed, the count of signs —; the panel's name,
 // what the keys do, and what the panel says of a slot chosen and of a line tapped with none. The
 // scene's values, letters and words are the lesson's and stand as they are. A language it lacks
 // falls back to English.
@@ -15,6 +17,15 @@ import { type Language, text, thingName } from "../line/text.js";
 import { codedSign } from "./signs.js";
 
 export { type Language, language } from "../line/text.js";
+
+/** "знак", "знака" or "знаков", as Russian counts n signs. */
+function signsRu(n: number): string {
+  const tens = n % 100;
+  const ones = n % 10;
+  if (tens >= 11 && tens <= 14) return "знаков";
+  if (ones === 1) return "знак";
+  return ones >= 2 && ones <= 4 ? "знака" : "знаков";
+}
 
 const words = {
   en: {
@@ -41,6 +52,12 @@ const words = {
     chosen: "chosen",
     supposed: (code: string) => `${code}, supposed`,
     ringed: "ringed",
+    pair: (n: number, lines: readonly number[]) =>
+      `pair ${n}: ${lines.length === 0 ? "no line" : `line${lines.length > 1 ? "s" : ""} ${lines.join(", ")}`}`,
+    inPairs: (ns: readonly number[]) => `pair${ns.length > 1 ? "s" : ""} ${ns.join(", ")}`,
+    shown: (what: string) => `shown ${what}`,
+    answer: "answer",
+    count: (n: number) => `answer: ${n} sign${n === 1 ? "" : "s"}`,
     panel: "A code key.",
     keys: "Arrows move among the key's lines, the slots and Pip's box; Enter or Space taps there, Escape lets a slot go.",
     picked: "tap a line of the key to fill it.",
@@ -70,6 +87,12 @@ const words = {
     chosen: "выбрано",
     supposed: (code: string) => `${code}, предположение`,
     ringed: "обведено",
+    pair: (n: number, lines: readonly number[]) =>
+      `пара ${n}: ${lines.length === 0 ? "нет строки" : `строк${lines.length > 1 ? "и" : "а"} ${lines.join(", ")}`}`,
+    inPairs: (ns: readonly number[]) => `пар${ns.length > 1 ? "ы" : "а"} ${ns.join(", ")}`,
+    shown: (what: string) => `показано ${what}`,
+    answer: "ответ",
+    count: (n: number) => `ответ: ${n} ${signsRu(n)}`,
     panel: "Ключ шифра.",
     keys: "Стрелки ведут по строкам ключа, местам и коробке Пипа; Enter или пробел касается там, Escape снимает выбор места.",
     picked: "коснитесь строки ключа, чтобы заполнить его.",

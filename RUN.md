@@ -283,6 +283,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Как проверить:** `just ci-lint`; `drawing/cipher/handles.test.ts`, `kinds/cipher/kind.test.ts`, `scripts/show-imports.test.ts`; урок и движки `drawing/cipher/`; `docs-check-repo`.
 - **Мой шаг:** урок в `just author` — и на телефоне.
 - **Разделы:** бриф; разделы T287, T290; `.claude/rules/template.md`.
+- **Выяснилось при планировании (решено исполнителем; запись R241):** ручки — по ходам вида, `choose`/`suppose` с `{thing}`; `show_lookup {at?}` — одна пара по коду или букве или все, номер пары — её место среди всех, бейдж номера на коде (букве) и на строке, у строки двух пар — «3,4»; `show_answer` кладёт буквы под кодами зелёным и коды под буквами блёкло поверх состояния, рамка вещи, счёт `length` — словами на слове; отказы `no-message`, `no-lookup`, `no-pair`, `no-answer`; шаги 1 и 2 Ключа — одна сцена; `UNTAPPED` убран, Д76 закрыт; в выборке движков развилка `cipher-fork-top` вместо `ciphers-rain-smudge-star`.
+- **Сделано (2026-12-07):** ручки, показы поиска и ответа, урок на тестовом хосте, `suppose` в движках по ручке; ветка `e6`; ci-lint, тесты Node, движки `drawing/cipher/` и урок в трёх движках, `docs-check-repo`, code-review medium (полный `just ci` — на `e6` после слияния).
 
 #### T292. `cells`: фигура, наложенная на другую, целиком на плоской панели (Д69)
 
