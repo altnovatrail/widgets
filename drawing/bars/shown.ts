@@ -1,0 +1,196 @@
+// What a state of the mode of parts shows on the panel of bars, worked out with no DOM over its
+// layout: where the scene fills the bar, each thing's cells in its group's tint from the bar's left,
+// group by group as the things stand, past the bar's end where they make more; under the last cell
+// of each thing a group holds past what the scene gives it, the count in steps of their parts — 2,
+// 4, 6, … —, as the child counts on, a finger for each thing added; the option chosen ringed; and
+// every part with its label and what it shows.
+
+import type { Scene, Thing } from "../../kinds/bars/scene.js";
+import { rect, words } from "../line/shapes.js";
+import type { StagePart } from "../panel.js";
+import {
+  cellPart,
+  type Figure,
+  gapPart,
+  type LaidThing,
+  type Layout,
+  optionPart,
+  SIZES,
+  WHOLE_PART,
+} from "./layout.js";
+import {
+  addLabel,
+  cellLabel,
+  gapLabel,
+  groupName,
+  growLabel,
+  type Language,
+  overLabel,
+  pictureName,
+  said,
+  thingLabel,
+  wholeLabel,
+} from "./text.js";
+
+/** How far inside its cell a cell's tint lies, so that the cell's edge stays seen. */
+const TINT_INSET = 2;
+/** How far the ring round the option chosen lies out from its pill. */
+const CHOSEN_OUT = 3;
+
+/** Each cell of the bar the things fill, by its number, with the thing that fills it. */
+export function filling(l: Layout, scene: Scene): ReadonlyMap<number, LaidThing> {
+  const filled = new Map<number, LaidThing>();
+  if (!scene.fill) return filled;
+  for (const t of l.things) {
+    const cells = t.standing.cells;
+    if (cells === null) continue;
+    for (let n = cells[0]; n <= cells[1]; n++) filled.set(n, t);
+  }
+  return filled;
+}
+
+/**
+ * The count in steps under the last cell of each thing a group holds past what the scene gives it,
+ * each group's counted from its first such thing: by the cell's number, the count written there.
+ */
+export function stepsOf(l: Layout, scene: Scene): ReadonlyMap<number, number> {
+  const steps = new Map<number, number>();
+  if (!scene.fill) return steps;
+  for (const g of l.groups) {
+    const given = new Map(g.group.items);
+    const seen = new Map<string, number>();
+    let count = 0;
+    for (const t of l.things) {
+      const { standing: st } = t;
+      if (st.group !== g.group.id || st.head || st.cells === null) continue;
+      const k = (seen.get(st.thing) ?? 0) + 1;
+      seen.set(st.thing, k);
+      // A closed fence hides what a state counts past what the scene gives too: no count there.
+      if (st.hidden || k <= (given.get(st.thing) ?? 0)) continue;
+      count += t.thing.parts ?? 0;
+      steps.set(st.cells[1], count);
+    }
+  }
+  return steps;
+}
+
+/** What a state lays over the layout: the bar's tints and its counts in steps, the ring chosen. */
+export function shownFigures(l: Layout, scene: Scene, chosen: string | null): Figure[] {
+  const s = SIZES[l.device];
+  const figures: Figure[] = [];
+  const cells = new Map((l.bar?.cells ?? []).map((c) => [c.n, c]));
+  const groups = new Map(l.groups.map((g) => [g.group.id, g.n]));
+  for (const [n, t] of filling(l, scene)) {
+    const c = cells.get(n);
+    if (c === undefined) continue;
+    const look = `tint tint-${groups.get(t.standing.group) ?? 1}${c.over ? " over" : ""}`;
+    figures.push(
+      rect(
+        look,
+        c.box.x + TINT_INSET,
+        c.box.y + TINT_INSET,
+        c.box.width - 2 * TINT_INSET,
+        c.box.height - 2 * TINT_INSET,
+        1,
+      ),
+    );
+  }
+  for (const [n, count] of stepsOf(l, scene)) {
+    const c = cells.get(n);
+    if (c !== undefined) figures.push(words("step", c.step.x, c.step.y, s.bar.step, String(count)));
+  }
+  const o = l.options.find((laid) => laid.option.id === chosen);
+  if (o !== undefined) {
+    const { x, y, width, height } = o.box;
+    figures.push(
+      rect(
+        "option-chosen",
+        x - CHOSEN_OUT,
+        y - CHOSEN_OUT,
+        width + 2 * CHOSEN_OUT,
+        height + 2 * CHOSEN_OUT,
+        height / 2 + CHOSEN_OUT,
+      ),
+    );
+  }
+  return figures;
+}
+
+/**
+ * The part the bar's cells count, where every thing of the scene with parts counts one; null where
+ * they count two.
+ */
+function countedPart(scene: Scene) {
+  const parts = new Set(
+    [...scene.things.values()].flatMap((t) => (t.part === null ? [] : [t.part])),
+  );
+  return parts.size === 1 ? ([...parts][0] ?? null) : null;
+}
+
+/**
+ * Every part the panel reports at a state, in the keys' order: the groups, their things, the bar and
+ * its cells, those past its end, the gaps, the buttons and the options.
+ */
+export function partsOf(
+  l: Layout,
+  scene: Scene,
+  chosen: string | null,
+  lang: Language,
+): StagePart[] {
+  const filled = filling(l, scene);
+  const part = countedPart(scene);
+  const filler = (n: number): string => {
+    const t = filled.get(n);
+    if (t === undefined) return "";
+    return t.standing.hidden ? said(lang).hidden : pictureName(t.thing.picture, lang);
+  };
+  const bar = l.bar;
+  return [
+    ...l.groups.map((g) => ({
+      id: g.group.id,
+      label: groupName(g.group, lang),
+      look: "",
+      box: g.box,
+    })),
+    ...l.things.map((t) => ({
+      id: t.standing.part,
+      label: thingLabel(t.thing, t.standing, lang),
+      look: "",
+      box: t.box,
+    })),
+    ...(bar === null
+      ? []
+      : [
+          { id: WHOLE_PART, label: wholeLabel(bar.whole, lang), look: "", box: bar.box },
+          ...bar.cells.map((c) => ({
+            id: cellPart(c.n),
+            label: c.over ? overLabel(lang) : cellLabel(c.n, part, lang),
+            look: filler(c.n),
+            box: c.box,
+          })),
+          ...bar.gaps.map((g) => ({
+            id: gapPart(g.from),
+            label: gapLabel(g.from, lang),
+            look: "",
+            box: g.box,
+          })),
+        ]),
+    ...l.groups.flatMap((g) =>
+      g.buttons.map((b) => ({
+        id: b.id,
+        label:
+          "add" in b.move
+            ? addLabel((scene.things.get(b.move.add.thing) as Thing).picture, lang)
+            : growLabel(b.move.grow.more, b.move.grow.part, lang),
+        look: "",
+        box: b.box,
+      })),
+    ),
+    ...l.options.map((o) => ({
+      id: optionPart(o.option.id),
+      label: o.option.label,
+      look: o.option.id === chosen ? said(lang).chosen : "",
+      box: o.box,
+    })),
+  ];
+}

@@ -1,0 +1,660 @@
+// Where the panel of bars lays a scene of the mode of parts, in CSS pixels, from the scene, the width
+// and the counts of a state: top down, the groups side by side in lines, each in its holder with
+// its label over it and its buttons under it, each thing a picture with the strip of its parts
+// under it — a fence hiding what the scene gives behind it, or showing heads over it —; past a
+// hairline the bar of the whole, a cell for each part with its number under it, the gaps between
+// neighbouring cells and the room of one thing's parts past its end; and the options as pills. A
+// group keeps the room the scene gives it and the bar the room past its end, so that a scene whose
+// next step adds things lays every group, cell and option where the step before laid it; only a
+// group grown past its room, or things past the bar's kept room, move what lies under them. What a
+// state fills, counts and chooses is shown.ts's. Nothing here names the DOM.
+
+import { type Counts, type Standing, standing } from "../../kinds/bars/counts.js";
+import {
+  type Group,
+  maxParts,
+  type Option,
+  type PartName,
+  type Scene,
+  type Thing,
+} from "../../kinds/bars/scene.js";
+import { type Device, device, reckon } from "../cards/picture.js";
+import type { Box } from "../frame.js";
+import { holderFigures } from "../holders.js";
+import { GAP_LEAST } from "../line/layout.js";
+import { PICTURES } from "../line/pictures.js";
+import { type Drawn, rect, words } from "../line/shapes.js";
+import type { Aimed } from "../panel.js";
+import { HEAD_FIGURES, PART_FIGURES } from "./parts.js";
+
+/** Figures in a square of 100, laid in a box: a picture, a part's figure, a head. */
+export interface Stamp {
+  readonly el: "stamp";
+  readonly box: Box;
+  readonly figures: readonly Drawn[];
+}
+
+/** What the panel lays, in its order, back to front. */
+export type Figure = Drawn | Stamp;
+
+const stamp = (box: Box, figures: readonly Drawn[]): Stamp => ({ el: "stamp", box, figures });
+
+/** The sizes of the panel on a phone and on an iPad, in CSS px. */
+export interface Sizes {
+  /** How far the panel keeps what it lays from its sides, and the room above and under all. */
+  readonly edge: number;
+  readonly top: number;
+  /** A thing's picture, and the pitch of things side by side. */
+  readonly thing: number;
+  readonly pitch: number;
+  /** The room between a holder's edge and its things, across and down. */
+  readonly pad: { readonly x: number; readonly y: number };
+  /** The room between two groups of a line, between two lines of things, and two lines of groups. */
+  readonly between: number;
+  readonly rowGap: number;
+  readonly lines: number;
+  /** A cell of a thing's strip, and the room between its picture and its strip. */
+  readonly strip: { readonly width: number; readonly height: number; readonly gap: number };
+  /** A group's label, its type's size. */
+  readonly label: number;
+  /** A button under a group, the room between two, and the room above them. */
+  readonly button: {
+    readonly width: number;
+    readonly height: number;
+    readonly gap: number;
+    readonly above: number;
+  };
+  /** A holder's rim, rail or ground, and a tree's trunk under its crown. */
+  readonly holder: { readonly edge: number; readonly trunk: number };
+  /** The bar: the room above and under its hairline, a cell's height, a number's and a step's size. */
+  readonly bar: {
+    readonly above: number;
+    readonly cell: number;
+    readonly number: number;
+    readonly step: number;
+    readonly lineGap: number;
+  };
+  /** An option's pill: its height, its least width, its type, the room inside and between two. */
+  readonly option: {
+    readonly above: number;
+    readonly height: number;
+    readonly least: number;
+    readonly pad: number;
+    readonly size: number;
+    readonly gap: number;
+  };
+}
+
+/**
+ * The sizes of the lesson's brief: on a phone of 390 CSS px, whose panel is 298 wide, the things'
+ * pictures 32 at a pitch of 32, nine in a line, their strips' cells 8 by 12, the buttons and the
+ * options 44 by 36; on an iPad, at the test host's 640, the things 40.
+ */
+export const SIZES: Readonly<Record<Device, Sizes>> = {
+  phone: {
+    edge: 2,
+    top: 8,
+    thing: 32,
+    pitch: 32,
+    pad: { x: 0, y: 4 },
+    between: 6,
+    rowGap: 4,
+    lines: 10,
+    strip: { width: 8, height: 12, gap: 2 },
+    label: 12,
+    button: { width: 44, height: 36, gap: 6, above: 6 },
+    holder: { edge: 3, trunk: 8 },
+    bar: { above: 8, cell: 24, number: 9, step: 10, lineGap: 4 },
+    option: { above: 10, height: 36, least: 44, pad: 10, size: 15, gap: 8 },
+  },
+  ipad: {
+    edge: 8,
+    top: 12,
+    thing: 40,
+    pitch: 48,
+    pad: { x: 4, y: 6 },
+    between: 12,
+    rowGap: 6,
+    lines: 14,
+    strip: { width: 10, height: 14, gap: 3 },
+    label: 14,
+    button: { width: 56, height: 44, gap: 8, above: 8 },
+    holder: { edge: 5, trunk: 12 },
+    bar: { above: 12, cell: 32, number: 11, step: 12, lineGap: 6 },
+    option: { above: 14, height: 44, least: 56, pad: 14, size: 18, gap: 12 },
+  },
+};
+
+/** The room between two cells of the bar. */
+export const CELL_GAP = 2;
+
+/**
+ * How the bar lies on a device: on a phone a whole of up to 14 in one line at a pitch of 21, one of
+ * 15 to 20 in lines of ten at a pitch of 28; on an iPad up to 20 in one line at a pitch of 30. A
+ * panel narrower than the brief's lays the cells closer.
+ */
+export function barGrid(whole: number, on: Device): { perLine: number; pitch: number } {
+  if (on === "ipad") return { perLine: 20, pitch: 30 };
+  return whole <= 14 ? { perLine: 14, pitch: 21 } : { perLine: 10, pitch: 28 };
+}
+
+/** How far down a head's square the fence over it begins: the face and its eyes seen over it. */
+export const HEADS_FENCE = 0.6;
+
+/** The least side of a target a finger taps. */
+export const TARGET = 24;
+
+/** A thing as the panel lays it: where it stands, its picture, its strip, and its slot. */
+export interface LaidThing {
+  readonly standing: Standing;
+  readonly thing: Thing;
+  /** The square of its picture, or of its head over a fence. */
+  readonly picture: Box;
+  /** Each cell of its strip, from the left; none for a thing with no parts. */
+  readonly strip: readonly Box[];
+  /** Its part's box: its picture and its strip, which a fence covers where it hides the thing. */
+  readonly box: Box;
+}
+
+/** A button under a group: one that puts a thing into it, or one that grows its heads. */
+export type ButtonMove =
+  | { readonly add: { readonly to: string; readonly thing: string } }
+  | { readonly grow: { readonly in: string; readonly more: number; readonly part: PartName } };
+
+export interface LaidButton {
+  /** Its part: `add-<group>-<thing>` or `grow-<group>`. */
+  readonly id: string;
+  readonly box: Box;
+  readonly move: ButtonMove;
+}
+
+export interface LaidGroup {
+  readonly group: Group;
+  /** Its place among the scene's groups, from 1, which names its tint on the bar. */
+  readonly n: number;
+  /** Its holder's box: its things, and a tree's trunk under them. */
+  readonly box: Box;
+  readonly label: { readonly x: number; readonly y: number; readonly size: number } | null;
+  readonly buttons: readonly LaidButton[];
+}
+
+/** A cell of the bar, by its number from 1; past the bar's end where the things make more. */
+export interface LaidCell {
+  readonly n: number;
+  readonly box: Box;
+  readonly over: boolean;
+  /** Where its number is written, under it, and where a step's count is, under its number. */
+  readonly number: { readonly x: number; readonly y: number };
+  readonly step: { readonly x: number; readonly y: number };
+}
+
+/** The gap between a cell and the next, by the first's number: its part `<n>-<n+1>`. */
+export interface LaidGap {
+  readonly from: number;
+  readonly box: Box;
+}
+
+export interface LaidBar {
+  readonly whole: number;
+  /** The box round its cells 1 to its whole, the part `whole`. */
+  readonly box: Box;
+  /** Its cells, then those past its end the things fill. */
+  readonly cells: readonly LaidCell[];
+  readonly gaps: readonly LaidGap[];
+}
+
+export interface LaidOption {
+  readonly option: Option;
+  readonly box: Box;
+  readonly size: number;
+}
+
+export interface Layout {
+  readonly device: Device;
+  readonly width: number;
+  readonly height: number;
+  readonly groups: readonly LaidGroup[];
+  /** Every thing as it stands, group by group, each group's from its left. */
+  readonly things: readonly LaidThing[];
+  readonly bar: LaidBar | null;
+  readonly options: readonly LaidOption[];
+  /** What a tap acts on, in the keys' order: the buttons, then the options. */
+  readonly targets: readonly Aimed[];
+  /** What the panel lays at these counts, back to front. */
+  readonly figures: readonly Figure[];
+}
+
+/** The part of an option. */
+export const optionPart = (id: string): string => `option-${id}`;
+/** The part of a cell of the bar, by its number. */
+export const cellPart = (n: number): string => String(n);
+/** The part of the gap between a cell and the next. */
+export const gapPart = (from: number): string => `${from}-${from + 1}`;
+/** The part of the bar of the whole. */
+export const WHOLE_PART = "whole";
+
+/** Whether a scene lays the mode of parts, which this panel lays: no rows. */
+export const inParts = (scene: Scene): boolean => scene.rows === null;
+
+/** A button's room under a group, and whether the scene plays it there or only keeps its room. */
+interface Kept {
+  readonly move: ButtonMove;
+  readonly played: boolean;
+}
+
+/** The heads' button: it gives a head as many parts more as the grown kind has than the plain. */
+function growOf(scene: Scene, group: Group): ButtonMove | null {
+  const heads = group.heads;
+  if (heads === null) return null;
+  const plain = scene.things.get(heads.plain) as Thing;
+  const grown = scene.things.get(heads.grown) as Thing;
+  const more = (grown.parts as number) - (plain.parts as number);
+  return { grow: { in: group.id, more, part: grown.part as PartName } };
+}
+
+/**
+ * The buttons whose room a group keeps: one for each thing the scene lets join it, and the heads'
+ * one where the scene lets them grow, each played; and, unplayed, the one the goal adds things or
+ * grows heads by, so that the steps of a lesson's key drawn with the pen, before the one of taps,
+ * lay every cell and option where it lays them.
+ */
+function buttonsOf(scene: Scene, group: Group): Kept[] {
+  const kept: Kept[] = scene.adds
+    .filter((add) => add.to === group.id)
+    .map((add) => ({ move: { add: { to: add.to, thing: add.thing } }, played: true }));
+  const goal = scene.goal;
+  if (
+    goal?.asks === "reach" &&
+    goal.to === group.id &&
+    !scene.adds.some((add) => add.to === goal.to && add.thing === goal.thing)
+  ) {
+    kept.push({ move: { add: { to: goal.to, thing: goal.thing } }, played: false });
+  }
+  const grow = growOf(scene, group);
+  const asked = goal?.asks === "heads" && goal.in === group.id;
+  if (grow !== null && (scene.grow || asked)) kept.push({ move: grow, played: scene.grow });
+  return kept;
+}
+
+const buttonId = (move: ButtonMove): string =>
+  "add" in move ? `add-${move.add.to}-${move.add.thing}` : `grow-${move.grow.in}`;
+
+/** How a fence lies: over all its group, hiding it; behind things the scene lets join it; or heads. */
+type FenceWay = "closed" | "open" | "heads";
+
+function fenceWay(scene: Scene, group: Group): FenceWay | null {
+  if (group.holder !== "fence") return null;
+  if (group.heads !== null) return "heads";
+  return scene.adds.some((add) => add.to === group.id) ? "open" : "closed";
+}
+
+/** A fence's figures with no "?": the planks and the rails alone, where it hides nothing. */
+const planksOnly = (box: Box, s: Sizes): Drawn[] =>
+  holderFigures("fence", box, s.holder).filter((d) => d.look !== "h-fence-ask");
+
+/** A group as its line lays it, before its box is placed. */
+interface Planned {
+  readonly group: Group;
+  readonly n: number;
+  readonly things: readonly Standing[];
+  readonly cols: number;
+  readonly rows: number;
+  readonly width: number;
+  readonly buttons: readonly Kept[];
+}
+
+/** The groups in lines of the panel's width, each line as many groups as it holds side by side. */
+function groupLines(planned: readonly Planned[], room: number, between: number): Planned[][] {
+  const lines: Planned[][] = [];
+  let used = 0;
+  for (const p of planned) {
+    const line = lines.at(-1);
+    if (line !== undefined && used + between + p.width <= room) {
+      line.push(p);
+      used += between + p.width;
+    } else {
+      lines.push([p]);
+      used = p.width;
+    }
+  }
+  return lines;
+}
+
+/** The figures of a button: its box, "+" or "+2", and the thing's picture or the part's figure. */
+function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
+  const { x, y, width: w, height: h } = b.box;
+  const icon = "add" in b.move ? Math.min(h - 12, w / 2 - 2) : Math.min(h - 20, w / 3);
+  const sign = "add" in b.move ? "+" : `+${b.move.grow.more}`;
+  const figures =
+    "add" in b.move
+      ? PICTURES[(scene.things.get(b.move.add.thing) as Thing).picture]
+      : PART_FIGURES[b.move.grow.part];
+  const iconX = x + w * 0.7 - icon / 2;
+  return [
+    rect("button", x, y, w, h, 8),
+    words("button-face", x + w * 0.3, y + h / 2, 16, sign),
+    stamp({ x: iconX, y: y + (h - icon) / 2, width: icon, height: icon }, figures),
+  ];
+}
+
+/** A thing's picture, or a head, and the strip of its parts under it, each cell with its figure. */
+function thingFigures(t: LaidThing): Figure[] {
+  const { thing, standing: s } = t;
+  const picture = s.head ? HEAD_FIGURES : PICTURES[thing.picture];
+  const part = thing.part;
+  return [
+    stamp(t.picture, picture),
+    ...t.strip.flatMap((cell): Figure[] => [
+      rect("strip", cell.x, cell.y, cell.width, cell.height, 1),
+      ...(part === null
+        ? []
+        : [
+            stamp(
+              {
+                x: cell.x,
+                y: cell.y + (cell.height - cell.width) / 2,
+                width: cell.width,
+                height: cell.width,
+              },
+              PART_FIGURES[part],
+            ),
+          ]),
+    ]),
+  ];
+}
+
+/** The bar's cells in lines, each line from the same left, and the gaps between neighbours. */
+function barOf(scene: Scene, things: readonly Standing[], on: Device, width: number, top: number) {
+  const s = SIZES[on];
+  const whole = scene.whole as number;
+  const grid = barGrid(whole, on);
+  const pitch = Math.min(grid.pitch, (width - 2 * s.edge + CELL_GAP) / grid.perLine);
+  const cellWidth = pitch - CELL_GAP;
+  const left = (width - (grid.perLine * pitch - CELL_GAP)) / 2;
+  const lineHeight = s.bar.cell + 2 + 1.2 * s.bar.number + 1.2 * s.bar.step + s.bar.lineGap;
+  // The things fill the bar past its end only where it fills: one more thing than the parts
+  // leave runs into the room kept for it, more than that into lines that move what is under them.
+  const filled = scene.fill
+    ? Math.max(whole, ...things.map(({ cells }) => (cells === null ? 0 : cells[1])))
+    : whole;
+  const kept = Math.ceil((whole + maxParts) / grid.perLine);
+  const lines = Math.max(kept, Math.ceil(filled / grid.perLine));
+  const cells: LaidCell[] = Array.from({ length: filled }, (_, i) => {
+    const line = Math.floor(i / grid.perLine);
+    const x = left + (i % grid.perLine) * pitch;
+    const y = top + line * lineHeight;
+    const number = { x: x + cellWidth / 2, y: y + s.bar.cell + 2 + 0.6 * s.bar.number };
+    return {
+      n: i + 1,
+      box: { x, y, width: cellWidth, height: s.bar.cell },
+      over: i + 1 > whole,
+      number,
+      step: { x: number.x, y: number.y + 0.6 * s.bar.number + 0.6 * s.bar.step },
+    };
+  });
+  const frame = Math.max(GAP_LEAST, CELL_GAP);
+  // A gap's frame lies centred between its two cells; at the end of a line, past the line's last
+  // cell, where a bar drawn after it reads.
+  const gaps: LaidGap[] = cells.slice(0, whole - 1).map((c) => ({
+    from: c.n,
+    box: {
+      x: Math.min(c.box.x + cellWidth + CELL_GAP / 2 - frame / 2, width - frame),
+      y: c.box.y,
+      width: frame,
+      height: s.bar.cell,
+    },
+  }));
+  const ends = cells.slice(0, whole).map((c) => c.box);
+  const right = Math.max(...ends.map((b) => b.x + b.width));
+  const bottom = Math.max(...ends.map((b) => b.y + b.height));
+  const bar: LaidBar = {
+    whole,
+    box: { x: left, y: top, width: right - left, height: bottom - top },
+    cells,
+    gaps,
+  };
+  return { bar, height: lines * lineHeight - s.bar.lineGap };
+}
+
+/** The bar's figures: each cell, a cell past the end dashed, and the numbers under them. */
+function barFigures(bar: LaidBar, s: Sizes): Drawn[] {
+  return bar.cells.flatMap((c) => [
+    rect(c.over ? "cell over" : "cell", c.box.x, c.box.y, c.box.width, c.box.height, 2),
+    words(
+      c.over ? "cell-number over" : "cell-number",
+      c.number.x,
+      c.number.y,
+      s.bar.number,
+      String(c.n),
+    ),
+  ]);
+}
+
+/** The options as pills in centred lines, each as wide as its label, its type smaller if long. */
+function optionsOf(
+  options: readonly Option[],
+  width: number,
+  top: number,
+  s: Sizes,
+): { laid: LaidOption[]; height: number } {
+  const o = s.option;
+  const room = width - 2 * s.edge;
+  const pills = options.map((option) => {
+    const size = Math.min(o.size, (room - 2 * o.pad) / Math.max(1, reckon(option.label)));
+    return {
+      option,
+      size,
+      width: Math.min(room, Math.max(o.least, reckon(option.label) * size + 2 * o.pad)),
+    };
+  });
+  const lines: (typeof pills)[] = [];
+  let used = 0;
+  for (const pill of pills) {
+    const line = lines.at(-1);
+    if (line !== undefined && used + o.gap + pill.width <= room) {
+      line.push(pill);
+      used += o.gap + pill.width;
+    } else {
+      lines.push([pill]);
+      used = pill.width;
+    }
+  }
+  const laid: LaidOption[] = [];
+  lines.forEach((line, i) => {
+    const total = line.reduce((sum, pill) => sum + pill.width, 0) + (line.length - 1) * o.gap;
+    let x = (width - total) / 2;
+    const y = top + i * (o.height + o.gap);
+    for (const pill of line) {
+      laid.push({
+        option: pill.option,
+        box: { x, y, width: pill.width, height: o.height },
+        size: pill.size,
+      });
+      x += pill.width + o.gap;
+    }
+  });
+  return { laid, height: lines.length * (o.height + o.gap) - o.gap };
+}
+
+/** The panel laid for a scene of the mode of parts at a width and the counts of a state. */
+export function layout(scene: Scene, width: number, counts: Counts): Layout {
+  const on = device(width);
+  const s = SIZES[on];
+  const room = width - 2 * s.edge;
+  const stood = standing(scene, counts);
+  const withParts = [...scene.things.values()].some((thing) => thing.parts !== null);
+  const slotHeight = s.thing + (withParts ? s.strip.gap + s.strip.height : 0);
+  // The most things side by side: those the brief's pitch fits in the panel, one at least.
+  const perLine = Math.max(1, Math.floor(room / s.pitch));
+  const pitch = Math.min(s.pitch, room);
+  const planned = scene.groups.map((group, i): Planned => {
+    const things = stood.filter((t) => t.group === group.id);
+    const slots = Math.max(group.room, things.length, 1);
+    const cols = Math.min(slots, perLine);
+    const buttons = buttonsOf(scene, group);
+    const buttonsWidth =
+      buttons.length * s.button.width + Math.max(0, buttons.length - 1) * s.button.gap;
+    return {
+      group,
+      n: i + 1,
+      things,
+      cols,
+      rows: Math.ceil(slots / cols),
+      width: Math.min(room, Math.max(cols * pitch, buttonsWidth) + 2 * s.pad.x),
+      buttons,
+    };
+  });
+  const groups: LaidGroup[] = [];
+  const things: LaidThing[] = [];
+  const back: Figure[] = [];
+  const front: Figure[] = [];
+  const buttonFigs: Figure[] = [];
+  let top = s.top;
+  for (const line of groupLines(planned, room, s.between)) {
+    const labelled = line.some((p) => p.group.label !== null);
+    const labelRow = labelled ? 1.5 * s.label : 0;
+    const boxTop = top + labelRow;
+    const trunk = line.some((p) => p.group.holder === "tree") ? s.holder.trunk : 0;
+    const height =
+      Math.max(...line.map((p) => p.rows * slotHeight + (p.rows - 1) * s.rowGap)) +
+      2 * s.pad.y +
+      trunk;
+    const buttoned = line.some((p) => p.buttons.length > 0);
+    const total = line.reduce((sum, p) => sum + p.width, 0) + (line.length - 1) * s.between;
+    let x = (width - total) / 2;
+    for (const p of line) {
+      const box: Box = { x, y: boxTop, width: p.width, height };
+      x += p.width + s.between;
+      // The buttons the scene plays, centred under the box in the room their line keeps.
+      const played = p.buttons.filter((b) => b.played);
+      const buttonsWidth =
+        played.length * s.button.width + Math.max(0, played.length - 1) * s.button.gap;
+      const buttons = played.map(
+        ({ move }, i): LaidButton => ({
+          id: buttonId(move),
+          move,
+          box: {
+            x: box.x + (box.width - buttonsWidth) / 2 + i * (s.button.width + s.button.gap),
+            y: boxTop + height + s.button.above,
+            width: s.button.width,
+            height: s.button.height,
+          },
+        }),
+      );
+      const label =
+        p.group.label === null
+          ? null
+          : {
+              x: box.x + box.width / 2,
+              y: top + 0.75 * s.label,
+              // A long label is written smaller, so that it keeps over its group.
+              size: Math.min(s.label, box.width / reckon(p.group.label)),
+            };
+      groups.push({ group: p.group, n: p.n, box, label, buttons });
+      const way = fenceWay(scene, p.group);
+      const slotsLeft = box.x + (box.width - p.cols * pitch) / 2;
+      const laid = p.things.map((st, i): LaidThing => {
+        const thing = scene.things.get(st.thing) as Thing;
+        const col = i % p.cols;
+        const row = Math.floor(i / p.cols);
+        const picture: Box = {
+          x: slotsLeft + col * pitch + (pitch - s.thing) / 2,
+          y: boxTop + s.pad.y + row * (slotHeight + s.rowGap),
+          width: s.thing,
+          height: s.thing,
+        };
+        const count = thing.parts ?? 0;
+        const stripLeft = picture.x + (s.thing - count * s.strip.width) / 2;
+        const strip = Array.from({ length: count }, (_, k) => ({
+          x: stripLeft + k * s.strip.width,
+          y: picture.y + s.thing + s.strip.gap,
+          width: s.strip.width,
+          height: s.strip.height,
+        }));
+        const slot: Box = {
+          x: slotsLeft + col * pitch,
+          y: picture.y,
+          width: pitch,
+          height: slotHeight,
+        };
+        const box =
+          st.hidden || way === "closed"
+            ? slot
+            : { ...picture, height: count > 0 ? slotHeight : s.thing };
+        // A closed fence hides every thing behind it, whatever a state from outside counts.
+        const hidden = st.hidden || way === "closed";
+        return { standing: { ...st, hidden }, thing, picture, strip, box };
+      });
+      things.push(...laid);
+      if (way === null) back.push(...holderFigures(p.group.holder, box, s.holder));
+      if (way === "open") back.push(...planksOnly(box, s));
+      if (way === "closed") front.push(...holderFigures("fence", box, s.holder));
+      for (const t of laid) {
+        if (t.standing.hidden) {
+          // Behind an open fence what the scene gave stays hidden, each under a piece of it.
+          if (way === "open") front.push(...holderFigures("fence", t.box, s.holder));
+          continue;
+        }
+        back.push(...thingFigures(t));
+      }
+      if (way === "heads") {
+        // The fence's planks from three fifths of a head down, each line's heads seen over them.
+        for (let row = 0; row < p.rows; row++) {
+          const y = boxTop + s.pad.y + row * (slotHeight + s.rowGap) + HEADS_FENCE * s.thing;
+          const band = { x: box.x, y, width: box.width, height: (1 - HEADS_FENCE) * s.thing };
+          front.push(...planksOnly(band, s));
+        }
+      }
+      if (label !== null && p.group.label !== null) {
+        front.push(words("group-label", label.x, label.y, label.size, p.group.label));
+      }
+      for (const b of buttons) buttonFigs.push(...buttonFigures(scene, b));
+    }
+    top = boxTop + height + (buttoned ? s.button.above + s.button.height : 0) + s.lines;
+  }
+  top -= s.lines;
+  let bar: LaidBar | null = null;
+  const barFigs: Figure[] = [];
+  if (scene.whole !== null) {
+    const rule = top + s.bar.above;
+    barFigs.push(rect("rule", s.edge, rule, width - 2 * s.edge, 1, 0));
+    const laid = barOf(scene, stood, on, width, rule + 1 + s.bar.above);
+    bar = laid.bar;
+    barFigs.push(...barFigures(bar, s));
+    top = rule + 1 + s.bar.above + laid.height;
+  }
+  let options: LaidOption[] = [];
+  const optionFigs: Figure[] = [];
+  if (scene.options !== null) {
+    const laid = optionsOf(scene.options, width, top + s.option.above, s);
+    options = laid.laid;
+    for (const o of options) {
+      optionFigs.push(
+        rect("option", o.box.x, o.box.y, o.box.width, o.box.height, o.box.height / 2),
+        words(
+          "option-face",
+          o.box.x + o.box.width / 2,
+          o.box.y + o.box.height / 2,
+          o.size,
+          o.option.label,
+        ),
+      );
+    }
+    top += s.option.above + laid.height;
+  }
+  const targets: Aimed[] = [
+    ...groups.flatMap((g) => g.buttons.map((b) => ({ id: b.id, box: b.box }))),
+    ...options.map((o) => ({ id: optionPart(o.option.id), box: o.box })),
+  ];
+  return {
+    device: on,
+    width,
+    height: top + s.top,
+    groups,
+    things,
+    bar,
+    options,
+    targets,
+    figures: [...back, ...front, ...buttonFigs, ...barFigs, ...optionFigs],
+  };
+}

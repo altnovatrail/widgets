@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R198.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R199.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4505,3 +4505,28 @@
 - the joined leaves as a list of pairs — a map from a leaf to the one it repeats reads in one step.
 
 — *Consequence:* `kinds/tree/`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The drawing of parts of `bars`
+
+**R198. What the panel of `bars` lays of a scene of the mode of parts is worked out with no DOM in `drawing/bars/` — `layout.ts` from the scene, the width and the counts of a state, `shown.ts` what the state fills, counts and chooses, `text.ts` — at the brief's sizes: the groups in lines side by side, each keeping a slot for each thing of its room; a thing's picture with its strip of parts' figures; the fence closed over what it hides, open behind the things the scene lets join it, or as planks over the lower part of heads drawn alike; the buttons under a group; past a hairline the bar, on a phone up to 14 cells in one line at 21 and 15 to 20 in lines of ten at 28 from one left, on an iPad up to 20 at 30, each numbered, with the room of a count in steps under each and of one thing's parts past its end; and the options as pills. A group keeps the room of the button its goal adds or grows by whether the scene plays it or not. A gap at the end of a line is framed past the line's last cell. The count in steps is written under the last cell of each thing a group holds past what the scene gives it.**
+
+- **The bar's lines on a phone**: a bar of 15 to 20 in lines of ten at 28, the brief's, every line from the same left, so that cell 11 stands under cell 1 and a loop round a column of twos reads the same in each line.
+- **The gap at the wrap**: `10-11` of a bar of 16 on a phone is a frame 12 wide past cell 10, within the panel; the next line's first cell has none.
+- **The room past the end**: four cells, one thing's parts at most, in the bar's last line where it has them and in a line under it where it does not, kept on every bar; things past it lay further lines.
+- **Heads**: a round face with two eyes, the same for every kind, the planks from three fifths of a head down, the strips under them seen.
+
+— *Why:* spec's brief of the lesson on legs, ears and wheels keeps the bar's layout from the key's first steps to its fourth, "so no cell moves and no mark has to follow one", and lays the key's first three steps with no `add`: the fence's button that step 4 taps would push the bar down by its height there, so the room is kept by what the steps share, the goal `reach` and its group, as a dial keeps the buttons' room of the clock its goal counts from. A duck too many in step 4 runs past the bar's 14 cells, which fill a phone's line at the brief's pitch: laid in a line that appears only then, it would push down the options the child circled in step 3, so the line is kept; one thing's parts are four at most, and the riddle's and the fork's tries run past by two. The brief sizes the two lines of a long bar but not where they start: lines centred each on its own would put cell 11 half a pitch from cell 1. A gap's frame is one box; one past the line's last cell is where a child draws a bar after "10", while two frames on two lines would be one part in two places, with a box over the whole bar between them. The brief counts in steps under "each duck's last cell" on the notebook, the ducks added; the dog the scene gives is counted first, and heads are given, so the count is of the things added, as the goal's witness writes its steps. A head drawn as a hen or a cat would tell the fork's answer, which its strip of legs is to tell; the adult's card draws a circle for each head.
+
+— *Rejected:*
+- the buttons drawn on every step of the key, the room kept by the operation — the brief draws «+» on step 4 alone, and a tap there would add a duck the pen is still counting;
+- a member of the scene that keeps the buttons' room — a key's step that leaves it out would lay its bar higher, and the goal says it already;
+- no room past the bar's end, a line laid when things run past — the options of step 3, circled with the pen, would move under the circle in step 4;
+- the room past the end kept only where the scene plays `add` or `grow` — the key's first steps play neither and would lay the options higher than step 4;
+- the bar's lines each centred on its own — a second line of six would stand two pitches right of the first's columns;
+- the gap at the wrap as two frames, one after cell 10 and one before cell 11 — one part in two places, its box over the bar between;
+- no frame at the wrap — the brief's step 2 asks a bar between pairs wherever they fall;
+- the count in steps under every thing of a group, or under the heads — the dog's 4 and the heads' 2s are given, not counted on;
+- a head as its kind's picture over the fence — it tells the kind its strip is to tell;
+- the fence's "?" over the things added — the notebook opens the fence to show them.
+
+— *Consequence:* `drawing/bars/layout.ts`; `drawing/bars/shown.ts`; `drawing/bars/text.ts`; `drawing/bars/parts.ts`; `drawing/bars/layout.test.ts`; `drawing/bars/shown.test.ts`; `drawing/bars/parts.test.ts`; `drawing/bars/vectors.fixture.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.

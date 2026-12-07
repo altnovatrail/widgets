@@ -1,8 +1,9 @@
 // The small figure of a part of a thing of bars, drawn in each cell of the strip under the thing:
 // a leg in its sock, a wheel and an ear — no word, so a child reads the strip as legs, wheels or
-// ears to count. Each is figures in a square of 100 by 100, as a picture of the line's set is,
-// painted by the paints of a thing of `drawing/things.css`, so the drawing stamps it at a cell's
-// size in either theme. Nothing here names the DOM.
+// ears to count — and the head that shows over a fence. Each is figures in a square of 100 by
+// 100, as a picture of the line's set is, painted by the paints of a thing of
+// `drawing/things.css`, so the drawing stamps it at a cell's size in either theme. Nothing here
+// names the DOM.
 
 import type { PartName } from "../../kinds/bars/scene.js";
 import { circle, type Drawn, path, rect, ring } from "../line/shapes.js";
@@ -29,3 +30,15 @@ export const PART_FIGURES: Readonly<Record<PartName, readonly Drawn[]>> = {
     path(paint("pink"), "M50 22 Q65 42 62 70 Q60 86 50 86 Q40 86 38 70 Q35 42 50 22 Z"),
   ],
 };
+
+/**
+ * A head over a fence: a round face with two eyes and the neck under it, the same for each kind, so
+ * that only the strip of its parts tells a hen from a cat — as a child draws a circle for each head.
+ * The fence's planks, laid from three fifths of the square down, hide the neck.
+ */
+export const HEAD_FIGURES: readonly Drawn[] = [
+  rect(paint("tan"), 40, 50, 20, 50, 4),
+  c("tan", 50, 34, 30),
+  c("dark", 39, 30, 5),
+  c("dark", 61, 30, 5),
+];

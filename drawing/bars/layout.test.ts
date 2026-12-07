@@ -1,0 +1,370 @@
+// Where the panel of bars lays a scene of the mode of parts: the lesson's key at the brief's sizes on
+// a phone's panel and at the test host's width; the key and its notebook at one place, a duck too
+// many in the room kept past the bar's end; a bar of 15 to 20 in two lines of ten and the gap at
+// the wrap; the fence closed, open and over heads; the buttons and their room; a group past its
+// room; and, on every scene vector of the mode at every width and state, every part within the
+// panel, no two groups, things, cells, gaps or targets overlapping, and every target a finger's.
+import { describe, expect, test } from "vitest";
+import { PICTURES } from "../../drawing/line/pictures.ts";
+import { countsOf } from "../../kinds/bars/counts.ts";
+import type { Scene } from "../../kinds/bars/kind.ts";
+import type { Box } from "../frame.ts";
+import { jsonIn } from "../vectors.fixture.ts";
+import {
+  barGrid,
+  type Figure,
+  HEADS_FENCE,
+  inParts,
+  type Layout,
+  layout,
+  SIZES,
+  type Stamp,
+  TARGET,
+} from "./layout.ts";
+import { HEAD_FIGURES, PART_FIGURES } from "./parts.ts";
+import { partsOf } from "./shown.ts";
+import {
+  folder,
+  named,
+  overlap,
+  PANEL,
+  sceneOf,
+  vectors,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
+
+const laid = (scene: Scene, width: number, state: unknown = {}): Layout =>
+  layout(scene, width, countsOf(scene, state));
+
+const groupIn = (l: Layout, id: string) => {
+  const g = l.groups.find((one) => one.group.id === id);
+  if (g === undefined) throw new Error(`no group ${id}`);
+  return g;
+};
+
+const cellIn = (l: Layout, n: number) => {
+  const c = l.bar?.cells.find((one) => one.n === n);
+  if (c === undefined) throw new Error(`no cell ${n}`);
+  return c;
+};
+
+const stamps = (l: Layout): Stamp[] => l.figures.filter((f): f is Stamp => f.el === "stamp");
+const looks = (figures: readonly Figure[]): string[] =>
+  figures.flatMap((f) => (f.el === "stamp" ? [] : [f.look]));
+const inside = (b: Box, outer: Box) => within(b, outer);
+
+/** The notebook's state with so many ducks behind the fence. */
+const ducks = (count: number) => ({ counts: { yard: { dog: 1 }, fence: { duck: count } } });
+
+describe("the key of the lesson", () => {
+  const key = named("bars-lesson-key");
+
+  test("is laid on a phone's panel at the brief's sizes", () => {
+    const l = laid(key, PANEL);
+    expect(l.device).toBe("phone");
+    // The yard's one dog and the fence's room for eight ducks side by side, nine at a pitch of 32.
+    expect(groupIn(l, "yard").box).toEqual({ x: 2, y: 8, width: 32, height: 54 });
+    expect(groupIn(l, "fence").box).toEqual({ x: 40, y: 8, width: 256, height: 54 });
+    const dog = l.things[0];
+    expect(dog?.picture).toEqual({ x: 2, y: 12, width: 32, height: 32 });
+    // The dog's strip of four cells of 8 by 12 under its picture.
+    expect(dog?.strip).toEqual(
+      [0, 1, 2, 3].map((k) => ({ x: 2 + 8 * k, y: 46, width: 8, height: 12 })),
+    );
+    // The bar of 14 in one line at a pitch of 21, each cell 19 by 24.
+    const bar = l.bar;
+    expect(bar?.cells.map((c) => c.box.x)).toEqual(
+      Array.from({ length: 14 }, (_, i) => 3 + 21 * i),
+    );
+    expect(cellIn(l, 1).box).toEqual({ x: 3, y: 121, width: 19, height: 24 });
+    expect(bar?.box).toEqual({ x: 3, y: 121, width: 292, height: 24 });
+    // A gap's frame 12 wide, centred between its cells, over their edges by 5.
+    const four = bar?.gaps.find((g) => g.from === 4);
+    expect(four?.box).toEqual({ x: 66 + 19 + 1 - 6, y: 121, width: 12, height: 24 });
+    expect(bar?.gaps.map((g) => g.from)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
+    // The options 5, 7 and 10 as pills of 44 by 36, under the bar.
+    expect(l.options.map((o) => [o.option.id, o.box.width >= 44, o.box.height])).toEqual([
+      ["5", true, 36],
+      ["7", true, 36],
+      ["10", true, 36],
+    ]);
+  });
+
+  test("is laid on an iPad at the test host's width, the things 40 and the bar at a pitch of 30", () => {
+    const l = laid(key, 640);
+    expect(l.device).toBe("ipad");
+    expect(l.things[0]?.picture.width).toBe(SIZES.ipad.thing);
+    expect(groupIn(l, "fence").box.width).toBe(8 * SIZES.ipad.pitch + 2 * SIZES.ipad.pad.x);
+    expect(cellIn(l, 2).box.x - cellIn(l, 1).box.x).toBe(30);
+    expect(cellIn(l, 1).box.height).toBe(32);
+    expect(l.options.every((o) => o.box.height === 44)).toBe(true);
+  });
+
+  test("hides what is behind the fence under its planks and its '?', the fence closed", () => {
+    const l = laid(key, PANEL);
+    const fence = groupIn(l, "fence").box;
+    expect(looks(l.figures)).toContain("h-fence-ask");
+    // No thing is drawn on the fence's box: it hides the ducks the statement asks for.
+    expect(stamps(l).filter((s) => overlap(s.box, fence))).toEqual([]);
+  });
+
+  test("keeps the room of the fence's button that step 4 taps, drawn there alone", () => {
+    const notebook = named("bars-lesson-notebook");
+    const k = laid(key, PANEL);
+    for (const count of [0, 1, 5, 6]) {
+      const l = laid(notebook, PANEL, ducks(count));
+      expect(l.groups.map((g) => g.box)).toEqual(k.groups.map((g) => g.box));
+      expect(l.bar?.cells.slice(0, 14).map((c) => c.box)).toEqual(k.bar?.cells.map((c) => c.box));
+      expect(l.bar?.gaps).toEqual(k.bar?.gaps);
+      expect(l.options.map((o) => o.box)).toEqual(k.options.map((o) => o.box));
+      expect(l.height).toBe(k.height);
+    }
+    expect(k.groups.flatMap((g) => g.buttons)).toEqual([]);
+    const button = groupIn(laid(notebook, PANEL), "fence").buttons;
+    expect(button.map((b) => [b.id, b.box])).toEqual([
+      ["add-fence-duck", { x: 146, y: 68, width: 44, height: 36 }],
+    ]);
+  });
+});
+
+describe("the notebook's drawing", () => {
+  const notebook = named("bars-lesson-notebook");
+
+  test("opens the fence: its planks behind the ducks, no '?', each duck drawn", () => {
+    const l = laid(notebook, PANEL, ducks(5));
+    expect(looks(l.figures)).not.toContain("h-fence-ask");
+    expect(looks(l.figures)).toContain("h-fence");
+    const duck = PICTURES.duck;
+    // Five ducks behind the fence, and the one on its button.
+    expect(stamps(l).filter((s) => s.figures === duck)).toHaveLength(6);
+    // The button's face: its "+" and the duck it adds.
+    const button = groupIn(l, "fence").buttons[0];
+    expect(stamps(l).some((s) => s.figures === duck && inside(s.box, button?.box as Box))).toBe(
+      true,
+    );
+  });
+
+  test("lays a duck too many past the bar's end, dashed, in the room kept for it", () => {
+    const l = laid(notebook, PANEL, ducks(6));
+    expect(l.bar?.cells.map((c) => c.over)).toEqual([
+      ...Array.from({ length: 14 }, () => false),
+      true,
+      true,
+    ]);
+    // On a second line from the bar's left, under its first cells.
+    expect(cellIn(l, 15).box.x).toBe(cellIn(l, 1).box.x);
+    expect(cellIn(l, 15).box.y).toBeGreaterThan(cellIn(l, 14).box.y);
+    expect(looks(l.figures).filter((look) => look === "cell over")).toHaveLength(2);
+    // No gap past the bar's end, and the part of the whole its own cells alone.
+    expect(l.bar?.gaps.at(-1)?.from).toBe(13);
+    expect(l.bar?.box).toEqual(laid(notebook, PANEL).bar?.box);
+  });
+
+  test("moves what lies under a group grown past its room", () => {
+    const at = laid(notebook, PANEL, ducks(5));
+    const past = laid(notebook, PANEL, ducks(9));
+    // Nine ducks and the dog are ten things: the fence goes to a line of its own.
+    expect(groupIn(past, "fence").box.y).toBeGreaterThan(groupIn(at, "fence").box.y);
+    expect(cellIn(past, 1).box.y).toBeGreaterThan(cellIn(at, 1).box.y);
+  });
+});
+
+describe("the bar", () => {
+  test("lies on a phone at 21 up to 14 cells and in lines of ten at 28 past them, at 30 on an iPad", () => {
+    expect(barGrid(14, "phone")).toEqual({ perLine: 14, pitch: 21 });
+    expect(barGrid(15, "phone")).toEqual({ perLine: 10, pitch: 28 });
+    expect(barGrid(20, "phone")).toEqual({ perLine: 10, pitch: 28 });
+    expect(barGrid(20, "ipad")).toEqual({ perLine: 20, pitch: 30 });
+  });
+
+  test("of 16 on a phone is two lines of ten, the gap at the wrap framed past the line's end", () => {
+    const fork = named("bars-lesson-fork");
+    const l = laid(fork, PANEL);
+    expect(cellIn(l, 2).box.x - cellIn(l, 1).box.x).toBe(28);
+    expect(cellIn(l, 1).box.width).toBe(26);
+    expect(cellIn(l, 11).box.x).toBe(cellIn(l, 1).box.x);
+    expect(cellIn(l, 11).box.y).toBeGreaterThan(cellIn(l, 10).box.y);
+    const wrap = l.bar?.gaps.find((g) => g.from === 10)?.box as Box;
+    const ten = cellIn(l, 10).box;
+    expect(wrap).toEqual({ x: ten.x + ten.width + 1 - 6, y: ten.y, width: 12, height: 24 });
+    expect(wrap.x + wrap.width).toBeLessThanOrEqual(PANEL);
+    // The fork's three cats run to 18, past the end on the second line.
+    const three = laid(fork, PANEL, { counts: { fence: { cat: 3, hen: 3 } } });
+    expect(cellIn(three, 18).over).toBe(true);
+    expect(cellIn(three, 18).box.y).toBe(cellIn(three, 11).box.y);
+    expect(three.height).toBe(l.height);
+  });
+
+  test("of 16 on an iPad is one line", () => {
+    const l = laid(named("bars-lesson-fork"), 640);
+    expect(cellIn(l, 16).box.y).toBe(cellIn(l, 1).box.y);
+  });
+
+  test("is laid closer on a panel narrower than the brief's, within it", () => {
+    const l = laid(named("bars-lesson-key"), 240);
+    const pitch = cellIn(l, 2).box.x - cellIn(l, 1).box.x;
+    expect(pitch).toBeLessThan(21);
+    expect(cellIn(l, 14).box.x + cellIn(l, 14).box.width).toBeLessThanOrEqual(240);
+  });
+});
+
+describe("heads over a fence", () => {
+  const fork = named("bars-lesson-fork");
+
+  test("show a head alike for each kind, the fence's planks over their lower part, strips seen", () => {
+    const l = laid(fork, PANEL, { counts: { fence: { cat: 2, hen: 4 } } });
+    const heads = stamps(l).filter((s) => s.figures === HEAD_FIGURES);
+    expect(heads).toHaveLength(6);
+    expect(looks(l.figures)).not.toContain("h-fence-ask");
+    // Two heads grown, four plain: their strips four and two cells, each a sock.
+    expect(l.things.map((t) => t.strip.length)).toEqual([4, 4, 2, 2, 2, 2]);
+    // Sixteen socks in the strips, and the one on the button.
+    expect(stamps(l).filter((s) => s.figures === PART_FIGURES.leg)).toHaveLength(17);
+    const plank = l.figures.find((f) => f.el === "path" && f.look === "h-fence");
+    const head = l.things[0]?.picture as Box;
+    expect(plank?.el === "path" && plank.d.includes(`${head.y + HEADS_FENCE * head.height}`)).toBe(
+      true,
+    );
+  });
+
+  test("grow by the button «+2» with a leg's figure under the fence", () => {
+    const l = laid(fork, PANEL);
+    const [button] = groupIn(l, "fence").buttons;
+    expect(button?.id).toBe("grow-fence");
+    expect(button?.move).toEqual({ grow: { in: "fence", more: 2, part: "leg" } });
+    expect(
+      l.figures.some((f) => f.el === "text" && f.look === "button-face" && f.text === "+2"),
+    ).toBe(true);
+    expect(
+      stamps(l).some((s) => s.figures === PART_FIGURES.leg && inside(s.box, button?.box as Box)),
+    ).toBe(true);
+  });
+
+  test("keep the room of the button where the goal asks them and the scene plays no grow", () => {
+    const json = jsonIn(folder, "bars-lesson-fork");
+    const still = sceneOf({ ...json, operations: {} });
+    const a = laid(still, PANEL);
+    expect(groupIn(a, "fence").buttons).toEqual([]);
+    expect(a.bar?.cells.map((c) => c.box)).toEqual(laid(fork, PANEL).bar?.cells.map((c) => c.box));
+  });
+});
+
+describe("a fence that things join, with things given behind it", () => {
+  test("hides each thing given under a piece of the fence with its '?', the added seen", () => {
+    const scene = sceneOf({
+      bars: {
+        things: { duck: { picture: "duck", parts: 2, part: "leg" } },
+        groups: [{ id: "fence", holder: "fence", items: { duck: 2 }, room: 4 }],
+        whole: 8,
+        fill: true,
+      },
+      operations: { add: [{ to: "fence", thing: "duck" }] },
+    });
+    const l = laid(scene, PANEL, { counts: { fence: { duck: 3 } } });
+    expect(l.things.map((t) => t.standing.hidden)).toEqual([true, true, false]);
+    expect(looks(l.figures).filter((look) => look === "h-fence-ask")).toHaveLength(2);
+    expect(stamps(l).filter((s) => s.figures === PICTURES.duck)).toHaveLength(2);
+    // A hidden thing's part is its whole slot under the fence.
+    expect(l.things[0]?.box.width).toBe(SIZES.phone.pitch);
+  });
+});
+
+describe("groups", () => {
+  test("lie in lines of the panel's width, labelled over their holder, a tree's trunk below", () => {
+    const l = laid(named("bars-no-goal"), PANEL);
+    const [tree, plate, basket, pond] = l.groups;
+    expect(tree?.box.y).toBe(plate?.box.y);
+    expect(basket?.box.y).toBeGreaterThan((tree?.box.y ?? 0) + (tree?.box.height ?? 0));
+    expect(pond?.box.width).toBe(SIZES.phone.pitch);
+    expect(tree?.label).toEqual({ x: 82, y: 8 + 0.75 * 12, size: 12 });
+    // The tree's line keeps the trunk's room under its things.
+    expect((tree?.box.height ?? 0) - 2 * SIZES.phone.pad.y - SIZES.phone.thing).toBe(
+      SIZES.phone.holder.trunk,
+    );
+  });
+
+  test("are as wide as their buttons, and write a long label smaller", () => {
+    const scene = sceneOf({
+      bars: {
+        things: {
+          duck: { picture: "duck", parts: 2, part: "leg" },
+          hen: { picture: "hen", parts: 2, part: "leg" },
+        },
+        groups: [{ id: "a", label: "The farmer's back yard", items: { duck: 1 } }],
+        options: [
+          { id: "1", label: "One duck and a hen" },
+          { id: "2", label: "2" },
+        ],
+      },
+      operations: {
+        add: [
+          { to: "a", thing: "duck" },
+          { to: "a", thing: "hen" },
+        ],
+      },
+    });
+    const l = laid(scene, PANEL);
+    const a = groupIn(l, "a");
+    expect(a.box.width).toBe(2 * 44 + 6);
+    expect(a.buttons.map((b) => b.id)).toEqual(["add-a-duck", "add-a-hen"]);
+    expect(a.label?.size).toBeLessThan(12);
+    expect(l.options[0]?.box.width).toBeGreaterThan(44);
+  });
+});
+
+describe("every scene vector of the mode of parts", () => {
+  const cases = vectors.flatMap(({ file, scene, states }) =>
+    WIDTHS.flatMap((width) => states.map((state, i) => ({ file, scene, width, state, i }))),
+  );
+
+  test("is a scene of the mode of parts", () => {
+    expect(vectors.length).toBeGreaterThanOrEqual(30);
+    expect(vectors.every(({ scene }) => inParts(scene))).toBe(true);
+  });
+
+  test.each(cases)(
+    "$file at $width, state $i: every part within the panel, none overlapping",
+    ({ scene, width, state }) => {
+      const l = layout(scene, width, countsOf(scene, state));
+      const panel = { x: 0, y: 0, width, height: l.height };
+      const parts = partsOf(l, scene, null, "en");
+      expect(new Set(parts.map((p) => p.id)).size).toBe(parts.length);
+      for (const p of parts) {
+        expect(within(p.box, panel), `${p.id} ${JSON.stringify(p.box)}`).toBe(true);
+        expect(p.label, p.id).not.toBe("");
+      }
+      const apart = (boxes: readonly Box[], what: string) => {
+        boxes.forEach((a, i) => {
+          for (const b of boxes.slice(i + 1)) expect(overlap(a, b), what).toBe(false);
+        });
+      };
+      apart(
+        l.groups.map((g) => g.box),
+        "groups",
+      );
+      apart(
+        l.things.map((t) => t.box),
+        "things",
+      );
+      apart(l.bar?.cells.map((c) => c.box) ?? [], "cells");
+      apart(l.bar?.gaps.map((g) => g.box) ?? [], "gaps");
+      apart(
+        l.targets.map((t) => t.box),
+        "targets",
+      );
+      for (const t of l.things) {
+        const g = groupIn(l, t.standing.group);
+        expect(within(t.box, g.box), t.standing.part).toBe(true);
+      }
+      for (const t of l.targets) {
+        expect(t.box.width >= TARGET && t.box.height >= TARGET, t.id).toBe(true);
+      }
+      // What a tap acts on lies apart from the groups, the bar and every other target.
+      for (const t of l.targets) {
+        for (const g of l.groups) expect(overlap(t.box, g.box), t.id).toBe(false);
+        if (l.bar !== null) expect(overlap(t.box, l.bar.box), t.id).toBe(false);
+      }
+    },
+  );
+});
