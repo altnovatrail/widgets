@@ -1,0 +1,25 @@
+{
+  "description": "The operation move lifts a stick of a digit: on sticks on a lattice it is refused.",
+  "scene": {
+    "lattice": {
+      "across": 2,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0"],
+    "empty": ["0.1-1.1"],
+    "operations": {
+      "move": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/move",
+        "message": "the scene's text, a stick of whose digits the operation moves"
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R162.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R163.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3689,3 +3689,34 @@
 - the n-th day of a name past the month's last clamped to the last — an answer the scene's author never sees.
 
 — *Consequence:* `kinds/cycle/`; `docs/architecture.md`; `run/QUESTIONS.md`; `run/DEBT.md`.
+
+## Digits and signs of sticks of `dots`
+
+**R162. A number or a sum laid with sticks is a scene of `dots`, its member `text` in place of every other way to draw: a symbol is the part `s<n>`, a place of a stick `s<n>:<name>`, and a digit is read by the topic's table of a digital clock. The move `{"move": {"from", "to"}}` lifts a stick and puts it on an empty place of the same number; `lay` lays a stick more. The state of such a scene is `symbols` and `moves`. Three goals stand on a text: the count of its sticks; `move-one`, whose key is the part of Pip's box that holds the number or the true sum one stick moved makes; and `reach`, the fewest moves to another text. The solver moves a stick only towards a text to reach.**
+
+- **The text** is 1 to 8 symbols with no spaces, its minus the hyphen of ASCII, no number of several digits beginning with 0. A number is the digits side by side; a sign is of no number.
+- **The places**: seven of a digit, two of a plus, one of a minus, two of an equals. A plus with its stick across alone reads as a minus; a minus has no empty place.
+- **The move's refusals**, in order: `no-stick`, `no-place`, `other-number`, `taken`, the place the stick was lifted from among them, and `not-a-move`. `lay` on a text needs no `empty` and refuses `no-place` and `taken`.
+- **The state**: `symbols`, each symbol's places that hold a stick, in the order of their names' UTF-16 code units; `moves`, the sticks moved and laid. They stand where the scene plays `lay` or `move`, and a text has no `laid`.
+- **A box of sums**, `{"id", "sum"}`, beside a sum alone, each the part `box-<id>` and chosen by its ID; the sums are a task's options, true or not.
+- **`move-one`** is read off the text with no search: every stick tried in every empty place, between numbers too. The scene is refused unless the box holds exactly one thing so made and a move within one number makes it. Its witness is that move and the text it makes. A state meets it where that thing is chosen.
+- **`reach`** asks another text, a digit for each digit and each sign as it is; a state meets it where the sticks read as that text, however many moved.
+- **The solver** lists, under `reach`, a stick on a place the text asked leaves empty to a place of its number that text fills, and a stick laid where the number holds fewer than asked; under any other goal, no stick. A sum two numbers of two digits of which change passes the limit of work.
+
+— *Why:* the brief of the lesson draws digits on the panel the squares of sticks have, with one stick, one move of lifting and one box, and recommends the mode; a kind of its own would repeat the stick, Pip's box, the count of sticks and its witness for eight tasks. The parts are the brief's, so that a tutor's ring and the lesson's states name what the brief names. A sign is of no number because the brief's move is within a number and its tasks of sums change a digit; a plus keeps two places so that it is the plus the topic draws and counts two sticks. The state counts the moves because the lesson's step compares `{"symbols", "moves"}` and the fork tells a 5 made in one move from one made in two; a text has no `laid` because a stick laid is in `symbols` already. The key of `move-one` is the part of the box, as the brief writes it and as a row's "?" and a class of `cards` give theirs: the child answers by a tap on the box, and one form serves a number and a sum, where a task's key is a number or the words of an option; the vector's test holds the thing of the part to the task's key. A scene with two things made in its box has two answers and no key, and one whose thing only a stick carried to another number makes cannot be played by the scene's own move, so each is refused when a module is built, not met by a child. The solver lists only moves towards the text because a state counts its moves, so that every stick moved anywhere is a new state and the graph of all moves is without end; the moves towards the text are exactly the ways of the fewest, which is what the goal asks and what the tutor shows. Under a count and `move-one` the answer is the choice, and a stick moved changes neither the count of the sticks given nor the thing made, so the graph is the box alone and the learner's sticks are suppositions outside it, as on every kind. `reach` is met however many sticks moved because the child who makes the 5 in two moves has made the 5; the lesson's step, which compares the state, tells the two apart.
+
+— *Rejected:*
+- a kind of its own for digits — a second stick, box and count for eight tasks and one fork, and two bundles for one lesson;
+- digits as signs of `cipher` — a kind not built yet, whose topic is a code read by its key, not sticks lifted and counted;
+- the key of `move-one` as the number or the sum's text — two forms of one goal's key, and a key that is no part the tutor can ring;
+- the key of `move-one` by the search core, a move and then a choice — the proof would search what a table of ten digits reads off, and its key would be a count of moves, not the thing the task asks;
+- a box that holds two things made, the key the first — a task with two right answers of which one is marked wrong;
+- every move of a stick listed by the solver — a graph without end under a state that counts moves, and without the count the lesson's step could not tell one move from two;
+- `moves` left out of the state — the brief's state has it, and the fork's "two moves" would be the same state as one;
+- a `reach` met only by the fewest moves — the goal of the scene would refuse a 5 the child sees made;
+- a minus with an empty place for an upright, so that a stick laid makes a plus — no task or fork lays one on a sign, and the count of a minus's places would then differ from its sticks for no scene;
+- the minus U+2212 and spaces in `text`, as a task's statement prints them — two spellings of one text, and a key on a keyboard nobody has; an author's tool takes the spaces out;
+- a stick moved between numbers as a move of the scene — the brief refuses it, `other-number`, and every task's key is made within one number;
+- a text with no bound — the schema holds a symbol's ID by a pattern, the longest task is five symbols, and eight leave room for a sum of numbers of two digits; what a phone's panel lays of them is the drawing's to measure.
+
+— *Consequence:* `kinds/dots/digits.ts`; `kinds/dots/digits.test.ts`; `kinds/dots/scene.ts`; `kinds/dots/kind.ts`; `kinds/dots/kind.test.ts`; `kinds/dots/schema.ts`; `kinds/dots/dots.schema.json`; `kinds/dots/sticks.test.ts`; `kinds/dots/vectors/`; `scripts/package.test.ts`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.

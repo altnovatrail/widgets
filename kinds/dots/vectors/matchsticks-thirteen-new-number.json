@@ -1,0 +1,111 @@
+{
+  "description": "The task thirteen-new-number: a 13 laid with sticks, one stick moved to a new place in it. Its key, 15, and its traps laid as Pip's box. The upper right stick of the 3 moved to its upper left makes a 5, the number 15; the lower right stick moved to the lower left makes a 12, which the box lacks.",
+  "scene": {
+    "text": "13",
+    "box": [18, 13, 16, 17, 15],
+    "operations": {
+      "move": {},
+      "choose": {}
+    },
+    "goal": {
+      "move-one": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "symbols": {
+        "s1": ["lower-right", "upper-right"],
+        "s2": ["bottom", "lower-right", "middle", "top", "upper-right"]
+      },
+      "moves": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s2:upper-right",
+            "to": "s2:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "upper-right"],
+            "s2": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 15
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "upper-right"],
+            "s2": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 1,
+          "chosen": 15
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s2:lower-right",
+            "to": "s2:lower-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "upper-right"],
+            "s2": ["bottom", "lower-left", "middle", "top", "upper-right"]
+          },
+          "moves": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 12
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "choose": 13
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "upper-right"],
+            "s2": ["bottom", "lower-left", "middle", "top", "upper-right"]
+          },
+          "moves": 1,
+          "chosen": 13
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-15"],
+    "asks": "parts",
+    "witness": {
+      "move": {
+        "from": "s2:upper-right",
+        "to": "s2:upper-left"
+      },
+      "text": "15"
+    }
+  }
+}

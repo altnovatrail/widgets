@@ -1,0 +1,93 @@
+{
+  "description": "A text to reach by sticks laid: a 1, and a stick laid on its top makes a 7. The scene plays no move, so a stick lifted is of an operation the scene does not play. A stick laid elsewhere makes no 7, and the solver lays none there.",
+  "scene": {
+    "text": "1",
+    "operations": {
+      "lay": {}
+    },
+    "goal": {
+      "reach": {
+        "text": "7"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "symbols": {
+        "s1": ["lower-right", "upper-right"]
+      },
+      "moves": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s1:upper-right",
+            "to": "s1:top"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "lay": "s1:top"
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "top", "upper-right"]
+          },
+          "moves": 1
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": "s1:middle"
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "middle", "upper-right"]
+          },
+          "moves": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "s1:top"
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "middle", "top", "upper-right"]
+          },
+          "moves": 2
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "lay": "s1:top"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "symbols": {
+          "s1": ["lower-right", "top", "upper-right"]
+        },
+        "moves": 1
+      }
+    ]
+  }
+}

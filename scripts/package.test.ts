@@ -244,11 +244,11 @@ describe("the form of a key", () => {
     }
   });
 
-  test("a count of figures, as the kind dots declares it by the search core's form", () => {
+  test("a count of figures by the search core's form, or the part of the box one stick moved makes, as the kind dots declares it", () => {
     const schema = tree.json("kinds/dots/dots.schema.json") as { $defs: { key: unknown } };
-    for (const key of [0, 6, "unreachable"])
+    for (const key of [0, 6, "unreachable", ["box-6"], ["box-20"], ["box-s2"]])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [-1, 1.5, "untold", ["box-6"]]) {
+    for (const key of [-1, 1.5, "untold", ["box-21"], ["box-6", "box-9"], ["s2"], []]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });

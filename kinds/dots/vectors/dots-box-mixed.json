@@ -1,0 +1,27 @@
+{
+  "description": "Pip's box holds numbers or sums, never both: a box of a sum and a number is refused whole, at the box.",
+  "scene": {
+    "text": "4+5=6",
+    "box": [
+      {
+        "id": "s1",
+        "sum": "4+5=9"
+      },
+      9
+    ],
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "numbers, or sums each {\"id\", \"sum\"}, never both"
+      }
+    ]
+  }
+}

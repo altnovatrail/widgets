@@ -1,0 +1,25 @@
+{
+  "description": "A 5 beside a box of a 2 and an 8: one stick moved makes neither, so the box holds no answer and the scene is refused.",
+  "scene": {
+    "text": "5",
+    "box": [2, 8],
+    "operations": {
+      "move": {},
+      "choose": {}
+    },
+    "goal": {
+      "move-one": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds what one stick moved makes"
+      }
+    ]
+  }
+}

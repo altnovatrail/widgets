@@ -11,12 +11,22 @@
 // band that touches or crosses itself or another or lies inside one, an ID or a colour of two
 // bands, a place of a stick that its lattice lacks or whose points are no neighbours or stand the
 // farther first, an empty place that holds a stick, a row asked of sticks that are no row of
-// squares or a longer one, sticks whose pieces the count of squares does not read, a box that
-// lacks the count or stands beside a count past its greatest number — may still match it.
+// squares or a longer one, sticks whose pieces the count of squares does not read, a text to
+// reach that is the scene's own or of other symbols, an ID or a sum that two sums of a box have, a
+// box of which one stick moved makes no thing or two, a box that lacks the count or stands beside a
+// count past its greatest number — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength } from "../line/things.js";
 import { bandColors, looks, maxBands, maxCorners, maxPegs, minCorners, minPegs } from "./bands.js";
+import {
+  maxSymbols,
+  placeNames,
+  sumPattern,
+  symbolPattern,
+  symbolPlacePattern,
+  textPattern,
+} from "./digits.js";
 import { maxOut, maxSide } from "./paper.js";
 import {
   maxCoordinate,
@@ -32,7 +42,7 @@ import { counts, maxBox, maxNumber, minBox, minNumber, operationNames } from "./
 import { maxPlaces, maxRow, minRow, placePattern } from "./sticks.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.3";
+export const version = "1.4";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -51,9 +61,10 @@ const operations: Readonly<Record<(typeof operationNames)[number], string>> = {
   keep: "A tap on the empty copy keeps the pieces shaded as a copy and lets them go, and a tap on a copy lets it go; the scene plays pick; no parameters.",
   check:
     "A move lays the sides and the square corners of the bands it names, in place of any laid before, and lets go the very bands laid; the scene has bands, and no goal of triangles; no parameters.",
-  lay: "A tap on an empty place lays a stick there, which stays; the scene has empty places; no parameters.",
+  lay: "A tap on an empty place lays a stick there, which stays; the scene has empty places, or a text, whose every place with no stick is one; no parameters.",
+  move: "A stick of a digit is lifted and put on a place with no stick of the same number, the digits that stand side by side; the scene has a text; no parameters.",
   choose:
-    "A tap on a number of Pip's box chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
+    "A tap on a thing of Pip's box chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
 };
 
 /**
@@ -126,6 +137,41 @@ const counting = (description: string, form: Schema): Schema => ({
     unevaluatedProperties: false,
   },
 });
+
+/** The goal as a member named in a condition: one that asks what its one member names. */
+const asking = (name: string): Schema => ({
+  goal: {
+    description: `The goal, ${name}.`,
+    properties: named("member", name),
+    required: [name],
+    unevaluatedProperties: false,
+  },
+});
+
+/** The scene's text as a member named in a condition, by a pattern. */
+const texted = (description: string, pattern: string): Schema => ({
+  text: { description, type: "string", pattern },
+});
+
+/** Pip's box as a member named in a condition: one that holds a number, or a thing that is none. */
+const boxed = (description: string, holds: "number" | "sum"): Schema => {
+  const number: Schema = { description: "A number.", type: "integer" };
+  const sum: Schema = { description: "A thing that is no number.", not: number };
+  return { box: { description, contains: holds === "number" ? number : sum } };
+};
+
+/** The condition that a scene plays no such operation. */
+const playsNo = (operation: string): Schema => ({
+  description: `No operation ${operation}.`,
+  not: {
+    description: `The operation ${operation}.`,
+    properties: playing(operation),
+    required: ["operations"],
+  },
+});
+
+/** A place of a symbol of a text, by its part. */
+const symbolPlace = (description: string): Schema => ref(description, "symbolPlace");
 
 /**
  * What an operation needs, which the schema says by a not: the operation among the scene's, with
@@ -314,14 +360,44 @@ export function dotsSchema(): Schema {
         unevaluatedProperties: false,
       },
       ...latticeMembers,
+      text: ref(
+        "A text of digits and signs in place of every other way to draw, each symbol laid with sticks as a digital clock draws it, one after the other. A symbol is the part \"s<n>\" by its place in the text from 1, and a place of a stick in it \"s<n>:<place>\": a digit's top, upper-left, upper-right, middle, lower-left, lower-right and bottom; a plus's across and upright; a minus's across; an equals's upper and lower.",
+        "text",
+      ),
       box: {
         description:
-          "Pip's box: the numbers a learner chooses among, in the order the box shows them, each once. With a goal, it holds the count.",
+          "Pip's box: the things a learner chooses among, in the order the box shows them, each once: numbers, or sums beside a text that is a sum. With a count, it holds the count; with one stick moved, the one thing that it makes.",
         type: "array",
-        items: ref("A number of the box.", "number"),
         minItems: minBox,
         maxItems: maxBox,
         uniqueItems: true,
+        oneOf: [
+          {
+            description: "A box of numbers.",
+            type: "array",
+            items: ref("A number of the box.", "number"),
+          },
+          {
+            description: "A box of sums.",
+            type: "array",
+            items: {
+              description: 'A sum of the box: its part is "box-<id>".',
+              type: "object",
+              properties: {
+                id: ref("The sum's ID, its own in the box.", "thing"),
+                sum: {
+                  description:
+                    "The sum, its own in the box: a text with its =, true or not, as an option of a task gives it with its spaces left out.",
+                  type: "string",
+                  pattern: sumPattern,
+                  maxLength: maxSymbols,
+                },
+              },
+              required: ["id", "sum"],
+              unevaluatedProperties: false,
+            },
+          },
+        ],
       },
       operations: {
         description: "The operations the scene plays, by their names; none where it plays none.",
@@ -336,7 +412,7 @@ export function dotsSchema(): Schema {
       },
       goal: {
         description:
-          "The goal: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since. A state meets it where the number chosen is the count, where the copies kept are every figure of the shape and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other.",
+          "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure of the shape and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved or a text to reach.",
         type: "object",
         properties: {
           count: {
@@ -345,7 +421,7 @@ export function dotsSchema(): Schema {
             properties: {
               of: {
                 description:
-                  "Figures of a shape, a triangle never on a scene of sticks; or sticks, on a scene of sticks alone.",
+                  "Figures of a shape, a triangle never on a scene of sticks and none on a text; or sticks, on a scene of sticks or on a text alone.",
                 enum: [...counts],
               },
               in: {
@@ -362,6 +438,25 @@ export function dotsSchema(): Schema {
               },
             },
             required: ["of"],
+            unevaluatedProperties: false,
+          },
+          "move-one": {
+            description:
+              "Which thing of the box one stick moved makes, of the text as given: a number of a text of digits alone, a sum that is true of a sum. The stick moves within one number, as the operation move has it. Every stick is tried in every empty place of every symbol: the box holds one thing so made and no more, and a stick moved within one number makes it. A state meets the goal where that thing is chosen. No members.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
+          reach: {
+            description:
+              "The fewest sticks moved and laid that make the text read as another. A state meets the goal where its sticks read as that text, however many were moved.",
+            type: "object",
+            properties: {
+              text: ref(
+                "The text to reach: a digit for each digit of the scene's text and each sign as it is, and not the scene's own.",
+                "text",
+              ),
+            },
+            required: ["text"],
             unevaluatedProperties: false,
           },
         },
@@ -392,6 +487,11 @@ export function dotsSchema(): Schema {
         description: "Bands or sticks on a lattice.",
         properties: named("member", "lattice"),
         required: ["lattice"],
+      },
+      {
+        description: "A text of digits and signs.",
+        properties: named("member", "text"),
+        required: ["text"],
       },
     ],
     allOf: [
@@ -430,8 +530,25 @@ export function dotsSchema(): Schema {
       needs("check", "The operation check needs the bands, whose sides and corners it lays.", {
         scene: lacks("member", "bands"),
       }),
-      needs("lay", "The operation lay needs the empty places, on one of which it lays a stick.", {
-        scene: lacks("member", "empty"),
+      never(
+        "The operation pick needs the pieces of a drawing or of a sheet: a text has none.",
+        "The operation pick on a text.",
+        { ...named("member", "text"), ...playing("pick") },
+      ),
+      needs(
+        "lay",
+        "The operation lay needs the empty places or a text, on a place of which it lays a stick.",
+        {
+          scene: {
+            allOf: [
+              { description: "No empty places.", ...lacks("member", "empty") },
+              { description: "No text.", ...lacks("member", "text") },
+            ],
+          },
+        },
+      ),
+      needs("move", "The operation move needs the text, a stick of whose digits it moves.", {
+        scene: lacks("member", "text"),
       }),
       never(
         "A check lays what makes a band a square: it stands beside no count of triangles.",
@@ -458,12 +575,83 @@ export function dotsSchema(): Schema {
         lacks("member", "bands"),
       ),
       never(
-        "Sticks are counted on a scene of sticks alone.",
+        "Sticks are counted on a scene of sticks or on a text alone.",
         "A count of sticks on a scene with none.",
         counting("A count of sticks.", {
           properties: counted({ of: { description: "Sticks.", const: "sticks" } }),
         }),
-        lacks("member", "sticks"),
+        {
+          allOf: [
+            { description: "No sticks.", ...lacks("member", "sticks") },
+            { description: "No text.", ...lacks("member", "text") },
+          ],
+        },
+      ),
+      never("The symbols of a text make no figure.", "A count of figures on a text.", {
+        ...named("member", "text"),
+        ...counting("A count of figures.", {
+          properties: counted({ of: { description: "A figure's shape.", enum: [...shapes] } }),
+        }),
+      }),
+      never("A row is of squares on a lattice.", "A row asked of a text.", {
+        ...named("member", "text"),
+        ...counting("A count with a row.", { required: ["row"] }),
+      }),
+      never(
+        "One stick moved is the goal of a text.",
+        "One stick moved on a scene with no text.",
+        asking("move-one"),
+        lacks("member", "text"),
+      ),
+      never(
+        "A text to reach is the goal of a text.",
+        "A text to reach on a scene with no text.",
+        asking("reach"),
+        lacks("member", "text"),
+      ),
+      never(
+        "One stick moved makes a thing of the box.",
+        "One stick moved on a scene with no box.",
+        asking("move-one"),
+        lacks("member", "box"),
+      ),
+      never(
+        "One stick moved makes a number of a text of digits alone, or a sum of a sum.",
+        "One stick moved in a text with a plus or a minus and no =.",
+        {
+          ...asking("move-one"),
+          ...texted("A text with a plus or a minus and no =.", "^[^=]*[+-][^=]*$"),
+        },
+      ),
+      never(
+        "One stick moved in a sum makes a sum of the box.",
+        "One stick moved in a sum beside a box of numbers.",
+        {
+          ...asking("move-one"),
+          ...texted("A sum, a text with its =.", "="),
+          ...boxed("A box that holds a number.", "number"),
+        },
+      ),
+      never(
+        "Sums stand in a box beside a text that is a sum.",
+        "A box of sums beside no text.",
+        boxed("A box that holds a sum.", "sum"),
+        lacks("member", "text"),
+      ),
+      never(
+        "Sums stand in a box beside a text that is a sum.",
+        "A box of sums beside a text with no =.",
+        { ...boxed("A box that holds a sum.", "sum"), ...texted("A text with no =.", "^[^=]*$") },
+      ),
+      never("A count is a number of the box.", "A box of sums beside a count.", {
+        ...boxed("A box that holds a sum.", "sum"),
+        ...counting("A count.", {}),
+      }),
+      never(
+        "A text is reached by sticks moved or laid.",
+        "A text to reach on a scene that plays neither move nor lay.",
+        asking("reach"),
+        { allOf: [playsNo("move"), playsNo("lay")] },
       ),
       never(
         "Sticks on the sides of a lattice make no triangle.",
@@ -518,6 +706,29 @@ export function dotsSchema(): Schema {
         type: "string",
         pattern: placePattern,
       },
+      text: {
+        description: `A text of at most ${maxSymbols} symbols: a number, numbers joined by + and -, or two such sides of one =, as "5+3=7". The minus is the hyphen of ASCII; no number of several digits begins with 0, and the text has no spaces.`,
+        type: "string",
+        pattern: textPattern,
+        maxLength: maxSymbols,
+      },
+      symbol: {
+        description: 'A symbol of a text, by its place in it from 1: "s1".',
+        type: "string",
+        pattern: symbolPattern,
+      },
+      symbolPlace: {
+        description:
+          'A place of a stick in a symbol of a text: the symbol, a colon and the place\'s name there, as "s1:top".',
+        type: "string",
+        pattern: symbolPlacePattern,
+      },
+      thing: {
+        description: `The ID of a sum of Pip's box: kebab-case, at most ${maxIdLength} characters.`,
+        type: "string",
+        pattern: idPattern.source,
+        maxLength: maxIdLength,
+      },
       copy: {
         description: "A copy: its pieces, by their numbers, ascending.",
         type: "array",
@@ -528,7 +739,7 @@ export function dotsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a number of the box; or bands checked.",
+          "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; or a stick of a text moved.",
         oneOf: [
           {
             description: "A tap on a piece: it is shaded, and a shaded one let go.",
@@ -574,13 +785,41 @@ export function dotsSchema(): Schema {
           {
             description: "A tap on an empty place: a stick is laid there, and stays.",
             type: "object",
-            properties: { lay: ref("The place.", "place") },
+            properties: {
+              lay: {
+                description: "The place: of a lattice, or of a symbol of a text.",
+                anyOf: [ref("A place of a lattice.", "place"), symbolPlace("A place of a symbol.")],
+              },
+            },
             required: ["lay"],
           },
           {
-            description: "A tap on a number of the box: it is chosen, and the one chosen let go.",
+            description:
+              "A stick of a text lifted and put on a place with no stick of the same number.",
             type: "object",
-            properties: { choose: ref("The number.", "number") },
+            properties: {
+              move: {
+                description: "The stick's two places.",
+                type: "object",
+                properties: {
+                  from: symbolPlace("The place the stick is lifted from."),
+                  to: symbolPlace("The place it is put on."),
+                },
+                required: ["from", "to"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["move"],
+          },
+          {
+            description: "A tap on a thing of the box: it is chosen, and the one chosen let go.",
+            type: "object",
+            properties: {
+              choose: {
+                description: "The thing: a number, or a sum by its ID.",
+                anyOf: [ref("A number.", "number"), ref("A sum's ID.", "thing")],
+              },
+            },
             required: ["choose"],
           },
         ],
@@ -620,13 +859,56 @@ export function dotsSchema(): Schema {
             maxItems: maxPlaces,
             uniqueItems: true,
           },
+          symbols: {
+            description:
+              "On a text that plays lay or move, each symbol's places that hold a stick, by their names in the order of their UTF-16 code units; a symbol of none is empty.",
+            type: "object",
+            propertyNames: ref("A symbol of the text.", "symbol"),
+            additionalProperties: {
+              description: "The places of the symbol that hold a stick.",
+              type: "array",
+              items: { description: "A place, by its name in the symbol.", enum: [...placeNames] },
+              maxItems: placeNames.length,
+              uniqueItems: true,
+            },
+            maxProperties: maxSymbols,
+          },
+          moves: {
+            description:
+              "On a text that plays lay or move, how many sticks were moved and laid since the scene as given, so that a text made in two moves is another state than the same made in one.",
+            type: "integer",
+            minimum: 0,
+            maximum: Number.MAX_SAFE_INTEGER,
+          },
           chosen: {
-            description: "On a scene that plays choose, the number chosen, or null where none is.",
-            anyOf: [ref("The number.", "number"), { description: "None.", type: "null" }],
+            description:
+              "On a scene that plays choose, the thing chosen, a number or a sum by its ID, or null where none is.",
+            anyOf: [
+              ref("The number.", "number"),
+              ref("The sum's ID.", "thing"),
+              { description: "None.", type: "null" },
+            ],
           },
         },
       },
-      key: searchKeySchema,
+      key: {
+        description:
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, that thing's part of Pip's box.",
+        oneOf: [
+          ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,
+          {
+            description: "The part of Pip's box that one stick moved makes, the one ID of the key.",
+            type: "array",
+            items: {
+              description: 'A part of the box, "box-<number>" or "box-<id>".',
+              type: "string",
+              pattern: `^box-(0|[1-9]|1[0-9]|20|${idPattern.source.slice(1, -1)})$`,
+            },
+            minItems: 1,
+            maxItems: 1,
+          },
+        ],
+      },
     },
   };
 }

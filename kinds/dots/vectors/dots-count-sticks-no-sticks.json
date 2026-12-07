@@ -18,7 +18,7 @@
     "errors": [
       {
         "path": "/goal/count/of",
-        "message": "the scene's sticks, which a lattice holds"
+        "message": "the scene's sticks, which a lattice or a text holds"
       }
     ]
   }

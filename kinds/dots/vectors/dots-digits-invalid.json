@@ -1,0 +1,17 @@
+{
+  "description": "A text that is none: two signs side by side. So is one that begins or ends with a sign, has two of =, a number of several digits that begins with 0, a space, the minus sign in place of the hyphen, or more than eight symbols.",
+  "scene": {
+    "text": "5+=3"
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/text",
+        "message": "a text of 1 to 8 symbols: a number, or numbers joined by + and - with at most one =, as \"5+3=7\""
+      }
+    ]
+  }
+}

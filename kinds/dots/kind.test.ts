@@ -283,7 +283,7 @@ describe("the reading", () => {
     ]);
     expect(errorsOf({ ...key, goal: "count" })).toEqual([{ path: "/goal", message: "an object" }]);
     expect(errorsOf({ ...key, goal: {} })).toEqual([
-      { path: "/goal", message: 'the member "count" is missing' },
+      { path: "/goal", message: 'one member: "count", "move-one", "reach"' },
     ]);
     expect(errorsOf({ ...key, goal: { count: {} } })).toEqual([
       { path: "/goal/count", message: 'the member "of" is missing' },
@@ -1352,8 +1352,10 @@ describe("the schema", () => {
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
-    for (const k of [0, 6, 24, "unreachable"] as Json[]) expect(keyValid(k)).toBe(true);
-    for (const k of [-1, 1.5, "untold", ["box-6"]] as Json[]) {
+    for (const k of [0, 6, 24, "unreachable", ["box-6"]] as Json[]) {
+      expect(keyValid(k), JSON.stringify(k)).toBe(true);
+    }
+    for (const k of [-1, 1.5, "untold", ["piece-6"], ["box-6", "box-7"]] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(false);
     }
   });

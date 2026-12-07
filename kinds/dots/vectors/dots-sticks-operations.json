@@ -32,7 +32,7 @@
       },
       {
         "path": "/operations/lay",
-        "message": "the scene's empty places, on one of which the operation lays a stick"
+        "message": "the scene's empty places or its text, on a place of which the operation lays"
       }
     ]
   }

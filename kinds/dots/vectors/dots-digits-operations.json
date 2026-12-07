@@ -1,0 +1,20 @@
+{
+  "description": "A text has no piece: the operation pick is refused, as keep and check are.",
+  "scene": {
+    "text": "5",
+    "operations": {
+      "pick": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/pick",
+        "message": "the pieces of a drawing or of a sheet of paper: a scene of digits has none"
+      }
+    ]
+  }
+}

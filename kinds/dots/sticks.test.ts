@@ -415,7 +415,7 @@ describe("a scene of sticks", () => {
 
   test("holds its operations to what it draws", () => {
     const pieces = "the pieces of a drawing or of a sheet of paper: a scene of sticks has none";
-    const lay = "the scene's empty places, on one of which the operation lays a stick";
+    const lay = "the scene's empty places or its text, on a place of which the operation lays";
     expect(errorsOf({ ...riddle, operations: { pick: {}, keep: {}, check: {} } })).toEqual([
       { path: "/operations/pick", message: pieces },
       { path: "/operations/keep", message: pieces },
@@ -431,7 +431,7 @@ describe("a scene of sticks", () => {
     ).toEqual([{ path: "/operations/lay", message: lay }]);
     const { box: __, ...boxless } = riddle;
     expect(errorsOf(boxless)).toEqual([
-      { path: "/operations/choose", message: "the scene's box, whose numbers the operation takes" },
+      { path: "/operations/choose", message: "the scene's box, whose things the operation takes" },
     ]);
   });
 
@@ -463,7 +463,10 @@ describe("a scene of sticks", () => {
       { path: "/goal/count/rows", message: "no member of this name is allowed here" },
     ]);
     // Sticks are counted on a scene of sticks alone.
-    const sticks = { path: "/goal/count/of", message: "the scene's sticks, which a lattice holds" };
+    const sticks = {
+      path: "/goal/count/of",
+      message: "the scene's sticks, which a lattice or a text holds",
+    };
     expect(errorsOf({ paper: { across: 2, down: 1 }, goal: { count: { of: "sticks" } } })).toEqual([
       sticks,
     ]);

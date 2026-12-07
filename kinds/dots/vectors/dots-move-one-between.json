@@ -1,0 +1,34 @@
+{
+  "description": "A sum whose one true sum of the box only a stick carried from one number to another makes: the lower left stick of the 8 put at the upper left of the 3 makes 0+9=9. The scene's own move keeps a stick within its number, so no learner makes it, and the scene is refused.",
+  "scene": {
+    "text": "0+3=8",
+    "box": [
+      {
+        "id": "s1",
+        "sum": "0+9=9"
+      },
+      {
+        "id": "s2",
+        "sum": "0+3=3"
+      }
+    ],
+    "operations": {
+      "move": {},
+      "choose": {}
+    },
+    "goal": {
+      "move-one": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/move-one",
+        "message": "a thing a stick moved within one number makes: only a stick carried to another number makes 0+9=9"
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "description": "One stick moved is the goal of a text: on sticks on a lattice it is refused, as a text to reach is.",
+  "scene": {
+    "lattice": {
+      "across": 2,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0"],
+    "box": [1, 2],
+    "goal": {
+      "move-one": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/move-one",
+        "message": "the scene's text, a stick of which the goal moves"
+      }
+    ]
+  }
+}

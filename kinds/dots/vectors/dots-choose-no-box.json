@@ -20,7 +20,7 @@
     "errors": [
       {
         "path": "/operations/choose",
-        "message": "the scene's box, whose numbers the operation takes"
+        "message": "the scene's box, whose things the operation takes"
       }
     ]
   }

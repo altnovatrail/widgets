@@ -1,0 +1,105 @@
+{
+  "description": "The task nineteen-new-number: a 19 laid with sticks, one stick lifted and put somewhere else in the number. Its key, 10, and its traps laid as Pip's box. The middle stick of the 9 moved to its lower left makes a 0, the number 10. One stick moved makes a 16 too, and carried from the 9 to the top of the 1 a 75 or a 73: none is in the box, so the box holds one number made. A stick moves between the two digits, which are one number.",
+  "scene": {
+    "text": "19",
+    "box": [18, 13, 19, 17, 10],
+    "operations": {
+      "move": {},
+      "choose": {}
+    },
+    "goal": {
+      "move-one": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "symbols": {
+        "s1": ["lower-right", "upper-right"],
+        "s2": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"]
+      },
+      "moves": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s2:middle",
+            "to": "s2:lower-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "upper-right"],
+            "s2": ["bottom", "lower-left", "lower-right", "top", "upper-left", "upper-right"]
+          },
+          "moves": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "upper-right"],
+            "s2": ["bottom", "lower-left", "lower-right", "top", "upper-left", "upper-right"]
+          },
+          "moves": 1,
+          "chosen": 10
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s2:upper-right",
+            "to": "s1:top"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "top", "upper-right"],
+            "s2": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 19
+        },
+        "state": {
+          "symbols": {
+            "s1": ["lower-right", "top", "upper-right"],
+            "s2": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 1,
+          "chosen": 19
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-10"],
+    "asks": "parts",
+    "witness": {
+      "move": {
+        "from": "s2:middle",
+        "to": "s2:lower-left"
+      },
+      "text": "10"
+    }
+  }
+}
