@@ -1,7 +1,9 @@
-// The words of the dial of cycle in the interface language: the parts' labels for a screen reader
-// and the log of calls — a clock by its label or its ID with the time it shows, an hour of it, the
-// gap from an hour to the next, its two hands and its two buttons — and what a part shows of the
-// state. A clock's label is said as the scene gives it. A language it lacks falls back to English.
+// The words of the panel of cycle in the interface language: the parts' labels for a screen reader
+// and the log of calls — on a dial a clock by its label or its ID with the time it shows, an hour
+// of it, the gap from an hour to the next, its two hands and its two buttons; on a wheel a day, a
+// gap, a sheet, the peg, the buttons and a cell of the strip — and what a part shows of the state.
+// A clock's label, a day's name and a sheet's tag are said as the scene gives them. A language it
+// lacks falls back to English.
 
 import { type Time, timeText } from "../../kinds/cycle/dial.js";
 import type { Language } from "../line/text.js";
@@ -74,3 +76,71 @@ export const buttonLabel = (name: string, button: "back" | "on", lang: Language)
 /** What a clock that turns shows once turned from its start: "now 1:30". */
 export const nowLook = (time: Time, lang: Language): string =>
   `${words[lang].now} ${timeText(time)}`;
+
+// The words of the wheel of days. A day's name and a sheet's tag are the scene's, in the lesson's
+// language; the rest is the interface's.
+const wheelWords = {
+  en: {
+    sheet: "Sheet",
+    peg: "Pip's peg",
+    back: "1 day back",
+    on: "1 day on",
+    week: "7 days on",
+    day: "Day",
+    forward: "on",
+    backward: "back",
+    chosen: "chosen",
+  },
+  ru: {
+    sheet: "Листок",
+    peg: "Колышек Пипа",
+    back: "на день назад",
+    on: "на день вперёд",
+    week: "на 7 дней вперёд",
+    day: "День",
+    forward: "вперёд",
+    backward: "назад",
+    chosen: "выбран",
+  },
+} as const;
+
+/** The panel's words of a wheel that are no part's label, in a language. */
+export const wheelSaid = (lang: Language) => wheelWords[lang];
+
+/** A sheet's words: its tag, then its date where it shows one. */
+const sheetWords = (sheet: { readonly tag: string; readonly date: number | null }): string[] => [
+  sheet.tag,
+  ...(sheet.date === null ? [] : [String(sheet.date)]),
+];
+
+/** A torn-off sheet: "Sheet today, 14". */
+export const sheetLabel = (
+  sheet: { readonly tag: string; readonly date: number | null },
+  lang: Language,
+): string => `${wheelWords[lang].sheet} ${sheetWords(sheet).join(", ")}`;
+
+/** A day by its name, with the sheet beside it: "Saturday", "Saturday, today, 14". */
+export const wheelDayLabel = (
+  name: string,
+  sheet: { readonly tag: string; readonly date: number | null } | undefined,
+): string => [name, ...(sheet === undefined ? [] : sheetWords(sheet))].join(", ");
+
+/** The gap from a day to the next, by the scene's names: "Saturday–Sunday". */
+export const wheelGapLabel = (from: string, to: string): string => `${from}–${to}`;
+
+/** A button under the wheel: "1 day on". */
+export const wheelButtonLabel = (button: "back" | "on" | "week", lang: Language): string =>
+  wheelWords[lang][button];
+
+/** A cell of the strip: "Day 3 on, Monday", "Day 2 back, Friday, 9". */
+export function countLabel(
+  count: number,
+  on: boolean,
+  name: string,
+  date: number | null,
+  lang: Language,
+): string {
+  const w = wheelWords[lang];
+  const day = `${w.day} ${count} ${on ? w.forward : w.backward}`;
+  return [day, name, ...(date === null ? [] : [String(date)])].join(", ");
+}

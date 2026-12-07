@@ -1,8 +1,9 @@
-// What the Node tests of the drawing of cycle share: the scene vectors of a dial the kind reads,
-// with the states their sequences reach, a scene by its vector's name, a scene of the tests' own,
-// and the widths a panel is tried at.
+// What the Node tests of the drawing of cycle share: the scene vectors of a dial and of a wheel the
+// kind reads, with the states their sequences reach, a scene by its vector's name, a scene of the
+// tests' own, and the widths a panel is tried at.
 import { cycle } from "../../kinds/cycle/index.ts";
 import { type DialScene, onPage, onWheel, type Scene } from "../../kinds/cycle/kind.ts";
+import type { WheelScene } from "../../kinds/cycle/wheelScene.ts";
 import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
 
 /** The widths every vector is laid at: the phone's panel, a phone's whole width and the test host's. */
@@ -12,16 +13,29 @@ const folder = new URL("../../kinds/cycle/vectors/", import.meta.url);
 
 const onDial = (scene: Scene): scene is DialScene => !onWheel(scene) && !onPage(scene);
 
+const all = vectorsOf(folder, cycle);
+
 /** Every vector of a dial, with the states its sequences reach. */
-export const vectors = vectorsOf(folder, cycle).flatMap(({ file, scene, states }) =>
+export const vectors = all.flatMap(({ file, scene, states }) =>
   onDial(scene) ? [{ file, scene, states }] : [],
+);
+
+/** Every vector of a wheel, with the states its sequences reach. */
+export const wheels = all.flatMap(({ file, scene, states }) =>
+  onWheel(scene) ? [{ file, scene, states }] : [],
 );
 
 /** The scene of a vector, by its file's name without the extension. */
 export const named = (file: string): DialScene => namedIn(vectors, file);
 
+/** The scene of a wheel's vector, by its file's name without the extension. */
+export const namedWheel = (file: string): WheelScene => namedIn(wheels, file);
+
 /** A dial of the tests' own, read by the kind. */
 export const dialOf = (input: unknown): DialScene => readBy(cycle, input) as DialScene;
+
+/** A wheel of the tests' own, read by the kind. */
+export const wheelOf = (input: unknown): WheelScene => readBy(cycle, input) as WheelScene;
 
 export { overlap, within } from "../boxes.fixture.ts";
 // The test host's reading of an outline, as the panel of dots holds its parts to it.

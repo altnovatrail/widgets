@@ -1,0 +1,207 @@
+// What a state of a wheel shows on the panel of cycle, worked out with no DOM and moving no day,
+// gap, sheet or button: Pip's peg beside the day it stands on, and its start faded once it has
+// hopped; each hop's number written out from the wheel beside the gap it crossed, the days it lies
+// from today, on a ring of its lap — 1 to 7 on the first, 8 to 14 on the second, past them on the
+// third —, a hop that lands on today drawn and not numbered; the strip of the days counted, a cell
+// for each day from today to the peg, either way, with the day's short name and its count, or its
+// date where the wheel writes dates; the day chosen ringed; and every part with what it shows.
+
+import {
+  countPart,
+  type Day,
+  dateAt,
+  dayAfter,
+  dayOf,
+  landings,
+  pegPart,
+  toToday,
+} from "../../kinds/cycle/wheel.js";
+import { dayChosen, pegOf } from "../../kinds/cycle/wheelPlay.js";
+import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
+import { reckon } from "../cards/picture.js";
+import type { Box } from "../frame.js";
+import { circle, type Drawn, rect, words } from "../line/shapes.js";
+import type { StagePart } from "../panel.js";
+import { countLabel, type Language, wheelSaid } from "./text.js";
+import {
+  gapCrossed,
+  hopBox,
+  laidDay,
+  pegBox,
+  STRIP_CELLS,
+  type WheelLayout,
+  wheelButtonParts,
+  wheelParts,
+} from "./wheel.js";
+
+/** What a state holds, as the kind reads it: the peg's days from its start, and the day chosen. */
+export interface WheelHeld {
+  readonly hops: number;
+  readonly chosen: string | null;
+}
+
+export const wheelHeldOf = (scene: WheelScene, state: unknown): WheelHeld => ({
+  hops: pegOf(scene, state),
+  chosen: dayChosen(scene, state),
+});
+
+/** How far the ring round the day chosen lies out from its pill, on the brief's wheel. */
+const CHOSEN_OUT = 3;
+
+/** A hop's number, the ring it is written on and its box, beside the gap it crossed. */
+export interface HopLaid {
+  readonly count: number;
+  readonly gap: string;
+  readonly ring: number;
+  readonly box: Box;
+}
+
+/**
+ * The numbers of the hops a state has made, its first hop's first: each the days its landing lies
+ * from today, either way, on the ring of its lap; none for a hop that lands on today.
+ */
+export function hopsLaid(scene: WheelScene, l: WheelLayout, held: WheelHeld): HopLaid[] {
+  const { wheel } = scene;
+  const to = toToday(wheel);
+  const step = held.hops < 0 ? -1 : 1;
+  return landings(wheel, wheel.start, held.hops).flatMap((landing, i) => {
+    const count = Math.abs(step * (i + 1) - to);
+    if (count === 0) return [];
+    const gap = gapCrossed(scene, l, landing, step > 0);
+    const ring = Math.min(Math.ceil(count / 7), l.rings.length) - 1;
+    const box = hopBox(l.centre, l.rings[ring] as number, gap.angle, String(count), l.hopSize);
+    return [{ count, gap: gap.from, ring, box }];
+  });
+}
+
+/** A cell of the strip: its count from today, the way, the day and its date where the wheel writes dates. */
+export interface CellLaid {
+  readonly count: number;
+  readonly on: boolean;
+  readonly day: string;
+  readonly date: number | null;
+  readonly box: Box;
+}
+
+/**
+ * The strip's cells: one for each day from today to the day the peg stands on, the way it lies
+ * from today, at most the strip's twenty — a peg that starts tomorrow and hops on twenty days
+ * stands a day past them, its number on the third ring alone —; none before the peg has hopped,
+ * so a peg on the sheet of yesterday or tomorrow counts nothing until it moves.
+ */
+export function cellsLaid(scene: WheelScene, l: WheelLayout, held: WheelHeld): CellLaid[] {
+  if (scene.hop === null || l.cells.length === 0 || held.hops === 0) return [];
+  const { wheel } = scene;
+  const to = toToday(wheel);
+  const away = held.hops - to;
+  const on = away > 0;
+  const count = Math.min(Math.abs(away), STRIP_CELLS);
+  return Array.from({ length: count }, (_, i) => {
+    const n = i + 1;
+    const days = on ? n : -n;
+    return {
+      count: n,
+      on,
+      day: dayAfter(wheel, wheel.today, days),
+      date: wheel.dates ? dateAt(wheel, to + days) : null,
+      box: l.cells[i] as Box,
+    };
+  });
+}
+
+/** A cell's figures: its frame, the day's short name and, under it, its count or its date. */
+function cellFigures(scene: WheelScene, cell: CellLaid): Drawn[] {
+  const { box } = cell;
+  const short = (dayOf(scene.wheel, cell.day) as Day).short;
+  const name = Math.min(10, (box.width - 4) / reckon(short));
+  const number = cell.date ?? (scene.wheel.dates ? null : cell.count);
+  const x = box.x + box.width / 2;
+  return [
+    rect("count", box.x + 1, box.y + 1, box.width - 2, box.height - 2, 4),
+    words("count-day", x, box.y + box.height * 0.3, name, short),
+    ...(number === null
+      ? []
+      : [
+          words(
+            "count-number",
+            x,
+            box.y + box.height * 0.7,
+            Math.min(12, box.width / 2),
+            `${number}`,
+          ),
+        ]),
+  ];
+}
+
+/** The ring round the day chosen, out from its pill. */
+function chosenRing(l: WheelLayout, day: string): Drawn {
+  const box = laidDay(l, day).box;
+  const out = CHOSEN_OUT * l.scale;
+  const [x, y] = [box.x - out, box.y - out];
+  return rect("chosen", x, y, box.width + 2 * out, box.height + 2 * out, box.height / 2 + out);
+}
+
+/**
+ * What a state lays over the layout, in the order it is drawn: the ring round the day chosen; the
+ * start's peg faded where the peg has hopped; the hops' numbers; the peg, and its date where the
+ * wheel writes dates; the strip's cells.
+ */
+export function wheelLaid(scene: WheelScene, l: WheelLayout, held: WheelHeld): Drawn[] {
+  const { wheel } = scene;
+  const chosen = held.chosen === null ? [] : [chosenRing(l, held.chosen)];
+  const r = l.peg.across / 2;
+  const startPeg = laidDay(l, wheel.start).peg;
+  const faded = held.hops === 0 ? [] : [circle("peg start", startPeg.x, startPeg.y, r)];
+  const numbers = hopsLaid(scene, l, held).map((hop) =>
+    words(
+      "hop",
+      hop.box.x + hop.box.width / 2,
+      hop.box.y + hop.box.height / 2,
+      l.hopSize,
+      `${hop.count}`,
+    ),
+  );
+  const at = laidDay(l, dayAfter(wheel, wheel.start, held.hops)).peg;
+  const date = wheel.dates ? dateAt(wheel, held.hops) : null;
+  const peg = [
+    circle("peg", at.x, at.y, r),
+    ...(date === null ? [] : [words("peg-date", at.x, at.y, l.peg.date, `${date}`)]),
+  ];
+  const cells = cellsLaid(scene, l, held).flatMap((cell) => cellFigures(scene, cell));
+  return [...chosen, ...faded, ...numbers, ...peg, ...cells];
+}
+
+/**
+ * Every part with what it shows of the state: the days, "chosen" on the one chosen; the gaps; the
+ * sheets; the peg, the day it stands on and its date; the buttons; the strip's cells.
+ */
+export function wheelShownParts(
+  scene: WheelScene,
+  l: WheelLayout,
+  held: WheelHeld,
+  lang: Language,
+): StagePart[] {
+  const { wheel } = scene;
+  const on = dayAfter(wheel, wheel.start, held.hops);
+  const date = wheel.dates ? dateAt(wheel, held.hops) : null;
+  const name = (id: string) => (dayOf(wheel, id) as Day).label;
+  return [
+    ...wheelParts(scene, l, lang).map((p) => ({
+      ...p,
+      look: p.id === held.chosen ? wheelSaid(lang).chosen : "",
+    })),
+    {
+      id: pegPart,
+      label: wheelSaid(lang).peg,
+      look: [name(on), ...(date === null ? [] : [String(date)])].join(", "),
+      box: pegBox(l, on),
+    },
+    ...wheelButtonParts(l, lang).map((p) => ({ ...p, look: "" })),
+    ...cellsLaid(scene, l, held).map((cell) => ({
+      id: countPart(cell.count),
+      label: countLabel(cell.count, cell.on, name(cell.day), cell.date, lang),
+      look: "",
+      box: cell.box,
+    })),
+  ];
+}

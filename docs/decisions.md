@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R170.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R171.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3900,3 +3900,24 @@
 - five clocks in a line on a phone — 52 CSS px across, numbers a child cannot read.
 
 — *Consequence:* `drawing/cycle/layout.ts`; `drawing/cycle/showing.ts`; `drawing/cycle/text.ts`; `drawing/cycle/layout.test.ts`; `drawing/cycle/showing.test.ts`; `drawing/cycle/vectors.fixture.ts`; `drawing/line/layout.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The drawing of the wheel of days of `cycle`
+
+**R170. What a wheel of `cycle` lays on its panel is worked out with no DOM in `drawing/cycle/` — `wheel.ts`, `wheelShowing.ts`, the words in `text.ts` — from the scene, the width and the state, beside the dial's and on its helpers: the seven days as pills round a ring at the brief's sizes, all of it smaller by one share where the panel does not hold it with its sheets and three rings of numbers; a sheet outside its day, the sheet asked in the corner across the wheel from it; the peg inside the ring by its day, drawn on every wheel. The room of the buttons and of the strip's twenty cells is kept where the scene plays `hop` or asks a day, the buttons drawn where it plays `hop` alone. A hop's number is the days its landing lies from today, either way, written beside the gap it crossed on the ring of its lap — 1 to 7, 8 to 14, from 15 —, none on a landing on today; the strip lays, once the peg has hopped, a cell for each day from today to it, the way it lies, at most twenty, its date in place of its count where the wheel writes dates.**
+
+- **Back.** A peg hopped back is numbered back from today, as `before` counts, and the strip runs back from today, its cells "Day 2 back"; a hop the wrong way, as the fork's back from yesterday, is numbered and laid alike, so the child sees how far from today it went.
+- **The third ring** takes 15 to 21: a goal counts 20 days at most, but a peg that starts on tomorrow's sheet and hops 20 on lands 21 days from today, and its number is written; the strip stops at twenty, the most a goal counts and the parts the kind names.
+- **The rings** are 19 CSS px apart, not the 14 that numbers 11 high would need side by side: on a gap that points slantwise, two-digit numbers of one gap on neighbouring rings would otherwise overlap.
+
+— *Why:* spec's brief of the lesson on days of the week numbers the hops "from today", so a hop that only reaches today is drawn and not numbered, and writes "the first lap's 1 to 7" and "the second lap's 8, 9, 10" on rings farther out; a lap is seven days from today, so the ring follows the number, and the third ring is the same rule for the counts past 14 that `cycle-wheel-reach` and a task of 16 days reach. The brief does not say how a count back is drawn: the topic's tasks of days before today count back, and a number that says how far from today the peg stands is the one rule for both ways and for the fork's wrong way. The brief's wheel 220 across with a sheet 40 wide outside a day at its side, and three rings of numbers, passes a phone's panel of 298, so the wheel is laid smaller as a whole, as the dial lays a line it cannot hold, never with a sheet pushed over a day; its pills stay a finger's target. The room is kept as the dial keeps the buttons' room, by what the steps share — the goal's day or the hop —, so the key's steps of the pen, laid with no `hop`, place every day where step 4 does; the brief draws the buttons from step 4 alone. The sheet asked stands by no day, and in the corner away from the sheet it is counted from it cannot be read as standing beside one. The strip with dates writes the date the hop reaches, which a count of dates on sheets reads, and a cell of 28 by 32 holds the short name and one number. The peg is drawn on every wheel because the scene always has its start, and the key's steps of the pen show it where Pip stands.
+
+— *Rejected:*
+- a hop's number counted from the peg's start — the brief counts from today, and on a sheet of yesterday the first hop would read 1 where it is no day after today;
+- the third ring left out, a count past 14 written on the second — two numbers on one gap and ring;
+- a strip of twenty-one cells — a third line on a phone for a count past every goal;
+- the count and the date both in a cell — three lines in a cell of 32;
+- the sheet pushed within the panel over its neighbour's room, the wheel at the brief's size — a sheet over a gap's frame would take a hop's mark;
+- the room kept by a member of the scene, as `line`'s `notebook` — the goal or the hop says it already, as for the dial;
+- the peg drawn only where the scene plays `hop` — the key's steps of the pen would lose where Pip stands.
+
+— *Consequence:* `drawing/cycle/wheel.ts`; `drawing/cycle/wheelShowing.ts`; `drawing/cycle/text.ts`; `drawing/cycle/wheel.test.ts`; `drawing/cycle/wheelShowing.test.ts`; `drawing/cycle/vectors.fixture.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
