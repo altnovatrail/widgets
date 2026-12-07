@@ -96,42 +96,66 @@ export interface CopiesLaid {
   readonly bottom: number;
 }
 
+/** How copies of the sheet are spaced: a copy's cell at most, its letter's room, and the gaps. */
+export interface CopySpacing {
+  readonly cell: number;
+  readonly letter: number;
+  /** How far a copy's box stands out of the copy and its letter's room. */
+  readonly pad: number;
+  /** The room between two boxes of a line, and between two lines. */
+  readonly gap: number;
+  readonly line: number;
+}
+
+/** A copy of the sheet where it lies: what it shows, its own box, each cell's square, its part's box. */
+export interface Copy<T> {
+  readonly of: T;
+  readonly copy: Box;
+  readonly cells: readonly Box[];
+  readonly box: Box;
+}
+
+/** Copies of the sheet laid apart, with their cell, their letter's room and where their room ends. */
+export interface Copies<T> {
+  readonly cell: number;
+  readonly letter: number;
+  readonly copies: readonly Copy<T>[];
+  readonly bottom: number;
+}
+
 /**
- * The copies laid on a panel of a width from a height down, within a room: as many copies on a
- * line as the room holds, the lines as even as that many lines allow — four copies two and two,
- * five three and two —, each line centred; a copy's cell smaller than the device's only where
- * one copy would pass the room.
+ * Small copies of the sheet laid on a panel of a width from a height down, within a room: as many
+ * on a line as the room holds, the lines as even as that many lines allow — four copies two and
+ * two, five three and two —, each line centred; a copy's cell smaller than the spacing's only
+ * where one copy would pass the room.
  */
-export function copiesLayout(
-  cuts: readonly OptionCut[],
+export function copiesOf<T>(
+  items: readonly T[],
   sheet: Pick<Sheet, "rows" | "cols">,
   width: number,
   top: number,
   room: number,
-  on: Device,
-): CopiesLaid {
-  const { letter } = COPY_SIZES[on];
-  const cell = Math.max(
-    1,
-    Math.min(COPY_SIZES[on].cell, Math.floor((room - 2 * COPY_PAD) / sheet.cols)),
-  );
+  spacing: CopySpacing,
+): Copies<T> {
+  const { letter, pad, gap } = spacing;
+  const cell = Math.max(1, Math.min(spacing.cell, Math.floor((room - 2 * pad) / sheet.cols)));
   const [wide, tall] = [sheet.cols * cell, sheet.rows * cell];
-  const boxWidth = wide + 2 * COPY_PAD;
-  const boxHeight = tall + letter + 2 * COPY_PAD;
-  const fits = Math.max(1, Math.floor((room + COPY_GAP) / (boxWidth + COPY_GAP)));
-  const lines = Math.ceil(cuts.length / fits);
-  const each = Math.ceil(cuts.length / Math.max(1, lines));
-  const copies = cuts.map((laid, i): LaidCopy => {
+  const boxWidth = wide + 2 * pad;
+  const boxHeight = tall + letter + 2 * pad;
+  const fits = Math.max(1, Math.floor((room + gap) / (boxWidth + gap)));
+  const lines = Math.ceil(items.length / fits);
+  const each = Math.ceil(items.length / Math.max(1, lines));
+  const copies = items.map((of, i): Copy<T> => {
     const [line, at] = [Math.floor(i / each), i % each];
-    const inLine = Math.min(each, cuts.length - line * each);
-    const left = Math.floor((width - (inLine * boxWidth + (inLine - 1) * COPY_GAP)) / 2);
+    const inLine = Math.min(each, items.length - line * each);
+    const left = Math.floor((width - (inLine * boxWidth + (inLine - 1) * gap)) / 2);
     const box: Box = {
-      x: left + at * (boxWidth + COPY_GAP),
-      y: top + line * (boxHeight + COPY_LINE_GAP),
+      x: left + at * (boxWidth + gap),
+      y: top + line * (boxHeight + spacing.line),
       width: boxWidth,
       height: boxHeight,
     };
-    const copy: Box = { x: box.x + COPY_PAD, y: box.y + COPY_PAD, width: wide, height: tall };
+    const copy: Box = { x: box.x + pad, y: box.y + pad, width: wide, height: tall };
     const cells = Array.from(
       { length: sheet.rows * sheet.cols },
       (_, c): Box => ({
@@ -141,10 +165,27 @@ export function copiesLayout(
         height: cell,
       }),
     );
-    return { cut: laid, copy, cells, box };
+    return { of, copy, cells, box };
   });
-  const bottom = lines === 0 ? top : top + lines * boxHeight + (lines - 1) * COPY_LINE_GAP;
+  const bottom = lines === 0 ? top : top + lines * boxHeight + (lines - 1) * spacing.line;
   return { cell, letter, copies, bottom };
+}
+
+/**
+ * The copies of the options' cuts laid on a panel of a width from a height down, within a room,
+ * at the device's sizes and the gaps that keep a loop round one copy off its neighbour.
+ */
+export function copiesLayout(
+  cuts: readonly OptionCut[],
+  sheet: Pick<Sheet, "rows" | "cols">,
+  width: number,
+  top: number,
+  room: number,
+  on: Device,
+): CopiesLaid {
+  const spacing = { ...COPY_SIZES[on], pad: COPY_PAD, gap: COPY_GAP, line: COPY_LINE_GAP };
+  const laid = copiesOf(cuts, sheet, width, top, room, spacing);
+  return { ...laid, copies: laid.copies.map(({ of, ...rest }) => ({ cut: of, ...rest })) };
 }
 
 /** How many tones tell a copy's parts apart; a part takes the tone of its place, over again. */
@@ -235,15 +276,27 @@ export function copiesStamps(sheet: Sheet, laid: CopiesLaid): readonly Stamp[] {
   return laid.copies.flatMap(({ cells }) => thingStamps(sheet, cells, thingSide(laid.cell)));
 }
 
-/** What a state lays of the copies: the ring of the option chosen, round its box. */
-export function copiesShown(scene: Scene, state: State, laid: CopiesLaid): readonly Drawn[] {
+/** The ring of the option a state has chosen, round its box among the options' boxes. */
+export function optionRing(
+  scene: Scene,
+  state: State,
+  boxes: readonly { readonly id: string; readonly box: Box }[],
+): readonly Drawn[] {
   const chosen = scene.options === undefined ? undefined : chosenOption(scene.options, state);
-  return laid.copies.flatMap(({ cut: option, box }) => {
-    if (option.id !== chosen) return [];
+  return boxes.flatMap(({ id, box }) => {
+    if (id !== chosen) return [];
     const ring = chosenRing(box);
     return [rect("flat-chosen", ring.x, ring.y, ring.width, ring.height, ring.r)];
   });
 }
+
+/** What a state lays of the copies: the ring of the option chosen, round its box. */
+export const copiesShown = (scene: Scene, state: State, laid: CopiesLaid): readonly Drawn[] =>
+  optionRing(
+    scene,
+    state,
+    laid.copies.map(({ cut: option, box }) => ({ id: option.id, box })),
+  );
 
 /**
  * The copies' parts, in their order: each the part a key names, "option-<id>", its box its copy

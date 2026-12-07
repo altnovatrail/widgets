@@ -9,7 +9,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove } from "../../cores/search.ts";
-import { afterMove, cardAs, type Lie, upright } from "./card.ts";
+import { afterMove, cardAs, type Lie, laidCell, laidPlace, upright } from "./card.ts";
 import { cells } from "./index.ts";
 import { readSheet, type Sheet } from "./sheet.ts";
 
@@ -69,6 +69,20 @@ describe("how the card lies", () => {
     });
     expect(afterMove(afterMove(upright, { mirror: "right" }), { mirror: "left" })).toEqual(upright);
     expect(afterMove(upright, { mirror: "bottom" })).toEqual({ turn: 2, mirrored: true });
+  });
+
+  test("lays each cell, node and side where it lies now, as a drawing lays them", () => {
+    // A quarter turn of a card of 2 by 2: A1 to A2, A2 to B2, B2 to B1, B1 to A1.
+    const quarter = { turn: 1, mirrored: false };
+    expect([0, 1, 2, 3].map((cell) => laidCell(2, quarter, cell))).toEqual([1, 3, 0, 2]);
+    expect([0, 1, 2, 3].map((cell) => laidCell(2, upright, cell))).toEqual([0, 1, 2, 3]);
+    // In a mirror at the right A1 and A2 change places.
+    expect(laidCell(2, afterMove(upright, { mirror: "right" }), 0)).toBe(1);
+    // The top right corner goes to the bottom right; the middle of the top side to the right.
+    expect(laidPlace(2, quarter, "v2:h0")).toEqual([4, 4]);
+    expect(laidPlace(2, quarter, "v1:h0")).toEqual([4, 2]);
+    expect(laidPlace(2, upright, "v1:A")).toEqual([2, 1]);
+    expect(laidPlace(2, upright, "h1:2")).toEqual([3, 2]);
   });
 
   test("makes a half turn of a mirror at the side and one below", () => {
@@ -273,6 +287,17 @@ describe("the options of a card", () => {
       key: ["option-b"],
       asks: "parts",
     });
+  });
+
+  test("keep the sheet each shows, for a drawing to lay it", () => {
+    const read = cells.read(
+      scene(sunCard, { turn: 1 }, { options: [option("a", sunCard), option("b", once)] }),
+    );
+    if (!read.ok) throw new Error(JSON.stringify(read.errors));
+    expect([...(read.scene.options?.sheets?.keys() ?? [])]).toEqual(["a", "b"]);
+    expect(read.scene.options?.sheets?.get("b")?.marks.size).toBe(2);
+    const without = cells.read(scene(sunCard, { turn: 1 }));
+    expect(without.ok && without.scene.options).toBe(undefined);
   });
 
   test("refuse none or two that show the card so laid", () => {

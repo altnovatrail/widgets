@@ -46,6 +46,21 @@ function laidSide(lie: Lie, side: number): number {
   return (mirrored + lie.turn) % 4;
 }
 
+/** Where a cell of an n × n card lies as the card lies, by its index. */
+export function laidCell(n: number, lie: Lie, cell: number): number {
+  const [x, y] = laidPoint(n, lie, [2 * (cell % n) + 1, 2 * Math.floor(cell / n) + 1]);
+  return ((y - 1) / 2) * n + (x - 1) / 2;
+}
+
+/**
+ * Where a node or a side of an n × n card lies as the card lies, by its name: its point in half
+ * cells from the card's top left corner, x across and y down, a node's whole, a side's middle
+ * half way along it.
+ */
+export function laidPlace(n: number, lie: Lie, name: string): readonly [number, number] {
+  return laidPoint(n, lie, placePoint(name));
+}
+
 /** A move of the card: so many quarter turns clockwise, 1 to 3, or a mirror at an edge. */
 export type CardMove = { readonly turn: number } | { readonly mirror: Edge };
 
@@ -102,9 +117,7 @@ function picture(sheet: Sheet, lie: Lie): Picture {
   const n = sheet.cols;
   const shown = new Map<string, string>();
   for (let cell = 0; cell < n * n; cell++) {
-    const [row, col] = [Math.floor(cell / n), cell % n];
-    const [x, y] = laidPoint(n, lie, [2 * col + 1, 2 * row + 1]);
-    const to = ((y - 1) / 2) * n + (x - 1) / 2;
+    const to = laidCell(n, lie, cell);
     for (let side = 0; side < 4; side++) {
       const q = cell * 4 + side;
       const what = isQuarterHole(sheet, q) ? "hole" : quarterColor(sheet, q);

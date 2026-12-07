@@ -363,7 +363,13 @@ export function cellsKind(
   ): { goal: Scene["goal"]; options?: Options } => {
     const ids = read.map((option) => option.id);
     const sets = new Map(read.map((option) => [option.id, option.own] as const));
-    if (goalValue === undefined) return { goal: null, options: { ids, sets } };
+    const sheets = new Map(
+      read.flatMap((option) =>
+        option.sheet === undefined ? [] : [[option.id, option.sheet] as const],
+      ),
+    );
+    const shown = sheets.size === 0 ? {} : { sheets };
+    if (goalValue === undefined) return { goal: null, options: { ids, sets, ...shown } };
     const named = isObject(goalValue) ? Object.keys(goalValue) : [];
     const found = named.length === 1 ? goals.get(named[0] as string) : undefined;
     if (
@@ -477,6 +483,7 @@ export function cellsKind(
       options: {
         ids,
         sets,
+        ...shown,
         answer: {
           id: first.id,
           witness: {

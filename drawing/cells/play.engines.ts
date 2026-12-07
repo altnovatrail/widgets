@@ -31,6 +31,7 @@ import {
   stood,
   type Tab,
 } from "../play.engines.ts";
+import { MIRROR_PART, TURN_PART } from "./flatCard.ts";
 import { layTaps, piecesOf, turnSaid } from "./flatPieces.ts";
 import { arrowPart, boxArrowPart, PLAY_PART } from "./flatStrip.ts";
 import { isDrawn, isFlat, SAMPLE } from "./sample.ts";
@@ -169,7 +170,9 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * panel a cell that holds a thing tapped to choose it, the cell the piece steps to, the row of an
  * option, ▶ tapped for the strip's next arrow, an empty arrow of the strip tapped and then an
  * arrow of Pip's box to put it there, and a figure laid by taps on its piece and on a cell, and
- * lifted by a tap on one of its cells, and a side tapped to cut it. A count from an end and a piece
+ * lifted by a tap on one of its cells, a side tapped to cut it, a line of paper tapped to fold its
+ * narrower part over, ⟳ tapped once for each quarter the card turns and its mirror tapped to show it
+ * as the mirror does. A count from an end and a piece
  * laid over another no gesture makes — a lesson's fork plays them by its option, the tutor by their
  * handles —, so each is its handle's call.
  */
@@ -180,6 +183,11 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   const at = await partsOf(page);
   // A tap on an option names it by its ID alone.
   if (op === OPTION) return click(page, at.get(optionPart(String(move[op]))));
+  if (op === "card") {
+    if (inner.mirror !== undefined) return click(page, at.get(MIRROR_PART));
+    for (let i = 0; i < cardTaps(move); i++) await click(page, at.get(TURN_PART));
+    return;
+  }
   const pieces = Object.keys(scene.operations).filter(
     (o) => !["fold", "paint", "paper"].includes(o),
   );
@@ -247,6 +255,8 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     const punch = inner.punch as { cell: string } | undefined;
     if (punch !== undefined) return click(page, at.get(punch.cell));
     const fold = inner.fold as { line: string; lay: string };
+    // On the flat panel a line is a part of its own, tapped: its narrower part folds over.
+    if (isFlat(scene)) return click(page, at.get(fold.line));
     const k = Number(fold.line.slice(1));
     const [near, far] = fold.lay === "left" || fold.lay === "top" ? [k - 1, k] : [k, k - 1];
     if (fold.line.startsWith("v")) {
@@ -260,6 +270,13 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   const chosen = pieces.length > 1 || Object.hasOwn(scene.operations, "paint");
   if (chosen && !isFlat(scene)) await click(page, at.get(op));
   return click(page, at.get(inner.to as string));
+}
+
+/** How many taps a move of the card takes: one on the mirror, or one on ⟳ for each quarter. */
+export function cardTaps(move: Move): number {
+  const card = move.card;
+  if (card === undefined || card.mirror !== undefined) return 1;
+  return typeof card.quarters === "number" ? card.quarters : 1;
 }
 
 /**
@@ -365,6 +382,7 @@ export function playShare(url: string): number {
     vectors,
     sample: SAMPLE,
     touch: (page, vector, move) => touch(page, vector.scene, move),
+    taps: (move) => cardTaps(move as Move),
     openings: (file) => places(file).map((turned) => opening(file, turned)),
     named: (file) =>
       `plays ${file}'s moves by touch, ${onTable(file) ? `from ${places(file).length === 2 ? "both places of the eye" : "the eye's first place"}` : "on the flat panel"}, and reports its states`,

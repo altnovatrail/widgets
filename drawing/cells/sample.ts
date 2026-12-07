@@ -36,11 +36,13 @@ export const SAMPLE: readonly string[] = [
   "goal-some-cells.json",
   "knight-par-56-d2-2.json",
   "maze-enum-34-d3-8.json",
+  "mirror-and-turn-key.json",
   "mirror-grid-56-d3-5.json",
   "mosaic-grid-56-d2-2.json",
   "nodes-gaps-56-d4-2.json",
   "number-div-56-d2-2.json",
   "paper-as-alone.json",
+  "paper-flat-star.json",
   "paper-grid-56-d1-2.json",
   "path-enum-12-d3-5.json",
   "path-maze.json",
@@ -87,7 +89,7 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  * drawn.
  */
 export const UNDRAWN: readonly string[] = [
-  ...["tangram", "card", "overlay", "pile"],
+  ...["tangram", "overlay", "pile"],
   ...["fill", "candidates"],
 ];
 export const UNDRAWN_MEMBERS: readonly string[] = [
@@ -105,40 +107,49 @@ interface Laid {
 /**
  * What the flat panel lays and the table does not: the operations it plays — by a tap, or, a count
  * from an end and a piece or a part of the sheet laid over another, which no tap makes, by its
- * handle alone, as a lesson's fork plays them —, and the members of the sheet beyond those both lay. A scene seen flat is
- * drawn where it allows and names nothing but these and what both lay; a scene on the table, where
- * it has none of them.
+ * handle alone, as a lesson's fork plays them —, the card among them, and the members of the sheet
+ * beyond those both lay. A scene seen flat is drawn where it allows and names nothing but these and
+ * what both lay; a scene on the table, where it has none of them.
  */
 export const FLAT_ALONE: Laid = {
-  operations: ["choose", "strip", "count_from", "lay_on"],
+  operations: ["choose", "strip", "count_from", "lay_on", "card"],
   members: ["things", "holds"],
 };
 
 /**
- * What both drawings lay: the piece that steps, the figures of a polyomino and a cut, and of a
- * sheet its size, its holes, its walls, the doors of its rooms and its cells' marks — of which the
- * flat panel lays the paint alone, a tile.
+ * What both drawings lay: the piece that steps, paper, the figures of a polyomino and a cut, and of
+ * a sheet its size, its holes, its walls, the doors of its rooms, its cells' marks — of which the
+ * flat panel lays the paint alone, a tile — and the marks of its nodes and sides, whose signs the
+ * flat panel alone draws.
  */
 const BOTH: Laid = {
-  operations: ["step", "polyomino", "cut"],
-  members: ["rows", "cols", "holes", "walls", "doors", "marks"],
+  operations: ["step", "paper", "polyomino", "cut"],
+  members: ["rows", "cols", "holes", "walls", "doors", "marks", "node_marks", "side_marks"],
 };
+
+/**
+ * What an option's sheet may show for the flat panel to lay its picture: its size, its holes, its
+ * cells' paint, the marks of its nodes and sides, and the holes punched — no wall and no door.
+ */
+const PICTURED: readonly string[] = [
+  ...["rows", "cols", "holes", "marks", "node_marks", "side_marks", "punches"],
+];
 
 /**
  * The operations an option of a scene seen flat may set for the flat panel to lay it — a strip, a
  * row under the sheet, a polyomino of one shape, a piece in its slot, or a cut, a small copy of the
- * sheet —, every option of a scene the same one and nothing else: an option of another operation,
- * or one that shows a sheet, no drawing lays yet, and the table lays no option at all.
+ * sheet —, every option of a scene the same one and nothing else: an option of another operation
+ * no drawing lays yet, and the table lays no option at all. An option that shows a sheet and sets
+ * nothing is a picture the flat panel lays.
  */
 export const FLAT_OPTIONS: readonly string[] = ["strip", "polyomino", "cut"];
 
 /**
  * The moves the drawing plays by a tap that have no handle yet, by the member that names each: an
  * operation, or `option`, the tap on a task's option. Until each has its handle, the handles' tests
- * leave out every vector whose scene takes such a move. The list is empty: every move played has
- * its handle.
+ * leave out every vector whose scene takes such a move.
  */
-export const UNHANDLED: readonly string[] = [];
+export const UNHANDLED: readonly string[] = ["card"];
 
 /** The operations whose move a tap on a cell of the flat panel makes before a piece's lay. */
 const CELL_TAPS: readonly string[] = ["choose", "step"];
@@ -146,7 +157,7 @@ const CELL_TAPS: readonly string[] = ["choose", "step"];
 /** Whether a scene is seen flat, and so lies on the flat panel. */
 export const isFlat = (scene: unknown): boolean => members(scene).view === "flat";
 
-/** Whether marks of nodes or sides hold a sign, which the drawing does not draw yet. */
+/** Whether marks of nodes or sides hold a sign, which the table does not draw. */
 const signed = (marks: unknown): boolean =>
   Object.values(members(marks)).some((mark) => members(mark).sign !== undefined);
 
@@ -183,14 +194,30 @@ const onePiece = (option: Record<string, unknown>): boolean => {
 };
 
 /**
- * Whether the flat panel lays every option: each sets a strip, a row, or a cut, a copy of the
- * sheet; or each gives the polyomino one shape, a piece, beside a scene that allows nothing of its
- * own but a piece laid over, whose own pieces the panel would lay in their place.
+ * Whether an option shows a sheet and sets nothing, a picture the panel lays: its sheet names
+ * nothing but what a picture lays, and its cells' marks are paint alone.
+ */
+const pictured = (option: Record<string, unknown>): boolean => {
+  const sheet = members(option.sheet);
+  return (
+    option.sheet !== undefined &&
+    option.operations === undefined &&
+    Object.keys(sheet).every((name) => PICTURED.includes(name)) &&
+    painted(sheet.marks)
+  );
+};
+
+/**
+ * Whether the flat panel lays every option: each shows a sheet, a picture; each sets a strip, a
+ * row, or a cut, a copy of the sheet; or each gives the polyomino one shape, a piece, beside a
+ * scene that allows nothing of its own but a piece laid over, whose own pieces the panel would lay
+ * in their place.
  */
 function optionsLaid(
   options: readonly Record<string, unknown>[],
   operations: readonly string[],
 ): boolean {
+  if (options.length > 0 && options.every(pictured)) return true;
   const set = optionsSet(options);
   if (set === undefined || !FLAT_OPTIONS.includes(set)) return false;
   return (
@@ -250,6 +277,12 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
         operations.includes("cut") &&
         operations.some((name) => [...CELL_TAPS, "polyomino"].includes(name))
       ) &&
+      // A tap on a cell punches the paper and one near a line folds it, so beside a cell's own
+      // tap, a piece or a cut the panel lays no paper.
+      !(
+        operations.includes("paper") &&
+        operations.some((name) => [...CELL_TAPS, "polyomino", "cut"].includes(name))
+      ) &&
       (options === undefined || optionsLaid(options, operations))
     );
   }
@@ -287,7 +320,8 @@ function moveThings(name: string, move: unknown, found: Set<string>): void {
  * first stands in; each operation, and a piece chosen by a tap before its move, where the scene
  * has more than one piece or a piece beside paint, the path's end a piece; a frame of the strip,
  * and that the strip is only shown;
- * each operation an option sets, and a frame of an option's strip; the goal; and the things of
+ * each operation an option sets, a frame of an option's strip, and the members of the sheet an
+ * option shows beyond its size; the goal; and the things of
  * each move the vector plays to a state. A scene seen flat draws that it is, and each of its
  * things as the flat panel's own, `flat …`, since the panel lays in its own way what the table
  * lays too — a wall, the piece that steps —, and an engine shows its way with both. A vector the
@@ -315,6 +349,8 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (framed(members(scene.operations).strip)) found.add("strip frame");
   if (shown(members(scene.operations).strip)) found.add("strip shown");
   for (const option of optionsOf(scene) ?? []) {
+    for (const [name, value] of Object.entries(members(option.sheet)))
+      if (name !== "rows" && name !== "cols" && !empty(value)) found.add(`option sheet ${name}`);
     for (const [name, set] of Object.entries(members(option.operations))) {
       found.add(`option ${name}`);
       if (name === "strip" && framed(set)) found.add("option strip frame");

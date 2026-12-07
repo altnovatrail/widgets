@@ -578,3 +578,24 @@ describe("the solver's lines under the flat panel", () => {
     expect(seen).toEqual([0, 0]);
   });
 });
+
+describe("what the flat panel lays on a card", () => {
+  test("outlines a cell and writes its name where the card lays it now", () => {
+    const card = named("mirror-and-turn-key");
+    const l = flatLayout(card, PANEL);
+    const turned = stateAfter(card, { card: { turn: "clockwise" } });
+    const parts = flatParts(card, turned, l, "en");
+    const a1 = parts.find((p) => p.id === "A1")?.box;
+    const { under } = shownFigures(card, l, parts, {
+      ...nothing,
+      highlights: ["A1", "A2"],
+      names: true,
+    });
+    // A1 and A2, a run upright, lie down the card's right column turned a quarter: two outlines.
+    const outlined = boxes(under, "mark highlight");
+    expect(outlined).toHaveLength(2);
+    expect(outlined[0]).toMatchObject({ x: a1?.x, y: a1?.y });
+    expect(a1?.x).not.toBe(l.cells[0]?.x);
+    expect(labels(under, "flat-name")).toEqual(["A1", "A2", "B1", "B2"]);
+  });
+});

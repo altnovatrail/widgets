@@ -771,9 +771,10 @@ describe("a scene seen flat", () => {
     });
   });
 
-  test("lays the step, the cut, the figures, the tap, the strip, the card, the fill, the candidates, the count from an end and a piece laid over of the kind", () => {
+  test("lays the step, the paper, the cut, the figures, the tap, the strip, the card, the fill, the candidates, the count from an end and a piece laid over of the kind", () => {
     expect(registry.operations.filter((op) => op.flat === true).map((op) => op.name)).toEqual([
       "step",
+      "paper",
       "cut",
       "polyomino",
       "choose",

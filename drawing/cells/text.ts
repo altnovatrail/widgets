@@ -367,6 +367,30 @@ const flat = {
     empty: "empty",
     chosen: "chosen",
     tile: (color: string) => `${color} tile`,
+    square: (color: string) => `${color} square`,
+    mark: (color: string, dot: boolean) => `${color} ${dot ? "dot" : "band"}`,
+    signs: { sun: "sun", star: "star", heart: "heart", diamond: "diamond" },
+    hole: (shape: string | undefined, cell: string) =>
+      `${shape === undefined ? "" : `${shape} `}hole at ${cell}`,
+    where: {
+      top: "top",
+      bottom: "bottom",
+      left: "left",
+      right: "right",
+      middle: "middle",
+      both: (row: string, col: string) => `${row} ${col}`,
+    },
+    mirror: (edge: string) => `mirror at the ${edge}`,
+    turn: "Turn a quarter, as clock hands go",
+    lie: (turn: number, mirrored: boolean) =>
+      [
+        ...(mirrored ? ["the card mirrored"] : []),
+        ...(turn === 0
+          ? []
+          : [
+              `the card ${["", "turned a quarter", "turned half round", "turned three quarters"][turn]}`,
+            ]),
+      ].join(", "),
     under: (letter: string) => (letter === "" ? "under a piece" : `under the piece ${letter}`),
     piece: (letter: string, squares: number) =>
       `${letter === "" ? "piece" : letter}, ${squares} ${squares === 1 ? "square" : "squares"}`,
@@ -420,6 +444,31 @@ const flat = {
     empty: "пусто",
     chosen: "выбрано",
     tile: (color: string) => `${color} плитка`,
+    square: (color: string) => `${color} клетка`,
+    mark: (color: string, dot: boolean) => `${color} ${dot ? "точка" : "полоса"}`,
+    signs: { sun: "солнце", star: "звезда", heart: "сердце", diamond: "ромб" },
+    hole: (shape: string | undefined, cell: string) =>
+      `дырка${shape === undefined ? "" : ` «${shape}»`} в ${cell}`,
+    where: {
+      top: "вверху",
+      bottom: "внизу",
+      left: "слева",
+      right: "справа",
+      middle: "в середине",
+      both: (row: string, col: string) => `${row} ${col}`,
+    },
+    mirror: (edge: string) =>
+      `зеркало ${({ top: "сверху", right: "справа", bottom: "снизу", left: "слева" } as Record<string, string>)[edge] ?? edge}`,
+    turn: "Повернуть на четверть по часовой стрелке",
+    lie: (turn: number, mirrored: boolean) =>
+      [
+        ...(mirrored ? ["карточка отражена"] : []),
+        ...(turn === 0
+          ? []
+          : [
+              `карточка ${["", "повёрнута на четверть", "повёрнута на пол-оборота", "повёрнута на три четверти"][turn]}`,
+            ]),
+      ].join(", "),
     under: (letter: string) => (letter === "" ? "под фигурой" : `под фигурой ${letter}`),
     piece: (letter: string, squares: number) =>
       `${letter === "" ? "фигура" : letter}, ${squares} ${counted(squares, "клетка", "клетки", "клеток")}`,

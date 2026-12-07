@@ -1,0 +1,218 @@
+{
+  "description": "The task mirror-and-turn-fold-star-hole seen flat, as a module lays it for the lesson of mirrors and turns: a sheet of 3 rows by 4 columns that the paper folds along v2, a star punched in the statement through both layers at B1 of the sheet folded right onto left, five pictures of the open sheet. The flat panel folds the narrower part over, the left one on a tie, so a tap on v2 lays left onto right; a tap on B4 then punches B4 and B1, the holes the statement leaves, and a tap on C meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["v2"]
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 3,
+          "cols": 4,
+          "punches": {
+            "B1": {
+              "sign": "star"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 3,
+          "cols": 4,
+          "punches": {
+            "B4": {
+              "sign": "star"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 3,
+          "cols": 4,
+          "punches": {
+            "B1": {
+              "sign": "star"
+            },
+            "B4": {
+              "sign": "star"
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 3,
+          "cols": 4,
+          "punches": {
+            "B1": {
+              "sign": "star"
+            },
+            "B3": {
+              "sign": "star"
+            }
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 3,
+          "cols": 4,
+          "punches": {
+            "B2": {
+              "sign": "star"
+            },
+            "B3": {
+              "sign": "star"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v2",
+            "lay": "right"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "B1",
+            "sign": "star"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folded": {}
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A1": "A4",
+              "A2": "A3",
+              "B1": "B4",
+              "B2": "B3",
+              "C1": "C4",
+              "C2": "C3"
+            }
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "B4"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["B1", "B4"]
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["B1", "B4"]
+          },
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["B1", "B4"]
+          },
+          "option": "c"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["B4"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["B1"]
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["B3", "B4"]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["B1", "B2", "B3", "B4"]
+        }
+      ]
+    }
+  }
+}

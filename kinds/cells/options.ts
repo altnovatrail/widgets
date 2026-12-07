@@ -7,7 +7,7 @@
 import type { Json, Played } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
 import type { Schema, Witness } from "./operation.js";
-import type { State } from "./sheet.js";
+import type { Sheet, State } from "./sheet.js";
 
 /** The fewest and the most options of a scene, as a task lays them. */
 export const minOptions = 2;
@@ -27,6 +27,11 @@ export interface Options {
    * parameters as read: what a drawing lays of an option, since no move plays them.
    */
   readonly sets: ReadonlyMap<string, ReadonlyMap<string, unknown>>;
+  /**
+   * The sheet each option shows, by the option's ID, where it shows one: a picture of the scene's
+   * sheet, which a drawing lays as it lays the scene's.
+   */
+  readonly sheets?: ReadonlyMap<string, Sheet>;
   /** The option whose scene leads to the goal, and what shows it; none where the scene has no goal. */
   readonly answer?: { readonly id: string; readonly witness: Witness };
 }

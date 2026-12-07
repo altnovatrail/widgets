@@ -1,0 +1,116 @@
+// What a card or a sheet carries at its nodes and sides, and the holes a punch cuts, drawn with no
+// DOM on the flat panel of cells: a dot, a colour of a node, a disc of that colour; a band of a
+// side's colour along it; and a sign — a sun, a star, a heart, a diamond — in the square of 100 by
+// 100 a thing is drawn in, mirrored, then turned by quarters the way clock hands go, as its mark
+// says, so that a sign mirrored or turned in a picture reads apart from one upright. A hole of a
+// shape is the shape cut through the paper to the stage, round where its punch names no sign.
+import type { Sign, SignMark } from "../../kinds/cells/sheet.js";
+import type { Box } from "../frame.js";
+import { circle, type Drawn, path } from "../line/shapes.js";
+import { bareShape } from "../line/thing.js";
+import type { Stamp } from "./flatThings.js";
+
+/** A point of the square of 100 by 100, mirrored left and right where asked, then turned. */
+export function turnedPoint(
+  [x, y]: readonly [number, number],
+  turn: number,
+  mirrored: boolean,
+): readonly [number, number] {
+  let p: readonly [number, number] = mirrored ? [100 - x, y] : [x, y];
+  for (let i = 0; i < turn % 4; i++) p = [100 - p[1], p[0]];
+  return p;
+}
+
+// A number of a path's command, as the figures of this module and of a line's shapes write them.
+const PAIR = /(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g;
+
+/**
+ * A figure of the square mirrored and turned: a circle's centre, and every point of a path, which
+ * here are written with absolute commands of points alone — M, L, Q, Z —, each point a pair.
+ */
+export function turnedFigure(drawn: Drawn, turn: number, mirrored: boolean): Drawn {
+  if (turn % 4 === 0 && !mirrored) return drawn;
+  if (drawn.el === "circle") {
+    const [cx, cy] = turnedPoint([drawn.cx, drawn.cy], turn, mirrored);
+    return { ...drawn, cx, cy };
+  }
+  if (drawn.el !== "path") return drawn;
+  const d = drawn.d.replace(PAIR, (_, x: string, y: string) =>
+    turnedPoint([Number(x), Number(y)], turn, mirrored).join(" "),
+  );
+  return { ...drawn, d };
+}
+
+/**
+ * A sun as a child draws one, a disc with eight rays, its two eyes glancing to its right and up, so
+ * that a mirror, a half turn and a quarter each lay it otherwise.
+ */
+function sun(): readonly Drawn[] {
+  const rays = Array.from({ length: 8 }, (_, i) => {
+    const a = (i * Math.PI) / 4;
+    const at = (r: number, da: number): string =>
+      `${Math.round(50 + r * Math.cos(a + da))} ${Math.round(50 + r * Math.sin(a + da))}`;
+    return `M${at(30, -0.22)} L${at(46, 0)} L${at(30, 0.22)} Z`;
+  });
+  return [
+    path("sun-ray", rays.join(" ")),
+    circle("sun", 50, 50, 27),
+    circle("sun-eye", 55, 43, 4),
+    circle("sun-eye", 69, 47, 4),
+    path("sun-smile", "M50 62 Q62 70 72 58"),
+  ];
+}
+
+/** A sign's figures upright, in the square of 100 by 100, each under its class of the look. */
+export function signFigures(sign: Sign): readonly Drawn[] {
+  if (sign === "sun") return sun();
+  return [{ ...bareShape(sign, "red").figure, look: "shape" }];
+}
+
+/** A sign's figures as its mark lays it: mirrored, then turned by quarters clockwise. */
+export function laidSign(mark: SignMark): readonly Drawn[] {
+  if (mark.sign === undefined) return [];
+  const turn = mark.turned ?? 0;
+  const mirrored = mark.mirrored === true;
+  return signFigures(mark.sign).map((drawn) => turnedFigure(drawn, turn, mirrored));
+}
+
+/** A hole's figures: its sign's shape as its mark lays it, or a round hole where it names none. */
+export function holeFigures(mark: SignMark): readonly Drawn[] {
+  return mark.sign === undefined ? [circle("shape", 50, 50, 34)] : laidSign(mark);
+}
+
+/** A stamp of a sign in its box, under the look of a sign. */
+export const signStamp = (mark: SignMark, box: Box): Stamp => ({
+  look: `flat-sign ${mark.sign ?? ""}`.trim(),
+  box,
+  figures: laidSign(mark),
+});
+
+/** A stamp of a hole in its cell's square, a little inside it, under the look of a hole. */
+export function holeStamp(mark: SignMark, cell: Box): Stamp {
+  const inset = cell.width * HOLE_INSET;
+  return {
+    look: "flat-hole",
+    box: {
+      x: cell.x + inset,
+      y: cell.y + inset,
+      width: cell.width - 2 * inset,
+      height: cell.height - 2 * inset,
+    },
+    figures: holeFigures(mark),
+  };
+}
+
+/** How far a hole keeps from its cell's sides, as a share of the cell. */
+export const HOLE_INSET = 0.08;
+
+/**
+ * The radius of a dot on a cell of a side: 12 CSS px across on the phone's card of cells of 56, as
+ * the lesson measures it, so a fifth of the cell across, and at least 3 across.
+ */
+export const dotRadius = (side: number): number => Math.max(1.5, Math.round(side * 0.107 * 2) / 2);
+
+/** A dot of a colour at a point of the stage, its radius by the cell's side. */
+export const dotFigure = (color: string, x: number, y: number, side: number): Drawn =>
+  circle(`flat-dot ${color}`, x, y, dotRadius(side));

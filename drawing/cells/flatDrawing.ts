@@ -9,14 +9,25 @@
 // What lies where is worked out in flat.ts and the modules it names, what a touch means in
 // flatGesture.ts, what is shown in flatShowing.ts; the document, its touch, keys and camera are the
 // panel's every kind shares, panelDrawing.ts; this module lays what is the panel's own. Nothing
-// moves — a walker is laid at once on its next cell —, so no tap changes the height, and none a
-// box but a piece's, which its turn in its slot lays anew.
+// moves but the card — a walker is laid at once on its next cell —, so no tap changes the height,
+// and none a box but a piece's, which its turn in its slot lays anew, and the card's squares and
+// marks, which its turn or its mirror lays where they lie now, turning it as a whole in a piece's
+// time first.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
-import type { Answers, Surface, View } from "../../shell/widget.js";
+import type { Answers, Change, Surface, View } from "../../shell/widget.js";
 import { cursorSaid, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.js";
+import {
+  CARD_MS,
+  type CardMotion,
+  cardCentre,
+  cardMotion,
+  cardOf,
+  cardTransform,
+  lieIn,
+} from "./flatCard.js";
 import {
   flatMarks,
   markBox,
@@ -48,6 +59,8 @@ export class FlatDrawing
   /** The solver's lines, said under the panel, where a lesson's step or the tutor asks them. */
   readonly #lines: HTMLElement;
   readonly #layer = layerKeeper<State>();
+  /** How the card moves from the state before, while it does. */
+  #turning: CardMotion;
 
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "flat", joined);
@@ -82,6 +95,15 @@ export class FlatDrawing
     return [this.#lines];
   }
 
+  // The card turns, or turns over, from how it lay before, in a piece's time.
+  protected override motion(before: Seen, view: Seen, _change: Change<Move>): number {
+    this.#turning =
+      cardOf(view.scene) === undefined
+        ? undefined
+        : cardMotion(lieIn(before.state), lieIn(view.state));
+    return this.#turning === undefined ? 0 : CARD_MS;
+  }
+
   protected laidOut(scene: Scene, width: number): FlatLayout {
     return flatLayout(scene, width);
   }
@@ -91,7 +113,7 @@ export class FlatDrawing
   }
 
   protected reach(view: Seen, l: FlatLayout): readonly Target[] {
-    return targets(view.scene, l);
+    return targets(view.scene, l, view.state);
   }
 
   // A new scene lays its pieces again as it draws them.
@@ -160,6 +182,13 @@ export class FlatDrawing
     this.#lines.textContent = lines.join(" — ");
     this.#lines.hidden = lines.length === 0;
     const shown = shownFigures(scene, l, this.shown(view, l), asked);
+    // The card is drawn as it lies at the end, turned back as a whole by the way still to go.
+    const turning = cardTransform(this.#turning, this.moving ?? 1, cardCentre(l.sheet));
+    const card = this.el("g", "flat-card", turning === undefined ? {} : { transform: turning });
+    card.append(
+      ...over.card.figures.map((drawn) => this.figure(drawn)),
+      ...over.card.stamps.map((stamp) => this.stamp(stamp)),
+    );
     return {
       label: flatPanelSaid(
         l.cells.length === 0 ? null : scene.sheet,
@@ -168,6 +197,7 @@ export class FlatDrawing
       ),
       keys: w.keys(writes(scene, l), l.pieces?.lays === true),
       figures: [
+        card,
         // The tutor's tints of the parts lie on the cells' squares, under the walls and the things.
         ...l.figures.slice(0, l.ground).map((drawn) => this.figure(drawn)),
         ...shown.tints.map((drawn) => this.figure(drawn)),

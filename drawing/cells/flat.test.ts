@@ -191,6 +191,7 @@ describe("what a state lays over the panel", () => {
   test("is nothing on a sheet at its start", () => {
     const riddle = flat("positions-riddle");
     expect(flatShown(riddle, stateAfter(riddle), flatLayout(riddle, PANEL))).toEqual({
+      card: { figures: [], stamps: [] },
       stamps: [],
       figures: [],
     });
@@ -406,7 +407,14 @@ describe("the parts of the panel", () => {
           if (!played.ok) continue;
           state = played.state;
           const now = flatParts(scene, state, laid, "en");
-          const still = (id: string) => !id.startsWith("figure") && id !== "step";
+          // A card's squares and signs lie where it lies now, and a line of paper is a part while
+          // the paper folds along it.
+          const card = scene.operations.some(({ op }) => op.name === "card");
+          const still = (id: string) =>
+            !id.startsWith("figure") &&
+            id !== "step" &&
+            !(card && (id.startsWith("sign-") || /^[A-Z]\d+$/.test(id))) &&
+            !/^[vh]\d+$/.test(id);
           expect(
             now.filter((p) => still(p.id)).map((p) => [p.id, p.box]),
             file,

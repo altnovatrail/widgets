@@ -162,8 +162,9 @@ describe("the arguments of the handles of cells", () => {
     const moveHandles = cellsHandles.filter(
       (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),
     );
-    // Every move the drawing plays has its handle, the tap on a task's option the last of them.
-    expect(UNHANDLED).toEqual([]);
+    // Every move the drawing plays has its handle, the tap on a task's option the last of them,
+    // but the card's, whose handles come with its showings.
+    expect(UNHANDLED).toEqual(["card"]);
     expect(moveHandles.map((handle) => handle.name)).toEqual([
       ...operations.filter(
         (name) =>

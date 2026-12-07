@@ -351,9 +351,14 @@ export function shownFigures(
   const { sheet } = scene;
   const size = FLAT_SIZES[l.device].number;
   const boxes = new Map(parts.map((p) => [p.id, p.box] as const));
+  // A card's cell lies where the card lies now, the box of its part; any other cell, in its place.
+  const card = l.card !== null;
+  const cellBox = (i: number): Box | undefined =>
+    card ? boxes.get(cellName(sheet, i)) : l.cells[i];
   const names = asked.names
-    ? l.cells.flatMap((box, i) => {
-        if (sheet.holes.has(i)) return [];
+    ? l.cells.flatMap((_, i) => {
+        const box = cellBox(i);
+        if (sheet.holes.has(i) || box === undefined) return [];
         const name = cellName(sheet, i);
         const half = (name.length * size * 0.62) / 2;
         return [
@@ -374,8 +379,10 @@ export function shownFigures(
   for (const kind of OUTLINED) {
     const ids = marks.filter((mark) => mark.kind === kind).map((mark) => mark.id);
     const cells = new Set(ids.flatMap((id) => cellsOf(scene, id)));
-    for (const [from, to] of runsOf(cells, sheet.cols)) {
-      const [a, b] = [l.cells[from], l.cells[to]];
+    // A card's cells, turned, are each outlined alone: a run of the sheet may lie down the card.
+    const runs = card ? [...cells].map((c) => [c, c] as const) : runsOf(cells, sheet.cols);
+    for (const [from, to] of runs) {
+      const [a, b] = [cellBox(from), cellBox(to)];
       if (a !== undefined && b !== undefined) {
         outlines.push(outline(`mark ${kind}`, boxRound(a, b), OUTLINE.r));
       }
@@ -406,7 +413,7 @@ export function shownFigures(
     }
   };
   for (const mark of marks) if (!OUTLINED.has(mark.kind)) ring(mark);
-  const cell = (at: number): Box | undefined => (sheet.holes.has(at) ? undefined : l.cells[at]);
+  const cell = (at: number): Box | undefined => (sheet.holes.has(at) ? undefined : cellBox(at));
   const tried = asked.showing?.tried;
   const stop = tried === undefined || tried.fits ? undefined : tried.at;
   // A cell the way reaches more than once carries each of its steps on one pill.

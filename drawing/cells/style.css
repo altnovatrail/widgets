@@ -44,6 +44,11 @@
   --track: #8a948e;
   --chosen: #0071e3;
   --finger-edge: #6b4a2f;
+  /* The card's mirror, a bar of silver, and the paper's back where a part is folded over on the
+     flat panel, a tone off the cell's ground. */
+  --mirror: #b9c3cd;
+  --mirror-edge: #7c8996;
+  --flat-back: #ebe6d8;
   /* The tones a copy of the sheet tints its parts apart in, the first four, and the tutor the
      parts of the sheet, all eight, paler than any paint, so a part reads as paper and not as a
      tile. */
@@ -105,6 +110,9 @@
   --track: #7d8882;
   --chosen: #4f9bff;
   --finger-edge: #4a3320;
+  --mirror: #8b98a5;
+  --mirror-edge: #c3ccd5;
+  --flat-back: #34403a;
   --part-0: #5a4630;
   --part-1: #2e4660;
   --part-2: #33503a;
@@ -564,6 +572,102 @@ body {
   fill: none;
   stroke: var(--track);
   stroke-width: 1.5px;
+  pointer-events: none;
+}
+/* The card: a dot of a node's colour with an edge that keeps it off a tile of the same colour, a
+   band of a side's colour, a sign — a sun in amber with its face in the ink, a shape in the ink —;
+   its mirror, a bar of silver; ⟳, a button with its arrow; and a hole punched in paper, its shape
+   cut through to the stage. */
+.flat-dot,
+.flat-band {
+  stroke: var(--flat-cell);
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+.flat-dot.red,
+.flat-band.red {
+  fill: var(--red);
+}
+.flat-dot.blue,
+.flat-band.blue {
+  fill: var(--blue);
+}
+.flat-dot.green,
+.flat-band.green {
+  fill: var(--green);
+}
+.flat-dot.yellow,
+.flat-band.yellow {
+  fill: var(--yellow);
+}
+.flat-sign,
+.flat-hole {
+  pointer-events: none;
+}
+.flat-sign .sun,
+.flat-sign .sun-ray {
+  fill: var(--amber);
+  stroke: var(--paper-ink);
+  stroke-width: 3px;
+}
+.flat-sign .sun-eye {
+  fill: var(--paper-ink);
+}
+.flat-sign .sun-smile {
+  fill: none;
+  stroke: var(--paper-ink);
+  stroke-width: 4px;
+  stroke-linecap: round;
+}
+.flat-sign .shape {
+  fill: var(--ink);
+}
+.flat-hole .shape {
+  fill: var(--stage);
+  stroke: var(--track);
+  stroke-width: 4px;
+}
+.flat-mirror {
+  fill: var(--mirror);
+  stroke: var(--mirror-edge);
+  stroke-width: 1px;
+}
+.flat-turn {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.flat-turn-arrow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.flat-turn-head {
+  fill: var(--ink);
+  pointer-events: none;
+}
+/* Paper on the flat panel: a cell it is folded off, the stage under a dashed outline; a part folded
+   over, its back; a line it folds along, dashed across it. */
+.flat-paper-off {
+  fill: var(--stage);
+  stroke: var(--track);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+}
+.flat-paper-back {
+  fill: var(--flat-back);
+  stroke: var(--flat-hair);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.flat-fold-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.6;
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
   pointer-events: none;
 }
 :focus-visible {

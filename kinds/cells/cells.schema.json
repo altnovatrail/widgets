@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.27/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.28/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1064,6 +1064,7 @@
           "description": "An operation the flat panel lays.",
           "enum": [
             "step",
+            "paper",
             "cut",
             "polyomino",
             "choose",
@@ -1089,6 +1090,7 @@
                     "description": "An operation the flat panel lays.",
                     "enum": [
                       "step",
+                      "paper",
                       "cut",
                       "polyomino",
                       "choose",
