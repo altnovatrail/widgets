@@ -1,0 +1,12 @@
+---
+paths:
+  - "cores/**"
+  - "kinds/**"
+---
+
+# The shared cores: what a kind computes on
+
+A kind's rules and solver take from the shared cores of `cores/` what they already do, never a search or an arithmetic of their own; the layer's purity, its schemas and its scene vectors hold here as everywhere in it. How each core works is in [docs/architecture.md](../../docs/architecture.md).
+
+- **Numbers that are not whole.** A kind's rules compute in safe integers, and a number that is not whole, or a place counted round a ring, by the core of exact arithmetic, `cores/arith.ts`, never in floating point; in a scene and a state such a number is the core's text, an integer bare or `p/q` in lowest terms, read by `readFraction` or `parseFraction` and written by `fractionText`, with `fractionSchema` its part of the kind's schema.
+- **Answers from clues.** A kind whose answer follows from clues — names on places, who has what, a square of numbers — finds it on the core of constraints, `cores/constraints.ts`, never by a search of its own: its variables in a fixed order, a clue a constraint of its own, the core's one limit of work, `constraintsLimit`, given to `solve`, `tell` and `derive` — a kind sets none of its own, and a change of it or of the core's count proves every scene again, after `just constraints`; a told answer is its key `value` or `parts`, an open one `untold`, with `untoldKeySchema` under `$defs/key`; a constraint the core lacks comes into the core with its tests, never into the kind.
