@@ -7,7 +7,12 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 
 /** The cores of solvers: a module of show handles reaches none of them. */
-export const solvers = ["cores/constraints.ts", "cores/enumerate.ts", "cores/search.ts"];
+export const solvers = [
+  "cores/constraints.ts",
+  "cores/enumerate.ts",
+  "cores/games.ts",
+  "cores/search.ts",
+];
 
 /** The other modules of cores/, which a show module may reach: no solver among them. */
 export const notSolvers = [

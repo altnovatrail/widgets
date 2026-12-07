@@ -1,8 +1,9 @@
 // The core of search over states: a scene's whole state graph by layers of moves, each state with
 // whether it meets the goal and its distance to it, and from the graph the scene's proof, a key the
 // goal asks read off it by the core of enumeration where it is a count, a maximum or a minimum. It
-// serves a kind whose moves draw nothing at random — one state for each move —; a kind where a draw
-// or an adversary answers a move needs the core of games, whose witness is a strategy.
+// serves a kind whose moves draw nothing at random — one state for each move —; a kind where an
+// adversary answers a move needs the core of games, cores/games.ts, whose witness is a line of
+// moves and answers.
 import { counted, extreme, ways } from "./enumerate.js";
 import { canonicalKey } from "./key.js";
 import type { Ask, Json, Kind, ProofJson, SceneError, Undecided } from "./kind.js";

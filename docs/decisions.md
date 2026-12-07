@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R208.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R209.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4721,3 +4721,24 @@
 - the buttons first in the keys' order, as in the mode of parts — the rows lie above them.
 
 — *Consequence:* `drawing/bars/barsDrawing.ts`; `drawing/panelDrawing.ts`; `drawing/bars/gesture.ts`; `drawing/bars/rows.ts`; `drawing/bars/shown.ts`; `drawing/bars/text.ts`; `drawing/bars/layout.ts`; `drawing/bars/sample.ts`; `drawing/bars/play.engines.ts`; `drawing/bars/gesture.test.ts`; `drawing/bars/sample.test.ts`; `drawing/bars/engines.test.ts`; `docs/architecture.md`.
+
+## The core of games and adversaries
+
+**R208. The core of games, `cores/games.ts`, lays a game's own graph — every state each move of the child and each of the adversary's answers reach, from the start the kind gives, merged by the canonical key —, not the search core's state graph; the kind gives it the child's moves the adversary answers, each move's answers in its own order with their states, and whether a state meets the goal, as a game apart from its moves for the search core. A state's value is 0 where it meets the goal, else the least over its moves of one more than the greatest of its answers' values, `"unreachable"` above every number, found backwards by settled values with no recursion; the adversary's answer is the one of the greatest value, the first in the kind's order on a tie; the witness is the line, the child's best move and the adversary's answer at each step, `{"key": 7, "witness": {"line": [{"move", "answer"}, …]}, "ends": [<state>]}` with no `asks`, schema of vectors 1.8; `"unreachable"` keeps its form, the game's graph by layers. Its work is each move listed and each answer given at the state's key's length and `moveWork` more, stopped past the limits of states and of work its caller gives. It is no entry point of the package.**
+- **Moves apart from the game.** A move by which the child plays the adversary's part, `out` of `boxes`, is the kind's move for the search core and no move of the game; the bag's game has the draw of one ball, its answers the colours left.
+- **No draw at random.** A random outcome, a die, is not modelled: no kind of grade 1 throws one, and its value would be an expectation in fractions, not a count of moves.
+- **The hand-over to a scene's proof** — the search core's `prove` taking a game's key and line through a kind's goal — comes with the first goal on the core, once its limits are measured.
+
+— *Why:* the adversary's answer is the one of the greatest value, so every answer's value is known before any is chosen: the search core's graph, one state a move, would need the very answer the game decides, and a bag's move `draw` played by the kind's rules asks the core for it. The bag's game is small — a state for each count of each colour out, at most 729 —, so the whole graph and a backward pass over its edges cost little, and every state's value is what the showings read from the state now. Settling by values in order gives the least over moves and the greatest over answers at once, loops included, where a recursion would need a depth the engines bound apart. A tie broken by the kind's order, the scene's colours, gives one answer on every device, which a lesson's step that expects a state needs. The line is what the lesson shows — the balls the bag gives on the unluckiest way — and as long as the key; the same proof key, a number with no `asks`, keeps a task's key as it is written. The work is counted as the search core counts it, so its unit is the same and one measurement sets the limit.
+
+— *Rejected:*
+- the game on the search core's state graph — a move there leads to one state, the adversary's answer, which needs the values of the states not yet laid;
+- `out` a move of the game — the child choosing the outcome is no adversary, and the value would be the luckiest hand;
+- a full strategy as the witness, a move for each answer — for a bag of one move it repeats the graph, and a lesson shows the one unluckiest line;
+- a seeded draw among equally bad answers — a step that expects a state would part on two devices;
+- a recursion over the game — its depth bound by the engine, and a loop never ends;
+- `asks: "game"` on the key — the key is a count of moves as `fewest`'s, and the witness's member names its form;
+- a die or a random draw now — no consumer, and an expectation in fractions, not a whole number of moves;
+- `./cores/games` an entry point now — an interface to keep for a consumer that does not exist.
+
+— *Consequence:* `cores/games.ts`; `cores/games.test.ts`; `cores/kind.ts`; `cores/vector.schema.json`; `cores/search.ts`; `scripts/show-imports.ts`; `.claude/rules/cores.md`; `.claude/rules/layer.md`; `docs/architecture.md`; each kind whose move an adversary answers.

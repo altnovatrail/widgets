@@ -163,6 +163,12 @@ export type Undecided =
   | { readonly undecided: "invalid"; readonly errors: readonly SceneError[] }
   | { readonly undecided: "no-goal" };
 
+/** A step of a game's line: the child's move and the adversary's answer to it, as the kind names it. */
+export interface GameStep {
+  readonly move: Json;
+  readonly answer: Json;
+}
+
 /**
  * A proof as JSON, as the scene vectors and a module's build take it. The key is a whole number,
  * or "unreachable", whose witness is the whole state graph, given by the count of states in each
@@ -173,14 +179,20 @@ export type Undecided =
  * ways counted; max or min, the path to the first state of that measure; measures, the path to the
  * first state that meets the goal, whose measures the key is; parts, the sorted IDs of the parts
  * that meet the goal, value, a whole number read off the scene, and values, whole numbers read off
- * it in the goal's order, each with the kind's own witness and no ends. The ends are the states
- * the witness ends in, each meeting the goal. The member witness names its form, so that a core
- * whose witness is no path adds its own.
+ * it in the goal's order, each with the kind's own witness and no ends. A number whose witness is
+ * a line is the fewest moves against every answer of an adversary, by the core of games: the
+ * child's move and the adversary's answer at each step of the unluckiest line. The ends are the
+ * states the witness ends in, each meeting the goal. The member witness names its form.
  */
 export type ProofJson =
   | {
       readonly key: number;
       readonly witness: { readonly path: readonly Json[] };
+      readonly ends: readonly Json[];
+    }
+  | {
+      readonly key: number;
+      readonly witness: { readonly line: readonly GameStep[] };
       readonly ends: readonly Json[];
     }
   | {
