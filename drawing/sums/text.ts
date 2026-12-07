@@ -5,7 +5,9 @@
 // state — a card chosen, spent in a pool, a number supposed — and of a solver's showing — a
 // place's step and number, a number shown, a part ringed, the answer framed —, the panel's name
 // by its figure, what the keys do, and what the panel says of a place chosen and of a tap the rules
-// refused. Pip's box is named as line names it. A language it lacks falls back to English.
+// refused; a board of a target by its label or its place, its rings with their scores, its darts
+// and its total, an option by its number. Pip's box is named as line names it. A language it
+// lacks falls back to English.
 
 import { type Language, text } from "../line/text.js";
 
@@ -43,6 +45,14 @@ const words = {
     picked: "tap a card of Pip's box to put it there.",
     used: "That card is in a place already: choose a place first to move it there.",
     refused: "That tap is not allowed.",
+    board: (name: string) => `Board ${name}`,
+    ring: (n: number, score: number) => `ring ${n}: scores ${score}`,
+    dart: (n: number) => `dart ${n}`,
+    inRing: (n: number) => `ring ${n}`,
+    toThrow: "not thrown",
+    total: "total",
+    option: (n: number) => `Option ${n}`,
+    optionChosen: "chosen",
   },
   ru: {
     brick: (row: number, place: number) => `Ряд ${row}, кирпич ${place}`,
@@ -75,6 +85,14 @@ const words = {
     picked: "коснитесь карточки в коробке Пипа, чтобы поставить её сюда.",
     used: "Эта карточка уже стоит на месте: сначала выберите место, куда её переставить.",
     refused: "Так коснуться нельзя.",
+    board: (name: string) => `Мишень ${name}`,
+    ring: (n: number, score: number) => `кольцо ${n}: даёт ${score}`,
+    dart: (n: number) => `дротик ${n}`,
+    inRing: (n: number) => `кольцо ${n}`,
+    toThrow: "не брошен",
+    total: "сумма",
+    option: (n: number) => `Вариант ${n}`,
+    optionChosen: "выбран",
   },
 } as const;
 
@@ -109,3 +127,26 @@ export const lineLabel = (line: string, circles: readonly number[], lang: Langua
 /** A sum's tag, by its line and its sum, "The right side: sum 11". */
 export const tagLabel = (line: string, sum: number, lang: Language): string =>
   `${lineName(line, lang)}: ${words[lang].sum(sum)}`;
+
+/** A board, by its label or, where it has none, its place among the scene's: "Board Aiko". */
+export const boardLabel = (label: string | null, index: number, lang: Language): string =>
+  words[lang].board(label ?? String(index));
+
+/** A ring of a board, "Board Aiko, ring 1: scores 4". */
+export const ringLabel = (board: string, ring: number, score: number, lang: Language): string =>
+  `${board}, ${words[lang].ring(ring, score)}`;
+
+/** A dart of a board, given in a ring, "Board Aiko, dart 1: ring 2", or to throw, "Board Nadia, dart 1". */
+export const dartLabel = (
+  board: string,
+  dart: number,
+  ring: number | null,
+  lang: Language,
+): string =>
+  ring === null
+    ? `${board}, ${words[lang].dart(dart)}`
+    : `${board}, ${words[lang].dart(dart)}: ${words[lang].inRing(ring)}`;
+
+/** A board's total, "Board Aiko, total". */
+export const totalLabel = (board: string, lang: Language): string =>
+  `${board}, ${words[lang].total}`;

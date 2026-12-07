@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R236.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R237.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5271,3 +5271,26 @@
 - the signs' looks in the shared look of a thing, `drawing/things.css` — every kind's bundle would carry the paints of one.
 
 — *Consequence:* `drawing/cipher/signs.ts`; `drawing/cipher/signs.test.ts`; `drawing/cipher/text.ts`; `drawing/cipher/style.css`; `drawing/boxes.fixture.ts`; `drawing/boxes/pictures.test.ts`; `docs/architecture.md`.
+
+## The drawing of the targets of `sums`
+
+**R236. What the panel of `sums` lays of a target of darts is worked out with no DOM in `drawing/sums/` — `targetLayout.ts`, `targetShown.ts`, `text.ts` — from the scene, the width and the state, beside the layout of a wall or a magic figure: the boards in lines of two at most, the longer first, 130 across on a phone and 195 on an iPad; the board the darts are thrown at, alone in its scene, 180 and 270; the centre wider than the rings round it, each ring's score at its top and the darts on the lower half of their rings; the darts still to throw in a row under the board; each board's total an open box the widget never fills; the options as pills; the rows of `show_totals` under all.**
+
+- **A ring's part** is its outline: the centre a disc, any other ring its two halves, left and right, each with no hole; its box its outer circle's.
+- **The rings' edges**: of three, at 0.4, 0.7 and 1 of the board's radius; of two, at 0.5 and 1.
+- **A dart thrown** lies in its ring in the order the state holds the darts, its slot under the board left a dashed ring.
+- **A label** too wide for its board is written smaller; where any board has one, every board keeps its row.
+- **The rows of `show_totals`**: "1 + 4 = 5", in columns as the panel holds them, read down each, small totals first.
+
+— *Why:* the brief sizes four boards at 130 in two lines of two on a phone's panel of 298; three equal rings of a board of 130 are under 22 across, below the 24 a tap needs, and only the board the darts are thrown at takes taps, and it stands alone, so it alone is drawn larger, its rings 27 across at least. A centre of 0.4 of the radius holds four darts on a circle under its score; rings of equal width would leave it 43 across and put the darts on the number. The darts on the lower half keep the scores at the top clear whatever the count, so no dart hides what its ring scores. The protocol's outline is polygons with no hole, so a ring is two halves, which meet along the upright through the centre and overlap nowhere. A row of darts waiting shows how many are left before the first throw, where a count in words would be one more thing to read. The total is the child's sum: a widget that wrote it would add the darts for the child and hide the trap of counting darts, not points, which the topic tests. Rows under all the panel lays keep every option where it was when the tutor shows the totals, as the rows of `tree`'s payments do.
+
+— *Rejected:*
+- every board at 130, the thrown one too — its rings under 24 across, below the least a tap takes;
+- rings of equal width — the centre's darts on its score, or darts smaller than a pen's mark can find;
+- darts round the whole ring — one would stand on the score at the top;
+- a ring's outline as its outer disc — each ring would hold the rings inside it, and a mark would read the outer ring round the centre;
+- the total written by the widget once the darts are in — the child's step done for the child;
+- the rows of `show_totals` between the board and the options — the options would move under a finger;
+- the rows across one line — a phone's panel holds no more than two or three, and a list read down is the order the topic's way `list-in-order` writes.
+
+— *Consequence:* `drawing/sums/targetLayout.ts`; `drawing/sums/targetShown.ts`; `drawing/sums/text.ts`; `drawing/sums/targetLayout.test.ts`; `drawing/sums/targetShown.test.ts`; `drawing/sums/vectors.fixture.ts`; `docs/architecture.md`.
