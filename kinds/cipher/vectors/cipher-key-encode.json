@@ -1,0 +1,158 @@
+{
+  "description": "Step 3 of Ключ: Pip writes back DISH, the strip of moon, circle, triangle, star; the same from the end is the trap wrong-order, and a red heart for H is wrong-part.",
+  "scene": {
+    "signs": {
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "moon-orange": {
+        "shape": "moon",
+        "color": "orange"
+      },
+      "heart-pink": {
+        "shape": "heart",
+        "color": "pink"
+      }
+    },
+    "key": [
+      {
+        "value": "F",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "I",
+        "code": ["circle-blue"]
+      },
+      {
+        "value": "S",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "H",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "D",
+        "code": ["moon-orange"]
+      },
+      {
+        "value": "P",
+        "code": ["heart-pink"]
+      }
+    ],
+    "note": [["heart-red"], ["circle-blue"], ["triangle-green"], ["star-yellow"]],
+    "read": true,
+    "word": "DISH",
+    "box": [
+      {
+        "id": "a",
+        "strip": [["moon-orange"], ["circle-blue"], ["triangle-green"], ["star-yellow"]]
+      },
+      {
+        "id": "b",
+        "strip": [["star-yellow"], ["triangle-green"], ["circle-blue"], ["moon-orange"]]
+      },
+      {
+        "id": "c",
+        "strip": [["moon-orange"], ["circle-blue"], ["triangle-green"], ["heart-red"]]
+      }
+    ],
+    "goal": {
+      "encode": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "read": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "read": {},
+          "chosen": "b"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "read": {},
+          "chosen": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "read": {},
+          "chosen": "a"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "read": {},
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-a"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-5", "key-2", "key-3", "key-4"],
+      "steps": [
+        {
+          "at": "word-1",
+          "lost": ["key-1", "key-2", "key-3", "key-4", "key-6"],
+          "left": ["key-5"]
+        },
+        {
+          "at": "word-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "word-3",
+          "lost": ["key-1", "key-2", "key-4", "key-5", "key-6"],
+          "left": ["key-3"]
+        },
+        {
+          "at": "word-4",
+          "lost": ["key-1", "key-2", "key-3", "key-5", "key-6"],
+          "left": ["key-4"]
+        }
+      ]
+    }
+  }
+}

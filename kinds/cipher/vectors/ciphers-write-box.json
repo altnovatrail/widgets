@@ -1,0 +1,128 @@
+{
+  "description": "Dev writes BOX: square, heart, triangle, of five strips; A and D are wrong-order, B judged-by-look, C wrong-part.",
+  "scene": {
+    "signs": {
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "square-blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "circle-purple": {
+        "shape": "circle",
+        "color": "purple"
+      }
+    },
+    "key": [
+      {
+        "value": "O",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "B",
+        "code": ["square-blue"]
+      },
+      {
+        "value": "P",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "X",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "D",
+        "code": ["circle-purple"]
+      }
+    ],
+    "word": "BOX",
+    "box": [
+      {
+        "id": "a",
+        "strip": [["triangle-green"], ["heart-red"], ["square-blue"]]
+      },
+      {
+        "id": "b",
+        "strip": [["square-blue"], ["circle-purple"], ["triangle-green"]]
+      },
+      {
+        "id": "c",
+        "strip": [["star-yellow"], ["heart-red"], ["triangle-green"]]
+      },
+      {
+        "id": "d",
+        "strip": [["square-blue"], ["triangle-green"], ["heart-red"]]
+      },
+      {
+        "id": "e",
+        "strip": [["square-blue"], ["heart-red"], ["triangle-green"]]
+      }
+    ],
+    "goal": {
+      "encode": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "chosen": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "e"
+        },
+        "state": {
+          "chosen": "e"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-e"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-2", "key-1", "key-4"],
+      "steps": [
+        {
+          "at": "word-1",
+          "lost": ["key-1", "key-3", "key-4", "key-5"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "word-2",
+          "lost": ["key-2", "key-3", "key-4", "key-5"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "word-3",
+          "lost": ["key-1", "key-2", "key-3", "key-5"],
+          "left": ["key-4"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "description": "HAT in pairs of shapes: circle and square, square and circle, two stars; H and A are the same two shapes in turn.",
+  "scene": {
+    "signs": {
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "square-green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      }
+    },
+    "key": [
+      {
+        "value": "H",
+        "code": ["circle-blue", "square-green"]
+      },
+      {
+        "value": "A",
+        "code": ["square-green", "circle-blue"]
+      },
+      {
+        "value": "T",
+        "code": ["star-yellow", "star-yellow"]
+      },
+      {
+        "value": "E",
+        "code": ["circle-blue", "star-yellow"]
+      }
+    ],
+    "word": "HAT",
+    "box": [
+      {
+        "id": "a",
+        "strip": [
+          ["star-yellow", "star-yellow"],
+          ["square-green", "circle-blue"],
+          ["circle-blue", "square-green"]
+        ]
+      },
+      {
+        "id": "b",
+        "strip": [
+          ["circle-blue", "square-green"],
+          ["square-green", "circle-blue"],
+          ["star-yellow", "star-yellow"]
+        ]
+      },
+      {
+        "id": "c",
+        "strip": [
+          ["square-green", "circle-blue"],
+          ["circle-blue", "square-green"],
+          ["star-yellow", "star-yellow"]
+        ]
+      },
+      {
+        "id": "d",
+        "strip": [["circle-blue", "square-green"], ["star-yellow", "star-yellow"]]
+      },
+      {
+        "id": "e",
+        "strip": [
+          ["circle-blue", "square-green"],
+          ["square-green", "circle-blue"],
+          ["circle-blue", "star-yellow"]
+        ]
+      }
+    ],
+    "goal": {
+      "encode": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "chosen": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "chosen": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3"],
+      "steps": [
+        {
+          "at": "word-1",
+          "lost": ["key-2", "key-3", "key-4"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "word-2",
+          "lost": ["key-1", "key-3", "key-4"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "word-3",
+          "lost": ["key-1", "key-2", "key-4"],
+          "left": ["key-3"]
+        }
+      ]
+    }
+  }
+}

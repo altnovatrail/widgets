@@ -3,7 +3,8 @@
 // a letter, then on a line of the key, fills it — under a code the line's value, under a letter its
 // code —, fill, in place of the line there. A tap on a thing of the box with no slot chosen chooses
 // it, choose, another moving the choice and the one chosen letting it go. Undo is the shell's.
-// The goal decode asks the word of the box the note says; read and write every slot filled.
+// The goal decode asks the word of the box the note says, encode the strip that writes the word;
+// read and write every slot filled; length how many signs the word's code takes.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
 import { linePart, linesOfCode, linesOfLetter, thingPart } from "./goals.js";
@@ -133,8 +134,9 @@ const holds = (filled: ReadonlyMap<number, number>, lines: readonly number[]): b
 /** Whether a state meets the scene's goal; never for a scene with none. */
 function meets(scene: Scene, state: State): boolean {
   const goal = scene.goal;
-  if (goal === null) return false;
-  if (goal.asks === "decode") return chosenOf(scene, state) === goal.thing;
+  // A count is written on the sheet and read by the task's check: no state of the widget holds it.
+  if (goal === null || goal.asks === "length") return false;
+  if ("thing" in goal) return chosenOf(scene, state) === goal.thing;
   return holds(filledOf(scene, state, goal.asks === "read" ? "read" : "written"), goal.lines);
 }
 
@@ -189,9 +191,10 @@ export function cipherKind(limit: number, workLimit: number): Kind<Scene, State,
     asks: (scene: Scene): Ask<State> => {
       const goal = scene.goal;
       if (goal === null) return { key: "fewest" };
-      if (goal.asks === "decode") {
+      if ("thing" in goal) {
         return { key: "parts", parts: [thingPart(goal.thing)], witness: goal.witness };
       }
+      if (goal.asks === "length") return { key: "value", value: goal.count, witness: goal.witness };
       return { key: "values", values: goal.lines.map((line) => line + 1), witness: goal.witness };
     },
   };

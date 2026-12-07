@@ -229,7 +229,8 @@ function readBox(
  * sign named by no ID of the scene's signs, two signs alike, two lines of one value or one code, a
  * word with a letter the key has no line for, two things of the box of one ID or alike, a box of
  * words and strips together, and a goal the scene cannot answer: a note the key reads no way or
- * more than one, a box that holds no word or two the note says.
+ * more than one, a box that holds no word or two the note says, or no strip or two that write the
+ * word, a sign to count the scene's signs lack.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];

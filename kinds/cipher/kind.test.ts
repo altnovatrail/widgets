@@ -5,7 +5,14 @@ import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import handles from "./cipher.handles.json" with { type: "json" };
-import { linesOfCode, linesOfLetter, noteProblem, readsNote } from "./goals.ts";
+import {
+  linesOfCode,
+  linesOfLetter,
+  noteProblem,
+  readsNote,
+  signsOf,
+  writesWord,
+} from "./goals.ts";
 import { cipher, limit, workLimit } from "./index.ts";
 import { chosenOf, filledOf, type Move, type Scene, type State } from "./kind.ts";
 import { parts } from "./parts.ts";
@@ -77,6 +84,29 @@ const key = {
 };
 const keyRead = { signs, key: lines, note, read: true, goal: { read: true } };
 const keyWrite = { ...key, goal: { write: true } };
+// Step 3: DISH written back by the strip of moon, circle, triangle, star; b is it from the end.
+const encodeGoal = {
+  signs,
+  key: lines,
+  note,
+  read: true,
+  word: "DISH",
+  box: strips,
+  goal: { encode: true },
+};
+
+// Counts of signs: W three hearts, E a circle and a heart, B a heart.
+const counted = {
+  signs: { "heart-red": shape("heart", "red"), "circle-blue": shape("circle", "blue") },
+  key: [
+    { value: "W", code: ["heart-red", "heart-red", "heart-red"] },
+    { value: "E", code: ["circle-blue", "heart-red"] },
+    { value: "B", code: ["heart-red"] },
+  ],
+  word: "WEB",
+};
+const countAll = { ...counted, goal: { length: true } };
+const countOf = { ...counted, goal: { length: { of: "heart-red" } } };
 
 // The riddle: a key of four lines, the note S, U, N, Pip's box of three words.
 const riddle = {
@@ -441,10 +471,91 @@ describe("the goals read and write", () => {
       { path: "/goal/read", message: "true" },
     ]);
     expect(errorsOf({ ...keyRead, goal: { read: true, write: true } })).toEqual([
-      { path: "/goal", message: "one goal, decode, read, write" },
+      { path: "/goal", message: "one goal, decode, encode, read, write, length" },
     ]);
     expect(errorsOf({ ...keyRead, goal: { fill: true } })).toEqual([
       { path: "/goal/fill", message: "no member of this name is allowed here" },
+    ]);
+  });
+});
+
+describe("the goal encode", () => {
+  test("is the strip that writes the word, by the core's derivation, met where it is chosen", () => {
+    const scene = read(encodeGoal);
+    expect(writesWord(scene, ["D", "I", "S", "H"], strips[0]?.strip ?? [])).toBe(true);
+    expect(writesWord(scene, ["D", "I", "S", "H"], strips[1]?.strip ?? [])).toBe(false);
+    expect(writesWord(scene, ["D", "I", "S"], strips[0]?.strip ?? [])).toBe(false);
+    expect(proofJson(prove(cipher, encodeGoal, "0"))).toMatchObject({
+      key: ["box-a"],
+      asks: "parts",
+      witness: {
+        lines: ["key-5", "key-2", "key-3", "key-4"],
+        steps: [{ at: "word-1", left: ["key-5"] }, {}, {}, { at: "word-4", left: ["key-4"] }],
+      },
+    });
+    const start = cipher.start(scene);
+    expect(cipher.meets(scene, play(scene, start, { choose: "b" }))).toBe(false);
+    expect(cipher.meets(scene, play(scene, start, { choose: "a" }))).toBe(true);
+  });
+
+  test("refuses a box with no strip that writes the word, a box of words and no word", () => {
+    expect(errorsOf({ ...encodeGoal, box: [strips[1]] })).toEqual([
+      { path: "/box", message: "a box that holds one strip that writes DISH" },
+    ]);
+    const message = "a word and Pip's box of strips, one of which writes it";
+    for (const scene of [
+      { ...encodeGoal, box: words("DISH") },
+      without(encodeGoal, "word"),
+      without(encodeGoal, "box"),
+    ]) {
+      expect(errorsOf(scene)).toEqual([{ path: "/goal/encode", message }]);
+    }
+  });
+});
+
+describe("the goal length", () => {
+  test("counts the signs of the lines the core fixes for the word's letters, met by no state", () => {
+    expect(signsOf(["heart-red", "circle-blue", "heart-red"], null)).toBe(3);
+    expect(signsOf(["heart-red", "circle-blue", "heart-red"], "heart-red")).toBe(2);
+    expect(proofJson(prove(cipher, countAll, "0"))).toMatchObject({
+      key: 6,
+      asks: "value",
+      witness: { lines: ["key-1", "key-2", "key-3"], signs: [3, 2, 1] },
+    });
+    expect(proofJson(prove(cipher, countOf, "0"))).toMatchObject({
+      key: 5,
+      witness: { signs: [3, 1, 1] },
+    });
+    const scene = read({ ...countAll, write: true });
+    const all = play(
+      scene,
+      cipher.start(scene),
+      fill("write-1", "key-1"),
+      fill("write-2", "key-2"),
+      fill("write-3", "key-3"),
+    );
+    expect(cipher.meets(scene, all)).toBe(false);
+  });
+
+  test("refuses a sign the scene lacks, a goal neither true nor a sign, and no word", () => {
+    expect(errorsOf({ ...countAll, goal: { length: { of: "x" } } })).toEqual([
+      { path: "/goal/length/of", message: "the ID of a sign of the scene's signs" },
+    ]);
+    expect(errorsOf({ ...countAll, goal: { length: { of: "x", by: 1 } } })).toEqual([
+      { path: "/goal/length/by", message: "no member of this name is allowed here" },
+    ]);
+    expect(errorsOf({ ...countAll, goal: { length: {} } })).toEqual([
+      { path: "/goal/length", message: 'the member "of" is missing' },
+    ]);
+    expect(errorsOf({ ...countAll, goal: { length: false } })).toEqual([
+      { path: "/goal/length", message: 'true, or the sign to count, {"of": …}' },
+    ]);
+    expect(errorsOf(without(countAll, "word"))).toEqual([
+      { path: "/goal/length", message: "a word whose code's signs it counts" },
+    ]);
+    expect(errorsOf({ ...without(countAll, "word"), goal: { length: { of: "x" } } })).toEqual([
+      { path: "/goal/length", message: "a word whose code's signs it counts" },
+      { path: "/goal/length/of", message: "the ID of a sign of the scene's signs" },
     ]);
   });
 });
@@ -453,7 +564,7 @@ describe("the kind's vectors", () => {
   const dir = new URL("./vectors/", import.meta.url);
   const tasks = readdirSync(dir).filter((file) => file.startsWith("ciphers-"));
 
-  test("hold the six tasks of the topic on reading, each its task's key", () => {
+  test("hold the tasks of the topic on reading, writing and counting, each its task's key", () => {
     const keys = tasks.map((file) => {
       const vector = JSON.parse(readFileSync(new URL(file, dir), "utf8"));
       return [file, vector.proof.key];
@@ -465,6 +576,14 @@ describe("the kind's vectors", () => {
       "ciphers-number-code-frog.json": ["box-frog"],
       "ciphers-six-line-moon.json": ["box-moon"],
       "ciphers-two-circles-bat.json": ["box-bat"],
+      "ciphers-write-box.json": ["box-e"],
+      "ciphers-write-hat-pairs.json": ["box-b"],
+      "ciphers-label-bus.json": ["box-d"],
+      "ciphers-card-cake-colours.json": ["box-c"],
+      "ciphers-web-hearts.json": 5,
+      "ciphers-duck-shapes.json": 8,
+      "ciphers-bell-shapes.json": 9,
+      "ciphers-pen-card-shapes.json": 7,
     });
   });
 });
@@ -603,6 +722,16 @@ describe("the schema", () => {
       false,
     ],
     ["a box with no word the note says", { ...riddle, box: words("NUS") }, true, false],
+    ["step 3", encodeGoal, true, true],
+    ["a count", countAll, true, true],
+    ["a count of one sign", countOf, true, true],
+    ["encode beside words", { ...encodeGoal, box: words("DISH") }, false, false],
+    ["encode beside no word", without(encodeGoal, "word"), false, false],
+    ["length beside no word", without(countAll, "word"), false, false],
+    ["length of no sign", { ...countAll, goal: { length: {} } }, false, false],
+    ["length false", { ...countAll, goal: { length: false } }, false, false],
+    ["length of a sign no ID names", { ...countAll, goal: { length: { of: "x" } } }, true, false],
+    ["a box with no strip that writes the word", { ...encodeGoal, box: [strips[1]] }, true, false],
   ];
 
   test.each(samples)("%s: the schema %s, the kind %s", (_, scene, schema, kind) => {
@@ -625,6 +754,9 @@ describe("the schema", () => {
     expect(keyValid(["box-sun"])).toBe(true);
     expect(keyValid([1, 2, 3, 4])).toBe(true);
     expect(keyValid([7])).toBe(false);
+    expect(keyValid(9)).toBe(true);
+    expect(keyValid(13)).toBe(false);
+    expect(keyValid(-1)).toBe(false);
     expect(keyValid(["box-sun", "box-nus"])).toBe(false);
   });
 });

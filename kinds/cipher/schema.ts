@@ -3,14 +3,14 @@
 // schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the kind
 // refuses for a reason a schema cannot say — a sign no ID names, two signs alike, two lines of one
 // value or one code, a letter of the word the key lacks, two things of the box of one ID or alike,
-// a goal the note or the box does not answer — may still match it.
+// a sign to count no ID names, a goal the note or the box does not answer — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
 import { maxBox, maxCode, maxCodes, maxLines, maxText } from "./scene.js";
 import { maxSignId, maxSigns, minSigns, signForms } from "./signs.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.0";
+export const version = "1.1";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -79,7 +79,7 @@ export function cipherSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind cipher",
     description:
-      'The code key: the signs a code is written in; the key, lines each a value — a letter or a digit — and its code of signs; a note of codes to read by it and a word to write by it, each with a slot under each code or letter where the scene lays them, which a tap fills from a line of the key; Pip\'s box of words or strips under them, a tap choosing one; and at most one goal, the word the note says or the slots filled. The key is the part "key", its lines "key-1", …; the note "note", its codes "note-1", …, a code\'s signs "note-1-1", …, the slot under a code "read-1"; the word "word", its letters "word-1", …, the slot under a letter "write-1"; Pip\'s box "box", a thing "box-<id>". Under $defs, a sign, a code, a move and a state of the kind, and the form of a scene\'s key.',
+      'The code key: the signs a code is written in; the key, lines each a value — a letter or a digit — and its code of signs; a note of codes to read by it and a word to write by it, each with a slot under each code or letter where the scene lays them, which a tap fills from a line of the key; Pip\'s box of words or strips under them, a tap choosing one; and at most one goal, the word the note says, the strip that writes the word, the slots filled or the signs the word\'s code takes. The key is the part "key", its lines "key-1", …; the note "note", its codes "note-1", …, a code\'s signs "note-1-1", …, the slot under a code "read-1"; the word "word", its letters "word-1", …, the slot under a letter "write-1"; Pip\'s box "box", a thing "box-<id>". Under $defs, a sign, a code, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       signs: {
@@ -187,12 +187,33 @@ export function cipherSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one, each true. decode, the word of Pip's box the note says, beside a note and a box of words: the core of constraints reads the note, each code held to the line of its code, and a note a code of which is no line's, or a box that holds no word it says, is refused; its key is the word's part, and a state meets it where the word is chosen. read, every slot under the note filled with the line of its code, beside read true; write, every slot under the word filled with the line of its letter, beside write true: the key is each slot's line by its number from 1, in the order of the slots, read off the scene by the core of constraints, and a state meets it where every slot holds its line.",
+          "The goal, one, each true. decode, the word of Pip's box the note says, beside a note and a box of words: the core of constraints reads the note, each code held to the line of its code, and a note a code of which is no line's, or a box that holds no word it says, is refused; its key is the word's part, and a state meets it where the word is chosen. read, every slot under the note filled with the line of its code, beside read true; write, every slot under the word filled with the line of its letter, beside write true: the key is each slot's line by its number from 1, in the order of the slots, read off the scene by the core of constraints, and a state meets it where every slot holds its line. encode, the strip of Pip's box that writes the word, beside a word and a box of strips: each letter held to the line of its value, a strip writes it where it has a code for each letter and each code is its letter's line's; a box that holds no strip that writes it, or two, is refused; its key is the strip's part, and a state meets it where the strip is chosen. length, how many signs the word's code takes, beside a word: true, every sign, or {\"of\": a sign's ID}, those of that sign alone; its key is the count, read off the lines the core of constraints fixes for the letters, and no state meets it, the count being written on the sheet.",
         type: "object",
         properties: {
           decode: { description: "The word the note says.", const: true },
+          encode: { description: "The strip that writes the word.", const: true },
           read: { description: "The slots under the note filled.", const: true },
           write: { description: "The slots under the word filled.", const: true },
+          length: {
+            description: "The signs the word's code takes: every one, or those of one sign.",
+            oneOf: [
+              { description: "Every sign.", const: true },
+              {
+                description: "Those of one sign.",
+                type: "object",
+                properties: {
+                  of: {
+                    description: "The sign, by its ID.",
+                    type: "string",
+                    pattern: idPattern.source,
+                    maxLength: maxSignId,
+                  },
+                },
+                required: ["of"],
+              },
+            ],
+            unevaluatedProperties: false,
+          },
         },
         minProperties: 1,
         maxProperties: 1,
@@ -224,6 +245,40 @@ export function cipherSchema(): Schema {
             },
           },
           required: ["note", "box"],
+        },
+      },
+      {
+        description: "encode only beside a word and a box of strips.",
+        if: goalIs("encode"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "A word and a box of strips.",
+          properties: {
+            word: { description: "The word." },
+            box: {
+              description: "The box, of strips.",
+              items: {
+                description: "A strip.",
+                properties: {
+                  id: { description: "Its ID." },
+                  strip: { description: "Its codes." },
+                },
+                required: ["strip"],
+                unevaluatedProperties: false,
+              },
+            },
+          },
+          required: ["word", "box"],
+        },
+      },
+      {
+        description: "length only beside a word.",
+        if: goalIs("length"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "A word.",
+          properties: { word: { description: "The word." } },
+          required: ["word"],
         },
       },
       {
@@ -320,10 +375,16 @@ export function cipherSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof, read off the scene by the core of constraints: the word of the box the note says, by its part; or the line in each slot, by its number from 1, in the order of the slots.",
+          "The key of a scene, the form of the kind solver's proof, read off the scene by the core of constraints: the word of the box the note says or the strip that writes the word, by its part; the line in each slot, by its number from 1, in the order of the slots; or the signs the word's code takes.",
         oneOf: [
           {
-            description: "The word of the box the note says, by its part.",
+            description: "The signs the word's code takes, or those of one sign.",
+            type: "integer",
+            minimum: 0,
+            maximum: maxCodes * maxCode,
+          },
+          {
+            description: "The word or the strip of the box, by its part.",
             type: "array",
             items: {
               description: "A thing's part.",

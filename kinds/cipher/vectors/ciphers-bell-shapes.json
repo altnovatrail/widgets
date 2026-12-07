@@ -1,0 +1,85 @@
+{
+  "description": "Suki writes BELL: 1, 2, 3 and 3 shapes, the two Ls each counted, 9 in all.",
+  "scene": {
+    "signs": {
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "circle-red": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "square-blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "heart-pink": {
+        "shape": "heart",
+        "color": "pink"
+      }
+    },
+    "key": [
+      {
+        "value": "B",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "E",
+        "code": ["circle-red", "circle-red"]
+      },
+      {
+        "value": "L",
+        "code": ["triangle-green", "square-blue", "triangle-green"]
+      },
+      {
+        "value": "T",
+        "code": ["heart-pink", "heart-pink"]
+      }
+    ],
+    "word": "BELL",
+    "goal": {
+      "length": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3", "key-3"],
+      "steps": [
+        {
+          "at": "word-1",
+          "lost": ["key-2", "key-3", "key-4"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "word-2",
+          "lost": ["key-1", "key-3", "key-4"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "word-3",
+          "lost": ["key-1", "key-2", "key-4"],
+          "left": ["key-3"]
+        },
+        {
+          "at": "word-4",
+          "lost": ["key-1", "key-2", "key-4"],
+          "left": ["key-3"]
+        }
+      ],
+      "signs": [1, 2, 3, 3]
+    }
+  }
+}

@@ -3,8 +3,10 @@
 // each code a constraint `in` of the lines whose code is the one drawn, the clue the code's part;
 // a word to write is one of a variable for each letter, held by `in` to the lines of its value. A
 // word of Pip's box reads the note where, each letter held besides to the lines of its value, the
-// problem keeps a solution. The core's derivation names each code with the line it fixes, in the
-// note's order, which a hint and a walkthrough show.
+// problem keeps a solution; a strip of the box writes the word where, each letter held besides to
+// the lines of its code, the word's problem keeps one. The core's derivation names each code or
+// letter with the line it fixes, in order, which a hint and a walkthrough show; the signs a word's
+// code takes are counted off the lines it fixes.
 import {
   type Constraint,
   constraintsLimit,
@@ -13,7 +15,7 @@ import {
   type Step,
   solve,
 } from "../../cores/constraints.js";
-import { object } from "../../cores/json.js";
+import { isObject, object } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import type { Line, Scene, Thing } from "./scene.js";
 
@@ -80,6 +82,19 @@ export function wordProblem(scene: Coded, word: readonly string[]): Made {
 }
 
 /**
+ * Whether a problem, each variable held besides to its lines, keeps a solution; undefined past the
+ * core's limit.
+ */
+function keeps(made: Made, lines: readonly (readonly number[])[]): boolean | undefined {
+  const { problem } = made;
+  const solved = solve(
+    { domains: problem.domains, constraints: [...problem.constraints, ...held(lines)] },
+    constraintsLimit,
+  );
+  return "undecided" in solved ? undefined : solved.outcome !== "none";
+}
+
+/**
  * Whether a word of the box reads the note: as many letters as codes, and the note's problem,
  * each letter held besides to the lines of its value, keeps a solution; undefined past the core's
  * limit.
@@ -91,14 +106,32 @@ export function readsNote(
 ): boolean | undefined {
   const letters = [...text];
   if (letters.length !== note.length) return false;
-  const { problem } = noteProblem(scene, note);
-  const more = held(letters.map((letter) => linesOfLetter(scene.key, letter)));
-  const solved = solve(
-    { domains: problem.domains, constraints: [...problem.constraints, ...more] },
-    constraintsLimit,
+  return keeps(
+    noteProblem(scene, note),
+    letters.map((letter) => linesOfLetter(scene.key, letter)),
   );
-  return "undecided" in solved ? undefined : solved.outcome !== "none";
 }
+
+/**
+ * Whether a strip of the box writes the word: as many codes as letters, and the word's problem,
+ * each letter held besides to the lines of its code, keeps a solution; undefined past the core's
+ * limit.
+ */
+export function writesWord(
+  scene: Coded,
+  word: readonly string[],
+  strip: readonly (readonly string[])[],
+): boolean | undefined {
+  if (strip.length !== word.length) return false;
+  return keeps(
+    wordProblem(scene, word),
+    strip.map((code) => linesOfCode(scene.key, code)),
+  );
+}
+
+/** How many signs of a code a count takes: every one, or only those of one sign. */
+export const signsOf = (code: readonly string[], of: string | null): number =>
+  of === null ? code.length : code.filter((sign) => sign === of).length;
 
 /** A step of the derivation as the witness writes it: the code or letter and lines by parts. */
 function stepJson(made: Made, step: Step): Json {
@@ -147,14 +180,22 @@ function noteFault(fault: Exclude<Derivation, { lines: unknown }>): string {
 
 /**
  * The goal of a scene, with its key read off the scene by the core and the witness that shows it:
- * decode, the word of Pip's box the note says; read, every slot under the note filled with the line
- * of its code; write, every slot under the word filled with the line of its letter.
+ * decode, the word of Pip's box the note says; encode, the strip of the box that writes the word;
+ * read, every slot under the note filled with the line of its code; write, every slot under the
+ * word filled with the line of its letter; length, how many signs the word's code takes, or how
+ * many of one sign.
  */
 export type Goal =
   | {
-      readonly asks: "decode";
-      /** The word of the box the note says, by its ID. */
+      readonly asks: "decode" | "encode";
+      /** The word of the box the note says, or the strip that writes the word, by its ID. */
       readonly thing: string;
+      readonly witness: { readonly [member: string]: Json };
+    }
+  | {
+      readonly asks: "length";
+      /** The signs the word's code takes, or those of the one sign. */
+      readonly count: number;
       readonly witness: { readonly [member: string]: Json };
     }
   | {
@@ -165,7 +206,7 @@ export type Goal =
     };
 
 /** The names of the goals, one of which a scene's goal gives. */
-export const goalNames = ["decode", "read", "write"] as const;
+export const goalNames = ["decode", "encode", "read", "write", "length"] as const;
 
 /** The word of the box the note says, or undefined with its error added. */
 function readDecode(scene: Coded, errors: SceneError[]): Goal | undefined {
@@ -194,6 +235,81 @@ function readDecode(scene: Coded, errors: SceneError[]): Goal | undefined {
     return undefined;
   }
   return { asks: "decode", thing: thing.id, witness: read.witness };
+}
+
+/**
+ * The lines a word's derivation fixes, or undefined with its error added. A word's letters are each
+ * a line's value, one line apiece, so only the core's limit could leave one unfixed.
+ */
+function wordLines(
+  scene: Coded,
+  word: readonly string[],
+  path: string,
+  errors: SceneError[],
+): Extract<Derivation, { lines: unknown }> | undefined {
+  const fixed = derivation(wordProblem(scene, word));
+  if ("lines" in fixed) return fixed;
+  errors.push({ path, message: "a word the core of constraints reads within its limit" });
+  return undefined;
+}
+
+/** The strip of the box that writes the word, or undefined with its error added. */
+function readEncode(scene: Coded, errors: SceneError[]): Goal | undefined {
+  const path = "/goal/encode";
+  const { word, box } = scene;
+  if (word === null || box === null || !box.every((thing) => "strip" in thing)) {
+    errors.push({ path, message: "a word and Pip's box of strips, one of which writes it" });
+    return undefined;
+  }
+  const strips = box as readonly (Thing & { readonly strip: readonly (readonly string[])[] })[];
+  const writes = strips.map((thing) => writesWord(scene, word, thing.strip));
+  if (writes.includes(undefined)) {
+    errors.push({ path, message: "a box the core of constraints reads within its limit" });
+    return undefined;
+  }
+  // Each letter has one line, so a strip that writes the word is that one code for code: two such
+  // strips would be alike, which the box refuses already.
+  const thing = strips.find((_, index) => writes[index] === true);
+  if (thing === undefined) {
+    const message = `a box that holds one strip that writes ${word.join("")}`;
+    errors.push({ path: "/box", message });
+    return undefined;
+  }
+  const fixed = wordLines(scene, word, path, errors);
+  return fixed && { asks: "encode", thing: thing.id, witness: fixed.witness };
+}
+
+/** The sign a count takes, null for every sign, or undefined with its error added. */
+function readOf(value: unknown, scene: Coded, errors: SceneError[]): string | null | undefined {
+  const path = "/goal/length";
+  if (value === true) return null;
+  if (!isObject(value)) {
+    errors.push({ path, message: 'true, or the sign to count, {"of": …}' });
+    return undefined;
+  }
+  const before = errors.length;
+  const o = object(value, path, errors, ["of"]);
+  if (o === undefined || errors.length > before) return undefined;
+  if (typeof o.of !== "string" || !scene.signs.has(o.of)) {
+    errors.push({ path: `${path}/of`, message: "the ID of a sign of the scene's signs" });
+    return undefined;
+  }
+  return o.of;
+}
+
+/** How many signs the word's code takes, or of one sign, or undefined with its error added. */
+function readLength(value: unknown, scene: Coded, errors: SceneError[]): Goal | undefined {
+  const path = "/goal/length";
+  const { word } = scene;
+  if (word === null) errors.push({ path, message: "a word whose code's signs it counts" });
+  const of = readOf(value, scene, errors);
+  const fixed =
+    word === null || of === undefined ? undefined : wordLines(scene, word, path, errors);
+  if (fixed === undefined || of === undefined) return undefined;
+  const { lines, witness } = fixed;
+  const signs = lines.map((line) => signsOf((scene.key[line] as Line).code, of));
+  const count = signs.reduce((sum, n) => sum + n, 0);
+  return { asks: "length", count, witness: { ...witness, signs } };
 }
 
 /** Every slot under the note or the word filled by the key, or undefined with its error added. */
@@ -228,9 +344,11 @@ export function readGoal(value: unknown, scene: Coded, errors: SceneError[]): Go
     errors.push({ path, message: `one goal, ${goalNames.join(", ")}` });
     return undefined;
   }
+  if (asks === "length") return readLength(members[asks], scene, errors);
   if (members[asks] !== true) {
     errors.push({ path: `${path}/${asks}`, message: "true" });
     return undefined;
   }
-  return asks === "decode" ? readDecode(scene, errors) : readSlots(scene, asks, errors);
+  if (asks === "decode") return readDecode(scene, errors);
+  return asks === "encode" ? readEncode(scene, errors) : readSlots(scene, asks, errors);
 }

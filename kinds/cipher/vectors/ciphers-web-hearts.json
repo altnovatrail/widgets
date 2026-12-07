@@ -1,0 +1,70 @@
+{
+  "description": "Mia writes WEB: three hearts, a circle and a heart, a heart; the hearts alone are 5.",
+  "scene": {
+    "signs": {
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      }
+    },
+    "key": [
+      {
+        "value": "W",
+        "code": ["heart-red", "heart-red", "heart-red"]
+      },
+      {
+        "value": "E",
+        "code": ["circle-blue", "heart-red"]
+      },
+      {
+        "value": "B",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "T",
+        "code": ["circle-blue", "circle-blue"]
+      }
+    ],
+    "word": "WEB",
+    "goal": {
+      "length": {
+        "of": "heart-red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3"],
+      "steps": [
+        {
+          "at": "word-1",
+          "lost": ["key-2", "key-3", "key-4"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "word-2",
+          "lost": ["key-1", "key-3", "key-4"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "word-3",
+          "lost": ["key-1", "key-2", "key-4"],
+          "left": ["key-3"]
+        }
+      ],
+      "signs": [3, 1, 1]
+    }
+  }
+}
