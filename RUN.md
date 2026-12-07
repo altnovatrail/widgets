@@ -202,7 +202,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [ ] | T249 | `bars`: рисунок рядов — `aligned` и `spread`, по видам, тинты, места ушедших | Claude | да | T244, T246 |
 | [ ] | T250 | `bars`: панель рядов — `move` двумя касаниями, `add`, телефон, движки | Claude | да | T247, T249 |
 | [ ] | T251 | `bars`: ручки `move`, показы и урок `compare-groups` на тестовом хосте | Claude | да | T248, T250 |
-| [ ] | T252 | `tree` в слое: уровни, `grow`, `choose`, цели `count` и `grown` | Claude | да | T239 |
+| [x] | T252 | `tree` в слое: уровни, `grow`, `choose`, цели `count` и `grown` | Claude | да | T239 |
 | [ ] | T253 | `tree` в слое: одна группа, склеенные листья, `grow-all` | Claude | да | T252 |
 | [ ] | T254 | `tree` в слое: правила, цель `missing` — урок `enumeration` | Claude | да | T253 |
 | [ ] | T255 | `tree` в слое: маршруты `roads` | Claude | да | T254 |
@@ -311,17 +311,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Как проверить:** как T248.
 - **Мой шаг:** урок на странице автора — и на телефоне.
 - **Разделы:** бриф `compare-groups`; разделы T248, T250; `.claude/rules/template.md`.
-
-#### T252. `tree` в слое: уровни, `grow`, `choose`, цели `count` и `grown`
-
-- **Цель:** новый вид `tree`, режим путей: вещь с каждого уровня, дерево растёт касанием.
-- **Дробление T109 и T110 (2026-12-07):** по брифам `enumeration` и `coins` на spec v0.30.0, как `bars`: слой путей T252–T255, монет T256–T258; рисунок сразу: картинки T259, пути T260–T262, монеты T263–T265. Маршруты — `tree`, `roads`, по брифу: `dots` оставил бы счёт перу. Новое — разделами в конце docs/architecture.md; `layer.md`, `drawing.md` (5,6 из 6 КБ), `template.md` не растить.
-- **Сделать:** `kinds/tree/` по брифу `enumeration`, «The scene» … «The goals»: `things` с видами `line`, `levels` 1–3 по 1–4, `grown`, `options`, `moves`; `grow`, отказы; `choose`; `ways {ask: count}` — ключ `value`, `grown` — поиск; схема 1.0; пакет; векторы `animal-flower-cards`, `paper-masks`, `pet-photos`, `sun-or-moon-sky`, `toy-and-hat`; Загадка, Ключ 1–3; таблица тем; раздел; запись R.
-- **Решить при планировании:** режим — член сцены одного вида (рекомендация) или вид на режим; 24 листа — отказ или пределы (6 562 состояния).
-- **Как проверить:** `just ci-lint`; тесты Node `kinds/tree/`; ключи задач; `just build`, `scripts/package.test.ts`, `scripts/graphs.test.ts`; `docs-check-repo`.
-- **Разделы:** бриф `enumeration`; docs/architecture.md 3.3, 3.103; R26, R47, R56, R183; `.claude/rules/layer.md`.
-- **Выяснилось при планировании (решено исполнителем; запись R195):** один вид, режим — по членам сцены (`levels`, `coins`); больше 24 листьев — отказ, пределы — как у `line`; `choose` по ID варианта, как `bars`; В80.
-- **Сделано (2026-12-07):** `kinds/tree/` — слой путей, схема 1.0, 17 векторов, пакет; ветка `e6`; `ci-lint`, тесты Node, `package`/`graphs`, `docs-check-repo` (полный `just ci` — на `e6` после слияния).
 
 #### T253. `tree` в слое: одна группа, склеенные листья, `grow-all`
 
