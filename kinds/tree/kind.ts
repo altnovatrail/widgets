@@ -1,8 +1,8 @@
 // The kind tree, in its mode of ways: choices step by step, a branch for each. A learner taps a
-// node laid and not grown, grow, and its children are laid, the next level's things or the group's
-// things its branch lacks; or taps an option of those the scene lays, choose, the guess of a riddle
-// or the answer of a task, another tap moving the choice and a tap on the option chosen letting it
-// go. A fork's option grows every node of one group at once in an order it names, grow-all, laying
+// node laid and not grown, grow, and its children are laid, the next level's things, the group's
+// things its branch lacks or the places a road leads on to; or taps an option of those the scene
+// lays, choose, the guess of a riddle or the answer of a task, another tap moving the choice and a
+// tap on the option chosen letting it go. A fork's option grows every node of one group at once in an order it names, grow-all, laying
 // the tree anew in that order. Nothing folds a node: undo is the shell's, and the state holds the
 // order and every node grown, so undo brings back the tree as it stood. A goal asks how many ways
 // there are, the statement's rules kept, read off the scene whatever a move reaches, met where the
@@ -249,10 +249,11 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (scene.goal === null || scene.goal.ways === "grown") {
         return { ok: true, scene: { ...scene, ...none } };
       }
-      const { ways, joined, taken } = waysOf(scene);
+      const { ways, joined, taken, missed } = waysOf(scene);
       const witness: { [member: string]: Json } = { ways };
       if (scene.group?.ways === "sets") witness.joined = Object.fromEntries(joined);
       if (scene.rules.length > 0) witness.taken = Object.fromEntries(taken);
+      if (scene.roads !== null) witness.missed = Object.fromEntries(missed);
       if (scene.goal.ways === "missing") {
         const answer = missingOf(scene, scene.goal.shown ?? [], ways, joined);
         if (!answer.ok) return answer;

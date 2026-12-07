@@ -8,10 +8,13 @@
 // things apart of one level, a rule of an order where the pick leaves a thing out or at a place past
 // it, a thing beside itself or left of it, an option's thing the scene lacks, ways shown that the
 // tree does not count or that miss other than one, options none or two of which show the way
-// missing — may still match it.
+// missing, a road's place the scene lacks, two roads between the same two places, a thing no road
+// reaches, the end at the start, the place to pass at either, a map whose tree passes the leaves
+// or the places of a walk the panel lays — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, lookForm, lookForms, maxIdLength, maxName, pictures } from "../line/things.js";
+import { maxPlaceId, maxRoads, maxRoute } from "./roads.js";
 import { ends, maxRules, ofIs, placeIs } from "./rules.js";
 import {
   askNames,
@@ -36,7 +39,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.2";
+export const version = "1.3";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -137,6 +140,52 @@ const ruleSchema: Schema = {
  */
 const keyThing = `[a-z]([a-z0-9-]{0,${maxIdLength - 2}}[a-z0-9])?`;
 
+/** A road of a map: between two places both ways, or one way from a place to another. */
+const roadSchema: Schema = {
+  description: "A road of the map, by the places it joins.",
+  type: "object",
+  oneOf: [
+    {
+      description: "A road both ways between two places.",
+      properties: { between: thingList("The two places.", 2, 2) },
+      required: ["between"],
+    },
+    {
+      description: "A road one way, where the statement's arrow points, from a place to another.",
+      properties: {
+        from: ref("The place it leaves.", "thing-id"),
+        to: ref("The place it leads to.", "thing-id"),
+      },
+      required: ["from", "to"],
+    },
+  ],
+  unevaluatedProperties: false,
+};
+
+/** A goal of the way missing. */
+const missingGoal: Schema = {
+  description: "A goal of the way missing.",
+  properties: {
+    goal: {
+      description: "missing.",
+      properties: {
+        ways: {
+          description: "missing.",
+          properties: {
+            ask: { description: "missing.", const: "missing" },
+            shown: { description: "shown." },
+          },
+          required: ["ask"],
+          unevaluatedProperties: false,
+        },
+      },
+      required: ["ways"],
+      unevaluatedProperties: false,
+    },
+  },
+  required: ["goal"],
+};
+
 /** The key's form: a whole number of the search core, or the leaf of the way missing. */
 const keySchema: Schema = {
   description:
@@ -169,7 +218,7 @@ export function treeSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind tree",
     description:
-      'Choices step by step, the mode of ways: the choices, each level a group of things or one group a way takes two or three of, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. The root is the part "root"; a node the part of its branch, its things\' IDs from the root joined by dots, "bus.kite"; an option "option-6". Under $defs, a thing\'s ID and look, a node\'s ID, a move and a state of the kind, and the form of a scene\'s key.',
+      'Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two or three of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. The root is the part "root"; a node the part of its branch, its things\' IDs from the root joined by dots, "bus.kite"; an option "option-6". Under $defs, a thing\'s ID and look, a node\'s ID, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       things: {
@@ -230,6 +279,19 @@ export function treeSchema(): Schema {
       },
       order: orderSchema(
         "With from, the order the tree starts in: any, a node grows every thing its branch lacks; after, only those after its own in from's order. any where left out.",
+      ),
+      roads: {
+        description: `In place of the levels or one group, the roads of a map, 1 to ${maxRoads}, in the order a node lays the places they lead to; no two between the same two places. Every thing of the scene is a place a road reaches, by an ID of at most ${maxPlaceId} characters. A node grows the places a road leads on to that its branch has not passed, and a branch ends at the end or where no road leads on: the tree of every walk that passes no place twice, the start the root's one child, ${maxLeaves} leaves at most, a branch of ${maxRoute} places at most. A way is a leaf at the end that passed via.`,
+        type: "array",
+        items: roadSchema,
+        minItems: 1,
+        maxItems: maxRoads,
+      },
+      start: ref("With the roads, the place a walk starts at.", "thing-id"),
+      end: ref("With the roads, the place a walk ends at, other than the start.", "thing-id"),
+      via: ref(
+        "With the roads, a place a way must pass, other than the start and the end; none where left out.",
+        "thing-id",
       ),
       rules: {
         description: `The statement's rules, 1 to ${maxRules}, in the forms of the topic's solver: a way that breaks one is taken away from the ways counted. Two things apart, of any scene; a rule of an order only where a way is an order of every thing of one group, lists of a pick of all of them. The drawing shows none.`,
@@ -296,7 +358,7 @@ export function treeSchema(): Schema {
             properties: {
               ask: {
                 description:
-                  "count, how many ways, one thing of each level, or the sets or lists of one group, the rules kept; grown, every node with children grown in the state's order, only where the scene plays grow or grow-all; missing, the one way the ways shown lack, met where the option chosen shows it.",
+                  "count, how many ways, one thing of each level, the sets or lists of one group, the rules kept, or the walks on the roads; grown, every node with children grown in the state's order, only where the scene plays grow or grow-all; missing, the one way the ways shown lack, met where the option chosen shows it.",
                 enum: [...askNames],
               },
               shown: {
@@ -339,10 +401,46 @@ export function treeSchema(): Schema {
     oneOf: [
       naming("A scene of levels.", ["levels"]),
       naming("A scene of one group.", ["from", "pick", "ways"]),
+      naming("A scene of roads.", ["roads", "start", "end"]),
     ],
-    not: { ...naming("The levels and one group together.", ["levels", "from"]) },
-    dependentRequired: { pick: ["from"], ways: ["from"], order: ["from"] },
+    not: {
+      description: "Two of the choices together.",
+      anyOf: [
+        naming("The levels and one group.", ["levels", "from"]),
+        naming("The levels and the roads.", ["levels", "roads"]),
+        naming("One group and the roads.", ["from", "roads"]),
+      ],
+    },
+    dependentRequired: {
+      pick: ["from"],
+      ways: ["from"],
+      order: ["from"],
+      start: ["roads"],
+      end: ["roads"],
+      via: ["roads"],
+    },
     allOf: [
+      {
+        description: `Beside the roads, places of IDs of at most ${maxPlaceId} characters, no rules and no way missing.`,
+        if: naming("A scene of roads.", ["roads"]),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "Places, no rules and no way missing.",
+          properties: {
+            things: {
+              description: "Places.",
+              propertyNames: {
+                description: `A place's ID, at most ${maxPlaceId} characters.`,
+                maxLength: maxPlaceId,
+              },
+            },
+          },
+          not: {
+            description: "Rules or the way missing.",
+            anyOf: [naming("Rules.", ["rules"]), missingGoal],
+          },
+        },
+      },
       {
         description: "A rule of an order only where a way is a list of one group's things.",
         if: {
@@ -465,10 +563,10 @@ export function treeSchema(): Schema {
         ],
       },
       "node-id": {
-        description: `A node's ID, its part: "${ROOT}", or the things of its branch from the root joined by dots, at most ${maxLevels}.`,
+        description: `A node's ID, its part: "${ROOT}", or the things of its branch from the root joined by dots, at most ${maxLevels}, or on roads the places of a walk, at most ${maxRoute}.`,
         type: "string",
-        pattern: `^(${ROOT}|${thingIdSource}(\\.${thingIdSource}){0,${maxLevels - 1}})$`,
-        maxLength: maxLevels * (maxIdLength + 1) - 1,
+        pattern: `^(${ROOT}|${thingIdSource}(\\.${thingIdSource}){0,${maxRoute - 1}})$`,
+        maxLength: Math.max(maxLevels * (maxIdLength + 1), maxRoute * (maxPlaceId + 1)) - 1,
       },
       move: {
         description:

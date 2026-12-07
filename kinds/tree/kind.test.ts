@@ -5,6 +5,7 @@ import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import { limit, tree, workLimit } from "./index.ts";
 import { chosenOf, grownOf, type Move, orderOf, type Scene, type State } from "./kind.ts";
+import { maxRoute } from "./roads.ts";
 import {
   groupTreeOf,
   leaves,
@@ -18,6 +19,7 @@ import {
 } from "./scene.ts";
 import { schemaId, treeSchema, version } from "./schema.ts";
 import handles from "./tree.handles.json" with { type: "json" };
+import stopAtTree from "./vectors/enumeration-stop-at-tree-low-road.json" with { type: "json" };
 
 const read = (input: unknown): Scene => {
   const r = tree.read(input);
@@ -483,10 +485,10 @@ describe("one group", () => {
 
   test("refuses what the group and its members do not allow", () => {
     expect(errorsOf({ ...handshakes, levels: [{ things: friends }] })).toEqual([
-      { path: "", message: "the levels or one group from, one of them" },
+      { path: "", message: "the levels, one group from or the roads, one of them" },
     ]);
     expect(errorsOf(without(handshakes, "from", "moves"))).toEqual([
-      { path: "", message: "the levels or one group from, one of them" },
+      { path: "", message: "the levels, one group from or the roads, one of them" },
     ]);
     expect(errorsOf({ ...trip, pick: 2, order: "after" })).toEqual([
       { path: "/pick", message: "only beside one group from" },
@@ -724,6 +726,152 @@ describe("the way missing", () => {
   });
 });
 
+// Routes on a map: from the tent to the house, stopping at the tree, passing no place twice; the
+// dots name tags of their letters.
+const road = (a: string, b: string) => ({ between: [a, b] });
+const walk = {
+  things: {
+    s: { picture: "tent" },
+    a: { name: "a" },
+    m: { picture: "tree" },
+    e: { picture: "house" },
+  },
+  roads: [road("s", "m"), road("s", "a"), road("a", "m"), road("m", "e")],
+  start: "s",
+  end: "e",
+  via: "m",
+  options: opts(1, 2, 3),
+  moves: ["grow", "choose"],
+  goal: { ways: { ask: "count" } },
+};
+
+describe("the roads", () => {
+  test("lay the start as the root's one child, each node the places its roads lead on to, unpassed", () => {
+    const scene = read(walk);
+    expect([...scene.nodes.values()].map((node) => [node.id, node.children])).toEqual([
+      [ROOT, ["s"]],
+      ["s", ["s.m", "s.a"]],
+      ["s.m", ["s.m.a", "s.m.e"]],
+      ["s.m.a", []],
+      ["s.m.e", []],
+      ["s.a", ["s.a.m"]],
+      ["s.a.m", ["s.a.m.e"]],
+      ["s.a.m.e", []],
+    ]);
+    expect(scene.depth).toBe(4);
+    expect(scene.trees.after).toBe(scene.nodes);
+  });
+
+  test("count the leaves at the end past the place to pass, the others missed with what they miss", () => {
+    const scene = read({ ...walk, roads: [...walk.roads, road("s", "e")] });
+    expect(scene.count).toBe(2);
+    expect(scene.witness).toEqual({
+      ways: ["s.m.e", "s.a.m.e"],
+      missed: { "s.m.a": "end", "s.e": "via" },
+    });
+    expect(read(without(walk, "via")).witness).toEqual({
+      ways: ["s.m.e", "s.a.m.e"],
+      missed: { "s.m.a": "end" },
+    });
+  });
+
+  test("go one way along an arrow alone", () => {
+    const oneWay = {
+      ...walk,
+      roads: [{ from: "s", to: "a" }, { from: "m", to: "a" }, road("s", "m"), road("m", "e")],
+    };
+    const scene = read({ ...oneWay, options: opts(1, 2) });
+    expect(leaves(scene).map((node) => node.id)).toEqual(["s.a", "s.m.a", "s.m.e"]);
+    expect(scene.count).toBe(1);
+  });
+
+  test("grow a node the tree laid, and refuse one not laid, grown or at the end", () => {
+    const scene = read(walk);
+    const start = tree.start(scene);
+    expect(refusal(scene, start, { grow: "s.m" })).toBe("no-node");
+    const grown = play(scene, start, { grow: "s" }, { grow: "s.m" });
+    expect(grown).toEqual({ grown: ["root", "s", "s.m"], chosen: null });
+    expect(refusal(scene, grown, { grow: "s.m.e" })).toBe("leaf");
+    expect(refusal(scene, grown, { grow: "s" })).toBe("grown");
+    expect(tree.moves(scene, grown)).toEqual([
+      { grow: "s.a" },
+      ...opts(1, 2, 3).map((option) => ({ choose: option.id })),
+    ]);
+    expect(
+      proofJson(prove(tree, { ...walk, goal: { ways: { ask: "grown" } } }, "0")),
+    ).toMatchObject({
+      key: 4,
+    });
+  });
+
+  test("refuse what a map and its members do not allow", () => {
+    expect(errorsOf({ ...walk, levels: trip.levels })).toEqual([
+      { path: "", message: "the levels, one group from or the roads, one of them" },
+    ]);
+    expect(errorsOf({ ...walk, pick: 2 })).toEqual([
+      { path: "/pick", message: "only beside one group from" },
+    ]);
+    expect(errorsOf({ ...trip, start: "bus", via: "car" })).toEqual([
+      { path: "/start", message: "only beside the roads" },
+      { path: "/via", message: "only beside the roads" },
+    ]);
+    expect(errorsOf({ ...walk, things: { ...walk.things, house: { picture: "house" } } })).toEqual([
+      { path: "/things/house", message: "a place's ID of at most 4 characters" },
+    ]);
+    expect(errorsOf({ ...walk, things: { ...walk.things, z: { name: "z" } } })).toEqual([
+      { path: "/things/z", message: "a place a road reaches" },
+    ]);
+    expect(
+      errorsOf({ ...walk, roads: [road("s", "s"), { from: "w", to: 1 }, { to: "s" }] }),
+    ).toEqual([
+      { path: "/roads/0", message: "a road between two places" },
+      { path: "/roads/1/from", message: "a place, a thing of the scene" },
+      { path: "/roads/1/to", message: "a place, a thing of the scene" },
+      { path: "/roads/2", message: 'the member "from" is missing' },
+    ]);
+    expect(errorsOf({ ...walk, roads: [road("s", "s")], start: "w", end: "w" })).toContainEqual({
+      path: "/end",
+      message: "a place, a thing of the scene",
+    });
+    expect(errorsOf({ ...walk, roads: [...walk.roads, { from: "e", to: "m" }] })).toEqual([
+      { path: "/roads/4", message: "a road no other gives between the same two places" },
+    ]);
+    expect(errorsOf({ ...walk, end: "s", via: "s" })).toEqual([
+      { path: "/end", message: "a place other than the start" },
+      { path: "/via", message: "a place other than the start and the end" },
+    ]);
+    expect(errorsOf({ ...walk, rules: [{ apart: ["a", "m"] }] })).toEqual([
+      { path: "/rules", message: "rules only beside the levels or one group" },
+    ]);
+    const shown = { ways: { ask: "missing", shown: ["s.m.e"] } };
+    expect(errorsOf({ ...without(walk, "options"), moves: ["grow"], goal: shown })).toEqual([
+      { path: "/goal/ways/ask", message: "missing only beside the levels or one group" },
+    ]);
+    expect(errorsOf({ ...walk, roads: [] })).toEqual([
+      { path: "/roads", message: "an array of 1 to 16 items" },
+    ]);
+  });
+
+  test(`refuse a tree of more than ${maxLeaves} leaves grown whole, or a walk of more than ${maxRoute} places`, () => {
+    // Every two of six places joined: the walks from one to another pass the leaves.
+    const six = ["a", "b", "c", "d", "e", "f"];
+    const all = six.flatMap((a, i) => six.slice(i + 1).map((b) => road(a, b)));
+    expect(errorsOf({ things: beads(...six), roads: all, start: "a", end: "f" })).toEqual([
+      { path: "/roads", message: `a tree of at most ${maxLeaves} leaves grown whole` },
+    ]);
+    // Nine places in a row: one walk of nine.
+    const nine = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
+    const row = nine.slice(1).map((b, i) => road(nine[i] as string, b));
+    const line = { things: beads(...nine), roads: row, start: "a", end: "i" };
+    expect(errorsOf(line)).toEqual([
+      { path: "/roads", message: `a walk of at most ${maxRoute} places` },
+    ]);
+    expect(
+      read({ ...line, things: beads(...nine.slice(0, 8)), roads: row.slice(0, 7), end: "h" }).depth,
+    ).toBe(maxRoute);
+  });
+});
+
 describe("the limits", () => {
   test("hold the topic's widest tree with its options, in a small part of the work", () => {
     const photos = {
@@ -739,6 +887,13 @@ describe("the limits", () => {
     const graph = stateGraph(tree, photos, "0");
     expect(graph.ok && graph.graph.nodes.length).toBe(16 * 6);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 100);
+  });
+
+  test("hold the topic's widest map with its options, in a small part of the work", () => {
+    const graph = stateGraph(tree, stopAtTree.scene, "0");
+    expect(leaves(read(stopAtTree.scene))).toHaveLength(11);
+    expect(graph.ok && graph.graph.nodes.length).toBe(726);
+    expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 10);
   });
 
   test("leave a tree of three levels grown from its root undecided", () => {
@@ -806,6 +961,45 @@ describe("the schema", () => {
   // reverse.
   const samples: readonly (readonly [string, unknown, boolean, boolean])[] = [
     ["the trip", trip, true, true],
+    ["the roads", walk, true, true],
+    [
+      "the roads one way",
+      { ...walk, roads: [{ from: "s", to: "m" }, road("m", "e"), road("s", "a")] },
+      true,
+      true,
+    ],
+    ["the roads with no via", without(walk, "via"), true, true],
+    ["the roads with no start", without(walk, "start"), false, false],
+    ["the roads and levels", { ...walk, levels: trip.levels }, false, false],
+    ["the roads and one group", { ...walk, from: ["s", "a"] }, false, false],
+    ["a start beside levels", { ...trip, start: "bus" }, false, false],
+    ["a pick beside the roads", { ...walk, pick: 2 }, false, false],
+    [
+      "a place's ID of five",
+      { ...walk, things: { ...walk.things, tents: { picture: "tent" } } },
+      false,
+      false,
+    ],
+    ["rules beside the roads", { ...walk, rules: [{ apart: ["a", "m"] }] }, false, false],
+    [
+      "the way missing beside the roads",
+      {
+        ...without(walk, "options"),
+        moves: ["grow"],
+        goal: { ways: { ask: "missing", shown: ["s.m.e"] } },
+      },
+      false,
+      false,
+    ],
+    ["a road of one place", { ...walk, roads: [road("s", "s")] }, false, false],
+    [
+      "a road both ways and one way",
+      { ...walk, roads: [{ between: ["s", "a"], to: "m" }] },
+      false,
+      false,
+    ],
+    ["a place no road reaches", { ...walk, roads: walk.roads.slice(0, 2) }, true, false],
+    ["the place to pass at the end", { ...walk, via: "e" }, true, false],
     ["no options, no moves", without(trip, "options", "moves"), true, true],
     ["no goal", without(trip, "goal"), true, true],
     ["the root alone", { ...trip, grown: [] }, true, true],
@@ -941,7 +1135,8 @@ describe("the schema", () => {
     expect(stateValid(state)).toBe(true);
     expect(stateValid(tree.start(read(without(trip, "moves"))))).toBe(true);
     expect(stateValid({ grown: ["Bus"] })).toBe(false);
-    expect(stateValid({ grown: ["a.b.c.d"] })).toBe(false);
+    expect(stateValid({ grown: ["a.b.c.d.e.f.g.h.i"] })).toBe(false);
+    expect(stateValid({ grown: ["s.a.m.c.e"], chosen: "8" })).toBe(true);
     expect(stateValid({ grown: ["a.b.c"], chosen: null })).toBe(true);
     for (const move of tree.moves(scene, state)) expect(moveValid(move)).toBe(true);
     expect(moveValid({ grow: "bus.kite" })).toBe(true);

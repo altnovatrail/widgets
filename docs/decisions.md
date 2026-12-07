@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R200.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R201.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4548,5 +4548,25 @@
 - a taken leaf counted when it is joined — it repeats a way already read;
 - `shown` taking leaves joined or taken — two pictures of one way, or a way the statement forbids, is no task's picture;
 - `place` in words for the middle — the solver's form is the place in figures.
+
+— *Consequence:* `kinds/tree/`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The roads of a map of `tree`
+
+**R200. The topic's routes on a map are `tree`'s, by `roads`, schema 1.3. A scene has `levels`, `from` or `roads`, one of them. The places are the scene's things, by IDs of at most 4 characters, a dot a name tag of its letter; `roads`, 1 to 16, `{"between": [a, b]}` or one way `{"from": a, "to": b}`, no two between the same two places, in the order a node lays its children; `start` and `end` required, `via` optional. The root's one child is the start; a node grows the places a road leads on to that its branch has not passed, a branch ending at the end or where no road leads on; at most 24 leaves and 8 places a branch. A way is a leaf at the end past `via`; each other leaf is laid and counted as none, and the witness of `count` adds `missed`, each with `end` or `via`. Beside the roads the kind refuses `rules` and the way missing.**
+
+- **The start in every branch.** A node's ID is its walk from the start, `s.a.m`, as the brief writes it, and the start the root's one child: the tree's column of the place every walk leaves, the same laying as the levels', and no node of its own form.
+- **The places as things.** One map of looks for every mode, so the drawing labels a node by its thing whatever the mode, and options name places as they name things; the 4 characters keep a walk of 8 within a part's 64.
+
+— *Why:* spec's brief of the lesson "How many ways" leaves open whether the five tasks of routes are `tree` or `dots` and recommends `tree`, by `roads`: listing the walks in order is the topic's own way, where `dots` would draw the map and leave the count to the pen. The brief names the members and the node `S.a.M`; it leaves the form of a road, the order of a node's children, the start's node and what the witness says of a leaf that is no way. A road an object of its own says both ways or one way in the statement's words; the order of the roads is one the module writes, where the order of an object's members is one a validator in Go may not keep. Every leaf is laid, a dead end too, so the tree does not move when a node grows and the child crosses out what is no way; the witness names why, which the showings strike. The bounds are counted before the tree is laid, so a scene that would walk through many roads costs nothing to refuse. Every route of the topic has no rule but the two the tree holds, so rules beside roads are refused, not read; the way missing would need an option of a walk of up to 8 places.
+
+— *Rejected:*
+- `dots` drawing the map — the brief's reason above;
+- the root the start, its part `root` and its children `s.a` — a part named `root` whose walk is `s`, and the start's look nowhere on the tree;
+- the places under `roads` with their own looks and IDs in either case, `S` — two maps of looks, and an ID that is no thing's;
+- roads as pairs `["s", "a"]` with the one-way roads a list of their own — two lists for one map, and the arrow far from its road;
+- the children in the order of `things` — an object's order, which JSON does not keep;
+- a dead end not laid — a leaf would appear and vanish as a node grows, and the trap of passing the dot twice would have nothing to cross out;
+- `rules` beside the roads, `apart` of two places — no task asks it, and two places of one walk are no levels.
 
 — *Consequence:* `kinds/tree/`; `docs/architecture.md`; `run/QUESTIONS.md`.

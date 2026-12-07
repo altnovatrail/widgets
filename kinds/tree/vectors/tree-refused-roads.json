@@ -1,0 +1,65 @@
+{
+  "description": "Roads the kind refuses, with every error at its place: a place the scene does not name, a road from a place to itself, a second road between the same two places, the end at the start, and the place to pass at the start.",
+  "scene": {
+    "things": {
+      "s": {
+        "picture": "tent"
+      },
+      "a": {
+        "name": "a"
+      },
+      "e": {
+        "picture": "castle"
+      }
+    },
+    "roads": [
+      {
+        "between": ["s", "a"]
+      },
+      {
+        "from": "a",
+        "to": "w"
+      },
+      {
+        "between": ["a", "a"]
+      },
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "between": ["a", "e"]
+      }
+    ],
+    "start": "s",
+    "end": "s",
+    "via": "s"
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/roads/1/to",
+        "message": "a place, a thing of the scene"
+      },
+      {
+        "path": "/roads/2",
+        "message": "a road between two places"
+      },
+      {
+        "path": "/roads/3",
+        "message": "a road no other gives between the same two places"
+      },
+      {
+        "path": "/end",
+        "message": "a place other than the start"
+      },
+      {
+        "path": "/via",
+        "message": "a place other than the start and the end"
+      }
+    ]
+  }
+}

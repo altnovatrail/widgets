@@ -1,8 +1,9 @@
-// A scene of the kind tree in its mode of ways: the choices — each level a group of things, or one
-// group a way takes two or three of —, and the tree of them laid from its root, a branch for each
-// choice, so that the tree read down its leaves is the list of ways in order. A node is a branch
-// from the root, named by its things' IDs joined by dots, "bus.kite"; grow lays its children, the
-// next level's things or the group's things its branch lacks; the options are pills a tap chooses
+// A scene of the kind tree in its mode of ways: the choices — each level a group of things, one
+// group a way takes two or three of, or the roads of a map —, and the tree of them laid from its
+// root, a branch for each choice, so that the tree read down its leaves is the list of ways in
+// order. A node is a branch from the root, named by its things' IDs joined by dots, "bus.kite";
+// grow lays its children, the next level's things, the group's things its branch lacks or the
+// places a road leads on to; the options are pills a tap chooses
 // among; the statement's rules, which take ways away; and at most one goal — how many ways there
 // are, or the one way a picture misses, read off the scene, or the tree grown whole. The reading
 // finds no answer: what a goal asks is the kind's.
@@ -18,6 +19,15 @@ import {
   readLook,
   type Shape,
 } from "../line/things.js";
+import {
+  type Missed,
+  maxRoute,
+  missedBy,
+  placesAfter,
+  type Roads,
+  readRoads,
+  sizeOf,
+} from "./roads.js";
 import { brokenBy, type Rule, readRules } from "./rules.js";
 
 /** The most things a scene names: four in each of the most levels. */
@@ -125,10 +135,15 @@ export type Goal = { readonly ways: AskName; readonly shown?: readonly string[] 
 
 export interface Scene {
   readonly things: ReadonlyMap<string, Thing>;
-  /** The levels, a way one thing of each; none where the scene has one group. */
+  /** The levels, a way one thing of each; none where the scene has one group or roads. */
   readonly levels: readonly Level[];
   readonly group: Group | null;
-  /** How many things a way holds: one a level, or the group's pick. */
+  /** The roads of a map, a way a walk from the start to the end; null where the scene has none. */
+  readonly roads: Roads | null;
+  /**
+   * How many things a way holds: one a level, or the group's pick; on roads, the most places a
+   * branch passes, the ways' lengths their own.
+   */
   readonly depth: number;
   /** The order the tree starts in; "any" where the scene has levels, whose two trees are one. */
   readonly order: Order;
@@ -171,18 +186,29 @@ export const byUnits = (a: string, b: string): number => Number(a > b) - Number(
  * each leaf of its tree in the order "any" — every list — but, where a way is a set, a leaf whose
  * things a leaf above it holds already, joined to that leaf as the same way, which counts as none;
  * and but a leaf that breaks a rule, taken away by the first rule it breaks, by its index. A leaf
- * joined is joined whatever the rules: it repeats a leaf above, which the rules read first.
+ * joined is joined whatever the rules: it repeats a leaf above, which the rules read first. On
+ * roads, every leaf that ends at the end past the place to pass; each other leaf missed, with what
+ * it misses.
  */
-export function waysOf(scene: Pick<Scene, "trees" | "group" | "depth" | "rules">): {
+export function waysOf(scene: Pick<Scene, "trees" | "group" | "roads" | "depth" | "rules">): {
   readonly ways: readonly string[];
   readonly joined: ReadonlyMap<string, string>;
   readonly taken: ReadonlyMap<string, number>;
+  readonly missed: ReadonlyMap<string, Missed>;
 } {
   const ways: string[] = [];
   const joined = new Map<string, string>();
   const taken = new Map<string, number>();
+  const missed = new Map<string, Missed>();
   const held = new Map<string, string>();
   for (const node of scene.trees.any.values()) {
+    if (scene.roads !== null) {
+      if (node.children.length > 0) continue;
+      const misses = missedBy(scene.roads, node.branch);
+      if (misses === null) ways.push(node.id);
+      else missed.set(node.id, misses);
+      continue;
+    }
     if (node.depth !== scene.depth) continue;
     const set = scene.group?.ways === "sets" ? [...node.branch].sort(byUnits).join(".") : node.id;
     const first = held.get(set);
@@ -197,7 +223,7 @@ export function waysOf(scene: Pick<Scene, "trees" | "group" | "depth" | "rules">
       taken.set(node.id, rule);
     }
   }
-  return { ways, joined, taken };
+  return { ways, joined, taken, missed };
 }
 
 /** A text of 1 to maxLabel characters, as the schema's lengths count them. */
@@ -551,32 +577,80 @@ function readShown(value: unknown, path: string, errors: SceneError[]): string[]
   return errors.length > before ? undefined : shown;
 }
 
-/** The choices: levels, or one group with what a way takes of it, never both. */
+/** Every node of the tree of a map's roads grown whole: the start the root's one child. */
+export const roadTreeOf = (roads: Roads): Map<string, Node> =>
+  layTree((branch) => placesAfter(roads, branch));
+
+/**
+ * The roads and their tree: at most maxLeaves leaves grown whole, a branch of at most maxRoute
+ * places, counted before the tree is laid, so that a map of many roads is refused unwalked.
+ */
+function readMap(
+  root: { readonly [member: string]: unknown },
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+): Pick<Scene, "roads" | "depth" | "nodes"> | undefined {
+  const roads = readRoads(root, errors, things);
+  if (roads === undefined) return undefined;
+  const size = sizeOf(roads, maxLeaves);
+  if (size.leaves > maxLeaves) {
+    errors.push({ path: "/roads", message: `a tree of at most ${maxLeaves} leaves grown whole` });
+    return undefined;
+  }
+  if (size.route > maxRoute) {
+    errors.push({ path: "/roads", message: `a walk of at most ${maxRoute} places` });
+    return undefined;
+  }
+  return { roads, depth: size.route, nodes: roadTreeOf(roads) };
+}
+
+/** The members of the choices that stand only beside one group, or beside the roads. */
+const beside: Readonly<Record<string, "from" | "roads">> = {
+  pick: "from",
+  ways: "from",
+  order: "from",
+  start: "roads",
+  end: "roads",
+  via: "roads",
+};
+
+/** The choices: levels, one group with what a way takes of it, or the roads of a map, one of them. */
 function readChoices(
   root: { readonly [member: string]: unknown },
   errors: SceneError[],
   things: ReadonlyMap<string, Thing> | undefined,
-): Pick<Scene, "levels" | "group" | "depth" | "order" | "trees" | "nodes"> | undefined {
+): Pick<Scene, "levels" | "group" | "roads" | "depth" | "order" | "trees" | "nodes"> | undefined {
   const has = (name: string) => Object.hasOwn(root, name);
-  if (has("levels") === has("from")) {
-    errors.push({ path: "", message: "the levels or one group from, one of them" });
+  const choices = ["levels", "from", "roads"].filter(has);
+  const chosen = choices[0];
+  if (chosen === undefined || choices.length > 1) {
+    errors.push({ path: "", message: "the levels, one group from or the roads, one of them" });
     return undefined;
   }
-  if (has("levels")) {
-    for (const name of ["pick", "ways", "order"].filter(has)) {
-      errors.push({ path: `/${name}`, message: "only beside one group from" });
+  for (const [name, owner] of Object.entries(beside)) {
+    if (has(name) && owner !== chosen) {
+      const where = owner === "from" ? "one group from" : "the roads";
+      errors.push({ path: `/${name}`, message: `only beside ${where}` });
     }
+  }
+  if (chosen === "roads") {
+    const read = readMap(root, errors, things);
+    if (read === undefined) return undefined;
+    const trees = { any: read.nodes, after: read.nodes };
+    return { levels: [], group: null, ...read, order: "any", trees };
+  }
+  if (chosen === "levels") {
     const levels = readLevels(root.levels, errors, things);
     if (levels === undefined) return undefined;
     const nodes = treeOf(levels);
     const trees = { any: nodes, after: nodes };
-    return { levels, group: null, depth: levels.length, order: "any", trees, nodes };
+    return { levels, group: null, roads: null, depth: levels.length, order: "any", trees, nodes };
   }
   const read = readGroup(root, errors, things);
   if (read === undefined) return undefined;
   const { group, order } = read;
   const trees = { any: groupTreeOf(group, "any"), after: groupTreeOf(group, "after") };
-  return { levels: [], group, depth: group.pick, order, trees, nodes: trees[order] };
+  return { levels: [], group, roads: null, depth: group.pick, order, trees, nodes: trees[order] };
 }
 
 /**
@@ -588,17 +662,27 @@ function readChoices(
  * options of one ID, choose on a scene with no options, grow-all on a scene with no group, grown
  * asked of a scene that plays neither grow nor grow-all, two things apart of one level, a rule of an
  * order where a way orders no group's every thing or at a place past the order, and an option's
- * thing the scene does not name or the option names twice.
+ * thing the scene does not name or the option names twice; and of roads, a place the scene does
+ * not name, a road from a place to itself or between two places another road joins, a thing no
+ * road reaches or of an ID past maxPlaceId characters, the end at the start, the place to pass at
+ * either, a tree of more than maxLeaves leaves grown whole or a walk of more than maxRoute places,
+ * rules beside them, and the way missing.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
-  const optional = ["levels", "from", "pick", "ways", "order", "rules"];
-  optional.push("grown", "ticks", "options", "moves", "goal");
+  const optional = ["levels", "from", "pick", "ways", "order", "roads", "start", "end", "via"];
+  optional.push("rules", "grown", "ticks", "options", "moves", "goal");
   const root = object(input, "", errors, ["things"], optional);
   if (root === undefined) return { ok: false, errors };
   const things = readThings(root.things, errors);
   const choices = readChoices(root, errors, things);
-  const rules = readRules(root.rules, errors, things, choices);
+  // The roads chosen alone: beside levels or a group the choice is refused already.
+  const roads =
+    ["levels", "from", "roads"].filter((name) => Object.hasOwn(root, name)).join() === "roads";
+  if (roads && root.rules !== undefined) {
+    errors.push({ path: "/rules", message: "rules only beside the levels or one group" });
+  }
+  const rules = roads ? [] : readRules(root.rules, errors, things, choices);
   const grown = readGrown(root.grown, errors, choices?.nodes);
   let ticks = false;
   if (typeof root.ticks === "boolean") ticks = root.ticks;
@@ -606,6 +690,9 @@ export function readScene(input: unknown): Read<Scene> {
   const options = root.options === undefined ? null : readOptions(root.options, errors, things);
   const moves = readMoves(root.moves, errors);
   const goal = root.goal === undefined ? null : readGoal(root.goal, errors);
+  if (roads && goal?.ways === "missing") {
+    errors.push({ path: "/goal/ways/ask", message: "missing only beside the levels or one group" });
+  }
   if (moves?.has("choose") === true && root.options === undefined) {
     errors.push({ path: "/moves", message: "choose only where the scene lays options" });
   }
