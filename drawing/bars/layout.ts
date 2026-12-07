@@ -39,7 +39,7 @@ export interface Stamp {
 /** What the panel lays, in its order, back to front. */
 export type Figure = Drawn | Stamp;
 
-const stamp = (box: Box, figures: readonly Drawn[], look?: string): Stamp =>
+export const stamp = (box: Box, figures: readonly Drawn[], look?: string): Stamp =>
   look === undefined ? { el: "stamp", box, figures } : { el: "stamp", box, figures, look };
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
@@ -153,6 +153,9 @@ export const STRIP_APART = 4;
 /** The least side of a target a finger taps. */
 export const TARGET = 24;
 
+/** How a thing of a row came to stand past what the scene gives its group: added, or moved there. */
+export type Came = "added" | "moved";
+
 /** A thing as the panel lays it: where it stands, its picture, its strip, and its slot. */
 export interface LaidThing {
   readonly standing: Standing;
@@ -163,6 +166,8 @@ export interface LaidThing {
   readonly strip: readonly Box[];
   /** Its part's box: its picture and its strip, which a fence covers where it hides the thing. */
   readonly box: Box;
+  /** In a row, how it came past what the scene gives its group, laid in its tint; else null. */
+  readonly came: Came | null;
 }
 
 /** A button under a group: one that puts a thing into it, or one that grows its heads. */
@@ -233,6 +238,8 @@ export interface Layout {
   readonly groups: readonly LaidGroup[];
   /** Every thing as it stands, group by group, each group's from its left. */
   readonly things: readonly LaidThing[];
+  /** The places in rows that things have left, laid as faint rings and no part; none in parts. */
+  readonly left: readonly Box[];
   readonly bar: LaidBar | null;
   readonly options: readonly LaidOption[];
   /** What a tap acts on, in the keys' order: the buttons, then the options. */
@@ -250,12 +257,12 @@ export const gapPart = (from: number): string => `${from}-${from + 1}`;
 /** The part of the bar of the whole. */
 export const WHOLE_PART = "whole";
 
-/** Whether a scene lays the mode of parts, which this panel lays: no rows. */
+/** Whether a scene lays the mode of parts, which this module lays: no rows; rows.ts lays rows. */
 export const inParts = (scene: Scene): boolean => scene.rows === null;
 
 /**
- * The bare panel a scene of rows lays until its own layout comes: no group, bar or option and no
- * target, at the height of a line of things.
+ * The bare panel the panel lays for a scene of rows until it plays them: no group, bar or option
+ * and no target, at the height of a line of things.
  */
 export function bareLayout(width: number): Layout {
   const on = device(width);
@@ -266,6 +273,7 @@ export function bareLayout(width: number): Layout {
     height: 2 * s.top + s.thing,
     groups: [],
     things: [],
+    left: [],
     bar: null,
     options: [],
     targets: [],
@@ -382,7 +390,7 @@ function groupLines(planned: readonly Planned[], room: number, between: number):
 }
 
 /** The figures of a button: its box, "+" or "+2", and the thing's picture or the part's figure. */
-function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
+export function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
   const { x, y, width: w, height: h } = b.box;
   const icon = "add" in b.move ? Math.min(h - 12, w / 2 - 2) : Math.min(h - 20, w / 3);
   const sign = "add" in b.move ? "+" : `+${b.move.grow.more}`;
@@ -680,7 +688,7 @@ export function layout(
             : { ...picture, height: count > 0 ? slotHeight : s.thing };
         // A closed fence hides every thing behind it, whatever a state from outside counts.
         const hidden = st.hidden || way === "closed";
-        return { standing: { ...st, hidden }, thing, picture, strip, box };
+        return { standing: { ...st, hidden }, thing, picture, strip, box, came: null };
       });
       things.push(...laid);
       if (way === null) back.push(...holderFigures(p.group.holder, box, s.holder));
@@ -728,38 +736,51 @@ export function layout(
     barFigs.push(...barFigures(bar, s));
     top = rule + 1 + s.bar.above + laid.height;
   }
-  let options: LaidOption[] = [];
-  const optionFigs: Figure[] = [];
-  if (scene.options !== null) {
-    const laid = optionsOf(scene.options, width, top + s.option.above, s);
-    options = laid.laid;
-    for (const o of options) {
-      optionFigs.push(
-        rect("option", o.box.x, o.box.y, o.box.width, o.box.height, o.box.height / 2),
-        words(
-          "option-face",
-          o.box.x + o.box.width / 2,
-          o.box.y + o.box.height / 2,
-          o.size,
-          o.option.label,
-        ),
-      );
-    }
-    top += s.option.above + laid.height;
-  }
-  const targets: Aimed[] = [
-    ...groups.flatMap((g) => g.buttons.map((b) => ({ id: b.id, box: b.box }))),
-    ...options.map((o) => ({ id: optionPart(o.option.id), box: o.box })),
-  ];
+  const options = optionsUnder(scene, width, top, s);
   return {
     device: on,
     width,
-    height: top + s.top,
+    height: options.bottom + s.top,
     groups,
     things,
+    left: [],
     bar,
-    options,
-    targets,
-    figures: [...back, ...front, ...buttonFigs, ...barFigs, ...optionFigs],
+    options: options.laid,
+    targets: targetsOf(groups, options.laid),
+    figures: [...back, ...front, ...buttonFigs, ...barFigs, ...options.figures],
   };
 }
+
+/**
+ * The scene's options as pills under a top, their figures, and the foot of what they take; none,
+ * the top itself, where the scene lays none.
+ */
+export function optionsUnder(
+  scene: Scene,
+  width: number,
+  top: number,
+  s: Sizes,
+): { laid: LaidOption[]; figures: Figure[]; bottom: number } {
+  if (scene.options === null) return { laid: [], figures: [], bottom: top };
+  const { laid, height } = optionsOf(scene.options, width, top + s.option.above, s);
+  const figures = laid.flatMap((o) => [
+    rect("option", o.box.x, o.box.y, o.box.width, o.box.height, o.box.height / 2),
+    words(
+      "option-face",
+      o.box.x + o.box.width / 2,
+      o.box.y + o.box.height / 2,
+      o.size,
+      o.option.label,
+    ),
+  ]);
+  return { laid, figures, bottom: top + s.option.above + height };
+}
+
+/** What a tap acts on, in the keys' order: the groups' buttons, then the options. */
+export const targetsOf = (
+  groups: readonly LaidGroup[],
+  options: readonly LaidOption[],
+): Aimed[] => [
+  ...groups.flatMap((g) => g.buttons.map((b) => ({ id: b.id, box: b.box }))),
+  ...options.map((o) => ({ id: optionPart(o.option.id), box: o.box })),
+];

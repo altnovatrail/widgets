@@ -1,14 +1,15 @@
 // The words of the panel of bars in the interface language: the parts' labels for a screen reader
 // and the log of calls — a group by its label or its holder, a thing with its parts, one behind a
-// fence, a head over it, the bar of the whole and each of its cells by the part it counts, a cell
-// past its end, the gap between two cells, the buttons that add a thing or grow a head —, the
-// panel's name and its keys, what it says after a tap that adds or grows, why the rules refused
-// one, and what the solver's showings say of a part. A group's label and an option's are said as
-// the scene gives them. A language it lacks falls back to English.
+// fence, a head over it, a thing of a row added or moved there, the bar of the whole and each of
+// its cells by the part it counts, a cell past its end, the gap between two cells, the buttons that
+// add a thing or grow a head —, the panel's name and its keys, what it says after a tap that adds
+// or grows, why the rules refused one, and what the solver's showings say of a part. A group's
+// label and an option's are said as the scene gives them. A language it lacks falls back to English.
 
 import type { Holder, PartName } from "../../kinds/bars/scene.js";
 import type { Picture } from "../../kinds/line/things.js";
 import { type Language, thingName } from "../line/text.js";
+import type { Came } from "./layout.js";
 
 export { type Language, language } from "../line/text.js";
 
@@ -40,6 +41,7 @@ const words = {
     counted: "counted",
     step: "step",
     answer: "answer",
+    came: { added: "added", moved: "moved" } satisfies Record<Came, string>,
     more: "{n} more",
     parts: {
       leg: ["leg", "legs"],
@@ -84,6 +86,7 @@ const words = {
     counted: "счёт",
     step: "шаг",
     answer: "ответ",
+    came: { added: "из добавленных", moved: "из перенесённых" } satisfies Record<Came, string>,
     more: "ещё {n}",
     parts: {
       leg: ["нога", "ноги"],
@@ -130,7 +133,8 @@ export function groupName(
 
 /**
  * A thing as it stands: "dog, 4 legs"; "head, 2 legs" over a fence, its kind told by its parts
- * alone; "behind the fence" where a fence hides it, so its kind is not told.
+ * alone; "behind the fence" where a fence hides it, so its kind is not told; "cupcake, added" or
+ * "duck, moved" in a row, where it came past what the scene gives its group.
  */
 export function thingLabel(
   thing: {
@@ -140,9 +144,11 @@ export function thingLabel(
   },
   as: { readonly hidden: boolean; readonly head: boolean },
   lang: Language,
+  came: Came | null = null,
 ): string {
   if (as.hidden) return words[lang].hidden;
   const name = as.head ? words[lang].head : pictureName(thing.picture, lang);
+  if (came !== null) return `${name}, ${words[lang].came[came]}`;
   return thing.parts === null || thing.part === null
     ? name
     : `${name}, ${partsSaid(thing.parts, thing.part, lang)}`;

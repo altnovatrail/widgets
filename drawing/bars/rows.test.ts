@@ -1,0 +1,425 @@
+// Where the panel of bars lays a scene of the mode of rows: the lesson's key at the brief's sizes on
+// a phone's panel and at the test host's width, the key and its notebook at one place; rows of 11 to
+// 20 in two lines of ten on a phone; spread rows; rows by kind with each group's run; the tints of
+// things added and moved and the places left; the thing chosen to move; and, on every scene vector
+// of the mode at every width and state, every part within the panel, none overlapping, each thing
+// within its row and every target a finger's.
+import { describe, expect, test } from "vitest";
+import { countsOf } from "../../kinds/bars/counts.ts";
+import type { Scene } from "../../kinds/bars/kind.ts";
+import type { Box } from "../frame.ts";
+import { PICTURES } from "../line/pictures.ts";
+import { type Figure, type Layout, SIZES, type Stamp, TARGET } from "./layout.ts";
+import { cameOf, inRows, pickedFigures, ROW_SIZES, rowsLayout } from "./rows.ts";
+import { partsOf } from "./shown.ts";
+import {
+  namedRows,
+  overlap,
+  PANEL,
+  rowVectors,
+  sceneOf,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
+
+const laid = (scene: Scene, width: number, state: unknown = {}): Layout =>
+  rowsLayout(scene, width, countsOf(scene, state));
+
+const groupIn = (l: Layout, id: string) => {
+  const g = l.groups.find((one) => one.group.id === id);
+  if (g === undefined) throw new Error(`no group ${id}`);
+  return g;
+};
+
+const thingIn = (l: Layout, part: string) => {
+  const t = l.things.find((one) => one.standing.part === part);
+  if (t === undefined) throw new Error(`no thing ${part}`);
+  return t;
+};
+
+const stamps = (figures: readonly Figure[]): Stamp[] =>
+  figures.filter((f): f is Stamp => f.el === "stamp");
+const looks = (figures: readonly Figure[]): string[] =>
+  figures.flatMap((f) => (f.el === "stamp" ? [] : [f.look]));
+const texts = (figures: readonly Figure[], look: string): string[] =>
+  figures.flatMap((f) => (f.el === "text" && f.look === look ? [f.text] : []));
+const cameIn = (l: Layout) =>
+  Object.fromEntries(l.things.flatMap((t) => (t.came === null ? [] : [[t.standing.part, t.came]])));
+
+describe("the key of the lesson", () => {
+  const key = namedRows("bars-compare-key");
+  const notebook = namedRows("bars-compare-notebook");
+
+  test("is laid on a phone's panel at the brief's sizes", () => {
+    const l = laid(key, PANEL);
+    expect(l.device).toBe("phone");
+    // The label's column 36 at the left, then the things 24 by 24 at a pitch of 26.
+    expect(thingIn(l, "guests-1").picture).toEqual({ x: 38, y: 8, width: 24, height: 24 });
+    expect(thingIn(l, "guests-2").picture.x).toBe(64);
+    // The rows 40 apart, each cupcake under the guest it pairs with.
+    expect(thingIn(l, "cupcakes-1").picture).toEqual({ x: 38, y: 48, width: 24, height: 24 });
+    expect(thingIn(l, "cupcakes-4").picture.x).toBe(thingIn(l, "guests-4").picture.x);
+    // A row's part is its column and its line of ten, the things 4 inside it.
+    expect(groupIn(l, "guests").box).toEqual({ x: 1, y: 4, width: 296, height: 32 });
+    expect(groupIn(l, "cupcakes").box).toEqual({ x: 1, y: 44, width: 296, height: 32 });
+    // The plate's small figure at the cupcakes' left, the guests with none.
+    expect(looks(l.figures).filter((look) => look.startsWith("h-plate")).length).toBeGreaterThan(0);
+    expect(l.things.every((t) => t.came === null && t.strip.length === 0)).toBe(true);
+    expect(l.left).toEqual([]);
+    expect(l.bar).toBeNull();
+    // The options as pills of 44 by 36, under the room the button of step 4 keeps.
+    expect(l.options.map((o) => [o.option.id, o.box.width >= 44, o.box.height])).toEqual([
+      ["3", true, 36],
+      ["4", true, 36],
+      ["7", true, 36],
+      ["11", true, 36],
+    ]);
+    expect(l.options[0]?.box.y).toBe(76 + 6 + 36 + 10);
+  });
+
+  test("is laid on an iPad at the test host's width, things 28 at a pitch of 30", () => {
+    const l = laid(key, 640);
+    expect(l.device).toBe("ipad");
+    expect(thingIn(l, "guests-1").picture).toEqual({ x: 39, y: 12, width: 28, height: 28 });
+    expect(thingIn(l, "guests-2").picture.x - thingIn(l, "guests-1").picture.x).toBe(30);
+    expect(thingIn(l, "cupcakes-1").picture.y - thingIn(l, "guests-1").picture.y).toBe(48);
+    expect(l.options.every((o) => o.box.height === 44)).toBe(true);
+  });
+
+  test("lies where its notebook lies, the button of step 4 drawn there alone", () => {
+    const k = laid(key, PANEL);
+    expect(k.groups.flatMap((g) => g.buttons)).toEqual([]);
+    for (const count of [4, 5, 7]) {
+      const l = laid(notebook, PANEL, {
+        counts: { guests: { rabbit: 7 }, cupcakes: { cupcake: count } },
+      });
+      expect(l.groups.map((g) => g.box)).toEqual(k.groups.map((g) => g.box));
+      expect(l.things.slice(0, 11).map((t) => t.box)).toEqual(k.things.map((t) => t.box));
+      expect(l.options.map((o) => o.box)).toEqual(k.options.map((o) => o.box));
+      expect(l.height).toBe(k.height);
+    }
+    const button = groupIn(laid(notebook, PANEL), "cupcakes").buttons;
+    expect(button.map((b) => [b.id, b.box])).toEqual([
+      ["add-cupcakes-cupcake", { x: 127, y: 82, width: 44, height: 36 }],
+    ]);
+    expect(stamps(laid(notebook, PANEL).figures).some((s) => s.figures === PICTURES.cupcake)).toBe(
+      true,
+    );
+  });
+
+  test("lays the cupcakes added in the added tint, under the guests that waited", () => {
+    const l = laid(notebook, PANEL, {
+      counts: { guests: { rabbit: 7 }, cupcakes: { cupcake: 7 } },
+    });
+    expect(cameIn(l)).toEqual({
+      "cupcakes-5": "added",
+      "cupcakes-6": "added",
+      "cupcakes-7": "added",
+    });
+    expect(thingIn(l, "cupcakes-7").picture.x).toBe(thingIn(l, "guests-7").picture.x);
+    expect(looks(l.figures).filter((look) => look === "came added")).toHaveLength(3);
+  });
+});
+
+describe("long rows", () => {
+  const jars = namedRows("compare-groups-lollipop-jars");
+
+  test("break into lines of ten on a phone, every row alike, so the columns stay", () => {
+    const l = laid(jars, PANEL);
+    expect(thingIn(l, "a-11").picture.x).toBe(thingIn(l, "a-1").picture.x);
+    expect(thingIn(l, "a-11").picture.y - thingIn(l, "a-1").picture.y).toBe(40);
+    // The second jar's row under the first's second line, its lollipops in the same columns.
+    expect(thingIn(l, "b-1").picture.y - thingIn(l, "a-11").picture.y).toBe(40);
+    expect(thingIn(l, "b-3").picture.x).toBe(thingIn(l, "a-13").picture.x);
+    expect(groupIn(l, "a").box.height).toBe(40 + 24 + 8);
+  });
+
+  test("lie in one line on an iPad", () => {
+    const l = laid(jars, 640);
+    expect(thingIn(l, "a-13").picture.y).toBe(thingIn(l, "a-1").picture.y);
+    expect(thingIn(l, "a-13").picture.x - thingIn(l, "a-1").picture.x).toBe(12 * 30);
+  });
+
+  test("lie closer on a panel narrower than the brief's, within it", () => {
+    const l = laid(jars, 240);
+    const pitch = thingIn(l, "a-2").picture.x - thingIn(l, "a-1").picture.x;
+    expect(pitch).toBeLessThan(26);
+    const ten = thingIn(l, "a-10").picture;
+    expect(ten.x + ten.width).toBeLessThanOrEqual(240);
+  });
+});
+
+describe("spread rows", () => {
+  const riddle = namedRows("bars-compare-riddle");
+
+  test("lay six cups over the whole width and seven saucers close together", () => {
+    for (const width of [PANEL, 640]) {
+      const l = laid(riddle, width);
+      const on = l.device;
+      const cups = l.things.filter((t) => t.standing.group === "cups").map((t) => t.picture);
+      const saucers = l.things.filter((t) => t.standing.group === "saucers").map((t) => t.picture);
+      const right = (boxes: Box[]) => Math.max(...boxes.map((b) => b.x + b.width));
+      expect(right(cups)).toBeGreaterThan(right(saucers));
+      const gap = (boxes: Box[]) => (boxes[1]?.x ?? 0) - (boxes[0]?.x ?? 0);
+      // The cups' row reaches the panel's right: its last cup centred in the last of six equal parts.
+      const end = width - ROW_SIZES[on].edge - (gap(cups) - ROW_SIZES[on].thing) / 2;
+      expect(right(cups)).toBeCloseTo(end, 6);
+      expect(gap(cups)).toBeGreaterThan(40);
+      // Never closer than the pitch, as the saucers' span of two fifths would lay them on a phone.
+      expect(gap(saucers)).toBeGreaterThanOrEqual(ROW_SIZES[on].pitch);
+    }
+    expect(laid(riddle, PANEL).things.filter((t) => t.standing.group === "saucers").length).toBe(7);
+  });
+});
+
+describe("rows by kind", () => {
+  test("lay a row for each kind, group by group, a stroke under each group's run", () => {
+    const l = laid(namedRows("compare-groups-green-and-red-apples"), PANEL);
+    const row = (part: string) => thingIn(l, part).picture.y;
+    // Green apples first, by their IDs: tree A's two then tree B's eight, one line of ten.
+    expect(row("a-1")).toBe(row("b-8"));
+    expect(thingIn(l, "b-1").picture.x - thingIn(l, "a-2").picture.x).toBe(26);
+    // Red apples under them: A's six, then B's one.
+    expect(row("a-3")).toBe(row("b-9"));
+    expect(row("a-3") - row("a-1")).toBe(40);
+    expect(thingIn(l, "a-3").picture.x).toBe(thingIn(l, "a-1").picture.x);
+    // Two runs in each row, apart, with no labels: the trees have none.
+    const runs = l.figures.filter((f) => f.el === "rect" && f.look === "run");
+    expect(runs).toHaveLength(4);
+    expect(texts(l.figures, "run-label")).toEqual([]);
+    // The trees' shared holder at each row's left; a group's part round its things in both rows.
+    expect(looks(l.figures).filter((look) => look === "h-tree").length).toBeGreaterThanOrEqual(2);
+    const a = groupIn(l, "a").box;
+    expect(within(thingIn(l, "a-1").box, a) && within(thingIn(l, "a-8").box, a)).toBe(true);
+    expect(groupIn(l, "a").label).toBeNull();
+  });
+
+  test("write each group's label under its run, as the plates' A and B", () => {
+    const l = laid(namedRows("bars-rows-kinds"), PANEL);
+    expect(texts(l.figures, "run-label")).toEqual(["A", "B", "A", "B"]);
+    expect(texts(l.figures, "group-label")).toEqual([]);
+  });
+
+  test("lay no stroke in a scene of one group", () => {
+    const l = laid(namedRows("compare-groups-ducks-and-swans"), PANEL);
+    expect(looks(l.figures)).not.toContain("run");
+    expect(thingIn(l, "pond-7").picture.y - thingIn(l, "pond-1").picture.y).toBe(40);
+  });
+
+  test("give a group that holds nothing the first row's column, and lay no holder the groups do not share", () => {
+    const scene = sceneOf({
+      bars: {
+        things: { duck: { picture: "duck" }, swan: { picture: "swan" } },
+        groups: [
+          { id: "a", holder: "pond", items: { duck: 2, swan: 1 } },
+          { id: "b", holder: "yard", items: {} },
+        ],
+        rows: "aligned",
+        by: "kind",
+      },
+    });
+    const l = laid(scene, PANEL);
+    expect(groupIn(l, "b").box).toEqual({ x: 1, y: 4, width: 36, height: 32 });
+    expect(looks(l.figures).some((look) => look.startsWith("h-"))).toBe(false);
+  });
+});
+
+describe("a row's column", () => {
+  test("holds the holder's figure smaller with the label under it, a label alone, or the holder", () => {
+    const l = laid(namedRows("compare-groups-most-chestnuts"), PANEL);
+    const ben = groupIn(l, "ben");
+    expect(ben.label?.size).toBeLessThanOrEqual(10);
+    expect(ben.label?.x).toBe(1 + 18);
+    expect(texts(l.figures, "group-label")).toEqual(["Noor", "Ben", "Cai", "Dev"]);
+    // The label within its row, under the basket's figure.
+    const label = ben.label as { y: number; size: number };
+    expect(label.y + label.size / 2).toBeLessThanOrEqual(ben.box.y + ben.box.height);
+    const alone = laid(
+      sceneOf({
+        bars: {
+          things: { duck: { picture: "duck" } },
+          groups: [
+            { id: "a", label: "A long name of a group", items: { duck: 2 } },
+            { id: "b", items: { duck: 3 } },
+          ],
+          rows: "aligned",
+        },
+      }),
+      PANEL,
+    );
+    const a = groupIn(alone, "a").label;
+    expect(a?.y).toBe(8 + 12);
+    expect(a?.size).toBeLessThan(5);
+    expect(groupIn(alone, "b").label).toBeNull();
+  });
+});
+
+describe("things that came and places left", () => {
+  const fork = namedRows("bars-compare-fork");
+  const tries = {
+    added: { counts: { a: { bird: 6 }, b: { bird: 6 } } },
+    back: { counts: { a: { bird: 8 }, b: { bird: 2 } } },
+    across: { counts: { a: { bird: 4 }, b: { bird: 6 } } },
+  };
+
+  test("read the fork's three tries off the counts: added, moved back, moved across", () => {
+    expect(cameIn(laid(fork, PANEL, tries.added))).toEqual({ "b-5": "added", "b-6": "added" });
+    expect(laid(fork, PANEL, tries.added).left).toEqual([]);
+    const back = laid(fork, PANEL, tries.back);
+    expect(cameIn(back)).toEqual({ "a-7": "moved", "a-8": "moved" });
+    const b3 = groupIn(back, "b").slots[2] as Box;
+    expect(back.left.map((ring) => ring.x)).toEqual([b3.x + 1, b3.x + 27]);
+    const across = laid(fork, PANEL, tries.across);
+    expect(cameIn(across)).toEqual({ "b-5": "moved", "b-6": "moved" });
+    // A's two places left as faint rings where its fifth and sixth birds stood.
+    expect(across.left).toEqual([
+      { ...thingIn(laid(fork, PANEL), "a-5").picture },
+      { ...thingIn(laid(fork, PANEL), "a-6").picture },
+    ]);
+    expect(looks(across.figures).filter((look) => look === "place-left")).toHaveLength(2);
+    expect(looks(across.figures).filter((look) => look === "came moved")).toHaveLength(2);
+  });
+
+  test("count the things moved first where a way leads, the rest added", () => {
+    const counts = countsOf(fork, { counts: { a: { bird: 4 }, b: { bird: 7 } } });
+    const l = rowsLayout(fork, PANEL, counts);
+    expect(cameIn(l)).toEqual({ "b-5": "moved", "b-6": "moved", "b-7": "added" });
+    const stood = l.things.map((t) => t.standing);
+    expect([...cameOf(fork, countsOf(fork, {}), stood)]).toEqual([]);
+  });
+
+  test("count moved only what left a group a way leads from, and ring each kind gone", () => {
+    const cases = namedRows("bars-move-cases");
+    // A swan gone from A for a duck from B: a ring in each row, the duck and the swan moved.
+    const swap = laid(cases, PANEL, {
+      counts: { a: { duck: 4, swan: 0 }, b: { duck: 1, swan: 1 } },
+    });
+    expect(cameIn(swap)).toEqual({ "a-4": "moved", "b-2": "moved" });
+    expect(swap.left).toHaveLength(2);
+    // A state from outside with a duck gone from A, where no way leads from: C's duck more is added.
+    const one = sceneOf({
+      bars: {
+        things: { duck: { picture: "duck" } },
+        groups: [
+          { id: "a", items: { duck: 2 } },
+          { id: "b", items: { duck: 3 } },
+          { id: "c", items: { duck: 1 } },
+        ],
+        rows: "aligned",
+      },
+      operations: { move: [{ from: "b", to: "c" }] },
+    });
+    const l = laid(one, PANEL, { counts: { a: { duck: 1 }, b: { duck: 3 }, c: { duck: 2 } } });
+    expect(cameIn(l)).toEqual({ "c-2": "added" });
+  });
+
+  test("leave the places of things gone there and back, the net of each row", () => {
+    const pies = namedRows("compare-groups-pies-there-and-back");
+    const l = laid(pies, PANEL, { counts: { a: { pie: 5 }, b: { pie: 7 } } });
+    expect(l.left).toHaveLength(4);
+    expect(Object.values(cameIn(l))).toEqual(["moved", "moved", "moved", "moved"]);
+  });
+
+  test("are said with the thing: added or moved, in both languages", () => {
+    const l = laid(fork, PANEL, tries.across);
+    const parts = new Map(partsOf(l, fork, null, "en").map((p) => [p.id, p.label]));
+    expect(parts.get("b-6")).toBe("bird, moved");
+    expect(parts.get("b-4")).toBe("bird");
+    const ru = new Map(partsOf(l, fork, null, "ru").map((p) => [p.id, p.label]));
+    expect(ru.get("b-6")).toMatch(/, из перенесённых$/);
+    const added = laid(fork, PANEL, tries.added);
+    expect(partsOf(added, fork, null, "en").find((p) => p.id === "b-5")?.label).toBe("bird, added");
+    expect(partsOf(added, fork, null, "ru").find((p) => p.id === "b-5")?.label).toMatch(
+      /, из добавленных$/,
+    );
+  });
+});
+
+describe("a fence in a row", () => {
+  test("hides the things the scene gives behind it, each under a piece of fence", () => {
+    const scene = sceneOf({
+      bars: {
+        things: { duck: { picture: "duck" } },
+        groups: [
+          { id: "a", holder: "fence", items: { duck: 2 } },
+          { id: "b", items: { duck: 3 } },
+        ],
+        rows: "aligned",
+      },
+    });
+    const l = laid(scene, PANEL);
+    expect(l.things.map((t) => t.standing.hidden)).toEqual([true, true, false, false, false]);
+    expect(stamps(l.figures).filter((s) => s.figures === PICTURES.duck)).toHaveLength(3);
+    expect(looks(l.figures).filter((look) => look === "h-fence-ask")).toHaveLength(3);
+    expect(pickedFigures(l, "a-1")).toEqual([]);
+  });
+});
+
+describe("the thing chosen to move", () => {
+  test("lies on a violet disc, its picture laid again over it", () => {
+    const l = laid(namedRows("compare-groups-ducks-swim-across"), PANEL);
+    const [disc, picture] = pickedFigures(l, "b-2");
+    const duck = thingIn(l, "b-2").picture;
+    expect(disc).toEqual({
+      el: "circle",
+      look: "picked",
+      cx: duck.x + 12,
+      cy: duck.y + 12,
+      r: 13,
+    });
+    expect(picture?.el === "stamp" && picture.box).toEqual(duck);
+    expect(pickedFigures(l, null)).toEqual([]);
+    expect(pickedFigures(l, "c-1")).toEqual([]);
+  });
+});
+
+describe("every scene vector of the mode of rows", () => {
+  const cases = rowVectors.flatMap(({ file, scene, states }) =>
+    WIDTHS.flatMap((width) => states.map((state, i) => ({ file, scene, width, state, i }))),
+  );
+
+  test("is a scene of the mode of rows", () => {
+    expect(rowVectors.length).toBeGreaterThanOrEqual(25);
+    expect(rowVectors.every(({ scene }) => inRows(scene))).toBe(true);
+  });
+
+  test.each(cases)(
+    "$file at $width, state $i: every part within the panel, none overlapping",
+    ({ scene, width, state }) => {
+      const l = rowsLayout(scene, width, countsOf(scene, state));
+      const panel = { x: 0, y: 0, width, height: l.height };
+      const parts = partsOf(l, scene, null, "en");
+      expect(new Set(parts.map((p) => p.id)).size).toBe(parts.length);
+      for (const p of parts) {
+        expect(within(p.box, panel), `${p.id} ${JSON.stringify(p.box)}`).toBe(true);
+        expect(p.label, p.id).not.toBe("");
+      }
+      const apart = (boxes: readonly Box[], what: string) => {
+        boxes.forEach((a, i) => {
+          for (const b of boxes.slice(i + 1)) expect(overlap(a, b), what).toBe(false);
+        });
+      };
+      apart([...l.things.map((t) => t.box), ...l.left], "things and places left");
+      apart(
+        l.targets.map((t) => t.box),
+        "targets",
+      );
+      if (scene.by === "group") {
+        apart(
+          l.groups.map((g) => g.box),
+          "rows",
+        );
+      }
+      for (const t of l.things) {
+        expect(within(t.box, groupIn(l, t.standing.group).box), t.standing.part).toBe(true);
+        // A thing's box is the link's place: 24 by 24 at least on a phone and on an iPad.
+        expect(t.box.width >= TARGET && t.box.height >= TARGET, t.standing.part).toBe(true);
+      }
+      for (const t of l.targets) {
+        expect(t.box.width >= TARGET && t.box.height >= TARGET, t.id).toBe(true);
+        for (const g of l.groups) expect(overlap(t.box, g.box), t.id).toBe(false);
+        expect(t.box.height).toBeGreaterThanOrEqual(SIZES[l.device].button.height);
+      }
+    },
+  );
+});

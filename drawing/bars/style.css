@@ -3,7 +3,9 @@
    buttons under a group, «+» or «+2» beside a picture; past a hairline the bar of the whole, each
    cell white with a hairline edge and its number small under it, a cell past the end dashed; what
    a state lays — each cell filled in its group's tint, a cell past the end in the tint and dashed,
-   the count in steps under a cell in violet, the option chosen ringed —; the options as pills; the
+   the count in steps under a cell in violet, the option chosen ringed —; in rows, a thing added or
+   moved on its tint, a place left as a faint dashed ring, the stroke under a group's run with its
+   label, a thing chosen to move on a violet disc; the options as pills; the
    solver's showings in green — things faded, a count in a badge, steps under cells, parts ringed —;
    the marks over them — a lesson's parts and its next tap, the tutor's highlights and the keys'
    cursor —; the line under the panel that says why a tap was refused; and the skeleton the
@@ -25,6 +27,8 @@
   --tint-2: #8fb8ee;
   --tint-3: #93d0a6;
   --tint-4: #e7a5cf;
+  --added: #f6d58a;
+  --moved: #a9d3f5;
   --violet: #6844d4;
   --blue: #0071e3;
   --red: #d23f2a;
@@ -47,6 +51,8 @@
   --tint-2: #3f6aa6;
   --tint-3: #3f8a5c;
   --tint-4: #9a4f83;
+  --added: #7a5a1e;
+  --moved: #2f5a80;
   --violet: #a98cff;
   --blue: #4f9bff;
   --red: #ff7a5f;
@@ -151,6 +157,32 @@ body {
 .step {
   fill: var(--violet);
   font-weight: 700;
+}
+/* Rows: a thing added or moved on its tint, the places things left, a group's run in a row by
+   kind, the thing a tap has chosen to move. */
+.came.added {
+  fill: var(--added);
+}
+.came.moved {
+  fill: var(--moved);
+}
+.place-left {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1.25px;
+  stroke-dasharray: 3 3;
+  opacity: 0.7;
+}
+.run {
+  fill: var(--muted);
+}
+.run-label {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.picked {
+  fill: var(--violet);
+  opacity: 0.35;
 }
 /* The options, pills of the scene's labels. */
 .option {

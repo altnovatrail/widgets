@@ -1,6 +1,6 @@
-// What the Node tests of the drawing of bars share: the scene vectors of the mode of parts the kind
-// reads, with the states their sequences reach, a scene by its vector's name, a scene of the tests'
-// own, and the widths a panel is tried at.
+// What the Node tests of the drawing of bars share: the scene vectors of each mode the kind reads,
+// with the states their sequences reach, a scene by its vector's name, a scene of the tests' own,
+// and the widths a panel is tried at.
 import { bars } from "../../kinds/bars/index.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
 import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
@@ -11,11 +11,19 @@ export const WIDTHS = [PANEL, 390, 640] as const;
 
 export const folder = new URL("../../kinds/bars/vectors/", import.meta.url);
 
-/** Every vector of the mode of parts, with the states its sequences reach. */
-export const vectors = vectorsOf(folder, bars).filter(({ scene }) => inParts(scene));
+const all = vectorsOf(folder, bars);
 
-/** The scene of a vector, by its file's name without the extension. */
+/** Every vector of the mode of parts, with the states its sequences reach. */
+export const vectors = all.filter(({ scene }) => inParts(scene));
+
+/** Every vector of the mode of rows, with the states its sequences reach. */
+export const rowVectors = all.filter(({ scene }) => !inParts(scene));
+
+/** The scene of a vector of the mode of parts, by its file's name without the extension. */
 export const named = (file: string): Scene => namedIn(vectors, file);
+
+/** The scene of a vector of the mode of rows, by its file's name without the extension. */
+export const namedRows = (file: string): Scene => namedIn(rowVectors, file);
 
 /** A scene of the tests' own, read by the kind. */
 export const sceneOf = (input: unknown): Scene => readBy(bars, input);

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R205.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R206.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4658,3 +4658,25 @@
 - hidden coins of their own values, each guessed apart — no task of the topic has two unlike hidden coins, and one guess for all is the brief's.
 
 — *Consequence:* `kinds/tree/`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The drawing of rows of `bars`
+
+**R205. What the panel of `bars` lays of a scene of the mode of rows is worked out with no DOM in `drawing/bars/rows.ts`, from the scene, the width and the counts of a state, on the `Layout` of the mode of parts with no bar: a row for each group, or for each kind in rows by kind, its holder's small figure and its label in a column of 36 at its left; at the brief's sizes, every row breaking into lines of ten on a phone from one left; aligned rows in the same columns, a spread row's things each centred in an equal part of its span, never closer than the pitch; a row keeps a place for each thing it is given, each thing it holds and its group's room. A thing that stands past what the scene gives its group is in the moved tint, as many as left, of its kind, the groups a way of `move` leads from to this one, the rest in the added tint; a row lays a faint dashed ring past its things for each thing of each kind it holds fewer of than given, no part. In rows by kind a stroke under each group's run carries its label. The line of «+» buttons under the rows keeps its room wherever a group keeps room for more than it is given; the buttons keep the part `add-<group>-<thing>`. The thing chosen to move lies on a violet disc.**
+
+- **Things 24 by 24 on a phone, 28 on an iPad**, a thing's box its picture alone, so the link's ends are read on the brief's places.
+- **The column**: a holder at a thing's size, or 18 with the label under it, 20 on an iPad; a label alone centred on the first line.
+- **Rows by kind**: the kinds in the order of their IDs, each row's things group by group in the scene's order; a group's part the box round its things in every row.
+- **The look**: the added tint amber, the moved tint blue, in either theme.
+
+— *Why:* the brief's key lays its first three steps with no `add` and its fourth with the button, "the marks staying from step to step": the button's line under the rows would push the options circled in step 3 down, and what the two scenes share is the plate's room of seven, so the room kept for things keeps the button's room too. A state is counts alone, which the kind's rules keep so that any order of taps is one state, so where a thing came from is read off them: a group can only gain things by `add` or by a way leading to it, and things that left another group are what a way can bring, so the moved are counted first. The net of each row is what the child is to compare: pies gone there and back are four rings in one plate and four moved in the other, as the statement leaves them. A spread row's things in equal parts of its span lay the riddle's six cups across the width while seven saucers at the pitch take less, which is the look the riddle tests. Rows by kind compare kinds across groups, yet `fewest {of}` asks which group holds the fewest of a kind, so each group's run is marked with its label; a gap between runs would break the columns that pair the rows. `add-<group>-<thing>` is the part of every «+» in the mode of parts, which a group of two kinds needs; one form for the kind keeps the handles and the hints alike.
+
+— *Rejected:*
+- the button's room kept only where the scene plays `add` — the key's options would lie higher than its step 4's, under the circle of step 3;
+- a member of the state that says where a thing came from — the state is counts, and two orders of the same taps would differ;
+- the added counted first — the fork's two birds flown to B would read as added there, beside A's two rings;
+- every row spread over its own span from both ends — a row of two would stand at the panel's two edges, its things a whole width apart;
+- `add-<group>` as the brief words it — a group that two kinds join would need two parts of one name;
+- in rows by kind, the group's holder drawn behind each run — two trees side by side read as one, with no label;
+- a group's part in rows by kind as its first run — a loop round the group's things in the other row would find no part.
+
+— *Consequence:* `drawing/bars/rows.ts`; `drawing/bars/layout.ts`; `drawing/bars/shown.ts`; `drawing/bars/text.ts`; `drawing/bars/style.css`; `drawing/bars/rows.test.ts`; `drawing/bars/vectors.fixture.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.

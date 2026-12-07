@@ -163,7 +163,7 @@ export function partsOf(
     })),
     ...l.things.map((t) => ({
       id: t.standing.part,
-      label: thingLabel(t.thing, t.standing, lang),
+      label: thingLabel(t.thing, t.standing, lang, t.came),
       look: "",
       box: t.box,
     })),
