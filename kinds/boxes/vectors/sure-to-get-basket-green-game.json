@@ -1,0 +1,133 @@
+{
+  "description": "The task sure-to-get-basket-green-game, its bag played by the bag: 6 balls drawn do not make it sure, 7 do.",
+  "scene": {
+    "bag": {
+      "look": "basket",
+      "balls": [
+        {
+          "color": "yellow",
+          "count": 6
+        },
+        {
+          "color": "green",
+          "count": 4
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 1,
+        "of": "green"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 6
+        },
+        "state": {
+          "out": {
+            "yellow": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "yellow": 6,
+            "green": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 7
+        },
+        "state": {
+          "out": {
+            "yellow": 6,
+            "green": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "yellow": 6,
+          "green": 1
+        }
+      }
+    ]
+  }
+}

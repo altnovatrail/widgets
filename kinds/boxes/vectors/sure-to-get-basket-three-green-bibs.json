@@ -1,0 +1,178 @@
+{
+  "description": "The task sure-to-get-basket-three-green-bibs, its bag played by the bag: 12 balls drawn do not make it sure, 13 do.",
+  "scene": {
+    "bag": {
+      "look": "basket",
+      "balls": [
+        {
+          "color": "orange",
+          "count": 6
+        },
+        {
+          "color": "green",
+          "count": 4
+        },
+        {
+          "color": "purple",
+          "count": 4
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 3,
+        "of": "green"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 12
+        },
+        "state": {
+          "out": {
+            "orange": 6,
+            "green": 2,
+            "purple": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "orange": 6,
+            "green": 3,
+            "purple": 4
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 13
+        },
+        "state": {
+          "out": {
+            "orange": 6,
+            "green": 3,
+            "purple": 4
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "purple"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "purple"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "purple"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "purple"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "orange": 6,
+          "green": 3,
+          "purple": 4
+        }
+      }
+    ]
+  }
+}

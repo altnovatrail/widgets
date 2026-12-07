@@ -363,8 +363,8 @@ describe("the consumer", () => {
     expect(await consumerProblems(["bars"], two)).toEqual([]);
   });
 
-  test("the tree's entry points give boxes, and prove its key of the unluckiest handful", async () => {
-    const two = { ...tree, vectors: () => ["boxes-unlucky-key.json", "boxes-unlucky-never.json"] };
+  test("the tree's entry points give boxes, and prove its keys of the unluckiest handful and of the bag's game", async () => {
+    const two = { ...tree, vectors: () => ["boxes-unlucky-key.json", "boxes-sure-key.json"] };
     expect(await consumerProblems(["boxes"], two)).toEqual([]);
   });
 

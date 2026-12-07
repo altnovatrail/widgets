@@ -1,0 +1,109 @@
+{
+  "description": "The task sure-to-get-box-stops-at-match, its bag played by the bag: 2 balls drawn do not make it sure, 3 do.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 5
+        },
+        {
+          "color": "green",
+          "count": 3
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 2
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "green": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 2,
+            "green": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 3
+        },
+        "state": {
+          "out": {
+            "red": 2,
+            "green": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 2,
+          "green": 1
+        }
+      }
+    ]
+  }
+}

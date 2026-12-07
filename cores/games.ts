@@ -7,7 +7,7 @@
 // every device; and the line of moves and answers from a state to the goal. It counts its work as
 // the search core does and stops past the limits its caller gives, gameLimits for every kind.
 import { canonicalKey } from "./key.js";
-import type { GameStep, Json, ProofJson } from "./kind.js";
+import type { GameKey, GameStep, Json, ProofJson } from "./kind.js";
 import { moveWork } from "./search.js";
 
 /** An answer of the adversary to a move, named as the kind names it, and the state it leads to. */
@@ -355,14 +355,25 @@ export function line<State, Move extends Json>(
 export function gameProof<State extends Json, Move extends Json>(
   graph: GameGraph<State, Move>,
 ): ProofJson {
+  const key = gameKey(graph, (state) => state);
+  return key.key === "unreachable"
+    ? { key: "unreachable", witness: { layers: key.layers }, ends: [] }
+    : { key: key.key, witness: { line: key.line }, ends: [key.end] };
+}
+
+/**
+ * The key of the game from its start, as a kind's goal hands it to the search core's proof: its
+ * value with the unluckiest line and the state the line ends in, made a state of the kind by end;
+ * or "unreachable" with the count of the game's states in each layer.
+ */
+export function gameKey<State extends Json, Move extends Json, KindState>(
+  graph: GameGraph<State, Move>,
+  end: (state: State) => KindState,
+): Exclude<GameKey<KindState>, { readonly undecided: "limit" }> {
   const start = graph.nodes[0] as GameNode<State, Move>;
   const found = line(graph, start.state);
   if (found === undefined) {
-    return {
-      key: "unreachable",
-      witness: { layers: graph.layers.map((layer) => layer.length) },
-      ends: [],
-    };
+    return { key: "unreachable", layers: graph.layers.map((layer) => layer.length) };
   }
-  return { key: start.value as number, witness: { line: found.steps }, ends: [found.end] };
+  return { key: start.value as number, line: found.steps, end: end(found.end) };
 }

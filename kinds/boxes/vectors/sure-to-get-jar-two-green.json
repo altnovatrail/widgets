@@ -1,0 +1,154 @@
+{
+  "description": "The task sure-to-get-jar-two-green, its bag played by the bag: 8 balls drawn do not make it sure, 9 do.",
+  "scene": {
+    "bag": {
+      "look": "jar",
+      "balls": [
+        {
+          "color": "blue",
+          "count": 5
+        },
+        {
+          "color": "green",
+          "count": 3
+        },
+        {
+          "color": "red",
+          "count": 2
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 2,
+        "of": "green"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 8
+        },
+        "state": {
+          "out": {
+            "blue": 5,
+            "green": 1,
+            "red": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "blue": 5,
+            "green": 2,
+            "red": 2
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 9
+        },
+        "state": {
+          "out": {
+            "blue": 5,
+            "green": 2,
+            "red": 2
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "blue": 5,
+          "green": 2,
+          "red": 2
+        }
+      }
+    ]
+  }
+}

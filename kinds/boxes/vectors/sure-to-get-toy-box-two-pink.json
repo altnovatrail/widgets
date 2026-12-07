@@ -1,0 +1,142 @@
+{
+  "description": "The task sure-to-get-toy-box-two-pink, its bag played by the bag: 6 balls drawn do not make it sure, 7 do.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "orange",
+          "count": 4
+        },
+        {
+          "color": "pink",
+          "count": 3
+        },
+        {
+          "color": "white",
+          "count": 1
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 2,
+        "of": "pink"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 6
+        },
+        "state": {
+          "out": {
+            "orange": 4,
+            "pink": 1,
+            "white": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "orange": 4,
+            "pink": 2,
+            "white": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 7
+        },
+        "state": {
+          "out": {
+            "orange": 4,
+            "pink": 2,
+            "white": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "pink"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "pink"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "orange": 4,
+          "pink": 2,
+          "white": 1
+        }
+      }
+    ]
+  }
+}

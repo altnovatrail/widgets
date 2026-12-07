@@ -126,9 +126,14 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
  *   schema bounds each under $defs/key;
  * - untold — the scene's clues leave the answer open, as "It cannot be told": two of their
  *   solutions answer apart, read off the scene with no search, and the witness that shows it, of
- *   the kind's own form; its states meet the goal where they hold that answer.
+ *   the kind's own form; its states meet the goal where they hold that answer;
+ * - game — the fewest moves to the goal against every answer of an adversary, the value of the
+ *   game the kind lays on the core of games from the scene's start, with its line, or
+ *   "unreachable" with the game's layers: the kind hands the core's proof over as it is, its end a
+ *   state of the kind, and its states meet the goal where they hold what it wants.
  * Where no state meets the goal, the key is "unreachable", whatever the goal asks but parts, value,
- * values and untold, whose key is read off the scene whatever states the moves reach.
+ * values, untold and game, whose key is read off the scene or its game whatever states the moves
+ * reach.
  */
 export type Ask<State> =
   | { readonly key: "fewest" }
@@ -151,7 +156,22 @@ export type Ask<State> =
       readonly values: readonly number[];
       readonly witness: { readonly [member: string]: Json };
     }
-  | { readonly key: "untold"; readonly witness: { readonly [member: string]: Json } };
+  | { readonly key: "untold"; readonly witness: { readonly [member: string]: Json } }
+  | { readonly key: "game"; readonly game: GameKey<State> };
+
+/**
+ * The key of a game from the scene's start, as the core of games proves it: the fewest moves
+ * against every answer, with the unluckiest line and the state it ends in; "unreachable", with the
+ * count of the game's states in each of its layers; or a game past the core's limits.
+ */
+export type GameKey<State> =
+  | {
+      readonly key: number;
+      readonly line: readonly GameStep[];
+      readonly end: State;
+    }
+  | { readonly key: "unreachable"; readonly layers: readonly number[] }
+  | { readonly undecided: "limit" };
 
 /**
  * Why a scene gives no proof: limit, its state graph passes the kind's limit of states or of
@@ -171,10 +191,10 @@ export interface GameStep {
 
 /**
  * A proof as JSON, as the scene vectors and a module's build take it. The key is a whole number,
- * or "unreachable", whose witness is the whole state graph, given by the count of states in each
- * of its layers, or "untold", where the scene's clues leave the answer open, with the kind's own
- * witness and no ends. A number with no member asks is the fewest moves to the goal, a path of them its
- * witness; asks names any other key and its witness: count, a path to each state counted — one of
+ * or "unreachable", whose witness is the whole state graph — of a game against an adversary, the
+ * game's graph —, given by the count of states in each of its layers, or "untold", where the
+ * scene's clues leave the answer open, with the kind's own witness and no ends. A number with no
+ * member asks and a path its witness is the fewest moves to the goal; asks names any other key and its witness: count, a path to each state counted — one of
  * each class where the scene gives symmetries — in the graph's order; paths, the first of the
  * ways counted; max or min, the path to the first state of that measure; measures, the path to the
  * first state that meets the goal, whose measures the key is; parts, the sorted IDs of the parts

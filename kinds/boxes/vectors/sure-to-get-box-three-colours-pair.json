@@ -1,0 +1,123 @@
+{
+  "description": "The task sure-to-get-box-three-colours-pair, its bag played by the bag: 3 balls drawn do not make it sure, 4 do.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 3
+        },
+        {
+          "color": "blue",
+          "count": 3
+        },
+        {
+          "color": "yellow",
+          "count": 3
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 3
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "blue": 1,
+            "yellow": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 2,
+            "blue": 1,
+            "yellow": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 4
+        },
+        "state": {
+          "out": {
+            "red": 2,
+            "blue": 1,
+            "yellow": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 2,
+          "blue": 1,
+          "yellow": 1
+        }
+      }
+    ]
+  }
+}

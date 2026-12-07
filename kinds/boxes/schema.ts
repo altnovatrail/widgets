@@ -21,7 +21,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.0";
+export const version = "1.1";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -61,7 +61,7 @@ export function boxesSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind boxes",
     description:
-      'A bag of balls by colours — a jar, a box or a basket — and under it the table, a box for each colour, where a ball taken out of the bag goes; the options a tap chooses among; what a tap plays, a ball of a colour taken out or an option chosen; and at most one goal, what the child wants from the bag. The bag is the part "bag"; a colour\'s row in it "in-red", and its balls from the left "in-red.1", …; a colour\'s box "box-red", and its slots "box-red.1", …; an option "option-7". Under $defs, a colour, what a goal wants, a move and a state of the kind, and the form of a scene\'s key.',
+      'A bag of balls by colours — a jar, a box or a basket — and under it the table, a box for each colour, where a ball taken out of the bag goes; the button that draws a ball without looking; the options a tap chooses among; what a tap plays, a ball of a colour taken out, a ball drawn, which the bag gives against the goal, or an option chosen; and at most one goal, what the child wants from the bag, the most balls the table can hold without it or the fewest drawn that make it sure. The bag is the part "bag"; a colour\'s row in it "in-red", and its balls from the left "in-red.1", …; a colour\'s box "box-red", and its slots "box-red.1", …; the button "draw"; an option "option-7". Under $defs, a colour, what a goal wants, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       bag: {
@@ -97,6 +97,21 @@ export function boxesSchema(): Schema {
         required: ["look", "balls"],
         unevaluatedProperties: false,
       },
+      draw: {
+        description:
+          "The button that draws a ball without looking, under the table, where the scene plays draw.",
+        type: "object",
+        properties: {
+          label: {
+            description: "The words on the button, in the lesson's language.",
+            type: "string",
+            minLength: 1,
+            maxLength: maxLabel,
+          },
+        },
+        required: ["label"],
+        unevaluatedProperties: false,
+      },
       options: {
         description:
           "The options a tap chooses among, pills under the table, in the order the solver tries them.",
@@ -123,7 +138,7 @@ export function boxesSchema(): Schema {
       },
       moves: {
         description:
-          "What a tap plays: out, a tap on a row of the bag takes a ball of its colour out, chosen by the child; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
+          "What a tap plays: out, a tap on a row of the bag takes a ball of its colour out, chosen by the child; draw, a tap on the button takes a ball without looking, the colour that keeps what the goal wants farthest away, the first in the bag's order where several are as far; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
         type: "array",
         items: { description: "A move.", enum: [...moveNames] },
         minItems: 1,
@@ -132,12 +147,14 @@ export function boxesSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one: unlucky, the most balls the table can hold without what is wanted, met where it lacks it; only where the scene plays out.",
+          "The goal, one: unlucky, the most balls the table can hold without what is wanted, met where it lacks it, only where the scene plays out; or sure, the fewest balls drawn that hold it whatever the bag gives, or unreachable where the bag can keep it away to the last ball, met where the table holds it.",
         type: "object",
         properties: {
           unlucky: { ...ref("What the child wants.", "want"), unevaluatedProperties: false },
+          sure: { ...ref("What the child wants.", "want"), unevaluatedProperties: false },
         },
-        required: ["unlucky"],
+        minProperties: 1,
+        maxProperties: 1,
         unevaluatedProperties: false,
       },
     },
@@ -154,10 +171,41 @@ export function boxesSchema(): Schema {
         },
       },
       {
-        description: "A goal only where the scene plays out.",
+        description:
+          "draw only beside the button's words and a goal, which the bag answers against.",
+        if: plays("draw"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "The button and a goal.",
+          properties: {
+            draw: { description: "The button." },
+            goal: { description: "The goal." },
+          },
+          required: ["draw", "goal"],
+        },
+      },
+      {
+        description: "The button's words only where the scene plays draw.",
         if: {
-          description: "A scene with a goal.",
-          properties: { goal: { description: "The goal." } },
+          description: "A scene with the button.",
+          properties: { draw: { description: "The button." } },
+          required: ["draw"],
+        },
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: plays("draw"),
+      },
+      {
+        description: "unlucky only where the scene plays out.",
+        if: {
+          description: "A scene with the goal unlucky.",
+          properties: {
+            goal: {
+              description: "The goal.",
+              properties: { unlucky: { description: "unlucky." } },
+              required: ["unlucky"],
+              unevaluatedProperties: false,
+            },
+          },
           required: ["goal"],
         },
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
@@ -214,13 +262,27 @@ export function boxesSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a row of the bag, which takes a ball of its colour out, or on an option, which chooses it.",
+          "A tap on a row of the bag, which takes a ball of its colour out; balls drawn without looking, one by a tap on the button; or a tap on an option, which chooses it.",
         oneOf: [
           {
             description: "A tap on a row: a ball of its colour goes to its box on the table.",
             type: "object",
             properties: { out: ref("The colour.", "color") },
             required: ["out"],
+          },
+          {
+            description:
+              "Balls drawn one after another, each the colour the bag gives against the goal, to its box; undo takes them back whole.",
+            type: "object",
+            properties: {
+              draw: {
+                description: `How many, 1 to ${maxBalls}.`,
+                type: "integer",
+                minimum: 1,
+                maximum: maxBalls,
+              },
+            },
+            required: ["draw"],
           },
           {
             description: "A tap on an option: it is chosen, and the one chosen let go.",
@@ -236,7 +298,7 @@ export function boxesSchema(): Schema {
         properties: {
           out: {
             description:
-              "On a scene that plays out, how many balls of each colour are out, in the scene's order of colours, a colour with none out left out, so that two orders of the same balls give one JSON.",
+              "On a scene that plays out or draw, how many balls of each colour are out, in the scene's order of colours, a colour with none out left out, so that two orders of the same balls give one JSON.",
             type: "object",
             propertyNames: ref("A colour.", "color"),
             additionalProperties: {

@@ -1,8 +1,11 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
+import { scenes } from "../../scripts/games.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
+import { bagGraph, bagLine, drawn } from "./bag.ts";
 import handles from "./boxes.handles.json" with { type: "json" };
 import { boxes, limit, workLimit } from "./index.ts";
 import { chosenOf, holds, type Move, outOf, type Scene, type State } from "./kind.ts";
@@ -47,6 +50,16 @@ const key = {
   goal: { unlucky: { k: 1, of: "blue" } },
 };
 
+// The lesson's key played by the bag alone, its step 4: a tap on the button draws a ball.
+const button = { label: "Take one without looking" };
+const keyBag = {
+  bag: key.bag,
+  draw: button,
+  options: key.options,
+  moves: ["draw"],
+  goal: { sure: { k: 1, of: "blue" } },
+};
+
 const without = (o: object, ...names: string[]) =>
   Object.fromEntries(Object.entries(o).filter(([name]) => !names.includes(name)));
 
@@ -63,9 +76,19 @@ describe("the scene", () => {
     expect(scene.balls).toEqual(key.bag.balls);
     expect(scene.options?.map((option) => option.id)).toEqual(["1", "6", "7", "9"]);
     expect([scene.out, scene.choose]).toEqual([true, true]);
-    expect(scene.goal).toEqual({ unlucky: { k: 1, of: "blue" } });
+    expect(scene.goal).toEqual({ asks: "unlucky", want: { k: 1, of: "blue" } });
+    expect(scene.draw).toBeNull();
     const bare = read({ bag: key.bag });
-    expect([bare.options, bare.out, bare.choose, bare.goal]).toEqual([null, false, false, null]);
+    expect([bare.options, bare.out, bare.draw, bare.choose, bare.goal]).toEqual([
+      null,
+      false,
+      null,
+      false,
+      null,
+    ]);
+    const bag = read(keyBag);
+    expect([bag.out, bag.draw, bag.choose]).toEqual([false, button, false]);
+    expect(bag.goal).toEqual({ asks: "sure", want: { k: 1, of: "blue" } });
   });
 
   test("names the colours of the line and the three the topic adds", () => {
@@ -138,8 +161,8 @@ describe("the scene", () => {
     expect(errorsOf({ ...key, moves: ["out", "out"] })).toEqual([
       { path: "/moves/1", message: "a move named once" },
     ]);
-    expect(errorsOf({ ...key, moves: ["draw"] })).toEqual([
-      { path: "/moves/0", message: "one of out, choose" },
+    expect(errorsOf({ ...key, moves: ["fly"] })).toEqual([
+      { path: "/moves/0", message: "one of out, draw, choose" },
     ]);
     expect(errorsOf({ ...key, moves: [] })).toHaveLength(1);
     expect(errorsOf(without(key, "options"))).toEqual([
@@ -148,11 +171,34 @@ describe("the scene", () => {
     expect(errorsOf({ ...key, moves: ["choose"] })).toEqual([
       { path: "/goal/unlucky", message: "unlucky only where the scene plays out" },
     ]);
-    expect(errorsOf({ ...key, goal: { sure: { k: 1 } } })).toEqual([
-      { path: "/goal/sure", message: "no member of this name is allowed here" },
+    expect(errorsOf({ ...key, goal: { lucky: { k: 1 } } })).toEqual([
+      { path: "/goal/lucky", message: "no member of this name is allowed here" },
     ]);
-    expect(errorsOf({ ...key, goal: {} })).toEqual([
-      { path: "/goal", message: "one goal, unlucky" },
+    for (const goal of [{}, { unlucky: { k: 1 }, sure: { k: 1 } }]) {
+      expect(errorsOf({ ...key, goal })).toEqual([
+        { path: "/goal", message: "one goal, unlucky or sure" },
+      ]);
+    }
+    expect(errorsOf(without(keyBag, "draw"))).toEqual([
+      { path: "/moves", message: "draw only beside the button's words, draw" },
+    ]);
+    expect(errorsOf({ ...keyBag, moves: ["out"] })).toEqual([
+      { path: "/draw", message: "the button's words only where the scene plays draw" },
+    ]);
+    expect(errorsOf(without(keyBag, "goal"))).toEqual([
+      { path: "/moves", message: "draw only where the scene has a goal" },
+    ]);
+    expect(errorsOf({ ...keyBag, goal: { unlucky: { k: 1 } } })).toEqual([
+      { path: "/goal/unlucky", message: "unlucky only where the scene plays out" },
+    ]);
+    expect(errorsOf({ ...keyBag, draw: { label: "" } })).toEqual([
+      { path: "/draw/label", message: "a text of 1 to 24 characters" },
+    ]);
+    expect(errorsOf({ ...keyBag, draw: "Take" })).toEqual([
+      { path: "/draw", message: "an object" },
+    ]);
+    expect(errorsOf({ ...keyBag, goal: { sure: { k: 1, of: "white" } } })).toEqual([
+      { path: "/goal/sure/of", message: "a colour of the bag" },
     ]);
     expect(errorsOf({ ...key, goal: { unlucky: { k: 1, of: "white" } } })).toEqual([
       { path: "/goal/unlucky/of", message: "a colour of the bag" },
@@ -176,6 +222,9 @@ describe("the parts", () => {
     expect(parts(scene)[6]).toEqual({ id: "box-green", of: "box", color: "green" });
     expect(parts(scene).at(-1)).toEqual({ id: "option-2", of: "option", option: "2" });
     expect(parts(read({ bag: key.bag }))).toHaveLength(1 + 2 * (3 + 9));
+    const ids = parts(read(keyBag)).map((part) => part.id);
+    expect(ids.slice(-5)).toEqual(["draw", "option-1", "option-6", "option-7", "option-9"]);
+    expect(parts(read(keyBag)).at(-5)).toEqual({ id: "draw", of: "draw" });
   });
 });
 
@@ -204,7 +253,7 @@ describe("the moves", () => {
     expect(refusal(scene, start, { out: "violet" })).toBe("no-colour");
     expect(refusal(scene, start, { out: 1 })).toBe("not-a-move");
     expect(refusal(scene, start, { out: "red", choose: "1" })).toBe("not-a-move");
-    expect(refusal(scene, start, { draw: 1 })).toBe("not-a-move");
+    expect(refusal(scene, start, { draw: 1 })).toBe("op-not-in-scene");
     expect(refusal(scene, start, null)).toBe("not-a-move");
     expect(refusal(scene, start, { choose: 7 })).toBe("not-a-move");
     expect(refusal(scene, start, { choose: "8" })).toBe("no-option");
@@ -286,6 +335,154 @@ describe("the goal unlucky", () => {
   });
 });
 
+describe("the bag's draw and the goal sure", () => {
+  const scene = read(keyBag);
+  const start = boxes.start(scene);
+  const table = (state: State) => state.out;
+
+  test("start with an empty table, the member out where the scene plays draw", () => {
+    expect(start).toEqual({ out: {} });
+    expect(boxes.start(read({ ...keyBag, moves: ["draw", "choose"] }))).toEqual({
+      out: {},
+      chosen: null,
+    });
+  });
+
+  test("give the ball that keeps the blue one farthest away, the first in the scene's order on a tie", () => {
+    const states: unknown[] = [];
+    let state = start;
+    for (let i = 0; i < 7; i++) {
+      state = play(scene, state, { draw: 1 });
+      states.push(table(state));
+    }
+    expect(states).toEqual([
+      { red: 1 },
+      { red: 2 },
+      { red: 3 },
+      { red: 4 },
+      { red: 4, yellow: 1 },
+      { red: 4, yellow: 2 },
+      { red: 4, blue: 1, yellow: 2 },
+    ]);
+    expect(states.map((out) => boxes.meets(scene, { out } as State))).toEqual([
+      ...Array(6).fill(false),
+      true,
+    ]);
+    // Past the goal every ball is as good, so the first colour left comes.
+    expect(table(play(scene, state, { draw: 1 }))).toEqual({ red: 4, blue: 2, yellow: 2 });
+  });
+
+  test("draw n balls as n draws of one, from any table, a choice kept", () => {
+    for (let n = 1; n <= 9; n++) {
+      const once = play(scene, start, { draw: n });
+      const apart = play(scene, start, ...Array(n).fill({ draw: 1 }));
+      expect(once).toEqual(apart);
+    }
+    const taps = read({ ...keyBag, moves: ["out", "draw", "choose"] });
+    const blue = play(taps, boxes.start(taps), { out: "blue" }, { choose: "7" }, { draw: 2 });
+    expect(blue).toEqual({ out: { red: 2, blue: 1 }, chosen: "7" });
+  });
+
+  test("refuse a draw of more balls than the bag holds, what is no draw, and a draw the scene does not play", () => {
+    const six = play(scene, start, { draw: 6 });
+    expect(refusal(scene, six, { draw: 4 })).toBe("empty");
+    expect(refusal(scene, play(scene, six, { draw: 3 }), { draw: 1 })).toBe("empty");
+    for (const draw of [0, -1, 25, 1.5, "1", null]) {
+      expect(refusal(scene, start, { draw })).toBe("not-a-move");
+    }
+    expect(refusal(scene, start, { draw: 1, out: "red" })).toBe("not-a-move");
+    expect(refusal(scene, start, { out: "red" })).toBe("op-not-in-scene");
+    expect(refusal(scene, start, { choose: "7" })).toBe("op-not-in-scene");
+  });
+
+  test("list each colour, then the draw of one while a ball is left, then each option", () => {
+    const all = read({ ...keyBag, moves: ["out", "draw", "choose"] });
+    expect(boxes.moves(all, boxes.start(all))).toEqual([
+      ...[{ out: "red" }, { out: "blue" }, { out: "yellow" }],
+      { draw: 1 },
+      ...["1", "6", "7", "9"].map((id) => ({ choose: id })),
+    ]);
+    expect(boxes.moves(scene, start)).toEqual([{ draw: 1 }]);
+    expect(boxes.moves(scene, play(scene, start, { draw: 9 }))).toEqual([]);
+  });
+
+  test("prove sure by the core of games: the fewest balls, the bag's line and where it ends", () => {
+    expect(boxes.asks?.(scene)).toMatchObject({ key: "game" });
+    expect(proofJson(prove(boxes, keyBag, "0"))).toEqual({
+      key: 7,
+      witness: {
+        line: ["red", "red", "red", "red", "yellow", "yellow", "blue"].map((answer) => ({
+          move: { draw: 1 },
+          answer,
+        })),
+      },
+      ends: [{ out: { red: 4, blue: 1, yellow: 2 } }],
+    });
+    // A lucky tap meets the goal at once; the key is still the bag's.
+    const lucky = { ...key, moves: ["out"], goal: { sure: { k: 1, of: "blue" } } };
+    expect(boxes.meets(read(lucky), { out: { blue: 1 } })).toBe(true);
+    expect(proofJson(prove(boxes, lucky, "0"))).toMatchObject({ key: 7 });
+    // A scene with no table of its own still ends where the bag's line leaves the table.
+    const chosen = { ...key, moves: ["choose"], goal: { sure: { k: 1, of: "blue" } } };
+    const end = { out: { red: 4, blue: 1, yellow: 2 }, chosen: null };
+    expect(proofJson(prove(boxes, chosen, "0"))).toMatchObject({ key: 7, ends: [end] });
+    expect(boxes.meets(read(chosen), end)).toBe(true);
+    const never = { bag: key.bag, goal: { sure: { k: 4, of: "blue" } } };
+    expect(proofJson(prove(boxes, never, "0"))).toEqual({
+      key: "unreachable",
+      witness: { layers: [1, 3, 6, 9, 11, 11, 9, 6, 3, 1] },
+      ends: [],
+    });
+  });
+
+  test("give the bag's line from the table now, none once it holds it, unreachable where it never does", () => {
+    expect(bagLine(scene, new Map())).toEqual([
+      ...["red", "red", "red", "red", "yellow", "yellow", "blue"],
+    ]);
+    expect(bagLine(scene, new Map([["yellow", 2]]))).toEqual(["red", "red", "red", "red", "blue"]);
+    expect(bagLine(scene, new Map([["blue", 1]]))).toEqual([]);
+    const never = read({ bag: key.bag, goal: { sure: { k: 4, of: "blue" } } });
+    expect(bagLine(never, new Map())).toBe("unreachable");
+    const look = read({ bag: key.bag });
+    expect([bagLine(look, new Map()), drawn(look, new Map(), 1), bagGraph(look)]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    expect(drawn(scene, new Map(), 10)).toBeNull();
+    expect(bagGraph(scene)).toBe(bagGraph(scene));
+  });
+});
+
+describe("the kind's vectors of sure", () => {
+  const dir = new URL("./vectors/", import.meta.url);
+  const sure = readdirSync(dir)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => [file, JSON.parse(readFileSync(new URL(file, dir), "utf8"))] as const)
+    .filter(([, vector]) => vector.scene.goal?.sure !== undefined);
+
+  test("hold the twenty tasks of the topic, each its task's key", () => {
+    const course = scenes().filter((bag) => bag.key !== undefined);
+    expect(course).toHaveLength(20);
+    for (const { name, key: taskKey } of course) {
+      const found = sure.find(([file]) => file === `${name}.json`);
+      expect(found?.[1].proof.key, name).toBe(taskKey);
+    }
+  });
+
+  test("hold each sure to its unlucky and one more, or unreachable where the handful is every ball", () => {
+    expect(sure.length).toBeGreaterThanOrEqual(24);
+    for (const [file, { scene, proof }] of sure) {
+      const { draw: _, ...rest } = scene;
+      const unlucky = proofJson(
+        prove(boxes, { ...rest, moves: ["out"], goal: { unlucky: scene.goal.sure } }, "0"),
+      ) as { key: number };
+      const all = scene.bag.balls.reduce((sum: number, b: { count: number }) => sum + b.count, 0);
+      expect(proof.key, file).toBe(unlucky.key === all ? "unreachable" : unlucky.key + 1);
+    }
+  });
+});
+
 describe("the limits", () => {
   const largest = (options: number) => ({
     bag: { look: "box", balls: [ball("brown", 8), ball("black", 8), ball("gray", 8)] },
@@ -299,6 +496,18 @@ describe("the limits", () => {
     expect(graph.ok && graph.graph.nodes.length).toBe(729 * 6);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 2);
     expect(proofJson(prove(boxes, largest(5), "0"))).toMatchObject({ key: 24, asks: "max" });
+  });
+
+  test("hold the largest bag's game within the core's, its key one more than the handful", () => {
+    const bag = {
+      ...largest(5),
+      draw: button,
+      moves: ["out", "draw", "choose"],
+      goal: { sure: { k: 3 } },
+    };
+    const game = bagGraph(read(bag));
+    expect(game?.nodes.length).toBe(729);
+    expect(proofJson(prove(boxes, bag, "0"))).toMatchObject({ key: 7, ends: [{ chosen: null }] });
   });
 
   test("leave the largest bag with six options undecided", () => {
@@ -358,17 +567,28 @@ describe("the schema", () => {
     ["a colour of no name", balls(ball("violet", 1)), false, false],
     ["a ball with no count", balls({ color: "red" }), false, false],
     ["one option", { ...key, options: opts(1) }, false, false],
-    ["a move of no kind", { ...key, moves: ["draw"] }, false, false],
+    ["a move of no kind", { ...key, moves: ["fly"] }, false, false],
+    ["the bag's draw", keyBag, true, true],
+    ["sure on a bag to look at", { bag: key.bag, goal: { sure: { k: 2 } } }, true, true],
+    ["sure with taps", { ...key, goal: { sure: { each: true } } }, true, true],
+    ["draw with no button", without(keyBag, "draw"), false, false],
+    ["draw with no goal", without(keyBag, "goal"), false, false],
+    ["unlucky with draw alone", { ...keyBag, goal: { unlucky: { k: 1 } } }, false, false],
+    ["the button with no draw", { ...keyBag, moves: ["out"] }, false, false],
+    ["the button's empty words", { ...keyBag, draw: { label: "" } }, false, false],
+    ["the button's words too long", { ...keyBag, draw: { label: "x".repeat(25) } }, false, false],
+    ["two goals", { ...key, goal: { unlucky: { k: 1 }, sure: { k: 1 } } }, false, false],
+    ["no goal named", { ...key, goal: {} }, false, false],
     ["a move twice", { ...key, moves: ["out", "out"] }, false, false],
     ["choose with no options", without(key, "options"), false, false],
     ["a goal with no out", { ...key, moves: ["choose"] }, false, false],
-    ["a goal of no name", { ...key, goal: { sure: { k: 1 } } }, false, false],
+    ["a goal of no name", { ...key, goal: { lucky: { k: 1 } } }, false, false],
     ["k and each", goal({ k: 1, each: true }), false, false],
     ["of alone", goal({ of: "red" }), false, false],
     ["each false", goal({ each: false }), false, false],
     ["each twice a colour", goal({ each: ["red", "red"] }), false, false],
     ["k of 0", goal({ k: 0 }), false, false],
-    ["a member no scene has", { ...key, draw: { label: "Take" } }, false, false],
+    ["a member no scene has", { ...key, shown: 1 }, false, false],
     ["a colour twice", balls(ball("red", 1), ball("red", 2)), true, false],
     ["25 balls", balls(ball("red", 12), ball("blue", 12), ball("yellow", 1)), true, false],
     ["of a colour the bag lacks", goal({ k: 1, of: "white" }), true, false],
@@ -392,7 +612,12 @@ describe("the schema", () => {
     for (const move of boxes.moves(scene, state)) expect(moveValid(move)).toBe(true);
     expect(moveValid({ out: "gray" })).toBe(true);
     expect(moveValid({ out: "red", choose: "6" })).toBe(false);
-    expect(moveValid({ draw: 1 })).toBe(false);
+    expect(moveValid({ draw: 1 })).toBe(true);
+    expect(moveValid({ draw: 24 })).toBe(true);
+    for (const draw of [0, 25, 1.5, "1"]) expect(moveValid({ draw })).toBe(false);
+    const bag = read(keyBag);
+    for (const move of boxes.moves(bag, boxes.start(bag))) expect(moveValid(move)).toBe(true);
+    expect(stateValid(play(bag, boxes.start(bag), { draw: 7 }))).toBe(true);
     expect(keyValid(6)).toBe(true);
     expect(keyValid("unreachable")).toBe(true);
     expect(keyValid(-1)).toBe(false);

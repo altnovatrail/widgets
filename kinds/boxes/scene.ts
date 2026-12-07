@@ -1,6 +1,7 @@
 // A scene of the kind boxes: a bag of balls by colours — a jar, a box or a basket —, a table under
-// it with a box for each colour, the options a tap chooses among, what a tap plays and at most one
-// goal, what the child wants from the bag. A ball taken out of the bag goes to its colour's box, so
+// it with a box for each colour, the button's words where the bag plays against the child, the
+// options a tap chooses among, what a tap plays and at most one goal, what the child wants from
+// the bag. A ball taken out of the bag goes to its colour's box, so
 // the table is the handful taken, whatever came first. The reading finds no answer: what a goal
 // asks is the kind's.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
@@ -30,12 +31,18 @@ export const maxLabel = 24;
 /** An option's ID: kebab-case, from a letter or a digit, as a number in figures, "12", is. */
 export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** What a tap may play: take a ball of a colour out, or choose an option. */
-export const moveNames = ["out", "choose"] as const;
+/**
+ * What a tap may play: take a ball of a colour out, chosen by the child; draw a ball without
+ * looking, the bag answering against the goal; or choose an option.
+ */
+export const moveNames = ["out", "draw", "choose"] as const;
 export type MoveName = (typeof moveNames)[number];
 
-/** The goals: the most balls the table can hold without what is wanted. */
-export const goalNames = ["unlucky"] as const;
+/**
+ * The goals: unlucky, the most balls the table can hold without what is wanted; sure, the fewest
+ * balls drawn that hold it whatever the bag gives.
+ */
+export const goalNames = ["unlucky", "sure"] as const;
 export type GoalName = (typeof goalNames)[number];
 
 /** The balls of one colour in the bag. */
@@ -57,7 +64,11 @@ export type Want =
   | { readonly k: number; readonly of: Color | null }
   | { readonly each: readonly Color[] };
 
-export type Goal = { readonly unlucky: Want };
+/** The goal, by its name, and what the child wants. */
+export interface Goal {
+  readonly asks: GoalName;
+  readonly want: Want;
+}
 
 export interface Scene {
   readonly look: Look;
@@ -65,6 +76,8 @@ export interface Scene {
   readonly balls: readonly Balls[];
   readonly options: readonly Option[] | null;
   readonly out: boolean;
+  /** The words of the button that draws a ball without looking, where the scene plays draw. */
+  readonly draw: { readonly label: string } | null;
   readonly choose: boolean;
   readonly goal: Goal | null;
 }
@@ -76,6 +89,8 @@ export const boxPart = (color: string): string => `box-${color}`;
 export const placePart = (part: string, place: number): string => `${part}.${place}`;
 /** An option's part. */
 export const optionPart = (id: string): string => `option-${id}`;
+/** The button's part. */
+export const DRAW = "draw";
 
 /** A text of 1 to maxLabel characters, as the schema's lengths count them. */
 function readLabel(value: unknown, path: string, errors: SceneError[]): string | undefined {
@@ -245,36 +260,69 @@ function readGoal(
   const before = errors.length;
   const members = object(value, path, errors, [], [...goalNames]);
   if (members === undefined || errors.length > before) return undefined;
-  if (!Object.hasOwn(members, "unlucky")) {
-    errors.push({ path, message: "one goal, unlucky" });
+  const named = goalNames.filter((name) => Object.hasOwn(members, name));
+  const asks = named[0];
+  if (asks === undefined || named.length > 1) {
+    errors.push({ path, message: `one goal, ${goalNames.join(" or ")}` });
     return undefined;
   }
-  const want = readWant(members.unlucky, pointer(path, "unlucky"), errors, bag);
-  return want === undefined ? undefined : { unlucky: want };
+  const want = readWant(members[asks], pointer(path, asks), errors, bag);
+  return want === undefined ? undefined : { asks, want };
+}
+
+/** The button's words: an object of one label. */
+function readButton(value: unknown, errors: SceneError[]): { label: string } | undefined {
+  const members = object(value, "/draw", errors, ["label"]);
+  if (members === undefined) return undefined;
+  const label = readLabel(members.label, "/draw/label", errors);
+  return label === undefined ? undefined : { label };
+}
+
+/** What a scene's moves need beside them: options for choose, the button and a goal for draw. */
+function needs(
+  input: { readonly [member: string]: unknown },
+  moves: ReadonlySet<MoveName>,
+  goal: Goal | null | undefined,
+  errors: SceneError[],
+): void {
+  if (moves.has("choose") && input.options === undefined) {
+    errors.push({ path: "/moves", message: "choose only where the scene lays options" });
+  }
+  if (moves.has("draw") && input.draw === undefined) {
+    errors.push({ path: "/moves", message: "draw only beside the button's words, draw" });
+  }
+  if (!moves.has("draw") && input.draw !== undefined) {
+    errors.push({ path: "/draw", message: "the button's words only where the scene plays draw" });
+  }
+  // The bag answers against what the goal wants, so a draw with no goal has no answer.
+  if (moves.has("draw") && input.goal === undefined) {
+    errors.push({ path: "/moves", message: "draw only where the scene has a goal" });
+  }
+  if (goal?.asks === "unlucky" && !moves.has("out")) {
+    errors.push({ path: "/goal/unlucky", message: "unlucky only where the scene plays out" });
+  }
 }
 
 /**
  * A scene of boxes as its schema has it, or every error it names. Beyond the schema it refuses a
  * colour two balls of the bag have, more than maxBalls balls in all, a colour of a goal the bag
- * lacks, two options of one ID, choose on a scene with no options, and unlucky on a scene that
- * does not play out, whose table no tap fills.
+ * lacks and two options of one ID; as the schema does, choose on a scene with no options, draw
+ * with no button's words or no goal, the words with no draw, and unlucky on a scene that does not
+ * play out, whose table no tap fills.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   if (!isObject(input)) return { ok: false, errors: [{ path: "", message: "an object" }] };
-  object(input, "", errors, ["bag"], ["options", "moves", "goal"]);
+  object(input, "", errors, ["bag"], ["draw", "options", "moves", "goal"]);
   const bag = Object.hasOwn(input, "bag") ? readBag(input.bag, errors) : undefined;
+  const button = input.draw === undefined ? null : readButton(input.draw, errors);
   const options = input.options === undefined ? null : readOptions(input.options, errors);
   const moves = readMoves(input.moves, errors);
   const goal = input.goal === undefined ? null : readGoal(input.goal, errors, bag?.balls);
-  if (moves?.has("choose") === true && input.options === undefined) {
-    errors.push({ path: "/moves", message: "choose only where the scene lays options" });
-  }
-  if (goal !== null && goal !== undefined && moves !== undefined && !moves.has("out")) {
-    errors.push({ path: "/goal/unlucky", message: "unlucky only where the scene plays out" });
-  }
+  if (moves !== undefined) needs(input, moves, goal, errors);
   if (
     bag === undefined ||
+    button === undefined ||
     options === undefined ||
     moves === undefined ||
     goal === undefined ||
@@ -288,6 +336,7 @@ export function readScene(input: unknown): Read<Scene> {
       ...bag,
       options,
       out: moves.has("out"),
+      draw: button,
       choose: moves.has("choose"),
       goal,
     },

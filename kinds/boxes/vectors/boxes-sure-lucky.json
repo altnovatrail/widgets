@@ -1,0 +1,210 @@
+{
+  "description": "The lesson's key as its statement gives it, taps out of the box: a blue ball out first meets the goal, lucky, and the key is still the fewest balls that make it sure, 7, the bag's line.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 4
+        },
+        {
+          "color": "blue",
+          "count": 3
+        },
+        {
+          "color": "yellow",
+          "count": 2
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      }
+    ],
+    "moves": ["out"],
+    "goal": {
+      "sure": {
+        "k": 1,
+        "of": "blue"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "blue"
+        },
+        "state": {
+          "out": {
+            "blue": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "yellow": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "yellow": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "blue"
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "blue": 1,
+            "yellow": 2
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 4,
+          "blue": 1,
+          "yellow": 2
+        }
+      }
+    ]
+  }
+}

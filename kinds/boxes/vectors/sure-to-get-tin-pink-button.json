@@ -1,0 +1,123 @@
+{
+  "description": "The task sure-to-get-tin-pink-button, its bag played by the bag: 3 balls drawn do not make it sure, 4 do.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "gray",
+          "count": 1
+        },
+        {
+          "color": "yellow",
+          "count": 2
+        },
+        {
+          "color": "pink",
+          "count": 5
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "k": 1,
+        "of": "pink"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 3
+        },
+        "state": {
+          "out": {
+            "gray": 1,
+            "yellow": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "gray": 1,
+            "yellow": 2,
+            "pink": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 4
+        },
+        "state": {
+          "out": {
+            "gray": 1,
+            "yellow": 2,
+            "pink": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "gray"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "pink"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "gray": 1,
+          "yellow": 2,
+          "pink": 1
+        }
+      }
+    ]
+  }
+}

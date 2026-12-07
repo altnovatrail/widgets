@@ -103,6 +103,12 @@
       },
       {
         "move": {
+          "draw": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
           "out": "gray"
         },
         "state": {

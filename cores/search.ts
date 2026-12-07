@@ -6,7 +6,7 @@
 // moves and answers.
 import { counted, extreme, ways } from "./enumerate.js";
 import { canonicalKey } from "./key.js";
-import type { Ask, Json, Kind, ProofJson, SceneError, Undecided } from "./kind.js";
+import type { Ask, GameStep, Json, Kind, ProofJson, SceneError, Undecided } from "./kind.js";
 
 /**
  * The work of trying one move beyond the length of its state's canonical key, by which a kind's
@@ -121,6 +121,21 @@ export type Proof<State, Move> =
     }
   | {
       readonly key: "unreachable";
+      readonly ends: readonly [];
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
+      readonly key: number;
+      readonly asks: "game";
+      readonly line: readonly GameStep[];
+      readonly ends: readonly State[];
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
+      readonly key: "unreachable";
+      readonly asks: "game";
+      /** The count of the game's states in each of its layers. */
+      readonly layers: readonly number[];
       readonly ends: readonly [];
       readonly graph: StateGraph<State, Move>;
     }
@@ -383,7 +398,9 @@ function pathTo<State, Move>(graph: StateGraph<State, Move>, end: StateNode<Stat
  * least measure of a state that meets it, with the path to the first state of it; the measures of
  * the states that meet it, which are the same on each, with the path to the first; or the parts or
  * the whole number or numbers the kind reads off its scene, or "untold" where its clues leave the
- * answer open, with its own witness, whatever states the graph reaches, a number that is no whole
+ * answer open, with its own witness, whatever states the graph reaches; or the key of a game
+ * against an adversary the kind proves on the core of games, with its line, whatever states the
+ * graph reaches, a number that is no whole
  * number, no number where the kind gives several, or a measure no whole number from 0, thrown on as
  * a fault of the kind. Where no state
  * of the graph meets any other goal, the key is "unreachable", the whole graph its witness. The
@@ -432,6 +449,16 @@ export function prove<Scene, State extends Json, Move extends Json>(
   }
   if (ask.key === "untold") {
     return { key: "untold", witness: ask.witness, graph };
+  }
+  if (ask.key === "game") {
+    // The game's key is its own, whatever states the scene's moves reach.
+    const game = ask.game;
+    if ("undecided" in game) {
+      return game;
+    }
+    return game.key === "unreachable"
+      ? { key: "unreachable", asks: "game", layers: game.layers, ends: [], graph }
+      : { key: game.key, asks: "game", line: game.line, ends: [game.end], graph };
   }
   const first = graph.nodes.find((node) => node.goal);
   if (first === undefined) {
@@ -537,6 +564,11 @@ export function proofJson<State extends Json, Move extends Json>(
 ): ProofJson {
   if ("undecided" in proof) {
     return proof;
+  }
+  if ("asks" in proof && proof.asks === "game") {
+    return proof.key === "unreachable"
+      ? { key: "unreachable", witness: { layers: proof.layers }, ends: [] }
+      : { key: proof.key, witness: { line: proof.line }, ends: proof.ends };
   }
   if (proof.key === "unreachable") {
     return {
