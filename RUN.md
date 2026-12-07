@@ -350,6 +350,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Решить при планировании:** ключ `fill`; ожидаемое состояние шага по своей цели (бриф, «What this lesson needs» 4) — строка «В реестр spec».
 - **Как проверить:** `just ci-lint`; `vitest run kinds/sums kinds/vectors.test.ts`; `just build && vitest run scripts/package.test.ts scripts/graphs.test.ts`; `docs-check-repo`.
 - **Разделы:** бриф; инвентарь видов; разделы ядра ограничений, `balance` (коробка Пипа); `.claude/rules/layer.md`, `cores.md`.
+- **Выяснилось при планировании (решено исполнителем; запись R215):** ключ `fill` — `values` с ядра, граф — только «?» и выбор; проба держит правило лишь кирпичей к заполнению; цель — только рядом с коробкой; ожидаемое состояние шага — своей целью вида, В93.
+- **Сделано (2026-12-07):** `kinds/sums/` — стена, схема 1.0, 21 вектор, пакет; ветка `e6`; `ci-lint`, тесты Node, `package`/`graphs`, `docs-check-repo` (полный `just ci` — на `e6` после слияния).
 
 #### T275. `sums` в слое: треугольник и крест, суммы линий, пул `once`, `suppose`
 

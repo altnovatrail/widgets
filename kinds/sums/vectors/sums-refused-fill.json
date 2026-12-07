@@ -1,0 +1,21 @@
+{
+  "description": "The goal fill true on a wall with two fillings: the top and the middle row empty under a bottom row of three blanks but one.",
+  "scene": {
+    "wall": [[null], [null, 5], [null, 2, 3]],
+    "box": [1, 2, 3],
+    "goal": {
+      "fill": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/fill",
+        "message": "a wall with one filling: two fillings differ"
+      }
+    ]
+  }
+}

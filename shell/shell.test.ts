@@ -28,6 +28,8 @@ import { logic } from "../kinds/logic/index.ts";
 import { version as logicVersion } from "../kinds/logic/schema.ts";
 import { solids } from "../kinds/solids/index.ts";
 import { version as solidsVersion } from "../kinds/solids/schema.ts";
+import { sums } from "../kinds/sums/index.ts";
+import { version as sumsVersion } from "../kinds/sums/schema.ts";
 import { tree } from "../kinds/tree/index.ts";
 import { version as treeVersion } from "../kinds/tree/schema.ts";
 import type { Port } from "./channel.ts";
@@ -1194,6 +1196,7 @@ const kinds: Readonly<Record<string, { rules: Kind<any, Json, Json>; version: st
   line: { rules: line, version: lineRegistry.version },
   logic: { rules: logic, version: logicVersion },
   solids: { rules: solids, version: solidsVersion },
+  sums: { rules: sums, version: sumsVersion },
   tree: { rules: tree, version: treeVersion },
 };
 

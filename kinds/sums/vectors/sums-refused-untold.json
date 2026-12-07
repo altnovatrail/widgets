@@ -1,0 +1,21 @@
+{
+  "description": "A wall that leaves the \"?\" open: the top and the middle row empty, so any number fits the \"?\". The topic never asks \"It cannot be told\" of a wall.",
+  "scene": {
+    "wall": [[null], [null, null], [1, "?", 2]],
+    "box": [1, 2, 3],
+    "goal": {
+      "value": "brick-1-2"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/value",
+        "message": "a wall that tells the number on \"?\": two fillings differ there"
+      }
+    ]
+  }
+}

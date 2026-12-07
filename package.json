@@ -115,6 +115,13 @@
     "./kinds/solids/solids.schema.json": "./kinds/solids/solids.schema.json",
     "./kinds/solids/solids.handles.json": "./kinds/solids/solids.handles.json",
     "./kinds/solids/vectors/*": "./kinds/solids/vectors/*",
+    "./kinds/sums": {
+      "types": "./lib/kinds/sums/index.d.ts",
+      "default": "./lib/kinds/sums/index.js"
+    },
+    "./kinds/sums/sums.schema.json": "./kinds/sums/sums.schema.json",
+    "./kinds/sums/sums.handles.json": "./kinds/sums/sums.handles.json",
+    "./kinds/sums/vectors/*": "./kinds/sums/vectors/*",
     "./kinds/tree": {
       "types": "./lib/kinds/tree/index.d.ts",
       "default": "./lib/kinds/tree/index.js"

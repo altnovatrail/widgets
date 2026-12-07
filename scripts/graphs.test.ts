@@ -165,6 +165,7 @@ describe("the page", () => {
       "@altnovatrail/widgets/kinds/line": "/lib/kinds/line/index.js",
       "@altnovatrail/widgets/kinds/logic": "/lib/kinds/logic/index.js",
       "@altnovatrail/widgets/kinds/solids": "/lib/kinds/solids/index.js",
+      "@altnovatrail/widgets/kinds/sums": "/lib/kinds/sums/index.js",
       "@altnovatrail/widgets/kinds/tree": "/lib/kinds/tree/index.js",
     });
   });

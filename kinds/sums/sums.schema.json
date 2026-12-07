@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/sums/1.0/sums.schema.json",
+  "title": "A scene of the widget kind sums",
+  "description": "The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, some given, some empty and at most one the \"?\", the brick a task asks; Pip's box of number cards under it, whose number a tap puts into a brick to fill or chooses; and at most one goal, the number on the \"?\" or the wall filled. A brick is the part \"brick-<row>-<place>\", its row from the bottom and its place from the left, the top of a wall of three \"brick-3-1\"; Pip's box \"box\", a card \"box-5\", a second card of one number \"box-5-2\". Under $defs, a brick, a move and a state of the kind, and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "wall": {
+      "description": "The wall, its rows from the top, 2 or 3: the top one brick, each row one brick longer than the one above, each brick half over the two under it. A brick given above two given ones is their sum; at most one brick is the \"?\".",
+      "type": "array",
+      "oneOf": [
+        {
+          "description": "A wall of 2 rows.",
+          "prefixItems": [
+            {
+              "description": "The top brick.",
+              "type": "array",
+              "items": {
+                "description": "A brick, from the left.",
+                "$ref": "#/$defs/brick"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "description": "Row 2 from the top, 2 bricks.",
+              "type": "array",
+              "items": {
+                "description": "A brick, from the left.",
+                "$ref": "#/$defs/brick"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        {
+          "description": "A wall of 3 rows.",
+          "prefixItems": [
+            {
+              "description": "The top brick.",
+              "type": "array",
+              "items": {
+                "description": "A brick, from the left.",
+                "$ref": "#/$defs/brick"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "description": "Row 2 from the top, 2 bricks.",
+              "type": "array",
+              "items": {
+                "description": "A brick, from the left.",
+                "$ref": "#/$defs/brick"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "description": "Row 3 from the top, 3 bricks.",
+              "type": "array",
+              "items": {
+                "description": "A brick, from the left.",
+                "$ref": "#/$defs/brick"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      ]
+    },
+    "box": {
+      "description": "Pip's box: 1 to 10 number cards in the order it shows them, each a number to put into a brick as often as asked; a number may stand twice.",
+      "type": "array",
+      "items": {
+        "description": "A card's number, 0 to 20.",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 20
+      },
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "goal": {
+      "description": "The goal, one, only beside Pip's box. value, the number on the \"?\", the brick the member names: its key is the number, read off the wall by the core of constraints, and the box holds it; a state meets it where the \"?\" holds that number, or, with nothing put there, where its card is chosen. A wall that leaves the \"?\" two numbers or none is refused. fill, every brick to fill filled: true, to the wall's one filling; or the bricks tried, each with a number of the box, and every other brick to fill the sum of the two under it, the bricks given left as they are. Its key is the number of each brick to fill, in the order of their parts, read off the wall by the core of constraints, and the box holds each; a state meets it where every brick to fill holds its number. A wall with no one filling, or a try that leaves a brick unfilled or passes the numbers a brick holds, is refused.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The \"?\", by its part.",
+          "type": "string",
+          "pattern": "^brick-[1-3]-[1-3]$"
+        },
+        "fill": {
+          "description": "true, or the bricks tried, by their parts, each with its number.",
+          "anyOf": [
+            {
+              "description": "The wall's one filling.",
+              "const": true
+            },
+            {
+              "description": "The bricks tried.",
+              "type": "object",
+              "propertyNames": {
+                "description": "A brick to fill, by its part.",
+                "type": "string",
+                "pattern": "^brick-[1-3]-[1-3]$"
+              },
+              "additionalProperties": {
+                "description": "The number tried in it.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "minProperties": 1
+            }
+          ]
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "wall"
+  ],
+  "dependentRequired": {
+    "goal": [
+      "box"
+    ]
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "brick": {
+      "description": "A brick: a number from 0 to 20, given; null, empty, a brick to fill; or \"?\", the brick a task asks, to fill too.",
+      "anyOf": [
+        {
+          "description": "A number given.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        {
+          "description": "An empty brick.",
+          "type": "null"
+        },
+        {
+          "description": "The brick asked.",
+          "const": "?"
+        }
+      ]
+    },
+    "move": {
+      "description": "A number of the box put into a brick to fill, or a card of the box chosen by its number.",
+      "oneOf": [
+        {
+          "description": "A tap on a brick to fill, then on a card: its number goes there, in place of one put there before.",
+          "type": "object",
+          "properties": {
+            "fill": {
+              "description": "The brick and the number.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The brick, by its part: empty, or the \"?\".",
+                  "type": "string",
+                  "pattern": "^brick-[1-3]-[1-3]$"
+                },
+                "number": {
+                  "description": "A number of the box.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20
+                }
+              },
+              "required": [
+                "at",
+                "number"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "fill"
+          ]
+        },
+        {
+          "description": "A tap on a card with no brick chosen: it is chosen, another moves the choice, the one chosen again lets it go.",
+          "type": "object",
+          "properties": {
+            "choose": {
+              "description": "The card, by its number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            }
+          },
+          "required": [
+            "choose"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "description": "On a scene with Pip's box, the bricks filled and the card chosen; {} on one with no box, which plays nothing.",
+      "type": "object",
+      "properties": {
+        "filled": {
+          "description": "The number put into each brick to fill, by the brick's part, in the order of the parts, a brick with none left out, so that two orders of the same fills give one JSON.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A brick, by its part.",
+            "type": "string",
+            "pattern": "^brick-[1-3]-[1-3]$"
+          },
+          "additionalProperties": {
+            "description": "Its number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          }
+        },
+        "chosen": {
+          "description": "The card chosen, by its number, or null where none is.",
+          "anyOf": [
+            {
+              "description": "The card's number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof, read off the wall by the core of constraints: the number on the \"?\" the goal value asks, or the number of each brick to fill the goal fill asks, in the order of their parts.",
+      "oneOf": [
+        {
+          "description": "The number on the \"?\".",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        {
+          "description": "The number of each brick to fill, in the order of their parts.",
+          "type": "array",
+          "items": {
+            "description": "A brick's number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "minItems": 1,
+          "maxItems": 6
+        }
+      ]
+    }
+  }
+}

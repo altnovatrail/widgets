@@ -1,0 +1,79 @@
+{
+  "description": "The task number-puzzles-wall-gap-below: the top \"?\", the middle row 9 and an empty brick, the bottom an empty brick, 4 and 6. The empty middle brick is 10, the top 19, the task's key; the bottom left, 5, is told by the middle 9 alone, never asked.",
+  "scene": {
+    "wall": [["?"], [9, null], [null, 4, 6]],
+    "box": [10, 13, 15, 18, 19],
+    "goal": {
+      "value": "brick-3-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "brick-3-1",
+            "number": 15
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-3-1": 15
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-3-1",
+            "number": 19
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-3-1": 19
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 19,
+    "asks": "value",
+    "witness": {
+      "at": "brick-3-1",
+      "steps": [
+        {
+          "place": "brick-1-1",
+          "lost": [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [5],
+          "by": ["brick-2-1"]
+        },
+        {
+          "place": "brick-2-2",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+          "left": [10],
+          "by": ["brick-2-2"]
+        },
+        {
+          "place": "brick-3-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20],
+          "left": [19],
+          "by": ["brick-3-1"]
+        }
+      ]
+    }
+  }
+}

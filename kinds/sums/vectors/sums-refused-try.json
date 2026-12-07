@@ -1,0 +1,23 @@
+{
+  "description": "A try the rule cannot fill the wall from: 15 in the \"?\" of the key's wall makes the middle right 22, past what a brick holds.",
+  "scene": {
+    "wall": [[15], [null, null], [2, "?", 7]],
+    "box": [2, 3, 4, 5, 6, 7, 9, 10, 12, 15],
+    "goal": {
+      "fill": {
+        "brick-1-2": 15
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/fill",
+        "message": "a try the rule fills the wall from, with numbers from 0 to 20"
+      }
+    ]
+  }
+}

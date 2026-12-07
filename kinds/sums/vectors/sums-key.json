@@ -1,0 +1,354 @@
+{
+  "description": "The lesson's key: the top 15, the middle row empty, the bottom 2, \"?\" and 7, Pip's box of nine cards. The \"?\" is 3, which the core finds by trying each number in turn, as the child tries 5 and then 3. Step 2's try, 5, 7 and 12, meets nothing; step 4's fill, 3, 5 and 10, meets the goal. A brick given, a brick the wall lacks, a number the box lacks and what is no move are refused.",
+  "scene": {
+    "wall": [[15], [null, null], [2, "?", 7]],
+    "box": [2, 3, 4, 5, 6, 7, 9, 10, 12],
+    "goal": {
+      "value": "brick-1-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 5,
+            "brick-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-2",
+            "number": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 5,
+            "brick-2-1": 7,
+            "brick-2-2": 12
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 3,
+            "brick-2-1": 7,
+            "brick-2-2": 12
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 3,
+            "brick-2-1": 5,
+            "brick-2-2": 12
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-2",
+            "number": 10
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 3,
+            "brick-2-1": 5,
+            "brick-2-2": 10
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-1",
+            "number": 3
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-3-2",
+            "number": 3
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-2",
+            "number": 8
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-2"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-2",
+            "number": 3
+          },
+          "choose": 3
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": 11
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "throw": 1
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "at": "brick-1-2",
+      "steps": [
+        {
+          "place": "brick-1-2",
+          "lost": [14, 15, 16, 17, 18, 19, 20],
+          "left": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+          "by": ["brick-2-1", "brick-2-2"]
+        },
+        {
+          "place": "brick-2-1",
+          "lost": [0, 1, 16, 17, 18, 19, 20],
+          "left": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+          "by": ["brick-2-1"]
+        },
+        {
+          "place": "brick-2-2",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 14, 15, 16, 17, 18, 19, 20],
+          "left": [7, 8, 9, 10, 11, 12, 13],
+          "by": ["brick-2-2", "brick-3-1"]
+        },
+        {
+          "place": "brick-1-2",
+          "lost": [7, 8, 9, 10, 11, 12, 13],
+          "left": [0, 1, 2, 3, 4, 5, 6],
+          "by": ["brick-2-2"]
+        },
+        {
+          "place": "brick-2-1",
+          "lost": [9, 10, 11, 12, 13, 14, 15],
+          "left": [2, 3, 4, 5, 6, 7, 8],
+          "by": ["brick-2-1"]
+        },
+        {
+          "place": "brick-1-2",
+          "lost": [0],
+          "left": [1, 2, 3, 4, 5, 6],
+          "tried": [
+            {
+              "place": "brick-2-1",
+              "lost": [3, 4, 5, 6, 7, 8],
+              "left": [2],
+              "by": ["brick-2-1"]
+            },
+            {
+              "place": "brick-2-2",
+              "lost": [7, 8, 9, 10, 11, 12, 13],
+              "left": [],
+              "by": ["brick-2-2", "brick-3-1"]
+            }
+          ]
+        },
+        {
+          "place": "brick-2-1",
+          "lost": [2],
+          "left": [3, 4, 5, 6, 7, 8],
+          "by": ["brick-2-1"]
+        },
+        {
+          "place": "brick-2-2",
+          "lost": [7, 13],
+          "left": [8, 9, 10, 11, 12],
+          "by": ["brick-2-2", "brick-3-1"]
+        },
+        {
+          "place": "brick-1-2",
+          "lost": [6],
+          "left": [1, 2, 3, 4, 5],
+          "by": ["brick-2-2"]
+        },
+        {
+          "place": "brick-2-1",
+          "lost": [8],
+          "left": [3, 4, 5, 6, 7],
+          "by": ["brick-2-1"]
+        },
+        {
+          "place": "brick-1-2",
+          "lost": [1],
+          "left": [2, 3, 4, 5],
+          "tried": [
+            {
+              "place": "brick-2-1",
+              "lost": [4, 5, 6, 7],
+              "left": [3],
+              "by": ["brick-2-1"]
+            },
+            {
+              "place": "brick-2-2",
+              "lost": [8, 9, 10, 11, 12],
+              "left": [],
+              "by": ["brick-2-2", "brick-3-1"]
+            }
+          ]
+        },
+        {
+          "place": "brick-2-1",
+          "lost": [3],
+          "left": [4, 5, 6, 7],
+          "by": ["brick-2-1"]
+        },
+        {
+          "place": "brick-2-2",
+          "lost": [8, 12],
+          "left": [9, 10, 11],
+          "by": ["brick-2-2", "brick-3-1"]
+        },
+        {
+          "place": "brick-1-2",
+          "lost": [5],
+          "left": [2, 3, 4],
+          "by": ["brick-2-2"]
+        },
+        {
+          "place": "brick-2-1",
+          "lost": [7],
+          "left": [4, 5, 6],
+          "by": ["brick-2-1"]
+        },
+        {
+          "place": "brick-1-2",
+          "lost": [2],
+          "left": [3, 4],
+          "tried": [
+            {
+              "place": "brick-2-1",
+              "lost": [5, 6],
+              "left": [4],
+              "by": ["brick-2-1"]
+            },
+            {
+              "place": "brick-2-2",
+              "lost": [9, 10, 11],
+              "left": [],
+              "by": ["brick-2-2", "brick-3-1"]
+            }
+          ]
+        },
+        {
+          "place": "brick-2-1",
+          "lost": [4],
+          "left": [5, 6],
+          "by": ["brick-2-1"]
+        },
+        {
+          "place": "brick-2-2",
+          "lost": [9, 11],
+          "left": [10],
+          "by": ["brick-2-2", "brick-3-1"]
+        },
+        {
+          "place": "brick-1-2",
+          "lost": [4],
+          "left": [3],
+          "by": ["brick-2-2"]
+        },
+        {
+          "place": "brick-2-1",
+          "lost": [6],
+          "left": [5],
+          "by": ["brick-2-1"]
+        }
+      ]
+    }
+  }
+}

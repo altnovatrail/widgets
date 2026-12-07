@@ -1,0 +1,47 @@
+{
+  "description": "A wall with no box and no goal, only to look at and mark with the pen: its state {} and every move refused, op-not-in-scene, but what is no move.",
+  "scene": {
+    "wall": [[null], [null, null], [1, 2, 3]]
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-1",
+            "number": 3
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-1",
+            "number": 3
+          },
+          "choose": 3
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": null,
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

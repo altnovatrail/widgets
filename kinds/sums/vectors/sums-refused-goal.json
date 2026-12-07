@@ -1,0 +1,21 @@
+{
+  "description": "A goal that names a brick other than the \"?\" is refused at the goal.",
+  "scene": {
+    "wall": [[18], [null, null], [2, "?", 6]],
+    "box": [5],
+    "goal": {
+      "value": "brick-2-1"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/value",
+        "message": "the \"?\" of the wall, brick-1-2"
+      }
+    ]
+  }
+}

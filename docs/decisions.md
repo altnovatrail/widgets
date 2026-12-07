@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R215.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R216.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4862,3 +4862,24 @@
 - the options in one line however wide — five pills with pictures pass a phone's panel.
 
 — *Consequence:* `drawing/tree/layout.ts`; `drawing/tree/shown.ts`; `drawing/tree/text.ts`; `drawing/tree/vectors.fixture.ts`; `drawing/tree/layout.test.ts`; `drawing/tree/shown.test.ts`; `docs/architecture.md`.
+
+## The kind `sums`
+
+**R215. The kind `sums` begins with the wall, read by `kinds/sums/scene.ts` with no registry: `wall`, 2 or 3 rows from the top, the top one brick, each brick a number from 0 to 20, `null` or `"?"`, at most one "?", a brick given above two given ones their sum; `box`, Pip's box, 1 to 10 numbers, a number perhaps twice; `goal`, at most one, only beside a box. A brick is the part `brick-<row>-<place>`, its row from the bottom; the box `box`, a card `box-5`, a second `box-5-2`. Where the scene has a box, `{"fill": {"at", "number"}}` puts a number of the box into an empty brick or the "?", refused `given`, `no-place`, `not-in-box`, and `{"choose": 5}` chooses a card; the state is `{"filled": {…}, "chosen": …}`, `{}` with no box. The wall is a problem of the core of constraints: a variable for each brick to fill, 0 to 20, a constraint `linear` for each brick above the bottom row, the clue its part. `{"value": "brick-1-2"}` names the "?", the core's `tell` its key `value`, met where the "?" holds it or, nothing put there, its card is chosen; `{"fill": true}` is the wall's one filling, `{"fill": {"brick-1-2": 5}}` the filling from the bricks tried, each held by `in`, the clue `try`, a brick given keeping no rule; the core's `derive` gives either, its key `values`, the number of each brick to fill in the order of the parts, met where each holds it. A wall that leaves the "?" two numbers or none, has no one filling, or a try that leaves a brick open, are refused, and so is a box that lacks a number a goal's state needs. The search tries the fills of the "?" and the choices alone; the limits are `line`'s; the schema is 1.0.**
+
+- **The key of `fill`.** The state a step expects is every brick filled, so the key is the numbers of the filling, read off the wall by the core with its derivation, as a latin square's thing is: the solver's graph need not reach the state, whose fills would be the box's numbers and one more to the power of the bricks to fill.
+- **A try keeps no rule of a given brick.** Step 2 expects 5 with 7 and 12 under a top of 15: the filling from the number tried is the rule of each brick to fill alone, and the given brick it breaks is the child's to see, never the widget's verdict.
+- **A goal beside the box, holding its numbers.** A state meets a goal only by fills and choices of the box's numbers, so a goal no box can meet is refused as the scene is read, as `balance` refuses a box that lacks the number its goal asks.
+- **A step's expected state proved by a goal of its own.** The format's step names a goal of the kind beside the scene's; the build proves the scene with that goal in place of its own and holds the expected state to it by `meets`, so the kind needs nothing more: spec records it.
+
+— *Why:* spec's brief of the lesson "Pyramids, magic figures, targets" sets out the wall, the box, `fill`, `choose`, the parts, the state and the goals `value` and `fill`, and asks that the answer come from the core of constraints, two answers or none refused; the triangle, the cross, the targets and the showings come apart, each by a minor version. The core's steps narrow by the sums and try the smallest number left, which is the topic's way, "Try and check"; the witness is the core's derivation, as in every kind on it. Only the "?" and the choices in the graph keep it a hundred states and more, where every fill would make a million.
+
+— *Rejected:*
+- `fill`'s key the fewest moves on the search core — the graph of every fill passes the limits on a wall of three rows;
+- the try held to every brick's rule, the given ones too — step 2's state breaks the top 15 by design;
+- a key of one number for `fill`, the "?" alone — the step's state is every brick, and a key of the "?" would not tell a filling that differs elsewhere;
+- a goal of any empty brick under `value` — the brief and the topic ask the "?", and one form keeps the part a hint names;
+- a scene member that lists what a tap plays, as `boxes` has — a box plays both moves in every stage of the lesson, and a wall with no box plays none;
+- a limit of the kind's own — the graph is tiny, and the core of constraints keeps its one limit.
+
+— *Consequence:* `kinds/sums/`; `kinds/vectors.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `shell/shell.test.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.

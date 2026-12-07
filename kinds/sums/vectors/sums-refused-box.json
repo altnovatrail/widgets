@@ -1,0 +1,21 @@
+{
+  "description": "A box that lacks the answer: the riddle's wall, the \"?\" 5, with Pip's box 4 and 10.",
+  "scene": {
+    "wall": [[18], [null, null], [2, "?", 6]],
+    "box": [4, 10],
+    "goal": {
+      "value": "brick-1-2"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds the answer, 5"
+      }
+    ]
+  }
+}

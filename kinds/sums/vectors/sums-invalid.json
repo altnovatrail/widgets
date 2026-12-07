@@ -1,0 +1,35 @@
+{
+  "description": "What the kind refuses as it reads, each with its path: a row of the wrong length, a brick that is no number, a number past 20, a box of no numbers, a member no scene has.",
+  "scene": {
+    "wall": [[18], [null], [2, "x", 21]],
+    "box": [],
+    "shown": 1
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/shown",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/wall/1",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/wall/2/1",
+        "message": "a whole number from 0 to 20, null or \"?\""
+      },
+      {
+        "path": "/wall/2/2",
+        "message": "a whole number from 0 to 20"
+      },
+      {
+        "path": "/box",
+        "message": "an array of 1 to 10 items"
+      }
+    ]
+  }
+}

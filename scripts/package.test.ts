@@ -41,6 +41,7 @@ describe("the manifest", () => {
         "line",
         "logic",
         "solids",
+        "sums",
         "tree",
       ]),
     ).toEqual([]);
@@ -77,6 +78,7 @@ describe("the manifest", () => {
         "line",
         "logic",
         "solids",
+        "sums",
         "tree",
       ]),
     ).toEqual([
@@ -366,6 +368,11 @@ describe("the consumer", () => {
   test("the tree's entry points give boxes, and prove its keys of the unluckiest handful and of the bag's game", async () => {
     const two = { ...tree, vectors: () => ["boxes-unlucky-key.json", "boxes-sure-key.json"] };
     expect(await consumerProblems(["boxes"], two)).toEqual([]);
+  });
+
+  test('the tree\'s entry points give sums, and prove its keys of the "?" and of a wall filled', async () => {
+    const two = { ...tree, vectors: () => ["sums-key.json", "sums-key-try.json"] };
+    expect(await consumerProblems(["sums"], two)).toEqual([]);
   });
 
   test("the tree's entry points give cycle, and prove its keys of a time and of a clock", async () => {
