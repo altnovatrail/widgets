@@ -1,6 +1,6 @@
-// After just build: the time of whole state graphs of a kind, balance, cards, cells, dots or line,
-// in Node and in the three engines of the browsers, Chromium also with its processor slowed down as
-// a phone's stands in.
+// After just build: the time of whole state graphs of a kind, balance, cards, cells, dots, line or
+// sums, in Node and in the three engines of the browsers, Chromium also with its processor slowed
+// down as a phone's stands in; for sums, the time of the solver's showings too.
 //
 //   node scripts/graphs.ts [runs] [kind]
 //
@@ -10,12 +10,13 @@
 // in lib/ —, the given number of times in a row, five by default, and the median is printed as a
 // row of the table of docs/measurements.md. In a browser the page is served by the test host's
 // routes at an origin of its own, with no server, every other request refused: an import map from
-// the package's entry points onto lib/, the same names Node resolves.
+// the package's entry points onto lib/, the same names Node resolves. The showings of sums are no
+// entry point of the package, so they are imported by their path in lib/, which the origin serves.
 
 import { readFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { extname, join, normalize, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { routeOrigins } from "../template/origins.ts";
 
 const NAME = "@altnovatrail/widgets";
@@ -73,7 +74,7 @@ function numbered(n: number): unknown {
 }
 
 /** The kinds measured, by the names their entry points export them under. */
-export const kinds = ["balance", "cards", "cells", "dots", "line"] as const;
+export const kinds = ["balance", "cards", "cells", "dots", "line", "sums"] as const;
 export type Measurable = (typeof kinds)[number];
 
 const vectorScene = (file: string, kind: Measurable = "cells"): unknown =>
@@ -280,6 +281,74 @@ function balanceScenes(): Measured[] {
   ];
 }
 
+/** A box of ten cards, the numbers from the first. */
+const ten = (first: number): number[] => Array.from({ length: 10 }, (_, n) => first + n);
+
+/**
+ * The scenes of sums measured: the lesson's riddle, key and fork; the topic's tasks of each form, a
+ * wall, a cross with a pool, a triangle with a sum at each side, a board's score, three darts thrown
+ * and four boards compared; then the largest of each form a scene holds: a wall of three rows whose
+ * "?" the most tries find, beside a box of ten; a wall of three rows with the top alone given, whose
+ * showings derive the most; a triangle of six circles and a cross of five, the "?" beside a pool of
+ * ten; four boards of four darts compared; four darts thrown into three rings beside six options.
+ * No scene the schema takes passes the kind's limits.
+ */
+function sumsScenes(): Measured[] {
+  const vector = (name: string, file: string): Measured => ({
+    name,
+    scene: vectorScene(file, "sums"),
+  });
+  const task = (name: string): Measured => vector(`the task \`${name}\``, `${name}.json`);
+  const magic = (shape: string, slots: number): unknown => ({
+    magic: { shape, slots: ["?", ...Array.from({ length: slots - 1 }, () => null)], sum: 20 },
+    box: ten(0),
+    once: true,
+  });
+  // Board i has its first i + 1 darts in the centre, the others in the outer ring: no two tie.
+  const board = (id: string, i: number) => ({
+    id,
+    label: id,
+    rings: [20, 10, 1],
+    hits: [0, 1, 2, 3].map((d) => (d <= i ? 1 : 3)),
+  });
+  return [
+    vector("the riddle — `sums-riddle`", "sums-riddle.json"),
+    vector("the key — `sums-key`", "sums-key.json"),
+    vector("the fork — `sums-fork`", "sums-fork.json"),
+    task("number-puzzles-priya-wall"),
+    task("number-puzzles-cross-cards"),
+    task("number-puzzles-triangle-own-sums"),
+    task("number-puzzles-mei-four-darts"),
+    task("number-puzzles-tariq-three-darts"),
+    task("number-puzzles-most-points"),
+    {
+      name: 'a wall of three rows, the "?" by ten tries, a box of ten',
+      scene: { wall: [[20], [null, null], [0, "?", 0]], box: ten(1), goal: { value: "brick-1-2" } },
+    },
+    {
+      name: "a wall of three rows, the top alone given",
+      scene: { wall: [[20], [null, null], [null, null, null]] },
+    },
+    {
+      name: 'a triangle of six circles, the "?" beside a pool of ten',
+      scene: magic("triangle", 6),
+    },
+    { name: 'a cross of five circles, the "?" beside a pool of ten', scene: magic("cross", 5) },
+    {
+      name: "four boards of four darts compared",
+      scene: { targets: ["a", "b", "c", "d"].map(board), goal: { most: true } },
+    },
+    {
+      name: "four darts thrown into three rings, six options",
+      scene: {
+        targets: [{ id: "a", rings: [3, 2, 1] }],
+        options: [4, 5, 6, 7, 8, 13],
+        goal: { impossible: 4 },
+      },
+    },
+  ];
+}
+
 /**
  * The scenes of the line measured: the course's largest of posts; the largest of each operation
  * within the limit of states, on the open line and on the ring, and of the three together; the
@@ -440,6 +509,9 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
   }
   if (kind === "dots") {
     return dotsScenes();
+  }
+  if (kind === "sums") {
+    return sumsScenes();
   }
   return [
     { name: "fold, 4 × 4 — the task `grid-56-d5-2`", scene: vectorScene("fold-4x4-a1.json") },
@@ -639,6 +711,119 @@ export async function measure({
   return timings;
 }
 
+/** A showing of sums on a scene: how many places, totals or suppositions it lays, its median time. */
+export interface ShowingTiming {
+  readonly name: string;
+  readonly showing: string;
+  readonly laid: number;
+  readonly ms: number;
+}
+
+/**
+ * The median time of each solver's showing of sums a scene has — show_steps and show_answer on a
+ * wall or a magic figure, show_totals where darts are thrown, and every supposition of a number of
+ * the box on the "?", a fork's options, each laid from the start —, the kind read by the package's
+ * name and the showings imported from `from`, the folder of the kind's build. The function is
+ * self-contained, as measure is.
+ */
+export async function measureShowings({
+  measured,
+  runs,
+  from,
+}: {
+  readonly measured: readonly Measured[];
+  readonly runs: number;
+  readonly from: string;
+}): Promise<ShowingTiming[]> {
+  type Scene = {
+    readonly places: readonly { readonly id: string }[];
+    readonly asked: number | null;
+    readonly box: readonly number[] | null;
+  };
+  type Played = { ok: true; state: unknown } | { ok: false };
+  const name = "@altnovatrail/widgets";
+  const { sums } = (await import(`${name}/kinds/sums`)) as {
+    sums: {
+      read: (input: unknown) => { ok: true; scene: Scene } | { ok: false };
+      start: (scene: Scene) => unknown;
+      play: (scene: Scene, state: unknown, move: unknown, at: unknown) => Played;
+    };
+  };
+  const showings = (await import(`${from}showings.js`)) as {
+    solvingSteps: (scene: Scene) => readonly unknown[] | null;
+    answer: (scene: Scene) => { readonly numbers: object } | null;
+    dartTotals: (scene: Scene) => readonly unknown[] | null;
+  };
+  const { supposition } = (await import(`${from}suppose.js`)) as {
+    supposition: (scene: Scene, state: unknown) => unknown;
+  };
+  // Each number of the box supposed on the "?" from the start, as a fork's options lay it, the move
+  // timed with what it lays; the count is of the suppositions laid.
+  const suppose = (scene: Scene): number | null => {
+    if (scene.asked === null || scene.box === null) return null;
+    const at = scene.places[scene.asked]?.id;
+    let laid = 0;
+    for (const number of new Set(scene.box)) {
+      const move = { suppose: { at, number } };
+      const played = sums.play(scene, sums.start(scene), move, { version: 0, seed: "1" });
+      if (played.ok && supposition(scene, played.state) !== null) laid += 1;
+    }
+    return laid;
+  };
+  const lays: readonly (readonly [string, (scene: Scene) => number | null])[] = [
+    ["show_steps", (scene) => showings.solvingSteps(scene)?.length ?? null],
+    [
+      "show_answer",
+      (scene) => {
+        const laid = showings.answer(scene);
+        return laid === null ? null : Object.keys(laid.numbers).length;
+      },
+    ],
+    ["show_totals", (scene) => showings.dartTotals(scene)?.length ?? null],
+    ["suppose", suppose],
+  ];
+  const timings: ShowingTiming[] = [];
+  for (const { name: scene, scene: input } of measured) {
+    const read = sums.read(input);
+    if (!read.ok) throw new Error(`the scene ${scene} is refused`);
+    for (const [showing, lay] of lays) {
+      const times: number[] = [];
+      let laid: number | null = null;
+      for (let run = 0; run < runs; run++) {
+        const start = performance.now();
+        laid = lay(read.scene);
+        times.push(performance.now() - start);
+      }
+      if (laid === null) continue;
+      times.sort((a, b) => a - b);
+      const ms = times[Math.floor(times.length / 2)] as number;
+      timings.push({ name: scene, showing, laid, ms });
+    }
+  }
+  return timings;
+}
+
+/**
+ * The table's rows of the showings: a scene, the showing, what it lays, and its time in each
+ * column, rounded to tenths of a ms.
+ */
+export function showingsTable(
+  columns: readonly string[],
+  measured: readonly (readonly ShowingTiming[])[],
+): string {
+  const head = ["Scene", "Showing", "Laid", ...columns.map((column) => `${column}, ms`)];
+  const rows = [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`];
+  (measured[0] ?? []).forEach((first, index) => {
+    const times = measured.map((timings) => (timings[index]?.ms ?? Number.NaN).toFixed(1));
+    rows.push(`| ${first.name} | ${first.showing} | ${first.laid} | ${times.join(" | ")} |`);
+  });
+  return rows.join("\n");
+}
+
+/** The folder of the build of sums: a file URL in Node, the origin's path in a page. */
+export const SUMS_NODE = pathToFileURL(join(root, "lib", "kinds", "sums", "/")).href;
+export const SUMS_PAGE = "/lib/kinds/sums/";
+
 /** The page: an import map of the package's entry points of JavaScript onto its build. */
 export function page(manifest: { readonly exports: Readonly<Record<string, unknown>> }): string {
   const imports: Record<string, string> = {};
@@ -778,6 +963,12 @@ async function main(runs: number, kind: Measurable): Promise<void> {
   const results = [node, ...engines.map(({ result }) => result)];
   console.log(`${cpus()[0]?.model ?? "an unknown processor"}, the median of ${runs} runs\n`);
   console.log(table(columns, results));
+  if (kind === "sums") {
+    const node = await measureShowings({ measured, runs, from: SUMS_NODE });
+    const pages = { measured, runs, from: SUMS_PAGE };
+    const engines = await inEngines(COLUMNS, (path) => respond(path), measureShowings, pages);
+    console.log(`\n${showingsTable(columns, [node, ...engines.map(({ result }) => result)])}`);
+  }
 }
 
 if (import.meta.main) {

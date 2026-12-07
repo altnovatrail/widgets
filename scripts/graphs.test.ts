@@ -3,7 +3,17 @@
 // ci-test builds the package before the tests.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { kindNamed, measure, page, respond, scenes, table } from "./graphs.ts";
+import {
+  kindNamed,
+  measure,
+  measureShowings,
+  page,
+  respond,
+  SUMS_NODE,
+  scenes,
+  showingsTable,
+  table,
+} from "./graphs.ts";
 
 const root = new URL("../", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("package.json", root), "utf8")) as {
@@ -26,7 +36,7 @@ describe("the scenes", () => {
     expect(kindNamed("balance")).toBe("balance");
     expect(kindNamed("dots")).toBe("dots");
     expect(() => kindNamed("dice")).toThrow(
-      "the kind is one of balance, cards, cells, dots, line: dice",
+      "the kind is one of balance, cards, cells, dots, line, sums: dice",
     );
   });
 });
@@ -137,6 +147,43 @@ describe("the measuring", () => {
     ]);
   });
 
+  test("measures the scenes of sums by the kind sums, none past its limits", graphs, async () => {
+    const timings = await measure({ measured: scenes("sums"), runs: 1, kind: "sums" });
+    expect(timings.map((t) => [t.name, t.states])).toEqual([
+      ["the riddle — `sums-riddle`", 19],
+      ["the key — `sums-key`", 109],
+      ["the fork — `sums-fork`", 16],
+      ["the task `number-puzzles-priya-wall`", 55],
+      ["the task `number-puzzles-cross-cards`", 16],
+      ["the task `number-puzzles-triangle-own-sums`", 41],
+      ["the task `number-puzzles-mei-four-darts`", 6],
+      ["the task `number-puzzles-tariq-three-darts`", 120],
+      ["the task `number-puzzles-most-points`", 1],
+      ['a wall of three rows, the "?" by ten tries, a box of ten', 131],
+      ["a wall of three rows, the top alone given", 1],
+      ['a triangle of six circles, the "?" beside a pool of ten', 121],
+      ['a cross of five circles, the "?" beside a pool of ten', 121],
+      ["four boards of four darts compared", 1],
+      ["four darts thrown into three rings, six options", 245],
+    ]);
+  });
+
+  test("measures the showings of sums each scene has, by their build", graphs, async () => {
+    const measured = scenes("sums").filter((s) => /`sums-key`|tariq|top alone/.test(s.name));
+    const timings = await measureShowings({ measured, runs: 1, from: SUMS_NODE });
+    expect(timings.map((t) => [t.name, t.showing, t.laid])).toEqual([
+      ["the key — `sums-key`", "show_steps", 3],
+      ["the key — `sums-key`", "show_answer", 3],
+      ["the key — `sums-key`", "suppose", 9],
+      ["the task `number-puzzles-tariq-three-darts`", "show_totals", 7],
+      ["a wall of three rows, the top alone given", "show_steps", 0],
+      ["a wall of three rows, the top alone given", "show_answer", 0],
+    ]);
+    await expect(
+      measureShowings({ measured: [{ name: "none", scene: {} }], runs: 1, from: SUMS_NODE }),
+    ).rejects.toThrow("the scene none is refused");
+  });
+
   test("throws on a scene that does not decide for another reason than the limit", async () => {
     await expect(
       measure({ measured: [{ name: "none", scene: {} }], runs: 1, kind: "cells" }),
@@ -213,6 +260,18 @@ describe("the table", () => {
         "| b | past the limit of states | — | 2.0 | 1.0 |",
         "| c | past the limit of work | — | 3.0 | 4.0 |",
         "| d | past the tries of its reading | — | 5.0 | 6.0 |",
+      ].join("\n"),
+    );
+  });
+
+  test("has a row for each showing of a scene, what it lays, and its time in each column", () => {
+    const node = [{ name: "a", showing: "show_steps", laid: 3, ms: 1.04 }];
+    const browser = [{ name: "a", showing: "show_steps", laid: 3, ms: 0.26 }];
+    expect(showingsTable(["Node", "Chromium"], [node, browser])).toBe(
+      [
+        "| Scene | Showing | Laid | Node, ms | Chromium, ms |",
+        "|---|---|---|---|---|",
+        "| a | show_steps | 3 | 1.0 | 0.3 |",
       ].join("\n"),
     );
   });

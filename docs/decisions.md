@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R226.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R227.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5079,3 +5079,25 @@
 - the payment faded over the coins taken whatever they are — a tray of 5 and 5 would show coins that cannot be paid from there.
 
 — *Consequence:* `kinds/tree/tree.handles.json`; `drawing/tree/handles.ts`; `drawing/tree/coinsShowings.ts`; `drawing/tree/showings.ts`; `drawing/tree/coinsLayout.ts`; `drawing/tree/modes.ts`; `drawing/tree/text.ts`; `drawing/tree/treeDrawing.ts`; `drawing/tree/sample.ts`; their tests, `drawing/tree/coinsShowings.test.ts`, `drawing/tree/showings.test.ts`, `drawing/tree/handles.test.ts` and `drawing/tree/sample.test.ts`; `template/tree-coins.engines.test.ts`; `docs/architecture.md`.
+
+## The solver's showings and the limits measured of `sums`
+
+**R226. The solver's showings of `sums`, of the class `solve`, are read off the scene on the core of constraints by `kinds/sums/showings.ts` of the layer, with no DOM, and read no state: `show_steps`, `solvingSteps`, lays each place to fill in the order the core's `force` gives it from the numbers given and those laid before — a line or a pair of bricks with one place unknown first, the step ringing the line or the pair —, and where no rule gives one tries the "?" with the number the core's derivation settles, else the first place it settles; `show_answer`, `answer`, every place the derivation settles and the "?" to frame; `show_totals`, `dartTotals`, every total from 0 to the largest score that the core finds darts for, ascending, each with the first line of darts its search finds. Each call of the core is held to its one limit, past which a showing lays nothing. `just graphs 5 sums` measures the kind's graphs and its showings on the topic's tasks, the lesson's scenes and the largest of each figure, in Node, the three engines and the stand-in for a phone; the kind keeps the values of `line`'s limits.**
+
+- **Forcing for the order, the derivation for the numbers.** The brief's order — a line with one empty place first — is what `force` gives, the same reading a supposition lays; the derivation narrows ranges and tries values that fail, which a walkthrough would show as noise, but it alone settles a figure no line opens, so it gives the number of a try and of `show_answer`.
+- **The try on the "?".** On the key's wall no brick has one unknown: the lesson's way is to try a number in the empty place and check, so the walkthrough tries the "?" with its right number and fills up from it; a figure with no "?" tries its first place settled.
+- **Every total, not the options'.** The brief lists every total the darts can score under the board; the witness of `impossible` keeps only the options', which a hint reads.
+- **The scene, not the state.** A showing is the solver's answer; a learner's wrong fill would change neither the order nor the numbers.
+- **Measured as the graphs are.** The showings are no entry point of the package, so the measurement imports them by their path in the build, which the page's origin serves beside the package's entry points.
+
+— *Why:* spec's brief of the lesson of number puzzles asks `show_steps` to number each empty place in the order the solver fills it, a line or a pair with one place unknown first, ringing the line or the pair; `show_answer` to lay every empty place's number, the asked one framed; `show_totals` to list every total the darts can score, small ones first; and the limits — a wall of three rows, a figure of six circles, four boards of four darts and the darts thrown — within a phone's limits, measured as the kind `balance`'s are. A kind computes on the cores alone, so each showing asks the core, as the bag's line of `boxes` asks the core of games.
+
+— *Rejected:*
+- the derivation's steps as `show_steps` — its narrowing and refused tries are no order a child fills in, and a place is settled several steps after its first;
+- `show_steps` from the state's fills — a wrong fill would lay wrong numbers;
+- the totals as the scores of every set of darts added by the kind — an arithmetic of the kind's own beside the core's;
+- one line of darts for each set of darts — a total twice, where the brief lists totals;
+- the showings as entry points of the package — no module's build reads them, and the measurement reaches the build without them;
+- a script of its own for the measurement, as for the core of games — the kind's graphs are measured by `just graphs`, and its showings by the same page.
+
+— *Consequence:* `kinds/sums/showings.ts`, its tests; `kinds/sums/index.ts`; `scripts/graphs.ts`, its tests; `justfile`; `docs/architecture.md`; `docs/measurements.md`.

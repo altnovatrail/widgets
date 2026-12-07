@@ -11,9 +11,9 @@ export const limit = 5_000;
 
 /**
  * The most work a scene's whole state graph may take, as the search core counts it: the value of
- * line's, measured on its rows (measurements 6.2); the largest wall and box take a small part of
- * it, which the kind's test holds, and are not measured of their own. A goal's key is the core of
- * constraints', within that core's one limit of work.
+ * line's, measured on its rows (measurements 6.2); the largest scene of each figure takes a small
+ * part of it, which the kind's tests hold and measurements 14.1 times. A goal's key and the
+ * solver's showings are the core of constraints', within that core's one limit of work.
  */
 export const workLimit = 10_000_000;
 
