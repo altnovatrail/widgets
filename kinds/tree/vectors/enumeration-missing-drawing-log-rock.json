@@ -1,0 +1,123 @@
+{
+  "description": "The task enumeration-missing-drawing-log-rock: a frog, a snail or a crab on a log or a rock, five drawings shown; the way missing the snail on a log, the option A whose picture shows it; the options B to E the task's traps, C and D no way.",
+  "scene": {
+    "things": {
+      "frog": {
+        "picture": "frog"
+      },
+      "snail": {
+        "picture": "snail"
+      },
+      "crab": {
+        "picture": "crab"
+      },
+      "log": {
+        "picture": "log"
+      },
+      "rock": {
+        "picture": "rock"
+      }
+    },
+    "levels": [
+      {
+        "things": ["frog", "snail", "crab"]
+      },
+      {
+        "things": ["log", "rock"]
+      }
+    ],
+    "options": [
+      {
+        "id": "a",
+        "label": "A",
+        "things": ["snail", "log"]
+      },
+      {
+        "id": "b",
+        "label": "B",
+        "things": ["crab", "log"]
+      },
+      {
+        "id": "c",
+        "label": "C",
+        "things": ["log", "rock"]
+      },
+      {
+        "id": "d",
+        "label": "D",
+        "things": ["frog", "snail"]
+      },
+      {
+        "id": "e",
+        "label": "E",
+        "things": ["snail", "rock"]
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "missing",
+        "shown": ["frog.log", "snail.rock", "crab.log", "frog.rock", "crab.rock"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "snail"
+        },
+        "state": {
+          "grown": ["root", "snail"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "grown": ["root", "snail"],
+          "chosen": "b"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "grown": ["root", "snail"],
+          "chosen": "a"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "grown": ["root", "snail"],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["snail.log"],
+    "asks": "parts",
+    "witness": {
+      "ways": ["frog.log", "frog.rock", "snail.log", "snail.rock", "crab.log", "crab.rock"]
+    }
+  }
+}

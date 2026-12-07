@@ -1,0 +1,54 @@
+{
+  "description": "Rules the kind refuses on two of a group in lists, no order of every thing: a rule of an order there, its place a word of no end, and a thing beside itself.",
+  "scene": {
+    "things": {
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      },
+      "bell": {
+        "picture": "bell"
+      }
+    },
+    "from": ["kite", "drum", "bell"],
+    "pick": 2,
+    "ways": "lists",
+    "rules": [
+      {
+        "who": "kite",
+        "is": "at",
+        "place": "middle"
+      },
+      {
+        "who": "drum",
+        "is": "left-of",
+        "of": "drum"
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/rules/0",
+        "message": "a rule of an order only where a way orders every thing"
+      },
+      {
+        "path": "/rules/0/place",
+        "message": "left-end or right-end, or a whole number from 1"
+      },
+      {
+        "path": "/rules/1",
+        "message": "a rule of an order only where a way orders every thing"
+      },
+      {
+        "path": "/rules/1/of",
+        "message": "a thing other than who"
+      }
+    ]
+  }
+}

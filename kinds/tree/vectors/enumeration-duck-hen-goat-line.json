@@ -1,0 +1,115 @@
+{
+  "description": "The task enumeration-duck-hen-goat-line: a duck, a hen and a goat in a line, the duck next to the hen and the goat not at the right end; 2 lines, each other order taken away by the first rule it breaks; tick cells for the pen; the options the key and its traps.",
+  "scene": {
+    "things": {
+      "duck": {
+        "picture": "duck"
+      },
+      "hen": {
+        "picture": "hen"
+      },
+      "goat": {
+        "picture": "goat"
+      }
+    },
+    "from": ["duck", "hen", "goat"],
+    "pick": 3,
+    "ways": "lists",
+    "rules": [
+      {
+        "who": "duck",
+        "is": "next-to",
+        "of": "hen"
+      },
+      {
+        "who": "goat",
+        "is": "not-at",
+        "place": "right-end"
+      }
+    ],
+    "ticks": true,
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "goat"
+        },
+        "state": {
+          "grown": ["goat", "root"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "grown": ["goat", "root"],
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "grown": ["goat", "root"],
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "ways": ["goat.duck.hen", "goat.hen.duck"],
+      "taken": {
+        "duck.hen.goat": 1,
+        "duck.goat.hen": 0,
+        "hen.duck.goat": 1,
+        "hen.goat.duck": 0
+      }
+    }
+  }
+}

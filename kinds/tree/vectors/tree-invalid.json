@@ -37,7 +37,7 @@
     "moves": ["fly", "fly"],
     "goal": {
       "ways": {
-        "ask": "missing"
+        "ask": "guess"
       }
     }
   },
@@ -96,7 +96,7 @@
       },
       {
         "path": "/goal/ways/ask",
-        "message": "one of count, grown"
+        "message": "one of count, grown, missing"
       }
     ]
   }

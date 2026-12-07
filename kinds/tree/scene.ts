@@ -3,8 +3,9 @@
 // choice, so that the tree read down its leaves is the list of ways in order. A node is a branch
 // from the root, named by its things' IDs joined by dots, "bus.kite"; grow lays its children, the
 // next level's things or the group's things its branch lacks; the options are pills a tap chooses
-// among; and at most one goal — how many ways there are, read off the scene, or the tree grown
-// whole. The reading finds no answer: what a goal asks is the kind's.
+// among; the statement's rules, which take ways away; and at most one goal — how many ways there
+// are, or the one way a picture misses, read off the scene, or the tree grown whole. The reading
+// finds no answer: what a goal asks is the kind's.
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import {
@@ -17,6 +18,7 @@ import {
   readLook,
   type Shape,
 } from "../line/things.js";
+import { brokenBy, type Rule, readRules } from "./rules.js";
 
 /** The most things a scene names: four in each of the most levels. */
 export const maxThings = 12;
@@ -61,8 +63,8 @@ export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const moveNames = ["grow", "grow-all", "choose"] as const;
 export type MoveName = (typeof moveNames)[number];
 
-/** What a goal of ways asks: how many ways there are, or the tree grown whole. */
-export const askNames = ["count", "grown"] as const;
+/** What a goal of ways asks: how many ways there are, the tree grown whole, or the way missing. */
+export const askNames = ["count", "grown", "missing"] as const;
 export type AskName = (typeof askNames)[number];
 
 /** What a way of one group is: its things whatever their order, or in their order. */
@@ -111,12 +113,15 @@ export interface Node {
   readonly children: readonly string[];
 }
 
+/** An option: its ID, its words, and the things its picture shows, where it shows a way or so. */
 export interface Option {
   readonly id: string;
   readonly label: string;
+  readonly things?: readonly string[];
 }
 
-export type Goal = { readonly ways: AskName };
+/** What a goal of ways asks, with the ways a picture shows where it asks the one missing. */
+export type Goal = { readonly ways: AskName; readonly shown?: readonly string[] };
 
 export interface Scene {
   readonly things: ReadonlyMap<string, Thing>;
@@ -135,6 +140,8 @@ export interface Scene {
   readonly grown: readonly string[];
   /** Whether a tick cell stands beside each leaf, for the pen; it changes no rule. */
   readonly ticks: boolean;
+  /** The statement's rules, which take ways away; none where the scene gives none. */
+  readonly rules: readonly Rule[];
   readonly options: readonly Option[] | null;
   readonly grow: boolean;
   readonly growAll: boolean;
@@ -162,27 +169,35 @@ export const byUnits = (a: string, b: string): number => Number(a > b) - Number(
 /**
  * The ways of the scene in the tree's order: every leaf, one thing of each level; of one group,
  * each leaf of its tree in the order "any" — every list — but, where a way is a set, a leaf whose
- * things a leaf above it holds already, joined to that leaf as the same way, which counts as none.
+ * things a leaf above it holds already, joined to that leaf as the same way, which counts as none;
+ * and but a leaf that breaks a rule, taken away by the first rule it breaks, by its index. A leaf
+ * joined is joined whatever the rules: it repeats a leaf above, which the rules read first.
  */
-export function waysOf(scene: Pick<Scene, "trees" | "group" | "depth">): {
+export function waysOf(scene: Pick<Scene, "trees" | "group" | "depth" | "rules">): {
   readonly ways: readonly string[];
   readonly joined: ReadonlyMap<string, string>;
+  readonly taken: ReadonlyMap<string, number>;
 } {
   const ways: string[] = [];
   const joined = new Map<string, string>();
+  const taken = new Map<string, number>();
   const held = new Map<string, string>();
   for (const node of scene.trees.any.values()) {
     if (node.depth !== scene.depth) continue;
     const set = scene.group?.ways === "sets" ? [...node.branch].sort(byUnits).join(".") : node.id;
     const first = held.get(set);
-    if (first === undefined) {
+    const rule = brokenBy(scene.rules, node.branch);
+    if (first !== undefined) {
+      joined.set(node.id, first);
+    } else if (rule === null) {
       held.set(set, node.id);
       ways.push(node.id);
     } else {
-      joined.set(node.id, first);
+      held.set(set, node.id);
+      taken.set(node.id, rule);
     }
   }
-  return { ways, joined };
+  return { ways, joined, taken };
 }
 
 /** A text of 1 to maxLabel characters, as the schema's lengths count them. */
@@ -404,7 +419,34 @@ function readGrown(
   return errors.length > before ? undefined : [...grown].sort(byUnits);
 }
 
-function readOptions(value: unknown, errors: SceneError[]): Option[] | undefined {
+/** The things an option's picture shows: 1 to maxLevels of the scene's, each once. */
+function readShows(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+): string[] | undefined {
+  const items = array(value, path, errors, 1, maxLevels);
+  if (items === undefined) return undefined;
+  const ids: string[] = [];
+  for (const [i, id] of items.entries()) {
+    const at = pointer(path, i);
+    if (typeof id !== "string" || (things !== undefined && !things.has(id))) {
+      errors.push({ path: at, message: "a thing of the scene" });
+    } else if (ids.includes(id)) {
+      errors.push({ path: at, message: "a thing named once" });
+    } else {
+      ids.push(id);
+    }
+  }
+  return ids.length < items.length ? undefined : ids;
+}
+
+function readOptions(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+): Option[] | undefined {
   const path = "/options";
   const items = array(value, path, errors, minOptions, maxOptions);
   if (items === undefined) return undefined;
@@ -412,7 +454,7 @@ function readOptions(value: unknown, errors: SceneError[]): Option[] | undefined
   const options: Option[] = [];
   for (const [i, item] of items.entries()) {
     const at = pointer(path, i);
-    const members = object(item, at, errors, ["id", "label"]);
+    const members = object(item, at, errors, ["id", "label"], ["things"]);
     if (members === undefined) continue;
     const id = members.id;
     if (typeof id !== "string" || id.length > maxIdLength || !optionPattern.test(id)) {
@@ -424,7 +466,13 @@ function readOptions(value: unknown, errors: SceneError[]): Option[] | undefined
       errors.push({ path: pointer(at, "id"), message: "an option's ID of its own" });
     }
     const label = readLabel(members.label, pointer(at, "label"), errors);
-    if (typeof id === "string" && label !== undefined) options.push({ id, label });
+    const shows =
+      members.things === undefined
+        ? undefined
+        : readShows(members.things, pointer(at, "things"), errors, things);
+    if (typeof id === "string" && label !== undefined) {
+      options.push(shows === undefined ? { id, label } : { id, label, things: shows });
+    }
   }
   return errors.length > before ? undefined : options;
 }
@@ -458,7 +506,7 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
     return undefined;
   }
   const at = pointer(path, "ways");
-  const ways = object(members.ways, at, errors, ["ask"]);
+  const ways = object(members.ways, at, errors, ["ask"], ["shown"]);
   if (ways === undefined) return undefined;
   const ask = string(
     ways.ask,
@@ -467,7 +515,40 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
     askNames,
     `one of ${askNames.join(", ")}`,
   );
-  return ask === undefined ? undefined : { ways: ask as AskName };
+  if (ask === undefined) return undefined;
+  const has = Object.hasOwn(ways, "shown");
+  if (ask !== "missing") {
+    if (!has) return { ways: ask as AskName };
+    errors.push({ path: pointer(at, "shown"), message: "the ways shown only where missing asks" });
+    return undefined;
+  }
+  if (!has) {
+    errors.push({ path: at, message: 'the member "shown" is missing' });
+    return undefined;
+  }
+  const shown = readShown(ways.shown, pointer(at, "shown"), errors);
+  return shown === undefined ? undefined : { ways: "missing", shown };
+}
+
+/**
+ * The ways a picture shows, where the goal asks the one it misses: 1 to maxLeaves - 1 leaves, each
+ * named once; that each is a way of the tree, and that one way alone is missing, is the kind's.
+ */
+function readShown(value: unknown, path: string, errors: SceneError[]): string[] | undefined {
+  const items = array(value, path, errors, 1, maxLeaves - 1);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const shown: string[] = [];
+  for (const [i, item] of items.entries()) {
+    if (typeof item !== "string") {
+      errors.push({ path: pointer(path, i), message: "a leaf of the tree" });
+    } else if (shown.includes(item)) {
+      errors.push({ path: pointer(path, i), message: "a way named once" });
+    } else {
+      shown.push(item);
+    }
+  }
+  return errors.length > before ? undefined : shown;
 }
 
 /** The choices: levels, or one group with what a way takes of it, never both. */
@@ -504,22 +585,25 @@ function readChoices(
  * scene does not name or the group names twice, a thing the group lacks, a pick past the group, a
  * tree of more than maxLeaves leaves grown whole, a node grown at the start that the tree in the
  * scene's order lacks, that is a leaf, whose parent is not grown, or that is named twice, two
- * options of one ID, choose on a scene with no options, grow-all on a scene with no group, and
- * grown asked of a scene that plays neither grow nor grow-all.
+ * options of one ID, choose on a scene with no options, grow-all on a scene with no group, grown
+ * asked of a scene that plays neither grow nor grow-all, two things apart of one level, a rule of an
+ * order where a way orders no group's every thing or at a place past the order, and an option's
+ * thing the scene does not name or the option names twice.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
-  const optional = ["levels", "from", "pick", "ways", "order"];
+  const optional = ["levels", "from", "pick", "ways", "order", "rules"];
   optional.push("grown", "ticks", "options", "moves", "goal");
   const root = object(input, "", errors, ["things"], optional);
   if (root === undefined) return { ok: false, errors };
   const things = readThings(root.things, errors);
   const choices = readChoices(root, errors, things);
+  const rules = readRules(root.rules, errors, things, choices);
   const grown = readGrown(root.grown, errors, choices?.nodes);
   let ticks = false;
   if (typeof root.ticks === "boolean") ticks = root.ticks;
   else if (root.ticks !== undefined) errors.push({ path: "/ticks", message: "true or false" });
-  const options = root.options === undefined ? null : readOptions(root.options, errors);
+  const options = root.options === undefined ? null : readOptions(root.options, errors, things);
   const moves = readMoves(root.moves, errors);
   const goal = root.goal === undefined ? null : readGoal(root.goal, errors);
   if (moves?.has("choose") === true && root.options === undefined) {
@@ -542,6 +626,7 @@ export function readScene(input: unknown): Read<Scene> {
   if (
     things === undefined ||
     choices === undefined ||
+    rules === undefined ||
     grown === undefined ||
     options === undefined ||
     moves === undefined ||
@@ -557,6 +642,7 @@ export function readScene(input: unknown): Read<Scene> {
       ...choices,
       grown,
       ticks,
+      rules,
       options,
       grow: moves.has("grow"),
       growAll: moves.has("grow-all"),

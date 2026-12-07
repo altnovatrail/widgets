@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R199.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R200.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4530,3 +4530,23 @@
 - the fence's "?" over the things added — the notebook opens the fence to show them.
 
 — *Consequence:* `drawing/bars/layout.ts`; `drawing/bars/shown.ts`; `drawing/bars/text.ts`; `drawing/bars/parts.ts`; `drawing/bars/layout.test.ts`; `drawing/bars/shown.test.ts`; `drawing/bars/parts.test.ts`; `drawing/bars/vectors.fixture.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The rules and the way missing of `tree`
+
+**R199. `tree` takes the statement's rules and the goal of the way missing, schema 1.2. `rules`, 1 to 6: `{"apart": [a, b]}`, two things never on one branch, of two levels or of the one group; and the topic's solver's rules of an order, `{"who", "is": "at" | "not-at", "place": "left-end" | "right-end" | 1 to the pick}` and `{"who", "is": "next-to" | "not-next-to" | "left-of" | "right-of", "of"}`, only where a way is an order of every thing of one group, `lists` with the pick all of `from`. A rule changes no move and no state; a leaf that breaks one is taken away by the first it breaks, a joined leaf staying joined, and where the scene gives rules the witness adds `taken`, each leaf with its rule's index. `{"ways": {"ask": "missing", "shown": [leaves]}}`: the ways shown each a way the tree counts, every way but one, else refused; the key `parts`, the leaf of the way missing. An option may give `things`, 1 to 3, the things its picture shows; with options, one alone shows the way missing — its things the leaf's branch, in order only on `lists` — and the goal is met where it is chosen.**
+
+- **A letter's option answers by its picture.** The topic's options of the way missing are letters, each a picture of two things, some no way at all. The option names the things its picture shows, so the kind finds the one that shows the leaf missing, refuses a scene where none or two do, as the module's solver proves nothing then, and a module's build reads which letter stands for the key's leaf off the scene.
+- **Rules of an order only on orders.** "Not at the right end" and "left of" read places, which only an order of every thing has: on levels a branch has no places, and on two of three in lists a thing may be on no place of a branch. The topic's orders are of every thing.
+
+— *Why:* spec's brief of the lesson "How many ways" names the rules in the topic's solver's forms and `apart`, the key of the way missing, the leaf, and leaves open how the task's letter answers by a leaf. The solver's forms keep one statement of a rule for the module and the widget, and its `left-of` is somewhere left, as the flower task needs. Taking a leaf by its first rule gives each taken leaf one index, so the witness is a map. A joined leaf repeats a leaf above, which the rules read first, so it needs no rule of its own. The key of the way missing is a leaf because the drawing frames that leaf and a module compares it with the letter its option stands for; an option's own things keep the traps that are no way — two animals — as options. Every way shown must be one the tree counts, so a picture that shows a way twice, or a pair the rules take away, is a module's slip refused at its build.
+
+— *Rejected:*
+- an option's ID as a leaf, `"dog.bus"` — the letters and the traps that are no way have no leaf;
+- the key the option's part, as `balance` and `cells` give — the brief names the leaf, which the showings frame;
+- rules of an order on any lists — a thing missing from a branch would break "at" and keep "not-at", a reading the topic never asks;
+- every rule a leaf breaks in the witness — a list per leaf for what the first rule already shows;
+- a taken leaf counted when it is joined — it repeats a way already read;
+- `shown` taking leaves joined or taken — two pictures of one way, or a way the statement forbids, is no task's picture;
+- `place` in words for the middle — the solver's form is the place in figures.
+
+— *Consequence:* `kinds/tree/`; `docs/architecture.md`; `run/QUESTIONS.md`.

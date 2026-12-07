@@ -4,11 +4,15 @@
 // scene that the kind refuses for a reason a schema cannot say — a level's or the group's thing the
 // scene does not name, a thing two levels lay or none does, a pick past the group, a tree of more
 // leaves than the panel lays, a node grown at the start that the tree lacks, that is a leaf or
-// whose parent is not grown, two options of one ID, a count none of whose options is the count —
-// may still match it.
+// whose parent is not grown, two options of one ID, a count none of whose options is the count, two
+// things apart of one level, a rule of an order where the pick leaves a thing out or at a place past
+// it, a thing beside itself or left of it, an option's thing the scene lacks, ways shown that the
+// tree does not count or that miss other than one, options none or two of which show the way
+// missing — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, lookForm, lookForms, maxIdLength, maxName, pictures } from "../line/things.js";
+import { ends, maxRules, ofIs, placeIs } from "./rules.js";
 import {
   askNames,
   maxFrom,
@@ -32,7 +36,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.1";
+export const version = "1.2";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -76,6 +80,84 @@ const playing = (description: string, names: readonly string[]): Schema => ({
   required: ["moves"],
 });
 
+/** A list of 1 to max of the scene's things, each once. */
+const thingList = (description: string, min: number, max: number): Schema => ({
+  description,
+  type: "array",
+  items: ref("A thing of the scene.", "thing-id"),
+  minItems: min,
+  maxItems: max,
+  uniqueItems: true,
+});
+
+/** A rule of the statement: two things apart, or a rule of an order. */
+const ruleSchema: Schema = {
+  description: "A rule of the statement, which takes away each way that breaks it.",
+  type: "object",
+  oneOf: [
+    {
+      description: "Two things never on one branch: of two levels, or of the one group.",
+      properties: { apart: thingList("The two things.", 2, 2) },
+      required: ["apart"],
+    },
+    {
+      description:
+        "A thing at a place of the order, or not at it: an end, or a place counted from 1 at the left.",
+      properties: {
+        who: ref("The thing.", "thing-id"),
+        is: { description: "At the place, or not at it.", enum: [...placeIs] },
+        place: {
+          description: "The place: an end, or a place of the order, at most the pick.",
+          oneOf: [
+            { description: "An end.", enum: [...ends] },
+            { description: "A place in figures.", type: "integer", minimum: 1, maximum: maxPick },
+          ],
+        },
+      },
+      required: ["who", "is", "place"],
+    },
+    {
+      description:
+        "A thing beside another, not beside it, somewhere left of it or somewhere right of it.",
+      properties: {
+        who: ref("The thing.", "thing-id"),
+        is: { description: "How it stands to the other.", enum: [...ofIs] },
+        of: ref("The other thing.", "thing-id"),
+      },
+      required: ["who", "is", "of"],
+    },
+  ],
+  unevaluatedProperties: false,
+};
+
+/**
+ * A thing's ID in a key, its length held by the pattern: a letter, then up to maxIdLength - 1 more
+ * that end in no hyphen. A pattern with no lookahead, as Go's validator reads, cannot also keep two
+ * hyphens apart; the kind gives only its leaves' IDs.
+ */
+const keyThing = `[a-z]([a-z0-9-]{0,${maxIdLength - 2}}[a-z0-9])?`;
+
+/** The key's form: a whole number of the search core, or the leaf of the way missing. */
+const keySchema: Schema = {
+  description:
+    "The key of a scene, the form of the kind solver's proof: a whole number from 0 — the count of ways or the fewest taps — or unreachable; or the leaf of the one way a picture misses, by its ID.",
+  oneOf: [
+    ...((searchKeySchema as Schema).oneOf as Json[]),
+    {
+      description: "The leaf of the way missing.",
+      type: "array",
+      items: {
+        description:
+          "The leaf's ID, its things' IDs joined by dots, each one's length held by the pattern: a form of a key gives no maxLength.",
+        type: "string",
+        pattern: `^${keyThing}(\\.${keyThing}){0,${maxLevels - 1}}$`,
+      },
+      minItems: 1,
+      maxItems: 1,
+    },
+  ],
+};
+
 /** The kind's scene schema, assembled from its parts. */
 export function treeSchema(): Schema {
   const looks = lookForms(pictures).filter((form) => {
@@ -87,7 +169,7 @@ export function treeSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind tree",
     description:
-      'Choices step by step, the mode of ways: the choices, each level a group of things or one group a way takes two or three of, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, or the tree grown whole. The root is the part "root"; a node the part of its branch, its things\' IDs from the root joined by dots, "bus.kite"; an option "option-6". Under $defs, a thing\'s ID and look, a node\'s ID, a move and a state of the kind, and the form of a scene\'s key.',
+      'Choices step by step, the mode of ways: the choices, each level a group of things or one group a way takes two or three of, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. The root is the part "root"; a node the part of its branch, its things\' IDs from the root joined by dots, "bus.kite"; an option "option-6". Under $defs, a thing\'s ID and look, a node\'s ID, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       things: {
@@ -149,6 +231,13 @@ export function treeSchema(): Schema {
       order: orderSchema(
         "With from, the order the tree starts in: any, a node grows every thing its branch lacks; after, only those after its own in from's order. any where left out.",
       ),
+      rules: {
+        description: `The statement's rules, 1 to ${maxRules}, in the forms of the topic's solver: a way that breaks one is taken away from the ways counted. Two things apart, of any scene; a rule of an order only where a way is an order of every thing of one group, lists of a pick of all of them. The drawing shows none.`,
+        type: "array",
+        items: ruleSchema,
+        minItems: 1,
+        maxItems: maxRules,
+      },
       grown: {
         description: `The nodes grown at the start, each a node of the tree in the scene's order whose parent is grown too, none a leaf: ["${ROOT}"] where left out, [] for the root alone.`,
         type: "array",
@@ -175,6 +264,11 @@ export function treeSchema(): Schema {
               maxLength: maxIdLength,
             },
             label: label("The words on the pill, in the lesson's language."),
+            things: thingList(
+              `The things the option's picture shows, 1 to ${maxLevels}: a way, or what a trap shows in its place. With a goal of the way missing, one option alone shows it.`,
+              1,
+              maxLevels,
+            ),
           },
           required: ["id", "label"],
           unevaluatedProperties: false,
@@ -202,11 +296,38 @@ export function treeSchema(): Schema {
             properties: {
               ask: {
                 description:
-                  "count, how many ways, one thing of each level, or the sets or lists of one group; grown, every node with children grown in the state's order, only where the scene plays grow or grow-all.",
+                  "count, how many ways, one thing of each level, or the sets or lists of one group, the rules kept; grown, every node with children grown in the state's order, only where the scene plays grow or grow-all; missing, the one way the ways shown lack, met where the option chosen shows it.",
                 enum: [...askNames],
+              },
+              shown: {
+                description: `With missing alone, the ways a picture shows, by their leaves, 1 to ${maxLeaves - 1}: each a way the tree counts, every one of them but one.`,
+                type: "array",
+                items: ref("A leaf.", "node-id"),
+                minItems: 1,
+                maxItems: maxLeaves - 1,
+                uniqueItems: true,
               },
             },
             required: ["ask"],
+            if: {
+              description: "missing.",
+              properties: { ask: { description: "missing.", const: "missing" } },
+              required: ["ask"],
+            },
+            // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+            then: {
+              description: "The ways shown.",
+              properties: { shown: { description: "shown." } },
+              required: ["shown"],
+            },
+            else: {
+              description: "No ways shown.",
+              not: {
+                description: "The ways shown.",
+                properties: { shown: { description: "shown." } },
+                required: ["shown"],
+              },
+            },
             unevaluatedProperties: false,
           },
         },
@@ -222,6 +343,35 @@ export function treeSchema(): Schema {
     not: { ...naming("The levels and one group together.", ["levels", "from"]) },
     dependentRequired: { pick: ["from"], ways: ["from"], order: ["from"] },
     allOf: [
+      {
+        description: "A rule of an order only where a way is a list of one group's things.",
+        if: {
+          description: "A scene with a rule of an order.",
+          properties: {
+            rules: {
+              description: "With a rule of an order.",
+              contains: {
+                description: "A rule of an order.",
+                properties: Object.fromEntries(
+                  ["who", "is", "place", "of"].map((name) => [name, { description: `${name}.` }]),
+                ),
+                required: ["who"],
+                unevaluatedProperties: false,
+              },
+            },
+          },
+          required: ["rules"],
+        },
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "One group in lists.",
+          properties: {
+            from: { description: "from." },
+            ways: { description: "lists.", const: "lists" },
+          },
+          required: ["from", "ways"],
+        },
+      },
       {
         description: "grow-all only where the scene has one group.",
         if: playing("A scene that plays grow-all.", ["grow-all"]),
@@ -387,7 +537,7 @@ export function treeSchema(): Schema {
           },
         },
       },
-      key: searchKeySchema,
+      key: keySchema,
     },
   };
 }

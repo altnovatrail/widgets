@@ -5,13 +5,15 @@
 // go. A fork's option grows every node of one group at once in an order it names, grow-all, laying
 // the tree anew in that order. Nothing folds a node: undo is the shell's, and the state holds the
 // order and every node grown, so undo brings back the tree as it stood. A goal asks how many ways
-// there are, read off the scene whatever a move reaches, met where the option chosen is that
-// number; or the tree grown whole, the fewest taps that grow it.
-import { isObject } from "../../cores/json.js";
-import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
+// there are, the statement's rules kept, read off the scene whatever a move reaches, met where the
+// option chosen is that number; the one way a picture misses, read off it too, met where the option
+// chosen shows that way; or the tree grown whole, the fewest taps that grow it.
+import { isObject, pointer } from "../../cores/json.js";
+import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
   byUnits,
   type Node,
+  type Option,
   type Order,
   orderNames,
   readScene,
@@ -20,15 +22,66 @@ import {
 } from "./scene.js";
 
 /**
- * A scene of tree as the kind reads it, with the count of ways its goal asks and the witness that
- * shows it, and, where the scene lays options, the one whose ID is the count; null each where the
- * goal asks no count, the option where the scene lays none.
+ * A scene of tree as the kind reads it, with the count of ways its goal asks, or the leaf of the
+ * one way its picture misses, and the witness that shows it; and, where the scene lays options,
+ * the one that answers — whose ID is the count, or whose picture shows the way missing. Null each
+ * where the goal asks neither, the option where the scene lays none.
  */
 export type Scene = SceneRead & {
   readonly count: number | null;
+  readonly missing: string | null;
   readonly witness: { readonly [member: string]: Json } | null;
   readonly answering: string | null;
 };
+
+/** Whether an option's picture shows a leaf's way: its things, in their order where a way is a list. */
+function shows(scene: SceneRead, option: Option, leaf: string): boolean {
+  const branch = scene.trees.any.get(leaf)?.branch ?? [];
+  const things = option.things ?? [];
+  const sorted = (list: readonly string[]) =>
+    scene.group?.ways === "lists" ? list.join(".") : [...list].sort(byUnits).join(".");
+  return sorted(things) === sorted(branch);
+}
+
+/**
+ * The one way the ways shown miss, and the option that shows it: each way shown a way the tree
+ * counts, every one of them but one; and, where the scene lays options, one alone showing it.
+ */
+function missingOf(
+  scene: SceneRead,
+  shown: readonly string[],
+  ways: readonly string[],
+  joined: ReadonlyMap<string, string>,
+):
+  | { readonly ok: true; readonly found: { missing: string; answering: string | null } }
+  | { readonly ok: false; readonly errors: SceneError[] } {
+  const path = "/goal/ways/shown";
+  const errors: SceneError[] = shown.flatMap((id, i) => {
+    if (ways.includes(id)) return [];
+    const first = joined.get(id);
+    const message =
+      first === undefined ? "a way the tree counts" : `a way the tree counts, by its leaf ${first}`;
+    return [{ path: pointer(path, i), message }];
+  });
+  const lacking = ways.filter((id) => !shown.includes(id));
+  const missing = lacking[0];
+  if (errors.length > 0 || missing === undefined || lacking.length > 1) {
+    return {
+      ok: false,
+      errors: errors.length > 0 ? errors : [{ path, message: "every way the tree counts but one" }],
+    };
+  }
+  const showing = scene.options?.filter((option) => shows(scene, option, missing)) ?? [];
+  if (scene.options !== null && showing.length !== 1) {
+    return {
+      ok: false,
+      errors: [
+        { path: "/options", message: "one option alone whose picture shows the way missing" },
+      ],
+    };
+  }
+  return { ok: true, found: { missing, answering: showing[0]?.id ?? null } };
+}
 
 /**
  * The nodes grown, sorted by UTF-16 code units, where the scene plays grow or grow-all; the order
@@ -179,7 +232,9 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
  * not laid, no-node; one grown already, grown; a leaf, with nothing to grow, leaf; every node grown
  * where the tree in that order stands grown already, grown; an order the kind lacks, no-order; a
  * tap on an option the scene does not lay, no-option. As it reads, beyond the scene's own refusals,
- * it refuses a count with options none of which is the count.
+ * it refuses a count with options none of which is the count; and, of the way missing, a way shown
+ * that the tree does not count, ways shown that miss none or more than one, and options none or two
+ * of which show the way missing.
  */
 export function treeKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -190,10 +245,19 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       const read = readScene(input);
       if (!read.ok) return read;
       const scene = read.scene;
-      if (scene.goal?.ways !== "count") {
-        return { ok: true, scene: { ...scene, count: null, witness: null, answering: null } };
+      const none = { count: null, missing: null, witness: null, answering: null };
+      if (scene.goal === null || scene.goal.ways === "grown") {
+        return { ok: true, scene: { ...scene, ...none } };
       }
-      const { ways, joined } = waysOf(scene);
+      const { ways, joined, taken } = waysOf(scene);
+      const witness: { [member: string]: Json } = { ways };
+      if (scene.group?.ways === "sets") witness.joined = Object.fromEntries(joined);
+      if (scene.rules.length > 0) witness.taken = Object.fromEntries(taken);
+      if (scene.goal.ways === "missing") {
+        const answer = missingOf(scene, scene.goal.shown ?? [], ways, joined);
+        if (!answer.ok) return answer;
+        return { ok: true, scene: { ...scene, ...none, ...answer.found, witness } };
+      }
       const count = ways.length;
       const answering = scene.options?.find((option) => option.id === String(count)) ?? null;
       if (scene.options !== null && answering === null) {
@@ -202,9 +266,10 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
           errors: [{ path: "/options", message: "an option whose ID is the count, in figures" }],
         };
       }
-      const witness: { readonly [member: string]: Json } =
-        scene.group?.ways === "sets" ? { ways, joined: Object.fromEntries(joined) } : { ways };
-      return { ok: true, scene: { ...scene, count, witness, answering: answering?.id ?? null } };
+      return {
+        ok: true,
+        scene: { ...scene, ...none, count, witness, answering: answering?.id ?? null },
+      };
     },
 
     start: (scene: Scene): State => stateOf(scene, scene.order, new Set(scene.grown), null),
@@ -247,10 +312,11 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
     },
 
     asks(scene: Scene): Ask<State> {
-      const { count, witness } = scene;
-      return count === null || witness === null
-        ? { key: "fewest" }
-        : { key: "value", value: count, witness };
+      const { count, missing, witness } = scene;
+      if (witness === null) return { key: "fewest" };
+      return missing === null
+        ? { key: "value", value: count ?? 0, witness }
+        : { key: "parts", parts: [missing], witness };
     },
   };
 }

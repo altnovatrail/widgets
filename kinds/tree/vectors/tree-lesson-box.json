@@ -1,0 +1,126 @@
+{
+  "description": "The lesson's Шкатулка: the riddle's frog or duck with a kite, a drum, a balloon or a bell, the root alone; taps grow the tree, the numbers 2, 4, 6 and 8 to circle with the pen, which no tap chooses; the count is 8.",
+  "scene": {
+    "things": {
+      "frog": {
+        "picture": "frog"
+      },
+      "duck": {
+        "picture": "duck"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      },
+      "balloon": {
+        "picture": "balloon"
+      },
+      "bell": {
+        "picture": "bell"
+      }
+    },
+    "levels": [
+      {
+        "label": "Animal",
+        "things": ["frog", "duck"]
+      },
+      {
+        "label": "Toy",
+        "things": ["kite", "drum", "balloon", "bell"]
+      }
+    ],
+    "grown": [],
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "frog"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": "root"
+        },
+        "state": {
+          "grown": ["root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "frog"
+        },
+        "state": {
+          "grown": ["frog", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "duck"
+        },
+        "state": {
+          "grown": ["duck", "frog", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "frog.kite",
+        "frog.drum",
+        "frog.balloon",
+        "frog.bell",
+        "duck.kite",
+        "duck.drum",
+        "duck.balloon",
+        "duck.bell"
+      ]
+    }
+  }
+}
