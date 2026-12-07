@@ -9,17 +9,8 @@
 // dial's. Every message the widget sends is held to the protocol by the test host. The engines are
 // those the environment's ENGINES names, all three without it.
 
-import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
-import {
-  type Box,
-  conformance,
-  parts as partsOf,
-  quiet,
-  messages as sentBy,
-  settled,
-  type TestHost,
-  widgetFrame,
-} from "../../template/harness.ts";
+import { beforeAll, describe, expect, test } from "vitest";
+import { type Box, parts as partsOf, quiet, settled, widgetFrame } from "../../template/harness.ts";
 import { HOP_MS } from "../line/layout.ts";
 import {
   bundleInEngines,
@@ -32,18 +23,7 @@ import {
   stood,
   type Tab,
 } from "../play.engines.ts";
-import { named } from "./play.engines.ts";
-
-type Said = { readonly id: string; readonly label: string };
-
-/** What the widget last reported of each part: its label. */
-async function saidOf(page: Tab): Promise<Map<string, Said>> {
-  const last = [...(await sentBy(page))]
-    .reverse()
-    .find((m) => Array.isArray(m.params?.parts) || Array.isArray(m.result?.parts));
-  const list = (last?.params?.parts ?? last?.result?.parts ?? []) as Said[];
-  return new Map(list.map((part) => [part.id, part]));
-}
+import { aDayInAHop, clocked, hopsNow, named, pegNow, saidOf } from "./play.engines.ts";
 
 const slow = { timeout: 60_000 };
 
@@ -62,7 +42,7 @@ bundleInEngines("cycle", (on) => {
   const { open, parts, stateAt, status, call } = on;
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));
   const frame = () => widgetFrame(tab);
-  const hops = async () => (await frame()).locator("text.hop").allTextContents();
+  const hops = () => hopsNow(tab);
   const said = async () => (await frame()).locator("p.bar-said").textContent();
 
   test(
@@ -238,69 +218,32 @@ bundleInEngines("cycle", (on) => {
     expect(dark).not.toBe(light);
   });
 
-  // The peg's motion run by Playwright's clock, in a browser of its own, since the clock once
-  // installed stays for the page's life.
+  // The peg's motion run by Playwright's clock.
   describe("with the clock", () => {
-    let clocked: TestHost;
-    let page: Tab;
-
-    beforeAll(async () => {
-      clocked = await on.launch();
-      page = clocked.tab;
-      await page.clock.install({ time: 1_000_000 });
-    }, 60_000);
-
-    afterAll(async () => {
-      await clocked?.browser.close();
-    });
-
-    afterEach(async () => {
-      expect(await conformance(page, "cycle")).toEqual([]);
-    });
-
-    const peg = async () => {
-      const f = await widgetFrame(page);
-      const disc = f.locator("circle.peg:not(.start)");
-      return [await disc.getAttribute("cx"), await disc.getAttribute("cy")].map(Number);
-    };
-    const numbers = async () => (await widgetFrame(page)).locator("text.hop").allTextContents();
+    const pageOf = clocked(on);
 
     test(
       "hops the peg a day in a hop's time, its number written as it lands, the parts reported where they stand",
       slow,
-      async () => {
-        await openPaused(page, named("cycle-wheel-key.json").scene);
-        const start = await peg();
-        await click(page, (await partsOf(page)).get("on"));
-        await stateAtOn(page, 1, "the hop", POLL);
-        const landing = (await partsOf(page)).get("peg");
-        await page.clock.runFor(HOP_MS / 2);
-        const half = await peg();
-        expect(half).not.toEqual(start);
-        expect(await numbers()).toEqual([]);
-        await page.clock.runFor(HOP_MS);
-        await stood(page);
-        expect(await numbers()).toEqual(["1"]);
-        expect(await peg()).not.toEqual(half);
-        expect((await partsOf(page)).get("peg")).toEqual(landing);
-      },
+      async () => aDayInAHop(pageOf(), named("cycle-wheel-key.json").scene),
     );
 
     test(
       "runs «+7» once round in one hop's time, its seven numbers written together as it lands",
       slow,
       async () => {
+        const page = pageOf();
         await openPaused(page, named("cycle-wheel-key.json").scene);
-        const start = await peg();
+        const start = await pegNow(page);
         await click(page, (await partsOf(page)).get("week"));
         await stateAtOn(page, 1, "the week", POLL);
         await page.clock.runFor(HOP_MS / 2);
-        expect(await peg()).not.toEqual(start);
-        expect(await numbers()).toEqual([]);
+        expect(await pegNow(page)).not.toEqual(start);
+        expect(await hopsNow(page)).toEqual([]);
         await page.clock.runFor(HOP_MS);
         await stood(page);
-        expect(await numbers()).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
-        const [x, y] = await peg();
+        expect(await hopsNow(page)).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
+        const [x, y] = await pegNow(page);
         expect(x).toBeCloseTo(start[0] as number);
         expect(y).toBeCloseTo(start[1] as number);
       },

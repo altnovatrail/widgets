@@ -1,14 +1,26 @@
 // What the learner's touch and keys mean on the panel of cycle: the targets in the keys' order — on
 // a dial a clock to choose and the two buttons of a clock that turns, on a wheel the days to choose
-// and «−1», «+1» and «+7» —, each with its move; a lesson's next tap on the part its move acts on;
-// what the panel says after a tap and at a refusal; and every target a finger's size on every
-// scene vector of a dial and of a wheel at every width.
+// and «−1», «+1» and «+7», on a page or a strip those buttons alone —, each with its move; a
+// lesson's next tap on the part its move acts on; what the panel says after a tap and at a
+// refusal; and every target a finger's size on every scene vector of a dial, a wheel, a page and a
+// strip at every width.
 import { describe, expect, test } from "vitest";
 import { tapIn } from "../panel.ts";
-import { movedParts, tapSaid, targets, wheelTargets } from "./gesture.ts";
+import { movedParts, pageTargets, tapSaid, targets, wheelTargets } from "./gesture.ts";
 import { layout } from "./layout.ts";
+import { datePegBox, laidDate, pageLayout } from "./page.ts";
+import { pageHeldOf, pageShownParts } from "./pageShowing.ts";
 import { heldOf, shownParts } from "./showing.ts";
-import { named, namedWheel, PANEL, vectors, WIDTHS, wheels } from "./vectors.fixture.ts";
+import {
+  named,
+  namedPage,
+  namedWheel,
+  PANEL,
+  pages,
+  vectors,
+  WIDTHS,
+  wheels,
+} from "./vectors.fixture.ts";
 import { wheelLayout } from "./wheel.ts";
 import { wheelHeldOf, wheelShownParts } from "./wheelShowing.ts";
 
@@ -140,6 +152,53 @@ describe("every scene vector of a wheel", () => {
     test(`${file}: every target a finger's size, at every width`, () => {
       for (const width of WIDTHS) {
         for (const t of wheelTargets(scene, wheelLayout(scene, width))) {
+          expect(t.box.width, `${file} at ${width}: ${t.id}`).toBeGreaterThanOrEqual(24);
+          expect(t.box.height, `${file} at ${width}: ${t.id}`).toBeGreaterThanOrEqual(24);
+        }
+      }
+    });
+  }
+});
+
+describe("the fish's page", () => {
+  const scene = namedPage("calendar-fish-feed-one-row");
+  const l = pageLayout(scene, PANEL);
+
+  test("taps «−1», «+1» and «+7» alone: a date, a heading and the peg are the pen's", () => {
+    const list = pageTargets(l);
+    expect(list.map((t) => [t.id, t.acts, t.move])).toEqual([
+      ["back", "peg", { hop: { by: -1 } }],
+      ["on", "peg", { hop: { by: 1 } }],
+      ["week", "peg", { hop: { by: 7 } }],
+    ]);
+    const eleven = laidDate(l, 11).box;
+    const middle = { x: eleven.x + eleven.width / 2, y: eleven.y + eleven.height / 2 };
+    expect(tapIn(list, middle, middle)).toBeUndefined();
+    const peg = datePegBox(l, 11);
+    expect(tapIn(list, peg, peg)).toBeUndefined();
+  });
+
+  test("says the peg and what its date shows after a hop, or that it stays on the dates", () => {
+    const [, on, week] = pageTargets(l);
+    if (on === undefined || week === undefined) throw new Error("buttons");
+    const parts = (hops: number) => pageShownParts(scene, l, pageHeldOf(scene, { hops }), "en");
+    expect(tapSaid(week, parts(7), undefined, "en")).toBe("Pip's peg, blot");
+    expect(tapSaid(on, parts(1), undefined, "en")).toBe("Pip's peg, 12");
+    expect(tapSaid(week, parts(20), "off-page", "en")).toBe("The peg stays on the dates.");
+    expect(tapSaid(week, parts(20), "off-page", "ru")).toBe("Колышек не уходит с дат.");
+  });
+
+  test("gives no button where the scene plays no hop", () => {
+    const red = namedPage("calendar-cousin-red-day");
+    expect(pageTargets(pageLayout(red, PANEL))).toEqual([]);
+  });
+});
+
+describe("every scene vector of a page or a strip", () => {
+  for (const { file, scene } of pages) {
+    test(`${file}: every target a finger's size, at every width`, () => {
+      for (const width of WIDTHS) {
+        for (const t of pageTargets(pageLayout(scene, width))) {
           expect(t.box.width, `${file} at ${width}: ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(t.box.height, `${file} at ${width}: ${t.id}`).toBeGreaterThanOrEqual(24);
         }

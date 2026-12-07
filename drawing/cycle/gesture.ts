@@ -2,11 +2,12 @@
 // and ends on the same target is a tap there, and each target plays one move. On a dial a clock to
 // choose, anywhere in its square, plays choose, which the rules let go at a second tap; a clock's
 // buttons play hop, «◀ 1» an hour back and «1 ▶» an hour on. On a wheel a day, where the scene
-// plays choose, plays it alike; «−1», «+1» and «+7» hop the peg a day back, a day on and a week on.
-// An hour, a gap, a hand, a sheet and the peg take no tap: they are the pen's. The arrows move a
-// cursor along the targets top down, and Enter or Space taps there. What the panel says after a
-// tap is the part it acted on as it stands — the clock, the day or the peg —, or, where the rules
-// refuse the move, why.
+// plays choose, plays it alike; «−1», «+1» and «+7» hop the peg a day back, a day on and a week on,
+// and so they do under a month's page or a strip of dates, where only the buttons take a tap. An
+// hour, a gap, a hand, a sheet, a date, a heading and the peg take no tap: they are the pen's, or
+// the state's. The arrows move a cursor along the targets top down, and Enter or Space taps there.
+// What the panel says after a tap is the part it acted on as it stands — the clock, the day or the
+// peg —, or, where the rules refuse the move, why.
 
 import { clockPart } from "../../kinds/cycle/dial.js";
 import type { DialMove, Move } from "../../kinds/cycle/kind.js";
@@ -60,7 +61,15 @@ export function wheelTargets(scene: WheelScene, l: WheelLayout): readonly Target
         return { id, box, acts: id, move: { choose: day.id } };
       })
     : [];
-  const buttons = l.buttons.map(
+  return [...days, ...pageTargets(l)];
+}
+
+/**
+ * What a tap may land on under a month's page or a strip of dates, or under a wheel, in the keys'
+ * order: the buttons, each hopping the peg, where the scene plays the hop.
+ */
+export const pageTargets = (l: Pick<WheelLayout, "buttons">): readonly Target[] =>
+  l.buttons.map(
     ({ button, box }): Target => ({
       id: wheelButton[button],
       box,
@@ -68,8 +77,6 @@ export function wheelTargets(scene: WheelScene, l: WheelLayout): readonly Target
       move: { hop: { by: HOPS[button] } },
     }),
   );
-  return [...days, ...buttons];
-}
 
 /**
  * The parts a move acts on, by their IDs: a lesson's next tap marks them — the clock or the day

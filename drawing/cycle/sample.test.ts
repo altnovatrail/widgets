@@ -1,21 +1,13 @@
 // The sample of scene vectors played in WebKit and Firefox, and with its motion in every engine:
 // between them its vectors draw each thing that any vector of the kind draws, and each draws a
 // thing that no other of the sample does, so a new member of the scene or a tap with no vector of
-// the sample fails here, and so does a sample that grows past what it needs. Beside it, the scenes
-// the panel does not draw yet and the moves it plays with no handle of the kind's own.
+// the sample fails here, and so does a sample that grows past what it needs. Beside it, the moves
+// the panel plays with no handle of the kind's own.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { Handles } from "../../shell/handles.ts";
 import { sampleOfEngines } from "../sample.fixture.ts";
-import {
-  isDrawn,
-  PLAYED_AT,
-  SAMPLE,
-  type Sampled,
-  things,
-  UNDRAWN_SCENE,
-  UNHANDLED,
-} from "./sample.ts";
+import { PLAYED_AT, SAMPLE, type Sampled, things, UNHANDLED } from "./sample.ts";
 import { cycleWidget } from "./widget.ts";
 
 const folder = new URL("../../kinds/cycle/vectors/", import.meta.url);
@@ -73,15 +65,50 @@ describe("what a vector draws", () => {
     expect([...first]).not.toContain("choose in place of another");
   });
 
-  test("is nothing for a vector the kind does not take, with no start, or not drawn", () => {
+  test("is nothing for a vector the kind does not take, or with no start", () => {
     const key = vectorOf("cycle-lesson-key");
     expect(things({ scene: key.scene, sequences: [] }).size).toBe(0);
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
-    for (const file of ["cycle-page-cases", "cycle-strip-cases"]) {
-      const vector = vectorOf(file);
-      expect(isDrawn(vector), file).toBe(false);
-      expect(things(vector).size, file).toBe(0);
+  });
+});
+
+describe("a page and a strip", () => {
+  test("reads the page or the strip, what its dates show, its buttons and the goal", () => {
+    expect([...things({ ...vectorOf("calendar-fish-feed-one-row"), sequences: [] })]).toEqual([
+      "a month's page",
+      "a picture on a date",
+      "a blot",
+      "«+7» under the dates",
+      "goal date-after",
+    ]);
+    expect([...things({ ...vectorOf("cycle-page-asked"), sequences: [] })]).toEqual([
+      "a month's page",
+      "a picture on a date",
+      "a colour",
+      "a date asked",
+      "«±1» under the dates",
+      "goal weekday",
+    ]);
+    expect([...things(vectorOf("calendar-hidden-names-twentieth"))]).toContain("a name hidden");
+    expect([...things(vectorOf("cycle-strip-look"))]).toContain("a strip of dates");
+  });
+
+  test("names the peg's taps over the dates, a week down only where the scene has «+7»", () => {
+    const fish = vectorOf("calendar-fish-feed-one-row");
+    const hop = (by: number) => ({ move: { hop: { by } }, state: {} });
+    const played = [...things({ ...fish, sequences: [[hop(1), hop(-1), hop(3), hop(7)]] })];
+    for (const tap of [
+      "a date's hop on",
+      "a date's hop back",
+      "a hop of several dates",
+      "a week down the dates",
+    ]) {
+      expect(played, tap).toContain(tap);
     }
+    // With no «+7», a week is seven taps of «+1».
+    const reach = things({ ...vectorOf("cycle-page-reach"), sequences: [[hop(7)]] });
+    expect([...reach]).not.toContain("a week down the dates");
+    expect([...reach]).toContain("a hop of several dates");
   });
 });
 
@@ -138,14 +165,7 @@ describe("a wheel", () => {
 });
 
 describe("what waits for its own task", () => {
-  test("leaves undrawn a month's page and a strip of dates", () => {
-    expect(UNDRAWN_SCENE).toEqual(["page", "strip"]);
-    expect(isDrawn(vectorOf("cycle-lesson-key"))).toBe(true);
-    expect(isDrawn(vectorOf("cycle-wheel-key"))).toBe(true);
-    expect(isDrawn({ scene: "no scene" })).toBe(true);
-  });
-
-  test("names the wheel's moves, which the handles of a dial's hop and choice do not carry", () => {
+  test("names the wheel's and the page's moves, which the handles of a dial's hop and choice do not carry", () => {
     const handles = new Handles(cycleWidget(() => ({}) as never));
     expect(UNHANDLED).toEqual(["hop {by}", "choose {day}"]);
     expect(handles.fits("hop", { by: 1 })).toBe(false);

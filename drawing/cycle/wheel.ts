@@ -26,7 +26,7 @@ import { type Device, device, reckon } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { GAP_LEAST, turnedFrame } from "../line/layout.js";
 import { circle, type Drawn, rect, words } from "../line/shapes.js";
-import { atAngle, BUTTON, EDGE, type Layout, type PanelPart, TARGET } from "./layout.js";
+import { atAngle, BUTTON, EDGE, type PanelPart, TARGET } from "./layout.js";
 import {
   type Language,
   sheetLabel,
@@ -130,11 +130,8 @@ export interface WheelLayout {
   readonly figures: readonly Drawn[];
 }
 
-/** The panel laid for a scene of cycle: a dial's, bare where it lays neither, or a wheel's. */
-export type PanelLayout = Layout | WheelLayout;
-
 /** Whether the panel is laid for a wheel. */
-export const laysWheel = (l: PanelLayout): l is WheelLayout => "days" in l;
+export const laysWheel = (l: object): l is WheelLayout => "days" in l;
 
 /** How far a box reaches from its middle along a direction: its half-width across that line. */
 const reach = (u: Point, width: number, height: number): number =>

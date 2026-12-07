@@ -2,14 +2,17 @@
 // the keys' cursor, in that order; a clock ringed, round its rim or for the cursor within it, and
 // kept within the panel; a gap and a hand along their outline; a button and an hour by a
 // rectangle; on a wheel a day by a pill round its own or the cursor within it, the peg by a ring,
-// a gap along its outline, a button, a sheet and a cell by a rectangle; and nothing on a part the
+// a gap along its outline, a button, a sheet and a cell by a rectangle; on a page the peg by a
+// ring, a date, a heading, a row of weeks and a button by a rectangle; and nothing on a part the
 // panel lacks.
 import { describe, expect, test } from "vitest";
 import type { Drawn } from "../line/shapes.ts";
 import { layout } from "./layout.ts";
-import { markFigures, panelMarks, wheelMarkFigures } from "./marks.ts";
+import { markFigures, pageMarkFigures, panelMarks, wheelMarkFigures } from "./marks.ts";
+import { pageLayout } from "./page.ts";
+import { pageHeldOf, pageShownParts } from "./pageShowing.ts";
 import { heldOf, shownParts } from "./showing.ts";
-import { named, namedWheel, PANEL } from "./vectors.fixture.ts";
+import { named, namedPage, namedWheel, PANEL } from "./vectors.fixture.ts";
 import { wheelLayout } from "./wheel.ts";
 import { wheelHeldOf, wheelShownParts } from "./wheelShowing.ts";
 
@@ -125,5 +128,38 @@ describe("the key of the wheel", () => {
     expect(ring.r).toBeGreaterThan(peg.width / 2);
     const week = parts.find((p) => p.id === "week")?.box;
     expect(drawn[2]).toMatchObject({ x: (week?.x ?? 0) - 2, width: (week?.width ?? 0) + 4 });
+  });
+});
+
+describe("the fish's page", () => {
+  const scene = namedPage("calendar-fish-feed-one-row");
+  const l = pageLayout(scene, PANEL);
+  const parts = pageShownParts(scene, l, pageHeldOf(scene, { hops: 7 }), "en");
+
+  test("rings the peg, boxes a date, a heading, a row of weeks and a button, the cursor on its edge, all within the panel", () => {
+    const drawn = pageMarkFigures(
+      [
+        { id: "peg", kind: "highlight" },
+        { id: "18", kind: "lesson" },
+        { id: "head-mon", kind: "highlight" },
+        { id: "week-3", kind: "highlight" },
+        { id: "week", kind: "cursor" },
+        { id: "count-1", kind: "highlight" },
+      ],
+      parts,
+      l,
+    );
+    expect(drawn.map((d) => d.el)).toEqual(["circle", "rect", "rect", "rect", "rect"]);
+    const [ring, date, , weekRow, cursor] = drawn;
+    const peg = parts.find((p) => p.id === "peg")?.box;
+    if (ring?.el !== "circle" || peg === undefined) throw new Error("the peg's ring");
+    expect(ring.r).toBeGreaterThan(peg.width / 2);
+    const eighteen = parts.find((p) => p.id === "18")?.box;
+    expect(date).toMatchObject({ x: (eighteen?.x ?? 0) - 2, width: (eighteen?.width ?? 0) + 4 });
+    const button = parts.find((p) => p.id === "week")?.box;
+    expect(cursor).toMatchObject({ x: button?.x, width: button?.width });
+    if (weekRow?.el !== "rect") throw new Error("the row");
+    expect(weekRow.x).toBeGreaterThanOrEqual(0);
+    expect(weekRow.x + weekRow.width).toBeLessThanOrEqual(l.width);
   });
 });

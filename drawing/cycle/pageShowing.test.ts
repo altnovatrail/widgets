@@ -2,14 +2,23 @@
 // at its start and a week on, the trail 1 to 7 and the peg on the blot saying "blot"; a strip whose
 // peg starts on yesterday, its hop onto today drawn and not numbered; a peg that starts on the 1st
 // and counts back to the goal's date and on past it; a hop back; a page with no peg and one whose
-// peg stands still; and, on every state every scene vector of a page or a strip reaches, every
-// part within the panel, the peg on its date and a number for each landing off the date counted
-// from.
+// peg stands still; the peg's motion, a day a hop and «+7» a row down in one, held within the
+// panel; and, on every state every scene vector of a page or a strip reaches, every part within
+// the panel, the peg on its date and a number for each landing off the date counted from.
 import { describe, expect, test } from "vitest";
 import type { Box } from "../frame.ts";
+import { HOP_MS } from "../line/layout.ts";
 import type { Drawn } from "../line/shapes.ts";
-import { laidDate, pageLayout } from "./page.ts";
-import { countsFrom, pageHeldOf, pageLaid, pageShownParts, trailLaid } from "./pageShowing.ts";
+import { datePegBox, laidDate, pageLayout } from "./page.ts";
+import {
+  countsFrom,
+  pageHeldOf,
+  pageLaid,
+  pageMotionOf,
+  pageMovingAt,
+  pageShownParts,
+  trailLaid,
+} from "./pageShowing.ts";
 import { namedPage, PANEL, pages, WIDTHS, within } from "./vectors.fixture.ts";
 
 const looks = (drawn: readonly Drawn[], look: string) => drawn.filter((f) => f.look === look);
@@ -120,6 +129,80 @@ describe("a page whose peg does not hop", () => {
     const parts = pageShownParts(scene, l, pageHeldOf(scene, {}), "en");
     expect(parts.find((p) => p.id === "peg")?.look).toBe("9");
     expect(parts.some((p) => p.id === "on")).toBe(false);
+  });
+});
+
+describe("the peg's motion", () => {
+  const scene = namedPage("calendar-fish-feed-one-row");
+  const l = pageLayout(scene, PANEL);
+  const at = (hops: number) => pageHeldOf(scene, { hops });
+  const middle = (b: Box) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+
+  test("runs a hop's time for each leg: a week at once, then a day a hop", () => {
+    expect(pageMotionOf(at(0), at(1))).toBe(HOP_MS);
+    expect(pageMotionOf(at(0), at(7))).toBe(HOP_MS);
+    expect(pageMotionOf(at(0), at(10))).toBe(4 * HOP_MS);
+    expect(pageMotionOf(at(3), at(3))).toBe(0);
+  });
+
+  test("a day on: from the 12th to the 13th, bent up at its half, numbered as it lands", () => {
+    const from = middle(datePegBox(l, 12));
+    const to = middle(datePegBox(l, 13));
+    const start = pageMovingAt(scene, l, at(1), at(2), 0);
+    expect(start.held.hops).toBe(1);
+    expect(start.peg?.x).toBeCloseTo(from.x);
+    const half = pageMovingAt(scene, l, at(1), at(2), 0.5);
+    expect(half.peg?.x).toBeCloseTo((from.x + to.x) / 2);
+    expect(half.peg?.y).toBeCloseTo(from.y - l.peg);
+    const end = pageMovingAt(scene, l, at(1), at(2), 1);
+    expect(end).toEqual({ held: { hops: 2 } });
+  });
+
+  test("off the fish's Sunday, its start faded as it leaves and no number until it lands", () => {
+    const half = pageMovingAt(scene, l, at(0), at(1), 0.5);
+    const drawn = pageLaid(scene, l, half.held, half.peg);
+    expect(looks(drawn, "peg start")).toHaveLength(1);
+    expect(looks(drawn, "hop")).toEqual([]);
+  });
+
+  test("«+7»: one row down in one hop, bent to the right, the seven numbers written as it lands", () => {
+    const from = middle(datePegBox(l, 11));
+    const to = middle(datePegBox(l, 18));
+    expect(to.x).toBeCloseTo(from.x);
+    const half = pageMovingAt(scene, l, at(0), at(7), 0.5);
+    expect(half.held.hops).toBe(0);
+    expect(half.peg?.x).toBeCloseTo(from.x + l.peg);
+    expect(half.peg?.y).toBeCloseTo((from.y + to.y) / 2);
+    const end = pageMovingAt(scene, l, at(0), at(7), 1);
+    expect(texts(pageLaid(scene, l, end.held), "hop")).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
+  });
+
+  test("a hop back, from the 1st of a row to the last of the row above, bends up too; ten back is a week up and three days", () => {
+    // The 1st is a Thursday: the 5th a Monday, the 4th the Sunday over it at the row's end.
+    const half = pageMovingAt(scene, l, at(-6), at(-7), 0.5);
+    const from = middle(datePegBox(l, 5));
+    const to = middle(datePegBox(l, 4));
+    expect(to.x).toBeGreaterThan(from.x);
+    expect(half.peg?.y).toBeLessThan((from.y + to.y) / 2 - l.peg / 2);
+    expect(pageMotionOf(at(0), at(-10))).toBe(4 * HOP_MS);
+    const past = pageMovingAt(scene, l, at(0), at(-10), 0.3);
+    expect(past.held.hops).toBe(-7);
+  });
+
+  test("keeps the flying peg within the panel on a strip with no heading over it", () => {
+    const strip = namedPage("calendar-kite-fair-date");
+    const ls = pageLayout(strip, PANEL);
+    const held = (hops: number) => pageHeldOf(strip, { hops });
+    for (const share of [0.1, 0.5, 0.9]) {
+      const { peg } = pageMovingAt(strip, ls, held(0), held(1), share);
+      expect(peg?.y).toBeGreaterThanOrEqual(ls.peg / 2);
+    }
+  });
+
+  test("on a page with no peg moves nothing", () => {
+    const look = namedPage("cycle-page-look");
+    const ll = pageLayout(look, PANEL);
+    expect(pageMovingAt(look, ll, { hops: 0 }, { hops: 1 }, 0.5)).toEqual({ held: { hops: 0 } });
   });
 });
 

@@ -8,6 +8,7 @@ import { isObject } from "../../cores/json.js";
 import { faceOf } from "../../kinds/cycle/dial.js";
 import { cycle } from "../../kinds/cycle/index.js";
 import { type DialScene, onPage, onWheel } from "../../kinds/cycle/kind.js";
+import type { PageScene } from "../../kinds/cycle/pageScene.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
 
 /** A scene vector as far as the sample reads it. */
@@ -19,12 +20,16 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/cycle/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "calendar-chicks-hatch-four-days.json",
+  "calendar-fish-feed-one-row.json",
+  "calendar-hidden-names-twentieth.json",
   "calendar-trip-second-sheet.json",
   "clocks-bean-soak-earlier.json",
   "clocks-fish-half-past-two.json",
   "clocks-lamb-feeds-row.json",
   "clocks-ship-at-sea-ticks.json",
   "cycle-lesson-key.json",
+  "cycle-page-asked.json",
   "cycle-swapped.json",
   "cycle-wheel-asked-before.json",
   "cycle-wheel-key.json",
@@ -34,46 +39,46 @@ export const SAMPLE: readonly string[] = [
 export const PLAYED_AT = 640;
 
 /**
- * The members of the scene the panel does not draw yet: until it does, the engines and the sample
- * leave out every vector whose scene names one — a month's page and a strip of dates, which lay a
- * bare panel. The list is empty once the panel draws them.
- */
-export const UNDRAWN_SCENE: readonly string[] = ["page", "strip"];
-
-/**
  * The moves the panel plays by a tap with no handle of the kind's own yet, by their names and
- * arguments: a dial's hop and choice have theirs, a wheel's — the peg's hop by days alone and a day
- * chosen — not yet, so a tutor makes them by no call. The list is empty once every move has its
- * handle.
+ * arguments: a dial's hop and choice have theirs, a wheel's and a page's — the peg's hop by days
+ * alone and a day chosen — not yet, so a tutor makes them by no call. The list is empty once every
+ * move has its handle.
  */
 export const UNHANDLED: readonly string[] = ["hop {by}", "choose {day}"];
 
-/** Whether the panel draws every member the vector's scene names. */
-export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
-  Object.keys(isObject(vector.scene) ? vector.scene : {}).every(
-    (name) => !UNDRAWN_SCENE.includes(name),
-  );
+/** The mode a vector's taps are played on: a dial, a wheel, or a page or a strip. */
+type Mode = "dial" | "wheel" | "page";
+
+/** What a hop of the peg plays: a week at once where the scene has it, a day, or several. */
+function hopped(by: number, week: boolean, mode: Exclude<Mode, "dial">): string {
+  const way = by > 0 ? "on" : "back";
+  if (mode === "page") {
+    if (week && by >= 7) return "a week down the dates";
+    return Math.abs(by) > 1 ? "a hop of several dates" : `a date's hop ${way}`;
+  }
+  if (week && by >= 7) return "a week on";
+  return Math.abs(by) > 1 ? "a peg's hop of several days" : `a peg's hop ${way}`;
+}
 
 /**
  * What a tap plays to a state, read off the move and the state before it; a wheel's taps — the
- * peg's, «+7» where the scene has it, and a day's — apart from a dial's.
+ * peg's, «+7» where the scene has it, and a day's — and a page's apart from a dial's.
  */
 function played(
   move: Record<string, unknown>,
   before: Record<string, unknown>,
   state: unknown,
-  peg: { readonly week: boolean } | null,
+  mode: Mode,
+  week: boolean,
 ) {
   const now = isObject(state) ? state : {};
   if (isObject(move.hop)) {
     const by = typeof move.hop.by === "number" ? move.hop.by : 0;
-    const way = by > 0 ? "on" : "back";
-    if (peg === null) return Math.abs(by) > 1 ? "a hop of several hours" : `a hop ${way}`;
-    if (peg.week && by >= 7) return "a week on";
-    return Math.abs(by) > 1 ? "a peg's hop of several days" : `a peg's hop ${way}`;
+    if (mode !== "dial") return hopped(by, week, mode);
+    return Math.abs(by) > 1 ? "a hop of several hours" : `a hop ${by > 0 ? "on" : "back"}`;
   }
-  const choice = peg === null ? "choose" : "a day chosen";
-  if (now.chosen === null) return peg === null ? "a choice let go" : "a day let go";
+  const choice = mode === "dial" ? "choose" : "a day chosen";
+  if (now.chosen === null) return mode === "dial" ? "a choice let go" : "a day let go";
   return (before.chosen ?? null) === null ? choice : `${choice} in place of another`;
 }
 
@@ -99,29 +104,57 @@ function wheelThings(scene: WheelScene, found: Set<string>): void {
 }
 
 /**
+ * What a scene of a page or a strip draws: the page or the strip, a picture or a colour on a date,
+ * a blot, a date asked, a name hidden, the peg and the buttons under the dates.
+ */
+function pageThings(scene: PageScene, found: Set<string>): void {
+  const { page } = scene;
+  found.add(scene.mode === "strip" ? "a strip of dates" : "a month's page");
+  for (const mark of page.marks) found.add("picture" in mark ? "a picture on a date" : "a colour");
+  if (page.blots.length > 0) found.add("a blot");
+  if (page.ask !== null) found.add("a date asked");
+  if (page.askDays.length > 0) found.add("a name hidden");
+  if (scene.hop !== null)
+    found.add(scene.hop.week ? "«+7» under the dates" : "«±1» under the dates");
+}
+
+/** The mode of a scene, with what it draws added to the things found. */
+function sceneThings(scene: DialScene | WheelScene | PageScene, found: Set<string>): Mode {
+  if (onWheel(scene)) {
+    wheelThings(scene, found);
+    return "wheel";
+  }
+  if (onPage(scene)) {
+    pageThings(scene, found);
+    return "page";
+  }
+  dialThings(scene, found);
+  return "dial";
+}
+
+/**
  * What a vector draws and plays, each thing a few words: on a dial each face, a "?", hands
  * swapped, a label, a clock to choose and one that turns; on a wheel the wheel, a sheet asked,
- * dates, its buttons and a day to choose; the goal by what it asks; and each tap it plays to a
- * state — a hop on, back or of several hours or days, a week on, a choice, a choice in place of
- * another and one let go. A vector the kind does not take, with no start, or whose scene the panel
- * does not draw draws nothing.
+ * dates, its buttons and a day to choose; on a page or a strip what its dates show and its
+ * buttons; the goal by what it asks; and each tap it plays to a state — a hop on, back or of
+ * several hours, days or dates, a week on or down the dates, a choice, a choice in place of another
+ * and one let go. A vector the kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined || !isDrawn(vector)) return found;
+  if (vector.start === undefined) return found;
   const read = cycle.read(vector.scene);
-  if (!read.ok || onPage(read.scene)) return found;
+  if (!read.ok) return found;
   const scene = read.scene;
-  const peg = onWheel(scene) ? { week: scene.hop?.week === true } : null;
-  if (onWheel(scene)) wheelThings(scene, found);
-  else dialThings(scene, found);
+  const mode = sceneThings(scene, found);
+  const week = "hop" in scene && scene.hop?.week === true;
   if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);
   for (const sequence of vector.sequences) {
     const start = isObject(vector.start) ? vector.start.state : undefined;
     let before: Record<string, unknown> = isObject(start) ? start : {};
     for (const step of sequence) {
       if (step.state === undefined || !isObject(step.move)) continue;
-      found.add(played(step.move, before, step.state, peg));
+      found.add(played(step.move, before, step.state, mode, week));
       before = isObject(step.state) ? step.state : {};
     }
   }

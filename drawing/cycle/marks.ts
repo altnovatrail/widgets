@@ -2,9 +2,10 @@
 // parts and its next tap, the tutor's highlights, the keys' cursor — and the figure each mark is
 // drawn as. On a dial a clock is marked by a ring, round its rim, or for the keys' cursor within
 // it; on a wheel a day by a pill round its own, clear of the ring round the day chosen, or for the
-// cursor within it, and the peg by a ring round it. A gap and a hand are marked along their
-// outline; an hour, a button, a sheet and a cell of the strip by a rectangle round its box, the
-// cursor on its edge. Every mark keeps within the panel.
+// cursor within it, and the peg by a ring round it, on a page as on a wheel. A gap and a hand are
+// marked along their outline; an hour, a button, a sheet, a cell of the strip, a date, a heading
+// and a row of weeks by a rectangle round its box, the cursor on its edge. Every mark keeps within
+// the panel.
 
 import type { Move, State } from "../../kinds/cycle/kind.js";
 import { pegPart } from "../../kinds/cycle/wheel.js";
@@ -117,10 +118,32 @@ export function wheelMarkFigures(
       );
       return [rect(look, m.x, m.y, m.width, m.height, m.height / 2)];
     }
-    if (mark.id === pegPart) {
-      const r = b.width / 2 + distance(mark.kind, false) + 1;
-      return [circle(look, b.x + b.width / 2, b.y + b.height / 2, r)];
-    }
-    return [aroundPart(look, part, distance(mark.kind, false), panel)];
+    return [pegOrPart(look, mark, part, panel)];
+  });
+}
+
+/** The peg ringed round its disc; any other part as on a dial. */
+function pegOrPart(look: string, mark: Mark, part: StagePart, panel: Box): Drawn {
+  const out = distance(mark.kind, false);
+  if (mark.id !== pegPart) return aroundPart(look, part, out, panel);
+  const b = part.box;
+  return circle(look, b.x + b.width / 2, b.y + b.height / 2, b.width / 2 + out + 1);
+}
+
+/**
+ * The figures of the marks on the parts given of a month's page or a strip of dates, each of the
+ * class `mark` and its kind, within the panel: the peg by a ring, a date, a heading, a row of weeks
+ * and a button by a rectangle round its box; a mark on a part the panel lacks lays nothing.
+ */
+export function pageMarkFigures(
+  marks: readonly Mark[],
+  parts: readonly StagePart[],
+  l: Pick<WheelLayout, "width" | "height">,
+): Drawn[] {
+  const byId = new Map(parts.map((part) => [part.id, part] as const));
+  const panel = { x: 0, y: 0, width: l.width, height: l.height };
+  return marks.flatMap((mark): Drawn[] => {
+    const part = byId.get(mark.id);
+    return part === undefined ? [] : [pegOrPart(`mark ${mark.kind}`, mark, part, panel)];
   });
 }

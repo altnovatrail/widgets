@@ -2,18 +2,22 @@
    hours' ticks inside the rim and its numbers in the ink, a "?" at its hub; its label under it and
    the two buttons of a clock that turns; the hands, the short one thick and the long one thin, the
    start's faded, the hub over them; each hop's number out from the rim, in violet; the wheel of
-   days with its sheets, Pip's peg and the strip; the ring round the clock or the day chosen; the
-   solver's showings in green; the marks over them — a lesson's parts and its next tap, the tutor's
-   highlights and the keys' cursor —; the line under the panel that says why a tap was refused; and
-   the skeleton the document shows before its first frame. The light theme and the dark one are
-   chosen by data-theme on the root, which init and settings set. No font is fetched: the system's
-   own faces serve. */
+   days with its sheets, Pip's peg and the strip; a month's page or a strip of dates, its headings,
+   its cells, a colour, a mark's picture of the line's things and an ink blot; the ring round the
+   clock or the day chosen; the solver's showings in green; the marks over them — a lesson's parts
+   and its next tap, the tutor's highlights and the keys' cursor —; the line under the panel that
+   says why a tap was refused; and the skeleton the document shows before its first frame. The
+   light theme and the dark one are chosen by data-theme on the root, which init and settings set.
+   No font is fetched: the system's own faces serve. */
+@import "../things.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
   --ink: #1b2320;
   --muted: #5d6862;
   --hair: #8a948e;
+  --track: #8a948e;
+  --blot: #1f3366;
   --tint: #eef3fb;
   --button: #eef0ea;
   --violet: #6844d4;
@@ -32,6 +36,8 @@
   --ink: #e7ece9;
   --muted: #a2ada7;
   --hair: #7d8882;
+  --track: #7d8882;
+  --blot: #8ea6e8;
   --tint: #1f2b3a;
   --button: #2a322e;
   --violet: #a98cff;
@@ -165,6 +171,86 @@ body {
 .peg-date {
   fill: var(--on-violet);
   font-weight: 700;
+}
+/* A month's page or a strip of dates: each date a cell with a hairline edge, its number in the
+   ink, a "?" muted; a colour fills the cell and its number takes the paint that stands out on it;
+   a heading's short name muted, a "?" in its place in violet; a blot in the ink of a pen. */
+.date {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.date-number,
+.head {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.head {
+  fill: var(--muted);
+}
+.date-asked {
+  fill: var(--muted);
+  font-weight: 700;
+}
+.head-asked {
+  fill: var(--violet);
+  font-weight: 700;
+}
+.date-fill.red {
+  fill: var(--thing-red);
+}
+.date-fill.orange {
+  fill: var(--thing-orange);
+}
+.date-fill.yellow {
+  fill: var(--thing-yellow);
+}
+.date-fill.green {
+  fill: var(--thing-green);
+}
+.date-fill.blue {
+  fill: var(--thing-blue);
+}
+.date-fill.purple {
+  fill: var(--thing-purple);
+}
+.date-fill.pink {
+  fill: var(--thing-pink);
+}
+.date-fill.white {
+  fill: var(--thing-white);
+  stroke: var(--thing-white-edge);
+  stroke-width: 1px;
+}
+.date-number.on-red {
+  fill: var(--thing-red-mark);
+}
+.date-number.on-orange {
+  fill: var(--thing-orange-mark);
+}
+.date-number.on-yellow {
+  fill: var(--thing-yellow-mark);
+}
+.date-number.on-green {
+  fill: var(--thing-green-mark);
+}
+.date-number.on-blue {
+  fill: var(--thing-blue-mark);
+}
+.date-number.on-purple {
+  fill: var(--thing-purple-mark);
+}
+.date-number.on-pink {
+  fill: var(--thing-pink-mark);
+}
+.date-number.on-white {
+  fill: var(--thing-dark);
+}
+.blot {
+  pointer-events: none;
+}
+.blot-ink {
+  fill: var(--blot);
 }
 /* The ring round the clock or the day chosen. */
 .chosen {

@@ -90,10 +90,11 @@ export const buttonLabel = (name: string, button: "back" | "on", lang: Language)
 
 /**
  * What the panel says of a tap the rules refused, by their short code: a clock turned past a whole
- * turn from its start, or the peg hopped past twenty days from its start; any other in general
- * words.
+ * turn from its start, the peg hopped past twenty days from its start, or off the dates a page or a
+ * strip lays; any other in general words.
  */
 export function refusal(reason: string, lang: Language, peg = false): string {
+  if (reason === "off-page") return pageWords[lang].offPage;
   if (reason !== "too-far") return words[lang].refused;
   return peg ? wheelWords[lang].tooFar : words[lang].tooFar;
 }
@@ -194,6 +195,7 @@ const pageWords = {
     week: "Week",
     panel: "A month's page.",
     strip: "Dates.",
+    offPage: "The peg stays on the dates.",
   },
   ru: {
     blot: "клякса",
@@ -201,6 +203,7 @@ const pageWords = {
     week: "Неделя",
     panel: "Страница месяца.",
     strip: "Даты.",
+    offPage: "Колышек не уходит с дат.",
   },
 } as const;
 

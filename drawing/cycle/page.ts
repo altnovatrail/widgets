@@ -160,16 +160,19 @@ function dateIn(page: Page, date: number, box: Box): LaidDate {
 /** What a date lays that no state changes: its cell, its colour, its number or "?". */
 function dateFigures(d: LaidDate): Drawn[] {
   const { box, size } = d;
+  const color = d.mark !== null && "color" in d.mark ? d.mark.color : null;
   const filled =
-    d.mark !== null && "color" in d.mark
-      ? [rect(`date-fill ${d.mark.color}`, box.x + 1, box.y + 1, box.width - 2, box.height - 2, 2)]
-      : [];
+    color === null
+      ? []
+      : [rect(`date-fill ${color}`, box.x + 1, box.y + 1, box.width - 2, box.height - 2, 2)];
+  // A number on a colour is written in the paint that stands out on it.
+  const number = color === null ? "date-number" : `date-number on-${color}`;
   const written = d.blot
     ? []
     : [
         d.asked
           ? words("date-asked", d.number.x, d.number.y, size, "?")
-          : words("date-number", d.number.x, d.number.y, size, String(d.date)),
+          : words(number, d.number.x, d.number.y, size, String(d.date)),
       ];
   return [rect("date", box.x, box.y, box.width, box.height, 0), ...filled, ...written];
 }

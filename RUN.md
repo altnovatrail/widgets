@@ -262,6 +262,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Сделать:** по брифу `calendar`, «A month's page», «Motion»: «−1», «+1», «+7» — `hop`, на общем ходе T231; `choose` нет; сцены страницы и полосы уходят из `UNDRAWN_SCENE`; тесты в Node, движки; раздел; запись R.
 - **Как проверить:** как T231; `calendar-fish-feed-one-row`, `calendar-hidden-names-twentieth`, `calendar-kite-fair-date`.
 - **Разделы:** бриф `calendar`; разделы T234, T236; R161; `.claude/rules/drawing.md`, `engines.md`.
+- **Выяснилось при планировании (решено исполнителем; запись R194):** страница — на классе циферблата (`laysPage`); касаются только кнопки; прыжок — по прямой от даты к дате, выгнут вверх на размер колышка (вниз по столбцу — вправо), в пределах панели; «+7» — ряд вниз одним ходом; `off-page` — «The peg stays on the dates.»; `UNDRAWN_SCENE` убран; выборка +4 вектора; В79.
+- **Сделано (2026-12-07):** панель страницы и полосы в бандле `cycle` — кнопки, отказ `off-page`, ход колышка, метки, вид (`style.css` берёт `things.css`); движки `page.engines.test.ts`, общие хелперы в `drawing/cycle/play.engines.ts`; раздел 3.114, R194, В79; ветка `e6`; `just ci-lint`, тесты Node, движки своих файлов и долей в трёх движках, `just look`, `docs-check-repo` (полный `just ci` — на `e6` после слияния).
 
 #### T238. `cycle`: ручки, показы и урок `calendar` на тестовом хосте
 
