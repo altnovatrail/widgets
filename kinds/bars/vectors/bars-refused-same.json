@@ -1,0 +1,54 @@
+{
+  "description": "The goal same where things only move and the difference is odd: jar A of 12 lollipops and jar B of 5 cannot hold as many by moving one at a time. Refused at the goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "lollipop": {
+          "picture": "lollipop"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "jar",
+          "items": {
+            "lollipop": 12
+          }
+        },
+        {
+          "id": "b",
+          "holder": "jar",
+          "items": {
+            "lollipop": 5
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "a",
+          "to": "b"
+        }
+      ]
+    },
+    "goal": {
+      "same": {
+        "a": "a",
+        "b": "b"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/same",
+        "message": "an even difference, where things move one at a time"
+      }
+    ]
+  }
+}

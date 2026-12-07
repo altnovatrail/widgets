@@ -1,0 +1,233 @@
+{
+  "description": "The task compare-groups-ines-gives-fruit: Ines's basket of seven apples and four pears, Tom's of one apple and two pears; 11 against 3, so 4 fruits given one at a time make both hold 7. The scene lets fruit go from Ines to Tom; the witness moves 4 from the end of her row, the pears, as the task's solution does, and four apples given meet the goal as well, the groups holding as many.",
+  "scene": {
+    "bars": {
+      "things": {
+        "apple": {
+          "picture": "apple"
+        },
+        "pear": {
+          "picture": "pear"
+        }
+      },
+      "groups": [
+        {
+          "id": "ines",
+          "holder": "basket",
+          "label": "Ines",
+          "items": {
+            "apple": 7,
+            "pear": 4
+          }
+        },
+        {
+          "id": "tom",
+          "holder": "basket",
+          "label": "Tom",
+          "items": {
+            "apple": 1,
+            "pear": 2
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "14",
+          "label": "14"
+        }
+      ]
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "ines",
+          "to": "tom"
+        }
+      ]
+    },
+    "goal": {
+      "same": {
+        "a": "ines",
+        "b": "tom"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "ines": {
+          "apple": 7,
+          "pear": 4
+        },
+        "tom": {
+          "apple": 1,
+          "pear": 2
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "ines",
+            "to": "tom",
+            "count": 4,
+            "thing": "apple"
+          }
+        },
+        "state": {
+          "counts": {
+            "ines": {
+              "apple": 3,
+              "pear": 4
+            },
+            "tom": {
+              "apple": 5,
+              "pear": 2
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "move": {
+            "from": "ines",
+            "to": "tom",
+            "count": 1,
+            "thing": "pear"
+          }
+        },
+        "state": {
+          "counts": {
+            "ines": {
+              "apple": 3,
+              "pear": 3
+            },
+            "tom": {
+              "apple": 5,
+              "pear": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "ines",
+            "to": "tom",
+            "count": 4
+          }
+        },
+        "state": {
+          "counts": {
+            "ines": {
+              "apple": 7,
+              "pear": 0
+            },
+            "tom": {
+              "apple": 1,
+              "pear": 6
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "counts": {
+            "ines": {
+              "apple": 7,
+              "pear": 0
+            },
+            "tom": {
+              "apple": 1,
+              "pear": 6
+            }
+          },
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "counts": {
+            "ines": {
+              "apple": 7,
+              "pear": 0
+            },
+            "tom": {
+              "apple": 1,
+              "pear": 6
+            }
+          },
+          "chosen": "4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "a": [
+        "ines-1",
+        "ines-2",
+        "ines-3",
+        "ines-4",
+        "ines-5",
+        "ines-6",
+        "ines-7",
+        "ines-8",
+        "ines-9",
+        "ines-10",
+        "ines-11"
+      ],
+      "b": ["tom-1", "tom-2", "tom-3"],
+      "by": [
+        {
+          "move": {
+            "from": "ines",
+            "to": "tom",
+            "count": 4
+          }
+        }
+      ]
+    }
+  }
+}

@@ -221,7 +221,7 @@ describe("the reading", () => {
     expect(errorsOf({ ...farm, goal: {} })).toEqual([
       {
         path: "/goal",
-        message: "one goal, of parts, most-parts, reach, heads, difference, most, fewest",
+        message: "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same",
       },
     ]);
     expect(errorsOf({ ...farm, goal: { parts: { at: "pen" } } })).toEqual([
@@ -242,7 +242,7 @@ describe("the reading", () => {
       { path: "/goal/count", message: "no member of this name is allowed here" },
       {
         path: "/goal",
-        message: "one goal, of parts, most-parts, reach, heads, difference, most, fewest",
+        message: "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same",
       },
     ]);
   });
@@ -987,6 +987,12 @@ describe("the tasks of the topic", () => {
     "compare-groups-most-cupcakes": "B",
     "compare-groups-strawberry-pickers": "5",
     "compare-groups-tree-fewest-fruits": "D",
+    "compare-groups-ducks-swim-across": "2",
+    "compare-groups-pears-change-basket": "2",
+    "compare-groups-pies-there-and-back": "2",
+    "compare-groups-frogs-hop-ponds": "A",
+    "compare-groups-ines-gives-fruit": "4",
+    "compare-groups-lollipop-jars": "4",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -1340,6 +1346,97 @@ describe("the schema", () => {
       true,
       false,
     ],
+    [
+      "move between rows",
+      { ...rows(), operations: { move: [{ from: "a", to: "b" }] } },
+      true,
+      true,
+    ],
+    [
+      "move both ways",
+      {
+        ...rows(),
+        operations: {
+          move: [
+            { from: "a", to: "b" },
+            { from: "b", to: "a" },
+          ],
+        },
+      },
+      true,
+      true,
+    ],
+    [
+      "move with no rows",
+      { bars: without(rows().bars, "rows"), operations: { move: [{ from: "a", to: "b" }] } },
+      false,
+      false,
+    ],
+    [
+      "a way with no group to go to",
+      { ...rows(), operations: { move: [{ from: "a" }] } },
+      false,
+      false,
+    ],
+    ["no way", { ...rows(), operations: { move: [] } }, false, false],
+    [
+      "two ways that are not a way and its way back",
+      {
+        ...rows(),
+        operations: {
+          move: [
+            { from: "a", to: "b" },
+            { from: "a", to: "b" },
+          ],
+        },
+      },
+      true,
+      false,
+    ],
+    [
+      "same",
+      {
+        ...rows({}, { same: { a: "a", b: "b" } }),
+        operations: { add: [{ to: "b", thing: "duck" }] },
+      },
+      true,
+      true,
+    ],
+    ["same of one group", rows({}, { same: { a: "a", b: "a" } }), true, false],
+    ["same of one side", rows({}, { same: { a: "a" } }), false, false],
+    [
+      "a difference after a move",
+      rows(
+        {},
+        {
+          difference: {
+            a: { in: "a" },
+            b: { in: "b" },
+            after: [{ move: { from: "b", to: "a", count: 1 } }],
+          },
+        },
+      ),
+      true,
+      true,
+    ],
+    [
+      "most after five moves",
+      rows({}, { most: { after: Array(5).fill({ move: { from: "a", to: "b", count: 1 } }) } }),
+      false,
+      false,
+    ],
+    [
+      "a move a statement tells with no count",
+      rows({}, { fewest: { after: [{ move: { from: "a", to: "b" } }] } }),
+      false,
+      false,
+    ],
+    [
+      "a move a statement tells of more than the group holds",
+      rows({}, { fewest: { after: [{ move: { from: "b", to: "a", count: 3 } }] } }),
+      true,
+      false,
+    ],
   ];
 
   test.each(samples)("%s", (_, scene, schema, kind) => {
@@ -1356,6 +1453,8 @@ describe("the schema", () => {
       { add: { to: "pond", thing: "teddy-bear", count: 20 } },
       { grow: { in: "fence", count: 1 } },
       { grow: { in: "fence", count: 10 } },
+      { move: { from: "a", to: "b", count: 1 } },
+      { move: { from: "a", to: "b", count: 20, thing: "duck" } },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
@@ -1372,6 +1471,11 @@ describe("the schema", () => {
       { grow: { in: "fence" } },
       { grow: { in: "fence", count: 1, more: 1 } },
       { grow: { in: "fence", count: 1 }, choose: "6" },
+      { move: { from: "a", to: "b", count: 0 } },
+      { move: { from: "a", to: "b", count: 21 } },
+      { move: { from: "a", count: 1 } },
+      { move: { from: "a", to: "b", count: 1, thing: "Duck" } },
+      { move: { from: "a", to: "b", count: 1, more: 1 } },
       { choose: "Six" },
       { choose: 6 },
       { choose: null },

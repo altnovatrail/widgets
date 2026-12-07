@@ -9,7 +9,11 @@
 // scene lacks, a selection that takes no thing or one with no parts, a tie of the most parts, a
 // whole no count of the thing or of the heads makes, two selections of a difference that share a
 // thing or where a does not outnumber b, a tie of the most or the fewest things, rows of more than
-// four kinds, a span past its bounds, options none of which is the answer — may still match it.
+// four kinds, a span past its bounds, a way of move of a group to itself, two ways that are not a
+// way and its way back, past a group's kinds or beside add of more than one kind, a move a
+// statement tells of a group to itself, of one that shows heads or of more things than a group
+// holds then, same of one group twice, of two that hold as many or that no way makes as many,
+// options none of which is the answer — may still match it.
 import { fractionSchema } from "../../cores/arith.js";
 import type { Json } from "../../cores/kind.js";
 import { idPattern, maxIdLength, pictures } from "../line/things.js";
@@ -18,6 +22,7 @@ import {
   groupPattern,
   holders,
   maxAdds,
+  maxAfter,
   maxGroups,
   maxHeads,
   maxInGroup,
@@ -35,7 +40,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.3";
+export const version = "1.4";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -56,6 +61,10 @@ const label = (description: string): Schema => ({
   maxLength: maxLabel,
 });
 
+/** Members named in a condition, each by its description alone. */
+const named = (names: readonly string[], what: string): Schema =>
+  Object.fromEntries(names.map((name) => [name, { description: `${what} ${name}.` }]));
+
 /** The kind's scene schema, assembled from its parts. */
 export function barsSchema(): Schema {
   return {
@@ -63,7 +72,7 @@ export function barsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind bars",
     description:
-      'Strips of parts and rows of things: things, each a picture, in groups, each in its holder — side by side, each thing with the strip of its legs, wheels or ears under it, or, in the mode of rows, a row for each group or each kind, so that things pair one to one; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow; and at most one goal — the parts of the things a selection takes, the group whose things have the most parts, how many of a thing a group takes to make the whole, how many heads are of a kind once the parts make it, by how many one selection outnumbers another, or the group that holds the most or the fewest things. A group is the part of its ID, "yard"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, "yard-1"; an option "option-5". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene\'s key.',
+      'Strips of parts and rows of things: things, each a picture, in groups, each in its holder — side by side, each thing with the strip of its legs, wheels or ears under it, or, in the mode of rows, a row for each group or each kind, so that things pair one to one; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow, and the ways things may go from a row to another; and at most one goal — the parts of the things a selection takes, the group whose things have the most parts, how many of a thing a group takes to make the whole, how many heads are of a kind once the parts make it, by how many one selection outnumbers another, or the group that holds the most or the fewest things — both after the moves the statement tells —, or the fewest moves that make two groups hold as many. A group is the part of its ID, "yard"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, "yard-1"; an option "option-5". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene\'s key.',
     type: "object",
     properties: {
       bars: {
@@ -329,6 +338,23 @@ export function barsSchema(): Schema {
             type: "object",
             unevaluatedProperties: false,
           },
+          move: {
+            description:
+              "The ways things may go from a group's row to another's, by a tap on a thing and one on the other row: one way, or one and its way back; only in rows of groups. A group holds at most 2 kinds with those moved in; beside add, the things are of one kind and are added only to the groups they move between.",
+            type: "array",
+            items: {
+              description: "A way: things leaving one group for another.",
+              type: "object",
+              properties: {
+                from: ref("The group things leave.", "group"),
+                to: ref("The group things join.", "group"),
+              },
+              required: ["from", "to"],
+              unevaluatedProperties: false,
+            },
+            minItems: 1,
+            maxItems: 2,
+          },
         },
         not: {
           description:
@@ -343,7 +369,7 @@ export function barsSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one, its answer read off the scene. Its key is the number or the group; a state meets it where the option chosen is the answer, or, with none chosen, where the things added or the heads grown make the whole.",
+          "The goal, one, its answer read off the scene. Its key is the number or the group; a state meets it where the option chosen is the answer, or, with none chosen, where the things added or the heads grown make the whole, the things moved are where the statement's moves put them, or the two groups of same hold as many.",
         type: "object",
         properties: {
           parts: {
@@ -383,7 +409,7 @@ export function barsSchema(): Schema {
           },
           difference: {
             description:
-              "By how many the things selection a takes outnumber those b takes, one or more: each of b paired one to one with one of a, the two sharing no thing and taking no head.",
+              "By how many the things selection a takes outnumber those b takes, one or more, after the moves the statement tells: each of b paired one to one with one of a, the two sharing no thing and taking no head.",
             type: "object",
             properties: {
               a: {
@@ -391,22 +417,40 @@ export function barsSchema(): Schema {
                 unevaluatedProperties: false,
               },
               b: { ...ref("The things outnumbered.", "selection"), unevaluatedProperties: false },
+              after: ref("The moves the statement tells before its question.", "after"),
             },
             required: ["a", "b"],
             unevaluatedProperties: false,
           },
           most: {
             description:
-              "The group that holds the most things, of the kind where it names one, of two groups or more, and no tie.",
+              "The group that holds the most things, of the kind where it names one, after the moves the statement tells, of two groups or more, and no tie.",
             type: "object",
-            properties: { of: ref("The kind of thing counted.", "thing") },
+            properties: {
+              of: ref("The kind of thing counted.", "thing"),
+              after: ref("The moves the statement tells before its question.", "after"),
+            },
             unevaluatedProperties: false,
           },
           fewest: {
             description:
-              "The group that holds the fewest things, of the kind where it names one, of two groups or more, and no tie.",
+              "The group that holds the fewest things, of the kind where it names one, after the moves the statement tells, of two groups or more, and no tie.",
             type: "object",
-            properties: { of: ref("The kind of thing counted.", "thing") },
+            properties: {
+              of: ref("The kind of thing counted.", "thing"),
+              after: ref("The moves the statement tells before its question.", "after"),
+            },
+            unevaluatedProperties: false,
+          },
+          same: {
+            description:
+              "The fewest moves that make two groups hold as many things: things moved one at a time from the group of more, half the difference, where the scene lets them go that way and the difference is even; else things added one at a time to the group of fewer, within 20 things in all.",
+            type: "object",
+            properties: {
+              a: ref("A group.", "group"),
+              b: ref("The other group.", "group"),
+            },
+            required: ["a", "b"],
             unevaluatedProperties: false,
           },
         },
@@ -416,8 +460,70 @@ export function barsSchema(): Schema {
       },
     },
     required: ["bars"],
+    if: {
+      description: "A scene that plays move.",
+      properties: {
+        operations: {
+          description: "Operations with move.",
+          properties: named(["add", "grow", "move"], "The operation"),
+          required: ["move"],
+          unevaluatedProperties: false,
+        },
+      },
+      required: ["operations"],
+    },
+    // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+    then: {
+      description: "Lays rows of groups, for things to move between.",
+      properties: {
+        bars: {
+          description: "With rows.",
+          properties: {
+            ...named(["things", "groups", "whole", "fill", "rows", "options"], "The member"),
+            by: { description: "Rows of groups.", const: "group" },
+          },
+          required: ["rows"],
+          unevaluatedProperties: false,
+        },
+      },
+    },
     unevaluatedProperties: false,
     $defs: {
+      moved: {
+        description:
+          "Things gone from a group to another, as many as the count: of the kind where it names one, or else the last of the group's row, its kinds in the order of their IDs.",
+        type: "object",
+        properties: {
+          from: ref("The group they leave.", "group"),
+          to: ref("The group they join.", "group"),
+          count: {
+            description: "How many.",
+            type: "integer",
+            minimum: 1,
+            maximum: maxItems,
+          },
+          thing: ref("The kind of thing.", "thing"),
+        },
+        required: ["from", "to", "count"],
+      },
+      after: {
+        description: `The moves a statement tells before its question, in its order, ${maxAfter} at most; the goal is read once they are made.`,
+        type: "array",
+        items: {
+          description: "A move the statement tells.",
+          type: "object",
+          properties: {
+            move: {
+              ...ref("Things gone from a group to another.", "moved"),
+              unevaluatedProperties: false,
+            },
+          },
+          required: ["move"],
+          unevaluatedProperties: false,
+        },
+        minItems: 1,
+        maxItems: maxAfter,
+      },
       thing: {
         description: `A thing's ID: kebab-case, at most ${maxIdLength} characters.`,
         type: "string",
@@ -441,8 +547,21 @@ export function barsSchema(): Schema {
         },
       },
       move: {
-        description: "A tap on an option, things put into a group, or heads grown.",
+        description:
+          "A tap on an option, things put into a group, heads grown, or things gone from a group to another.",
         oneOf: [
+          {
+            description:
+              "Things gone along a way the scene gives, from the end of one row to the end of the other.",
+            type: "object",
+            properties: {
+              move: {
+                ...ref("The groups, how many and the kind.", "moved"),
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["move"],
+          },
           {
             description: "Things of a kind put into a group, as many as the count.",
             type: "object",
@@ -510,7 +629,7 @@ export function barsSchema(): Schema {
         properties: {
           counts: {
             description:
-              "On a scene that plays add or grow, each group's count of each kind it holds, shows heads of or the scene lets join it.",
+              "On a scene that plays add, grow or move, each group's count of each kind it holds, shows heads of or the scene lets join it.",
             type: "object",
             propertyNames: ref("A group.", "group"),
             additionalProperties: {
@@ -541,7 +660,7 @@ export function barsSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: how many parts the things a selection takes have, how many of a thing a group takes to make the whole, how many heads are of a kind, by how many one selection outnumbers another, or the group whose things have the most parts, or that holds the most or the fewest things, by its part.",
+          "The key of a scene, the form of the kind solver's proof: how many parts the things a selection takes have, how many of a thing a group takes to make the whole, how many heads are of a kind, by how many one selection outnumbers another, the fewest moves that make two groups hold as many, or the group whose things have the most parts, or that holds the most or the fewest things, by its part.",
         oneOf: [
           {
             description: "How many parts or things.",

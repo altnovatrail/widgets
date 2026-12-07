@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R191.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R192.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4356,3 +4356,28 @@
 - the showings refused on a clock turned away from its start — the way and the answer do not change with the state.
 
 — *Consequence:* `kinds/cycle/cycle.handles.json`; `drawing/cycle/handles.ts`; `drawing/cycle/shown.ts`; `drawing/cycle/layout.ts`; `drawing/cycle/showing.ts`; `drawing/cycle/cycleDrawing.ts`; `drawing/cycle/widget.ts`; `drawing/cycle/sample.ts`; `drawing/cycle/text.ts`; `drawing/cycle/style.css`; their tests, `drawing/cycle/shown.test.ts`, `drawing/cycle/handles.test.ts`, `drawing/cycle/sample.test.ts` and `drawing/cycle/widget.test.ts`; `template/cycle-clocks.engines.test.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## Things that move between rows, `after` and `same` of `bars`
+
+**R191. `bars` lets things move between rows, schema 1.4: the operation `move`, one way `{from, to}` or one and its way back, only in rows of groups, a group holding 2 kinds at most with those moved in, and beside `add` only things of one kind added to the two groups the ways join; its move `{"move": {from, to, count, thing?}}` takes things from the end of one row to the end of the other, of the kind it names or else the last of the row, refused as `not-in-scene` or, past what the group holds then, `none-left`; on a scene with `move` the state's `counts`. `difference`, `most` and `fewest` take `after`, 1 to 4 moves of the move's form that the statement tells, made from the scene's counts before the goal is read and refused at the move past what the group then holds or into a third kind; where each goes along a way the scene gives, a state with none chosen meets them where each group holds as many things as they leave it, and as many of each kind the goal or the moves name. The goal `same {a, b}`, two groups by their IDs, is the fewest moves that make the two hold as many things — half the difference moved where a way goes from the group of more, one added first where the difference is odd and a thing may join the group of fewer, else the whole added —, by the key `value`, its witness the things each holds and those moves in turn; a state with none chosen meets it where the two hold as many.**
+
+- **The lesson's scenes.** The riddle and Шкатулка are one scene, `most` of cups and saucers, its options the brief's words and the answer the saucers' group; steps 1 to 3 of the key ask `difference` with no button, the plate keeping room for seven; step 4 asks `same` with the button that bakes; the fork lets birds be added to B and fly both ways. The line's set has no saucer: a button stands in under the thing's own ID.
+- **The task of the frogs** asks `fewest` after the hop, by `after` on `fewest` as on `difference`.
+
+— *Why:* spec's brief `draft/lesson-compare-groups/` sets out `move {from, to, count, thing?}`, "things leaving the end of one row and joining the end of another … refused past what the group holds then, `none-left`", moved by "a tap on a thing … and a tap on another row"; `difference {a, b, after?}`, "after the statement's moves where `after` lists them, read off the scene"; and `same {a, b}`, "the fewest moves the scene allows — things added, or things moved one at a time — …, an odd difference to move refused". A way is a pair, as `add`'s are, and names where a tap on a row sends a thing; one way, or one and its way back, keeps the counts within the kind's limit of states, 121 over two kinds and 231 beside `add` of one kind, times the options' 7, which is all the topic's tasks and the fork ask. A move that names no kind takes the end of the row, as the brief draws it, and so gives Ines's pears, as the task's solution does. `after` takes the move's form, so the statement's moves and the learner's read alike and a later minor version can let `add` in; it is read off the scene whatever the scene lets the learner play, so a riddle with no button can still tell a move. `same` counts things whatever their kind, so any four fruits Ines gives make the baskets as many, and its witness is a move a showing plays. The riddle's question is which group holds more, `most` with its options in words, and its "The same" a trap; the key's button comes at step 4, as in the lesson of legs and ears.
+
+— *Rejected:*
+- `move` as a list of groups things may leave for any other row, as the brief writes `add` — four groups of 20 things reach 1771 counts, past the limit with the options, and a tap on a row needs a way;
+- ways among three groups, or beside `add` of two kinds — 4356 and 10626 counts, past the limit, for no task;
+- `move` in the mode of parts, or between rows of kinds — a fence's hidden things would leave it, and a row of kinds is no group to leave, neither of which a brief draws;
+- `same` of an odd difference only added where a way also goes — one added and half the rest moved is fewer;
+- the statement's moves met only at their exact counts — four apples given where the goal reads the baskets whole read as four pears do;
+- `after` of bare `{from, to, count}` — a second form of a move beside the kind's;
+- `after` only of the moves the scene plays — a statement's moves are read off, as every goal of the kind is;
+- `same` met only at its witness's counts — four apples given make the baskets as many as four pears do;
+- `same` of two selections — the brief writes two groups, and things are moved or added to a group;
+- the task of the frogs as `fewest` of a scene drawn after the hop — the scene would show the answer;
+- steps 1 to 3 of the key asking `same` with the button — the button would be there before step 4 asks for it;
+- a move of a thing by its part — a state holds counts, so one position is one JSON whichever duck swam.
+
+— *Consequence:* `kinds/bars/`; `docs/architecture.md`; `run/QUESTIONS.md`; `run/DEBT.md`.

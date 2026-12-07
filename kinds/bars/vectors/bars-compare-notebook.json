@@ -1,0 +1,203 @@
+{
+  "description": "Step 4 of the key of the lesson compare-groups: the rows of steps 1 to 3 with the button that bakes a cupcake. The goal same is met with none chosen where the guests and the cupcakes are as many, three baked: the state the brief's step expects. Two baked meet nothing, nor do four.",
+  "scene": {
+    "bars": {
+      "things": {
+        "rabbit": {
+          "picture": "rabbit"
+        },
+        "cupcake": {
+          "picture": "cupcake"
+        }
+      },
+      "groups": [
+        {
+          "id": "guests",
+          "items": {
+            "rabbit": 7
+          }
+        },
+        {
+          "id": "cupcakes",
+          "holder": "plate",
+          "items": {
+            "cupcake": 4
+          },
+          "room": 7
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "11",
+          "label": "11"
+        }
+      ]
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "cupcakes",
+          "thing": "cupcake"
+        }
+      ]
+    },
+    "goal": {
+      "same": {
+        "a": "guests",
+        "b": "cupcakes"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "guests": {
+          "rabbit": 7
+        },
+        "cupcakes": {
+          "cupcake": 4
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 5
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 6
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 7
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "add": {
+            "to": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 8
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 4
+            }
+          },
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "a": ["guests-1", "guests-2", "guests-3", "guests-4", "guests-5", "guests-6", "guests-7"],
+      "b": ["cupcakes-1", "cupcakes-2", "cupcakes-3", "cupcakes-4"],
+      "by": [
+        {
+          "add": {
+            "to": "cupcakes",
+            "thing": "cupcake",
+            "count": 3
+          }
+        }
+      ]
+    }
+  }
+}

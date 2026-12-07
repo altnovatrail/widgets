@@ -1,0 +1,195 @@
+{
+  "description": "The task compare-groups-pies-there-and-back: plate A of nine pies and plate B of three; five move from A to B and one comes back, so B holds 7 and A 5, and B has 2 more. The scene lets pies go both ways; the two moves made meet the goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "pie": {
+          "picture": "pie"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "plate",
+          "label": "A",
+          "items": {
+            "pie": 9
+          }
+        },
+        {
+          "id": "b",
+          "holder": "plate",
+          "label": "B",
+          "items": {
+            "pie": 3
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        }
+      ]
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "from": "b",
+          "to": "a"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "b"
+        },
+        "b": {
+          "in": "a"
+        },
+        "after": [
+          {
+            "move": {
+              "from": "a",
+              "to": "b",
+              "count": 5
+            }
+          },
+          {
+            "move": {
+              "from": "b",
+              "to": "a",
+              "count": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "a": {
+          "pie": 9
+        },
+        "b": {
+          "pie": 3
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 5
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "pie": 4
+            },
+            "b": {
+              "pie": 8
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "b",
+            "to": "a",
+            "count": 1,
+            "thing": "pie"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "pie": 5
+            },
+            "b": {
+              "pie": 7
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "pie": 5
+            },
+            "b": {
+              "pie": 7
+            }
+          },
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "pie": 5
+            },
+            "b": {
+              "pie": 7
+            }
+          },
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "a": ["b-1", "b-2", "b-3", "b-4", "b-5", "b-6", "b-7"],
+      "b": ["a-1", "a-2", "a-3", "a-4", "a-5"]
+    }
+  }
+}

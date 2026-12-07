@@ -1,0 +1,66 @@
+{
+  "description": "A difference after the statement's moves, the second of which moves more pies than the plate then holds: five go from A to B, then nine back. Refused at that move.",
+  "scene": {
+    "bars": {
+      "things": {
+        "pie": {
+          "picture": "pie"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "plate",
+          "items": {
+            "pie": 9
+          }
+        },
+        {
+          "id": "b",
+          "holder": "plate",
+          "items": {
+            "pie": 3
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "a"
+        },
+        "b": {
+          "in": "b"
+        },
+        "after": [
+          {
+            "move": {
+              "from": "a",
+              "to": "b",
+              "count": 5
+            }
+          },
+          {
+            "move": {
+              "from": "b",
+              "to": "a",
+              "count": 9
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/difference/after/1/move",
+        "message": "things the group holds then"
+      }
+    ]
+  }
+}

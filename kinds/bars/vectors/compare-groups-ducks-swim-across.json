@@ -1,0 +1,185 @@
+{
+  "description": "The task compare-groups-ducks-swim-across: pond A of three ducks and pond B of nine, the rows aligned; two ducks swim from B to A, so B holds 7 and A 5, and B has 2 more. The scene lets ducks go from B to A, as a task of Сам lets the child act it out: the ducks moved where the statement puts them meet the goal with no option chosen. The options are the task's key and its four trap values; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "pond",
+          "label": "A",
+          "items": {
+            "duck": 3
+          }
+        },
+        {
+          "id": "b",
+          "holder": "pond",
+          "label": "B",
+          "items": {
+            "duck": 9
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        }
+      ]
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "b",
+          "to": "a"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "b"
+        },
+        "b": {
+          "in": "a"
+        },
+        "after": [
+          {
+            "move": {
+              "from": "b",
+              "to": "a",
+              "count": 2
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "a": {
+          "duck": 3
+        },
+        "b": {
+          "duck": 9
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "b",
+            "to": "a",
+            "count": 1,
+            "thing": "duck"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "duck": 4
+            },
+            "b": {
+              "duck": 8
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "b",
+            "to": "a",
+            "count": 1,
+            "thing": "duck"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "duck": 5
+            },
+            "b": {
+              "duck": 7
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "duck": 5
+            },
+            "b": {
+              "duck": 7
+            }
+          },
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "duck": 5
+            },
+            "b": {
+              "duck": 7
+            }
+          },
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "a": ["b-1", "b-2", "b-3", "b-4", "b-5", "b-6", "b-7"],
+      "b": ["a-1", "a-2", "a-3", "a-4", "a-5"]
+    }
+  }
+}

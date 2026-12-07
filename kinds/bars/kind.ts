@@ -3,13 +3,16 @@
 // choose, the guess of a riddle or the answer of a task; another tap moves the choice, and a tap
 // on the option chosen lets it go. Where the scene lets a kind of thing join a group, add puts
 // more of them there; where it shows heads over a fence and lets them grow, grow gives plain heads
-// the grown kind's parts. A goal's answer is read off the scene, whatever a move reaches: how many
-// parts the things a selection takes have, the group whose things have the most parts, how many
-// of a thing a group takes to make the whole of the bar, how many heads are of a kind once the
-// parts make it, by how many one selection's things outnumber another's, or the group that holds
-// the most or the fewest things. A state meets the goal where the option chosen is the answer —
-// its ID the number in figures, or the group's ID —, or, for the whole, where no other option is
-// chosen and the things added or the heads grown make it.
+// the grown kind's parts; where it lets things go from a row to another, move takes them from the
+// end of one and puts them at the end of the other. A goal's answer is read off the scene,
+// whatever a move reaches: how many parts the things a selection takes have, the group whose
+// things have the most parts, how many of a thing a group takes to make the whole of the bar, how
+// many heads are of a kind once the parts make it, by how many one selection's things outnumber
+// another's, or the group that holds the most or the fewest things, after the moves the statement
+// tells, or the fewest things added or moved that make two groups hold as many. A state meets the
+// goal where the option chosen is the answer — its ID the number in figures, or the group's ID —,
+// or, where no other option is chosen, where the things added, the heads grown or the things moved
+// make the answer.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
@@ -19,13 +22,17 @@ import {
   countsJson,
   countsOf,
   grownBy,
+  moved,
   sameCounts,
   standing,
   thingsIn,
+  totalOf,
 } from "./counts.js";
 import {
+  type Goal,
   type Group,
   headsGroup,
+  type Moved,
   maxHeads,
   maxInGroup,
   maxItems,
@@ -46,7 +53,8 @@ interface Taken {
  * is the answer; null each with no goal, and the option with none. Under reach, on a scene that
  * plays add, the counts that make the whole, the thing added to its group as many times as the
  * answer; under heads, on a scene that plays grow, the counts with the heads grown that the
- * answer asks; null elsewhere.
+ * answer asks; under a goal after the moves the statement tells, on a scene that plays move, the
+ * counts those moves reach; under same, the counts the fewest moves reach; null elsewhere.
  */
 export type Scene = SceneRead & {
   readonly answer: number | string | null;
@@ -64,11 +72,22 @@ export type State = {
   readonly chosen?: string | null;
 };
 
-/** A tap on an option, by its ID; things of a kind put into a group; heads of a group grown. */
+/**
+ * A tap on an option, by its ID; things of a kind put into a group; heads of a group grown; things
+ * gone from a group to another, of a kind, or the last of its row where the move names none.
+ */
 export type Move =
   | { readonly choose: string }
   | { readonly add: { readonly to: string; readonly thing: string; readonly count: number } }
-  | { readonly grow: { readonly in: string; readonly count: number } };
+  | { readonly grow: { readonly in: string; readonly count: number } }
+  | {
+      readonly move: {
+        readonly from: string;
+        readonly to: string;
+        readonly count: number;
+        readonly thing?: string;
+      };
+    };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
@@ -82,7 +101,9 @@ export function chosenOf(scene: SceneRead, state: State): string | null {
 
 /** A state of the scene: a member for what it plays, so that one position is one JSON. */
 const stateOf = (scene: SceneRead, counts: Counts, chosen: string | null): State => ({
-  ...(scene.adds.length > 0 || scene.grow ? { counts: countsJson(counts) } : {}),
+  ...(scene.adds.length > 0 || scene.grow || scene.ways.length > 0
+    ? { counts: countsJson(counts) }
+    : {}),
   ...(scene.options === null ? {} : { chosen }),
 });
 
@@ -135,11 +156,41 @@ function grow(scene: SceneRead, state: State, value: unknown): Played<State> {
   };
 }
 
-function play(scene: SceneRead, state: State, move: Move): Played<State> {
-  const m: unknown = move;
+/**
+ * Things gone along a way the scene gives, from the end of one row to the end of the other: of the
+ * kind the move names, as a tap on a thing chooses it, or the last of the row.
+ */
+function move(scene: SceneRead, state: State, value: unknown): Played<State> {
+  if (scene.ways.length === 0) return refuse("op-not-in-scene");
+  if (!isObject(value)) return refuse("not-a-move");
+  const { from, to, count, thing } = value;
+  const size = Object.keys(value).length;
+  if (
+    size !== (thing === undefined ? 3 : 4) ||
+    typeof from !== "string" ||
+    typeof to !== "string" ||
+    (thing !== undefined && typeof thing !== "string") ||
+    typeof count !== "number" ||
+    !Number.isInteger(count) ||
+    count < 1 ||
+    count > maxItems
+  ) {
+    return refuse("not-a-move");
+  }
+  const kind = (thing as string | undefined) ?? null;
+  if (!scene.ways.some((way) => way.from === from && way.to === to)) return refuse("not-in-scene");
+  if (kind !== null && !scene.things.has(kind)) return refuse("not-in-scene");
+  const counts = moved(countsOf(scene, state), from, to, count, kind);
+  if (counts === null) return refuse("none-left");
+  return { ok: true, state: stateOf(scene, counts, chosenOf(scene, state)) };
+}
+
+function play(scene: SceneRead, state: State, played: Move): Played<State> {
+  const m: unknown = played;
   if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
   if (Object.hasOwn(m, "add")) return add(scene, state, m.add);
   if (Object.hasOwn(m, "grow")) return grow(scene, state, m.grow);
+  if (Object.hasOwn(m, "move")) return move(scene, state, m.move);
   if (!Object.hasOwn(m, "choose")) return refuse("not-a-move");
   if (scene.options === null) return refuse("op-not-in-scene");
   if (typeof m.choose !== "string") return refuse("not-a-move");
@@ -149,19 +200,21 @@ function play(scene: SceneRead, state: State, move: Move): Played<State> {
 }
 
 /**
- * The things a selection takes as the scene gives them, in the order they stand: group by group,
- * a group's kinds in the order of their IDs, each thing by its part; heads all of the plain kind,
- * which only the goal of heads reads so, the kind of a head being what it asks.
+ * The things a selection takes as the scene gives them, or at the counts given, in the order they
+ * stand: group by group, a group's kinds in the order of their IDs, each thing by its part; heads
+ * all of the plain kind, which only the goal of heads reads so, the kind of a head being what it
+ * asks.
  */
 function taken(
   scene: SceneRead,
   selection: Selection,
+  counts: Counts = countsOf(scene, {}),
 ): Taken & { readonly bare: boolean; readonly heads: boolean } {
   const things: string[] = [];
   const each: number[] = [];
   let bare = false;
   let heads = false;
-  for (const one of standing(scene, countsOf(scene, {}))) {
+  for (const one of standing(scene, counts)) {
     const takes =
       (selection.of === null || selection.of === one.thing) &&
       (selection.in === null || selection.in === one.group);
@@ -278,15 +331,75 @@ function headsOf(scene: SceneRead, inGroup: string, of: string | null): Answered
 }
 
 /**
- * By how many the things selection a takes outnumber those b takes, as the scene gives them: each
- * of b paired one to one with one of a, in the order they stand, the things of a left over the
- * answer. The witness gives the things each takes, in that order, so that the pairs and the things
- * left over are read off it.
+ * The counts once the moves a statement tells are made, from the scene's own, or the error of the
+ * first a group cannot make: more things than it holds then, or a kind too many for the group they
+ * join.
  */
-function differenceOf(scene: SceneRead, a: Selection, b: Selection): Answered {
+function afterOf(
+  scene: SceneRead,
+  after: readonly Moved[],
+  path: string,
+): { readonly counts: Counts } | { readonly error: SceneError } {
+  let counts = countsOf(scene, {});
+  for (const [i, one] of after.entries()) {
+    const next = moved(counts, one.from, one.to, one.count, one.thing);
+    const at = `${path}/after/${i}/move`;
+    if (next === null) return { error: { path: at, message: "things the group holds then" } };
+    const kinds = next.find(([id]) => id === one.to)?.[1].filter(([, n]) => n > 0) ?? [];
+    if (kinds.length > maxInGroup) {
+      return { error: { path: at, message: `a group of at most ${maxInGroup} kinds of things` } };
+    }
+    counts = next;
+  }
+  return { counts };
+}
+
+/** The counts a goal's moves reach, as a state holds them, where the scene plays move. */
+const madeBy = (scene: SceneRead, after: readonly Moved[], counts: Counts) =>
+  after.length > 0 &&
+  after.every((one) => scene.ways.some((way) => way.from === one.from && way.to === one.to))
+    ? { made: counts }
+    : {};
+
+/** The kinds a goal read after the statement's moves names, by its selections and its moves. */
+function named(goal: Goal): Set<string> {
+  const kinds: (string | null)[] = [];
+  if (goal.asks === "difference") kinds.push(goal.a.of, goal.b.of);
+  if (goal.asks === "most" || goal.asks === "fewest") kinds.push(goal.of);
+  if (goal.asks === "difference" || goal.asks === "most" || goal.asks === "fewest") {
+    kinds.push(...goal.after.map((one) => one.thing));
+  }
+  return new Set(kinds.filter((kind): kind is string => kind !== null));
+}
+
+/**
+ * Whether counts agree with those a goal's moves reach where the goal reads them: as many things in
+ * each group, and as many of each kind the goal or its moves name.
+ */
+const agrees = (counts: Counts, made: Counts, kinds: ReadonlySet<string>): boolean =>
+  made.every(
+    ([group]) =>
+      totalOf(counts, group) === totalOf(made, group) &&
+      [...kinds].every((kind) => countIs(counts, group, kind) === countIs(made, group, kind)),
+  );
+
+/**
+ * By how many the things selection a takes outnumber those b takes, once the moves the statement
+ * tells are made: each of b paired one to one with one of a, in the order they stand, the things
+ * of a left over the answer. The witness gives the things each takes, in that order, so that the
+ * pairs and the things left over are read off it.
+ */
+function differenceOf(
+  scene: SceneRead,
+  a: Selection,
+  b: Selection,
+  after: readonly Moved[],
+): Answered {
   const path = "/goal/difference";
-  const one = taken(scene, a);
-  const other = taken(scene, b);
+  const made = afterOf(scene, after, path);
+  if ("error" in made) return { ok: false, error: made.error };
+  const one = taken(scene, a, made.counts);
+  const other = taken(scene, b, made.counts);
   for (const [name, side] of [
     ["a", one],
     ["b", other],
@@ -300,26 +413,86 @@ function differenceOf(scene: SceneRead, a: Selection, b: Selection): Answered {
   }
   const answer = one.things.length - other.things.length;
   if (answer < 1) return refused(path, "a selection a that outnumbers b");
-  return { ok: true, answer, witness: { a: one.things, b: other.things } };
+  const witness = { a: one.things, b: other.things };
+  return { ok: true, answer, witness, ...madeBy(scene, after, made.counts) };
 }
 
 /**
- * The group that holds the most things, or the fewest, of the kind where the goal names one, as
- * the scene gives them; the witness gives each group with its count.
+ * The group that holds the most things, or the fewest, of the kind where the goal names one, once
+ * the moves the statement tells are made; the witness gives each group with its count.
  */
-function mostOf(scene: SceneRead, asks: "most" | "fewest", of: string | null): Answered {
+function mostOf(
+  scene: SceneRead,
+  asks: "most" | "fewest",
+  of: string | null,
+  after: readonly Moved[],
+): Answered {
   const path = `/goal/${asks}`;
   if (scene.groups.length < 2) return refused(path, "two groups or more");
   if (headsGroup(scene.groups) !== undefined) {
     return refused(path, "groups that show no heads, whose kinds are unknown");
   }
+  const made = afterOf(scene, after, path);
+  if ("error" in made) return { ok: false, error: made.error };
   const groups = scene.groups.map((group) => group.id);
-  const counts = groups.map((id) => taken(scene, { of, in: id }).things.length);
+  const counts = groups.map((id) => taken(scene, { of, in: id }, made.counts).things.length);
   const best = asks === "most" ? Math.max(...counts) : Math.min(...counts);
   if (counts.filter((count) => count === best).length !== 1) {
     return refused(path, `one group with the ${asks} things, and no tie`);
   }
-  return { ok: true, answer: groups[counts.indexOf(best)] as string, witness: { groups, counts } };
+  const answer = groups[counts.indexOf(best)] as string;
+  return { ok: true, answer, witness: { groups, counts }, ...madeBy(scene, after, made.counts) };
+}
+
+/**
+ * The fewest moves that make two groups hold as many things, as the scene gives them: one moved at
+ * a time from the group of more to the other, half the difference, where the scene lets them go
+ * that way and the difference is even, one added to the group of fewer first where it is odd and
+ * the scene lets a thing join; else one added at a time, the whole difference; each within
+ * maxItems things in all. The witness gives the things each holds, in the order they stand, and
+ * the moves that make them as many, in turn and of the kind's form, so that a showing plays them.
+ */
+function sameOf(scene: SceneRead, a: string, b: string): Answered {
+  const path = "/goal/same";
+  const counts = countsOf(scene, {});
+  const difference = totalOf(counts, a) - totalOf(counts, b);
+  if (difference === 0) return refused(path, "two groups that do not hold as many");
+  const [more, fewer] = difference > 0 ? [a, b] : [b, a];
+  const apart = Math.abs(difference);
+  const way = scene.ways.find((one) => one.from === more && one.to === fewer);
+  const joining = scene.adds.find((one) => one.to === fewer);
+  const within = (count: number): boolean => thingsIn(counts) + count <= maxItems;
+  const half = Math.floor(apart / 2);
+  const moving: Json[] = half > 0 ? [{ move: { from: more, to: fewer, count: half } }] : [];
+  let answer: number;
+  let by: Json[];
+  let made: Counts;
+  if (way !== undefined && apart % 2 === 0) {
+    answer = half;
+    by = moving;
+    made = moved(counts, more, fewer, half, null) as Counts;
+  } else if (way !== undefined && joining !== undefined && within(1)) {
+    // An odd difference: one thing added makes it even, and half of the rest moves.
+    answer = half + 1;
+    by = [{ add: { to: fewer, thing: joining.thing, count: 1 } }, ...moving];
+    made = moved(added(counts, fewer, joining.thing, 1), more, fewer, half, null) as Counts;
+  } else if (joining !== undefined && within(apart)) {
+    answer = apart;
+    by = [{ add: { to: fewer, thing: joining.thing, count: apart } }];
+    made = added(counts, fewer, joining.thing, apart);
+  } else if (way !== undefined && joining === undefined) {
+    return refused(path, "an even difference, where things move one at a time");
+  } else if (joining !== undefined) {
+    return refused(path, `as many made within ${maxItems} things in all`);
+  } else {
+    return refused(path, "a scene that lets things join the group of fewer or go to it");
+  }
+  const witness = {
+    a: taken(scene, { of: null, in: a }).things,
+    b: taken(scene, { of: null, in: b }).things,
+    by,
+  };
+  return { ok: true, answer, witness, made };
 }
 
 /** The answer a goal asks, with its witness, or the reason the scene gives none. */
@@ -328,8 +501,11 @@ function answerOf(scene: SceneRead): Answered | null {
   if (goal === null) return null;
   if (goal.asks === "reach") return reachOf(scene, goal.thing, goal.to);
   if (goal.asks === "heads") return headsOf(scene, goal.in, goal.of);
-  if (goal.asks === "difference") return differenceOf(scene, goal.a, goal.b);
-  if (goal.asks === "most" || goal.asks === "fewest") return mostOf(scene, goal.asks, goal.of);
+  if (goal.asks === "difference") return differenceOf(scene, goal.a, goal.b, goal.after);
+  if (goal.asks === "most" || goal.asks === "fewest") {
+    return mostOf(scene, goal.asks, goal.of, goal.after);
+  }
+  if (goal.asks === "same") return sameOf(scene, goal.a, goal.b);
   if (goal.asks === "parts") {
     const path = "/goal/parts";
     const { things, each, bare, heads } = taken(scene, goal.selection);
@@ -373,18 +549,22 @@ function asks(scene: Scene): Ask<State> {
 /**
  * The kind bars with its limits of states and of work. It refuses what is no move, not-a-move; a
  * move of an operation the scene does not play, op-not-in-scene; a tap on an option it does not
- * lay, no-option; things put into a group or of a kind the scene does not let join, or heads grown
- * in a group that shows none, not-in-scene; past maxItems things in all, too-many; more heads
- * grown than are plain, no-heads. As it reads, it refuses a goal whose selection takes no thing
- * or a thing with no parts; most-parts over fewer than two groups, over a thing with no parts, or
- * with a tie; reach of a thing with no parts, with no bar, of a whole that no count of the thing
+ * lay, no-option; things put into a group or of a kind the scene does not let join, heads grown
+ * in a group that shows none, or things moved along no way it gives or of a thing it lacks,
+ * not-in-scene; past maxItems things in all, too-many; more heads grown than are plain, no-heads;
+ * more things moved than the group holds, none-left. As it reads, it refuses a goal whose
+ * selection takes no thing or a thing with no parts; most-parts over fewer than two groups, over a
+ * thing with no parts, or with a tie; reach of a thing with no parts, with no bar, of a whole that no count of the thing
  * makes, one or more, within maxItems things in all, on a scene that shows heads, or into a group
  * that would hold a kind too many; parts of a selection that takes a head, and most-parts over a
  * scene that shows heads; heads of a group that shows none, of a kind not its heads', with no bar,
  * or of a whole that heads of both kinds do not make; difference where a selection takes no thing
  * or a head, where the two share a thing, or where a does not outnumber b; most and fewest over
- * fewer than two groups, over a scene that shows heads, or with a tie; and, with a goal, options
- * none of which is the answer.
+ * fewer than two groups, over a scene that shows heads, or with a tie; a move the statement tells
+ * of more things than the group then holds, or of a kind too many for the group they join; same of
+ * two groups that hold as many, or that no way the scene gives makes as many — an odd difference
+ * to move, past maxItems things to add, or neither; and, with a goal, options none of which is the
+ * answer.
  */
 export function barsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -429,23 +609,37 @@ export function barsKind(limit: number, workLimit: number): Kind<Scene, State, M
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play,
 
-    // One thing of each pair the scene lets join, in its order, or one head grown; then each
-    // option, in its order.
+    // One thing of each pair the scene lets join, in its order, or one head grown; one thing of
+    // each kind along each way, as a tap on it and on the other row moves it; then each option,
+    // in its order.
     moves: (scene: Scene): readonly Move[] => [
       ...scene.adds.map((one): Move => ({ add: { to: one.to, thing: one.thing, count: 1 } })),
       ...(scene.grow
         ? [{ grow: { in: headsGroup(scene.groups)?.id ?? "", count: 1 } } satisfies Move]
         : []),
+      ...scene.ways.flatMap(({ from, to }) =>
+        (countsOf(scene, {}).find(([id]) => id === from)?.[1] ?? []).map(
+          ([thing]): Move => ({ move: { from, to, count: 1, thing } }),
+        ),
+      ),
       ...(scene.options ?? []).map((option): Move => ({ choose: option.id })),
     ],
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
-    // A wrong option chosen meets none.
+    // A wrong option chosen meets none. Under same, with none chosen, the two groups hold as many,
+    // whatever kinds were moved: the counts the fewest moves reach are one way among several.
     meets(scene: Scene, state: State): boolean {
       const chosen = chosenOf(scene, state);
       if (scene.answering !== null && chosen !== null) return chosen === scene.answering;
-      return scene.made !== null && sameCounts(countsOf(scene, state), scene.made);
+      if (scene.made === null) return false;
+      const counts = countsOf(scene, state);
+      const { goal } = scene;
+      if (goal?.asks === "same") return totalOf(counts, goal.a) === totalOf(counts, goal.b);
+      if (goal?.asks === "difference" || goal?.asks === "most" || goal?.asks === "fewest") {
+        return agrees(counts, scene.made, named(goal));
+      }
+      return sameCounts(counts, scene.made);
     },
 
     asks,

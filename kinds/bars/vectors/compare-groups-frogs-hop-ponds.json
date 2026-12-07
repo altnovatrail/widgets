@@ -1,0 +1,192 @@
+{
+  "description": "The task compare-groups-frogs-hop-ponds: ponds A, B and C of seven, six and five frogs; two frogs hop from A to C, so A holds 5, B 6 and C 7, and A has the fewest. The options are the task's, in its words: each pond, \"A and B\" and \"They all hold the same\"; the answer is A's ID. The frogs moved meet the goal with no option chosen.",
+  "scene": {
+    "bars": {
+      "things": {
+        "frog": {
+          "picture": "frog"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "pond",
+          "label": "A",
+          "items": {
+            "frog": 7
+          }
+        },
+        {
+          "id": "b",
+          "holder": "pond",
+          "label": "B",
+          "items": {
+            "frog": 6
+          }
+        },
+        {
+          "id": "c",
+          "holder": "pond",
+          "label": "C",
+          "items": {
+            "frog": 5
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "a",
+          "label": "A"
+        },
+        {
+          "id": "b",
+          "label": "B"
+        },
+        {
+          "id": "c",
+          "label": "C"
+        },
+        {
+          "id": "a-and-b",
+          "label": "A and B"
+        },
+        {
+          "id": "all-same",
+          "label": "They all hold the same"
+        }
+      ]
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "a",
+          "to": "c"
+        }
+      ]
+    },
+    "goal": {
+      "fewest": {
+        "after": [
+          {
+            "move": {
+              "from": "a",
+              "to": "c",
+              "count": 2
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "a": {
+          "frog": 7
+        },
+        "b": {
+          "frog": 6
+        },
+        "c": {
+          "frog": 5
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "frog": 7
+            },
+            "b": {
+              "frog": 6
+            },
+            "c": {
+              "frog": 5
+            }
+          },
+          "chosen": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "frog": 7
+            },
+            "b": {
+              "frog": 6
+            },
+            "c": {
+              "frog": 5
+            }
+          },
+          "chosen": "a"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "c",
+            "count": 2,
+            "thing": "frog"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "frog": 5
+            },
+            "b": {
+              "frog": 6
+            },
+            "c": {
+              "frog": 7
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "c",
+            "to": "a",
+            "count": 1,
+            "thing": "frog"
+          }
+        },
+        "refused": "not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["a"],
+    "asks": "parts",
+    "witness": {
+      "groups": ["a", "b", "c"],
+      "counts": [5, 6, 7]
+    }
+  }
+}

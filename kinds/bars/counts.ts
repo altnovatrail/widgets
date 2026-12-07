@@ -1,5 +1,5 @@
 // The counts of a state of bars: how many of each kind of thing each group holds now, heads by
-// their kinds, which the state carries where the scene plays add or grow; and the things as they
+// their kinds, which the state carries where the scene plays add, grow or move; and the things as they
 // then stand, each seen, behind a fence or a head over it, with the cells of the bar of the whole
 // it fills.
 import { isObject } from "../../cores/json.js";
@@ -34,11 +34,26 @@ export interface Standing {
 
 const byCodeUnits = (a: string, b: string): number => Number(a > b) - Number(a < b);
 
-/** The kinds a group holds, shows heads of or the scene lets join it, in the order of their IDs. */
+/** The kinds a group holds or the scene lets join it by add. */
+function heldOrAdded(scene: Scene, id: string): string[] {
+  const group = scene.groups.find((one) => one.id === id);
+  return [
+    ...(group?.items ?? []).map(([thing]) => thing),
+    ...scene.adds.filter((add) => add.to === id).map((add) => add.thing),
+  ];
+}
+
+/**
+ * The kinds a group holds, shows heads of or the scene lets join it, by add or from the group a
+ * way of move comes from, in the order of their IDs.
+ */
 function kindsOf(scene: Scene, group: Group): string[] {
-  const joining = scene.adds.filter((add) => add.to === group.id).map((add) => add.thing);
   const heads = group.heads === null ? [] : [group.heads.plain, group.heads.grown];
-  return [...new Set([...group.items.map(([id]) => id), ...heads, ...joining])].sort(byCodeUnits);
+  const moving = scene.ways
+    .filter((way) => way.to === group.id)
+    .flatMap((way) => heldOrAdded(scene, way.from));
+  const kinds = [...heldOrAdded(scene, group.id), ...heads, ...moving];
+  return [...new Set(kinds)].sort(byCodeUnits);
 }
 
 /** A count a state holds from outside, or undefined where it is no whole number from 0 to most. */
@@ -50,13 +65,13 @@ function countIn(kinds: unknown, id: string, most: number): number | undefined {
 }
 
 /**
- * The counts a state holds. A scene that plays neither add nor grow holds the counts it gives;
- * from outside, a count that is no whole number from 0 to maxItems counts as the scene gives it.
- * A group's heads are read by the grown kind's count, from 0 to the heads, the rest plain, on a
+ * The counts a state holds. A scene that plays none of add, grow and move holds the counts it
+ * gives; from outside, a count that is no whole number from 0 to maxItems counts as the scene gives
+ * it. A group's heads are read by the grown kind's count, from 0 to the heads, the rest plain, on a
  * scene that plays grow; none grown on another.
  */
 export function countsOf(scene: Scene, state: unknown): Counts {
-  const played = scene.adds.length > 0 || scene.grow;
+  const played = scene.adds.length > 0 || scene.grow || scene.ways.length > 0;
   const held: unknown = played && isObject(state) ? state.counts : undefined;
   return scene.groups.map((group) => {
     const given = new Map(group.items);
@@ -97,6 +112,43 @@ export function grownBy(counts: Counts, group: Group, count: number): Counts {
   if (heads === null) return counts;
   return added(added(counts, group.id, heads.grown, count), group.id, heads.plain, -count);
 }
+
+/**
+ * The counts with as many things gone from a group to another: of the kind where one is named, or
+ * else the last of the group's row, its kinds in the order of their IDs, so that the last kind
+ * goes first; a kind the other group lacks joins it in that order. Null where the group holds
+ * fewer.
+ */
+export function moved(
+  counts: Counts,
+  from: string,
+  to: string,
+  count: number,
+  thing: string | null,
+): Counts | null {
+  const leaving = new Map<string, number>();
+  let left = count;
+  for (const [id, n] of [...(counts.find(([group]) => group === from)?.[1] ?? [])].reverse()) {
+    if (thing !== null && id !== thing) continue;
+    const taken = Math.min(n, left);
+    if (taken > 0) leaving.set(id, taken);
+    left -= taken;
+  }
+  if (left > 0) return null;
+  return counts.map(([group, kinds]): readonly [string, Kinds] => {
+    if (group === from) {
+      return [group, kinds.map(([id, n]) => [id, n - (leaving.get(id) ?? 0)] as const)];
+    }
+    if (group !== to) return [group, kinds];
+    const joined = new Map(kinds);
+    for (const [id, n] of leaving) joined.set(id, (joined.get(id) ?? 0) + n);
+    return [group, [...joined].sort(([a], [b]) => byCodeUnits(a, b))];
+  });
+}
+
+/** How many things a group holds at the counts, of every kind. */
+export const totalOf = (counts: Counts, group: string): number =>
+  counts.find(([id]) => id === group)?.[1].reduce((n, [, count]) => n + count, 0) ?? 0;
 
 /** How many of a kind a group holds at the counts. */
 export const countIs = (counts: Counts, group: string, thing: string): number =>

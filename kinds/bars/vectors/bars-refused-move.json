@@ -1,0 +1,56 @@
+{
+  "description": "Two ways of move that are not a way and its way back: ducks may go from A to B and from A to C. Refused at the operation.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "items": {
+            "duck": 3
+          }
+        },
+        {
+          "id": "b",
+          "items": {
+            "duck": 2
+          }
+        },
+        {
+          "id": "c",
+          "items": {
+            "duck": 1
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "from": "a",
+          "to": "c"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/move",
+        "message": "one way, or one and its way back"
+      }
+    ]
+  }
+}

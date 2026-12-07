@@ -1,0 +1,103 @@
+{
+  "description": "The riddle of the lesson compare-groups, and its Шкатулка: six cups spread over the width and seven saucers close together under them, over two fifths of it; are there more cups or more saucers? The options are the brief's words, the answer the group of saucers. The line's set has no saucer: a button stands in for it under the thing's own ID.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cup": {
+          "picture": "cup"
+        },
+        "saucer": {
+          "picture": "button"
+        }
+      },
+      "groups": [
+        {
+          "id": "cups",
+          "items": {
+            "cup": 6
+          }
+        },
+        {
+          "id": "saucers",
+          "items": {
+            "saucer": 7
+          },
+          "span": "2/5"
+        }
+      ],
+      "rows": "spread",
+      "options": [
+        {
+          "id": "cups",
+          "label": "More cups"
+        },
+        {
+          "id": "saucers",
+          "label": "More saucers"
+        },
+        {
+          "id": "same",
+          "label": "The same"
+        }
+      ]
+    },
+    "goal": {
+      "most": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "cups"
+        },
+        "state": {
+          "chosen": "cups"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "same"
+        },
+        "state": {
+          "chosen": "same"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "saucers"
+        },
+        "state": {
+          "chosen": "saucers"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "saucers"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["saucers"],
+    "asks": "parts",
+    "witness": {
+      "groups": ["cups", "saucers"],
+      "counts": [6, 7]
+    }
+  }
+}
