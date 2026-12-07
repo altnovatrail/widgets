@@ -1,0 +1,123 @@
+{
+  "description": "Guesses on a hand of 10 and two hidden coins alike that make 14, a strip of 5, 2 and 1, the options 1, 2 and 5: a guess replaces the one before and lets itself go, an option chosen answers before the guess, a guess refused of a kind the strip lacks and of no number, take not the scene's; the value 2, counting up from 10 to 14.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "hand",
+          "coins": [10, "?", "?"]
+        }
+      ],
+      "strip": [5, 2, 1]
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      }
+    ],
+    "moves": ["guess", "choose"],
+    "goal": {
+      "coins": {
+        "ask": "missing",
+        "total": 14
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "guess": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "guess": 5
+        },
+        "state": {
+          "guess": 5,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "guess": 2
+        },
+        "state": {
+          "guess": 2,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "guess": 2
+        },
+        "state": {
+          "guess": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "guess": null,
+          "chosen": "2"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "guess": 1
+        },
+        "state": {
+          "guess": 1,
+          "chosen": "2"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "guess": 10
+        },
+        "refused": "not-in-strip"
+      },
+      {
+        "move": {
+          "guess": "2"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "take": "A.1"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "counting": [10, 11, 12, 13, 14]
+    }
+  }
+}

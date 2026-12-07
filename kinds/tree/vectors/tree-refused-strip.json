@@ -1,0 +1,34 @@
+{
+  "description": "A strip and coins the kind refuses, with every error at its place: a coin of 4 beside a hidden coin, a strip that names 5 twice and a coin of 3.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "hand",
+          "coins": [5, "?", 4]
+        }
+      ],
+      "strip": [5, 5, 3]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/coins/holders/0/coins/2",
+        "message": "a coin's value, one of 1, 2, 5, 10, 20, or ? where hidden"
+      },
+      {
+        "path": "/coins/strip/1",
+        "message": "a kind of coin once"
+      },
+      {
+        "path": "/coins/strip/2",
+        "message": "a coin's value, one of 1, 2, 5, 10, 20"
+      }
+    ]
+  }
+}

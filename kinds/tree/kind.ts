@@ -8,8 +8,9 @@
 // there are, the statement's rules kept, read off the scene whatever a move reaches, met where the
 // option chosen is that number; the one way a picture misses, read off it too, met where the option
 // chosen shows that way; or the tree grown whole, the fewest taps that grow it. In the mode of
-// coins a tap on a coin takes one of its value to Pip's tray, take, and the goal asks the fewest
-// coins that pay a price exactly, the fewest taps the search finds.
+// coins a tap on a coin or a kind of the strip takes one of its value to Pip's tray, take, and a tap
+// on a kind puts its value on the hidden coins, guess; the goal asks the fewest coins that pay a
+// price exactly, the fewest taps the search finds, or the hidden coins' value, read off the scene.
 import { isObject, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
@@ -17,7 +18,11 @@ import {
   type Coins,
   coinAt,
   countOf,
+  HIDDEN,
+  hiddenValue,
+  kindAt,
   paidBy,
+  STRIP,
   type Taken,
   takeable,
   takenCount,
@@ -36,10 +41,11 @@ import {
 } from "./scene.js";
 
 /**
- * A scene of tree as the kind reads it, with the count of ways its goal asks, or the leaf of the
- * one way its picture misses, and the witness that shows it; and, where the scene lays options,
- * the one that answers — whose ID is the count, or whose picture shows the way missing. Null each
- * where the goal asks neither, the option where the scene lays none.
+ * A scene of tree as the kind reads it, with the count of ways its goal asks, or the hidden coins'
+ * value, or the leaf of the one way its picture misses, and the witness that shows it; and, where
+ * the scene lays options, the one that answers — whose ID is the count or the value, or whose
+ * picture shows the way missing. Null each where the goal asks none, the option where the scene
+ * lays none.
  */
 export type Scene = SceneRead & {
   readonly count: number | null;
@@ -99,24 +105,28 @@ function missingOf(
 
 /**
  * The nodes grown, sorted by UTF-16 code units, where the scene plays grow or grow-all; the order
- * the tree is laid in, where it plays grow-all; the option chosen, by its ID, or null, where it
+ * the tree is laid in, where it plays grow-all; the coins taken, where it plays take; the value on
+ * the hidden coins, or null, where it plays guess; the option chosen, by its ID, or null, where it
  * plays choose.
  */
 export type State = {
   readonly grown?: readonly string[];
   readonly order?: Order;
   readonly taken?: { readonly [holder: string]: readonly number[] };
+  readonly guess?: number | null;
   readonly chosen?: string | null;
 };
 
 /**
  * A tap on a node, by its ID; every node of one group grown in an order, the scene's where it
- * names none; a tap on a coin, by its part; or a tap on an option, by its ID.
+ * names none; a tap on a coin or a kind of the strip, by its part; a value put on the hidden coins;
+ * or a tap on an option, by its ID.
  */
 export type Move =
   | { readonly grow: string }
   | { readonly "grow-all": { readonly order?: Order } }
   | { readonly take: string }
+  | { readonly guess: number }
   | { readonly choose: string };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
@@ -226,14 +236,19 @@ function growAll(scene: SceneRead, state: State, value: unknown): Played<State> 
   return { ok: true, state: stateOf(scene, order as Order, new Set(all), chosenOf(scene, state)) };
 }
 
-/** A state of coins: the coins taken where the scene plays take, the option where it plays choose. */
+/**
+ * A state of coins: the coins taken where the scene plays take, the guess where it plays guess, the
+ * option where it plays choose.
+ */
 const coinsStateOf = (
   scene: SceneRead,
   coins: Coins,
   taken: Taken,
+  guessed: number | null,
   chosen: string | null,
 ): State => ({
   ...(scene.take ? { taken: takenJson(coins, taken) } : {}),
+  ...(scene.guess ? { guess: guessed } : {}),
   ...(scene.choose ? { chosen } : {}),
 });
 
@@ -241,23 +256,102 @@ const coinsStateOf = (
 const takenIn = (coins: Coins, state: State): Taken =>
   takenOf(coins, isObject(state) ? state.taken : undefined);
 
+/** The value a state puts on the hidden coins; one the strip lacks, or a scene with no guess, none. */
+function guessOf(scene: SceneRead, state: State): number | null {
+  const value: unknown = isObject(state) ? state.guess : undefined;
+  return scene.guess && typeof value === "number" && scene.coins?.strip?.includes(value) === true
+    ? value
+    : null;
+}
+
+/** A state of coins the same but for the coins taken, or the guess. */
+const coinsNext = (
+  scene: SceneRead,
+  coins: Coins,
+  state: State,
+  next: { readonly taken?: Taken; readonly guessed?: number | null },
+): Played<State> => ({
+  ok: true,
+  state: coinsStateOf(
+    scene,
+    coins,
+    next.taken ?? takenIn(coins, state),
+    next.guessed === undefined ? guessOf(scene, state) : next.guessed,
+    chosenOf(scene, state),
+  ),
+});
+
 /**
- * One coin of a value taken from its holder to the tray, by a tap on any coin of that value there.
- * Refused where the part is no coin of a holder, no-part; where every coin of its value in its
- * holder is taken, taken; and where the tray's slots are all full, full.
+ * One coin of a value taken to the tray: from its holder, by a tap on any coin of that value there,
+ * or from the strip, by a tap on its kind. Refused where the part is no coin of a holder and no
+ * kind of the strip, no-part; where the coin is hidden, hidden; where every coin of its value in
+ * its holder is taken, taken; and where the tray's slots are all full, full.
  */
 function take(scene: SceneRead, state: State, part: unknown): Played<State> {
   const coins = scene.coins;
   if (!scene.take || coins === null) return refuse("op-not-in-scene");
   if (typeof part !== "string") return refuse("not-a-move");
+  const kind = kindAt(coins, part);
   const coin = coinAt(coins, part);
-  if (coin === null) return refuse("no-part");
+  if (coin === null && kind === null) return refuse("no-part");
+  if (coin?.value === HIDDEN) return refuse("hidden");
   const taken = takenIn(coins, state);
-  const list = taken.get(coin.holder.id) ?? [];
-  if (countOf(list, coin.value) >= countOf(coin.holder.coins, coin.value)) return refuse("taken");
+  const from = coin === null ? STRIP : coin.holder.id;
+  const value = (coin === null ? kind : coin.value) as number;
+  const list = taken.get(from) ?? [];
+  if (coin !== null && countOf(list, value) >= countOf(coin.holder.coins, value)) {
+    return refuse("taken");
+  }
   if (coins.tray !== null && takenCount(taken) >= coins.tray) return refuse("full");
-  const next = new Map(taken).set(coin.holder.id, [...list, coin.value].sort(biggestFirst));
-  return { ok: true, state: coinsStateOf(scene, coins, next, chosenOf(scene, state)) };
+  const next = new Map(taken).set(from, [...list, value].sort(biggestFirst));
+  return coinsNext(scene, coins, state, { taken: next });
+}
+
+/**
+ * A kind of the strip put on every hidden coin, the guess before let go; the kind on them already
+ * let go, as an option chosen is. Refused where the value is no kind of the strip, not-in-strip.
+ */
+function guess(scene: SceneRead, state: State, value: unknown): Played<State> {
+  const coins = scene.coins;
+  if (!scene.guess || coins === null) return refuse("op-not-in-scene");
+  if (typeof value !== "number") return refuse("not-a-move");
+  if (coins.strip?.includes(value) !== true) return refuse("not-in-strip");
+  return coinsNext(scene, coins, state, {
+    guessed: guessOf(scene, state) === value ? null : value,
+  });
+}
+
+/**
+ * A scene whose goal asks the hidden coins' value: the value, read off the scene, its witness the
+ * counting up from what the coins shown are worth to the money, and the option whose ID is the
+ * value. Refused where no value alike makes the money, where the scene plays guess and the strip
+ * lacks the value, and where it lays options none of which is the value.
+ */
+function hiddenOf(scene: SceneRead, coins: Coins, money: number): Read<Scene> {
+  const found = hiddenValue(coins, money);
+  if (found === null) {
+    const message = `hidden coins alike, each a coin's value, that make ${money} with the coins shown`;
+    return { ok: false, errors: [{ path: "/goal/coins", message }] };
+  }
+  const errors: SceneError[] = [];
+  if (scene.guess && coins.strip?.includes(found.value) !== true) {
+    errors.push({ path: "/coins/strip", message: "the hidden coins' value among the kinds" });
+  }
+  const answering = scene.options?.find((option) => option.id === String(found.value)) ?? null;
+  if (scene.options !== null && answering === null) {
+    errors.push({ path: "/options", message: "an option whose ID is the value, in figures" });
+  }
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    scene: {
+      ...scene,
+      count: found.value,
+      missing: null,
+      witness: { counting: [...found.counting] },
+      answering: answering?.id ?? null,
+    },
+  };
 }
 
 function play(scene: SceneRead, state: State, played: Move): Played<State> {
@@ -266,6 +360,7 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
   if (Object.hasOwn(m, "grow")) return grow(scene, state, m.grow);
   if (Object.hasOwn(m, "grow-all")) return growAll(scene, state, m["grow-all"]);
   if (Object.hasOwn(m, "take")) return take(scene, state, m.take);
+  if (Object.hasOwn(m, "guess")) return guess(scene, state, m.guess);
   if (!Object.hasOwn(m, "choose")) return refuse("not-a-move");
   if (!scene.choose) return refuse("op-not-in-scene");
   if (typeof m.choose !== "string") return refuse("not-a-move");
@@ -274,9 +369,10 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
   }
   const chosen = chosenOf(scene, state) === m.choose ? null : m.choose;
   if (scene.coins !== null) {
+    const coins = scene.coins;
     return {
       ok: true,
-      state: coinsStateOf(scene, scene.coins, takenIn(scene.coins, state), chosen),
+      state: coinsStateOf(scene, coins, takenIn(coins, state), guessOf(scene, state), chosen),
     };
   }
   const { order, grown } = positionOf(scene, state);
@@ -289,11 +385,13 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
  * not laid, no-node; one grown already, grown; a leaf, with nothing to grow, leaf; every node grown
  * where the tree in that order stands grown already, grown; an order the kind lacks, no-order; a
  * tap on an option the scene does not lay, no-option; of coins, a part that is no coin of a
- * holder, no-part, a value every coin of which in its holder is taken, taken, and a tap with the
- * tray full, full. As it reads, beyond the scene's own refusals,
- * it refuses a count with options none of which is the count; and, of the way missing, a way shown
- * that the tree does not count, ways shown that miss none or more than one, and options none or two
- * of which show the way missing.
+ * holder and no kind of the strip, no-part, a hidden coin, hidden, a value every coin of which in
+ * its holder is taken, taken, a tap with the tray full, full, and a guess the strip lacks,
+ * not-in-strip. As it reads, beyond the scene's own refusals, it refuses a count with options none
+ * of which is the count; of the way missing, a way shown that the tree does not count, ways shown
+ * that miss none or more than one, and options none or two of which show the way missing; and of
+ * the hidden coins, a money no value alike makes with the coins shown, a strip a guess cannot give
+ * it from, and options none of which is the value.
  */
 export function treeKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -306,6 +404,9 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       const scene = read.scene;
       const none = { count: null, missing: null, witness: null, answering: null };
       const goal = scene.goal;
+      if (goal?.coins === "missing" && scene.coins !== null) {
+        return hiddenOf(scene, scene.coins, goal.price);
+      }
       if (goal === null || goal.coins !== undefined || goal.ways === "grown") {
         return { ok: true, scene: { ...scene, ...none } };
       }
@@ -336,21 +437,27 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
     start: (scene: Scene): State =>
       scene.coins === null
         ? stateOf(scene, scene.order, new Set(scene.grown), null)
-        : coinsStateOf(scene, scene.coins, new Map(), null),
+        : coinsStateOf(scene, scene.coins, new Map(), null, null),
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play,
 
     // Each node laid and not grown, with children to grow, top to bottom; then every node grown in
     // each order that changes the tree; then each option. Of coins, each holder in the scene's
-    // order, each value not all taken, biggest first, by its first coin; then each option.
+    // order, each value not all taken, biggest first, by its first coin, then each kind of the
+    // strip, taken or guessed; then each option.
     moves(scene: Scene, state: State): readonly Move[] {
       const options = (scene.choose ? (scene.options ?? []) : []).map(
         (option): Move => ({ choose: option.id }),
       );
       if (scene.coins !== null) {
         const parts = scene.take ? takeable(scene.coins, takenIn(scene.coins, state)) : [];
-        return [...parts.map((part): Move => ({ take: part })), ...options];
+        const guesses = scene.guess ? (scene.coins.strip ?? []) : [];
+        return [
+          ...parts.map((part): Move => ({ take: part })),
+          ...guesses.map((value): Move => ({ guess: value })),
+          ...options,
+        ];
       }
       const { order, grown } = positionOf(scene, state);
       const nodes = scene.grow
@@ -374,6 +481,12 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
     hasGoal: (scene: Scene) => scene.goal !== null,
 
     meets(scene: Scene, state: State): boolean {
+      // The option chosen is the learner's answer, a guess only a value tried on the coins: it
+      // answers where no option is chosen.
+      if (scene.goal?.coins === "missing") {
+        const chosen = chosenOf(scene, state);
+        return chosen === null ? guessOf(scene, state) === scene.count : chosen === scene.answering;
+      }
       if (scene.goal?.coins !== undefined && scene.coins !== null) {
         return paidBy(takenIn(scene.coins, state)) === scene.goal.price;
       }

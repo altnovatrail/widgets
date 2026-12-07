@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R204.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R205.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4634,3 +4634,27 @@
 - a handle `choose` that takes the option's part, `option-5` — the kind's move names the option by its ID, as the brief's `choose {option}`.
 
 — *Consequence:* `kinds/bars/bars.handles.json`; `drawing/bars/handles.ts`; `drawing/bars/showings.ts`; `drawing/bars/layout.ts`; `drawing/panelDrawing.ts`; `drawing/bars/barsDrawing.ts`; `drawing/bars/widget.ts`; `drawing/bars/sample.ts`; `drawing/bars/text.ts`; `drawing/bars/style.css`; their tests, `drawing/bars/showings.test.ts`, `drawing/bars/handles.test.ts`, `drawing/bars/sample.test.ts`, `drawing/bars/widget.test.ts` and `kinds/bars/kind.test.ts`; `template/bars-legs.engines.test.ts`; `docs/architecture.md`.
+
+## The strip, the hidden coin, `guess` and `missing` of `tree`
+
+**R204. The strip of `tree`'s coins is `coins.strip`, 1 to 5 kinds each once, beside which the holders are optional; `{"take": "strip-2"}` takes a coin of a kind as often as the tray holds, the state naming `"strip"` after the holders, and a strip played by `take` needs the tray. A hidden coin is `"?"` among a holder's coins, which `take` refuses, `hidden`. `{"guess": 2}` puts a kind of the strip on every hidden coin, a tap on the kind already on them letting it go, refused `not-in-strip`; a scene plays it only beside a strip and a hidden coin, and never beside `take`. `{"coins": {"ask": "missing", "good": …}}`, or a `total` in place of the good, is the hidden coins' value read off the scene, the key `value`, its witness the counting up from the coins shown to the money, met where the option chosen is it or, with none chosen, the guess, and stands only where a hidden coin is and the scene plays `guess` or `choose`. Schema 1.5.**
+
+- **The tray required beside the strip's `take`.** A strip gives coins without end, and the tray is what bounds a payment; with no tray the graph has no end, so the reading refuses it rather than leaving it to the search's limit.
+- **`take` or `guess`.** The brief makes a tap on a kind of the strip `take` where the scene plays it and `guess` where it plays that; a scene playing both would make one tap two moves, and no task of the topic takes coins and guesses a hidden one.
+- **A guess let go.** A tap on the kind already on the hidden coins lets it go, as a tap on the option chosen does, so every move changes the state and undo has a step to take back.
+- **`no-hidden` at reading.** A scene that plays `guess` with no hidden coin would refuse its every guess; the reading refuses it, as `choose` with no options, and the brief's refusal stays no move's.
+- **The money of `missing`.** The brief names `total` or `good`; a `price` stays `fewest`'s and a `total` `missing`'s, so a goal reads one way. The hidden coins are all alike, as the topic's tasks say of two, and a money that makes them no coin's value is refused as a count no option answers is.
+
+— *Why:* spec's brief of the lesson on coins sets out the strip, the hidden coin, `guess` and its refusals, and the goal of the missing value read off the scene, met where the guess is it or, with no guess, the option chosen; it leaves open which answers where both stand, what bounds the strip's coins, a tap on a strip that both moves would play, a guess of the kind already put, where `no-hidden` stands and how a goal of `missing` names its money. The topic's tasks give a strip with no holder — "as many coins of each kind as you like", "many coins of 2 and 5" — and hidden coins in a hand and a purse with a good or a total; a Сам's task answers by an option, which a guess must not undo when the child tried a value on the coin first and tapped the number after, and so the option chosen answers before the guess. A goal no move can meet would let a scene prove its key and leave the child no way to finish, so `missing` needs `guess` or `choose`.
+
+— *Rejected:*
+- the strip's coins bounded by the search's limit of states, with no tray — a scene the build proves only by running out, and a panel whose tray the brief draws anyway;
+- the holders required beside a strip — a holder of no coins, or an empty frame, for the tasks with a strip alone;
+- `take` and `guess` together, the drawing telling the taps apart — one tap two moves, with no task to ask it;
+- a guess of the kind already on the coins refused or kept — a refusal the child sees as a dead tap, or a move that changes nothing in the graph;
+- `no-hidden` as a move's refusal — a scene whose every guess is refused;
+- the guess answering before the option chosen — a wrong value tried on the coin would undo the right number tapped after it;
+- `missing` on a scene that plays neither `guess` nor `choose` — a key proved that no state meets;
+- hidden coins of their own values, each guessed apart — no task of the topic has two unlike hidden coins, and one guess for all is the brief's.
+
+— *Consequence:* `kinds/tree/`; `docs/architecture.md`; `run/QUESTIONS.md`.

@@ -11,13 +11,16 @@
 // missing, a road's place the scene lacks, two roads between the same two places, a thing no road
 // reaches, the end at the start, the place to pass at either, a map whose tree passes the leaves
 // or the places of a walk the panel lays; of coins, two holders or two goods of one ID, a goal's
-// good the scene lacks, an option that names things — may still match it.
+// good the scene lacks, an option that names things, a money no value of the hidden coins alike
+// makes with the coins shown, a strip a guess cannot give that value from, options none of which is
+// it — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, lookForm, lookForms, maxIdLength, maxName, pictures } from "../line/things.js";
 import {
   coinAskNames,
   coinValues,
+  HIDDEN,
   holderLooks,
   holderPattern,
   maxCoins,
@@ -28,6 +31,7 @@ import {
   maxPrice,
   maxTray,
   reservedHolders,
+  STRIP,
 } from "./coins.js";
 import { maxPlaceId, maxRoads, maxRoute } from "./roads.js";
 import { ends, maxRules, ofIs, placeIs } from "./rules.js";
@@ -54,7 +58,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.4";
+export const version = "1.5";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -215,6 +219,59 @@ const coinValue: Schema = {
   enum: [...coinValues].reverse(),
 };
 
+/**
+ * An object of the members named, each by its name alone but those given what they must hold,
+ * which it requires; closed at its place, as the format's schemas keep a member's object.
+ */
+const closed = (
+  description: string,
+  names: readonly string[],
+  held: { readonly [name: string]: Schema },
+): Schema => ({
+  description,
+  properties: Object.fromEntries(
+    names.map((name) => [name, held[name] ?? { description: `${name}.` }]),
+  ),
+  required: Object.keys(held),
+  unevaluatedProperties: false,
+});
+
+/** A scene whose member coins holds what is given. */
+const coinsHolding = (description: string, held: { readonly [name: string]: Schema }): Schema => ({
+  description,
+  properties: { coins: closed(description, ["holders", "goods", "strip", "tray"], held) },
+  required: ["coins"],
+});
+
+/** A scene with a goal of coins that asks what is given. */
+const asking = (description: string, ask: string): Schema => ({
+  description,
+  properties: {
+    goal: closed(`${ask}.`, ["coins"], {
+      coins: closed(`${ask}.`, ["ask", "good", "price", "total"], {
+        ask: { description: `${ask}.`, const: ask },
+      }),
+    }),
+  },
+  required: ["goal"],
+});
+
+/** A scene of coins one of whose holders has a hidden coin. */
+const hiddenHeld = coinsHolding("A holder with a hidden coin.", {
+  holders: {
+    description: "With a hidden coin.",
+    contains: closed("A holder with a hidden coin.", ["id", "look", "label", "coins"], {
+      coins: {
+        description: "With a hidden coin.",
+        contains: { description: "A hidden coin.", const: HIDDEN },
+      },
+    }),
+  },
+});
+
+/** A scene of coins with a strip. */
+const stripped = coinsHolding("A scene with a strip.", { strip: { description: "strip." } });
+
 /** A holder of coins, at most as many as its look holds. */
 const holderSchema: Schema = {
   description: "A holder of coins: its ID, its look, its label and its coins.",
@@ -227,9 +284,12 @@ const holderSchema: Schema = {
     },
     label: label("The words above the holder, in the module's language; none where left out."),
     coins: {
-      description: `Its coins' values in the order they lie, a coin the part "<holder>.<place>", from 1; at most ${maxCoinsIn.hand} in a hand, ${maxCoinsIn.piggy} in a piggy bank, ${maxCoins} in a purse or with no frame.`,
+      description: `Its coins in the order they lie, a coin the part "<holder>.<place>", from 1; at most ${maxCoinsIn.hand} in a hand, ${maxCoinsIn.piggy} in a piggy bank, ${maxCoins} in a purse or with no frame.`,
       type: "array",
-      items: coinValue,
+      items: {
+        description: `A coin's value, a disc with its number, or "${HIDDEN}", a hidden coin, a "${HIDDEN}" in a dashed ring.`,
+        enum: [...[...coinValues].reverse(), HIDDEN],
+      },
       minItems: 1,
       maxItems: maxCoins,
     },
@@ -254,11 +314,11 @@ const holderSchema: Schema = {
 /** The mode of coins. */
 const coinsSchema: Schema = {
   description:
-    "In place of the things and their choices, the mode of coins: the holders of coins, the goods on the shelf with their prices, and Pip's tray, where the coins taken lie, biggest first.",
+    "In place of the things and their choices, the mode of coins: the holders of coins, the goods on the shelf with their prices, the strip of coin kinds, and Pip's tray, where the coins taken lie, biggest first; the holders or the strip, one at least.",
   type: "object",
   properties: {
     holders: {
-      description: `The holders, 1 to ${maxHolders}, each by an ID of its own, side by side.`,
+      description: `The holders, 1 to ${maxHolders}, each by an ID of its own, side by side; none where left out, the strip alone giving coins.`,
       type: "array",
       items: holderSchema,
       minItems: 1,
@@ -285,14 +345,22 @@ const coinsSchema: Schema = {
       },
       maxItems: maxGoods,
     },
+    strip: {
+      description: `The strip of coin kinds, each once, in the order they lie, a kind the part "${STRIP}-<value>": as many coins of each as a payment needs, where the scene plays take, and the values a guess puts on the hidden coins, where it plays guess; none where left out.`,
+      type: "array",
+      items: coinValue,
+      minItems: 1,
+      maxItems: coinValues.length,
+      uniqueItems: true,
+    },
     tray: {
-      description: `The slots of Pip's tray, 1 to ${maxTray}, the most coins a payment may hold, the parts "tray" and "tray.1" …; none where left out, the coins taken shown by the rings they leave.`,
+      description: `The slots of Pip's tray, 1 to ${maxTray}, the most coins a payment may hold, the parts "tray" and "tray.1" …; none where left out, the coins taken shown by the rings they leave. Where take plays the strip, required: it alone bounds the coins the strip gives.`,
       type: "integer",
       minimum: 1,
       maximum: maxTray,
     },
   },
-  required: ["holders"],
+  anyOf: [naming("The holders.", ["holders"]), naming("The strip.", ["strip"])],
   unevaluatedProperties: false,
 };
 
@@ -328,7 +396,7 @@ export function treeSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind tree",
     description:
-      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two or three of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, goods with their prices and Pip's tray, a tap taking a coin to the tray, and the goal of the fewest coins that pay a price exactly. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a move and a state of the kind, and the form of a scene's key.",
+      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two or three of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, some hidden, goods with their prices, the strip of coin kinds and Pip's tray, a tap taking a coin to the tray or putting a kind on the hidden coins, and the goal of the fewest coins that pay a price exactly or of the hidden coins' value. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; a kind of the strip \"strip-5\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a kind's part, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       things: {
@@ -451,7 +519,7 @@ export function treeSchema(): Schema {
       coins: coinsSchema,
       moves: {
         description:
-          "What a tap plays: grow, a tap on a node laid lays its children; grow-all, only with from, every node grown in an order, as a fork's option lays the tree; take, only with coins, a tap on a coin takes one of its value to the tray; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
+          "What a tap plays: grow, a tap on a node laid lays its children; grow-all, only with from, every node grown in an order, as a fork's option lays the tree; take, only with coins, a tap on a coin or a kind of the strip takes one of its value to the tray; guess, only with a strip and a hidden coin, never beside take, a tap on a kind of the strip puts its value on every hidden coin; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
         type: "array",
         items: { description: "A move.", enum: [...moveNames] },
         minItems: 1,
@@ -460,16 +528,17 @@ export function treeSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one: of ways, how many ways there are, read off the scene, met where the option chosen is the count, or the tree grown whole, the fewest taps that grow it; of coins, the fewest coins that pay a price exactly.",
+          "The goal, one: of ways, how many ways there are, read off the scene, met where the option chosen is the count, or the tree grown whole, the fewest taps that grow it; of coins, the fewest coins that pay a price exactly, or the hidden coins' value.",
         type: "object",
         properties: {
           coins: {
-            description: "What the goal asks of the coins: the price, a good's or its own, one.",
+            description:
+              "What the goal asks of the coins, and the money: a good's price, or of fewest a price of its own, of missing a total, one.",
             type: "object",
             properties: {
               ask: {
                 description:
-                  "fewest, the fewest coins from the holders that pay the price exactly, the fewest taps by the search, met where the tray's money is the price; only where the scene plays take.",
+                  "fewest, the fewest coins from the holders and the strip that pay the price exactly, the fewest taps by the search, met where the tray's money is the price, only where the scene plays take; missing, the value of the hidden coins, all alike, that makes the money with the coins shown, read off the scene, met where the option chosen is it or, with none chosen, where the guess is it, only where a holder has a hidden coin and the scene plays guess or choose.",
                 enum: [...coinAskNames],
               },
               good: {
@@ -478,10 +547,23 @@ export function treeSchema(): Schema {
                 pattern: idPattern.source,
                 maxLength: maxIdLength,
               },
-              price: price("The price, where the goal names no good."),
+              price: price("With fewest, the price, where the goal names no good."),
+              total: price("With missing, what all the coins make, where the goal names no good."),
             },
             required: ["ask"],
-            oneOf: [naming("The good.", ["good"]), naming("The price.", ["price"])],
+            oneOf: [
+              naming("The good.", ["good"]),
+              naming("The price.", ["price"]),
+              naming("The total.", ["total"]),
+            ],
+            if: {
+              description: "missing.",
+              properties: { ask: { description: "missing.", const: "missing" } },
+              required: ["ask"],
+            },
+            // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+            then: { description: "No price.", not: naming("The price.", ["price"]) },
+            else: { description: "No total.", not: naming("The total.", ["total"]) },
             unevaluatedProperties: false,
           },
           ways: {
@@ -569,18 +651,49 @@ export function treeSchema(): Schema {
         then: naming("Things.", ["things"]),
       },
       {
-        description:
-          "A goal of coins only beside coins, the fewest only where the scene plays take.",
+        description: "A goal of coins only beside coins.",
         if: {
           description: "A goal of coins.",
           properties: { goal: { ...naming("Of coins.", ["coins"]), unevaluatedProperties: false } },
           required: ["goal"],
         },
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: naming("Coins.", ["coins"]),
+      },
+      {
+        description: "fewest only where the scene plays take.",
+        if: asking("A goal of the fewest coins.", "fewest"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: playing("A scene that plays take.", ["take"]),
+      },
+      {
+        description:
+          "missing only where a holder has a hidden coin and the scene plays guess or choose, which answer it.",
+        if: asking("A goal of the hidden coins' value.", "missing"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
         then: {
-          description: "Coins, and take played.",
-          allOf: [naming("Coins.", ["coins"]), playing("A scene that plays take.", ["take"])],
+          description: "A hidden coin, and guess or choose played.",
+          allOf: [hiddenHeld, playing("A scene that plays guess or choose.", ["guess", "choose"])],
         },
+      },
+      {
+        description: "guess only beside a strip and a hidden coin, and never beside take.",
+        if: playing("A scene that plays guess.", ["guess"]),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "A strip and a hidden coin, and no take.",
+          allOf: [stripped, hiddenHeld],
+          not: playing("A scene that plays take.", ["take"]),
+        },
+      },
+      {
+        description: "The tray, where take plays the strip.",
+        if: {
+          description: "A strip, and take played.",
+          allOf: [stripped, playing("A scene that plays take.", ["take"])],
+        },
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: coinsHolding("The tray.", { tray: { description: "tray." } }),
       },
       {
         description: "A goal of ways only beside things.",
@@ -758,16 +871,37 @@ export function treeSchema(): Schema {
           pattern: `^(${reservedHolders.join("|")})\\.`,
         },
       },
+      "kind-part": {
+        description: `A kind's part on the strip: "${STRIP}-" and its value.`,
+        type: "string",
+        pattern: `^${STRIP}-(${[...coinValues].reverse().join("|")})$`,
+        maxLength: STRIP.length + 3,
+      },
       move: {
         description:
-          "A tap on a node, which grows it; every node of one group grown in an order; a tap on a coin, which takes one of its value; or a tap on an option, which chooses it.",
+          "A tap on a node, which grows it; every node of one group grown in an order; a tap on a coin or a kind of the strip, which takes one of its value; a kind put on the hidden coins; or a tap on an option, which chooses it.",
         oneOf: [
           {
             description:
-              "A tap on a coin of a holder: one coin of its value is taken from the holder to the tray.",
+              "A tap on a coin of a holder, or on a kind of the strip: one coin of its value is taken to the tray.",
             type: "object",
-            properties: { take: ref("The coin, by its part.", "coin-part") },
+            properties: {
+              take: {
+                description: "The coin, or the kind, by its part.",
+                anyOf: [
+                  ref("A coin of a holder.", "coin-part"),
+                  ref("A kind of the strip.", "kind-part"),
+                ],
+              },
+            },
             required: ["take"],
+          },
+          {
+            description:
+              "A tap on a kind of the strip: its value is put on every hidden coin, and the guess before let go; the kind on them already let go.",
+            type: "object",
+            properties: { guess: coinValue },
+            required: ["guess"],
           },
           {
             description: "A tap on a node laid and not grown: its children are laid.",
@@ -820,9 +954,12 @@ export function treeSchema(): Schema {
           order: orderSchema("On a scene that plays grow-all, the order the tree is laid in."),
           taken: {
             description:
-              "On a scene that plays take, the coins taken, by their holder's ID in the scene's order, a holder with none left out, each list biggest first, so that one payment in any order of taps is one JSON.",
+              "On a scene that plays take, the coins taken, by their holder's ID in the scene's order, then the strip's, a holder with none left out, each list biggest first, so that one payment in any order of taps is one JSON.",
             type: "object",
-            propertyNames: ref("A holder.", "holder-id"),
+            propertyNames: {
+              description: "A holder, or the strip.",
+              anyOf: [ref("A holder.", "holder-id"), { description: "The strip.", const: STRIP }],
+            },
             additionalProperties: {
               description: "The values taken from the holder, biggest first.",
               type: "array",
@@ -830,6 +967,10 @@ export function treeSchema(): Schema {
               minItems: 1,
               maxItems: maxCoins,
             },
+          },
+          guess: {
+            description: "On a scene that plays guess, the value on the hidden coins, or null.",
+            anyOf: [coinValue, { description: "None.", type: "null" }],
           },
           chosen: {
             description: "On a scene that plays choose, the option chosen, or null where none is.",

@@ -19,7 +19,7 @@ import {
   readLook,
   type Shape,
 } from "../line/things.js";
-import { type Coins, type CoinsGoal, readCoins, readCoinsGoal } from "./coins.js";
+import { type Coins, type CoinsGoal, hasHidden, readCoins, readCoinsGoal } from "./coins.js";
 import {
   type Missed,
   maxRoute,
@@ -72,9 +72,9 @@ export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /**
  * What a tap may play: grow a node, grow every node in an order, or choose an option; of coins,
- * take a coin to the tray.
+ * take a coin to the tray, or guess the value of the hidden coins.
  */
-export const moveNames = ["grow", "grow-all", "choose", "take"] as const;
+export const moveNames = ["grow", "grow-all", "choose", "take", "guess"] as const;
 export type MoveName = (typeof moveNames)[number];
 
 /** What a goal of ways asks: how many ways there are, the tree grown whole, or the way missing. */
@@ -173,6 +173,7 @@ export interface Scene {
   readonly growAll: boolean;
   readonly choose: boolean;
   readonly take: boolean;
+  readonly guess: boolean;
   /** The mode of coins, null where the scene has the ways' choices. */
   readonly coins: Coins | null;
   readonly goal: Goal | null;
@@ -712,8 +713,10 @@ export function readScene(input: unknown): Read<Scene> {
   const options = root.options === undefined ? null : readOptions(root.options, errors, things);
   const moves = readMoves(root.moves, errors);
   const goal = root.goal === undefined ? null : readGoal(root.goal, errors, null);
-  if (moves?.has("take") === true) {
-    errors.push({ path: "/moves", message: "take only where the scene has coins" });
+  for (const name of ["take", "guess"] as const) {
+    if (moves?.has(name) === true) {
+      errors.push({ path: "/moves", message: `${name} only where the scene has coins` });
+    }
   }
   if (roads && goal?.ways === "missing") {
     errors.push({ path: "/goal/ways/ask", message: "missing only beside the levels or one group" });
@@ -760,6 +763,7 @@ export function readScene(input: unknown): Read<Scene> {
       growAll: moves.has("grow-all"),
       choose: moves.has("choose"),
       take: false,
+      guess: false,
       coins: null,
       goal,
     },
@@ -770,10 +774,49 @@ export function readScene(input: unknown): Read<Scene> {
 const rootAlone = layTree(() => []);
 
 /**
+ * What a scene of coins may not hold of the strip and the hidden coins: missing asked with no hidden
+ * coin, or where no move answers it, neither guess nor choose; take beside guess, which would both
+ * be a tap on a kind of the strip; guess with no strip to tap or no hidden coin to put it on; and
+ * the strip played by take with no tray, which alone bounds the coins it gives.
+ */
+function hiddenErrors(
+  coins: Coins | undefined,
+  moves: ReadonlySet<MoveName> | undefined,
+  goal: Goal | undefined | null,
+): SceneError[] {
+  if (coins === undefined) return [];
+  const errors: SceneError[] = [];
+  const hidden = hasHidden(coins);
+  if (goal?.coins === "missing" && !hidden) {
+    errors.push({ path: "/goal/coins", message: "missing only where a holder has a hidden coin" });
+  }
+  if (moves === undefined) return errors;
+  if (goal?.coins === "missing" && !moves.has("guess") && !moves.has("choose")) {
+    errors.push({
+      path: "/goal/coins",
+      message: "missing only where the scene plays guess or choose",
+    });
+  }
+  if (moves.has("take") && moves.has("guess")) {
+    errors.push({ path: "/moves", message: "take or guess, one of them" });
+  }
+  if (moves.has("guess") && coins.strip === null) {
+    errors.push({ path: "/moves", message: "guess only where the scene has a strip" });
+  }
+  if (moves.has("guess") && !hidden) {
+    errors.push({ path: "/moves", message: "guess only where a holder has a hidden coin" });
+  }
+  if (moves.has("take") && coins.strip !== null && coins.tray === null) {
+    errors.push({ path: "/coins/tray", message: "the tray, where take plays the strip" });
+  }
+  return errors;
+}
+
+/**
  * A scene of coins as its schema has it, or every error it names. Beyond the schema it refuses two
  * holders or two goods of one ID, a goal's good the scene lacks, an option that names things, grow
- * and grow-all, which grow the ways' tree, and the fewest coins asked of a scene that plays no
- * take.
+ * and grow-all, which grow the ways' tree, the fewest coins asked of a scene that plays no take,
+ * and what hiddenErrors names.
  */
 function readCoinsScene(input: { readonly [member: string]: unknown }): Read<Scene> {
   const errors: SceneError[] = [];
@@ -791,6 +834,7 @@ function readCoinsScene(input: { readonly [member: string]: unknown }): Read<Sce
   if (goal?.coins === "fewest" && moves?.has("take") === false) {
     errors.push({ path: "/goal/coins", message: "fewest only where the scene plays take" });
   }
+  errors.push(...hiddenErrors(coins, moves, goal));
   if (
     coins === undefined ||
     options === undefined ||
@@ -819,6 +863,7 @@ function readCoinsScene(input: { readonly [member: string]: unknown }): Read<Sce
       growAll: false,
       choose: moves.has("choose"),
       take: moves.has("take"),
+      guess: moves.has("guess"),
       coins,
       goal,
     },

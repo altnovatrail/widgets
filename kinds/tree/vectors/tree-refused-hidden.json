@@ -1,0 +1,47 @@
+{
+  "description": "The hidden coins' value the kind refuses as it reads: a hand of 5 and a hidden coin that make 10, its value 5, beside a strip of 10 and 1 a guess cannot give it from and options of 2 and 7, none of which is it.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "hand",
+          "coins": [5, "?"]
+        }
+      ],
+      "strip": [10, 1]
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      }
+    ],
+    "moves": ["guess", "choose"],
+    "goal": {
+      "coins": {
+        "ask": "missing",
+        "total": 10
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/coins/strip",
+        "message": "the hidden coins' value among the kinds"
+      },
+      {
+        "path": "/options",
+        "message": "an option whose ID is the value, in figures"
+      }
+    ]
+  }
+}

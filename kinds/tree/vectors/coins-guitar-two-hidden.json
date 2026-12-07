@@ -1,0 +1,132 @@
+{
+  "description": "The task coins-guitar-two-hidden: a hand of 10, 2 and two hidden coins alike pays a guitar of 16 exactly; each hidden coin 2, counting up from 12 to 16; a guess of 5 makes 22, a guess of 2 meets it, an option chosen answers before the guess; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "hand",
+          "look": "hand",
+          "coins": [10, 2, "?", "?"]
+        }
+      ],
+      "goods": [
+        {
+          "id": "guitar",
+          "picture": "guitar",
+          "price": 16
+        }
+      ],
+      "strip": [10, 5, 2, 1]
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "16",
+        "label": "16"
+      }
+    ],
+    "moves": ["guess", "choose"],
+    "goal": {
+      "coins": {
+        "ask": "missing",
+        "good": "guitar"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "guess": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "guess": 5
+        },
+        "state": {
+          "guess": 5,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "guess": 2
+        },
+        "state": {
+          "guess": 2,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "guess": 2,
+          "chosen": "4"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "guess": null,
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "guess": null,
+          "chosen": "2"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "guess": 1
+        },
+        "state": {
+          "guess": 1,
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "counting": [12, 13, 14, 15, 16]
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "description": "The task coins-hidden-coin-of-eighteen: a purse of 10, 5, 1 and a hidden coin makes 18; the hidden coin 2, counting up from 16 to 18; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "purse",
+          "look": "purse",
+          "coins": [10, 5, 1, "?"]
+        }
+      ],
+      "strip": [10, 5, 2, 1]
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "13",
+        "label": "13"
+      },
+      {
+        "id": "16",
+        "label": "16"
+      },
+      {
+        "id": "18",
+        "label": "18"
+      }
+    ],
+    "moves": ["guess", "choose"],
+    "goal": {
+      "coins": {
+        "ask": "missing",
+        "total": 18
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "guess": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "guess": 1
+        },
+        "state": {
+          "guess": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "guess": 2
+        },
+        "state": {
+          "guess": 2,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "guess": 2,
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "guess": null,
+          "chosen": "16"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "counting": [16, 17, 18]
+    }
+  }
+}

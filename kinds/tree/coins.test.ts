@@ -1,7 +1,16 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
-import { coinAt, maxCoinsIn, paidBy, takeable, takenOf } from "./coins.ts";
+import {
+  coinAt,
+  hiddenValue,
+  kindAt,
+  maxCoinsIn,
+  paidBy,
+  takeable,
+  takenJson,
+  takenOf,
+} from "./coins.ts";
 import { tree, workLimit } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
 import { schemaId, treeSchema, version } from "./schema.ts";
@@ -134,6 +143,178 @@ describe("the coins", () => {
   });
 });
 
+// A strip of every kind but 20 beside a hand of 5 and 2, a tray of six.
+const strip = {
+  coins: {
+    holders: [{ id: "A", look: "hand", coins: [5, 2] }],
+    strip: [10, 5, 2, 1],
+    tray: 6,
+  },
+  moves: ["take"],
+  goal: { coins: { ask: "fewest", price: 18 } },
+};
+
+// The kite of the hidden coin: a hand of 5, 2 and a hidden coin that pays 12.
+const kite = {
+  coins: {
+    holders: [{ id: "hand", look: "hand", coins: [5, 2, "?"] }],
+    goods: [{ id: "kite", picture: "kite", price: 12 }],
+    strip: [10, 5, 2, 1],
+  },
+  options: opts(2, 5, 7),
+  moves: ["guess", "choose"],
+  goal: { coins: { ask: "missing", good: "kite" } },
+};
+
+const coinsOf = (input: unknown) => {
+  const coins = read(input).coins;
+  if (coins === null) throw new Error("no coins");
+  return coins;
+};
+
+describe("the strip", () => {
+  test("names a kind by its value alone, and nothing else", () => {
+    const coins = coinsOf(strip);
+    expect(kindAt(coins, "strip-10")).toBe(10);
+    for (const part of ["strip-20", "strip-05", "strip-", "strip", "strip.1", "A.1", "tray-5"]) {
+      expect(kindAt(coins, part)).toBeNull();
+    }
+    expect(kindAt(coinsOf(key), "strip-5")).toBeNull();
+  });
+
+  test("gives a kind as often as the tray holds, kept as the state's last list", () => {
+    const scene = read(strip);
+    const state = play(scene, tree.start(scene), { take: "strip-1" }, { take: "A.2" });
+    expect(state).toEqual({ taken: { A: [2], strip: [1] } });
+    expect(tree.moves(scene, state)).toEqual(
+      ["A.1", "strip-10", "strip-5", "strip-2", "strip-1"].map((part) => ({ take: part })),
+    );
+    const coins = coinsOf(strip);
+    expect(
+      takenJson(
+        coins,
+        new Map([
+          ["strip", [5]],
+          ["A", [2]],
+        ]),
+      ),
+    ).toEqual({
+      A: [2],
+      strip: [5],
+    });
+    expect(takenOf(coins, { strip: [5, 5, 5, 1] })).toEqual(new Map([["strip", [5, 5, 5, 1]]]));
+    for (const value of [{ strip: [20] }, { strip: [1, 5] }, { strip: [] }]) {
+      expect(takenOf(coins, value)).toEqual(new Map());
+    }
+    expect(takenOf(coinsOf(key), { strip: [5] })).toEqual(new Map());
+  });
+
+  test("with a tray of six and four kinds has the brief's 210 payments", () => {
+    const tray = { ...strip, coins: { strip: strip.coins.strip, tray: 6 } };
+    const payments = stateGraph(tree, tray, "0");
+    expect(payments.ok && payments.graph.nodes.length).toBe(210);
+    expect(proofJson(prove(tree, tray, "0"))).toMatchObject({
+      key: 4,
+      ends: [{ taken: { strip: [10, 5, 2, 1] } }],
+    });
+  });
+});
+
+describe("the hidden coins", () => {
+  test("are no coin to take, and leave the coins shown takeable", () => {
+    const scene = read({ coins: { holders: kite.coins.holders }, moves: ["take"] });
+    expect(coinAt(coinsOf(kite), "hand.3")?.value).toBe("?");
+    expect(tree.play(scene, tree.start(scene), { take: "hand.3" }, at)).toEqual({
+      ok: false,
+      reason: "hidden",
+    });
+    expect(tree.moves(scene, tree.start(scene))).toEqual([{ take: "hand.1" }, { take: "hand.2" }]);
+  });
+
+  test("take the value a guess puts on them, which the goal reads off the scene", () => {
+    const scene = read(kite);
+    expect(scene.count).toBe(5);
+    expect(scene.answering).toBe("5");
+    expect(tree.moves(scene, tree.start(scene))).toEqual([
+      ...[10, 5, 2, 1].map((value) => ({ guess: value })),
+      ...["2", "5", "7"].map((id) => ({ choose: id })),
+    ]);
+    const guessed = play(scene, tree.start(scene), { guess: 5 });
+    expect(guessed).toEqual({ guess: 5, chosen: null });
+    expect(tree.meets(scene, guessed)).toBe(true);
+    expect(tree.meets(scene, { guess: 3, chosen: "5" })).toBe(true);
+    expect(tree.meets(scene, { guess: 2, chosen: "5" })).toBe(true);
+    expect(tree.meets(scene, { guess: 5, chosen: "2" })).toBe(false);
+    expect(tree.meets(scene, { guess: 2, chosen: null })).toBe(false);
+    expect(proofJson(prove(tree, kite, "0"))).toEqual({
+      key: 5,
+      asks: "value",
+      witness: { counting: [7, 8, 9, 10, 11, 12] },
+    });
+  });
+
+  test("have a value only where all alike make the money with a coin's value", () => {
+    const coins = (list: unknown[]) =>
+      coinsOf({ coins: { holders: [{ id: "A", look: "purse", coins: list }] } });
+    expect(hiddenValue(coins([10, "?", "?"]), 14)).toEqual({
+      value: 2,
+      counting: [10, 11, 12, 13, 14],
+    });
+    expect(hiddenValue(coins(["?"]), 20)?.counting).toHaveLength(21);
+    expect(hiddenValue(coins([10, "?", "?"]), 13)).toBeNull();
+    expect(hiddenValue(coins([10, "?"]), 13)).toBeNull();
+    expect(hiddenValue(coins([10, "?"]), 10)).toBeNull();
+    expect(hiddenValue(coins([10, 2]), 12)).toBeNull();
+    expect(errorsOf({ ...kite, goal: { coins: { ask: "missing", total: 10 } } })).toEqual([
+      {
+        path: "/goal/coins",
+        message: "hidden coins alike, each a coin's value, that make 10 with the coins shown",
+      },
+    ]);
+  });
+
+  test("let a scene with no strip or no guess read them, and refuse a guess it does not play", () => {
+    const plain = { coins: { holders: kite.coins.holders }, goal: { coins: kite.goal.coins } };
+    expect(errorsOf({ coins: plain.coins })).toEqual([]);
+    expect(errorsOf(plain)).toEqual([{ path: "/goal/coins/good", message: "a good of the scene" }]);
+    const chosen = {
+      ...plain,
+      options: opts(2, 5),
+      moves: ["choose"],
+      goal: { coins: { ask: "missing", total: 12 } },
+    };
+    const total = read(chosen);
+    expect(total.answering).toBe("5");
+    expect(tree.start(total)).toEqual({ chosen: null });
+    expect(tree.meets(total, { guess: 5, chosen: null })).toBe(false);
+    expect(tree.meets(total, play(total, tree.start(total), { choose: "5" }))).toBe(true);
+    expect(tree.play(total, {}, { guess: 5 }, at)).toEqual({
+      ok: false,
+      reason: "op-not-in-scene",
+    });
+    expect(
+      errorsOf({ ...strip, moves: [], goal: { coins: { ask: "missing", total: 7 } } }),
+    ).toEqual([
+      { path: "/moves", message: "an array of 1 to 5 items" },
+      { path: "/goal/coins", message: "missing only where a holder has a hidden coin" },
+    ]);
+    expect(errorsOf({ coins: chosen.coins, moves: ["take"], goal: chosen.goal })).toEqual([
+      { path: "/goal/coins", message: "missing only where the scene plays guess or choose" },
+    ]);
+    expect(errorsOf({ ...plain, moves: ["guess"] })).toEqual([
+      { path: "/goal/coins/good", message: "a good of the scene" },
+      { path: "/moves", message: "guess only where the scene has a strip" },
+    ]);
+    expect(
+      errorsOf({
+        things: { bus: { picture: "bus" } },
+        levels: [{ things: ["bus"] }],
+        moves: ["guess"],
+      }),
+    ).toEqual([{ path: "/moves", message: "guess only where the scene has coins" }]);
+  });
+});
+
 describe("the goal", () => {
   test("fewest is the fewest taps that pay the price exactly, a good's or its own", () => {
     expect(proofJson(prove(tree, key, "0"))).toMatchObject({
@@ -152,7 +333,7 @@ describe("the goal", () => {
       { path: "/goal/coins", message: "the good or the price, one of them" },
     ]);
     expect(goal({ coins: { ask: "most", good: "kite", price: 0 } })).toEqual([
-      { path: "/goal/coins/ask", message: "one of fewest" },
+      { path: "/goal/coins/ask", message: "one of fewest, missing" },
       { path: "/goal/coins", message: "the good or the price, one of them" },
       { path: "/goal/coins/price", message: "a whole number from 1 to 20" },
       { path: "/goal/coins/good", message: "a good of the scene" },
@@ -161,11 +342,22 @@ describe("the goal", () => {
       { path: "/goal/coins/good", message: "a good of the scene" },
     ]);
     expect(goal({ coins: { ask: "most", price: 0 } })).toEqual([
-      { path: "/goal/coins/ask", message: "one of fewest" },
+      { path: "/goal/coins/ask", message: "one of fewest, missing" },
       { path: "/goal/coins/price", message: "a whole number from 1 to 20" },
     ]);
     expect(goal({ ways: { ask: "count" } })).toEqual([
       { path: "/goal", message: "one goal, of coins" },
+    ]);
+    expect(goal({ coins: { ask: "fewest", total: 8 } })).toEqual([
+      { path: "/goal/coins/total", message: "total only where missing asks" },
+      { path: "/goal/coins", message: "the good or the price, one of them" },
+    ]);
+    expect(errorsOf({ ...kite, goal: { coins: { ask: "missing", price: 12 } } })).toEqual([
+      { path: "/goal/coins/price", message: "price only where fewest asks" },
+      { path: "/goal/coins", message: "the good or the total, one of them" },
+    ]);
+    expect(errorsOf({ ...key, coins: { goods: key.coins.goods } })).toEqual([
+      { path: "/coins", message: "the holders or the strip, one at least" },
     ]);
     expect(errorsOf({ ...key, moves: ["choose"] })).toEqual([
       { path: "/goal/coins", message: "fewest only where the scene plays take" },
@@ -378,6 +570,45 @@ describe("the schema", () => {
       false,
       false,
     ],
+    ["a strip beside a hand", strip, true, true],
+    ["a strip alone", { ...strip, coins: { strip: [5, 2], tray: 8 } }, true, true],
+    ["neither holders nor a strip", { ...strip, coins: { tray: 8 } }, false, false],
+    ["a strip played by take, no tray", { ...strip, coins: { strip: [5, 2] } }, false, false],
+    ["a strip only to look at", { coins: { strip: [5, 2] } }, true, true],
+    ["a kind twice", { ...strip, coins: { strip: [5, 5], tray: 2 } }, false, false],
+    ["a kind of 3", { ...strip, coins: { strip: [3], tray: 2 } }, false, false],
+    ["six kinds", { ...strip, coins: { strip: [20, 10, 5, 2, 1, 1], tray: 2 } }, false, false],
+    ["the hidden coin's goal", kite, true, true],
+    ["a total of its own", { ...kite, goal: { coins: { ask: "missing", total: 12 } } }, true, true],
+    [
+      "missing with a price",
+      { ...kite, goal: { coins: { ask: "missing", price: 12 } } },
+      false,
+      false,
+    ],
+    [
+      "fewest with a total",
+      { ...strip, goal: { coins: { ask: "fewest", total: 18 } } },
+      false,
+      false,
+    ],
+    [
+      "missing with no hidden coin",
+      { ...strip, goal: { coins: { ask: "missing", total: 7 } } },
+      false,
+      false,
+    ],
+    [
+      "missing of no coin's value",
+      { ...kite, goal: { coins: { ask: "missing", total: 10 } } },
+      true,
+      false,
+    ],
+    ["guess beside take", { ...kite, moves: ["guess", "take"] }, false, false],
+    ["guess with no strip", { ...kite, coins: { holders: kite.coins.holders } }, false, false],
+    ["guess with no hidden coin", { coins: strip.coins, moves: ["guess"] }, false, false],
+    ["guess beside levels", { ...trip, moves: ["guess"] }, false, false],
+    ["a hidden coin to mark", { coins: { holders: kite.coins.holders } }, true, true],
   ];
 
   test.each(samples)("%s: the schema %s, the kind %s", (_, scene, schema, kind) => {
@@ -399,5 +630,26 @@ describe("the schema", () => {
     expect(stateValid({ taken: { A: [] } })).toBe(false);
     expect(stateValid({ taken: { A: [3] } })).toBe(false);
     expect(stateValid({ taken: { tray: [1] } })).toBe(false);
+  });
+
+  test("takes the kind's moves and states of the strip and the hidden coins, and refuses others", () => {
+    for (const input of [strip, kite]) {
+      const scene = read(input);
+      const start = tree.start(scene);
+      expect(stateValid(start)).toBe(true);
+      for (const move of tree.moves(scene, start)) {
+        expect(moveValid(move)).toBe(true);
+        const played = tree.play(scene, start, move, at);
+        expect(played.ok && stateValid(played.state)).toBe(true);
+      }
+    }
+    expect(moveValid({ take: "strip-20" })).toBe(true);
+    expect(moveValid({ take: "strip-3" })).toBe(false);
+    expect(moveValid({ take: "strip-05" })).toBe(false);
+    expect(moveValid({ guess: 3 })).toBe(false);
+    expect(moveValid({ guess: "?" })).toBe(false);
+    expect(stateValid({ taken: { A: [5], strip: [2, 2] }, guess: null })).toBe(true);
+    expect(stateValid({ guess: 4 })).toBe(false);
+    expect(stateValid({ taken: { A: ["?"] } })).toBe(false);
   });
 });

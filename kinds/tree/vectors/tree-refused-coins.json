@@ -74,7 +74,7 @@
       },
       {
         "path": "/coins/holders/0/coins/1",
-        "message": "a coin's value, one of 1, 2, 5, 10, 20"
+        "message": "a coin's value, one of 1, 2, 5, 10, 20, or ? where hidden"
       },
       {
         "path": "/coins/holders/1/coins",
