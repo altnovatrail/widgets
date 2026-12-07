@@ -2,23 +2,26 @@
 // their holders, each thing's picture and the strip of its parts, the fence closed, open or over
 // heads, the buttons under a group, the bar of the whole with its numbers and the options; the
 // state over them — the bar filled in the groups' tints with the counts in steps, the option chosen
-// ringed —; over all the marks of a lesson's parts and its next tap, the tutor's highlights and the
-// keys' cursor; the learner's taps and keys as moves; and, under the panel, the line that says why
-// the rules refused a tap. A move that fills more of the bar fills each cell it changes one after
-// another. A scene of rows lays a bare panel until its own layout comes. What lies where, what a touch
-// means, what a state shows and how the bar fills are worked out in layout.ts, gesture.ts, shown.ts,
-// marks.ts and motion.ts; the document, its touch, keys, camera and frames are the panel's every
-// kind shares, panelDrawing.ts; this module lays what is the kind's own.
+// ringed —; the solver's showings the tutor asks, the count in steps and the answer, a group keeping
+// slots for the answer's faded things while they stand; over all the marks of a lesson's parts and
+// its next tap, the tutor's highlights and the keys' cursor; the learner's taps and keys as moves;
+// and, under the panel, the line that says why the rules refused a tap. A move that fills more of
+// the bar fills each cell it changes one after another. A scene of rows lays a bare panel until its
+// own layout comes. What lies where, what a touch means, what a state and a showing lay and how the
+// bar fills are worked out in layout.ts, gesture.ts, shown.ts, showings.ts, marks.ts and motion.ts;
+// the document, its touch, keys, camera, frames and the showings kept by their version are the
+// panel's every kind shares, panelDrawing.ts; this module lays what is the kind's own.
 import { countsOf } from "../../kinds/bars/counts.js";
 import { chosenOf, type Move, type Scene, type State } from "../../kinds/bars/kind.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
 import type { StagePart } from "../panel.js";
-import { type Laid, PanelDrawing } from "../panelDrawing.js";
+import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type Target, tapSaid, targets } from "./gesture.js";
 import { bareLayout, type Figure, inParts, type Layout, layout } from "./layout.js";
 import { markBox, panelMarks } from "./marks.js";
 import { type Fill, fillMs, fillOf, unfilledAt } from "./motion.js";
-import { partsOf, shownFigures } from "./shown.js";
+import { joined, type Showing, shownLaid, shownSaid, spareOf } from "./showings.js";
+import { partsOf, shownFigures, stepsOf } from "./shown.js";
 import { said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
@@ -27,24 +30,38 @@ type Seen = View<Scene, State, Move>;
 const holderLook = (figure: Figure): boolean =>
   figure.el !== "stamp" && figure.look.startsWith("h-");
 
-export class BarsDrawing extends PanelDrawing<Scene, State, Move, Layout, Target> {
+export class BarsDrawing extends ShowingPanelDrawing<
+  Scene,
+  State,
+  Move,
+  Layout,
+  Target,
+  never,
+  Showing
+> {
   /** The cells the running motion fills, one after another. */
   #fill?: Fill;
 
   constructor(doc: Document, surface: Surface<Move>) {
-    super(doc, surface, "bars");
+    super(doc, surface, "bars", joined);
   }
 
   // The panel is laid at the counts of the state now, so a group grown past its room, or things
-  // past the bar's kept room, move what lies under them.
+  // past the bar's kept room, move what lies under them; and with the slots a group keeps for the
+  // answer's faded things while they stand.
   protected laidOut(scene: Scene, width: number): Layout {
     if (!inParts(scene)) return bareLayout(width);
-    return layout(scene, width, countsOf(scene, this.view?.state ?? {}));
+    const view = this.view;
+    const spare = view === undefined ? null : spareOf(this.showing(view));
+    return layout(scene, width, countsOf(scene, view?.state ?? {}), spare);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
     if (!inParts(view.scene)) return [];
-    return partsOf(l, view.scene, chosenOf(view.scene, view.state), this.lang);
+    const parts = partsOf(l, view.scene, chosenOf(view.scene, view.state), this.lang);
+    const showing = this.showing(view);
+    if (showing === undefined) return parts;
+    return shownSaid(parts, showing, new Set(stepsOf(l, view.scene).keys()), this.lang);
   }
 
   protected reach(view: Seen, l: Layout): readonly Target[] {
@@ -66,7 +83,15 @@ export class BarsDrawing extends PanelDrawing<Scene, State, Move, Layout, Target
     return fillMs(this.#fill);
   }
 
-  // A new state lays the panel at its counts; a new scene is laid out anew already.
+  // A new scene takes the tutor's showings away whatever its version, before it is laid out, so
+  // that no group keeps slots for another scene's faded things.
+  override show(view: Seen, change: Change<Move>): void {
+    if (view.scene !== this.view?.scene) this.unshown();
+    super.show(view, change);
+  }
+
+  // A new state lays the panel at its counts, the showings of the state before gone; a new scene is
+  // laid out anew already.
   protected turned(scene: boolean, state: boolean): void {
     if (state && !scene) this.relay();
   }
@@ -74,6 +99,25 @@ export class BarsDrawing extends PanelDrawing<Scene, State, Move, Layout, Target
   // The parts' labels are the interface's; the boxes stay where they were.
   protected override spoken(): void {
     this.owed = true;
+  }
+
+  // A showing says the count in steps and the answer on the parts under it, and clear takes the
+  // words away: the shell is owed word of the parts.
+  override shows(showing: Showing, version: number): void {
+    this.owed = true;
+    super.shows(showing, version);
+  }
+
+  override clear(): void {
+    const view = this.view;
+    if (view !== undefined && this.showing(view) !== undefined) this.owed = true;
+    super.clear();
+  }
+
+  // The answer's faded things keep slots in their group while they stand, which may move what lies
+  // beside and under it: the panel is laid out anew before it is laid.
+  protected override reshown(): void {
+    this.relay();
   }
 
   // A tap's move played — the panel holds nothing chosen: every tap is a move —, and what the panel
@@ -97,13 +141,17 @@ export class BarsDrawing extends PanelDrawing<Scene, State, Move, Layout, Target
     const unfilled =
       share === undefined || this.#fill === undefined ? undefined : unfilledAt(this.#fill, share);
     const state = shownFigures(l, view.scene, chosenOf(view.scene, view.state), unfilled);
-    const marks = panelMarks(view.lesson, this.highlights, cursor);
+    const showing = this.showing(view);
+    const written = new Set(stepsOf(l, view.scene).keys());
+    const shown = showing === undefined ? undefined : shownLaid(l, view.scene, showing, written);
+    // The solver's marks lie under the lesson's, the highlights and the cursor.
+    const marks = [...(shown?.marks ?? []), ...panelMarks(view.lesson, this.highlights, cursor)];
     const boxes = new Map(this.shown(view, l).map((part) => [part.id, part.box] as const));
     return {
       label: words.panel,
       keys: words.keys,
       figures: [
-        ...this.#laid([...l.figures, ...state]),
+        ...this.#laid([...l.figures, ...state, ...(shown?.figures ?? [])]),
         ...this.marked(marks, boxes, (mark, box) => markBox(mark, box, l)),
       ],
     };
@@ -117,7 +165,8 @@ export class BarsDrawing extends PanelDrawing<Scene, State, Move, Layout, Target
     for (const figure of figures) {
       if (!holderLook(figure)) holder = undefined;
       if (figure.el === "stamp") {
-        out.push(this.stamp({ look: "thing", box: figure.box, figures: figure.figures }));
+        const look = figure.look ?? "thing";
+        out.push(this.stamp({ look, box: figure.box, figures: figure.figures }));
       } else if (holderLook(figure)) {
         if (holder === undefined) {
           holder = this.el("g", "holder", {});

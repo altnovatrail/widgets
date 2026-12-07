@@ -707,13 +707,22 @@ export abstract class ShowingPanelDrawing<
 
   shows(showing: Showing, version: number): void {
     this.#kept = keptWith(this.#kept, showing, version, this.#joined);
+    this.reshown();
     this.lay();
   }
 
   override clear(): void {
     this.#kept = undefined;
+    this.reshown();
     super.clear();
   }
+
+  /**
+   * What a kind does once the showings it keeps change, before the panel is laid: a kind whose
+   * showings take room lays its layout out anew here, so that the panel is laid, and its parts
+   * told, once.
+   */
+  protected reshown(): void {}
 
   /** The showings to lay for a view: none where those kept were made at another version. */
   protected showing(view: View<Scene, State, Move>): Showing | undefined {

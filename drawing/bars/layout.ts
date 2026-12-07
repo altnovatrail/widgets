@@ -32,12 +32,15 @@ export interface Stamp {
   readonly el: "stamp";
   readonly box: Box;
   readonly figures: readonly Drawn[];
+  /** Its look where it is not a thing's own, as a thing the solver lays faded. */
+  readonly look?: string;
 }
 
 /** What the panel lays, in its order, back to front. */
 export type Figure = Drawn | Stamp;
 
-const stamp = (box: Box, figures: readonly Drawn[]): Stamp => ({ el: "stamp", box, figures });
+const stamp = (box: Box, figures: readonly Drawn[], look?: string): Stamp =>
+  look === undefined ? { el: "stamp", box, figures } : { el: "stamp", box, figures, look };
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
 export interface Sizes {
@@ -182,6 +185,14 @@ export interface LaidGroup {
   readonly box: Box;
   readonly label: { readonly x: number; readonly y: number; readonly size: number } | null;
   readonly buttons: readonly LaidButton[];
+  /** Each slot it keeps for a thing, from its left and down, those its things stand in first. */
+  readonly slots: readonly Box[];
+}
+
+/** Slots a group keeps past its things for as many more, while the solver lays them faded. */
+export interface Spare {
+  readonly group: string;
+  readonly count: number;
 }
 
 /** A cell of the bar, by its number from 1; past the bar's end where the things make more. */
@@ -347,6 +358,7 @@ interface Planned {
   readonly n: number;
   readonly things: readonly Standing[];
   readonly cols: number;
+  readonly slots: number;
   readonly rows: number;
   readonly width: number;
   readonly buttons: readonly Kept[];
@@ -386,15 +398,50 @@ function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
   ];
 }
 
-/** A thing's picture, or a head. */
-const pictureFigure = (t: LaidThing): Figure =>
-  stamp(t.picture, t.standing.head ? HEAD_FIGURES : PICTURES[t.thing.picture]);
+/**
+ * A thing's picture and the strip of its parts in a slot: the picture centred at its top, a cell
+ * for each part under it, narrower where two strips side by side would lie less than
+ * `STRIP_APART` apart.
+ */
+export function placed(
+  slot: Box,
+  thing: Thing,
+  on: Device,
+): { readonly picture: Box; readonly strip: readonly Box[] } {
+  const s = SIZES[on];
+  const picture: Box = {
+    x: slot.x + (slot.width - s.thing) / 2,
+    y: slot.y,
+    width: s.thing,
+    height: s.thing,
+  };
+  const count = thing.parts ?? 0;
+  const cellWidth = Math.min(s.strip.width, (slot.width - STRIP_APART) / Math.max(1, count));
+  const stripLeft = picture.x + (s.thing - count * cellWidth) / 2;
+  const strip = Array.from({ length: count }, (_, k) => ({
+    x: stripLeft + k * cellWidth,
+    y: picture.y + s.thing + s.strip.gap,
+    width: cellWidth,
+    height: s.strip.height,
+  }));
+  return { picture, strip };
+}
 
-/** The strip of a thing's parts under its picture, each cell with its part's figure. */
-function stripFigures(t: LaidThing): Figure[] {
+/** A thing's picture, or a head; in a look of its own where one is given. */
+export const pictureFigure = (
+  t: Pick<LaidThing, "picture" | "thing"> & { readonly standing: { readonly head: boolean } },
+  look?: string,
+): Figure => stamp(t.picture, t.standing.head ? HEAD_FIGURES : PICTURES[t.thing.picture], look);
+
+/**
+ * The strip of a thing's parts under its picture, each cell with its part's figure; faded where
+ * the solver lays it.
+ */
+export function stripFigures(t: Pick<LaidThing, "strip" | "thing">, faded = false): Figure[] {
   const part = t.thing.part;
+  const look = faded ? "thing faded" : undefined;
   return t.strip.flatMap((cell): Figure[] => [
-    rect("strip", cell.x, cell.y, cell.width, cell.height, 1),
+    rect(faded ? "strip faded" : "strip", cell.x, cell.y, cell.width, cell.height, 1),
     ...(part === null
       ? []
       : [
@@ -406,6 +453,7 @@ function stripFigures(t: LaidThing): Figure[] {
               height: cell.width,
             },
             PART_FIGURES[part],
+            look,
           ),
         ]),
   ]);
@@ -524,8 +572,17 @@ function optionsOf(
   return { laid, height: lines.length * (o.height + o.gap) - o.gap };
 }
 
-/** The panel laid for a scene of the mode of parts at a width and the counts of a state. */
-export function layout(scene: Scene, width: number, counts: Counts): Layout {
+/**
+ * The panel laid for a scene of the mode of parts at a width and the counts of a state; with spare
+ * slots kept past a group's things where the solver lays things faded there, which moves what lies
+ * beside and under the group only where its room holds fewer.
+ */
+export function layout(
+  scene: Scene,
+  width: number,
+  counts: Counts,
+  spare: Spare | null = null,
+): Layout {
   const on = device(width);
   const s = SIZES[on];
   const room = width - 2 * s.edge;
@@ -537,7 +594,8 @@ export function layout(scene: Scene, width: number, counts: Counts): Layout {
   const pitch = Math.min(s.pitch, room);
   const planned = scene.groups.map((group, i): Planned => {
     const things = stood.filter((t) => t.group === group.id);
-    const slots = Math.max(group.room, things.length, 1);
+    const more = spare?.group === group.id ? spare.count : 0;
+    const slots = Math.max(group.room, things.length + more, 1);
     const cols = Math.min(slots, perLine);
     const buttons = buttonsOf(scene, group);
     const buttonsWidth =
@@ -547,6 +605,7 @@ export function layout(scene: Scene, width: number, counts: Counts): Layout {
       n: i + 1,
       things,
       cols,
+      slots,
       rows: Math.ceil(slots / cols),
       width: Math.min(room, Math.max(cols * pitch, buttonsWidth) + 2 * s.pad.x),
       buttons,
@@ -598,34 +657,23 @@ export function layout(scene: Scene, width: number, counts: Counts): Layout {
               // A long label is written smaller, so that it keeps over its group.
               size: Math.min(s.label, box.width / reckon(p.group.label)),
             };
-      groups.push({ group: p.group, n: p.n, box, label, buttons });
-      const way = fenceWay(scene, p.group);
       const slotsLeft = box.x + (box.width - p.cols * pitch) / 2;
-      const laid = p.things.map((st, i): LaidThing => {
-        const thing = scene.things.get(st.thing) as Thing;
-        const col = i % p.cols;
-        const row = Math.floor(i / p.cols);
-        const picture: Box = {
-          x: slotsLeft + col * pitch + (pitch - s.thing) / 2,
-          y: boxTop + s.pad.y + row * (slotHeight + s.rowGap),
-          width: s.thing,
-          height: s.thing,
-        };
-        const count = thing.parts ?? 0;
-        const cellWidth = Math.min(s.strip.width, (pitch - STRIP_APART) / Math.max(1, count));
-        const stripLeft = picture.x + (s.thing - count * cellWidth) / 2;
-        const strip = Array.from({ length: count }, (_, k) => ({
-          x: stripLeft + k * cellWidth,
-          y: picture.y + s.thing + s.strip.gap,
-          width: cellWidth,
-          height: s.strip.height,
-        }));
-        const slot: Box = {
-          x: slotsLeft + col * pitch,
-          y: picture.y,
+      const slots = Array.from(
+        { length: p.slots },
+        (_, i): Box => ({
+          x: slotsLeft + (i % p.cols) * pitch,
+          y: boxTop + s.pad.y + Math.floor(i / p.cols) * (slotHeight + s.rowGap),
           width: pitch,
           height: slotHeight,
-        };
+        }),
+      );
+      groups.push({ group: p.group, n: p.n, box, label, buttons, slots });
+      const way = fenceWay(scene, p.group);
+      const laid = p.things.map((st, i): LaidThing => {
+        const thing = scene.things.get(st.thing) as Thing;
+        const slot = slots[i] as Box;
+        const { picture, strip } = placed(slot, thing, on);
+        const count = thing.parts ?? 0;
         const box =
           st.hidden || way === "closed"
             ? slot

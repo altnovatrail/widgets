@@ -94,12 +94,12 @@ describe("what waits for its own task", () => {
     expect(isDrawn({ scene: null })).toBe(true);
   });
 
-  test("is every move a tap plays, which the kind's handles file does not name yet", () => {
+  test("is no move a tap plays: the kind's handles file names every one", () => {
     const file = JSON.parse(
       readFileSync(new URL("../../kinds/bars/bars.handles.json", import.meta.url), "utf8"),
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual(["add", "grow", "choose"]);
-    for (const move of UNHANDLED) expect(names).not.toContain(move);
+    expect(UNHANDLED).toEqual([]);
+    for (const move of ["add", "grow", "choose"]) expect(names, move).toContain(move);
   });
 });

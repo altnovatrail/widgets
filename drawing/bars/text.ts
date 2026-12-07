@@ -2,9 +2,9 @@
 // and the log of calls — a group by its label or its holder, a thing with its parts, one behind a
 // fence, a head over it, the bar of the whole and each of its cells by the part it counts, a cell
 // past its end, the gap between two cells, the buttons that add a thing or grow a head —, the
-// panel's name and its keys, what it says after a tap that adds or grows, and why the rules
-// refused one. A group's label and an option's are said as the scene gives them. A language it
-// lacks falls back to English.
+// panel's name and its keys, what it says after a tap that adds or grows, why the rules refused
+// one, and what the solver's showings say of a part. A group's label and an option's are said as
+// the scene gives them. A language it lacks falls back to English.
 
 import type { Holder, PartName } from "../../kinds/bars/scene.js";
 import type { Picture } from "../../kinds/line/things.js";
@@ -37,6 +37,10 @@ const words = {
     add: "add",
     grow: "grow",
     chosen: "chosen",
+    counted: "counted",
+    step: "step",
+    answer: "answer",
+    more: "{n} more",
     parts: {
       leg: ["leg", "legs"],
       wheel: ["wheel", "wheels"],
@@ -77,6 +81,10 @@ const words = {
     add: "добавить",
     grow: "дорастить",
     chosen: "выбран",
+    counted: "счёт",
+    step: "шаг",
+    answer: "ответ",
+    more: "ещё {n}",
     parts: {
       leg: ["нога", "ноги"],
       wheel: ["колесо", "колеса"],
@@ -187,3 +195,19 @@ export function heldSaid(
   if (bar === null) return said;
   return `${said} ${w.filled}: ${bar.filled} ${w.of} ${bar.whole}.`;
 }
+
+/** What a thing the solver's count in steps reaches says: "counted 6". */
+export const countedLook = (count: number, lang: Language): string =>
+  `${words[lang].counted} ${count}`;
+
+/** What a cell of the bar the solver's count in steps is written under says: "step 4". */
+export const stepLook = (count: number, lang: Language): string => `${words[lang].step} ${count}`;
+
+/**
+ * What a part the solver's answer lies on says: "answer"; a group the answer's things are laid
+ * faded in, "answer, 5 more".
+ */
+export const answerLook = (more: number, lang: Language): string =>
+  more === 0
+    ? words[lang].answer
+    : `${words[lang].answer}, ${words[lang].more.replace("{n}", String(more))}`;

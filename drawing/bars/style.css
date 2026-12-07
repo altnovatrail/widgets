@@ -4,7 +4,8 @@
    cell white with a hairline edge and its number small under it, a cell past the end dashed; what
    a state lays — each cell filled in its group's tint, a cell past the end in the tint and dashed,
    the count in steps under a cell in violet, the option chosen ringed —; the options as pills; the
-   marks over them — a lesson's parts and its next tap, the tutor's highlights and the keys'
+   solver's showings in green — things faded, a count in a badge, steps under cells, parts ringed —;
+   the marks over them — a lesson's parts and its next tap, the tutor's highlights and the keys'
    cursor —; the line under the panel that says why a tap was refused; and the skeleton the
    document shows before its first frame. The light theme and the dark one are chosen by
    data-theme on the root, which init and settings set. No font is fetched: the system's own faces
@@ -165,6 +166,25 @@ body {
   fill: none;
   stroke: var(--blue);
   stroke-width: 3px;
+}
+/* The solver's showings, in its green: a thing of the answer faded, its picture and its strip; the
+   running count at a thing's corner in a badge, the count in steps under a cell; a part of the
+   answer ringed. */
+.faded {
+  opacity: 0.4;
+}
+.shown-badge {
+  fill: var(--surface);
+  stroke: var(--green);
+  stroke-width: 1.25px;
+}
+.shown-count,
+.shown-step {
+  fill: var(--green);
+  font-weight: 700;
+}
+.mark.answer {
+  stroke: var(--green);
 }
 /* The marks on a part: what points at the part — a lesson's mark, its next tap, the tutor's
    highlight —, told apart by colour and dashes, the highlight's shifted into the gaps of the

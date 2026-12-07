@@ -76,6 +76,109 @@
         "unevaluatedProperties": false
       },
       "class": "rewind"
+    },
+    {
+      "name": "add",
+      "description": "Put things of a kind into a group, as the learner does by the button «+» under it, one at a tap, or several at once as a fork's option does: each thing stands in the group past those it holds, with the strip of its parts, and where the bar fills, its cells fill on from the last thing's, the count in steps written under each thing's last cell. Refused for a group or a kind the scene does not let join, past 20 things in all, and on a scene that does not play add. The learner can undo it.",
+      "inputSchema": {
+        "description": "The group, the kind and how many.",
+        "type": "object",
+        "properties": {
+          "to": {
+            "description": "The group the things join, by its ID, which is its part, as \"fence\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$",
+            "maxLength": 12,
+            "not": {
+              "description": "A word other parts begin with.",
+              "enum": ["whole", "option", "add", "grow"]
+            }
+          },
+          "thing": {
+            "description": "The kind of thing, by its ID among the scene's things, as \"duck\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "count": {
+            "description": "How many things.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": ["to", "thing", "count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "grow",
+      "description": "Grow plain heads over a fence, as the learner does by the button «+2» under it, one at a tap, or several at once as a fork's option does: each head grown takes the grown kind's parts, more of the same part, the heads grown standing first from the left, and where the bar fills, it fills on by the parts they take. Refused for a group that shows no heads, for more heads than are still plain, and on a scene that does not play grow. The learner can undo it.",
+      "inputSchema": {
+        "description": "The group and how many heads.",
+        "type": "object",
+        "properties": {
+          "in": {
+            "description": "The group that shows heads, by its ID, which is its part, as \"fence\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$",
+            "maxLength": 12,
+            "not": {
+              "description": "A word other parts begin with.",
+              "enum": ["whole", "option", "add", "grow"]
+            }
+          },
+          "count": {
+            "description": "How many heads grow.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": ["in", "count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose an option, as the learner does by a tap on its pill — the guess of a riddle, the answer of a task: another option moves the choice, and the one chosen, chosen again, is let go. Refused for an option the scene does not lay and on a scene with no options. The learner can undo it.",
+      "inputSchema": {
+        "description": "The option to choose.",
+        "type": "object",
+        "properties": {
+          "option": {
+            "description": "The option, by its ID, as \"5\"; its part is \"option-5\".",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["option"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_steps",
+      "description": "Show the count in steps the scene's goal reads, in green, whatever the state: at the top right of each thing it counts, a badge with the running count of the parts so far — every thing in the order they stand, each group's from its first where the goal asks the group with the most parts, and each head over a fence at the plain kind's parts, given to every head first, whatever it has grown —; and where the goal asks how many things to add or heads to grow, the count in steps of what they take, 2, 4, 6, …, written under the bar's cells from where the things given end, but under a cell where the state writes its own. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, and on a scene of rows or a goal that compares rows.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer of the scene's goal, in green: of how many things to add, the things the group still lacks laid faded in it, past those it holds now — the group keeps room for them, moving what lies beside and under it only where its room holds fewer —; of heads and legs, the heads grown at the answer ringed, from the left; the group a goal names ringed; and the option that answers ringed. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, where it would lay nothing, and on a scene of rows.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
     }
   ]
 }

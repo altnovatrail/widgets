@@ -43,7 +43,7 @@ export const UNDRAWN_SCENE: readonly string[] = ["rows"];
  * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
  * file names one, a tutor makes it by no call. The list is empty once every move has its handle.
  */
-export const UNHANDLED: readonly string[] = ["add", "grow", "choose"];
+export const UNHANDLED: readonly string[] = [];
 
 /** Whether the panel draws every member the vector's scene names. */
 export function isDrawn(vector: { readonly scene: unknown }): boolean {
