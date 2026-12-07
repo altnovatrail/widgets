@@ -30,7 +30,7 @@ export const PLAYED_AT = 640;
  * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
  * file names one, a tutor makes it by no call. The list is empty once every move has its handle.
  */
-export const UNHANDLED: readonly string[] = ["out", "draw", "choose"];
+export const UNHANDLED: readonly string[] = [];
 
 /** The balls a state holds out, all colours together; none where it is no table. */
 function outCount(state: unknown): number {

@@ -73,13 +73,13 @@ describe("what a vector draws", () => {
   });
 });
 
-describe("what waits for its own task", () => {
-  test("is every move a tap plays, which the kind's handles file does not name yet", () => {
+describe("the moves a tap plays", () => {
+  test("each have their handle, so none waits for one", () => {
     const file = JSON.parse(
       readFileSync(new URL("../../kinds/boxes/boxes.handles.json", import.meta.url), "utf8"),
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual(["out", "draw", "choose"]);
-    for (const move of UNHANDLED) expect(names, move).not.toContain(move);
+    expect(UNHANDLED).toEqual([]);
+    for (const move of ["out", "draw", "choose"]) expect(names, move).toContain(move);
   });
 });

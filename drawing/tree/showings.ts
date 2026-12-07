@@ -10,10 +10,10 @@
 
 import { grownOf, orderOf, type Scene, type State } from "../../kinds/tree/kind.js";
 import { optionPart, waysOf } from "../../kinds/tree/scene.js";
-import { reckon } from "../cards/picture.js";
+import { BADGE, badgeOf } from "../badge.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
-import { type Drawn, path, rect, words } from "../line/shapes.js";
+import { type Drawn, path, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
 import type { Layout } from "./layout.js";
@@ -128,24 +128,8 @@ export const joined = (before: Showing, showing: Showing): Showing => ({
   rows: later(before.rows, showing.rows),
 });
 
-/** The type of a number in its badge, on a phone and on an iPad. */
-export const BADGE = { phone: 10, ipad: 14 } as const;
-
-/** How far a badge's ends lie out from its number, and a stroke out past its thing. */
+/** How far a stroke lies out past its thing. */
 const PAD = 2;
-
-/** The badge of a number at the top right of a box, within it: a way's at its leaf's cell. */
-export function badgeOf(cell: Box, n: number, size: number): Drawn[] {
-  const text = String(n);
-  const height = Math.min(cell.height, 1.4 * size);
-  const width = Math.min(cell.width, Math.max(height, reckon(text) * size + 2 * PAD));
-  const x = cell.x + cell.width - width;
-  const y = cell.y;
-  return [
-    rect("shown-badge", x, y, width, height, height / 2),
-    words("shown-way", x + width / 2, y + height / 2, size, text),
-  ];
-}
 
 /** A stroke across a leaf's thing, from its bottom left to its top right, within its cell. */
 function strokeOf(cell: Box, seen: Box): Drawn {

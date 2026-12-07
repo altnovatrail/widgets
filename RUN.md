@@ -282,6 +282,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Как проверить:** `just ci-lint`; `drawing/boxes/handles.test.ts`, `kinds/boxes/kind.test.ts`, `scripts/show-imports.test.ts`; урок и движки `drawing/boxes/`; `docs-check-repo`.
 - **Мой шаг:** урок в `just author` — и на телефоне.
 - **Разделы:** бриф; разделы T271, T272; `.claude/rules/template.md`.
+- **Выяснилось при планировании (решено исполнителем; запись R233):** показы — от стола сейчас по `bagLine`; ответ нумерует вынутые, затем грядущие, помогающий последним, и рамкой — вариант с ID числа; стол не на худшей линии — `other-handful`; «никогда» — коробка, которой не хватает; значок `tree` — в общий `drawing/badge.ts`.
+- **Сделано (2026-12-07):** пять ручек, показы, урок на тестовом хосте, `UNHANDLED` пуст; ветка `e6`; `ci-lint`, тесты Node, урок и движки `drawing/boxes/` в трёх движках, `docs-check-repo` (полный `just ci` — на `e6` после слияния).
 
 #### T280. `sums`: ручки, показы и урок `number-puzzles` на тестовом хосте
 

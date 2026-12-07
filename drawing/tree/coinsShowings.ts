@@ -20,6 +20,7 @@ import {
 import { type Move, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
 import { optionPart } from "../../kinds/tree/scene.js";
 import type { Solved } from "../../shell/widget.js";
+import { BADGE, badgeOf, cornered } from "../badge.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
@@ -27,7 +28,7 @@ import type { StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
 import { type CoinsLayout, coinAt, type LaidCoin, slotPart } from "./coinsLayout.js";
 import { inTray, takenPlaces } from "./coinsShown.js";
-import { BADGE, badgeOf, NOTHING, type Showing } from "./showings.js";
+import { NOTHING, type Showing } from "./showings.js";
 import { coinsShownLook, type Language } from "./text.js";
 
 /** What the solver computes at the state now, asked only where a showing needs it. */
@@ -212,16 +213,6 @@ function countedTo(l: CoinsLayout, tray: readonly number[], showing: Showing): M
   }
   return money;
 }
-
-/**
- * A coin's box moved up and right by half a badge's height, so that a badge at its top right
- * straddles the disc's corner and leaves the coin's number in sight.
- */
-const cornered = (box: Box, size: number): Box => ({
-  ...box,
-  x: box.x + 0.7 * size,
-  y: box.y - 0.7 * size,
-});
 
 /** The boxes of the parts a showing of coins lays on, by their IDs: each coin's and each slot's. */
 const boxesOf = (l: CoinsLayout): Map<string, Box> =>

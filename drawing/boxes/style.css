@@ -2,7 +2,8 @@
    each colour, a ball taken leaving its dashed ring; a hairline; the table, a box for each colour,
    a white tray with a hairline edge, its colour's ball small at its left end and its slots' dashed
    rings; the button that takes a ball without looking, white with a hairline edge, its hidden ball
-   and its words in the ink; the options as pills, the one chosen ringed; the marks over them — a
+   and its words in the ink; the options as pills, the one chosen ringed; the solver's showings in
+   green, the balls to come faded, their numbers in badges, the answer ringed; the marks over them — a
    lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; and the skeleton
    the document shows before its first frame. A ball and a ring take the shared look of a thing,
    the bag the shared look of holders. The light theme and the dark one are chosen by data-theme on
@@ -99,6 +100,23 @@ body {
   fill: none;
   stroke: var(--blue);
   stroke-width: 3px;
+}
+/* The solver's showings, in green: a ball the bag would give faded in its slot; a ball's number
+   in a white badge across its slot's top right corner; the answer ringed. */
+.thing.faded {
+  opacity: 0.4;
+}
+.shown-badge {
+  fill: var(--surface);
+  stroke: var(--green);
+  stroke-width: 1.25px;
+}
+.shown-way {
+  fill: var(--green);
+  font-weight: 700;
+}
+.mark.answer {
+  stroke: var(--green);
 }
 /* The marks on a part: what points at the part — a lesson's mark, its next tap, the tutor's
    highlight —, told apart by colour and dashes, the highlight's shifted into the gaps of the

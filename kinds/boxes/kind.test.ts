@@ -7,6 +7,7 @@ import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import { bagGraph, bagLine, drawn } from "./bag.ts";
 import handles from "./boxes.handles.json" with { type: "json" };
+import schema from "./boxes.schema.json" with { type: "json" };
 import { boxes, limit, workLimit } from "./index.ts";
 import { chosenOf, holds, type Move, outOf, type Scene, type State } from "./kind.ts";
 import { parts } from "./parts.ts";
@@ -624,6 +625,18 @@ describe("the schema", () => {
   });
 });
 
-test("the handles file is the shell's handles, as they are, until the kind's drawing adds its own", () => {
-  expect(handles).toEqual(shell);
+test("the handles file opens with the shell's handles, as they are", () => {
+  expect(Object.keys(handles)).toEqual(Object.keys(shell));
+  expect(handles.handles.slice(0, shell.handles.length)).toEqual(shell.handles);
+});
+
+test("the handles name a colour as the kind's schema does, and draw as many as a move draws", () => {
+  const props = (name: string): Record<string, unknown> =>
+    handles.handles.find((h) => h.name === name)?.inputSchema.properties ?? {};
+  expect(props("out").color).toMatchObject({ enum: schema.$defs.color.enum });
+  const [, draw] = schema.$defs.move.oneOf;
+  expect(props("draw").count).toMatchObject({
+    minimum: draw?.properties.draw?.minimum,
+    maximum: draw?.properties.draw?.maximum,
+  });
 });

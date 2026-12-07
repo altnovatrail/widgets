@@ -76,6 +76,92 @@
         "unevaluatedProperties": false
       },
       "class": "rewind"
+    },
+    {
+      "name": "out",
+      "description": "Take a ball of a colour out of the bag to its box on the table, as the learner does by a tap on its row: the colour picked, not drawn, so the unluckiest handful can be acted out ball by ball; the ball leaves a dashed ring in its row and fills the next slot of its box. Refused for a colour the bag lacks or has no more of, and on a scene that does not play out. The learner can undo it.",
+      "inputSchema": {
+        "description": "The colour to take out.",
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "The colour of the ball, as \"red\"; its row is \"in-red\" and its box \"box-red\".",
+            "enum": [
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "blue",
+              "purple",
+              "pink",
+              "white",
+              "brown",
+              "black",
+              "gray"
+            ]
+          }
+        },
+        "required": ["color"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "draw",
+      "description": "Draw balls without looking, as the learner does by a tap on the button, one a tap: the bag gives each time the colour that keeps what the goal wants farthest away, the first in the scene's order on a tie, so a draw is the same every time; several at once as a fork's option plays them, taken back whole by one undo. Refused where the bag holds fewer balls, and on a scene that does not play draw. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many balls to draw.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many, one after another; one where left out.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose an option, as the learner does by a tap on its pill — the guess of a riddle, the answer of a task: another option moves the choice, and the one chosen, chosen again, is let go. Refused for an option the scene does not lay and on a scene that does not play choose. The learner can undo it.",
+      "inputSchema": {
+        "description": "The option to choose.",
+        "type": "object",
+        "properties": {
+          "option": {
+            "description": "The option, by its ID, as \"7\"; its part is \"option-7\".",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["option"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_unlucky",
+      "description": "Show the worst luck from the table as it stands, in green: the balls the bag would give before what the goal wants is sure laid faded in their boxes, past the balls out, and the slot of the ball that then must help ringed. Where the bag can keep it away to the last ball, every ball left laid faded and the box that stays short ringed. It takes nothing out, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where the table holds what is wanted already.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer, in green: the balls out and those the bag would still give laid as show_unlucky lays them, every ball numbered from 1, the last the one that must help, its slot ringed, and the option of the number ringed — of the fewest balls that make it sure, the count; of the most balls without it, one less. Where the bag can keep it away to the last ball, every ball numbered and the box that stays short ringed. It takes nothing out, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where the table holds a handful the worst luck does not reach — a lucky ball, or balls past the one that helped: undo them first.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
     }
   ]
 }
