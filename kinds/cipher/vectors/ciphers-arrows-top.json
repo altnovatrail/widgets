@@ -1,0 +1,116 @@
+{
+  "description": "Bea's note of arrows, left, up, right: TOP, of POT, TOP, TIP, TOO and TO.",
+  "scene": {
+    "signs": {
+      "arrow-left": {
+        "arrow": "left"
+      },
+      "arrow-up": {
+        "arrow": "up"
+      },
+      "arrow-down": {
+        "arrow": "down"
+      },
+      "arrow-right": {
+        "arrow": "right"
+      }
+    },
+    "key": [
+      {
+        "value": "T",
+        "code": ["arrow-left"]
+      },
+      {
+        "value": "O",
+        "code": ["arrow-up"]
+      },
+      {
+        "value": "I",
+        "code": ["arrow-down"]
+      },
+      {
+        "value": "P",
+        "code": ["arrow-right"]
+      }
+    ],
+    "note": [["arrow-left"], ["arrow-up"], ["arrow-right"]],
+    "box": [
+      {
+        "id": "pot",
+        "text": "POT"
+      },
+      {
+        "id": "top",
+        "text": "TOP"
+      },
+      {
+        "id": "tip",
+        "text": "TIP"
+      },
+      {
+        "id": "too",
+        "text": "TOO"
+      },
+      {
+        "id": "to",
+        "text": "TO"
+      }
+    ],
+    "goal": {
+      "decode": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "pot"
+        },
+        "state": {
+          "chosen": "pot"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "top"
+        },
+        "state": {
+          "chosen": "top"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-top"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-4"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-3"],
+          "left": ["key-4"]
+        }
+      ]
+    }
+  }
+}

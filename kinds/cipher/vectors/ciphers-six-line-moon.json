@@ -1,0 +1,120 @@
+{
+  "description": "Pablo's note, star, circle, circle, moon, on a key of six lines: MOON, of NOOM, MOO, MOON, NOON and SOON.",
+  "scene": {
+    "signs": {
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "moon-yellow": {
+        "shape": "moon",
+        "color": "yellow"
+      },
+      "diamond-orange": {
+        "shape": "diamond",
+        "color": "orange"
+      },
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "square-green": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "key": [
+      {
+        "value": "M",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "O",
+        "code": ["circle-blue"]
+      },
+      {
+        "value": "N",
+        "code": ["moon-yellow"]
+      },
+      {
+        "value": "S",
+        "code": ["diamond-orange"]
+      },
+      {
+        "value": "A",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "P",
+        "code": ["square-green"]
+      }
+    ],
+    "note": [["star-yellow"], ["circle-blue"], ["circle-blue"], ["moon-yellow"]],
+    "box": [
+      {
+        "id": "noom",
+        "text": "NOOM"
+      },
+      {
+        "id": "moo",
+        "text": "MOO"
+      },
+      {
+        "id": "moon",
+        "text": "MOON"
+      },
+      {
+        "id": "noon",
+        "text": "NOON"
+      },
+      {
+        "id": "soon",
+        "text": "SOON"
+      }
+    ],
+    "goal": {
+      "decode": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-moon"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-2", "key-3"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-4",
+          "lost": ["key-1", "key-2", "key-4", "key-5", "key-6"],
+          "left": ["key-3"]
+        }
+      ]
+    }
+  }
+}

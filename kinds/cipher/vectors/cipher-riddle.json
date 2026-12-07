@@ -1,0 +1,121 @@
+{
+  "description": "The lesson's riddle and Шкатулка: a key of four lines, the note circle, triangle, square, Pip's box SUN, NUS and BUN; decode is SUN, BUN chosen first, then SUN, then let go.",
+  "scene": {
+    "signs": {
+      "circle-red": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "square-blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      }
+    },
+    "key": [
+      {
+        "value": "S",
+        "code": ["circle-red"]
+      },
+      {
+        "value": "U",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "N",
+        "code": ["square-blue"]
+      },
+      {
+        "value": "B",
+        "code": ["star-yellow"]
+      }
+    ],
+    "note": [["circle-red"], ["triangle-green"], ["square-blue"]],
+    "box": [
+      {
+        "id": "sun",
+        "text": "SUN"
+      },
+      {
+        "id": "nus",
+        "text": "NUS"
+      },
+      {
+        "id": "bun",
+        "text": "BUN"
+      }
+    ],
+    "goal": {
+      "decode": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "bun"
+        },
+        "state": {
+          "chosen": "bun"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "sun"
+        },
+        "state": {
+          "chosen": "sun"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "sun"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-sun"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-4"],
+          "left": ["key-3"]
+        }
+      ]
+    }
+  }
+}

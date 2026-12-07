@@ -1,0 +1,538 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cipher/1.0/cipher.schema.json",
+  "title": "A scene of the widget kind cipher",
+  "description": "The code key: the signs a code is written in; the key, lines each a value — a letter or a digit — and its code of signs; a note of codes to read by it and a word to write by it, each with a slot under each code or letter where the scene lays them, which a tap fills from a line of the key; Pip's box of words or strips under them, a tap choosing one; and at most one goal, the word the note says or the slots filled. The key is the part \"key\", its lines \"key-1\", …; the note \"note\", its codes \"note-1\", …, a code's signs \"note-1-1\", …, the slot under a code \"read-1\"; the word \"word\", its letters \"word-1\", …, the slot under a letter \"write-1\"; Pip's box \"box\", a thing \"box-<id>\". Under $defs, a sign, a code, a move and a state of the kind, and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "signs": {
+      "description": "The signs codes are written in, 2 to 8, each by an ID of its own with how it looks; no two look alike, since a code is read by its signs' looks.",
+      "type": "object",
+      "propertyNames": {
+        "description": "A sign's ID: kebab-case, at most 16 characters.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "maxLength": 16
+      },
+      "additionalProperties": {
+        "description": "How the sign looks.",
+        "$ref": "#/$defs/sign",
+        "unevaluatedProperties": false
+      },
+      "minProperties": 2,
+      "maxProperties": 8
+    },
+    "key": {
+      "description": "The key, 1 to 6 lines in the order the widget lays them, no two of one value or of one code.",
+      "type": "array",
+      "items": {
+        "description": "A line: a value and its code.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "The value, one character, as a capital letter or a digit, in the lesson's language.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1,
+            "pattern": "\\S"
+          },
+          "code": {
+            "description": "Its code.",
+            "$ref": "#/$defs/code"
+          }
+        },
+        "required": [
+          "value",
+          "code"
+        ],
+        "unevaluatedProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "note": {
+      "description": "The note to read by the key: its codes from the left, 1 to 4; a code the key lacks is no line's.",
+      "type": "array",
+      "items": {
+        "description": "A code.",
+        "$ref": "#/$defs/code"
+      },
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "word": {
+      "description": "A word to write by the key, 1 to 4 letters, each a value of a line of the key.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4,
+      "pattern": "^\\S+$"
+    },
+    "read": {
+      "description": "Whether a slot lies under each code of the note, which a tap fills with a line's value; only beside the note. None where left out.",
+      "type": "boolean"
+    },
+    "write": {
+      "description": "Whether a slot lies under each letter of the word, which a tap fills with a line's code; only beside the word. None where left out.",
+      "type": "boolean"
+    },
+    "box": {
+      "description": "Pip's box: 1 to 6 things in the order it shows them, all words or all strips, a tap choosing one; each the part \"box-<id>\".",
+      "oneOf": [
+        {
+          "description": "Words.",
+          "type": "array",
+          "items": {
+            "description": "A word.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The word's ID: kebab-case, at most 12 characters.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12
+              },
+              "text": {
+                "description": "The word, in the lesson's language, 1 to 8 characters, not only spaces.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "id",
+              "text"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        {
+          "description": "Strips.",
+          "type": "array",
+          "items": {
+            "description": "A strip of codes, as a word is written in the key's code.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The strip's ID: kebab-case, at most 12 characters.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12
+              },
+              "strip": {
+                "description": "Its codes from the left, 1 to 4.",
+                "type": "array",
+                "items": {
+                  "description": "A code.",
+                  "$ref": "#/$defs/code"
+                },
+                "minItems": 1,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "id",
+              "strip"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 6
+        }
+      ]
+    },
+    "goal": {
+      "description": "The goal, one, each true. decode, the word of Pip's box the note says, beside a note and a box of words: the core of constraints reads the note, each code held to the line of its code, and a note a code of which is no line's, or a box that holds no word it says, is refused; its key is the word's part, and a state meets it where the word is chosen. read, every slot under the note filled with the line of its code, beside read true; write, every slot under the word filled with the line of its letter, beside write true: the key is each slot's line by its number from 1, in the order of the slots, read off the scene by the core of constraints, and a state meets it where every slot holds its line.",
+      "type": "object",
+      "properties": {
+        "decode": {
+          "description": "The word the note says.",
+          "const": true
+        },
+        "read": {
+          "description": "The slots under the note filled.",
+          "const": true
+        },
+        "write": {
+          "description": "The slots under the word filled.",
+          "const": true
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "signs",
+    "key"
+  ],
+  "dependentRequired": {
+    "read": [
+      "note"
+    ],
+    "write": [
+      "word"
+    ]
+  },
+  "allOf": [
+    {
+      "description": "decode only beside a note and a box of words.",
+      "if": {
+        "description": "A scene with the goal decode.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "decode": {
+                "description": "decode."
+              }
+            },
+            "required": [
+              "decode"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "A note and a box of words.",
+        "properties": {
+          "note": {
+            "description": "The note."
+          },
+          "box": {
+            "description": "The box, of words.",
+            "items": {
+              "description": "A word.",
+              "properties": {
+                "id": {
+                  "description": "Its ID."
+                },
+                "text": {
+                  "description": "Its text."
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "unevaluatedProperties": false
+            }
+          }
+        },
+        "required": [
+          "note",
+          "box"
+        ]
+      }
+    },
+    {
+      "description": "read only beside the slots under the note.",
+      "if": {
+        "description": "A scene with the goal read.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "read": {
+                "description": "read."
+              }
+            },
+            "required": [
+              "read"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "The slots under the note.",
+        "properties": {
+          "read": {
+            "description": "Laid.",
+            "const": true
+          }
+        },
+        "required": [
+          "read"
+        ]
+      }
+    },
+    {
+      "description": "write only beside the slots under the word.",
+      "if": {
+        "description": "A scene with the goal write.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "write": {
+                "description": "write."
+              }
+            },
+            "required": [
+              "write"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "The slots under the word.",
+        "properties": {
+          "write": {
+            "description": "Laid.",
+            "const": true
+          }
+        },
+        "required": [
+          "write"
+        ]
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "sign": {
+      "description": "How a sign looks: a shape of a colour, as a row of shapes of the kind line has it, an arrow, a digit, or a dot or a dash.",
+      "oneOf": [
+        {
+          "description": "A shape of a colour, as a row of shapes has it.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "The shape.",
+              "enum": [
+                "circle",
+                "square",
+                "triangle",
+                "diamond",
+                "star",
+                "moon",
+                "heart"
+              ]
+            },
+            "color": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "shape",
+            "color"
+          ]
+        },
+        {
+          "description": "An arrow.",
+          "type": "object",
+          "properties": {
+            "arrow": {
+              "description": "Where it points.",
+              "enum": [
+                "left",
+                "right",
+                "up",
+                "down"
+              ]
+            }
+          },
+          "required": [
+            "arrow"
+          ]
+        },
+        {
+          "description": "A digit.",
+          "type": "object",
+          "properties": {
+            "digit": {
+              "description": "The digit.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            }
+          },
+          "required": [
+            "digit"
+          ]
+        },
+        {
+          "description": "A dot or a dash.",
+          "type": "object",
+          "properties": {
+            "mark": {
+              "description": "Which mark.",
+              "enum": [
+                "dot",
+                "dash"
+              ]
+            }
+          },
+          "required": [
+            "mark"
+          ]
+        }
+      ]
+    },
+    "code": {
+      "description": "A code: its signs from the left, 1 to 3, each by its ID.",
+      "type": "array",
+      "items": {
+        "description": "A sign of the scene's signs, by its ID.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "maxLength": 16
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "move": {
+      "description": "A tap on a slot, then on a line of the key, which fills the slot; or a tap on a thing of Pip's box, which chooses it.",
+      "oneOf": [
+        {
+          "description": "A line put into a slot, in place of the one there: under a code its value, under a letter its code.",
+          "type": "object",
+          "properties": {
+            "fill": {
+              "description": "The slot and the line.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The slot by its part, \"read-1\" under a code, \"write-1\" under a letter.",
+                  "type": "string",
+                  "pattern": "^(read|write)-[1-4]$"
+                },
+                "line": {
+                  "description": "A line of the key by its part, \"key-1\" the first.",
+                  "type": "string",
+                  "pattern": "^key-[1-6]$"
+                }
+              },
+              "required": [
+                "at",
+                "line"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "fill"
+          ]
+        },
+        {
+          "description": "A thing of the box chosen, another moving the choice, the same again letting it go.",
+          "type": "object",
+          "properties": {
+            "choose": {
+              "description": "The thing, by its ID.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            }
+          },
+          "required": [
+            "choose"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "description": "A member for each row of slots the scene lays and for Pip's box.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "Where the scene lays slots under the note, the line in each slot filled, by the slot's number, in their order, so that two orders of the same fills give one JSON.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The slot's number, from 1.",
+            "type": "string",
+            "pattern": "^[1-4]$"
+          },
+          "additionalProperties": {
+            "description": "A line of the key by its part, \"key-1\" the first.",
+            "type": "string",
+            "pattern": "^key-[1-6]$"
+          },
+          "maxProperties": 4
+        },
+        "written": {
+          "description": "Where the scene lays slots under the word, the line in each slot filled, by the slot's number, in their order.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The slot's number, from 1.",
+            "type": "string",
+            "pattern": "^[1-4]$"
+          },
+          "additionalProperties": {
+            "description": "A line of the key by its part, \"key-1\" the first.",
+            "type": "string",
+            "pattern": "^key-[1-6]$"
+          },
+          "maxProperties": 4
+        },
+        "chosen": {
+          "description": "Where the scene has a box, the thing chosen, or null where none is.",
+          "anyOf": [
+            {
+              "description": "The thing, by its ID.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof, read off the scene by the core of constraints: the word of the box the note says, by its part; or the line in each slot, by its number from 1, in the order of the slots.",
+      "oneOf": [
+        {
+          "description": "The word of the box the note says, by its part.",
+          "type": "array",
+          "items": {
+            "description": "A thing's part.",
+            "type": "string",
+            "pattern": "^box-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        {
+          "description": "The line in each slot, by its number from 1.",
+          "type": "array",
+          "items": {
+            "description": "A line's number.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "minItems": 1,
+          "maxItems": 4
+        }
+      ]
+    }
+  }
+}

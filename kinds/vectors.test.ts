@@ -13,6 +13,7 @@ import { bars } from "./bars/index.ts";
 import { boxes } from "./boxes/index.ts";
 import { cards } from "./cards/index.ts";
 import { cells } from "./cells/index.ts";
+import { cipher } from "./cipher/index.ts";
 import { cycle } from "./cycle/index.ts";
 import { dots } from "./dots/index.ts";
 import { expr } from "./expr/index.ts";
@@ -29,6 +30,7 @@ const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = {
   boxes,
   cards,
   cells,
+  cipher,
   cycle,
   dots,
   expr,

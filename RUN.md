@@ -383,6 +383,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Решить при планировании:** знаки, общие с `line`, — общий код или свои.
 - **Как проверить:** `just ci-lint`; `vitest run kinds/cipher kinds/vectors.test.ts`; `just build && vitest run scripts/package.test.ts scripts/graphs.test.ts`; `docs-check-repo`.
 - **Разделы:** бриф; инвентарь видов; разделы ядра ограничений, `sums`; `.claude/rules/layer.md`, `cores.md`.
+- **Выяснилось при планировании (решено исполнителем; запись R221):** форма с цветом — `readLook` `line`, стрелка, цифра, `mark` — свои; ключи `parts` и `values`; граф — верные заполнения и выбор; В97.
+- **Сделано (2026-12-07):** `kinds/cipher/` — схема 1.0, 22 вектора, пакет; ветка `e6`; `ci-lint`, тесты Node, `package`/`graphs`, `docs-check-repo` (полный `just ci` — на `e6` после слияния).
 
 #### T285. `cipher` в слое: цели `encode` и `length`
 

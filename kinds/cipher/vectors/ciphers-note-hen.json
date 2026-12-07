@@ -1,0 +1,107 @@
+{
+  "description": "Nuri's sign, heart, star, circle: HEN, of HEN, NEH, TEN, PEN and HE.",
+  "scene": {
+    "signs": {
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "square-green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "triangle-purple": {
+        "shape": "triangle",
+        "color": "purple"
+      }
+    },
+    "key": [
+      {
+        "value": "H",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "E",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "N",
+        "code": ["circle-blue"]
+      },
+      {
+        "value": "P",
+        "code": ["square-green"]
+      },
+      {
+        "value": "T",
+        "code": ["triangle-purple"]
+      }
+    ],
+    "note": [["heart-red"], ["star-yellow"], ["circle-blue"]],
+    "box": [
+      {
+        "id": "hen",
+        "text": "HEN"
+      },
+      {
+        "id": "neh",
+        "text": "NEH"
+      },
+      {
+        "id": "ten",
+        "text": "TEN"
+      },
+      {
+        "id": "pen",
+        "text": "PEN"
+      },
+      {
+        "id": "he",
+        "text": "HE"
+      }
+    ],
+    "goal": {
+      "decode": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-hen"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-4", "key-5"],
+          "left": ["key-3"]
+        }
+      ]
+    }
+  }
+}

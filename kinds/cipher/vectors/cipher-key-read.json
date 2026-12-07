@@ -1,0 +1,178 @@
+{
+  "description": "Step 2 of Ключ: the key of six lines, the note F, I, S, H with a slot under each code; read is each slot's line, the pink heart P under the first code first, then each line in turn.",
+  "scene": {
+    "signs": {
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "moon-orange": {
+        "shape": "moon",
+        "color": "orange"
+      },
+      "heart-pink": {
+        "shape": "heart",
+        "color": "pink"
+      }
+    },
+    "key": [
+      {
+        "value": "F",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "I",
+        "code": ["circle-blue"]
+      },
+      {
+        "value": "S",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "H",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "D",
+        "code": ["moon-orange"]
+      },
+      {
+        "value": "P",
+        "code": ["heart-pink"]
+      }
+    ],
+    "note": [["heart-red"], ["circle-blue"], ["triangle-green"], ["star-yellow"]],
+    "read": true,
+    "goal": {
+      "read": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "read": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "read-1",
+            "line": "key-6"
+          }
+        },
+        "state": {
+          "read": {
+            "1": "key-6"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-1",
+            "line": "key-1"
+          }
+        },
+        "state": {
+          "read": {
+            "1": "key-1"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-3",
+            "line": "key-3"
+          }
+        },
+        "state": {
+          "read": {
+            "1": "key-1",
+            "3": "key-3"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-2",
+            "line": "key-2"
+          }
+        },
+        "state": {
+          "read": {
+            "1": "key-1",
+            "2": "key-2",
+            "3": "key-3"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-4",
+            "line": "key-4"
+          }
+        },
+        "state": {
+          "read": {
+            "1": "key-1",
+            "2": "key-2",
+            "3": "key-3",
+            "4": "key-4"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [1, 2, 3, 4],
+    "asks": "values",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3", "key-4"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-4", "key-5", "key-6"],
+          "left": ["key-3"]
+        },
+        {
+          "at": "note-4",
+          "lost": ["key-1", "key-2", "key-3", "key-5", "key-6"],
+          "left": ["key-4"]
+        }
+      ]
+    }
+  }
+}

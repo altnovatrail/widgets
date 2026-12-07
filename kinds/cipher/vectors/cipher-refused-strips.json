@@ -1,0 +1,62 @@
+{
+  "description": "decode beside a box of strips is refused: the box holds no word to choose.",
+  "scene": {
+    "signs": {
+      "circle-red": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "square-blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      }
+    },
+    "key": [
+      {
+        "value": "S",
+        "code": ["circle-red"]
+      },
+      {
+        "value": "U",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "N",
+        "code": ["square-blue"]
+      },
+      {
+        "value": "B",
+        "code": ["star-yellow"]
+      }
+    ],
+    "note": [["circle-red"], ["triangle-green"], ["square-blue"]],
+    "box": [
+      {
+        "id": "a",
+        "strip": [["circle-red"], ["triangle-green"], ["square-blue"]]
+      }
+    ],
+    "goal": {
+      "decode": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/decode",
+        "message": "a note and Pip's box of words, one of which it says"
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R221.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R222.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4977,3 +4977,27 @@
 - the frame's insets fixed by look and device — a hand's fingers and a piggy bank's corners grow with the frame, and a purse of twenty would pass them.
 
 — *Consequence:* `drawing/tree/coinsLayout.ts`; `drawing/tree/coinsShown.ts`; `drawing/tree/coins.ts`; `drawing/tree/text.ts`; `drawing/tree/layout.ts`; `drawing/tree/shown.ts`; `drawing/tree/style.css`; `drawing/tree/vectors.fixture.ts`; `kinds/tree/kind.ts`; their tests, `drawing/tree/coinsLayout.test.ts`, `drawing/tree/coinsShown.test.ts` and `drawing/tree/coins.test.ts`; `docs/architecture.md`.
+
+## The kind `cipher`
+
+**R221. The kind `cipher` is read by `kinds/cipher/scene.ts` with no registry: `signs`, 2 to 8 by IDs of up to 16 characters, each a shape of a colour — the line's form of a thing, read by the line's `readLook` —, an arrow `{"arrow"}`, a digit `{"digit"}` or a mark `{"mark": "dot" | "dash"}`, the kind's own, no two alike; `key`, 1 to 6 lines `{"value", "code"}`, the value one character, the code 1 to 3 signs, no two lines of one value or one code; `note`, 1 to 4 codes; `word`, 1 to 4 letters, each a line's value; `read` and `write`, the slots under each row, only beside it; `box`, 1 to 6 things, all words `{"id", "text"}` or all strips `{"id", "strip"}`, no two of one ID or alike. Parts: `key`, `key-1`, `note`, `note-2`, `note-2-1`, `read-2`, `word`, `word-3`, `write-3`, `box`, `box-sun`. `{"fill": {"at", "line"}}` puts a line into a slot, refused `no-slot`, `no-line`; `{"choose": "sun"}` chooses a thing by its ID, refused `no-thing`; the state has `read`, `written` and `chosen` only where the scene lays slots or a box. The goals stand on the core of constraints: a variable for each code, its values the lines, a constraint `in` of the lines whose code is the one drawn; `decode` is the one word of the box that reads the note, key `parts`, met where it is chosen; `read` and `write` every slot filled with its line, key `values`, each slot's line from 1; a note with a code no line has, or a box with no word it says, is refused. The search tries each slot filled with its one line and each choice; the limits are `line`'s; the schema is 1.0.**
+
+- **Signs shared with `line` where they are its own.** A shape of a colour is the line's thing of a row of shapes: one reading and one drawing keep two hearts of two colours told apart the same way in both kinds. The arrow, the digit, the dot and the dash no other kind has, so they stay the kind's, in `kinds/cipher/signs.ts`.
+- **A sign's ID longer than a thing's.** No state names a sign, so the limit that keeps a line's state short does not bind it, and "triangle-purple" reads as a key does.
+- **A state's members only where played.** Every other kind's state names what the scene plays; a scene with no slots or box keeps `{}`, where the brief's example has all three.
+- **The keys.** The word the note says is a part of the box, as a task's options are in `cards`; the slots' lines repeat and keep their order, so they are `values`, as a wall's filling of `sums`, not `parts`, whose IDs a proof sorts and gives once.
+- **The graph of the right fills alone.** Every line in every slot would make seven to the power of eight states beside a box; the key is the core's, so the graph serves a hint.
+
+— *Why:* spec's brief of the lesson "Secret codes" sets out the signs, the key, the note, the word, the slots, Pip's box, `fill`, `choose`, the parts and the goals `decode`, `read` and `write`, and asks that the answer come from the core of constraints, a note that reads two ways refused; the smudge, `suppose`, `encode`, `length`, `could-be`, `mend` and the showings come apart, each by a minor version. The six tasks of the topic on reading and the lesson's riddle and key need no more.
+
+— *Rejected:*
+- the arrow, digit and marks in the line's set — no row of the line asks them, and its set is its reading of every scene;
+- the line's beads, cards and pictures as signs — no task of the topic writes in them; a minor version adds one with the topic that does;
+- a dot and a dash each a form of its own, `{"dot": true}` — one form with two marks, as an arrow's four ways;
+- a word given as a list of letters — each value is one character, so a string is its letters;
+- a key of `read` and `write` as parts — a proof sorts parts and gives each once, and a note of MOON fills two slots with one line;
+- every member of the state on every scene — no kind keeps a member for what its scene does not play;
+- a box of words and strips together — a task's options are all words or all strips;
+- a limit of the kind's own — the graph is small, and the core of constraints keeps its one limit.
+
+— *Consequence:* `kinds/cipher/`; `kinds/vectors.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `shell/shell.test.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.

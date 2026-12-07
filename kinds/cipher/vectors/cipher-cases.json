@@ -1,0 +1,335 @@
+{
+  "description": "A key of codes of two signs, a dot and a dash, a note with slots, a word with slots and Pip's box of words, no goal: fills in place of another, the same fill again, a choice moved and let go, and the refusals.",
+  "scene": {
+    "signs": {
+      "dot": {
+        "mark": "dot"
+      },
+      "dash": {
+        "mark": "dash"
+      }
+    },
+    "key": [
+      {
+        "value": "A",
+        "code": ["dot", "dash"]
+      },
+      {
+        "value": "N",
+        "code": ["dash", "dot"]
+      },
+      {
+        "value": "T",
+        "code": ["dash"]
+      }
+    ],
+    "note": [["dot", "dash"], ["dash", "dot"], ["dash", "dash", "dot"]],
+    "read": true,
+    "word": "TAN",
+    "write": true,
+    "box": [
+      {
+        "id": "ant",
+        "text": "ANT"
+      },
+      {
+        "id": "tan",
+        "text": "TAN"
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "read": {},
+      "written": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "read-2",
+            "line": "key-1"
+          }
+        },
+        "state": {
+          "read": {
+            "2": "key-1"
+          },
+          "written": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-2",
+            "line": "key-2"
+          }
+        },
+        "state": {
+          "read": {
+            "2": "key-2"
+          },
+          "written": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-2",
+            "line": "key-2"
+          }
+        },
+        "state": {
+          "read": {
+            "2": "key-2"
+          },
+          "written": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-1",
+            "line": "key-1"
+          }
+        },
+        "state": {
+          "read": {
+            "1": "key-1",
+            "2": "key-2"
+          },
+          "written": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-3",
+            "line": "key-3"
+          }
+        },
+        "state": {
+          "read": {
+            "1": "key-1",
+            "2": "key-2",
+            "3": "key-3"
+          },
+          "written": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "write-3",
+            "line": "key-2"
+          }
+        },
+        "state": {
+          "read": {
+            "1": "key-1",
+            "2": "key-2",
+            "3": "key-3"
+          },
+          "written": {
+            "3": "key-2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "write-1",
+            "line": "key-3"
+          }
+        },
+        "state": {
+          "read": {
+            "1": "key-1",
+            "2": "key-2",
+            "3": "key-3"
+          },
+          "written": {
+            "1": "key-3",
+            "3": "key-2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ant"
+        },
+        "state": {
+          "read": {
+            "1": "key-1",
+            "2": "key-2",
+            "3": "key-3"
+          },
+          "written": {
+            "1": "key-3",
+            "3": "key-2"
+          },
+          "chosen": "ant"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tan"
+        },
+        "state": {
+          "read": {
+            "1": "key-1",
+            "2": "key-2",
+            "3": "key-3"
+          },
+          "written": {
+            "1": "key-3",
+            "3": "key-2"
+          },
+          "chosen": "tan"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tan"
+        },
+        "state": {
+          "read": {
+            "1": "key-1",
+            "2": "key-2",
+            "3": "key-3"
+          },
+          "written": {
+            "1": "key-3",
+            "3": "key-2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-4",
+            "line": "key-1"
+          }
+        },
+        "refused": "no-slot"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "write-4",
+            "line": "key-1"
+          }
+        },
+        "refused": "no-slot"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "note-1",
+            "line": "key-1"
+          }
+        },
+        "refused": "no-slot"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-1",
+            "line": "key-4"
+          }
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-1",
+            "line": "A"
+          }
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-1"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "read-1",
+            "line": "key-1",
+            "more": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "line": "key-1"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "nat"
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "grow": "ant"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "ant",
+          "fill": {
+            "at": "read-1",
+            "line": "key-1"
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

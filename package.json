@@ -73,6 +73,13 @@
     "./kinds/cells/cells.schema.json": "./kinds/cells/cells.schema.json",
     "./kinds/cells/cells.handles.json": "./kinds/cells/cells.handles.json",
     "./kinds/cells/vectors/*": "./kinds/cells/vectors/*",
+    "./kinds/cipher": {
+      "types": "./lib/kinds/cipher/index.d.ts",
+      "default": "./lib/kinds/cipher/index.js"
+    },
+    "./kinds/cipher/cipher.schema.json": "./kinds/cipher/cipher.schema.json",
+    "./kinds/cipher/cipher.handles.json": "./kinds/cipher/cipher.handles.json",
+    "./kinds/cipher/vectors/*": "./kinds/cipher/vectors/*",
     "./kinds/cycle": {
       "types": "./lib/kinds/cycle/index.d.ts",
       "default": "./lib/kinds/cycle/index.js"

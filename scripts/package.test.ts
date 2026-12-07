@@ -35,6 +35,7 @@ describe("the manifest", () => {
         "boxes",
         "cards",
         "cells",
+        "cipher",
         "cycle",
         "dots",
         "expr",
@@ -71,6 +72,7 @@ describe("the manifest", () => {
         "boxes",
         "cards",
         "cells",
+        "cipher",
         "cycle",
         "dial",
         "dots",
@@ -368,6 +370,11 @@ describe("the consumer", () => {
   test("the tree's entry points give boxes, and prove its keys of the unluckiest handful and of the bag's game", async () => {
     const two = { ...tree, vectors: () => ["boxes-unlucky-key.json", "boxes-sure-key.json"] };
     expect(await consumerProblems(["boxes"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give cipher, and prove its keys of a word the note says and of slots filled", async () => {
+    const two = { ...tree, vectors: () => ["cipher-riddle.json", "cipher-key-write.json"] };
+    expect(await consumerProblems(["cipher"], two)).toEqual([]);
   });
 
   test('the tree\'s entry points give sums, and prove its keys of the "?" and of a wall filled', async () => {
