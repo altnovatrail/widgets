@@ -17,8 +17,8 @@ import { type Drawn, path, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { holeStamp } from "./flatSigns.js";
 import type { Stamp } from "./flatThings.js";
+import { foldMove, tabSide } from "./fold.js";
 import { type GridLine, gridLine } from "./geometry.js";
-import { foldMove, tabSide } from "./gesture.js";
 import { type Picture, picture } from "./picture.js";
 import { type Language, lineLabel, text } from "./text.js";
 
