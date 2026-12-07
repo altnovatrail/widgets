@@ -11,7 +11,7 @@ import { optionPart, ROOT, type Thing } from "../../kinds/tree/scene.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
-import type { Aimed, StagePart } from "../panel.js";
+import { type Aimed, chosenRing, type StagePart } from "../panel.js";
 import { type LaidNode, type Layout, TARGET } from "./layout.js";
 import {
   branchLabel,
@@ -23,9 +23,6 @@ import {
   tickLabel,
   treeThingName,
 } from "./text.js";
-
-/** How far the ring round the option chosen lies out from its pill. */
-const CHOSEN_OUT = 3;
 
 /** A tick cell's tick part, by its leaf. */
 export const tickPart = (leaf: string): string => `tick:${leaf}`;
@@ -85,19 +82,6 @@ export function shownFigures(
   const o = l.options.find((laidOption) => laidOption.option.id === chosenOf(scene, state));
   if (o !== undefined) figures.push(chosenRing(o.box, o.box.height / 2));
   return { figures, stamps };
-}
-
-/** The ring round a part chosen, out from its box, its corners a radius round the box's. */
-export function chosenRing(box: Box, radius: number): Drawn {
-  const { x, y, width, height } = box;
-  return rect(
-    "option-chosen",
-    x - CHOSEN_OUT,
-    y - CHOSEN_OUT,
-    width + 2 * CHOSEN_OUT,
-    height + 2 * CHOSEN_OUT,
-    radius + CHOSEN_OUT,
-  );
 }
 
 /**

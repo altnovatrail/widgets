@@ -11,7 +11,7 @@ import { optionPart } from "../../kinds/tree/scene.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Drawn } from "../line/shapes.js";
 import { thingName } from "../line/text.js";
-import type { StagePart } from "../panel.js";
+import { chosenRing, type StagePart } from "../panel.js";
 import { guessedFigures } from "./coins.js";
 import {
   type CoinsLayout,
@@ -23,7 +23,6 @@ import {
   TRAY,
   tagPart,
 } from "./coinsLayout.js";
-import { chosenRing } from "./shown.js";
 import {
   coinLabel,
   guessLabel,

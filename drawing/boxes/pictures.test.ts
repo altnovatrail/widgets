@@ -16,6 +16,7 @@ import {
   bagFigures,
   ballAt,
   ballFigures,
+  buttonWidth,
   EMPTY_BALL,
   HIDDEN_BALL,
   layButton,
@@ -193,6 +194,18 @@ describe("the button", () => {
       expect(within(button.icon.box, button.box)).toBe(true);
       expect(button.icon.box.x + button.icon.box.width).toBeLessThan(bounds(face).x0);
     }
+  });
+
+  test("keeps its own width whatever its words, wider only where long words pass it", () => {
+    for (const device of ["phone", "ipad"] as const) {
+      const s = BUTTON[device];
+      for (const label of ["Go", "Take one without looking"]) {
+        expect(buttonWidth(label, s, 640), `${device} ${label}`).toBe(s.width);
+        expect(layButton(label, { x: 0, y: 0 }, s, 640).box.width).toBe(s.width);
+      }
+    }
+    expect(buttonWidth("Вытаскивай шарик вслепую", BUTTON.ipad, 640)).toBeGreaterThan(400);
+    expect(buttonWidth("Вытаскивай шарик вслепую", BUTTON.ipad, 420)).toBe(420);
   });
 
   test("writes its words smaller where the room is narrower, keeping within it", () => {

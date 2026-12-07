@@ -7,7 +7,7 @@
 
 import type { Scene, Thing } from "../../kinds/bars/scene.js";
 import { rect, words } from "../line/shapes.js";
-import type { StagePart } from "../panel.js";
+import { chosenRing, type StagePart } from "../panel.js";
 import {
   cellPart,
   type Figure,
@@ -34,8 +34,6 @@ import {
 
 /** How far inside its cell a cell's tint lies, so that the cell's edge stays seen. */
 const TINT_INSET = 2;
-/** How far the ring round the option chosen lies out from its pill. */
-const CHOSEN_OUT = 3;
 
 /** Each cell of the bar the things fill, by its number, with the thing that fills it. */
 export function filling(l: Layout, scene: Scene): ReadonlyMap<number, LaidThing> {
@@ -109,19 +107,7 @@ export function shownFigures(
       figures.push(words("step", c.step.x, c.step.y, s.bar.step, String(count)));
   }
   const o = l.options.find((laid) => laid.option.id === chosen);
-  if (o !== undefined) {
-    const { x, y, width, height } = o.box;
-    figures.push(
-      rect(
-        "option-chosen",
-        x - CHOSEN_OUT,
-        y - CHOSEN_OUT,
-        width + 2 * CHOSEN_OUT,
-        height + 2 * CHOSEN_OUT,
-        height / 2 + CHOSEN_OUT,
-      ),
-    );
-  }
+  if (o !== undefined) figures.push(chosenRing(o.box, o.box.height / 2));
   return figures;
 }
 

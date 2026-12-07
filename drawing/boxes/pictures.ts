@@ -121,18 +121,25 @@ export function layTray(
   };
 }
 
-/** The button that takes a ball without looking: its height, its words' size, its pad and icon. */
+/**
+ * The button that takes a ball without looking: its height, its words' size, its pad and hidden
+ * ball, and its width, whatever its words.
+ */
 export interface ButtonSizes {
   readonly height: number;
   readonly words: number;
   readonly pad: number;
   readonly icon: number;
+  readonly width: number;
 }
 
-/** The brief's button: 36 high on a phone, 44 on an iPad. */
+/**
+ * The brief's button: 36 high on a phone and as wide as a phone's stage, 298; 44 high and 400 wide
+ * on an iPad.
+ */
 export const BUTTON: Readonly<Record<Device, ButtonSizes>> = {
-  phone: { height: 36, words: 15, pad: 10, icon: 24 },
-  ipad: { height: 44, words: 17, pad: 12, icon: 30 },
+  phone: { height: 36, words: 15, pad: 10, icon: 24, width: 298 },
+  ipad: { height: 44, words: 17, pad: 12, icon: 30, width: 400 },
 };
 
 /** The button laid: its box, its frame and words, and the hidden ball at its left. */
@@ -143,15 +150,26 @@ export interface LaidButton {
 }
 
 /**
- * The button from a point, its top left, as wide as its hidden ball and its words take with a pad
- * each side and between, its words smaller only where the room, the width it may take from its
- * left, is narrower; never narrower than its hidden ball with its pads, its words then gone.
+ * The button's width in a room: its own, whatever its words, so that how wide the words are
+ * reckoned, which is more than any face writes them, never sets it; wider only where the words at
+ * their size pass it, as long Cyrillic ones on an iPad; never past the room, nor narrower than its
+ * hidden ball with its pads.
+ */
+export function buttonWidth(label: string, s: ButtonSizes, room: number): number {
+  const need = 3 * s.pad + s.icon + reckon(label) * s.words;
+  return Math.max(3 * s.pad + s.icon, Math.min(room, Math.max(s.width, need)));
+}
+
+/**
+ * The button from a point, its top left, as wide as `buttonWidth` gives in the room, the width it
+ * may take from its left: its hidden ball at its left, its words centred in the rest, smaller only
+ * where they would pass it, and gone where the room holds no more than the hidden ball.
  */
 export function layButton(label: string, at: Point, s: ButtonSizes, room: number): LaidButton {
+  const width = buttonWidth(label, s, room);
   const across = Math.max(1, reckon(label));
-  const free = room - 3 * s.pad - s.icon;
+  const free = width - 3 * s.pad - s.icon;
   const size = Math.max(0, Math.min(s.words, Math.floor((free / across) * 10) / 10));
-  const width = Math.max(3 * s.pad + s.icon, Math.min(room, 3 * s.pad + s.icon + across * size));
   const box = { x: at.x, y: at.y, width, height: s.height };
   const middle = at.y + s.height / 2;
   const textLeft = at.x + 2 * s.pad + s.icon;

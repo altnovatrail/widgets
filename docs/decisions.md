@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R230.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R231.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5166,3 +5166,23 @@
 - scaling a figure down on a panel narrower than a phone's — every figure the schema takes fits 298 at the brief's sizes, and the sheet is never narrower.
 
 — *Consequence:* `drawing/sums/layout.ts`; `drawing/sums/shown.ts`; `drawing/sums/text.ts`; `drawing/sums/layout.test.ts`; `drawing/sums/shown.test.ts`; `drawing/sums/vectors.fixture.ts`; `docs/architecture.md`.
+
+## The drawing of `boxes`
+
+**R230. What the panel of `boxes` lays is worked out with no DOM in `drawing/boxes/` — `layout.ts`, `shown.ts`, `text.ts` — from the scene, the width and the state, at the brief's sizes: the bag, its look's holder, centred and as wide as its longest row with its pads, at least 120 on a phone and 200 on an iPad, a row for each colour inside, a pitch for each ball; a hairline; the table, a box for each colour one under another, the widest centred; the button where the scene plays `draw`; the options as pills, 6 apart on a phone. Every ball and slot keeps its box whatever the state, a ball taken leaving its ring past those still in. The button's width is its own whatever its words, 298 on a phone and 400 on an iPad, wider only where the words at their size pass it, never past the room, its words centred right of its hidden ball. A tap's targets are only those no move refuses: a row with a ball still in where the scene plays `out`, the bag where it plays `draw` and not `out` and the button, while a ball is left, and the options where it plays `choose`. The options' pills and the ring round the one chosen move into `drawing/panel.ts`: `bars` lays both with them, `tree`, whose pills show things, its ring.**
+
+- **A basket** takes the side pad that keeps the middle of its lowest balls inside its sides, which lean in to its foot.
+- **A narrow panel**: the balls' pitch narrows by half pixels to a ball's side, then the bag's pads give; a box keeps the pitch it keeps alone.
+- **The parts** follow the kind's order and IDs; the bag is said by its look with its balls, "jar of balls", never "box" alone, which a box on the table is; a row and the bag show the balls still in, a box its balls, a ball "taken", a slot "empty" or "filled", the button "no balls left" once the bag is empty.
+
+— *Why:* the brief draws the bag as the child's jar, which a bag of three balls stretched over the stage would not be, and its row of twelve, 288, fills the phone's 298 with a pad of 5. The button's words are the module's, and how wide a text is is reckoned for the widest face that writes it, a fifth or so past what most faces write: a button as wide as its reckoned words shows that slack as a gap no layout can close without measuring in the document, which the parts' boxes cannot wait for; a width of its own, the phone's stage as a phone's main action is, makes the slack the button's room on either side of its words, and the reckoning only shrinks them where they would pass it. Six pills of 44 at 8 apart take 304, past the phone's stage, and the brief lays the options in one line. A tap a move refuses does nothing a child can see, as a full tray of `tree` takes no coin, so the panel keeps no line for a refusal. A second kind that lays pills and rings them would copy `bars`' and `tree`'s code, which the drawings share instead.
+
+— *Rejected:*
+- the bag as wide as the panel — a jar of three balls would be a long low shelf;
+- the button as wide as its reckoned words, as the pictures first laid it — the reckoning's slack shows as a gap after the words;
+- a tighter reckoning of the button's words — the reckoning is the widest face's, and the words would pass the frame on such a device;
+- measuring the words in the document — the layout has no DOM, and the button's box would change after it is reported;
+- the options 8 apart, as `bars`' and `tree`'s — six pills take two lines on a phone;
+- a row, the bag or the button a target where its move is refused — a tap that does nothing.
+
+— *Consequence:* `drawing/boxes/layout.ts`; `drawing/boxes/shown.ts`; `drawing/boxes/text.ts`; `drawing/boxes/pictures.ts`; `drawing/boxes/vectors.fixture.ts`; `drawing/boxes/layout.test.ts`; `drawing/boxes/shown.test.ts`; `drawing/boxes/pictures.test.ts`; `drawing/panel.ts`; `drawing/panel.test.ts`; `drawing/bars/layout.ts`; `drawing/bars/shown.ts`; `drawing/tree/shown.ts`; `drawing/tree/coinsShown.ts`; `docs/architecture.md`.

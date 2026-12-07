@@ -24,7 +24,7 @@ import { holderFigures } from "../holders.js";
 import { GAP_LEAST } from "../line/layout.js";
 import { PICTURES } from "../line/pictures.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
-import type { Aimed } from "../panel.js";
+import { type Aimed, type LaidPill, pillsUnder } from "../panel.js";
 import { HEAD_FIGURES, PART_FIGURES } from "./parts.js";
 
 /** Figures in a square of 100, laid in a box: a picture, a part's figure, a head. */
@@ -229,11 +229,7 @@ export interface LaidBar {
   readonly gaps: readonly LaidGap[];
 }
 
-export interface LaidOption {
-  readonly option: Option;
-  readonly box: Box;
-  readonly size: number;
-}
+export type LaidOption = LaidPill<Option>;
 
 export interface Layout {
   readonly device: Device;
@@ -517,52 +513,6 @@ function barFigures(bar: LaidBar, s: Sizes): Drawn[] {
   ]);
 }
 
-/** The options as pills in centred lines, each as wide as its label, its type smaller if long. */
-function optionsOf(
-  options: readonly Option[],
-  width: number,
-  top: number,
-  s: Sizes,
-): { laid: LaidOption[]; height: number } {
-  const o = s.option;
-  const room = width - 2 * s.edge;
-  const pills = options.map((option) => {
-    const size = Math.min(o.size, (room - 2 * o.pad) / Math.max(1, reckon(option.label)));
-    return {
-      option,
-      size,
-      width: Math.min(room, Math.max(o.least, reckon(option.label) * size + 2 * o.pad)),
-    };
-  });
-  const lines: (typeof pills)[] = [];
-  let used = 0;
-  for (const pill of pills) {
-    const line = lines.at(-1);
-    if (line !== undefined && used + o.gap + pill.width <= room) {
-      line.push(pill);
-      used += o.gap + pill.width;
-    } else {
-      lines.push([pill]);
-      used = pill.width;
-    }
-  }
-  const laid: LaidOption[] = [];
-  lines.forEach((line, i) => {
-    const total = line.reduce((sum, pill) => sum + pill.width, 0) + (line.length - 1) * o.gap;
-    let x = (width - total) / 2;
-    const y = top + i * (o.height + o.gap);
-    for (const pill of line) {
-      laid.push({
-        option: pill.option,
-        box: { x, y, width: pill.width, height: o.height },
-        size: pill.size,
-      });
-      x += pill.width + o.gap;
-    }
-  });
-  return { laid, height: lines.length * (o.height + o.gap) - o.gap };
-}
-
 /**
  * The panel laid for a scene of the mode of parts at a width and the counts of a state; with spare
  * slots kept past a group's things where the solver lays things faded there, which moves what lies
@@ -744,19 +694,7 @@ export function optionsUnder(
   top: number,
   s: Sizes,
 ): { laid: LaidOption[]; figures: Figure[]; bottom: number } {
-  if (scene.options === null) return { laid: [], figures: [], bottom: top };
-  const { laid, height } = optionsOf(scene.options, width, top + s.option.above, s);
-  const figures = laid.flatMap((o) => [
-    rect("option", o.box.x, o.box.y, o.box.width, o.box.height, o.box.height / 2),
-    words(
-      "option-face",
-      o.box.x + o.box.width / 2,
-      o.box.y + o.box.height / 2,
-      o.size,
-      o.option.label,
-    ),
-  ]);
-  return { laid, figures, bottom: top + s.option.above + height };
+  return pillsUnder(scene.options, width, s.edge, top, s.option);
 }
 
 /** What a tap acts on, in the keys' order: the groups' buttons, then the options. */

@@ -2,9 +2,12 @@
 // reports it, the target a touch taps, the keys' cursor over the parts a tap acts on and what a
 // screen reader is told of the part it reaches, the lesson's step that lets a part chosen go, the
 // showings a kind reads off its scene kept by the version they were made at, a motion's share
-// eased, and a mark's rectangle round a part's box kept within the panel. The module with the document,
+// eased, a mark's rectangle round a part's box kept within the panel, and a scene's options as pills
+// under what the panel lays, with the ring round the one chosen. The module with the document,
 // panelDrawing.ts, plays them.
+import { reckon } from "./cards/picture.js";
 import type { Box, Point } from "./frame.js";
+import { type Drawn, rect, words } from "./line/shapes.js";
 
 /** A part as a panel reports it, on the stage, before the camera puts it on the screen. */
 export interface StagePart {
@@ -166,4 +169,93 @@ export function markBox(
   );
   const pill = mark.id.startsWith("option-");
   return { ...m, r: (pill ? box.height / 2 : MARK_CORNER) + out };
+}
+
+/** An option's pill: its room above, its height, its least width, its type, the room inside and between two. */
+export interface PillSizes {
+  readonly above: number;
+  readonly height: number;
+  readonly least: number;
+  readonly pad: number;
+  readonly size: number;
+  readonly gap: number;
+}
+
+/** An option laid as a pill: the option, its box and its label's type. */
+export interface LaidPill<O> {
+  readonly option: O;
+  readonly box: Box;
+  readonly size: number;
+}
+
+/**
+ * A scene's options as pills under a top, in centred lines within the room a panel keeps from its
+ * sides: each as wide as its label, at least the least, its type smaller where it would pass the
+ * room; their figures, and the foot of what they take — the top itself where the scene lays none.
+ */
+export function pillsUnder<O extends { readonly label: string }>(
+  options: readonly O[] | null,
+  width: number,
+  edge: number,
+  top: number,
+  o: PillSizes,
+): { laid: LaidPill<O>[]; figures: Drawn[]; bottom: number } {
+  if (options === null) return { laid: [], figures: [], bottom: top };
+  const room = width - 2 * edge;
+  const pills = options.map((option) => {
+    const size = Math.min(o.size, (room - 2 * o.pad) / Math.max(1, reckon(option.label)));
+    return {
+      option,
+      size,
+      width: Math.min(room, Math.max(o.least, reckon(option.label) * size + 2 * o.pad)),
+    };
+  });
+  const lines: (typeof pills)[] = [];
+  let used = 0;
+  for (const pill of pills) {
+    const line = lines.at(-1);
+    if (line !== undefined && used + o.gap + pill.width <= room) {
+      line.push(pill);
+      used += o.gap + pill.width;
+    } else {
+      lines.push([pill]);
+      used = pill.width;
+    }
+  }
+  const first = top + o.above;
+  const laid: LaidPill<O>[] = [];
+  lines.forEach((line, i) => {
+    const total = line.reduce((sum, pill) => sum + pill.width, 0) + (line.length - 1) * o.gap;
+    let x = (width - total) / 2;
+    const y = first + i * (o.height + o.gap);
+    for (const pill of line) {
+      laid.push({
+        option: pill.option,
+        box: { x, y, width: pill.width, height: o.height },
+        size: pill.size,
+      });
+      x += pill.width + o.gap;
+    }
+  });
+  const figures = laid.flatMap(({ option, box, size }) => [
+    rect("option", box.x, box.y, box.width, box.height, box.height / 2),
+    words("option-face", box.x + box.width / 2, box.y + box.height / 2, size, option.label),
+  ]);
+  return { laid, figures, bottom: first + lines.length * (o.height + o.gap) - o.gap };
+}
+
+/** How far the ring round a part chosen lies out from its box. */
+const CHOSEN_OUT = 3;
+
+/** The ring round a part chosen, out from its box, its corners a radius round the box's. */
+export function chosenRing(box: Box, radius: number): Drawn {
+  const { x, y, width, height } = box;
+  return rect(
+    "option-chosen",
+    x - CHOSEN_OUT,
+    y - CHOSEN_OUT,
+    width + 2 * CHOSEN_OUT,
+    height + 2 * CHOSEN_OUT,
+    radius + CHOSEN_OUT,
+  );
 }

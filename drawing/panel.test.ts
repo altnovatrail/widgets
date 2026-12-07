@@ -4,6 +4,7 @@
 // the panel.
 import { describe, expect, test } from "vitest";
 import {
+  chosenRing,
   cursorSaid,
   cursorStep,
   eased,
@@ -15,6 +16,7 @@ import {
   keptWith,
   lessonStep,
   markBox,
+  pillsUnder,
   tapIn,
   tappedOn,
 } from "./panel.ts";
@@ -183,4 +185,43 @@ test("eases a motion's share at both ends, within 0 and 1", () => {
   expect([-1, 0, 0.5, 1, 2].map(eased)).toEqual([0, 0, 0.5, 1, 1]);
   expect(eased(0.1)).toBeCloseTo(0.028);
   expect(eased(0.9)).toBeCloseTo(0.972);
+});
+
+describe("the options as pills", () => {
+  const sizes = { above: 10, height: 36, least: 44, pad: 10, size: 15, gap: 6 };
+  const options = (labels: readonly string[]) => labels.map((label) => ({ id: label, label }));
+
+  test("lay none where the scene has none, their foot the top itself", () => {
+    expect(pillsUnder(null, 298, 0, 100, sizes)).toEqual({ laid: [], figures: [], bottom: 100 });
+  });
+
+  test("stand in one centred line under the top, at least the least wide, each its pill and face", () => {
+    const { laid, figures, bottom } = pillsUnder(options(["1", "6", "7", "9"]), 298, 0, 100, sizes);
+    expect(laid.map((o) => o.box)).toEqual(
+      [0, 1, 2, 3].map((i) => ({ x: 52 + i * 50, y: 110, width: 44, height: 36 })),
+    );
+    expect(figures.map((f) => f.look)).toEqual(Array(4).fill(["option", "option-face"]).flat());
+    expect(bottom).toBe(146);
+  });
+
+  test("wrap into a second line where the room ends, a long label written smaller", () => {
+    const long = "a long label of many words";
+    const { laid, bottom } = pillsUnder(options(["1", "2", long]), 200, 4, 0, sizes);
+    expect(laid.map((o) => o.box.y)).toEqual([10, 10, 52]);
+    expect(laid[2]?.box.width).toBe(192);
+    expect(laid[2]?.size).toBeLessThan(15);
+    expect(bottom).toBe(88);
+  });
+
+  test("ring the one chosen 3 out from its pill", () => {
+    expect(chosenRing({ x: 10, y: 20, width: 44, height: 36 }, 18)).toEqual({
+      el: "rect",
+      look: "option-chosen",
+      x: 7,
+      y: 17,
+      width: 50,
+      height: 42,
+      rx: 21,
+    });
+  });
 });
