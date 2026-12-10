@@ -8,6 +8,7 @@ import {
   cursorSaid,
   cursorStep,
   eased,
+  hiddenOf,
   hitIn,
   inBox,
   inPanel,
@@ -72,6 +73,12 @@ describe("a lesson's step", () => {
     expect(lessonStep(undefined)).toBe("");
     expect(lessonStep({ step: 2 })).toBe("2:");
     expect(lessonStep({ step: 2, option: 0 })).toBe("2:0");
+  });
+
+  test("hides the parts its view names, and none outside a lesson or where it names none", () => {
+    expect(hiddenOf({})).toEqual([]);
+    expect(hiddenOf({ lesson: {} })).toEqual([]);
+    expect(hiddenOf({ lesson: { hidden: ["col:a", "col:b"] } })).toEqual(["col:a", "col:b"]);
   });
 });
 

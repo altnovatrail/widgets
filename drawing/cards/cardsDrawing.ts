@@ -87,8 +87,8 @@ export class CardsDrawing
     return [this.#solver];
   }
 
-  protected laidOut(scene: Scene, width: number): Layout {
-    return layout(scene, width);
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
+    return layout(scene, width, hidden);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -310,7 +310,7 @@ export class CardsDrawing
       g.append(this.rect("sheet", table.box, 10));
       g.append(
         this.rect("head", { ...table.box, height: table.head }, 0),
-        this.rect("ids", { ...table.box, width: (table.columns[0]?.box.x ?? 0) - table.box.x }, 0),
+        this.rect("ids", { ...table.box, width: table.first }, 0),
       );
       for (const row of table.rows) {
         g.append(

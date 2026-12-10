@@ -4,11 +4,13 @@
 // to five and medium past them; the options as pills; and the table of signs, a row for each card
 // and a column for each condition; a group of tiles apart, end to end or round a ring, by tiles.ts.
 // Sections are split by hairlines, and no part has a frame of its own. The state changes nothing
-// here, so a tap moves no part, and a new width lays the same parts again. Nothing here names the
-// DOM.
+// here, so a tap moves no part, and a new width lays the same parts again. A lesson's step that
+// hides columns of the table moves no part either: a column hidden leaves its room empty, and the
+// table hidden whole takes none, the panel ending under the section before it. Nothing here names
+// the DOM.
 import { answer } from "../../kinds/cards/goal.js";
 import type { Scene } from "../../kinds/cards/kind.js";
-import { cellId, columnId, rowId } from "../../kinds/cards/parts.js";
+import { cellId, columnId, hiddenColumns, rowId } from "../../kinds/cards/parts.js";
 import type { Card, Group, Holder } from "../../kinds/cards/scene.js";
 import { halfId } from "../../kinds/cards/tiles.js";
 import type { Box, Point } from "../frame.js";
@@ -91,14 +93,18 @@ export interface LaidOption {
 }
 
 export interface LaidTable {
+  /** The whole table, its hidden columns' room too. */
   readonly box: Box;
   /** The height of the row of headings. */
   readonly head: number;
+  /** The width of the first column, the cards' IDs. */
+  readonly first: number;
   readonly rows: readonly {
     readonly card: string;
     readonly box: Box;
     readonly lines: readonly Text[];
   }[];
+  /** The columns shown, each where it lies among them all. */
   readonly columns: readonly {
     readonly column: string;
     /** The column from its heading to the last row. */
@@ -250,8 +256,10 @@ interface Block {
 /**
  * Lays a whole panel of a scene at a width: its sections top to bottom in the scene's order —
  * the groups, a band for each run of groups that are examples —, then the options and the table.
+ * `hidden` is a lesson's step's hidden parts, by their IDs, as `parts` of the kind reads them:
+ * every part shown lies where it lies with nothing hidden.
  */
-export function layout(scene: Scene, width: number): Layout {
+export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const room = ROOM[on];
   const inner = Math.max(width - 2 * room.side, 0);
@@ -641,9 +649,11 @@ export function layout(scene: Scene, width: number): Layout {
     });
   }
 
-  // The table: its first column the cards' IDs, then a column for each condition.
+  // The table: its first column the cards' IDs, then a column for each condition, each laid where
+  // it lies among them all, so a column hidden leaves its room.
   let table: LaidTable | null = null;
-  if (scene.table !== null) {
+  const gone = hiddenColumns(scene, hidden);
+  if (scene.table !== null && gone.size < scene.table.columns.length) {
     const t = room.table;
     const rowsOf = tableCards(scene);
     const columns = scene.table.columns;
@@ -668,6 +678,7 @@ export function layout(scene: Scene, width: number): Layout {
         table = {
           box: { x: x0, y: top, width: tableWidth, height: tableHeight },
           head,
+          first,
           rows: rowsOf.map((card, i) => {
             const ry = top + head + row * i;
             const lines = ids[i] as string[];
@@ -685,7 +696,8 @@ export function layout(scene: Scene, width: number): Layout {
               })),
             };
           }),
-          columns: columns.map((c, j) => {
+          columns: columns.flatMap((c, j) => {
+            if (gone.has(c.id)) return [];
             const cx = x0 + first + column * j;
             const lines = headings[j] as string[];
             const start = top + head / 2 - ((lines.length - 1) * t.size * LEADING) / 2;
@@ -703,16 +715,20 @@ export function layout(scene: Scene, width: number): Layout {
             };
           }),
           cells: rowsOf.flatMap((card, i) =>
-            columns.map((c, j) => ({
-              card: card.id,
-              column: c.id,
-              box: {
-                x: x0 + first + column * j,
-                y: top + head + row * i,
-                width: column,
-                height: row,
-              },
-            })),
+            columns.flatMap((c, j) =>
+              gone.has(c.id)
+                ? []
+                : {
+                    card: card.id,
+                    column: c.id,
+                    box: {
+                      x: x0 + first + column * j,
+                      y: top + head + row * i,
+                      width: column,
+                      height: row,
+                    },
+                  },
+            ),
           ),
         };
       },
@@ -786,7 +802,7 @@ function sizeName(size: CardSize, on: Device): "large" | "medium" | "small" {
 
 /**
  * Every part's box by its ID: each group, card and option, a tile's halves and the joints of a
- * chain or a ring, and the table's rows, columns and cells.
+ * chain or a ring, and the table's rows, columns and cells; none of a part a step hides.
  */
 export function partBoxes(l: Layout): ReadonlyMap<string, Box> {
   const boxes = new Map<string, Box>();

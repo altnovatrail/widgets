@@ -430,6 +430,7 @@ describe("what the two drawings share", () => {
       path: [],
       fork: [],
       parts: ["B2"],
+      hidden: [],
       solver: {
         shows: ["best_path" as const],
         asks: "fewest" as const,

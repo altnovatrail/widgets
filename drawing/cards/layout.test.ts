@@ -149,6 +149,45 @@ describe("the panel's sections", () => {
     expect(t?.rows.map((r) => r.card)).toEqual(["B", "A"]);
   });
 
+  test("lay each part a step shows where it lies with nothing hidden, the table hidden whole taking no room", () => {
+    for (const [width, on] of [
+      [PAGE_WIDTH, "ipad"],
+      [PHONE_WIDTH, "phone"],
+    ] as const) {
+      const scene = read({
+        ...JSON.parse(readFileSync(new URL("key.json", folder), "utf8")).scene,
+        options: [{ id: "unsure", label: "?" }],
+      });
+      const all = layout(scene, width);
+      const boxes = partBoxes(all);
+      for (const hidden of [["col:horns"], ["col:no-hat"], ["col:horns", "col:no-hat"]]) {
+        const l = layout(scene, width, hidden);
+        const shown = partBoxes(l);
+        expect([...shown.keys()].sort()).toEqual(
+          parts(scene, hidden)
+            .map((p) => p.id)
+            .sort(),
+        );
+        for (const [id, box] of shown) expect(box, id).toEqual(boxes.get(id));
+        expect(l.cards).toEqual(all.cards);
+        expect(l.options).toEqual(all.options);
+        expect(l.rules).toEqual(all.rules);
+      }
+      // A column hidden leaves its room, the table its size.
+      const one = layout(scene, width, ["col:horns"]);
+      expect(one.height).toBe(all.height);
+      expect(one.table?.box).toEqual(all.table?.box);
+      expect(one.table?.first).toBe(all.table?.first);
+      expect(one.table?.columns.map((c) => c.column)).toEqual(["no-hat"]);
+      // The table hidden whole: the panel ends under the options, as on a scene with no table.
+      const none = layout(scene, width, ["col:horns", "col:no-hat"]);
+      expect(none.table).toBeNull();
+      const table = all.table as NonNullable<Layout["table"]>;
+      expect(none.height).toBe(Math.ceil(all.height - table.box.height - ROOM[on].section));
+      expect(none.height).toBe(layout({ ...scene, table: null }, width).height);
+    }
+  });
+
   test("break a card's ID too long for the table's first column, its rows the higher", () => {
     const long = "A".repeat(24);
     const scene = read({

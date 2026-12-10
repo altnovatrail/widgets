@@ -22,8 +22,10 @@ import {
   choosing,
   click,
   laysSettings,
+  openSegment,
   playedIn,
   type Tab,
+  viewStep,
 } from "../play.engines.ts";
 import { acted, ROOM, TARGET } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
@@ -266,6 +268,37 @@ bundleInEngines("cards", (on) => {
       await settled(tab);
     }
   });
+
+  test(
+    "lays no column a step hides, nor the table once all are, and moves no part shown",
+    slow,
+    async () => {
+      const key = named("key.json").scene;
+      await openSegment(tab, {
+        scenes: { key },
+        steps: [
+          { scene: "key", moves: [], hidden: ["col:horns"] },
+          { scene: "key", moves: [], hidden: ["col:horns", "col:no-hat"] },
+          { scene: "key", moves: [] },
+        ],
+      });
+      const frame = await widgetFrame(tab);
+      const heads = () => frame.locator("text.column-head").allTextContents();
+      const one = await parts();
+      expect(await heads()).toEqual(["no hat"]);
+      expect([...one.keys()].filter((id) => id.includes("horns"))).toEqual([]);
+      await viewStep(tab, 1);
+      const none = await parts();
+      expect(await frame.locator("g.table").count()).toBe(0);
+      expect([...none.keys()].filter((id) => id.includes(":"))).toEqual([]);
+      await viewStep(tab, 2);
+      const all = await parts();
+      expect(await heads()).toEqual(["horns", "no hat"]);
+      for (const [id, box] of one) expect(all.get(id), id).toEqual(box);
+      for (const [id, box] of none) expect(all.get(id), id).toEqual(box);
+      expect(await states()).toEqual([]);
+    },
+  );
 
   test(
     "plays step 4 of the key by taps at a phone's width: each fruit numbered, a carrot ringed and let go",

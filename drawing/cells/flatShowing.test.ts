@@ -72,6 +72,7 @@ const lesson = (parts: readonly string[], scene: Scene): Lesson<State, Move> => 
   path: [],
   fork: [],
   parts,
+  hidden: [],
 });
 
 describe("the showings of a goal of things", () => {

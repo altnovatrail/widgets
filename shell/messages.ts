@@ -6,7 +6,7 @@
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 /** The protocol version of these types, as their schemas' $id names it. */
-export const protocolVersion = "1.2";
+export const protocolVersion = "1.3";
 
 /** Any message of the widget protocol as an envelope of JSON-RPC 2.0, before its method or its answer is read: a request, which is answered; a notification, which is not; a response with its result; or a response with an error. A side checks a message it receives against this schema first, then against the schema of the messages it receives. */
 export type Envelope = RpcRequest | RpcNotification | RpcResult | RpcError;
@@ -230,6 +230,8 @@ export type StepView = {
   solver?: ("best_path" | "graph" | "distance")[];
   /** The parts highlighted, by their IDs. */
   parts?: PartId[];
+  /** The parts the step does not lay, by their IDs: which of its parts a kind can hide, and what else goes with one, the kind says. A part hidden is none of the widget's parts while the view stands, and no other part moves for it. */
+  hidden?: PartId[];
 };
 
 /** The move of an option of a fork of moves. */

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.2/conformance-case.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.3/conformance-case.schema.json",
   "title": "A case of the conformance tests",
   "description": "One case of the conformance tests of the widget protocol, conformance/<side>/<case>.yaml: for the host's side, a document at the widgets' origin that breaks the protocol on purpose and what the host does with it; for the widget's side, what is posted to a widget and every answer it gives. A host or a widget conforms when it passes every case of its side.",
   "type": "object",

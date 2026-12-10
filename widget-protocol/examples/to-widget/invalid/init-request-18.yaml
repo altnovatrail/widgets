@@ -1,0 +1,102 @@
+# error: minItems at #/params/segment/steps/0/hidden
+# A step's view that hides no part: hidden, when it is given, names one part or more.
+{
+  "jsonrpc": "2.0",
+  "id": "init",
+  "method": "init",
+  "params": {
+    "protocol": "1.3",
+    "mode": "child",
+    "seed": "7",
+    "language": "en",
+    "theme": "light",
+    "reduced_motion": false,
+    "segment": {
+      "scenes": {
+        "key": {
+          "signs": [
+            {
+              "id": "horns",
+              "label": "horns",
+              "values": [
+                {
+                  "id": "no",
+                  "label": "no horns"
+                },
+                {
+                  "id": "yes",
+                  "label": "horns"
+                }
+              ]
+            },
+            {
+              "id": "hat",
+              "label": "hat",
+              "values": [
+                {
+                  "id": "no",
+                  "label": "no hat"
+                },
+                {
+                  "id": "yes",
+                  "label": "a hat"
+                }
+              ]
+            }
+          ],
+          "groups": [
+            {
+              "id": "cards",
+              "cards": [
+                {
+                  "id": "A",
+                  "signs": {
+                    "horns": "yes",
+                    "hat": "yes"
+                  }
+                },
+                {
+                  "id": "B",
+                  "signs": {
+                    "horns": "yes",
+                    "hat": "no"
+                  }
+                },
+                {
+                  "id": "C",
+                  "signs": {
+                    "horns": "no",
+                    "hat": "yes"
+                  }
+                }
+              ]
+            }
+          ],
+          "table": {
+            "columns": [
+              {
+                "id": "horns",
+                "label": "horns",
+                "sign": "horns",
+                "is": "yes"
+              },
+              {
+                "id": "no-hat",
+                "label": "no hat",
+                "sign": "hat",
+                "not": "yes"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "scene": "key",
+          "moves": [],
+          "hidden": []
+        }
+      ]
+    }
+  }
+}
