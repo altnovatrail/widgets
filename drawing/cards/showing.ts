@@ -24,10 +24,18 @@ import { cellId, type Part, parts } from "../../kinds/cards/parts.js";
 import type { Counts, Domino, Half } from "../../kinds/cards/scene.js";
 import { turn } from "../../kinds/cards/tiles.js";
 import type { Answers, Lesson } from "../../shell/widget.js";
-import type { Box } from "../frame.js";
+import type { Box, Point } from "../frame.js";
 import { allMarks, barLines, type Mark } from "../solver.js";
 import { targets } from "./gesture.js";
-import { examples, type Layout, partBoxes, ROOM, type Text, tableCards } from "./layout.js";
+import {
+  examples,
+  type Layout,
+  partBoxes,
+  partOutlines,
+  ROOM,
+  type Text,
+  tableCards,
+} from "./layout.js";
 import { type Device, describe, reckon } from "./picture.js";
 import { type Language, text } from "./text.js";
 import { THING_SIZES } from "./things.js";
@@ -139,6 +147,8 @@ export interface PanelPart {
   readonly label: string;
   readonly look: string;
   readonly box: Box;
+  /** Where its box covers room no part shows, its shape within the box. */
+  readonly outline?: readonly (readonly Point[])[];
 }
 
 /**
@@ -203,9 +213,13 @@ export function panelParts(
         return said.joint(part.cards[0], part.cards[1]);
     }
   };
+  const outlines = partOutlines(l);
   return parts(scene).flatMap((part) => {
     const box = boxes.get(part.id);
-    return box === undefined ? [] : [{ id: part.id, label: label(part), look: look(part.id), box }];
+    if (box === undefined) return [];
+    const outline = outlines.get(part.id);
+    const laid = { id: part.id, label: label(part), look: look(part.id), box };
+    return [outline === undefined ? laid : { ...laid, outline }];
   });
 }
 

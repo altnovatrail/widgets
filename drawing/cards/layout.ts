@@ -99,9 +99,18 @@ export interface LaidTable {
   readonly head: number;
   /** The width of the first column, the cards' IDs. */
   readonly first: number;
+  /**
+   * What is drawn of the table, left to right: the IDs' column and each run of columns shown
+   * beside one another, each the table's height; a hidden column's room lies between two, or
+   * after the last, empty.
+   */
+  readonly spans: readonly Box[];
   readonly rows: readonly {
     readonly card: string;
+    /** From the card's ID to its last cell shown. */
     readonly box: Box;
+    /** Its ID's cell and its cells shown, a polygon a span, where a hidden column lies between. */
+    readonly outline?: readonly (readonly Point[])[];
     readonly lines: readonly Text[];
   }[];
   /** The columns shown, each where it lies among them all. */
@@ -671,21 +680,40 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     );
     const tableWidth = first + column * columns.length;
     const tableHeight = head + row * rowsOf.length;
+    const runs = shownRuns(
+      first,
+      column,
+      columns.map((c) => gone.has(c.id)),
+    );
     section(
       tableHeight,
       (top) => {
         const x0 = room.side + (inner - tableWidth) / 2;
+        const end = (runs.at(-1) as TableRun).to;
         table = {
           box: { x: x0, y: top, width: tableWidth, height: tableHeight },
           head,
           first,
+          spans: runs.map((r) => ({
+            x: x0 + r.from,
+            y: top,
+            width: r.to - r.from,
+            height: tableHeight,
+          })),
           rows: rowsOf.map((card, i) => {
             const ry = top + head + row * i;
             const lines = ids[i] as string[];
             const start = ry + row / 2 - ((lines.length - 1) * idSize * LEADING) / 2;
+            const outline = runs.map((r) => [
+              { x: x0 + r.from, y: ry },
+              { x: x0 + r.to, y: ry },
+              { x: x0 + r.to, y: ry + row },
+              { x: x0 + r.from, y: ry + row },
+            ]);
             return {
               card: card.id,
-              box: { x: x0, y: ry, width: tableWidth, height: row },
+              box: { x: x0, y: ry, width: end, height: row },
+              ...(runs.length > 1 ? { outline } : {}),
               lines: lines.map((text, k) => ({
                 look: "row-id",
                 text,
@@ -748,6 +776,29 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     half,
     joints,
   };
+}
+
+/** A run of the table drawn, by its offsets from the table's left edge. */
+interface TableRun {
+  readonly from: number;
+  readonly to: number;
+}
+
+/**
+ * The runs of the table drawn, by offsets from its left edge: the IDs' column, `first` wide, and
+ * each column shown, `column` wide, a run where they stand side by side; `hidden` says of each
+ * column, in order, whether a step hides it.
+ */
+export function shownRuns(first: number, column: number, hidden: readonly boolean[]): TableRun[] {
+  const runs: TableRun[] = [{ from: 0, to: first }];
+  hidden.forEach((gone, j) => {
+    if (gone) return;
+    const from = first + column * j;
+    const last = runs.at(-1) as TableRun;
+    if (last.to === from) runs[runs.length - 1] = { from: last.from, to: from + column };
+    else runs.push({ from, to: from + column });
+  });
+  return runs;
 }
 
 /** A group's tiles laid from the origin, with its joints, each row tile's ID and the room they take. */
@@ -822,4 +873,15 @@ export function partBoxes(l: Layout): ReadonlyMap<string, Box> {
     for (const c of l.table.cells) boxes.set(cellId(c.card, c.column), c.box);
   }
   return boxes;
+}
+
+/**
+ * The outline of each part whose box covers room no part shows: a row of the table where a
+ * hidden column lies between its cells shown, so a mark in that room lies on no part.
+ */
+export function partOutlines(l: Layout): ReadonlyMap<string, readonly (readonly Point[])[]> {
+  const outlines = new Map<string, readonly (readonly Point[])[]>();
+  for (const r of l.table?.rows ?? [])
+    if (r.outline !== undefined) outlines.set(rowId(r.card), r.outline);
+  return outlines;
 }

@@ -6,11 +6,21 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { cards } from "../../kinds/cards/index.ts";
 import type { Scene } from "../../kinds/cards/kind.ts";
-import { parts } from "../../kinds/cards/parts.ts";
+import { parts, rowId } from "../../kinds/cards/parts.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
-import type { Box } from "../frame.ts";
+import type { Box, Point } from "../frame.ts";
 import { tapOn } from "./gesture.ts";
-import { examples, type Layout, layout, partBoxes, ROOM, TARGET, tableCards } from "./layout.ts";
+import {
+  examples,
+  type Layout,
+  layout,
+  partBoxes,
+  partOutlines,
+  ROOM,
+  shownRuns,
+  TARGET,
+  tableCards,
+} from "./layout.ts";
 import { CARD_SIZES, reckon } from "./picture.ts";
 
 const folder = new URL("../../kinds/cards/vectors/", import.meta.url);
@@ -31,6 +41,15 @@ const vectors = readdirSync(folder)
     return r.ok ? [{ file, scene: r.scene }] : [];
   });
 const named = (file: string) => vectors.find((v) => v.file === file)?.scene as Scene;
+
+/** The box round a polygon. */
+const bounds = (polygon: readonly Point[]): Box => {
+  const xs = polygon.map((p) => p.x);
+  const ys = polygon.map((p) => p.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+};
 
 const overlap = (a: Box, b: Box) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -149,43 +168,105 @@ describe("the panel's sections", () => {
     expect(t?.rows.map((r) => r.card)).toEqual(["B", "A"]);
   });
 
-  test("lay each part a step shows where it lies with nothing hidden, the table hidden whole taking no room", () => {
+  test("lay each part a step shows where it lies with nothing hidden, a hidden column's room on no part, the table hidden whole taking no room", () => {
+    const key = JSON.parse(readFileSync(new URL("key.json", folder), "utf8")).scene;
+    // The key's table with a third column, so a column hidden can lie between two shown.
+    const scene = read({
+      ...key,
+      options: [{ id: "unsure", label: "?" }],
+      table: {
+        columns: [...key.table.columns, { id: "hat", label: "hat", sign: "hat", is: "yes" }],
+      },
+    });
+    const columns = ["horns", "no-hat", "hat"];
+    const ids = columns.map((c) => `col:${c}`);
     for (const [width, on] of [
       [PAGE_WIDTH, "ipad"],
       [PHONE_WIDTH, "phone"],
     ] as const) {
-      const scene = read({
-        ...JSON.parse(readFileSync(new URL("key.json", folder), "utf8")).scene,
-        options: [{ id: "unsure", label: "?" }],
-      });
       const all = layout(scene, width);
       const boxes = partBoxes(all);
-      for (const hidden of [["col:horns"], ["col:no-hat"], ["col:horns", "col:no-hat"]]) {
+      const table = all.table as NonNullable<Layout["table"]>;
+      expect(table.spans).toEqual([table.box]);
+      expect(partOutlines(all).size).toBe(0);
+      for (const hidden of [[ids[0]], [ids[1]], [ids[2]], [ids[0], ids[2]]] as string[][]) {
         const l = layout(scene, width, hidden);
+        const t = l.table as NonNullable<Layout["table"]>;
         const shown = partBoxes(l);
+        const outlines = partOutlines(l);
         expect([...shown.keys()].sort()).toEqual(
           parts(scene, hidden)
             .map((p) => p.id)
             .sort(),
         );
-        for (const [id, box] of shown) expect(box, id).toEqual(boxes.get(id));
+        // Every part shown lies where it lies with nothing hidden, but a row, which ends at its
+        // last cell shown.
+        for (const [id, box] of shown) {
+          if (id.startsWith("row:")) continue;
+          expect(box, id).toEqual(boxes.get(id));
+        }
         expect(l.cards).toEqual(all.cards);
         expect(l.options).toEqual(all.options);
         expect(l.rules).toEqual(all.rules);
+        expect(l.height).toBe(all.height);
+        expect(t.box).toEqual(table.box);
+        const kept = columns.filter((c) => !hidden.includes(`col:${c}`));
+        const last = boxes.get(`col:${kept.at(-1)}`) as Box;
+        for (const row of t.rows) {
+          const was = boxes.get(rowId(row.card)) as Box;
+          expect(row.box).toEqual({ ...was, width: last.x + last.width - was.x });
+        }
+        // No part, nor what is drawn of the table, covers a hidden column's room.
+        for (const id of hidden) {
+          const room = boxes.get(id) as Box;
+          for (const [part, box] of shown) {
+            const shape = outlines.get(part);
+            const covers =
+              shape === undefined
+                ? overlap(box, room)
+                : shape.some((polygon) => overlap(bounds(polygon), room));
+            expect(covers, `${part} over ${id}`).toBe(false);
+          }
+          for (const span of t.spans) expect(overlap(span, room), id).toBe(false);
+        }
+        // A row has an outline, its ID's cell and its cells shown, where a hidden column lies
+        // between them, each polygon within its box.
+        const gap = hidden.some(
+          (id) => columns.indexOf(id.slice(4)) < columns.indexOf(kept.at(-1) as string),
+        );
+        expect(t.spans.length).toBe(gap ? 2 : 1);
+        for (const row of t.rows) {
+          const shape = outlines.get(rowId(row.card));
+          expect(shape !== undefined, row.card).toBe(gap);
+          for (const polygon of shape ?? []) {
+            const b = bounds(polygon);
+            expect(b.x).toBeGreaterThanOrEqual(row.box.x);
+            expect(b.x + b.width).toBeLessThanOrEqual(row.box.x + row.box.width);
+            expect(b.y).toBeCloseTo(row.box.y);
+            expect(b.height).toBeCloseTo(row.box.height);
+          }
+        }
       }
-      // A column hidden leaves its room, the table its size.
-      const one = layout(scene, width, ["col:horns"]);
-      expect(one.height).toBe(all.height);
-      expect(one.table?.box).toEqual(all.table?.box);
-      expect(one.table?.first).toBe(all.table?.first);
-      expect(one.table?.columns.map((c) => c.column)).toEqual(["no-hat"]);
       // The table hidden whole: the panel ends under the options, as on a scene with no table.
-      const none = layout(scene, width, ["col:horns", "col:no-hat"]);
+      const none = layout(scene, width, ids);
       expect(none.table).toBeNull();
-      const table = all.table as NonNullable<Layout["table"]>;
       expect(none.height).toBe(Math.ceil(all.height - table.box.height - ROOM[on].section));
       expect(none.height).toBe(layout({ ...scene, table: null }, width).height);
     }
+  });
+
+  test("draw the table in runs of what is shown side by side, the IDs' column first", () => {
+    expect(shownRuns(30, 76, [false, false])).toEqual([{ from: 0, to: 182 }]);
+    expect(shownRuns(30, 76, [true, false])).toEqual([
+      { from: 0, to: 30 },
+      { from: 106, to: 182 },
+    ]);
+    expect(shownRuns(30, 76, [false, true, false])).toEqual([
+      { from: 0, to: 106 },
+      { from: 182, to: 258 },
+    ]);
+    expect(shownRuns(30, 76, [false, false, true])).toEqual([{ from: 0, to: 182 }]);
+    expect(shownRuns(30, 76, [true, true])).toEqual([{ from: 0, to: 30 }]);
   });
 
   test("break a card's ID too long for the table's first column, its rows the higher", () => {
