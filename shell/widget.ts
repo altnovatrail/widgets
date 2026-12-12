@@ -143,6 +143,14 @@ export interface Lesson<State extends Json, Move extends Json> {
   /** The parts the view highlights, whenever the state is the one the view laid; none at another. */
   readonly parts: readonly string[];
   /**
+   * The parts the view hides, by their IDs, at whatever state while it stands; none where it hides
+   * none. Which of them the kind can hide, and what goes with one, the kind says, and it lays a
+   * part it cannot hide. A part hidden is none of the drawing's parts, and no part shown moves for
+   * it: each lies where it would with nothing hidden, the drawing asking a smaller size only by the
+   * room left empty at its bottom.
+   */
+  readonly hidden: readonly string[];
+  /**
    * On a scene with a goal, what the solver computes at the current state; none on a scene with
    * no goal, or at a state the scene's graph does not hold, as one resumed may be.
    */
@@ -181,7 +189,9 @@ export interface Drawing<Scene, State extends Json, Move extends Json> {
   start(view: View<Scene, State, Move>, settings: Settings): void | Promise<void>;
   /**
    * Lays a new state, the version grown already, while the drawing may still animate it; or, the
-   * state and its version as they were, a lesson's step whose view lays the state shown already.
+   * state and its version as they were, a lesson's step whose view lays the state shown already,
+   * where it may hide or show parts: the shell then asks the parts again, and the drawing tells
+   * of a new size by `resized`.
    */
   show(view: View<Scene, State, Move>, change: Change<Move>): void;
   /** Lays the settings anew. */

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.2/to-widget.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.3/to-widget.schema.json",
   "title": "A message the widget receives",
   "description": "A message of the widget protocol from the host to the widget: connect on the widget's window, then over the port the requests init and call and the notifications mode, settings and view. A kind's scene, moves and state inside are JSON by the kind's own schema, which this one does not read.",
   "type": "object",
@@ -219,6 +219,16 @@
             "description": "A part's ID.",
             "$ref": "common.schema.json#/$defs/part_id"
           },
+          "uniqueItems": true
+        },
+        "hidden": {
+          "description": "The parts the step does not lay, by their IDs: which of its parts a kind can hide, and what else goes with one, the kind says. A part hidden is none of the widget's parts while the view stands, and no other part moves for it.",
+          "type": "array",
+          "items": {
+            "description": "A part's ID.",
+            "$ref": "common.schema.json#/$defs/part_id"
+          },
+          "minItems": 1,
           "uniqueItems": true
         }
       },

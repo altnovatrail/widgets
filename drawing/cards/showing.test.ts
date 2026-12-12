@@ -71,6 +71,21 @@ describe("the parts", () => {
     expect(by.get("unsure")).toMatchObject({ label: "Not sure yet", look: "" });
   });
 
+  test("give a row its outline where a hidden column lies between its cells, and none else", () => {
+    const at = (hidden: readonly string[]) =>
+      new Map(
+        panelParts(key, { chosen: [] }, layout(key, PHONE_WIDTH, hidden), "en").map((p) => [
+          p.id,
+          p,
+        ]),
+      );
+    const first = at(["col:horns"]).get("row:A");
+    expect(first?.outline?.length).toBe(2);
+    expect(at(["col:no-hat"]).get("row:A")?.outline).toBeUndefined();
+    expect(at([]).get("row:A")?.outline).toBeUndefined();
+    expect(at([]).get("A")?.outline).toBeUndefined();
+  });
+
   test("name the table's rows, columns and cells, in Russian too", () => {
     const shown = new Map(
       panelParts(key, { chosen: [] }, layout(key, PHONE_WIDTH), "ru").map((p) => [p.id, p.label]),

@@ -97,7 +97,8 @@ const counter: Kind<Counter, Count, Add> = {
 // What a test's kind draws of a state: each part's ID and look, and its outline where it has one.
 type Looked = Pick<DrawnPart, "id" | "look" | "outline">;
 
-// A drawing that lays nothing, and records what the shell asks of it.
+// A drawing that lays nothing, and records what the shell asks of it. It hides the parts a
+// lesson's step hides, and wants another size while it hides any.
 class Sheet<Scene, State extends Json, Move extends Json> implements Drawing<Scene, State, Move> {
   readonly shown: { view: View<Scene, State>; animate: boolean }[] = [];
   readonly settingsLaid: Settings[] = [];
@@ -115,15 +116,22 @@ class Sheet<Scene, State extends Json, Move extends Json> implements Drawing<Sce
     this.settingsLaid.push(settings);
   }
   show(view: View<Scene, State>, change: { animate: boolean }): void {
+    const hid = this.#hidden();
     this.view = view;
     this.shown.push({ view, animate: change.animate });
+    if (this.#hidden() !== hid) this.surface.resized();
+  }
+  #hidden(): string {
+    return (this.view?.lesson?.hidden ?? []).join(" ");
   }
   settings(settings: Settings): void {
     this.settingsLaid.push(settings);
   }
   parts(): readonly DrawnPart[] | undefined {
     if (this.moving || this.view === undefined) return undefined;
-    return this.look(this.view.state).map(({ id, look, outline }, i) => ({
+    const hidden = new Set(this.view.lesson?.hidden);
+    const shown = this.look(this.view.state).filter(({ id }) => !hidden.has(id));
+    return shown.map(({ id, look, outline }, i) => ({
       id,
       label: `part ${id}`,
       box: { x: i * 10 + this.shift, y: 0, width: 10, height: 10 },
@@ -132,7 +140,7 @@ class Sheet<Scene, State extends Json, Move extends Json> implements Drawing<Sce
     }));
   }
   size() {
-    return { ratio: 2 };
+    return { ratio: this.#hidden() === "" ? 2 : 3 };
   }
   // The tutor's highlights as the shell laid them each time, the kind's showings taken away, and
   // the parts the camera framed.
@@ -274,7 +282,7 @@ describe("init", () => {
   });
 
   test("of another version is answered by an error that names the widget's own", async () => {
-    for (const protocol of ["2.0", "1.0", "1.1", "1.3", "0.3", "0.0"]) {
+    for (const protocol of ["2.0", "1.0", "1.2", "1.4", "0.3", "0.0"]) {
       const h = harness(counterKind, counterParts);
       // A host of another version may send what this widget's schema refuses: its version decides.
       expect(await h.send(init({ protocol, seed: "x" } as Partial<InitParams>))).toEqual([
@@ -385,12 +393,12 @@ describe("init", () => {
 
 describe("a protocol version", () => {
   test("is taken where it is the widget's own alone", () => {
-    expect(protocolVersion).toBe("1.2");
-    expect(takes("1.2", "1.2")).toBe(true);
-    expect(takes("1.2", "1.0")).toBe(false);
-    expect(takes("1.0", "1.2")).toBe(false);
-    expect(takes("1.2", "2.1")).toBe(false);
-    expect(takes("1.2", "0.3")).toBe(false);
+    expect(protocolVersion).toBe("1.3");
+    expect(takes("1.3", "1.3")).toBe(true);
+    expect(takes("1.3", "1.2")).toBe(false);
+    expect(takes("1.2", "1.3")).toBe(false);
+    expect(takes("1.3", "2.1")).toBe(false);
+    expect(takes("1.3", "0.3")).toBe(false);
   });
 });
 
@@ -1311,6 +1319,7 @@ describe("a lesson's segment", () => {
       path: [],
       fork: [],
       parts: [],
+      hidden: [],
       solver: {
         shows: [],
         asks: "fewest",
@@ -1400,6 +1409,80 @@ describe("a lesson's segment", () => {
     ]);
     expect(h.drawing().shown.at(-1)).toMatchObject({ view: { version: 0 }, animate: false });
     expect(shown(h)?.step).toBe(3);
+  });
+
+  test("whose view hides a part changes no version: the part is none of the widget's, and the parts and size go again", async () => {
+    const hiding = {
+      scenes: { four: { most: 4 } },
+      steps: [
+        { scene: "four", moves: [], hidden: ["most"] },
+        { scene: "four", moves: [], hidden: ["most"], parts: ["count"] },
+        { scene: "four", moves: [] },
+      ],
+    };
+    const h = harness(lessonKind, counterParts);
+    const message = init({ segment: hiding } as Partial<InitParams>);
+    const { scene: _, ...params } = message.params;
+    expect(await h.send({ ...message, params })).toMatchObject([
+      {
+        id: 1,
+        result: {
+          version: 0,
+          parts: [{ id: "count", changed: 0 }],
+          size: { ratio: 3 },
+        },
+      },
+    ]);
+    expect(shown(h)?.hidden).toEqual(["most"]);
+    // A call that names the part hidden is refused; the learner's moves keep it hidden.
+    expect(outcome(await call(h, "highlight", { parts: ["most"] }))).toMatchObject({
+      reason: "bad-arguments",
+    });
+    expect(outcome(await call(h, "camera", { parts: ["most"] }))).toMatchObject({
+      reason: "bad-arguments",
+    });
+    expect(await view(h, 1)).toEqual([
+      expect.objectContaining({ method: "parts", params: expect.objectContaining({ version: 0 }) }),
+    ]);
+    expect(h.drawing().surface.play({ add: 1 })).toEqual({ ok: true, version: 1 });
+    expect(shown(h)?.hidden).toEqual(["most"]);
+    expect(
+      h
+        .drawing()
+        .parts()
+        ?.map((p) => p.id),
+    ).toEqual(["count"]);
+    // The step that shows it lays its own state, a change; one on the state shown is none.
+    const back = await view(h, 2);
+    expect(statesOf(back)).toEqual([
+      { version: 2, state: { count: 0 }, event: { by: "walkthrough", step: 2 } },
+    ]);
+    expect(await view(h, 0)).toEqual([
+      { jsonrpc: "2.0", method: "size", params: { version: 2, size: { ratio: 3 } } },
+      {
+        jsonrpc: "2.0",
+        method: "parts",
+        params: { version: 2, parts: [expect.objectContaining({ id: "count", changed: 2 })] },
+      },
+    ]);
+    expect(await view(h, 2)).toEqual([
+      { jsonrpc: "2.0", method: "size", params: { version: 2, size: { ratio: 2 } } },
+      {
+        jsonrpc: "2.0",
+        method: "parts",
+        params: {
+          version: 2,
+          parts: [
+            expect.objectContaining({ id: "count", changed: 2 }),
+            expect.objectContaining({ id: "most", changed: 2 }),
+          ],
+        },
+      },
+    ]);
+    expect(outcome(await call(h, "highlight", { parts: ["most"] }, 2, 2))).toEqual({
+      outcome: "done",
+      version: 2,
+    });
   });
 
   test("whose drawing throws as the view clears what the tutor showed fails, and lays nothing", async () => {

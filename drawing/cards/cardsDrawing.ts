@@ -87,8 +87,8 @@ export class CardsDrawing
     return [this.#solver];
   }
 
-  protected laidOut(scene: Scene, width: number): Layout {
-    return layout(scene, width);
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
+    return layout(scene, width, hidden);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -307,32 +307,43 @@ export class CardsDrawing
     const table = l.table;
     if (table !== null) {
       const g = this.el("g", "table", {});
-      g.append(this.rect("sheet", table.box, 10));
-      g.append(
-        this.rect("head", { ...table.box, height: table.head }, 0),
-        this.rect("ids", { ...table.box, width: (table.columns[0]?.box.x ?? 0) - table.box.x }, 0),
-      );
-      for (const row of table.rows) {
+      // Each run of the table drawn has its sheet, band of headings, hairlines and frame of its own,
+      // so a hidden column's room stays empty.
+      const [ids] = table.spans;
+      for (const span of table.spans) {
         g.append(
-          this.el("line", "grid", {
-            x1: String(table.box.x),
-            y1: String(row.box.y),
-            x2: String(table.box.x + table.box.width),
-            y2: String(row.box.y),
-          }),
-          ...row.lines.map((t) => this.#text(t)),
+          this.rect("sheet", span, 10),
+          this.rect("head", { ...span, height: table.head }, 0),
         );
       }
+      if (ids !== undefined) g.append(this.rect("ids", { ...ids, width: table.first }, 0));
+      for (const row of table.rows) {
+        for (const span of table.spans) {
+          g.append(
+            this.el("line", "grid", {
+              x1: String(span.x),
+              y1: String(row.box.y),
+              x2: String(span.x + span.width),
+              y2: String(row.box.y),
+            }),
+          );
+        }
+        g.append(...row.lines.map((t) => this.#text(t)));
+      }
+      // A column's left edge is a hairline where it borders a column or the IDs, and its run's
+      // frame where the room on its left is hidden.
       for (const column of table.columns) {
-        g.append(
-          this.el("line", "grid", {
-            x1: String(column.box.x),
-            y1: String(table.box.y),
-            x2: String(column.box.x),
-            y2: String(table.box.y + table.box.height),
-          }),
-          ...column.heading.map((t) => this.#text(t)),
-        );
+        if (!table.spans.some((span) => span.x === column.box.x)) {
+          g.append(
+            this.el("line", "grid", {
+              x1: String(column.box.x),
+              y1: String(table.box.y),
+              x2: String(column.box.x),
+              y2: String(table.box.y + table.box.height),
+            }),
+          );
+        }
+        g.append(...column.heading.map((t) => this.#text(t)));
       }
       for (const { id, fits: fit } of this.#answer?.cells ?? []) {
         const box = boxes.get(id);
@@ -340,7 +351,7 @@ export class CardsDrawing
         const m = cellMark(box, fit);
         g.append(this.el("path", m.look, { d: m.d }));
       }
-      g.append(this.rect("frame", table.box, 10));
+      for (const span of table.spans) g.append(this.rect("frame", span, 10));
       g.setAttribute("aria-label", said.table);
       out.push(g);
     }

@@ -43,6 +43,7 @@ interface Step<Scene, State extends Json, Move extends Json> {
   readonly path: readonly Stage<State, Move>[];
   readonly shows: readonly Showing[];
   readonly parts: readonly string[];
+  readonly hidden: readonly string[];
   readonly graph?: Graph<State, Move>;
 }
 
@@ -221,7 +222,16 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
       }
       return {
         ok: true,
-        value: { name: view.scene, scene, position, fork, path, shows, parts: view.parts ?? [] },
+        value: {
+          name: view.scene,
+          scene,
+          position,
+          fork,
+          path,
+          shows,
+          parts: view.parts ?? [],
+          hidden: view.hidden ?? [],
+        },
       };
     }
     if (!graphs.has(view.scene)) {
@@ -244,6 +254,7 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
         path,
         shows,
         parts: view.parts ?? [],
+        hidden: view.hidden ?? [],
         graph,
       },
     };
@@ -288,6 +299,7 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
       path: step.path,
       fork,
       parts: key === canonicalKey(laid.state) ? step.parts : [],
+      hidden: step.hidden,
       ...(solver === undefined ? {} : { solver }),
     };
   }

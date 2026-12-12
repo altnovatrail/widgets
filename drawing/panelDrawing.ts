@@ -35,6 +35,7 @@ import {
   type Aimed,
   cursorSaid,
   cursorStep,
+  hiddenOf,
   inAimed,
   type Kept,
   keptAt,
@@ -112,6 +113,8 @@ export abstract class PanelDrawing<
   #chosen?: Chosen;
   /** The lesson's step the view last shown laid, as `lessonStep` tells steps apart. */
   #step = "";
+  /** The parts the lesson's step the panel is laid for hides, by their IDs, joined. */
+  #hidden = "";
   /**
    * A press of the main button on the layout it began on: a new scene or width lays the parts anew
    * under the finger, so a touch that ends on another layout taps nothing.
@@ -136,8 +139,12 @@ export abstract class PanelDrawing<
     this.#name = name;
   }
 
-  /** The panel laid for a scene at a width, in the language now. */
-  protected abstract laidOut(scene: Scene, width: number): Layout;
+  /**
+   * The panel laid for a scene at a width, in the language now, without the parts a lesson's step
+   * hides, by their IDs, where the kind hides them: each part shown lies where it would with
+   * nothing hidden.
+   */
+  protected abstract laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout;
 
   /** Every part the panel reports, on the stage, with what it shows of the state. */
   protected abstract shown(view: View<Scene, State, Move>, l: Layout): readonly StagePart[];
@@ -251,7 +258,7 @@ export abstract class PanelDrawing<
     this.view = view;
     this.#step = lessonStep(view.lesson);
     this.lang = language(settings.language);
-    this.layout = this.laidOut(view.scene, this.#width());
+    this.relay();
     this.settings(settings);
     this.#asked = this.size().height ?? -1;
     this.#resized = new ResizeObserver(() => {
@@ -295,6 +302,9 @@ export abstract class PanelDrawing<
       this.#focus = 0;
       this.#framed = undefined;
       this.#cameraParts = [];
+      this.relay();
+    } else if (hiddenOf(view).join(" ") !== this.#hidden) {
+      // A step that hides or shows a part lays the panel anew; the size it asks then follows.
       this.relay();
     }
     // Every new state — the tap's own move, an undo, the tutor's move — and a lesson's step, which
@@ -396,7 +406,9 @@ export abstract class PanelDrawing<
   protected relay(): void {
     const view = this.view;
     if (view === undefined) return;
-    this.layout = this.laidOut(view.scene, this.#width());
+    const hidden = hiddenOf(view);
+    this.#hidden = hidden.join(" ");
+    this.layout = this.laidOut(view.scene, this.#width(), hidden);
     this.#framed = this.#frameOf(this.#cameraParts);
   }
 

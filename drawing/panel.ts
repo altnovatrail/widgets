@@ -83,6 +83,13 @@ export function lessonStep(
   return lesson === undefined ? "" : `${lesson.step}:${lesson.option ?? ""}`;
 }
 
+/** The parts the lesson's step of a view hides, by their IDs; none outside a lesson. */
+export function hiddenOf(view: {
+  readonly lesson?: { readonly hidden?: readonly string[] } | undefined;
+}): readonly string[] {
+  return view.lesson?.hidden ?? [];
+}
+
 /** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */
 export function cursorSaid(part: Pick<StagePart, "label" | "look"> | undefined): string {
   return part === undefined ? "" : [part.label, part.look].filter((w) => w !== "").join(", ");

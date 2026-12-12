@@ -426,6 +426,37 @@ describe("the parts", () => {
     expect([rowId("A"), columnId("x"), cellId("A", "x")]).toEqual(["row:A", "col:x", "cell:A:x"]);
   });
 
+  test("leave out a column a step hides with its cells, and the whole table once all are", () => {
+    const scene = read({
+      signs,
+      groups: [{ id: "g", cards: [card("A", "blue", "no", "no")] }],
+      options: [{ id: "unsure", label: "?" }],
+      table: { columns: table.columns },
+    });
+    const ids = (hidden: readonly string[]) => parts(scene, hidden).map((part) => part.id);
+    expect(ids([])).toEqual(parts(scene).map((part) => part.id));
+    expect(ids(["col:horns"])).toEqual([
+      "g",
+      "A",
+      "unsure",
+      "row:A",
+      "col:no-hat",
+      "cell:A:no-hat",
+    ]);
+    expect(ids(["col:horns", "col:no-hat"])).toEqual(["g", "A", "unsure"]);
+    // A part the kind cannot hide stays, as does one of no such ID.
+    const kept = ["g", "A", "unsure", "row:A", "cell:A:horns", "col:none"];
+    expect(ids(kept)).toEqual(ids([]));
+    expect(ids([...kept, "col:no-hat"])).toEqual([
+      "g",
+      "A",
+      "unsure",
+      "row:A",
+      "col:horns",
+      "cell:A:horns",
+    ]);
+  });
+
   test("lay the table's rows in the order its rows name their groups", () => {
     const scene = read({
       signs,
@@ -634,18 +665,11 @@ test("the handles file opens with the shell's handles, as they are", () => {
 
 // spec's example of a handles file is the one of cards, which the copy of the protocol carries,
 // so a change of either the kind's handles or spec's example fails here until both agree. The
-// handles named here are those the example has yet to take, which the row В37 asks spec for,
-// each with the words the example has of it now, none for the new handle it lacks. Any change of
+// handles named here are those the example has yet to take, each with the words the example has of
+// it now, none for a new handle it lacks; a row «В реестр spec» asks spec for each. Any change of
 // the example's text of one fails here, until it leaves this list, so the two never drift apart
 // unseen.
-const ahead: Readonly<Record<string, string | undefined>> = {
-  count: undefined,
-  place: undefined,
-  turn: undefined,
-  try: undefined,
-  show_answer:
-    "Show the answer the solver reads off the scene: ring the cards that meet the goal, and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
-};
+const ahead: Readonly<Record<string, string | undefined>> = {};
 
 test("the handles file is spec's example of the handles of cards, name for name and word for word, but for those the example has yet to take", () => {
   const example = new URL(

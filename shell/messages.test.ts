@@ -27,12 +27,16 @@ describe("the types", () => {
   });
 });
 
-// The examples of init lay scenes of cells, so that a host's author can open them as they are.
-test("the scenes spec's examples of init take are scenes of cells", () => {
-  const cells = new Ajv2020({ strict: false }).compile(
-    JSON.parse(
-      readFileSync(new URL("../kinds/cells/cells.schema.json", import.meta.url), "utf8"),
-    ) as Node,
+// The examples of init lay scenes of cells, and a lesson's hidden parts a scene of cards, so that a
+// host's author can open them as they are.
+test("the scenes spec's examples of init take are scenes of cells or cards", () => {
+  const ajv = new Ajv2020({ strict: false });
+  const kinds = ["cells", "cards"].map((kind) =>
+    ajv.compile(
+      JSON.parse(
+        readFileSync(new URL(`../kinds/${kind}/${kind}.schema.json`, import.meta.url), "utf8"),
+      ) as Node,
+    ),
   );
   const folder = "examples/to-widget/valid/";
   const scenes = readdirSync(new URL(folder, protocol))
@@ -44,5 +48,10 @@ test("the scenes spec's examples of init take are scenes of cells", () => {
       return params.segment === undefined ? [params.scene] : Object.values(params.segment.scenes);
     });
   expect(scenes.length).toBeGreaterThan(0);
-  for (const scene of scenes) expect(cells(scene), JSON.stringify(cells.errors)).toBe(true);
+  for (const scene of scenes) {
+    expect(
+      kinds.some((kind) => kind(scene)),
+      JSON.stringify(kinds.map((kind) => kind.errors)),
+    ).toBe(true);
+  }
 });

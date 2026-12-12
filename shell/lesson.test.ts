@@ -188,12 +188,13 @@ describe("a step's view", () => {
         parts: ["A1", "A2"],
       },
       { scene: "holed", moves: [], path: [fold("v1"), fold("v2")] },
+      { scene: "holed", moves: [], hidden: ["A1"] },
     ],
   };
 
   test("lays its position, and the move of the fork's option picked", () => {
     const w = walk(segment);
-    expect(w.length).toBe(3);
+    expect(w.length).toBe(4);
     expect(w.lay(1)?.state).toEqual({ marks: { A1: red, A2: red } });
     expect(w.lay(1, 1)).toMatchObject({
       step: 1,
@@ -203,7 +204,7 @@ describe("a step's view", () => {
     });
     expect(w.lay(1, 2)).toBeUndefined();
     expect(w.lay(0, 0)).toBeUndefined();
-    expect(w.lay(3)).toBeUndefined();
+    expect(w.lay(4)).toBeUndefined();
   });
 
   test("gives each option of a fork of moves its consequence from the position", () => {
@@ -260,6 +261,13 @@ describe("a step's view", () => {
     expect(lessonAt(segment, 1).parts).toEqual(["A1", "A2"]);
     expect(lessonAt(segment, 1, [], 3).parts).toEqual(["A1", "A2"]);
     expect(lessonAt(segment, 1, [fold("h1")]).parts).toEqual([]);
+  });
+
+  test("hides its hidden parts at whatever state, and none where it names none", () => {
+    expect(lessonAt(segment, 3).hidden).toEqual(["A1"]);
+    expect(lessonAt(segment, 3, [fold("v1")]).hidden).toEqual(["A1"]);
+    expect(lessonAt(segment, 1).hidden).toEqual([]);
+    expect(lessonAt(segment, 2).hidden).toEqual([]);
   });
 
   test("plays the author's moves in turn from the position", () => {

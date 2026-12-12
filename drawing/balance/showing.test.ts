@@ -117,6 +117,7 @@ describe("the marks", () => {
         path: [],
         fork: [],
         parts: ["b1"],
+        hidden: [],
         solver: {
           shows: ["best_path"],
           asks: "parts",
@@ -169,6 +170,7 @@ describe("the marks", () => {
         path: [],
         fork: [],
         parts: [],
+        hidden: [],
         solver: {
           shows: ["best_path"],
           asks: "parts",

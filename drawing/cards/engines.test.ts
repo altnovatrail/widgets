@@ -22,8 +22,10 @@ import {
   choosing,
   click,
   laysSettings,
+  openSegment,
   playedIn,
   type Tab,
+  viewStep,
 } from "../play.engines.ts";
 import { acted, ROOM, TARGET } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
@@ -39,6 +41,21 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 });
 
 const slow = { timeout: 60_000 };
+
+/** Whether two boxes share an area, more than a side. */
+const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.width - 0.5 &&
+  b.x < a.x + a.width - 0.5 &&
+  a.y < b.y + b.height - 0.5 &&
+  b.y < a.y + a.height - 0.5;
+/** The box round a polygon. */
+const around = (polygon: readonly { readonly x: number; readonly y: number }[]): Box => {
+  const xs = polygon.map((p) => p.x);
+  const ys = polygon.map((p) => p.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+};
 // Every vector opened in turn, the tiles' among them, which a loaded host takes past a minute.
 const everyVector = { timeout: 180_000 };
 
@@ -266,6 +283,69 @@ bundleInEngines("cards", (on) => {
       await settled(tab);
     }
   });
+
+  test(
+    "lays no column a step hides, nor the table once all are, and moves no part shown",
+    slow,
+    async () => {
+      const key = named("key.json").scene as { table: { columns: unknown[] } };
+      // The key's table with a third column, so a column hidden can lie between two shown.
+      const three = {
+        ...key,
+        table: {
+          columns: [...key.table.columns, { id: "hat", label: "hat", sign: "hat", is: "yes" }],
+        },
+      };
+      const columns = ["horns", "no-hat", "hat"];
+      await openSegment(tab, {
+        scenes: { key: three },
+        steps: [
+          { scene: "key", moves: [] },
+          ...columns.map((c) => ({ scene: "key", moves: [], hidden: [`col:${c}`] })),
+          { scene: "key", moves: [], hidden: columns.map((c) => `col:${c}`) },
+        ],
+      });
+      const frame = await widgetFrame(tab);
+      const heads = () => frame.locator("text.column-head").allTextContents();
+      const drawn = (selector: string) =>
+        frame.locator(selector).evaluateAll((els) =>
+          els.map((el) => {
+            const at = (name: string) => Number(el.getAttribute(name));
+            return { x: at("x"), width: at("width") };
+          }),
+        );
+      const all = await parts();
+      // Each heading's middle, in the panel's own units, where nothing may be drawn once it hides.
+      const middles = await frame
+        .locator("text.column-head")
+        .evaluateAll((els) => els.map((el) => Number(el.getAttribute("x"))));
+      expect(await heads()).toEqual(["horns", "no hat", "hat"]);
+      for (const [j, column] of columns.entries()) {
+        await viewStep(tab, j + 1);
+        const shown = await parts();
+        const room = all.get(`col:${column}`) as Box;
+        expect(await heads()).toEqual(["horns", "no hat", "hat"].filter((_, k) => k !== j));
+        expect(await frame.locator("rect.frame").count(), column).toBe(j === 2 ? 1 : 2);
+        const middle = middles[j] as number;
+        for (const r of [...(await drawn("rect.sheet")), ...(await drawn("rect.head"))]) {
+          expect(r.x < middle && middle < r.x + r.width, column).toBe(false);
+        }
+        for (const [id, box] of shown) {
+          if (!id.startsWith("row:")) expect(box, id).toEqual(all.get(id));
+          const covers =
+            box.outline === undefined
+              ? overlaps(box, room)
+              : box.outline.some((polygon) => overlaps(around(polygon), room));
+          expect(covers, `${id} over ${column}`).toBe(false);
+        }
+        expect(shown.get("row:A")?.outline?.length).toBe(j === 2 ? undefined : 2);
+      }
+      await viewStep(tab, 4);
+      expect(await frame.locator("g.table").count()).toBe(0);
+      expect([...(await parts()).keys()].filter((id) => id.includes(":"))).toEqual([]);
+      expect(await states()).toEqual([]);
+    },
+  );
 
   test(
     "plays step 4 of the key by taps at a phone's width: each fruit numbered, a carrot ringed and let go",
