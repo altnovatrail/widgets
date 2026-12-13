@@ -1,0 +1,149 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import { line } from "./index.ts";
+import type { Scene } from "./kind.ts";
+import { hiddenFrom, lettersHidden, parts, shownLine } from "./parts.ts";
+
+const sceneOf = (input: unknown): Scene => {
+  const read = line.read(input);
+  if (!read.ok) throw new Error(JSON.stringify(read.errors));
+  return read.scene;
+};
+const vector = (name: string): Scene =>
+  sceneOf(
+    (
+      JSON.parse(readFileSync(new URL(`vectors/${name}.json`, import.meta.url), "utf8")) as {
+        scene: unknown;
+      }
+    ).scene,
+  );
+
+const key = vector("patterns-key-notebook");
+const ids = (scene: Scene, hidden: readonly string[] = []) =>
+  parts(scene, hidden).map((part) => part.id);
+const run = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
+const gaps = (from: number, to: number) =>
+  Array.from({ length: to - from }, (_, i) => `${from + i}-${from + i + 1}`);
+const box = ["box", "box-red", "box-blue", "box-yellow"];
+
+describe("the parts of a scene of line", () => {
+  test("are its places, the gaps of a row of things, the row of letters and Pip's box with its things", () => {
+    expect(ids(key)).toEqual([...run(1, 12), ...gaps(1, 12), "letters", ...box]);
+    expect(parts(key)[0]).toEqual({ id: "1", of: "place", place: 1 });
+    expect(parts(key).find((part) => part.id === "3-4")).toEqual({
+      id: "3-4",
+      of: "gap",
+      places: [3, 4],
+    });
+    expect(parts(key).find((part) => part.id === "box-blue")).toEqual({
+      id: "box-blue",
+      of: "thing",
+      thing: "blue",
+    });
+    // A row whose things have no letters and that keeps no room for them writes none.
+    expect(ids(vector("patterns-riddle"))).toEqual([
+      ...run(1, 8),
+      ...gaps(1, 8),
+      "box",
+      "box-blue",
+      "box-yellow",
+      "box-red",
+    ]);
+    expect(ids(vector("patterns-key"))).toContain("letters");
+  });
+
+  test("close a ring of things by the gap from its last place to its first, and write no letters round it", () => {
+    expect(ids(vector("patterns-fork"))).toEqual([...run(1, 8), ...gaps(1, 8), "8-1", ...box]);
+  });
+
+  test("of a line with no things are its places, the jumper where it jumps, and a line of gears' panel of ways", () => {
+    expect(ids(vector("gaps-12-d1-1"))).toEqual(run(1, 6));
+    const jumps = sceneOf({
+      line: { places: 5, first: 0 },
+      operations: { jump: { from: 0, step: 2 } },
+    });
+    expect(ids(jumps)).toEqual([...run(0, 4), "jumper"]);
+    const gears = ids(vector("alternation-six-gears-row"));
+    expect(gears).toEqual([
+      ...run(1, 6),
+      "ways",
+      "way-clockwise",
+      "way-anticlockwise",
+      "way-still",
+    ]);
+  });
+});
+
+describe("the parts a lesson's step hides", () => {
+  test("are the end of a row of things, from the first place or gap named on, and the row of letters", () => {
+    const shown = [...run(1, 9), ...gaps(1, 9), ...box];
+    expect(ids(key, ["10", "11", "12", "letters"])).toEqual(shown);
+    expect(ids(key, ["10", "letters"])).toEqual(shown);
+    expect(ids(key, ["9-10", "letters"])).toEqual(shown);
+    expect(ids(key, ["12", "11-12", "10"])).toEqual([...shown.slice(0, -4), "letters", ...box]);
+    expect(ids(key, ["letters"])).toEqual([...run(1, 12), ...gaps(1, 12), ...box]);
+    // Each part the kind hides, named alone, is none of the parts shown, as modules' gate asks.
+    for (const id of [...run(2, 12), ...gaps(1, 12), "letters"]) {
+      expect(ids(key, [id]), id).not.toContain(id);
+    }
+  });
+
+  test("leave every other part, and any ID of no part, where it is", () => {
+    const all = ids(key);
+    for (const id of ["1", "0", "13", "09", "+9", "9-11", "10-9", "box", "box-red", "x"]) {
+      expect(ids(key, [id]), id).toEqual(all);
+    }
+    expect(hiddenFrom(key, [])).toBeNull();
+    expect(hiddenFrom(key, ["1", "box"])).toBeNull();
+    expect(hiddenFrom(key, ["11", "10-11", "12"])).toBe(11);
+    expect(hiddenFrom(key, ["11", "9-10"])).toBe(10);
+  });
+
+  test("are none on a ring, a row with no things or with posts, or one whose operations play more than fill, choose and suppose", () => {
+    const fork = vector("patterns-fork");
+    expect(ids(fork, ["5", "4-5"])).toEqual(ids(fork));
+    const fence = vector("gaps-12-d1-1");
+    expect(ids(fence, ["4"])).toEqual(ids(fence));
+    const things = { red: { bead: "red" }, blue: { bead: "blue" } };
+    const row = (more: Record<string, unknown>) =>
+      sceneOf({
+        line: {
+          places: 4,
+          first: 1,
+          things,
+          holds: ["red", "blue", "red", null],
+          box: ["red", "blue"],
+        },
+        operations: { fill: {} },
+        ...more,
+      });
+    expect(hiddenFrom(row({}), ["4"])).toBe(4);
+    expect(hiddenFrom(row({ operations: { fill: {}, choose: {}, suppose: {} } }), ["4"])).toBe(4);
+    expect(hiddenFrom(row({ operations: { fill: {}, post: {} } }), ["4"])).toBeNull();
+    const upright = sceneOf({
+      line: { places: 4, first: 1, vertical: true, things, holds: ["red", "blue", "red", null] },
+      operations: {},
+    });
+    expect(hiddenFrom(upright, ["4"])).toBeNull();
+    // A row with no letters has no row of them to hide.
+    expect(lettersHidden(row({}), ["letters"])).toBe(false);
+    expect(lettersHidden(key, ["letters"])).toBe(true);
+    expect(lettersHidden(key, ["10"])).toBe(false);
+  });
+});
+
+describe("the line a step shows", () => {
+  test("is the row up to the first place hidden, laid for the room of the whole", () => {
+    const shown = shownLine(key, ["10", "letters"]);
+    expect(shown.places).toBe(9);
+    expect(shown.holds).toEqual(["red", "red", "blue", "red", "red", "blue", "red", "red", "?"]);
+    expect(shown.room).toBe(12);
+    expect({ ...shown, places: 12, holds: key.line.holds }).toEqual(key.line);
+  });
+
+  test("is the scene's own where the step hides no place", () => {
+    expect(shownLine(key, [])).toBe(key.line);
+    expect(shownLine(key, ["letters", "box"])).toBe(key.line);
+  });
+});

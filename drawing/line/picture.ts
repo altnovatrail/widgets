@@ -5,7 +5,9 @@
 // the gears' ways supposed with what it gives; and the parts the stage lays — each place, each gap
 // and the jumper —, their IDs, labels, looks and boxes, a line of things its gaps between
 // neighbouring places and Pip's box with each of its things too, a line of gears its panel of ways
-// with each way. Nothing here names the DOM.
+// with each way, a row of a notebook's letters its row of them. A lesson's step that hides the end
+// of a row shows the row up to its first place hidden, as the kind's parts read it. Nothing here
+// names the DOM.
 
 import { chosenOf, filledOf, thingAt } from "../../kinds/line/box.js";
 import { queueIn } from "../../kinds/line/change.js";
@@ -15,6 +17,14 @@ import type { Jumper } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.js";
 import { countersOf } from "../../kinds/line/operation.js";
+import {
+  boxPart,
+  gapId,
+  holdsThings,
+  LETTERS,
+  lettersHidden,
+  shownLine,
+} from "../../kinds/line/parts.js";
 import { lineCounters } from "../../kinds/line/posts.js";
 import { type Run, rowOf, runOf } from "../../kinds/line/story.js";
 import {
@@ -35,7 +45,6 @@ import {
   type Box,
   boxAround,
   gapFrame,
-  holdsThings,
   JUMPER,
   type Layout,
   perch,
@@ -55,8 +64,13 @@ export interface Counted {
   readonly asks?: "max" | "min";
 }
 
+export { boxPart, gapId } from "../../kinds/line/parts.js";
+
 export interface Picture {
+  /** The line the step shows: the scene's, or its row up to the first place a lesson's step hides. */
   readonly line: Line;
+  /** Whether a lesson's step hides the row of a notebook's letters. */
+  readonly lettersHidden: boolean;
   /** Whether the scene lets the learner put posts, and cut. */
   readonly post: boolean;
   readonly cut: boolean;
@@ -140,9 +154,12 @@ function changedRow(line: Line, run: Run, names: readonly string[], state: State
   return rowOf(line, run, names).map((held, i) => held ?? filled.get(line.first + i) ?? null);
 }
 
-/** What the widget shows of a state of a scene. */
-export function picture(scene: Scene, state: State): Picture {
-  const line = scene.line;
+/**
+ * What the widget shows of a state of a scene, without the parts a lesson's step hides, by their
+ * IDs, where the kind hides them.
+ */
+export function picture(scene: Scene, state: State, hidden: readonly string[] = []): Picture {
+  const line = shownLine(scene, hidden);
   const named = new Set(scene.operations.map(({ op }) => op.name));
   const posts = placesOf(line, state, "posts");
   const cuts = placesOf(line, state, "cuts").filter(
@@ -195,6 +212,7 @@ export function picture(scene: Scene, state: State): Picture {
 
   return {
     line,
+    lettersHidden: lettersHidden(scene, hidden),
     post: named.has("post"),
     cut: named.has("cut"),
     ...(jumper === undefined ? {} : { jumper }),
@@ -221,9 +239,6 @@ export function picture(scene: Scene, state: State): Picture {
     turn: named.has("turn"),
   };
 }
-
-/** The part of a thing of Pip's box, by the thing's ID. */
-export const boxPart = (thing: string): string => `box-${thing}`;
 
 /**
  * Whether the stage keeps room out from a line of things for posts, a cut's stroke and the
@@ -274,9 +289,6 @@ export interface StagePart {
   readonly look: string;
   readonly box: Box;
 }
-
-/** The ID of the gap between two posts. */
-export const gapId = (gap: readonly [number, number]): string => `${gap[0]}-${gap[1]}`;
 
 /** A place's label: its number, and what stands on it — its thing, the "?" or empty, a post, a cut. */
 export function placeLabel(shown: Picture, place: number, lang: Language): string {
@@ -367,8 +379,9 @@ function placeLook(shown: Picture, place: number): string {
 /**
  * The parts the stage lays, by their stage boxes: each place; on a line of things each gap between
  * neighbouring places, round a ring the last's to the first; each gap between posts, one part with a
- * gap between places of the same ID, its box round both; the jumper; and Pip's box with each of its
- * things.
+ * gap between places of the same ID, its box round both; the row of a notebook's letters, where a
+ * step does not hide it; the jumper; and Pip's box with each of its things. Their IDs are those of
+ * `parts` of `kinds/line/parts.ts`, but for the gaps between posts, which come with the state.
  */
 export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart[] {
   const said = text(lang);
@@ -412,6 +425,10 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     });
   }
   parts.push(...between.values());
+  const letters = lettersBox(shown, l);
+  if (letters !== undefined) {
+    parts.push({ id: LETTERS, label: said.letters, look: "", box: letters });
+  }
   if (shown.jumper !== undefined) {
     const at = perch(l, indexOf(line, shown.jumper.at));
     const r = JUMPER.radius + 4;
@@ -435,6 +452,25 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     });
   }
   return parts;
+}
+
+/**
+ * The box of the row of a notebook's letters: under the places shown, a slot wide at each end, as
+ * high as a letter; none where the stage writes no letters or the step hides them.
+ */
+export function lettersBox(shown: Picture, l: Layout): Box | undefined {
+  const first = l.spots[0];
+  const last = l.spots.at(-1);
+  if (l.letters === undefined || shown.lettersHidden || first === undefined || last === undefined) {
+    return undefined;
+  }
+  const height = l.letters.size + 4;
+  return {
+    x: first.at.x - l.pitch / 2,
+    y: first.at.y + l.letters.off - height / 2,
+    width: last.at.x - first.at.x + l.pitch,
+    height,
+  };
 }
 
 /** Where a thing of Pip's box stands on the stage, by its index in the box. */

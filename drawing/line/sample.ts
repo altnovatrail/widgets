@@ -33,6 +33,7 @@ export const SAMPLE: readonly string[] = [
   "ordering-fork.json",
   "ordering-swing-queue-gus.json",
   "patterns-fork.json",
+  "patterns-key.json",
   "patterns-key-notebook.json",
   "queue-changes.json",
   "ring-cut.json",

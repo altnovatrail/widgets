@@ -27,6 +27,7 @@ import type {
   Surface,
   View,
 } from "../../shell/widget.js";
+import { hiddenOf } from "../panel.js";
 import { squeeze } from "../panelDrawing.js";
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
@@ -42,6 +43,7 @@ import {
   between,
   type Fit,
   type View as Framed,
+  firstPlaces,
   fitOf,
   framing,
   HOP_MS,
@@ -122,6 +124,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   /** The button of leaving a queue that changes, under the jumps' row. */
   #leave?: HTMLButtonElement;
   #highlights: readonly string[] = [];
+  /** The parts the lesson's step of the view laid hides, by their IDs. */
+  #hidden: readonly string[] = [];
   /** What the tutor showed of the solver, at the version it showed it for. */
   #tutor?: Tutor<State, Move> & { readonly version: number; readonly shows: Set<Shown> };
   /** What the tutor counted along the line. */
@@ -210,7 +214,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     svg.addEventListener("focus", () => this.#lay());
     svg.addEventListener("blur", () => this.#lay());
     this.#view = view;
-    this.#shown = picture(view.scene, view.state);
+    this.#hidden = hiddenOf(view);
+    this.#shown = picture(view.scene, view.state, this.#hidden);
     this.#layout = this.#layoutAt(this.#width());
     this.settings(settings);
     this.#asked = this.size().height ?? -1;
@@ -233,13 +238,18 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   show(view: View<Scene, State, Move>, change: Change<Move>): void {
     const before = this.#shown;
     const scene = view.scene !== this.#view?.scene;
+    const hidden = hiddenOf(view);
+    // A step that hides or shows a part on the same scene lays the stage anew, every part shown
+    // where it was; the keys go back to the first place, which every step shows.
+    const hides = hidden.join(" ") !== this.#hidden.join(" ");
+    this.#hidden = hidden;
     if (this.#tutor?.version !== view.version) this.#tutor = undefined;
     if (this.#answer?.version !== view.version) this.#answer = undefined;
     if (this.#told?.version !== view.version) this.#told = undefined;
     if (this.#chain?.version !== view.version) this.#chain = undefined;
     if (scene) this.#copies = [];
     this.#view = view;
-    this.#shown = picture(view.scene, view.state);
+    this.#shown = picture(view.scene, view.state, hidden);
     this.#cancelFrame();
     this.#hop = undefined;
     // A place chosen for a fill is let go by every new state: the fill made, undone or reset.
@@ -250,6 +260,12 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#framed = undefined;
       this.#cameraParts = [];
       this.#layout = this.#layoutAt(this.#width());
+    } else if (hides) {
+      this.#focus = 0;
+      this.#back = 0;
+      this.#layout = this.#layoutAt(this.#width());
+      this.#framed = this.#frameOf(this.#cameraParts);
+      this.#owed = true;
     }
     const from = before?.jumper?.at;
     const to = this.#shown.jumper?.at;
@@ -418,9 +434,12 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     return boxes.length === 0 ? undefined : framing(l, boxes);
   }
 
+  // The whole line laid, so that a row whose end the step hides keeps each place shown where the
+  // whole row has it.
   #layoutAt(width: number): Layout {
     const shown = this.#shown as Picture;
-    return layout(shown.line, width, raised(shown));
+    const whole = (this.#view as View<Scene, State, Move>).scene.line;
+    return firstPlaces(layout(whole, width, raised(shown)), shown.line.places);
   }
 
   #width(): number {
@@ -680,10 +699,12 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       return out;
     }
     const view = this.#view as View<Scene, State, Move>;
+    // A copy that reaches past a row's end the step hides is none the learner sees.
+    const last = line.first + line.places - 1;
     const rule = ruleLaid(
       shown,
       l,
-      this.#copies,
+      line.closed ? this.#copies : this.#copies.filter(([, to]) => to <= last),
       this.#answer === undefined ? undefined : answerOf(line, this.#answer.goal, view.state),
       laid.flatMap((mark) => ("label" in mark && mark.label !== undefined ? [mark.label] : [])),
     );
@@ -841,6 +862,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   // The notebook's letters under the row and the bars between the copies of its part, by the rule
   // the scene's goal reads where it has one.
   #letters(shown: Picture, l: Layout): SVGElement[] {
+    if (shown.lettersHidden) return [];
     const view = this.#view as View<Scene, State, Move>;
     const goal = ruleGoal(view.scene);
     const laid = lettersLaid(
