@@ -7,7 +7,7 @@ import { line } from "../../kinds/line/index.ts";
 import type { Scene } from "../../kinds/line/kind.ts";
 import { gapId, parts } from "../../kinds/line/parts.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
-import { firstPlaces, layout } from "./layout.ts";
+import { beside, firstPlaces, LABEL, layout } from "./layout.ts";
 import { lettersBox, picture, raised, stageParts } from "./picture.ts";
 import { stageMarks } from "./showing.ts";
 import { text } from "./text.ts";
@@ -43,6 +43,26 @@ describe("the parts the stage lays", () => {
         .filter((id) => own.has(id) || !posts.has(id));
       expect(drawn, name).toEqual([...own]);
     }
+  });
+
+  test("hug a row's things, a ring round one clear of the number under it", () => {
+    let rows = 0;
+    for (const [name, scene] of scenes) {
+      const { l, parts: all } = laid(scene, PAGE_WIDTH);
+      if (l.shape !== "row" || l.under <= 0 || l.thing <= 0) continue;
+      rows += 1;
+      l.spots.forEach((spot, i) => {
+        if (!l.labelled[i]) return;
+        const box = all.find((part) => part.id === String(spot.number))?.box;
+        const number = beside(spot, -l.numberOff).y - LABEL / 2;
+        // A ring lies 2 out of the part it rings.
+        expect((box?.y ?? 0) + (box?.height ?? 0) + 2, `${name} ${spot.number}`).toBeLessThan(
+          number,
+        );
+        expect(box?.width).toBeCloseTo(l.thing);
+      });
+    }
+    expect(rows).toBeGreaterThan(5);
   });
 
   test("name the row of a notebook's letters in both languages, a box under the places shown", () => {

@@ -377,6 +377,20 @@ function placeLook(shown: Picture, place: number): string {
 }
 
 /**
+ * A place's box as a part: a gear's round its teeth; on a row of things the thing's own square, so
+ * that a ring, a bar or an outline the host lays round it hugs the thing and stays clear of the
+ * number under the hairline; elsewhere the place's target. The widget's own touch keeps the target.
+ */
+function partBox(l: Layout, i: number): Box {
+  const { at } = l.spots[i] as Spot;
+  if (l.gear !== undefined) return boxAround([at], l.gear.outer);
+  if (l.shape === "row" && l.under > 0 && l.thing > 0) {
+    return { x: at.x - l.thing / 2, y: at.y - l.thing / 2, width: l.thing, height: l.thing };
+  }
+  return placeBox(l, i);
+}
+
+/**
  * The parts the stage lays, by their stage boxes: each place; on a line of things each gap between
  * neighbouring places, round a ring the last's to the first; each gap between posts, one part with a
  * gap between places of the same ID, its box round both; the row of a notebook's letters, where a
@@ -390,7 +404,7 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     id: String(spot.number),
     label: placeLabel(shown, spot.number, lang),
     look: placeLook(shown, spot.number),
-    box: l.gear === undefined ? placeBox(l, i) : boxAround([spot.at], l.gear.outer),
+    box: partBox(l, i),
   }));
   if (l.ways !== undefined) {
     parts.push({ id: WAYS, label: said.ways, look: "", box: l.ways.box });
