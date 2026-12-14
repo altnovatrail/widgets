@@ -168,7 +168,7 @@ export class FlatDrawing
         ? undefined
         : { arrow: next.arrow, blank, piece: slot };
     if (next.said === "turned" || next.said === "piece") this.owed = true;
-    // A step back past the trail the lesson's step laid is refused here: the tutor's handle is not.
+    // A step back past the way the lesson's step laid is refused here: the tutor's handle is not.
     const lesson = view.lesson;
     const laid =
       lesson?.option === undefined

@@ -126,7 +126,9 @@ export function follows(
 
 /**
  * The steps a drag from the path's end asks at a point of the plane: back onto the cell before the
- * end, where this drag drew the end, or on toward the point; none it asked already.
+ * end, where this drag drew the end, or on toward the point; none it asked already. Back onto the
+ * cell before an end it did not draw it asks nothing, though the rules would take that step back: a
+ * drag never undoes what was there before it.
  */
 export function pathAsked(
   picture: Picture,
@@ -139,8 +141,8 @@ export function pathAsked(
   const steps = pathSteps(picture.rows, picture.cols, end, to);
   const [first] = steps;
   if (first === undefined) return false;
-  if (pressed.drew > 0 && first === cells[cells.length - 2]) {
-    if (pressed.backing) return false;
+  if (first === cells[cells.length - 2]) {
+    if (pressed.drew === 0 || pressed.backing) return false;
     pressed.backing = true;
     return { kind: "back" };
   }

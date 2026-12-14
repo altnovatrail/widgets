@@ -67,9 +67,28 @@ export const wayOf = (scene: Scene, state: State): readonly number[] | undefined
   pathWayOf(scene, state) ?? trailOn(scene, state);
 
 /**
- * Whether a tap's move would take the piece's trail back past the trail the lesson's step laid,
- * the floor of the step: a step never undoes an earlier one. Never outside a lesson, and never
- * for a move but the step.
+ * The member of the state that keeps the way a tap's move walks, and the cell it walks onto: Pip's
+ * way for a step of the path, the trail for a step of the piece that keeps one; undefined for any
+ * other move.
+ */
+function walkOf(
+  scene: Scene,
+  move: { readonly [name: string]: unknown },
+): { readonly member: string; readonly to: unknown } | undefined {
+  const to = (named: string) => (move[named] as { readonly to?: unknown } | undefined)?.to;
+  if (move.path !== undefined && pathOptionsOf(scene) !== undefined) {
+    return { member: "path", to: to("path") };
+  }
+  if (move.step !== undefined && stepOf(scene)?.trail === true) {
+    return { member: "step_trail", to: to("step") };
+  }
+  return undefined;
+}
+
+/**
+ * Whether a tap's move would take Pip's way or the piece's trail back past the way the lesson's
+ * step laid, the floor of the step: a step never undoes an earlier one. Never outside a lesson,
+ * and never for a move but the path's or the step's.
  */
 export function belowFloor(
   scene: Scene,
@@ -77,14 +96,14 @@ export function belowFloor(
   laid: State | undefined,
   move: { readonly [name: string]: unknown },
 ): boolean {
-  const to = (move.step as { readonly to?: unknown } | undefined)?.to;
-  const trail = state.step_trail;
-  const floor = laid?.step_trail;
-  if (stepOf(scene)?.trail !== true || typeof to !== "string") return false;
+  const walk = walkOf(scene, move);
+  if (walk === undefined || typeof walk.to !== "string") return false;
+  const trail = state[walk.member];
+  const floor = laid?.[walk.member];
   if (!Array.isArray(trail) || !Array.isArray(floor)) return false;
-  // Only the trail the view laid itself: one walked again after a reset is the learner's own.
+  // Only while the way is the one the view laid: one walked otherwise after a reset is the learner's own.
   const laidOn = trail.length === floor.length && floor.every((cell, i) => trail[i] === cell);
-  return laidOn && trail[trail.length - 2] === to;
+  return laidOn && trail[trail.length - 2] === walk.to;
 }
 
 /**

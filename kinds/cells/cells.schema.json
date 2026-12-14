@@ -1407,7 +1407,7 @@
           "unevaluatedProperties": false
         },
         "path": {
-          "description": "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, onto a stone, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps.",
+          "description": "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, onto a stone, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps, or onto the cell before its last, which takes the last step back.",
           "type": "object",
           "properties": {
             "from": {
@@ -3416,7 +3416,7 @@
           "unevaluatedProperties": false
         },
         "path": {
-          "description": "A step of the path onto a cell beside its last one.",
+          "description": "A step of the path onto a cell beside its last one; onto the cell before its last, the last step taken back.",
           "type": "object",
           "properties": {
             "to": {

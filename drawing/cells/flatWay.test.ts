@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import { named, PANEL, stateAfter, written } from "./flat.fixture.ts";
 import { flatLayout, flatParts, flatShown } from "./flat.ts";
-import { walkersOf, wayFigures } from "./flatFigure.ts";
+import { belowFloor, walkersOf, wayFigures } from "./flatFigure.ts";
 import { refusesTap, tapOn, targets } from "./flatGesture.ts";
 import { isDrawn } from "./sample.ts";
 import { flatTapRefused, flatTapSaid } from "./text.ts";
@@ -45,10 +45,33 @@ describe("Pip's way on the flat panel", () => {
     expect(wayFigures(named("positions-key"), start, l.cells)).toEqual([]);
   });
 
+  test("takes the last step back by a tap on the cell before its last, never past the lesson's", () => {
+    const go = (to: string) => ({ path: { to } });
+    const past = stateAfter(way, go("B3"), go("B2"));
+    expect(stateAfter(way, go("B3"), go("B2"), go("B3"))).toEqual({
+      marks: {},
+      path: ["A3", "B3"],
+    });
+    expect(walkersOf(way, stateAfter(way, go("B3"), go("B2"), go("B3")))).toEqual([
+      { part: "figure", cell: 6, bare: "finger" },
+    ]);
+    // The way of step 2 laid by step 3's view is its floor; the learner's own steps on it are not.
+    const laid = stateAfter(way, go("B3"));
+    expect(belowFloor(way, laid, laid, go("A3"))).toBe(true);
+    expect(belowFloor(way, past, laid, go("B3"))).toBe(false);
+    expect(belowFloor(way, laid, kind.start(way), go("A3"))).toBe(false);
+    expect(belowFloor(way, laid, undefined, go("A3"))).toBe(false);
+    expect(belowFloor(way, laid, laid, { strip: {} })).toBe(false);
+    expect(belowFloor(named("paths-key"), laid, laid, go("A3"))).toBe(false);
+  });
+
   test("says a refusal in the table's words, on the line under the panel", () => {
     const jump = { move: { path: { to: "C3" } } };
     expect(flatTapSaid(jump, "", "not-a-step", "en")).toBe("The path does not step there.");
-    expect(flatTapSaid(jump, "", "visited", "ru")).toBe("Путь уже был на этой клетке.");
+    expect(flatTapSaid(jump, "", "visited", "ru")).toBe(
+      "Путь уже был на этой клетке: шагни назад по нему.",
+    );
+    expect(flatTapSaid(jump, "", "closed", "en")).toBe("The route is closed: it only steps back.");
     expect(flatTapRefused({}, "visited")).toBe(true);
   });
 

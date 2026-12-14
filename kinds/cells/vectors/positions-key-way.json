@@ -1,5 +1,5 @@
 {
-  "description": "The second and third steps of the key of the lesson of positions, by spec's brief draft/lesson-positions/: the cupboard of positions-key, a sheet of 3 by 4 seen flat, with Pip's way drawn from the drum on A3 by a tap on a cell beside its last, the operation path laid flat. The goal asks the way to end on B3, one square down, the boat: its key is one step. The first sequence steps down to B3, which meets it, then left to the teddy bear on B2, which goes past it. The second holds what the way refuses on the panel: a jump to C3, a step back onto A3 it has been on, and a cell off the sheet.",
+  "description": "The second and third steps of the key of the lesson of positions, by spec's brief draft/lesson-positions/: the cupboard of positions-key, a sheet of 3 by 4 seen flat, with Pip's way drawn from the drum on A3 by a tap on a cell beside its last, the operation path laid flat. The goal asks the way to end on B3, one square down, the boat: its key is one step. The first sequence steps down to B3, which meets it, then left to the teddy bear on B2, which goes past it, then back onto B3, which takes that step back and meets it again. The second holds a jump to C3, which the way refuses on the panel, a step to A2 and back onto A3, the way's first cell alone again, and a cell off the sheet.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -102,6 +102,18 @@
           "path": ["A3", "B3", "B2"]
         },
         "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A3", "B3"]
+        },
+        "goal": true
       }
     ],
     [
@@ -131,7 +143,11 @@
             "to": "A3"
           }
         },
-        "refused": "visited"
+        "state": {
+          "marks": {},
+          "path": ["A3"]
+        },
+        "goal": false
       },
       {
         "move": {
