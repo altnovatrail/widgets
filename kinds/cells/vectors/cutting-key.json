@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson of cutting, by spec's brief draft/lesson-cutting/: a chocolate bar, a sheet of 3 by 4 seen flat, nuts on A2 and C2, and four cuts as a task's options — A the left two columns and the right two, B row A with B1 and B2 and the rest, C row A with B1 to B3 and the rest, D rows A and B of columns 1 to 3 and the rest. The goal asks the cut that gives two parts of one shape, turned but not turned over, a nut on each: A's blocks hold both nuts in one, C's parts have seven squares and five, D's six and six are a block and a step; B's parts, one turned half round, hold a nut each, the key. The scene's own cut is a sketch, the learner's drawing on the bar, which no goal reads and the solver never tries: the bar's seventeen sides would pass the limit of states. The options take no tap, \"options_tap\": false: they are pictures under the bar, which the learner's finger follows on the fourth step, so a tap on a copy chooses none and the goal is never met on the panel, the answer being circled with the pen at the third. The first sequence is the fourth step, the bar cut as B by a tap on each side its line runs along, to the state the step compares, the sides in the sheet's order, which meets nothing; a tap on B then is refused, no-tap, the sides staying cut. The second holds what a cut refuses: a side cut already, a side on the bar's edge and a move with no side. The step's own goal, the cut as B, is the vector cutting-key-cut.",
+  "description": "The key of the lesson of cutting, by spec's brief draft/lesson-cutting/: a chocolate bar, a sheet of 3 by 4 seen flat, nuts on A2 and C2, and four cuts as a task's options — A the left two columns and the right two, B row A with B1 and B2 and the rest, C row A with B1 to B3 and the rest, D rows A and B of columns 1 to 3 and the rest. The goal asks the cut that gives two parts of one shape, turned but not turned over, a nut on each: A's blocks hold both nuts in one, C's parts have seven squares and five, D's six and six are a block and a step; B's parts, one turned half round, hold a nut each, the key. The scene's own cut is a sketch, the learner's drawing on the bar, which no goal reads and the solver never tries: the bar's seventeen sides would pass the limit of states. The options take no tap, \"options_tap\": false: they are pictures under the bar, which the learner's finger follows on the fourth step, so a tap on a copy chooses none and the goal is never met on the panel, the answer being circled with the pen at the third. The first sequence is the fourth step, the bar cut as B by a tap on each side its line runs along, to the state the step compares, the sides in the sheet's order, which meets nothing; a tap on B then is refused, no-tap, the sides staying cut. The second takes a side back by a second tap on it, as the flat panel has no undo of the widget's, then holds what a cut refuses: a side on the bar's edge and a move with no side. The step's own goal, the cut as B, is the vector cutting-key-cut.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -166,7 +166,12 @@
             "side": "v1:A"
           }
         },
-        "refused": "cut"
+        "state": {
+          "marks": {},
+          "cut": [],
+          "option": null
+        },
+        "goal": false
       },
       {
         "move": {

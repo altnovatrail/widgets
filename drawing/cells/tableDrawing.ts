@@ -589,7 +589,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
     if (play === undefined || event.target !== this.#canvas) return;
     const shown = play.picture;
     // Shift alone with an arrow cuts: with another modifier the keys are the system's or a screen
-    // reader's, and a key held down would only be refused as cut already.
+    // reader's, and a key held down would only be refused as cut already, or on a sketch taken back.
     const alone = event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey;
     const cut = alone ? cutKey(shown, this.#focus, event.key) : undefined;
     const to = arrow(shown, this.#focus, event.key);

@@ -382,12 +382,36 @@ describe("a sketch", () => {
     const scene = read(sketch);
     const cut = cutting(scene, "h1:3", "h1:4", "v2:B", "h2:1", "h2:2");
     expect(cut).toEqual({ marks: {}, cut: ["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"] });
-    expect(reason(scene, cut, { cut: { side: "v2:B" } })).toBe("cut");
     expect(cells.moves(scene, cells.start(scene))).toEqual([]);
     expect(cells.moves(scene, cut)).toEqual([]);
     // The cut's own graph of 3 by 4 passes the limit; a sketch's is the scene's start alone.
     expect(states({ sheet: bar, operations: { cut: {} } })).toBe("limit");
     expect(states(sketch)).toBe(1);
+  });
+
+  test("takes a side cut back at a second tap on it, where any other cut refuses it", () => {
+    const scene = read(sketch);
+    const cut = cutting(scene, "h1:3", "v2:B", "h2:1");
+    expect(cells.play(scene, cut, { cut: { side: "v2:B" } }, at)).toEqual({
+      ok: true,
+      state: { marks: {}, cut: ["h1:3", "h2:1"] },
+    });
+    expect(cutting(scene, "v2:B", "v2:B")).toEqual(cells.start(scene));
+    const whole = read({ sheet: bar, operations: { cut: {} } });
+    expect(reason(whole, cutting(whole, "v2:B"), { cut: { side: "v2:B" } })).toBe("cut");
+  });
+
+  test("takes back the run a cut there cuts, but never a side the scene starts cut", () => {
+    const line = read({ sheet: bar, operations: { cut: { sketch: true, along: "line" } } });
+    expect(cutting(line, "v1:A")).toEqual({ marks: {}, cut: ["v1:A", "v1:B", "v1:C"] });
+    expect(cutting(line, "v1:A", "v2:B", "v1:B")).toEqual({
+      marks: {},
+      cut: ["v2:A", "v2:B", "v2:C"],
+    });
+    const given = read({ sheet: bar, operations: { cut: { sketch: true, sides: ["v1:A"] } } });
+    const start = cells.start(given);
+    expect(reason(given, start, { cut: { side: "v1:A" } })).toBe("cut");
+    expect(cutting(given, "v2:A", "v2:A")).toEqual(start);
   });
 
   test("is no state of the scene's graph: the solver is given the sheet as the scene starts it", () => {

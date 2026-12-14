@@ -21,7 +21,6 @@ import {
   click,
   frameWidth,
   openSegment,
-  POLL,
   type Tab,
   undoKeys,
   viewStep,
@@ -40,7 +39,7 @@ bundleInEngines("cells", (on) => {
     tab = on.tab;
   });
 
-  const { open, parts, stateAt, status } = on;
+  const { open, parts, stateAt } = on;
   const states = async () => (await sentBy(tab)).filter((m) => m.method === "state").length;
   const sizes = async () => (await sentBy(tab)).filter((m) => m.method === "size").length;
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));
@@ -91,7 +90,7 @@ bundleInEngines("cells", (on) => {
   );
 
   test(
-    "cuts step 4 of the key by taps to the brief's state, a slit on each side, a side cut already refused in words, the undo taking the last back, no box and no height changed",
+    "cuts step 4 of the key by taps to the brief's state, a slit on each side, a side cut taken back by a second tap and the undo cutting it again, no box and no height changed",
     slow,
     async () => {
       await open(key());
@@ -107,12 +106,13 @@ bundleInEngines("cells", (on) => {
       expect((await at(5)).cut).toEqual(["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]);
       expect(await frame.locator("rect.flat-slit").count()).toBe(5);
       await tapOn("h1:3");
-      await expect.poll(status, POLL).toBe("That side is cut already.");
-      expect(await states()).toBe(5);
-      await undoKeys(tab);
       expect((await at(6)).cut).toEqual(["v2:B", "h1:4", "h2:1", "h2:2"]);
       await quiet(tab);
       expect(await frame.locator("rect.flat-slit").count()).toBe(4);
+      await undoKeys(tab);
+      expect((await at(7)).cut).toEqual(["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]);
+      await quiet(tab);
+      expect(await frame.locator("rect.flat-slit").count()).toBe(5);
       expect(await parts()).toEqual(before);
       expect(await sizes()).toBe(asked);
     },

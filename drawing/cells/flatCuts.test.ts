@@ -228,7 +228,7 @@ describe("the sides a tap cuts", () => {
     });
   });
 
-  test("cut the side tapped, and say why the rules refuse a side cut already", () => {
+  test("cut the side tapped, take a sketch's side back at a second tap, and say why another cut refuses it", () => {
     const scene = named("cutting-key");
     const l = flatLayout(scene, PANEL);
     const box = sidesAt(scene, l.cells).find((s) => s.name === "v2:B")?.box as Box;
@@ -236,7 +236,7 @@ describe("the sides a tap cuts", () => {
     expect(next?.move).toEqual({ cut: { side: "v2:B" } });
     const state = stateAfter(scene, next?.move as Move);
     const again = kind.play(scene, state, next?.move as Move, { version: 0, seed: "0" });
-    expect(again.ok ? "" : again.reason).toBe("cut");
+    expect(again.ok ? again.state.cut : again.reason).toEqual([]);
     expect(flatTapSaid(next ?? {}, "", "cut", "en")).toBe("That side is cut already.");
     // The middle of a cell lies on no side.
     const cell = l.cells[0] as Box;

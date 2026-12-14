@@ -1,5 +1,5 @@
 {
-  "description": "A cut that is a sketch beside goals that read the sheet uncut: a tray of toffee, 2 by 4, cut along its thick lines, walls of the sheet, into a row of 3, a bent piece of 4 and a single square, as the task cutting-toffee-tray-biggest has it, and the learner's own cut beside the goal of the largest part, which a cut that a goal reads may not stand beside. The key is 4, read off the walls, its graph the scene's start alone; a side cut by the learner stays in the state and changes neither the goal nor the key, a side on a wall is refused, and so is a side cut twice.",
+  "description": "A cut that is a sketch beside goals that read the sheet uncut: a tray of toffee, 2 by 4, cut along its thick lines, walls of the sheet, into a row of 3, a bent piece of 4 and a single square, as the task cutting-toffee-tray-biggest has it, and the learner's own cut beside the goal of the largest part, which a cut that a goal reads may not stand beside. The key is 4, read off the walls, its graph the scene's start alone; a side cut by the learner stays in the state and changes neither the goal nor the key, a side on a wall is refused, and a side cut again is taken back, as a sketch is the learner's drawing.",
   "scene": {
     "sheet": {
       "rows": 2,
@@ -63,7 +63,23 @@
             "side": "v2:A"
           }
         },
-        "refused": "cut"
+        "state": {
+          "marks": {},
+          "cut": ["h1:1"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "h1:1"]
+        },
+        "goal": true
       }
     ]
   ],

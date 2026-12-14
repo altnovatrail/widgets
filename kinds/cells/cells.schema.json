@@ -1458,7 +1458,7 @@
               "uniqueItems": true
             },
             "sketch": {
-              "description": "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, no goal reads them — a goal reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
+              "description": "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, a side cut again takes back the run a cut there cuts but for the sides the scene starts cut, no goal reads them — a goal reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
               "const": true
             }
           },

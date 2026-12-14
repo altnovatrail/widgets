@@ -291,7 +291,7 @@ export const cut: Operation<CutOptions> = {
         },
         sketch: {
           description:
-            "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, no goal reads them — a goal reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
+            "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, a side cut again takes back the run a cut there cuts but for the sides the scene starts cut, no goal reads them — a goal reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
           const: true,
         },
       },
@@ -368,7 +368,18 @@ export const cut: Operation<CutOptions> = {
       return refuse("wall");
     }
     if (cuts.has(i)) {
-      return refuse("cut");
+      // A sketch is the learner's drawing, which no search tries: a tap on a side cut takes back
+      // the run a tap there cuts, as the flat panel has no undo of the widget's, but never a side
+      // the scene starts cut. Any other cut refuses it, so its graph keeps its edges.
+      const given = new Set(options.sides ?? []);
+      if (options.sketch !== true || given.has(i)) return refuse("cut");
+      const rest = new Set(cuts);
+      rest.delete(i);
+      for (const side of runOf(sheet, options, rest, i)) {
+        if (!given.has(side)) rest.delete(side);
+      }
+      const cut = [...rest].sort((x, y) => x - y).map((side) => inner.names[side] as string);
+      return { ok: true, state: { ...state, cut } };
     }
     const after = new Set(cuts);
     for (const side of runOf(sheet, options, cuts, i)) {
