@@ -5,6 +5,7 @@
 // look over what the square holds. Nothing here names the DOM.
 
 import { floorOf } from "../../kinds/solids/count.js";
+import { planPart } from "../../kinds/solids/parts.js";
 import type { Scene } from "../../kinds/solids/scene.js";
 import type { Rows } from "../../kinds/solids/views.js";
 import type { Box, Point } from "../frame.js";
@@ -12,8 +13,7 @@ import { type Drawn, rect, words } from "../line/shapes.js";
 import type { Sizes } from "./sizes.js";
 import { type Language, planLabel, planSquareLabel, rowOf } from "./text.js";
 
-/** The part of a square of the plan: "plan-" and its tower's part, "plan-back-2". */
-export const planPart = (square: string): string => `plan-${square}`;
+export { planPart };
 
 /** A square of the plan as laid. */
 export interface LaidPlanSquare {

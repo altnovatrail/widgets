@@ -2420,6 +2420,7 @@
 - **No arrow when turned.** From behind or from the right the front is a far edge, under the towers, and from the left an edge aside; the arrow would stand over cubes or point away, so a look draws none and the eye's view beside says the side.
 - **Exact faces in sight.** Every edge of a face lies on the grid of half an edge, so the triangles a face covers and the cube nearest the eye on each are exact, with no drawing measured; the reading of a loop is held against the middle of a part's faces in sight however the boxes overlap.
 - **A building in the box** has an arrow with no word at its front, as the task's pictures mark the front, too small a word not reading in a cell; where the task says its front is at the left, it is drawn as seen from its right, its front row the column at the left, with no arrow, since the fronts face the reader in this drawing as they do not in the module's.
+- **A thing's letter.** A picture or a building of the box whose ID is one letter has it upper-cased in its cell's top left corner, 10 px on a phone and 12 on an iPad, its middle 6 and 8 or 9 and 11 in, as the brief's mockup writes it, and its label begins with it, "A: columns 1, 1 and 2"; the figure is drawn clear of it, smaller where it would reach the letter, starting right of it or under it, whichever leaves it larger. A side's words and a card's number name their thing already and get none; neither does an ID longer than a letter, which no answer band names.
 
 — *Why:* spec's brief of the lesson of views asks the building in depth with its towers and cubes as parts, each reporting the middle of its faces in sight, a cube wholly hidden with no box, the building turned by `look`, the grids, the view asked, the eye's view with its ring and Pip's box at the phone's sizes. A camera as `cells`' would turn the building under the pen's marks and move every part by a drag; a turn here is the move `look`, which the fork plays, and between looks no part moves. Worked out from the scene alone, every box is reckoned in Node, where a test holds every vector, as `cards` and `balance` are.
 
@@ -2429,7 +2430,10 @@
 - a cube hidden only where cubes stand in front of it, at its right and on top of it, not wherever no face of it is in sight — a low tower behind taller ones would keep a box and a middle where nothing shows;
 - an arrow at a far edge after a look — over the towers, or hidden under them;
 - a building of the box whose front is at the left drawn from the front with no arrow — its fronts would face the reader against the task's words;
-- the panel laid in this part — its room, its taps and its marks are the drawing's next part, which lays these pieces.
+- the panel laid in this part — its room, its taps and its marks are the drawing's next part, which lays these pieces;
+- a picture with no letter — the answer band of Сам, A to E, and Pip's "A!" name pictures the child could not find by their names;
+- the letter under its cell — it would change the box's height on both widths, where the cell's corners are free;
+- the picture left at its size under the letter — five columns of four at a phone's cell would cover it.
 
 — *Consequence:* `drawing/solids/building.ts`; `drawing/solids/grid.ts`; `drawing/solids/box.ts`; `drawing/solids/sizes.ts`; `drawing/solids/text.ts`; `drawing/solids/style.css`; `drawing/solids/*.test.ts`; `drawing/solids/vectors.fixture.ts`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.
 ## The kind `expr`
@@ -2828,6 +2832,7 @@
 
 - **The lines.** A phone's panel of 298 lays the key's grid right of its building and the fork's view under it; an iPad lays both beside. Nothing in a line moves with the state, and a tower of a wall grows within its room.
 - **The parts.** The brief's: `front-1`, `front-1-2`, `view-<id>`, `view-<id>-<column>-<level>`, `eye`, `plan`, `plan-<row>-<place>`, `box`, `box-<id>`, `die`, `die-top`, `face-<id>`, `arrow`; the place of a wall past its tower `front-4`, "Front row, place 4, 0 cubes".
+- **The kind's parts**, `parts` of `kinds/solids/parts.ts`, which a module's gate holds a lesson's step to: the IDs the panel reports at a scene's start, in its order, read off the scene alone — a tower and a cube where a face of it is in sight from the front, by `kinds/solids/sight.ts`, as the drawing tells it; the view looked beside at the building's tallest, `lookLevels`, which the layout reads too —, each with what it is; the eye's view, which a look's state brings, is the drawing's alone, and a step hides none, as no brief of the kind hides a part. A test holds them the panel's at 306, 640 and 1024 on every scene vector.
 - **The words said**: "No tower is that high: tap a card of 1 to 4."; "Tap a square of the plan first, then a card."; "That tower is as high as the wall already."; and a square chosen as its label with what a card does there, in English and Russian.
 - **The engines** play every vector, `fill` as a tap on the square and then on the card; a look and a supposition by their handles.
 
@@ -2838,6 +2843,8 @@
 - room kept only where a step needs it — the key's step 4 would push the box down under step 3's marks;
 - the eye's room only as wide as the view looked at — a look from the side lays a wider view and moves Pip's box;
 - a tower's box alone, with no outline — a tap or a ring at its middle meets its neighbour's faces;
+- the gate reading the parts off the panel's layout — the gate runs on the layer alone, with no drawing, as for every kind with parts;
+- a part hidden for the grid from above of the key's step 4 — the step stands on a scene of its own that lays it where step 1 kept its room, so no mark moves;
 - each face, or each small triangle of a face partly covered, a polygon of its own — a tower of four cubes partly covered passes the protocol's sixteen polygons;
 - a part for a hidden cube with an empty outline — the protocol asks polygons, and a part no one can see takes no tap;
 - the wall's empty place left to its tower's box — there is no tower, and the place still takes a cube;
@@ -2845,7 +2852,7 @@
 - a tap on the building itself turning it, the look — the brief's fork turns it by its option, and the tutor by a handle;
 - the test host touching a part at its box's middle — the middle of a tower's box in depth lies on a neighbour; or at its polygon's centroid — a polygon not convex may not hold it.
 
-— *Consequence:* `drawing/solids/layout.ts`; `drawing/solids/layout.test.ts`; `drawing/solids/building.ts`; `drawing/solids/building.test.ts`; `drawing/solids/text.ts`; `drawing/solids/text.test.ts`; `drawing/solids/gesture.ts`; `drawing/solids/gesture.test.ts`; `drawing/solids/showing.ts`; `drawing/solids/showing.test.ts`; `drawing/solids/solidsDrawing.ts`; `drawing/solids/main.ts`; `drawing/solids/widget.ts`; `drawing/solids/widget.test.ts`; `drawing/solids/style.css`; `drawing/solids/sample.ts`; `drawing/solids/sample.test.ts`; `drawing/solids/play.engines.ts`; `drawing/solids/engines.test.ts`; `drawing/solids/vectors-*.engines.test.ts`; `drawing/play.engines.ts`; `template/harness.ts`; `template/host.test.ts`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `docs/architecture.md`.
+— *Consequence:* `kinds/solids/parts.ts`; `kinds/solids/parts.test.ts`; `drawing/solids/kindParts.test.ts`; `drawing/solids/plan.ts`; `drawing/solids/grid.ts`; `drawing/solids/layout.ts`; `drawing/solids/layout.test.ts`; `drawing/solids/building.ts`; `drawing/solids/building.test.ts`; `drawing/solids/text.ts`; `drawing/solids/text.test.ts`; `drawing/solids/gesture.ts`; `drawing/solids/gesture.test.ts`; `drawing/solids/showing.ts`; `drawing/solids/showing.test.ts`; `drawing/solids/solidsDrawing.ts`; `drawing/solids/main.ts`; `drawing/solids/widget.ts`; `drawing/solids/widget.test.ts`; `drawing/solids/style.css`; `drawing/solids/sample.ts`; `drawing/solids/sample.test.ts`; `drawing/solids/play.engines.ts`; `drawing/solids/engines.test.ts`; `drawing/solids/vectors-*.engines.test.ts`; `drawing/play.engines.ts`; `template/harness.ts`; `template/host.test.ts`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `docs/architecture.md`.
 
 ## Parts of one shape and the odd figure of `cells`
 

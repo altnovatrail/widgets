@@ -1,0 +1,153 @@
+// The parts of a scene of solids at its start, the eye at the front, each with its ID, which the
+// widget's parts carry and a handle, a mark and a lesson's step name: a tower that holds a cube in
+// sight by its row and place, "back-1", the row "front" alone on a building of one row, and each
+// cube in sight by its level from the table, "back-2-1", a building beside's after its ID and a
+// dash, "leo-front-2"; a place of a wall, "front-4", a tower of none before a cube is put on it;
+// the arrow, "arrow"; a view, "view-<id>", and each square of its grid, "view-<id>-<column>-<level>",
+// none for a view asked; the plan, "plan", and each square of the floor, "plan-back-2"; a die by its
+// ID, each face in sight, "<die>-top", and a flat face, "face-<id>"; Pip's box, "box", and each
+// thing, "box-<id>". They follow the scene alone, never the layout: which cubes are in sight is the
+// small triangles of the drawing in depth that sight.ts works out. The eye's view, "eye", comes
+// with a look's state and is the drawing's alone. A step hides no part of solids.
+import { cubePart, floorOf, wallPart } from "./count.js";
+import { facePart, inSight, inView, sidePart } from "./dice.js";
+import { boxPart, type Scene, type View } from "./scene.js";
+import { cubesDrawn, sight } from "./sight.js";
+import { gridOf, type Rows, squareName, towerPart } from "./views.js";
+
+export type Part = {
+  readonly id: string;
+  readonly of:
+    | "tower"
+    | "cube"
+    | "arrow"
+    | "view"
+    | "square"
+    | "plan"
+    | "floor"
+    | "die"
+    | "die-face"
+    | "flat"
+    | "box"
+    | "thing";
+};
+
+/** The part of a view, "view-<id>", and of a square of its grid by its column and level. */
+export const viewPart = (view: string): string => `view-${view}`;
+export const squarePart = (view: string, column: number, level: number): string =>
+  `${viewPart(view)}-${squareName(column, level)}`;
+
+/** The part of a square of the plan: "plan-" and its tower's part, "plan-back-2". */
+export const planPart = (square: string): string => `plan-${square}`;
+
+/**
+ * How many levels high a view given from a side is laid: where the scene looks beside it, at least
+ * as high as the building's tallest tower, so that the eye's view from any side stands on one
+ * ground with it; else as its own columns ask.
+ */
+export function lookLevels(scene: Pick<Scene, "look" | "rows">, view: View): number {
+  if (scene.look !== view.id || scene.rows === null) return 0;
+  return Math.max(1, ...scene.rows.flat(), ...("shows" in view ? view.shows : []));
+}
+
+/**
+ * The columns and levels of a view's grid: a picture's own columns, at least `levels` high; a
+ * picture from above, a row of squares for each row; a grid to paint or a view asked, the
+ * building's from its side.
+ */
+export function viewGrid(
+  view: View,
+  rows: Rows | null,
+  levels = 0,
+): { readonly columns: number; readonly levels: number } {
+  if ("shows" in view)
+    return { columns: view.shows.length, levels: Math.max(1, levels, ...view.shows) };
+  if ("top" in view) return { columns: view.top[0]?.length ?? 0, levels: view.top.length };
+  return gridOf(rows ?? [[0]], view.from);
+}
+
+/** A tower that holds a cube, with its part and the parts of it in sight from the front. */
+interface Tower {
+  readonly place: number;
+  readonly parts: readonly Part[];
+}
+
+/**
+ * The towers of a building that hold a cube, in the order the rows are written: each with the
+ * tower's part, where a cube of it is in sight, and each cube in sight from the table up.
+ */
+function towers(rows: Rows, prefix = ""): Tower[] {
+  const cubes = cubesDrawn(rows);
+  const seen = new Set<number>();
+  for (const { cube } of sight(cubes).values()) seen.add(cube);
+  const out: Tower[] = [];
+  let i = 0;
+  rows.forEach((row, r) => {
+    row.forEach((count, p) => {
+      const inSightNow: Part[] = [];
+      for (let level = 1; level <= count; level++, i++) {
+        if (seen.has(i)) inSightNow.push({ id: prefix + cubePart(rows, r, p, level), of: "cube" });
+      }
+      if (count === 0) return;
+      const tower: Part[] =
+        inSightNow.length === 0 ? [] : [{ id: prefix + towerPart(rows, r, p), of: "tower" }];
+      out.push({ place: p, parts: [...tower, ...inSightNow] });
+    });
+  });
+  return out;
+}
+
+/** The parts of a view: the view, and each square of its grid by column, then level; none asked. */
+function viewParts(scene: Scene, view: View): Part[] {
+  const own: Part = { id: viewPart(view.id), of: "view" };
+  if ("ask" in view) return [own];
+  const grid = viewGrid(view, scene.rows, lookLevels(scene, view));
+  const squares: Part[] = [];
+  for (let column = 1; column <= grid.columns; column++)
+    for (let level = 1; level <= grid.levels; level++)
+      squares.push({ id: squarePart(view.id, column, level), of: "square" });
+  return [own, ...squares];
+}
+
+/**
+ * Every part of the scene at its start, in the order the panel reports them: the building's towers
+ * each followed by its cubes in sight, or the wall's places, and the arrow; each building beside's
+ * towers; each view and its squares; the plan and its squares; each die and its faces in sight,
+ * then the flat faces; Pip's box and its things. No step hides any of them, whatever it names.
+ */
+export function parts(scene: Scene, _hidden: readonly string[] = []): Part[] {
+  const out: Part[] = [];
+  const rows = scene.rows;
+  const arrow: Part[] = scene.words.arrow === undefined ? [] : [{ id: "arrow", of: "arrow" }];
+  if (rows !== null && scene.wall !== null) {
+    const now = [Array.from({ length: scene.wall.length }, (_, p) => rows[0]?.[p] ?? 0)];
+    const laid = new Map(towers(now).map((t) => [t.place, t.parts]));
+    for (let p = 0; p < scene.wall.length; p++) {
+      out.push(...(laid.get(p) ?? [{ id: wallPart(p + 1), of: "tower" }]));
+    }
+    out.push(...arrow);
+  } else if (rows !== null) {
+    out.push(...towers(rows).flatMap((t) => t.parts), ...arrow);
+  }
+  for (const other of scene.beside)
+    out.push(...towers(other.rows, `${other.id}-`).flatMap((t) => t.parts));
+  for (const view of scene.views) out.push(...viewParts(scene, view));
+  if (rows !== null && scene.plan) {
+    out.push({ id: "plan", of: "plan" });
+    out.push(...floorOf(rows).map((square): Part => ({ id: planPart(square), of: "floor" })));
+  }
+  for (const die of scene.dice) {
+    out.push({ id: die.id, of: "die" });
+    const faces = inView(die) ? inSight : (["top"] as const);
+    out.push(...faces.map((face): Part => ({ id: sidePart(die.id, face), of: "die-face" })));
+  }
+  for (const die of scene.dice) {
+    for (const face of scene.faces.filter((f) => f.of === die.id))
+      out.push({ id: facePart(face.id), of: "flat" });
+  }
+  if (scene.box.length > 0) {
+    out.push({ id: "box", of: "box" });
+    out.push(...scene.box.map((thing): Part => ({ id: boxPart(thing.id), of: "thing" })));
+  }
+  return out;
+}

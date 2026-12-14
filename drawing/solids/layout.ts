@@ -9,6 +9,7 @@
 // whose drawing hides a cube keeps room at its left for the cube a showing brings out, so the
 // showing moves nothing either. Nothing here names the DOM.
 
+import { lookLevels } from "../../kinds/solids/parts.js";
 import type { Scene, View } from "../../kinds/solids/scene.js";
 import { sides } from "../../kinds/solids/scene.js";
 import { type From, gridOf, type Rows } from "../../kinds/solids/views.js";
@@ -137,13 +138,12 @@ function column(
   const rows = scene.rows;
   type Slot = { width: number; height: number; place: (at: Point) => void };
   const slots: Slot[] = [];
-  const tallest = rows === null ? 0 : Math.max(0, ...rows.flat());
   for (const view of scene.views) {
     const caption = captionOf(scene, view);
     const looked = scene.look === view.id && rows !== null;
     // A view a look is laid beside stands at the building's tallest, so the eye's view from any
     // side stands on one ground with it and neither grid grows when the eye moves.
-    const levels = looked ? Math.max(1, tallest, ...("shows" in view ? view.shows : [])) : 0;
+    const levels = lookLevels(scene, view);
     const top = view.from === "top" || "top" in view;
     const columns = columnsOf(view, rows);
     const empty = (at: Point) => layView(view, rows, caption, [], s, at, lang, levels);
