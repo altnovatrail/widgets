@@ -8,7 +8,6 @@ import { expr } from "../../kinds/expr/index.ts";
 import type { Scene, State } from "../../kinds/expr/kind.ts";
 import fork from "../../kinds/expr/vectors/expr-lesson-fork.json" with { type: "json" };
 import key from "../../kinds/expr/vectors/expr-lesson-key.json" with { type: "json" };
-import turned from "../../kinds/expr/vectors/expr-lesson-key-turned.json" with { type: "json" };
 import lost from "../../kinds/expr/vectors/rules-machine-lost-sticker.json" with { type: "json" };
 import { cursorSaid } from "../panel.ts";
 import { layout } from "./layout.ts";
@@ -49,12 +48,19 @@ describe("what a state shows", () => {
       "filled 10",
       "filled 15",
     ]);
-    const t = read(turned.scene);
+    const t = read(key.scene);
     expect(texts(t, { filled: { "turn-op-1": "-5", "turn-op-2": "+3" }, chosen: null })).toEqual([
       "asked ?",
       "filled −5",
       "filled +3",
     ]);
+    // A turned box a lesson's step hides writes nothing.
+    const hidden = layout(t, 298, ["turn-op-1"]);
+    expect(
+      written(t, heldOf(t, { filled: { "turn-op-1": "-5" }, chosen: null }), hidden).map((d) =>
+        d.el === "text" ? d.text : "",
+      ),
+    ).toEqual(["?"]);
     const box = read(lost.scene);
     expect(texts(box, { filled: {}, chosen: null })).toEqual(["asked ?"]);
     expect(texts(box, { filled: { "op-2": "-3" }, chosen: null })).toEqual(["filled −3"]);
@@ -97,7 +103,7 @@ describe("what a state shows", () => {
       "shown answer 10",
       "shown run 15",
     ]);
-    const t = read(turned.scene);
+    const t = read(key.scene);
     const ops = new Map([["turn-op-2", { card: "+3", look: "turned" }]] as const);
     expect(
       written(t, heldOf(t, { filled: { "turn-op-1": "-5" }, chosen: null }), layout(t, 298), ops)
@@ -121,7 +127,7 @@ describe("what a state shows", () => {
       "tile-1": "supposed 3",
       "op-1": "breaks the supposition",
     });
-    const t = read(turned.scene);
+    const t = read(key.scene);
     expect(looks(t, { filled: { "turn-op-1": "-5" }, chosen: null })).toEqual({
       "turn-op-1": "holds takes away 5",
     });
@@ -162,9 +168,9 @@ describe("the marks", () => {
       { id: "op-2", kind: "highlight" },
       { id: "tile-1", kind: "cursor" },
     ]);
-    const chosen = heldOf(k, { filled: {}, chosen: 12 });
+    const chosen = heldOf(k, { filled: {}, chosen: 15 });
     expect(panelMarks(chosen, null, { parts: ["tile-3"] } as never, [], undefined)).toEqual([
-      { id: "box-12", kind: "chosen" },
+      { id: "box-15", kind: "chosen" },
       { id: "tile-3", kind: "lesson" },
     ]);
   });

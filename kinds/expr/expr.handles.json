@@ -79,7 +79,7 @@
     },
     {
       "name": "fill",
-      "description": "Put a card of Pip's box on a place the scene leaves to fill, as the learner would by a tap on the place and then on the card: a number card on a tile left empty or asked, an operation card on a box asked or on an empty box of the machine turned round, in place of a card put there before, right or wrong. No part moves. Refused on a part of no tile or box, on a tile or a box the scene gives, on a card the box lacks, on a number for a box or an operation for a tile, and on a scene of rule cards or of a walk. The learner can undo it.",
+      "description": "Put a card of Pip's box on a place the scene leaves to fill, as the learner would by a tap on the place and then on the card: a number card on a tile left empty or asked, an operation card on a box asked or on an empty box of the machine turned round, in place of a card put there before, right or wrong; the card chosen, if any, is let go. No part moves. Refused on a part of no tile or box, on a tile or a box the scene gives, on a card the box lacks, on a number for a box or an operation for a tile, on a turned box or a card the lesson's step hides, and on a scene of rule cards or of a walk. The learner can undo it.",
       "inputSchema": {
         "description": "The place and the card.",
         "type": "object",
@@ -113,7 +113,7 @@
     },
     {
       "name": "choose",
-      "description": "Choose a card of Pip's box, as the learner would by a tap on it with no place chosen: the card chosen before is let go, and the same card again lets it go. While nothing is put on the tile or the box asked, the card chosen is the answer the learner gives. Refused on a card the box lacks. The learner can undo it.",
+      "description": "Choose a card of Pip's box, as the learner would by a tap on it with no place chosen: the card chosen before is let go, and the same card again lets it go. While nothing is put on the tile or the box asked, the card chosen is the answer the learner gives. Refused on a card the box lacks, and on one the lesson's step hides. The learner can undo it.",
       "inputSchema": {
         "description": "The card to choose.",
         "type": "object",
@@ -171,7 +171,7 @@
     },
     {
       "name": "show_turned",
-      "description": "Show the machine turned round, read off the chain: under each box its opposite, \"−3\" under \"+3\", with arrows pointing left, so that the machine reads back from the tile out to the tile in. Where the scene lays the turned row, the opposite is written in the solver's colour in each box it leaves empty, a box that holds it already left as it is; where it lays none, the whole turned row is laid under the chain in the solver's colour, no part moving. It fills nothing, and stays while the state is this one, until clear or your next reply. Refused where a box of the chain is asked, where the scene gives every turned box, and on a scene of rule cards or of a walk.",
+      "description": "Show the machine turned round, read off the chain: under each box its opposite, \"−3\" under \"+3\", with arrows pointing left, so that the machine reads back from the tile out to the tile in. Where the scene lays the turned row, the opposite is written in the solver's colour in each box it leaves empty, a box that holds it already left as it is; where it lays none, or the lesson's step hides a turned box, the turned box is laid whole in its room under the chain in the solver's colour, no part moving. It fills nothing, and stays while the state is this one, until clear or your next reply. Refused where a box of the chain is asked, where the scene gives every turned box, and on a scene of rule cards or of a walk.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

@@ -1,14 +1,16 @@
 // Where the panel of expr lays each part: the chain at the brief's sizes on a phone's panel and an
-// iPad, shrunk only where the width needs; the room of the turned row kept under every chain, so the
-// key's steps 1 to 3 and its step 4 lay every part alike, and the room's places under the boxes
-// of a chain that turns no machine; the turned boxes under their boxes; Pip's
-// box as line's; the arrows; the parts' IDs and labels; a scene of rule cards or a walk laid as its
-// room alone; and every part within the panel, apart, on every scene vector the kind reads at a
-// phone's panel and the test host's width.
+// iPad, shrunk only where the width needs; the room of the turned row kept under every chain, and
+// the room's places under the boxes of a chain that turns no machine; the turned boxes under their
+// boxes; Pip's box as line's, its numbers on a line and its operations under them; what a lesson's
+// step hides, every other part where it lies with nothing hidden, so the key's steps 1 to 3 and its
+// step 4 lay every part shown alike; the arrows; the parts' IDs and labels; a scene of rule cards
+// or a walk laid as its room alone; and every part within the panel, apart, on every scene vector
+// the kind reads at a phone's panel and the test host's width.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { expr } from "../../kinds/expr/index.ts";
 import type { Scene } from "../../kinds/expr/kind.ts";
+import type { ChainScene } from "../../kinds/expr/scene.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { overlap, within } from "../boxes.fixture.ts";
 import type { Box } from "../frame.ts";
@@ -98,7 +100,7 @@ describe("the chain", () => {
   });
 
   test("draws a frame for each tile and box, a given one's number or operation, and an arrow between each two", () => {
-    const l = layout(named("expr-lesson-key"), PANEL);
+    const l = layout(named("expr-lesson-riddle"), PANEL);
     const looks = l.figures.map((f) => f.look);
     expect(looks.filter((look) => look === "tile")).toHaveLength(1);
     expect(looks.filter((look) => look === "tile place")).toHaveLength(2);
@@ -106,24 +108,34 @@ describe("the chain", () => {
     // Each arrow is a shaft and a head: four arrows along the chain.
     expect(looks.filter((look) => look === "arrow")).toHaveLength(8);
     const texts = l.figures.flatMap((f) => (f.el === "text" && f.look === "given" ? [f.text] : []));
-    expect(texts).toEqual(["+5", "−3", "12"]);
+    expect(texts).toEqual(["+4", "−6", "9"]);
   });
 });
 
 describe("the turned row", () => {
-  test("keeps its room under every chain, so the key's step 4 lays every other part where steps 1 to 3 do", () => {
-    const [before, after] = [named("expr-lesson-key"), named("expr-lesson-key-turned")];
+  test("keeps its room under every chain, so a scene that turns the machine lays every other part where one that does not does", () => {
+    const key = named("expr-lesson-key") as ChainScene;
+    // The same chain turning no machine, its places along the chain alone.
+    const before: Scene = { ...key, turned: null, places: key.places.slice(0, 2) };
     for (const width of [PANEL, PAGE_WIDTH]) {
-      const [a, b] = [layout(before, width), layout(after, width)];
-      for (const id of ["tile-1", "op-1", "tile-2", "op-2", "tile-3"]) {
-        expect(boxOf(after, b, id), id).toEqual(boxOf(before, a, id));
+      const [a, b] = [layout(before, width), layout(key, width)];
+      for (const id of [
+        "tile-1",
+        "op-1",
+        "tile-2",
+        "op-2",
+        "tile-3",
+        "box",
+        "box-9",
+        "box-take-5",
+      ]) {
+        expect(boxOf(key, b, id), id).toEqual(boxOf(before, a, id));
       }
-      expect(boxOf(after, b, "box").y).toBe(boxOf(before, a, "box").y);
       expect(captionOf(b)?.y).toBe(captionOf(a)?.y);
       expect(a.turned).toEqual([]);
       // The room's places are the turned boxes' own, whether the scene turns the machine or not.
       expect(a.room).toEqual(b.turned);
-      expect(b.room).toBe(b.turned);
+      expect(b.room).toEqual(b.turned);
     }
   });
 
@@ -169,18 +181,103 @@ describe("the turned row", () => {
 
 describe("Pip's box", () => {
   test("is line's, under a hairline, its cards in cells with their words", () => {
-    const scene = named("expr-lesson-key-turned");
+    const scene = named("expr-lesson-riddle");
     const l = layout(scene, PANEL);
-    expect(l.cards.map((c) => c.id)).toEqual([
-      "box-add-3",
-      "box-take-3",
-      "box-add-5",
-      "box-take-5",
-    ]);
+    expect(l.cards.map((c) => c.id)).toEqual(["box-7", "box-11", "box-19"]);
     for (const c of l.cards) expect(c.box).toMatchObject({ width: 46, height: 40 });
     const words = l.figures.flatMap((f) => (f.el === "text" && f.look === "card" ? [f.text] : []));
-    expect(words).toEqual(["+3", "−3", "+5", "−5"]);
+    expect(words).toEqual(["7", "11", "19"]);
     expect(captionOf(l)?.anchor).toBe("end");
+  });
+
+  test("lays its numbers on a line and its operations on a line of their own under them", () => {
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      const scene = named("expr-lesson-key");
+      const l = layout(scene, width);
+      expect(l.cards.map((c) => c.id)).toEqual([
+        "box-9",
+        "box-10",
+        "box-15",
+        "box-20",
+        "box-add-3",
+        "box-take-3",
+        "box-take-5",
+      ]);
+      const [numbers, ops] = [l.cards.slice(0, 4), l.cards.slice(4)];
+      const top = numbers[0]?.box.y as number;
+      for (const c of numbers) expect(c.box).toMatchObject({ y: top, width: 46, height: 40 });
+      for (const c of ops) expect(c.box).toMatchObject({ y: top + 40, width: 46, height: 40 });
+      expect(l.box?.box.height).toBe(80);
+      // A box given out of order lays its numbers first all the same.
+      const mixed = named("expr-cases");
+      const m = layout(mixed, width);
+      expect(m.cards.map((c) => c.id)).toEqual(["box-9", "box-16", "box-12", "box-take-6"]);
+      expect(m.cards[3]?.box.y).toBe((m.cards[0]?.box.y as number) + 40);
+    }
+  });
+});
+
+describe("what a lesson's step hides", () => {
+  const scene = named("expr-lesson-key");
+  const ops = ["box-add-3", "box-take-3", "box-take-5"];
+  const steps = ["turn-op-1", "turn-op-2", ...ops];
+
+  test("is not laid, and leaves every part shown where it lies with nothing hidden", () => {
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      const [all, some] = [layout(scene, width), layout(scene, width, steps)];
+      const shown = panelParts(scene, some, "en");
+      expect(shown.map((p) => p.id)).toEqual([
+        "tile-1",
+        "op-1",
+        "tile-2",
+        "op-2",
+        "tile-3",
+        "box",
+        "box-9",
+        "box-10",
+        "box-15",
+        "box-20",
+      ]);
+      for (const p of shown.filter((part) => part.id !== "box")) {
+        expect(p.box, p.id).toEqual(boxOf(scene, all, p.id));
+      }
+      expect(captionOf(some)).toEqual(captionOf(all));
+      // The turned row keeps its room; the line of operations goes, and the panel with it.
+      expect(some.room).toEqual(all.room);
+      expect(some.turned).toEqual([]);
+      expect(some.box?.box.height).toBe(40);
+      expect(some.height).toBe(all.height - 40);
+      const looks = some.figures.map((f) => f.look);
+      expect(looks.filter((look) => look === "op place")).toHaveLength(0);
+      const words = some.figures.flatMap((f) =>
+        f.el === "text" && f.look === "card" ? [f.text] : [],
+      );
+      expect(words).toEqual(["9", "10", "15", "20"]);
+    }
+  });
+
+  test("hides each turned box and each card by its own name, a card's cell kept on its line", () => {
+    const one = layout(scene, PANEL, ["turn-op-2", "box-take-3", "box-10"]);
+    const all = layout(scene, PANEL);
+    expect(one.turned.map((t) => t.id)).toEqual(["turn-op-1"]);
+    expect(one.cards.map((c) => c.id)).toEqual([
+      "box-9",
+      "box-15",
+      "box-20",
+      "box-add-3",
+      "box-take-5",
+    ]);
+    for (const c of one.cards) expect(c.box, c.id).toEqual(boxOf(scene, all, c.id));
+    expect(one.height).toBe(all.height);
+    // A hidden card's cell stays empty between its hairlines.
+    const hairs = (l: Layout) => l.figures.filter((f) => f.look === "hair").length;
+    expect(hairs(one)).toBe(hairs(all));
+    // Only the operations hidden: the turned boxes stay, the box loses its bottom line.
+    const turned = layout(scene, PANEL, ops);
+    expect(turned.turned).toEqual(all.turned);
+    expect(turned.height).toBe(all.height - 40);
+    // A name of a part that never hides, or of none, hides nothing.
+    expect(layout(scene, PANEL, ["tile-1", "op-2", "box", "box-12"])).toEqual(all);
   });
 
   test("is not laid where the scene has none", () => {

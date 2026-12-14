@@ -20,6 +20,7 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "expr-cases.json",
   "expr-lesson-fork.json",
+  "expr-lesson-key.json",
   "expr-lesson-riddle.json",
   "expr-turned-given.json",
   "rules-machine-hidden-box.json",
@@ -94,6 +95,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
               : "fill a tile",
         );
         if (filled[at] !== undefined) found.add("fill in place of another");
+        if (chosen !== null) found.add("a fill that lets the card chosen go");
       }
       if ("suppose" in move) {
         const ring = supposition(scene, step.state as State)?.ring ?? null;

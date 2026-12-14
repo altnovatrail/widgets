@@ -55,7 +55,9 @@ export interface Wide {
  * keep each `LEAST_CELL` wide, a line going on to the next where its next cell would pass the
  * stage. A cell `wide` keeps its own width, no wider than the stage, and a box may have several, as
  * the two options in words of a box of logic; a box with names has lines of `NAMED_ROW`; the
- * things `BOX_THING` on their side, smaller only in a cell too narrow for it.
+ * things `BOX_THING` on their side, smaller only in a cell too narrow for it. A cell whose index
+ * `breaks` names starts a line of its own, as the operations of `expr` under its numbers, and the
+ * cells are then as wide as keeps the fullest of the lines so cut to that rule.
  */
 export function boxLayout(
   count: number,
@@ -63,28 +65,38 @@ export function boxLayout(
   top: number,
   wide?: Wide | readonly Wide[],
   named = false,
+  breaks: readonly number[] = [],
 ): BoxLaid {
   const room = Math.max(0, width - 2 * BOX_EDGE);
   const wides = wide === undefined ? [] : "index" in wide ? [wide] : wide;
   const own = new Map(wides.map((w) => [w.index, Math.min(w.width, room)]));
-  const fixed = [...own.values()].reduce((sum, w) => sum + w, 0);
-  const plain = count - own.size;
-  // The width of each plain cell where they share a stretch; where there is none, a cell's most.
-  const share = (stretch: number) => (plain === 0 ? CELL : stretch / plain);
-  const beside = room - CAPTION - fixed >= 0 && share(room - CAPTION - fixed) >= LEAST_CELL;
-  const oneLine = share(room - fixed) >= LEAST_CELL;
+  // The stretches the breaks cut the cells into, each with its cells' own widths and its plain ones.
+  const starts = [0, ...breaks.filter((i) => i > 0 && i < count)].sort((a, b) => a - b);
+  const stretches = starts.map((from, k) => {
+    const to = starts[k + 1] ?? count;
+    const owns = [...own].filter(([i]) => i >= from && i < to).map(([, w]) => w);
+    return { fixed: owns.reduce((sum, w) => sum + w, 0), plain: to - from - owns.length };
+  });
+  const fixed = Math.max(...stretches.map((s) => s.fixed));
+  // The width of each plain cell where every stretch shares a room among its own; where a stretch
+  // has none, a cell's most.
+  const share = (stretch: number) =>
+    Math.min(...stretches.map((s) => (s.plain === 0 ? CELL : (stretch - s.fixed) / s.plain)));
+  const beside = room - CAPTION - fixed >= 0 && share(room - CAPTION) >= LEAST_CELL;
+  const oneLine = share(room) >= LEAST_CELL;
   let cell = room / Math.max(1, Math.floor(room / LEAST_CELL));
-  if (beside) cell = share(room - CAPTION - fixed);
-  else if (oneLine) cell = share(room - fixed);
+  if (beside) cell = share(room - CAPTION);
+  else if (oneLine) cell = share(room);
   cell = Math.min(CELL, cell);
   const row = named ? NAMED_ROW : BOX_ROW;
   const widths = Array.from({ length: count }, (_, i) => own.get(i) ?? cell);
-  // Each cell's line and its place along it, a line going on where its next cell would pass.
+  // Each cell's line and its place along it, a line going on where its next cell would pass or
+  // where a break starts one.
   const placed: { line: number; along: number }[] = [];
   let line = 0;
   let along = 0;
-  for (const w of widths) {
-    if (along > 0 && along + w > room + 1e-9) [line, along] = [line + 1, 0];
+  for (const [i, w] of widths.entries()) {
+    if (along > 0 && (along + w > room + 1e-9 || starts.includes(i))) [line, along] = [line + 1, 0];
     placed.push({ line, along });
     along += w;
   }

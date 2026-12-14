@@ -26,7 +26,9 @@ export const takes = (place: Place, card: Card): boolean =>
 
 /**
  * What a tap may land on, in the keys' order: the places to fill that a card of the box fits, along
- * the chain and then the turned machine, then the cards of the box.
+ * the chain and then the turned machine, then the cards of the box; a turned box or a card the
+ * lesson's step hides, which the layout does not lay, is none, nor a place that only a hidden card
+ * fits.
  */
 export function targets(scene: Scene, l: Layout): readonly Target[] {
   if (scene.mode !== "chain") return [];
@@ -34,7 +36,7 @@ export function targets(scene: Scene, l: Layout): readonly Target[] {
   return [
     ...scene.places.flatMap((place) => {
       const box = boxes.get(place.part);
-      return box !== undefined && scene.box.some((card) => takes(place, card))
+      return box !== undefined && l.cards.some((c) => takes(place, c.card))
         ? [{ id: place.part, box, place }]
         : [];
     }),

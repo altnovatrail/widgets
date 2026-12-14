@@ -54,6 +54,15 @@ const turnedKey = {
 // The fork: "-4, then +6, and 13 came out".
 const fork = { chain: { ops: ["-4", "+6"], tiles: ["?", null, 13] }, suppose: true };
 
+// The key as the lesson lays it, one scene for its four steps: the turned machine under the chain,
+// Pip's numbers and operations, the tile in asked.
+const lessonKey = {
+  chain: { ops: ["+5", "-3"], tiles: ["?", null, 12] },
+  turned: [null, null],
+  box: [9, 10, 15, 20, "+3", "-3", "-5"],
+  goal: { tile: "tile-1" },
+};
+
 // A scene with one member left out.
 const without = (scene: object, member: string) =>
   Object.fromEntries(Object.entries(scene).filter(([name]) => name !== member));
@@ -288,6 +297,25 @@ describe("the moves", () => {
     ).toEqual({ filled: { "turn-op-1": "-5", "turn-op-2": "+3" }, chosen: null });
   });
 
+  test("let the card chosen go at a fill, so a state a lesson compares whole holds no choice", () => {
+    const k = read(lessonKey);
+    const chosen = play(k, expr.start(k), { choose: 20 });
+    expect(play(k, chosen, { fill: { at: "tile-2", card: 15 } })).toEqual({
+      filled: { "tile-2": 15 },
+      chosen: null,
+    });
+    // The 10 chosen on step 3 goes with step 4's first fill: the state is the one step 4 expects.
+    const third = play(k, expr.start(k), { fill: { at: "tile-2", card: 15 } }, { choose: 10 });
+    expect(
+      play(
+        k,
+        third,
+        { fill: { at: "turn-op-1", card: "-5" } },
+        { fill: { at: "turn-op-2", card: "+3" } },
+      ),
+    ).toEqual({ filled: { "tile-2": 15, "turn-op-1": "-5", "turn-op-2": "+3" }, chosen: null });
+  });
+
   test("choose a card, another in its place, and let the one chosen go", () => {
     const chosen = play(scene, start, { choose: 9 }, { choose: 10 });
     expect(chosen).toEqual({ filled: {}, chosen: 10 });
@@ -505,6 +533,20 @@ describe("the limits", () => {
       goal: { run: true },
     };
     expect(proofJson(prove(expr, wide, "0"))).toEqual({ undecided: "limit" });
+  });
+
+  test("hold the lesson's key, its four places beside seven cards, and pass it with the 12 a card too", () => {
+    const graph = stateGraph(expr, lessonKey, "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(5 * 5 * 4 * 4 * 8);
+    expect(5 * 5 * 4 * 4 * 8).toBeLessThanOrEqual(limit);
+    // Its step 4 asks the turned machine from the 15 put: two fills.
+    const fourth = { ...lessonKey, chain: { ops: ["+5", "-3"], tiles: ["?", 15, 12] } };
+    expect(proofJson(prove(expr, { ...fourth, goal: { turned: true } }, "0"))).toMatchObject({
+      key: 2,
+    });
+    // The 12 on the tile out as a card too: eight cards beside the four places pass the limit.
+    const twelve = { ...lessonKey, box: [9, 10, 12, 15, 20, "+3", "-3", "-5"] };
+    expect(proofJson(prove(expr, twelve, "0"))).toEqual({ undecided: "limit" });
   });
 });
 

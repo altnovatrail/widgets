@@ -4,10 +4,10 @@
 // solver's showings read off the chain: its run, the machine turned round and the answer. The kind
 // has no handle of the class show of its own: the shell's highlight shows a part. The moves of rule
 // cards and of a walk get their handles once the panel draws them.
-import type { Card } from "../../kinds/expr/chain.js";
+import { type Card, cardPart } from "../../kinds/expr/chain.js";
 import file from "../../kinds/expr/expr.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/expr/kind.js";
-import type { Handle } from "../../shell/widget.js";
+import type { Arguments, Hand, Handle } from "../../shell/widget.js";
 import { moveHandle, sceneHandle, specIn } from "../handles.js";
 import { answerShown, runShown, type Showing, type Showings, turnedShown } from "./answer.js";
 
@@ -21,13 +21,54 @@ export const spec = specIn("expr", file);
 const showing = (name: string, of: (scene: Scene) => Showing | string): ExprHandle =>
   sceneHandle(spec(name), of);
 
+/**
+ * Whether a place or a card of the chain is one the lesson's step hides, which is none of the
+ * widget's parts while it stands: a turned box the scene lays, or a card of its box, that the panel
+ * laid no part of. Before the panel lays its parts, and for anything else, the rules alone judge
+ * the call.
+ */
+function hidden(
+  hand: Hand<Scene, State, Move, Showings>,
+  place: string | null,
+  card: Card,
+): boolean {
+  const scene = hand.scene;
+  if (scene.mode !== "chain" || hand.parts.length === 0) return false;
+  const placed = place !== null && scene.places.some((p) => p.part === place);
+  const carded = scene.box.includes(card);
+  return (
+    (placed && !hand.parts.includes(place)) || (carded && !hand.parts.includes(cardPart(card)))
+  );
+}
+
+/**
+ * A move of the panel's taps as its handle plays it, refused as `bad-arguments` where it names a
+ * place or a card the lesson's step hides.
+ */
+const tapHandle = (
+  name: string,
+  made: (args: Arguments) => { place: string | null; card: Card; move: Move },
+): ExprHandle => ({
+  ...spec(name),
+  run(args, hand) {
+    const { place, card, move } = made(args);
+    if (hidden(hand, place, card)) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play(move);
+    return taken.ok ? { ok: true } : taken;
+  },
+});
+
 /** The handles of expr beside the shell's, in the order of their file. */
 export const exprHandles: readonly ExprHandle[] = [
   // Their schemas hold each argument to its type: a place's part, a card, a number.
-  moveHandle(spec("fill"), (args) => ({
-    fill: { at: args.at as string, card: args.card as Card },
-  })),
-  moveHandle(spec("choose"), (args) => ({ choose: args.card as Card })),
+  tapHandle("fill", (args) => {
+    const [at, card] = [args.at as string, args.card as Card];
+    return { place: at, card, move: { fill: { at, card } } };
+  }),
+  tapHandle("choose", (args) => {
+    const card = args.card as Card;
+    return { place: null, card, move: { choose: card } };
+  }),
   moveHandle(spec("suppose"), (args) => ({ suppose: { number: args.number as number } })),
   showing("show_run", runShown),
   showing("show_turned", turnedShown),

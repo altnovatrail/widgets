@@ -1,7 +1,9 @@
 // The handles and the lesson of rules on the panel of expr, in the engines, as the platform's host
 // plays them: the lesson's stages laid by view, each hint of its data a call of highlight on its
 // step's part, the solver's showings — the run, the machine turned round and the answer —, the
-// state step 4 of the key expects the very JSON the lesson writes with no part moving, and the
+// key on one scene whose steps 1 to 3 hide the turned boxes and the operations, the state step 4
+// expects the very JSON the lesson writes with no part shown moving, a step that shows what the one
+// before hid taking the tutor's showings away, and the
 // fork's three options played out as suppositions; and the task of Сам as a task's scene, its
 // handles refused in child mode and played in grown-up mode, a batch taken back by one undo and a
 // reply stopped at its first stale call. Every state is held to what the kind's rules give in Node,
@@ -21,16 +23,17 @@ import {
 } from "./scenarios.engines.ts";
 
 // The lesson's scenes, as its brief lays them: the riddle, played again as Шкатулка; the key's
-// machine for its steps 1 to 3, and turned round for its step 4; the fork; the task of Сам.
+// machine with its turned row for its four steps; the fork; the task of Сам.
 const given = {
   riddle: vectorScene("expr", "expr-lesson-riddle"),
   key: vectorScene("expr", "expr-lesson-key"),
-  turned: vectorScene("expr", "expr-lesson-key-turned"),
   fork: vectorScene("expr", "expr-lesson-fork"),
   own: vectorScene("expr", "rules-machine-what-went-in-take-four"),
 };
+// What the key's steps 1 to 3 hide: the turned boxes and the operations of Pip's box.
+const hidden = ["turn-op-1", "turn-op-2", "box-add-3", "box-take-3", "box-take-5"];
 // The state step 4 of the key expects, as the lesson writes it.
-const undone = '{"filled":{"turn-op-1":"-5","turn-op-2":"+3"},"chosen":null}';
+const undone = '{"filled":{"tile-2":15,"turn-op-1":"-5","turn-op-2":"+3"},"chosen":null}';
 
 const fill = (place: string, card: number | string): Move => ({ fill: { at: place, card } });
 const choose = (card: number): Move => ({ choose: card });
@@ -70,10 +73,10 @@ describe.each(engines())("the lesson of rules on expr in %s", (engine) => {
           scenes: given,
           steps: [
             { scene: "riddle", moves: [] },
-            { scene: "key", moves: [] },
-            { scene: "key", moves: [] },
+            { scene: "key", moves: [], hidden },
+            { scene: "key", moves: [], hidden },
+            { scene: "key", moves: [fill("tile-2", 15)], hidden },
             { scene: "key", moves: [fill("tile-2", 15)] },
-            { scene: "turned", moves: [] },
             { scene: "fork", moves: [], fork: options.map((move, option) => ({ option, move })) },
             { scene: "own", moves: [] },
             { scene: "riddle", moves: [] },
@@ -85,8 +88,11 @@ describe.each(engines())("the lesson of rules on expr in %s", (engine) => {
       // Загадка: the learner guesses 7 by a tap on Pip's box.
       await tapOn("box-7");
 
-      // Ключ, step 1: the hint rings the tile out.
+      // Ключ, step 1: the hint rings the tile out; neither the turned boxes nor the operations are
+      // parts yet.
       await view({ step: 1 });
+      const first = await parts(tab());
+      for (const id of hidden) expect(first.has(id), id).toBe(false);
       expect(await hint(["tile-3"], 2, 1)).toEqual(done(2));
       expect(await drawn("rect.mark.highlight")).toBe(1);
       // Step 2: the box "-3"; the learner puts 9, the trap, on the middle tile; the tutor's run
@@ -105,7 +111,7 @@ describe.each(engines())("the lesson of rules on expr in %s", (engine) => {
 
       // Step 3 lays the state shown, so no version grows; the hint rings the box "+5". The tutor
       // shows the run, the machine turned round and the answer in one reply: the middle tile holds
-      // its number already, the turned machine lies in the room under the chain, and 10 is written
+      // its number already, the turned machine lies in the room its hidden boxes keep, and 10 is written
       // at the "?" and marked in Pip's box. The learner's tap on 10 takes them away.
       await view({ step: 3 });
       expect(await hint(["op-1"], 4, 4)).toEqual(done(4));
@@ -126,15 +132,17 @@ describe.each(engines())("the lesson of rules on expr in %s", (engine) => {
       expect(await drawn("rect.op.laid")).toBe(0);
       expect(await drawn("rect.mark.answer")).toBe(0);
 
-      // Step 4 lays the machine turned round under the same chain, no tile or box moving; the hint
-      // rings the turned box under "-3", and the tutor's showing writes each opposite in its box.
-      // The learner puts "-3" under "-3", the trap, then "+3", and "-5" under "+5": the state is
-      // the lesson's, and no part has moved under the pen's marks.
+      // Step 4 shows the machine turned round and the operations on the same scene, no tile, box or
+      // number card moving, and lets the 10 chosen go; the hint rings the turned box under "-3",
+      // and the tutor's showing writes each opposite in its box. The learner puts "-3" under "-3",
+      // the trap, then "+3", and "-5" under "+5": the state is the lesson's, and no part has moved
+      // under the pen's marks.
       await view({ step: 4 });
       const turned = await parts(tab());
-      for (const id of ["tile-1", "op-1", "tile-2", "op-2", "tile-3"]) {
+      for (const id of ["tile-1", "op-1", "tile-2", "op-2", "tile-3", "box-9", "box-20"]) {
         expect(turned.get(id), id).toEqual(chain.get(id));
       }
+      for (const id of hidden) expect(turned.has(id), id).toBe(true);
       expect(await hint(["turn-op-2"], 6, 6)).toEqual(done(6));
       const [opposite] = await reply({ version: 6, batch: 7 }, [{ handle: "show_turned" }]);
       expect(opposite?.result).toEqual(done(6));
@@ -180,13 +188,15 @@ describe.each(engines())("the lesson of rules on expr in %s", (engine) => {
       });
       const from = (name: keyof typeof given, version: number, moves: readonly Move[]) =>
         reports(read(name), expr.start(read(name)), version, moves);
+      // The state the views of steps 3 and 4 lay: the 15 put on the middle tile.
+      const middle = played(expr, read("key"), expr.start(read("key")), fill("tile-2", 15), at(0));
       expect((await states()).map((m) => m.params)).toEqual([
         ...from("riddle", 0, [choose(7)]),
         // A view that lays the state shown, as steps 2 and 3 of the key do, changes no version.
         laid("key", 2, 1),
         ...from("key", 2, [fill("tile-2", 9), fill("tile-2", 15), choose(10)]),
-        laid("turned", 6, 4),
-        ...from("turned", 6, [
+        { version: 6, state: middle, event: { by: "walkthrough", step: 4 } },
+        ...reports(read("key"), middle, 6, [
           fill("turn-op-2", "-3"),
           fill("turn-op-2", "+3"),
           fill("turn-op-1", "-5"),
@@ -202,6 +212,31 @@ describe.each(engines())("the lesson of rules on expr in %s", (engine) => {
         laid("riddle", 16, 7),
         ...from("riddle", 16, [choose(11)]),
       ]);
+    },
+  );
+
+  test(
+    "takes the tutor's showings away at a step that shows what the step before hid, the state standing",
+    slow,
+    async () => {
+      await open({
+        mode: "child",
+        segment: {
+          scenes: { key: given.key },
+          steps: [
+            { scene: "key", moves: [fill("tile-2", 15)], hidden },
+            { scene: "key", moves: [fill("tile-2", 15)] },
+          ],
+        },
+      });
+      const [shown] = await reply({ version: 0, batch: 1 }, [{ handle: "show_turned" }]);
+      expect(shown?.result).toEqual(done(0));
+      expect(await drawn("rect.op.laid")).toBe(2);
+      expect(await drawn("text.shown.turned")).toBe(2);
+      await view({ step: 1 });
+      expect(await drawn("rect.op.laid")).toBe(0);
+      expect(await drawn("text.shown.turned")).toBe(0);
+      expect(await states()).toEqual([]);
     },
   );
 

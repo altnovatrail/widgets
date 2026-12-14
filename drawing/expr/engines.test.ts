@@ -55,7 +55,7 @@ bundleInEngines("expr", (on) => {
 
   choosing(on, {
     panel: "expr",
-    scene: named("expr-lesson-key-turned.json").scene,
+    scene: named("expr-lesson-key.json").scene,
     part: "turn-op-2",
     mark: "rect.mark.picked",
     next: { part: "box-add-3", state: { filled: {}, chosen: "+3" } },
@@ -92,7 +92,7 @@ bundleInEngines("expr", (on) => {
     "fills the turned machine of the key's step 4 by taps, a box and then a card, as the brief's state",
     slow,
     async () => {
-      await open(named("expr-lesson-key-turned.json").scene);
+      await open(named("expr-lesson-key.json").scene);
       const frame = await widgetFrame(tab);
       await tapOn("turn-op-2");
       await frame.locator("rect.mark.picked").waitFor();
@@ -165,7 +165,12 @@ bundleInEngines("expr", (on) => {
     "lays the solver's showings in its green — the run, the machine turned round under its boxes, the answer and its card — until the next tap",
     slow,
     async () => {
-      await open(named("expr-lesson-key.json").scene);
+      // The key's machine turning no machine: the turned machine is laid in the room.
+      const { turned: _, ...chain } = named("expr-lesson-key.json").scene as Record<
+        string,
+        unknown
+      >;
+      await open(chain);
       const frame = await widgetFrame(tab);
       const before = await parts();
       // One reply, one batch: a call of another batch takes away what the last one showed.
@@ -205,7 +210,8 @@ bundleInEngines("expr", (on) => {
       // nothing there.
       await tapOn("tile-1");
       await tapOn("box-9");
-      expect(await stateAt(2)).toEqual({ filled: { "tile-1": 9 }, chosen: 10 });
+      // The fill lets the 10 chosen go.
+      expect(await stateAt(2)).toEqual({ filled: { "tile-1": 9 }, chosen: null });
       expect(await call("show_answer", {}, 2, 2)).toMatchObject({ result: { outcome: "done" } });
       await settled(tab);
       expect(await frame.locator("text.shown.answer").allTextContents()).toEqual(["10"]);
@@ -231,9 +237,9 @@ bundleInEngines("expr", (on) => {
       await tab.keyboard.press("Escape");
       await frame.locator("rect.mark.picked").waitFor({ state: "detached" });
       await tab.keyboard.press("End");
-      expect(await status()).toBe("20");
+      expect(await status()).toBe("takes away 5");
       await tab.keyboard.press(" ");
-      expect(await stateAt(1)).toEqual({ filled: {}, chosen: 20 });
+      expect(await stateAt(1)).toEqual({ filled: {}, chosen: "-5" });
       await frame
         .locator("body")
         .dispatchEvent("keydown", { key: "я", code: "KeyZ", ctrlKey: true });
@@ -271,7 +277,7 @@ bundleInEngines("expr", (on) => {
     "lays the brief's sizes at a phone's width: tiles of 40, boxes of 52, the turned row under its boxes",
     slow,
     async () => {
-      await open(named("expr-lesson-key-turned.json").scene);
+      await open(named("expr-lesson-key.json").scene);
       const wide = await width("390px");
       try {
         await quiet(tab);
