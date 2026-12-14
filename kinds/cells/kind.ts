@@ -223,6 +223,8 @@ export function cellsKind(
     // The operations an option stands beside, but those it sets in their place.
     const outer = [...besides].filter((name) => !Object.hasOwn(allowed ?? {}, name));
     const names = new Set([...outer, ...Object.keys(allowed ?? {})]);
+    // A cell's tap is a move of the scene's own operations alone: an option's are never played.
+    const tapped = flat && path === "/operations";
     for (const [named, item] of Object.entries(allowed ?? {})) {
       const at = pointer(path, named);
       const op = operations.get(named);
@@ -237,7 +239,7 @@ export function cellsKind(
           message: `the scene is seen flat, and the flat panel lays no operation ${named}`,
         });
       }
-      for (const other of flat ? (op.flatApart ?? []).filter((o) => names.has(o.name)) : []) {
+      for (const other of tapped ? (op.flatApart ?? []).filter((o) => names.has(o.name)) : []) {
         errors.push({
           path: at,
           message: `the scene is seen flat and allows ${other.name} beside ${named}: ${other.why}`,
@@ -590,6 +592,17 @@ export function cellsKind(
         told = readOptions(o.options, sheet, own, errors, flat);
         if (told !== undefined) {
           ({ goal, options } = answer(o.goal, told, readGoalWith, sheet, errors));
+        }
+        // A goal that names an option is met by the scene's own state, which holds the scene's own
+        // operations alone: read with them too, it refuses a scene that only its options let read.
+        if (goal?.goal.names !== undefined) {
+          const ownErrors: SceneError[] = [];
+          readGoalWith(own.allows, ownErrors);
+          errors.push(
+            ...ownErrors.filter(
+              (e) => !errors.some((x) => x.path === e.path && x.message === e.message),
+            ),
+          );
         }
       }
       // Options that take no tap are pictures, which a finger may follow on the sheet.

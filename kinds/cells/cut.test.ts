@@ -535,6 +535,13 @@ describe("a sketch", () => {
         message: "the scene allows no operation cut, so the sheet is never cut",
       },
     ]);
+    // The state is the scene's own: options that cut beside a scene that does not are no cut.
+    expect(errors({ ...task, operations: {}, goal: { cut_as: { option: "b" } } })).toEqual([
+      {
+        path: "/goal/cut_as",
+        message: "the scene allows no operation cut, so the sheet is never cut",
+      },
+    ]);
   });
 
   test("is true or left out, and lies on the flat panel", () => {

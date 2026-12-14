@@ -48,6 +48,10 @@ describe("the trail of the piece that steps", () => {
     expect(belowFloor(key, on, laid, step("A2"))).toBe(false);
     expect(belowFloor(key, laid, laid, step("A3"))).toBe(false);
     expect(belowFloor(key, laid, undefined, step("A1"))).toBe(false);
+    // A trail walked again after a reset is the learner's own, though no longer than the floor.
+    const again = stateAfter(key, step("B1"));
+    expect(belowFloor(key, stateAfter(key, step("B1"), step("C1")), on, step("B1"))).toBe(false);
+    expect(belowFloor(key, again, laid, step("A1"))).toBe(false);
     expect(belowFloor(key, laid, laid, { strip: {} })).toBe(false);
     expect(belowFloor(named("paths-frog-toy-rooms"), laid, laid, step("A1"))).toBe(false);
   });
@@ -61,5 +65,8 @@ describe("the trail of the piece that steps", () => {
       "Этот шаг сделан раньше: иди дальше отсюда.",
     );
     expect(flatTapSaid(back, "", "no-trail", "en")).toBe("The piece's trail is lost.");
+    expect(flatTapSaid({ move: { option: "a" } }, "", "no-tap", "en")).toBe(
+      "The options are pictures: they take no tap.",
+    );
   });
 });

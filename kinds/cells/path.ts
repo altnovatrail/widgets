@@ -114,6 +114,8 @@ export const path: Operation<PathOptions> = {
   flatApart: [
     { name: "choose", why: "a tap on a cell would choose its thing and step the path there" },
     { name: "step", why: "a tap on a cell would step both the piece and the path there" },
+    { name: "strip", why: "Pip's finger would stand for both the strip's walk and the path" },
+    { name: "fill", why: "a tap on a cell would fill it and step the path there" },
   ],
   schema: {
     options: {

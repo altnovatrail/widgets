@@ -48,7 +48,7 @@
       "maxItems": 10
     },
     "options_tap": {
-      "description": "false: the options are pictures beside the sheet that take no tap, so a finger that follows one on the sheet chooses none and the state keeps none chosen; only beside options. Where left out, a tap chooses an option.",
+      "description": "false: the options are pictures beside the sheet that take no tap, so a finger that follows one on the sheet chooses none and the state keeps none chosen: a goal met by the option chosen is then met by no state, its key read off the scene, and one that names an option, cut_as, by the state alone; only beside options. Where left out, a tap chooses an option.",
       "const": false
     },
     "goal": {
@@ -1150,6 +1150,40 @@
               "required": [
                 "path",
                 "step"
+              ]
+            }
+          },
+          {
+            "description": "Not path and strip together on a scene seen flat: Pip's finger would stand for both the strip's walk and the path.",
+            "not": {
+              "properties": {
+                "path": {
+                  "description": "The operation path."
+                },
+                "strip": {
+                  "description": "The operation strip."
+                }
+              },
+              "required": [
+                "path",
+                "strip"
+              ]
+            }
+          },
+          {
+            "description": "Not path and fill together on a scene seen flat: a tap on a cell would fill it and step the path there.",
+            "not": {
+              "properties": {
+                "path": {
+                  "description": "The operation path."
+                },
+                "fill": {
+                  "description": "The operation fill."
+                }
+              },
+              "required": [
+                "path",
+                "fill"
               ]
             }
           }

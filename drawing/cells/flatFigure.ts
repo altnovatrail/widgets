@@ -82,7 +82,9 @@ export function belowFloor(
   const floor = laid?.step_trail;
   if (stepOf(scene)?.trail !== true || typeof to !== "string") return false;
   if (!Array.isArray(trail) || !Array.isArray(floor)) return false;
-  return trail.length <= floor.length && trail[trail.length - 2] === to;
+  // Only the trail the view laid itself: one walked again after a reset is the learner's own.
+  const laidOn = trail.length === floor.length && floor.every((cell, i) => trail[i] === cell);
+  return laidOn && trail[trail.length - 2] === to;
 }
 
 /**

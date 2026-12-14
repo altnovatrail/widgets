@@ -839,11 +839,16 @@ describe("a scene seen flat", () => {
     for (const [other, why] of [
       ["choose", "a tap on a cell would choose its thing and step the path there"],
       ["step", "a tap on a cell would step both the piece and the path there"],
+      ["strip", "Pip's finger would stand for both the strip's walk and the path"],
+      ["fill", "a tap on a cell would fill it and step the path there"],
     ] as const) {
-      const both = {
-        ...way,
-        operations: { path: { from: "A1" }, [other]: other === "step" ? { cell: "A2" } : {} },
-      };
+      const params = {
+        choose: {},
+        step: { cell: "A2" },
+        strip: { from: "A1", arrows: ["right"] },
+        fill: { box: ["cat"] },
+      }[other];
+      const both = { ...way, operations: { path: { from: "A1" }, [other]: params } };
       expect(valid(both), other).toBe(false);
       expect(cellsKind(registry, 10).read(both)).toEqual({
         ok: false,
@@ -855,8 +860,18 @@ describe("a scene seen flat", () => {
         ],
       });
       expect(valid({ ...both, view: undefined }), other).toBe(true);
-      expect(cellsKind(registry, 10).read({ ...both, view: undefined }).ok).toBe(true);
+      expect(cellsKind(registry, 10).read({ ...both, view: undefined }).ok, other).toBe(true);
     }
+    // An option's operations are never played, so none of them is a cell's tap beside the scene's.
+    const options = ["a", "b"].map((id, i) => ({
+      id,
+      operations: { path: { from: i === 0 ? "A1" : "A2" } },
+    }));
+    const beside = { ...way, operations: { step: { cell: "A2" } }, options };
+    const read = cellsKind(registry, 10).read(beside);
+    expect(read.ok ? [] : read.errors).not.toContainEqual(
+      expect.objectContaining({ message: expect.stringMatching(/seen flat and allows/) }),
+    );
   });
 });
 
