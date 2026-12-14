@@ -79,7 +79,7 @@
     },
     {
       "name": "choose",
-      "description": "Choose an option by its ID, as the learner would by a tap on it with no place of the row chosen: a thing's option, or \"same\" for \"They weigh the same\" and \"untold\" for \"It cannot be told\"; beside Pip's box of numbers, a number of the box instead, as the learner would by a tap on it with no shape chosen. The one chosen before is let go, and the same again lets it go. Refused on an ID no option of the scene has, a number not in the box, on a scene whose question asks the row of the chain, which no option answers, and on a scene of moves on the balances or the rows. The learner can undo it.",
+      "description": "Choose an option by its ID, as the learner would by a tap on it with no place of the row chosen: a thing's option, or \"same\" for \"They weigh the same\" and \"untold\" for \"It cannot be told\"; beside Pip's box of numbers, a number of the box instead, as the learner would by a tap on it with no shape chosen. The one chosen before is let go, and the same again lets it go. Refused on an ID no option of the scene has, a number not in the box, on a scene whose question asks the row of the chain, which no option answers, or the shapes' numbers written, which no number chosen answers, and on a scene of moves on the balances or the rows. The learner can undo it.",
       "inputSchema": {
         "description": "The option or the number to choose.",
         "type": "object",
@@ -146,7 +146,7 @@
     },
     {
       "name": "swap",
-      "description": "Beside Pip's box of numbers, write a number of the box in a shape, as the learner would by a tap on the shape and then on the number: it is written inside every copy of the shape on the rows and on the \"?\", in place of one written before, right or wrong. The rows' items stay where they are. Refused on a shape that lies on no row, a number not in the box, and on a scene with no box. The learner can undo it.",
+      "description": "Beside Pip's box of numbers, write a number of the box in a shape, as the learner would by a tap on the shape and then on the number: it is written inside every copy of the shape on the rows and on the \"?\", in place of one written before, right or wrong; the number the shape holds already is taken back, the shape empty again. The rows' items stay where they are. Refused on a shape that lies on no row, a number not in the box, and on a scene with no box. The learner can undo it.",
       "inputSchema": {
         "description": "The shape and its number.",
         "type": "object",

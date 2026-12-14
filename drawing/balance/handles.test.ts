@@ -233,7 +233,8 @@ describe("the handles of balance through the shell", () => {
     };
     await refused("shape-sums-lesson-key", "show_steps", "no-steps");
     await refused("balance-lesson-key", "show_values", "no-values");
-    await refused("shape-sums-lesson-key", "choose", "not-in-box", { number: 5 });
+    await refused("shape-sums-lesson-key", "choose", "op-not-in-scene", { number: 4 });
+    await refused("shape-sums-lesson-riddle", "choose", "not-in-box", { number: 5 });
     await refused("shape-sums-lesson-key", "swap", "no-shape", { shape: "heart", number: 4 });
     await refused("shape-sums-lesson-key", "take", "no-row", { thing: "circle", row: 3 });
     await refused("shape-sums-lesson-key", "suppose", "op-not-in-scene", {

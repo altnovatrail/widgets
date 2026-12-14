@@ -1,6 +1,7 @@
 // Pip's box of numbers beside rows of shapes, each row a level balance, as the lesson of shape sums
 // lays them: a tap on a number of the box answers which number some shapes stand for; a shape's
-// number written from the box into every copy of it, right or wrong, as a child writes it; one of a
+// number written from the box into every copy of it, right or wrong, as a child writes it, and the
+// number it holds written again taken back; one of a
 // shape taken off both sides of a row, which keeps it level; and, for a fork, a shape or a number
 // taken off one side alone, which tips the row's beam and changes the state alone. Each move keeps
 // every item where the scene lays it: a number is written inside its shape and what is taken off
@@ -130,8 +131,12 @@ export const boxStart = (scene: Scene): Boxed => ({
   ...(scene.suppose ? { supposed: null } : {}),
 });
 
-/** The number a state holds chosen; one no number of the box counts as none. */
+/**
+ * The number a state holds chosen; one no number of the box counts as none, and so does any where
+ * the goal asks the shapes' numbers, which no move chooses.
+ */
 function chosenOf(scene: Scene, state: unknown): number | null {
+  if (asksValues(scene)) return null;
   const chosen = isObject(state) ? state.chosen : null;
   return typeof chosen === "number" && scene.box.includes(chosen) ? chosen : null;
 }
@@ -235,9 +240,14 @@ function boxed(
 const isRow = (scene: Scene, row: unknown): row is number =>
   Number.isSafeInteger(row) && (row as number) >= 1 && (row as number) <= scene.balances.length;
 
+/** Whether the goal asks the shapes' numbers, which no number chosen answers. */
+export const asksValues = (scene: Scene): boolean => scene.goal !== null && "values" in scene.goal;
+
 /**
- * A move of a scene of the box. A tap on no number of the box refuses not-in-box. A number written
- * refuses a thing on no row and not on the "?", no-shape, and a number not in the box, not-in-box.
+ * A move of a scene of the box. A tap on a number refuses a goal of the shapes' numbers,
+ * op-not-in-scene, and then no number of the box, not-in-box. A number written refuses a thing on
+ * no row and not on the "?", no-shape, and a number not in the box, not-in-box; the number the
+ * shape holds written again takes it back.
  * A take or a supposition refuses a row the scene lacks, no-row, and a thing, or a number, on no
  * side it names as the state leaves it, no-thing; a take, a thing on one side alone, not-level,
  * and one that would leave both sides empty, empty-pan; a supposition, a scene that lays none,
@@ -253,6 +263,9 @@ export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Box
     supposedOf(scene, state),
   ];
   if (Object.hasOwn(m, "choose")) {
+    // A step that expects the shapes' numbers compares the number chosen too: one chosen there,
+    // by a tap on the box before a shape, would make right numbers wrong.
+    if (asksValues(scene)) return { ok: false, reason: "op-not-in-scene" };
     const n = m.choose;
     if (typeof n !== "number" || !scene.box.includes(n)) return { ok: false, reason: "not-in-box" };
     return { ok: true, state: boxed(scene, chosen === n ? null : n, values, taken, supposed) };
@@ -266,7 +279,11 @@ export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Box
     if (typeof number !== "number" || !scene.box.includes(number)) {
       return { ok: false, reason: "not-in-box" };
     }
-    const written = valuesOf(scene, { values: { ...values, [shape]: number } });
+    // Written again, a shape's own number is taken back: with no way to empty a shape, a number
+    // written by mistake would leave a step that expects fewer numbers no way to be right.
+    const { [shape]: held, ...others } = values;
+    const after = held === number ? others : { ...values, [shape]: number };
+    const written = valuesOf(scene, { values: after });
     return { ok: true, state: boxed(scene, chosen, written, taken, supposed) };
   }
   const take = paramsOf(m.take, ["thing", "row"]);
@@ -301,8 +318,10 @@ export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Box
 }
 
 /**
- * Every move worth trying from a state, in a fixed order: a tap on each number of the box; each
- * shape, in the scene's order, written with each number of the box but its own; each thing taken
+ * Every move worth trying from a state, in a fixed order: a tap on each number of the box, but where
+ * the goal asks the shapes' numbers; each shape, in the scene's order, written with each number of
+ * the box but its own, then each shape's own taken back, so a path tries the numbers first; each
+ * thing taken
  * off both sides of each row, where it lies on both and leaves something; and where the scene lays
  * a supposition, each thing, then each number, of each side of each row, left first, but the one
  * supposed.
@@ -313,11 +332,16 @@ export function boxMoves(scene: Scene, state: unknown): BoxMove[] {
     takenOf(scene, state),
     supposedOf(scene, state),
   ];
-  const moves: BoxMove[] = scene.box.map((n) => ({ choose: n }));
-  for (const shape of shapesOf(scene)) {
+  const moves: BoxMove[] = asksValues(scene) ? [] : scene.box.map((n) => ({ choose: n }));
+  const shapes = shapesOf(scene);
+  for (const shape of shapes) {
     for (const number of scene.box) {
       if (values[shape] !== number) moves.push({ swap: { shape, number } });
     }
+  }
+  for (const shape of shapes) {
+    const number = values[shape];
+    if (number !== undefined) moves.push({ swap: { shape, number } });
   }
   const rows = scene.balances.map((_, i) => i + 1);
   for (const row of rows) {

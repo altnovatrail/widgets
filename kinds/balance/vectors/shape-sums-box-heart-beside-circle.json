@@ -1,0 +1,162 @@
+{
+  "description": "The task shape-sums-balance-heart-beside-circle of Сам with Pip's box: row 1, a pink heart + a green circle = a circle + a circle + 2; row 2, three circles = 9; the \"?\" the heart; the box 2, 3, 5, 8 and 9, the answer and the task's traps. The key is 5, the module's, its witness the circle 3 by row 2, then the heart 5 by row 1. The child takes a circle off each side of row 1, as the fork of the lesson takes a square, leaving the heart = a circle + 2, writes 3 in the circle, nothing of it checked; a tap on 3, the circle's number, meets nothing, and on 5 meets the goal.",
+  "scene": {
+    "things": {
+      "heart": {
+        "shape": "heart",
+        "color": "pink"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "heart"
+          },
+          {
+            "thing": "circle"
+          }
+        ],
+        "right": [
+          {
+            "thing": "circle",
+            "count": 2
+          },
+          {
+            "number": 2
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle",
+            "count": 3
+          }
+        ],
+        "right": [
+          {
+            "number": 9
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [2, 3, 5, 8, 9],
+    "goal": {
+      "weight": [
+        {
+          "thing": "heart"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "thing": "circle",
+            "row": 1
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {
+            "1": {
+              "circle": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "circle",
+            "number": 3
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "circle": 3
+          },
+          "taken": {
+            "1": {
+              "circle": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "chosen": 3,
+          "values": {
+            "circle": 3
+          },
+          "taken": {
+            "1": {
+              "circle": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5,
+          "values": {
+            "circle": 3
+          },
+          "taken": {
+            "1": {
+              "circle": 1
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "row": 2,
+          "thing": "circle",
+          "number": 3
+        },
+        {
+          "row": 1,
+          "thing": "heart",
+          "number": 5
+        }
+      ]
+    }
+  }
+}

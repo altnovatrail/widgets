@@ -47,13 +47,13 @@ export const hit = (scene: Scene, l: Layout, p: Point): Target | undefined =>
 /**
  * What a tap does: the move it plays, if any, the place left chosen after it, on rows the shape
  * left chosen, and, where the tap plays nothing, what the panel says — that a place is chosen, that
- * a word goes on no place, or that a shape is chosen.
+ * a word goes on no place, that a shape is chosen, or that a shape comes first.
  */
 export interface Tap {
   readonly move?: Move;
   readonly place: number | null;
   readonly shape?: string | null;
-  readonly said?: "picked" | "word" | "shape" | "place";
+  readonly said?: "picked" | "word" | "shape" | "place" | "shapeFirst";
 }
 
 /**
@@ -67,7 +67,7 @@ export function tapOn(
   shape: string | null = null,
   laid = true,
 ): Tap {
-  if ("shape" in target || "number" in target) return rowTapOn(target, shape);
+  if ("shape" in target || "number" in target) return rowTapOn(scene, target, shape);
   if ("place" in target) {
     return target.place === place ? { place: null } : { place: target.place, said: "picked" };
   }

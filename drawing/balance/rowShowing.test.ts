@@ -37,17 +37,17 @@ describe("what a state holds on rows", () => {
       rowsHeldOf(
         fork,
         state({
-          chosen: 6,
-          values: { square: 9 },
+          chosen: 7,
+          values: { square: 10 },
           taken: { "1": { square: 1 } },
-          supposed: { take: 9, from: "right", row: 1 },
+          supposed: { take: 10, from: "right", row: 1 },
         }),
       ),
     ).toEqual({
-      chosen: 6,
-      values: { square: 9 },
+      chosen: 7,
+      values: { square: 10 },
       taken: { "1": { square: 1 } },
-      supposed: { take: 9, from: "right", row: 1 },
+      supposed: { take: 10, from: "right", row: 1 },
     });
     // A number not in the box is no choice.
     expect(rowsHeldOf(fork, state({ chosen: 5, values: {}, taken: {} })).chosen).toBeNull();
@@ -102,7 +102,7 @@ describe("each item", () => {
       }),
     ).toEqual(["row-1-left-2"]);
     expect(
-      off({ chosen: null, values: {}, taken: {}, supposed: { take: 9, from: "right", row: 1 } }),
+      off({ chosen: null, values: {}, taken: {}, supposed: { take: 10, from: "right", row: 1 } }),
     ).toEqual(["row-1-right-2"]);
     expect(
       off({
@@ -117,7 +117,7 @@ describe("each item", () => {
   test("is drawn as it shows the state: its look, and struck or faded", () => {
     const held = rowsHeldOf(
       fork,
-      state({ chosen: null, values: { square: 6 }, taken: { "1": { square: 1 } }, supposed: null }),
+      state({ chosen: null, values: { square: 7 }, taken: { "1": { square: 1 } }, supposed: null }),
     );
     const items = drawnItems(fork, rowsOf(fork), held);
     expect(items.map((it) => [it.id, it.look])).toEqual([
@@ -129,7 +129,7 @@ describe("each item", () => {
       ["row-2-left-1", ""],
       ["row-2-right-1", ""],
     ]);
-    expect(items[0]?.shown).toEqual({ look: { shape: "square", color: "green" }, written: 6 });
+    expect(items[0]?.shown).toEqual({ look: { shape: "square", color: "green" }, written: 7 });
     expect(items[2]?.shown).toEqual({ number: 3 });
     expect(items.at(-1)?.shown).toEqual({ asked: true });
     const supposed = drawnItems(
@@ -141,7 +141,7 @@ describe("each item", () => {
           chosen: null,
           values: {},
           taken: {},
-          supposed: { take: 9, from: "right", row: 1 },
+          supposed: { take: 10, from: "right", row: 1 },
         }),
       ),
     );
@@ -196,26 +196,26 @@ describe("the beams and the strokes", () => {
 describe("the parts of rows", () => {
   test("show the number written, what is taken or supposed, a row that tips and the number chosen", () => {
     const s = state({
-      chosen: 6,
-      values: { square: 6 },
+      chosen: 7,
+      values: { square: 7 },
       taken: { "1": { square: 1 } },
-      supposed: { take: 9, from: "right", row: 1 },
+      supposed: { take: 10, from: "right", row: 1 },
     });
     const looks = Object.fromEntries(rowLooks(fork, rowsOf(fork), rowsHeldOf(fork, s), "en"));
     expect(looks).toEqual({
-      "row-1-left-1": "number 6",
-      "row-1-left-2": "number 6, taken off both sides",
-      "row-1-right-1": "number 6, taken off both sides",
+      "row-1-left-1": "number 7",
+      "row-1-left-2": "number 7, taken off both sides",
+      "row-1-right-1": "number 7, taken off both sides",
       "row-1-right-2": "supposed taken off",
-      "row-2-left-1": "number 6",
+      "row-2-left-1": "number 7",
       "row-1": "tips, its left side lower",
-      "number-6": "chosen",
+      "number-7": "chosen",
     });
     const ru = Object.fromEntries(rowLooks(fork, rowsOf(fork), rowsHeldOf(fork, s), "ru"));
     expect(ru["row-1"]).toBe("наклонён, левая сторона ниже");
-    expect(ru["row-1-left-1"]).toBe("число 6");
+    expect(ru["row-1-left-1"]).toBe("число 7");
     const parts = shownParts(fork, s, layout(fork, 306, "en"), "en");
-    expect(parts.find((p) => p.id === "number-6")).toMatchObject({ label: "6", look: "chosen" });
+    expect(parts.find((p) => p.id === "number-7")).toMatchObject({ label: "7", look: "chosen" });
     expect(parts.find((p) => p.id === "row-2-right-1")).toMatchObject({
       label: "question mark",
       look: "",
