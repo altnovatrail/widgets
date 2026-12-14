@@ -6,19 +6,23 @@
 // cursor along what a tap acts on, in the scene's order, and Enter or Space taps there. Nothing
 // here names the DOM.
 import { lying, type Move, type Scene, type State } from "../../kinds/cards/kind.js";
+import { laidOptions } from "../../kinds/cards/parts.js";
 import type { Point } from "../frame.js";
 import { type Aimed, tapIn } from "../panel.js";
 import { acted, type Layout, partBoxes } from "./layout.js";
 
 /**
  * What a tap acts on, in the scene's order: the cards a tap chooses, the gaps and the tiles of the
- * box where a tap lays tiles, then each option a tap chooses, counts by or tries a tile by.
+ * box where a tap lays tiles, then each option a tap chooses, counts by or tries a tile by, in the
+ * order the panel lays them.
  */
 export function targets(scene: Scene): readonly string[] {
   const on = acted(scene);
   return [
     ...scene.groups.flatMap((g) => g.cards.map((c) => c.id)).filter((id) => on.has(id)),
-    ...scene.options.filter((o) => on.has(o.id)).map((o) => o.id),
+    ...laidOptions(scene)
+      .filter((o) => on.has(o.id))
+      .map((o) => o.id),
   ];
 }
 

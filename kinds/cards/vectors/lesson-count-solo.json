@@ -1,5 +1,5 @@
 {
-  "description": "A task of the lesson's own stage on counting, its slot anywhere: the birds of two trees, 8, its options the key and the trap values, for the pen.",
+  "description": "A task of the lesson's own stage on counting, its slot beside the sheet: the birds of two trees, owls and parrots too, the apples left out, 8; no option, since the answer is tapped among the slot's options and Pip's numbers would show them twice, so the scene is for the pen alone and its key the whole number.",
   "scene": {
     "signs": [
       {
@@ -149,33 +149,6 @@
         ]
       }
     ],
-    "options": [
-      {
-        "id": "n4",
-        "label": "4",
-        "number": 4
-      },
-      {
-        "id": "n5",
-        "label": "5",
-        "number": 5
-      },
-      {
-        "id": "n7",
-        "label": "7",
-        "number": 7
-      },
-      {
-        "id": "n8",
-        "label": "8",
-        "number": 8
-      },
-      {
-        "id": "n12",
-        "label": "12",
-        "number": 12
-      }
-    ],
     "goal": {
       "count": {
         "sign": "family",
@@ -204,8 +177,7 @@
         "t2-parrot-1",
         "t2-parrot-2",
         "t2-bird-1"
-      ],
-      "option": "n8"
+      ]
     }
   }
 }

@@ -19,6 +19,7 @@ import type {
   View,
 } from "../../shell/widget.ts";
 import { fileOfHandles, openShell, playEveryVector, vectorsWithStart } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import { cardsHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
 import { isDrawn } from "./sample.ts";
@@ -31,8 +32,8 @@ const kindSchema = JSON.parse(
 ) as Node;
 const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
 
-// A panel that lays nothing: its parts are the layout's at the test host's width, and it records
-// the highlights and the answers shown.
+// A panel that lays nothing: its parts are the layout's at the test host's width, with the parts
+// a lesson's step hides left out, and it records the highlights and the answers shown.
 class Stand implements Drawing<Scene, State, Move>, Showings {
   view?: View<Scene, State, Move>;
   readonly highlighted: (readonly string[])[] = [];
@@ -46,7 +47,8 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   settings(_settings: Settings): void {}
   parts(): readonly DrawnPart[] {
     const view = this.view as View<Scene, State, Move>;
-    return panelParts(view.scene, view.state, layout(view.scene, 640), "en").map((part) => ({
+    const laid = layout(view.scene, 640, hiddenOf(view));
+    return panelParts(view.scene, view.state, laid, "en").map((part) => ({
       id: part.id,
       label: part.label,
       box: part.box,
@@ -249,6 +251,50 @@ describe("the handles of cards through the shell", () => {
     });
   });
 
+  test("play the fork's counts from a view that hides their options, and refuse a call that names one", async () => {
+    const fork = scene("lesson-count-fork.json");
+    const hidden = ["every", "strawberries", "kinds"];
+    const fruit = { sign: "family", is: "fruit" };
+    // Each of the fork's three moves is the step's position, played from a view that hides its
+    // option, as the lesson's fork plays it: the count stays the scene's.
+    for (const counted of [
+      { by: "things", of: fruit },
+      { by: "things", of: { sign: "kind", is: "strawberry" } },
+      { by: "kinds", sign: "kind", of: fruit },
+    ]) {
+      const widget = await opened({
+        mode: "grown_up",
+        segment: {
+          scenes: { fork },
+          steps: [{ scene: "fork", moves: [{ count: counted }], hidden }],
+        },
+      });
+      const said = widget
+        .stand()
+        .parts()
+        .map((part) => part.id);
+      for (const id of hidden) expect(said, id).not.toContain(id);
+      expect(said).toEqual(expect.arrayContaining(["n2", "n3", "n4", "n7"]));
+      expect(widget.stand().view?.state).toEqual({ chosen: [], counted });
+      // The tutor's count of a hidden option, a choice of it or a highlight of it is refused.
+      for (const [handle, args] of [
+        ["count", { part: "kinds" }],
+        ["choose", { part: "every" }],
+        ["highlight", { parts: ["strawberries"] }],
+      ] as const) {
+        expect(await widget.call(handle, args, 0), handle).toMatchObject({
+          outcome: "refused",
+          reason: "bad-arguments",
+        });
+      }
+      // Pip's numbers, shown, are the pen's, as with nothing hidden.
+      expect(await widget.call("choose", { part: "n3" }, 0)).toMatchObject({
+        outcome: "refused",
+        reason: "not-choosable",
+      });
+    }
+  });
+
   test("show the answer of a count: the cards it counts numbered in order and the option of its number ringed", async () => {
     const widget = await opened({ scene: scene("lesson-count-key.json") });
     expect(await widget.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
@@ -322,6 +368,19 @@ describe("the handles of cards through the shell", () => {
       version: 2,
       state: { chosen: [] },
     });
+    // A tile whose option the step hides is no try of the tutor's; another's still is.
+    const dominoes = scene("lesson-dominoes-fork.json");
+    const hiding = await opened({
+      segment: {
+        scenes: { dominoes },
+        steps: [{ scene: "dominoes", moves: [], hidden: ["try-a"] }],
+      },
+    });
+    expect(await hiding.call("try", { card: "A" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await hiding.call("try", { card: "B" }, 0)).toMatchObject({ outcome: "done" });
   });
 
   test("show the answer of tiles: the tile that fills the gap laid the right way round, the dots of a hidden half", async () => {

@@ -5,12 +5,20 @@
 // and a column for each condition; a group of tiles apart, end to end or round a ring, by tiles.ts.
 // Sections are split by hairlines, and no part has a frame of its own. The state changes nothing
 // here, so a tap moves no part, and a new width lays the same parts again. A lesson's step that
-// hides columns of the table moves no part either: a column hidden leaves its room empty, and the
-// table hidden whole takes none, the panel ending under the section before it. Nothing here names
+// hides options or columns of the table moves no part either: an option or a column hidden leaves
+// its room empty, and the table hidden whole takes none, nor do the last lines of options hidden
+// whole where nothing is laid under them, the panel ending under what is shown. Nothing here names
 // the DOM.
 import { answer } from "../../kinds/cards/goal.js";
 import type { Scene } from "../../kinds/cards/kind.js";
-import { cellId, columnId, hiddenColumns, rowId } from "../../kinds/cards/parts.js";
+import {
+  cellId,
+  columnId,
+  hiddenColumns,
+  hiddenOptions,
+  laidOptions,
+  rowId,
+} from "../../kinds/cards/parts.js";
 import type { Card, Group, Holder } from "../../kinds/cards/scene.js";
 import { halfId } from "../../kinds/cards/tiles.js";
 import type { Box, Point } from "../frame.js";
@@ -603,14 +611,20 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     });
   }
 
-  // The options as pills in centred lines, each as wide as its label, a long label in lines.
+  // The options as pills in centred lines, each as wide as its label, a long label in lines; those
+  // that lay a count start a line of their own after the others. A pill hidden leaves its room
+  // empty, and the last lines hidden whole take none where nothing is laid under them.
+  const gone = hiddenColumns(scene, hidden);
+  const tableShown = scene.table !== null && gone.size < scene.table.columns.length;
+  const hiddenOption = hiddenOptions(scene, hidden);
   if (scene.options.length > 0) {
     const o = room.option;
-    const pills = scene.options.map((option) => {
+    const pills = laidOptions(scene).map((option) => {
       const lines = wrap(option.label, inner - 2 * o.pad, o.size);
       const widest = Math.max(...lines.map((line) => reckon(line) * o.size));
       return {
         id: option.id,
+        counts: option.count !== null,
         lines,
         width: Math.min(Math.max(o.least, widest + 2 * o.pad), inner),
         height: Math.max(o.height, lines.length * o.size * LEADING + o.pad),
@@ -620,7 +634,8 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     let used = Number.POSITIVE_INFINITY;
     for (const pill of pills) {
       const row = rows.at(-1);
-      if (row !== undefined && used + o.gap + pill.width <= inner) {
+      const apart = pill.counts && row !== undefined && !(row[0] as (typeof pills)[0]).counts;
+      if (row !== undefined && !apart && used + o.gap + pill.width <= inner) {
         row.push(pill);
         used += o.gap + pill.width;
       } else {
@@ -629,40 +644,53 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
       }
     }
     const heights = rows.map((row) => Math.max(...row.map((p) => p.height)));
-    const height = heights.reduce((s, h) => s + h, 0) + o.gap * (rows.length - 1);
-    section(height, (top) => {
-      let ly = top;
-      rows.forEach((row, i) => {
-        const rowWidth = row.reduce((s, p) => s + p.width, 0) + o.gap * (row.length - 1);
-        const rowHeight = heights[i] as number;
-        let x = room.side + (inner - rowWidth) / 2;
-        for (const pill of row) {
-          const start = ly + rowHeight / 2 - ((pill.lines.length - 1) * o.size * LEADING) / 2;
-          options.push({
-            id: pill.id,
-            box: { x, y: ly, width: pill.width, height: rowHeight },
-            lines: pill.lines.map((text, k) => ({
-              look: "option",
-              text,
-              x: x + pill.width / 2,
-              y: start + k * o.size * LEADING,
-              size: o.size,
-              anchor: "middle" as const,
-            })),
-            choosable: choosable.has(pill.id),
-          });
-          x += pill.width + o.gap;
-        }
-        ly += rowHeight + o.gap;
+    let shownRows = rows.length;
+    while (
+      !tableShown &&
+      shownRows > 0 &&
+      rows[shownRows - 1]?.every((p) => hiddenOption.has(p.id))
+    )
+      shownRows -= 1;
+    const height =
+      heights.slice(0, shownRows).reduce((s, h) => s + h, 0) + o.gap * Math.max(shownRows - 1, 0);
+    // Options hidden whole with nothing under them take no section, nor its hairline.
+    if (shownRows > 0)
+      section(height, (top) => {
+        let ly = top;
+        rows.forEach((row, i) => {
+          const rowWidth = row.reduce((s, p) => s + p.width, 0) + o.gap * (row.length - 1);
+          const rowHeight = heights[i] as number;
+          let x = room.side + (inner - rowWidth) / 2;
+          for (const pill of row) {
+            const start = ly + rowHeight / 2 - ((pill.lines.length - 1) * o.size * LEADING) / 2;
+            if (hiddenOption.has(pill.id)) {
+              x += pill.width + o.gap;
+              continue;
+            }
+            options.push({
+              id: pill.id,
+              box: { x, y: ly, width: pill.width, height: rowHeight },
+              lines: pill.lines.map((text, k) => ({
+                look: "option",
+                text,
+                x: x + pill.width / 2,
+                y: start + k * o.size * LEADING,
+                size: o.size,
+                anchor: "middle" as const,
+              })),
+              choosable: choosable.has(pill.id),
+            });
+            x += pill.width + o.gap;
+          }
+          ly += rowHeight + o.gap;
+        });
       });
-    });
   }
 
   // The table: its first column the cards' IDs, then a column for each condition, each laid where
   // it lies among them all, so a column hidden leaves its room.
   let table: LaidTable | null = null;
-  const gone = hiddenColumns(scene, hidden);
-  if (scene.table !== null && gone.size < scene.table.columns.length) {
+  if (scene.table !== null && tableShown) {
     const t = room.table;
     const rowsOf = tableCards(scene);
     const columns = scene.table.columns;

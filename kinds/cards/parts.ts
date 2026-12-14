@@ -3,9 +3,9 @@
 // it; a tile's half by its card and its place, a joint of a chain or a ring by the two cards that
 // meet there; a row of the table by its card, a column by its own ID, a cell by both. They follow the scene
 // alone, never the layout, so a part keeps its ID on an iPad and on a phone. A lesson's step may
-// hide a column of the table, with its cells, and the whole table once every column is hidden;
-// nothing else of the kind hides.
-import type { Scene } from "./scene.js";
+// hide an option, and a column of the table, with its cells, and the whole table once every column
+// is hidden; nothing else of the kind hides.
+import type { Option, Scene } from "./scene.js";
 import { halfId, joinId, joints } from "./tiles.js";
 
 export type Part =
@@ -28,6 +28,27 @@ export const columnId = (column: string): string => `col:${column}`;
 export const cellId = (card: string, column: string): string => `cell:${card}:${column}`;
 
 /**
+ * The options in the order the panel lays them: those whose tap lays no count in the scene's order,
+ * then those that lay one, on a line of their own, so a step that hides the counts, as a fork whose
+ * options are moves, takes away the last line and moves no option shown.
+ */
+export function laidOptions(scene: Pick<Scene, "options">): readonly Option[] {
+  return [
+    ...scene.options.filter((o) => o.count === null),
+    ...scene.options.filter((o) => o.count !== null),
+  ];
+}
+
+/** The options a step's hidden parts hide, by their IDs: each option a hidden ID names. */
+export function hiddenOptions(
+  scene: Pick<Scene, "options">,
+  hidden: readonly string[],
+): ReadonlySet<string> {
+  const named = new Set(hidden);
+  return new Set(scene.options.filter((o) => named.has(o.id)).map((o) => o.id));
+}
+
+/**
  * The columns of the table a step's hidden parts hide, by their IDs in the scene: each column whose
  * part a hidden ID names. Any other ID hides nothing.
  */
@@ -40,11 +61,12 @@ export function hiddenColumns(scene: Scene, hidden: readonly string[]): Readonly
 
 /**
  * Every part of the scene a step shows, in its order: each group and its cards, a tile followed by
- * its halves, the group's joints after its cards; the options; then the table's rows, columns and
- * cells, row by row. The rows go in the order the table names their groups, as the panel lays them.
- * `hidden` is the step's hidden parts, by their IDs: a column named goes with its cells, and once
- * every column goes the table goes whole, its rows too; an ID of any other part, or of none, is
- * left out of the reckoning, and that part stays. With nothing hidden it is every part of the scene.
+ * its halves, the group's joints after its cards; the options, in the order the panel lays them;
+ * then the table's rows, columns and cells, row by row. The rows go in the order the table names
+ * their groups, as the panel lays them. `hidden` is the step's hidden parts, by their IDs: an
+ * option named goes; a column named goes with its cells, and once every column goes the table goes
+ * whole, its rows too; an ID of any other part, or of none, is left out of the reckoning, and that
+ * part stays. With nothing hidden it is every part of the scene.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const all: Part[] = [];
@@ -61,7 +83,10 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
       all.push({ id: joinId(a.id, b.id), of: "join", cards: [a.id, b.id] });
     }
   }
-  for (const option of scene.options) all.push({ id: option.id, of: "option" });
+  const hiddenOption = hiddenOptions(scene, hidden);
+  for (const option of laidOptions(scene)) {
+    if (!hiddenOption.has(option.id)) all.push({ id: option.id, of: "option" });
+  }
   const gone = hiddenColumns(scene, hidden);
   if (scene.table !== null && gone.size < scene.table.columns.length) {
     const { rows } = scene.table;

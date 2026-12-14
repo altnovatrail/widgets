@@ -9,7 +9,7 @@ import shell from "../../shell/handles.json" with { type: "json" };
 import handles from "./cards.handles.json" with { type: "json" };
 import { cards, limit } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
-import { cellId, columnId, parts, rowId } from "./parts.ts";
+import { cellId, columnId, hiddenOptions, laidOptions, parts, rowId } from "./parts.ts";
 import { cardsSchema, schemaId, version } from "./schema.ts";
 
 const yesNo = [
@@ -445,7 +445,7 @@ describe("the parts", () => {
     ]);
     expect(ids(["col:horns", "col:no-hat"])).toEqual(["g", "A", "unsure"]);
     // A part the kind cannot hide stays, as does one of no such ID.
-    const kept = ["g", "A", "unsure", "row:A", "cell:A:horns", "col:none"];
+    const kept = ["g", "A", "row:A", "cell:A:horns", "col:none"];
     expect(ids(kept)).toEqual(ids([]));
     expect(ids([...kept, "col:no-hat"])).toEqual([
       "g",
@@ -454,6 +454,31 @@ describe("the parts", () => {
       "row:A",
       "col:horns",
       "cell:A:horns",
+    ]);
+  });
+
+  test("lay the options that lay a count after the others, and leave out an option a step hides", () => {
+    // The fork of the lesson on counting: three counts, then Pip's numbers.
+    const fork = JSON.parse(
+      readFileSync(new URL("vectors/lesson-count-fork.json", import.meta.url), "utf8"),
+    ).scene;
+    const scene = read(fork);
+    const counts = ["every", "strawberries", "kinds"];
+    const numbers = ["n2", "n3", "n4", "n7"];
+    expect(fork.options.map((o: { id: string }) => o.id)).toEqual([...counts, ...numbers]);
+    const ids = (hidden: readonly string[]) =>
+      parts(scene, hidden)
+        .filter((part) => part.of === "option")
+        .map((part) => part.id);
+    expect(laidOptions(scene).map((o) => o.id)).toEqual([...numbers, ...counts]);
+    expect(ids([])).toEqual([...numbers, ...counts]);
+    expect(ids(counts)).toEqual(numbers);
+    expect(ids(["n3"])).toEqual(["n2", "n4", "n7", ...counts]);
+    expect(parts(scene, counts).filter((p) => p.of !== "option")).toEqual(
+      parts(scene).filter((p) => p.of !== "option"),
+    );
+    expect([...hiddenOptions(scene, ["kinds", "g", "g-pear-1", "col:x", "none"])]).toEqual([
+      "kinds",
     ]);
   });
 
