@@ -114,7 +114,8 @@ describe("the key of the lesson", () => {
     expect(cellsLaid(scene, l, held)).toHaveLength(7);
   });
 
-  test("rings the day chosen and says so", () => {
+  test("rings the day chosen and says so, where the scene plays the tap on a day beside the hop", () => {
+    const scene = namedWheel("cycle-wheel-hop-and-choose");
     const held = wheelHeldOf(scene, { hops: 0, chosen: "tue" });
     const ring = looks(wheelLaid(scene, l, held), "chosen");
     expect(ring).toHaveLength(1);

@@ -199,7 +199,7 @@ describe("the handles of cycle through the shell", () => {
     });
   });
 
-  test("show the way and the answer of the wheel's key and of the fish's page, and hop the peg and choose a day to the lesson's states", async () => {
+  test("show the way and the answer of the wheel's key and of the fish's page, and hop the peg to the lesson's state", async () => {
     const key = await opened({ scene: scene("cycle-wheel-key") });
     expect(await key.call("show_best_path", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
     expect(await key.call("show_answer", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
@@ -212,12 +212,14 @@ describe("the handles of cycle through the shell", () => {
     expect(await key.call("hop", { by: 7 }, 0)).toMatchObject({
       outcome: "done",
       version: 1,
-      state: { hops: 7, chosen: null },
+      state: { hops: 7 },
     });
-    expect(await key.call("hop", { by: 3 }, 1)).toMatchObject({
+    expect(await key.call("hop", { by: 3 }, 1)).toMatchObject({ version: 2, state: { hops: 10 } });
+    const both = await opened({ scene: scene("cycle-wheel-hop-and-choose") });
+    expect(await both.call("hop", { by: 10 }, 0)).toMatchObject({
       state: { hops: 10, chosen: null },
     });
-    expect(await key.call("choose", { day: "tue" }, 2)).toMatchObject({
+    expect(await both.call("choose", { day: "tue" }, 1)).toMatchObject({
       state: { hops: 10, chosen: "tue" },
     });
     const fish = await opened({ scene: scene("calendar-fish-feed-one-row") });
@@ -240,8 +242,9 @@ describe("the handles of cycle through the shell", () => {
     await refused("clocks-read-eight", "show_best_path", "no-hops");
     await refused("cycle-swapped", "show_best_path", "no-hops");
     await refused("cycle-wheel-key", "hop", "not-a-move", { clock: "A", by: 1 });
-    await refused("cycle-wheel-key", "choose", "not-a-move", { clock: "mon" });
-    await refused("cycle-wheel-key", "choose", "no-day", { day: "fun" });
+    await refused("cycle-wheel-hop-and-choose", "choose", "not-a-move", { clock: "mon" });
+    await refused("cycle-wheel-hop-and-choose", "choose", "no-day", { day: "fun" });
+    await refused("cycle-wheel-key", "choose", "op-not-in-scene", { day: "tue" });
     await refused("cycle-lesson-key", "choose", "not-a-move", { day: "y" });
     await refused("calendar-fish-feed-one-row", "hop", "not-a-move", { clock: "A", by: 1 });
     await refused("cycle-lesson-key", "hop", "not-a-move", { by: 1 });
@@ -272,10 +275,11 @@ describe("the handles of cycle through the shell", () => {
       ["cycle-lesson-riddle", ["R-short"]],
       ["cycle-wheel-key", ["sheet-sat"]],
       ["cycle-wheel-key", ["sat-sun"]],
-      ["cycle-wheel-key", ["sun-mon"]],
       ["cycle-wheel-key", ["week"]],
       ["cycle-wheel-fork", ["sheet-mon"]],
+      ["cycle-wheel-fork", ["peg"]],
       ["cycle-wheel-riddle", ["sheet-fri"]],
+      ["cycle-wheel-riddle", ["fri-sat"]],
     ] as const) {
       const w = await opened({ scene: scene(name) });
       expect(await w.call("highlight", { parts: [...parts] }, 0), name).toMatchObject({

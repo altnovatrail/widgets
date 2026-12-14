@@ -3,9 +3,10 @@
 // short name; the gap from each day to the next with its frame turned with the ring; a torn-off
 // sheet outside the day it stands beside, and the sheet asked in the corner across the wheel from
 // it; the three rings out from the days where a hop's number is written, a lap of seven each; and,
-// under the wheel, the buttons and the strip of the days counted. A scene that plays the hop, or
-// asks a day, keeps the room of the buttons and the strip whatever it plays, so that the key's
-// steps of the pen, laid with no hop, lay every day where its step of taps does. The peg's way
+// under the wheel, the buttons and the strip of the days counted. All of it is centred as a whole,
+// so a sheet at a day's side takes the room the other side leaves. A scene that plays the hop, or
+// asks a day, keeps the room of the buttons and the strip whatever it plays, so that a wheel with
+// no hop, as the riddle's, lays every day where the same wheel with the hop does. The peg's way
 // round, which a hop runs along, keeps inside every pill. The state changes nothing here: where
 // the peg stands, what is chosen, the hops' numbers and the strip's cells are wheelShowing.ts's.
 // Nothing here names the DOM.
@@ -43,7 +44,9 @@ const BUTTON_FACE: Readonly<Record<WheelButton, string>> = { back: "−1", on: "
 
 /**
  * The wheel of the lesson's brief on a phone, in CSS px: its days' pills 56 by 28 on a ring of
- * radius 85, so the wheel is 220 across; a sheet 40 by 44, 4 out from its day's pill; Pip's peg
+ * radius 85, so the wheel is 220 across; a sheet 40 by 44, 4 out from its day's pill, its tag 9
+ * high along its top over its date, or, on a sheet with no date, in its middle at 9 and never under
+ * 10, the sheet as wide as that tag needs with 3 times the scale to spare at each side; Pip's peg
  * 16 across, 4 in from it — 22 where it writes a date —; a gap's frame 20 along the ring, across it
  * from the pills' inner edge to 16 past their outer edge; the rings of the hops' numbers from 13 past
  * the pills' outer edge, the numbers 11 high, the rings 19 apart, so that two numbers of one gap
@@ -54,7 +57,7 @@ export const WHEEL = {
   ring: 85,
   pill: { width: 56, height: 28 },
   name: 13,
-  sheet: { width: 40, height: 44, out: 4, tag: 9, date: 16 },
+  sheet: { width: 40, height: 44, out: 4, tag: 9, least: 10, spare: 3, date: 16 },
   peg: { across: 16, dated: 22, in: 4, date: 11 },
   frame: { along: 20, past: 16 },
   hops: { first: 13, apart: 19, size: 11, least: 10, rings: 3 },
@@ -155,6 +158,23 @@ const widest = String(maxHops + 1);
 export const keepsRoom = (scene: WheelScene): boolean => scene.hop !== null || scene.goal !== null;
 
 /**
+ * A sheet's size and its tag's at a scale. A dated sheet shrinks its tag to its width, as the date
+ * under it is what the child reads; a sheet with no date shows its tag alone, which the kind's 9
+ * times a phone's scale would write at about 6 for "yesterday", so it keeps the tag readable and
+ * grows wider for it instead.
+ */
+export function sheetSize(tag: string, date: number | null, s: number) {
+  const height = WHEEL.sheet.height * s;
+  if (date !== null) {
+    const width = WHEEL.sheet.width * s;
+    return { width, height, tagSize: Math.min(WHEEL.sheet.tag * s, (width - 4 * s) / reckon(tag)) };
+  }
+  const tagSize = Math.max(WHEEL.sheet.least, WHEEL.sheet.tag * s);
+  const width = Math.max(WHEEL.sheet.width * s, reckon(tag) * tagSize + 2 * WHEEL.sheet.spare * s);
+  return { width, height, tagSize };
+}
+
+/**
  * The wheel at a scale about a centre: the days, the gaps, the sheets and the rings, each where
  * the brief lays it times the scale.
  */
@@ -189,28 +209,30 @@ function wheelAt(scene: WheelScene, centre: Point, s: number) {
     );
     return { from: day.id, angle, box: frame.box, corners: frame.corners };
   });
+  const hopSize = Math.max(WHEEL.hops.least, WHEEL.hops.size * s);
+  // The rings stand apart by the numbers' size, not the scale's share: a number kept at its least
+  // size on a wheel laid small would otherwise meet its neighbour on the next ring.
+  const apart = (WHEEL.hops.apart * hopSize) / WHEEL.hops.size;
   const rings = Array.from(
     { length: WHEEL.hops.rings },
-    (_, k) => r + pill.height / 2 + (WHEEL.hops.first + k * WHEEL.hops.apart) * s,
+    (_, k) => r + pill.height / 2 + WHEEL.hops.first * s + k * apart,
   );
-  const hopSize = Math.max(WHEEL.hops.least, WHEEL.hops.size * s);
-  const sheet = { width: WHEEL.sheet.width * s, height: WHEEL.sheet.height * s };
-  const sheetOf = (at: string | null, tag: string, date: number | null, middle: Point) => ({
-    at,
-    tag,
-    date,
-    box: boxAt(middle, sheet.width, sheet.height),
-    tagSize: Math.min(WHEEL.sheet.tag * s, (sheet.width - 4 * s) / reckon(tag)),
-  });
   const sheets: LaidSheet[] = [];
   for (const each of wheel.sheets) {
     if (each.at === null) continue;
     const place = wheel.days.findIndex((day) => day.id === each.at);
     const angle = dayAngle(place);
     const u = unitAt(angle);
+    const { width, height, tagSize } = sheetSize(each.tag, each.day, s);
     const out = r + reach(u, pill.width, pill.height) + WHEEL.sheet.out * s;
-    const middle = atAngle(centre, angle, out + reach(u, sheet.width, sheet.height));
-    sheets.push(sheetOf(each.at, each.tag, each.day, middle));
+    const middle = atAngle(centre, angle, out + reach(u, width, height));
+    sheets.push({
+      at: each.at,
+      tag: each.tag,
+      date: each.day,
+      box: boxAt(middle, width, height),
+      tagSize,
+    });
   }
   const asked = wheel.sheets.find((each) => each.at === null);
   if (asked !== undefined) {
@@ -219,9 +241,16 @@ function wheelAt(scene: WheelScene, centre: Point, s: number) {
     const bx = beside === undefined ? 0 : beside.x + beside.width / 2 - centre.x;
     const by = beside === undefined ? 0 : beside.y + beside.height / 2 - centre.y;
     const clear = (rings.at(-1) as number) + hopSize;
-    const k = Math.max(sheet.width, sheet.height) / 2 + clear / Math.SQRT2;
+    const { width, height, tagSize } = sheetSize(asked.tag, asked.day, s);
+    const k = Math.max(width, height) / 2 + clear / Math.SQRT2;
     const middle = { x: centre.x + (bx > 0 ? -k : k), y: centre.y + (by > 0 ? -k : k) };
-    sheets.push(sheetOf(null, asked.tag, asked.day, middle));
+    sheets.push({
+      at: null,
+      tag: asked.tag,
+      date: asked.day,
+      box: boxAt(middle, width, height),
+      tagSize,
+    });
   }
   return { days, gaps, sheets, rings, hopSize, pegR };
 }
@@ -281,7 +310,13 @@ function wheelFigures(scene: WheelScene, l: Omit<WheelLayout, "figures">): Drawn
     ]),
     ...l.sheets.flatMap(({ tag, date: day, box, tagSize }) => [
       rect("sheet", box.x, box.y, box.width, box.height, 3 * l.scale),
-      words("sheet-tag", box.x + box.width / 2, box.y + 0.75 * tagSize + 2, tagSize, tag),
+      words(
+        "sheet-tag",
+        box.x + box.width / 2,
+        day === null ? box.y + box.height / 2 : box.y + 0.75 * tagSize + 2,
+        tagSize,
+        tag,
+      ),
       ...(day === null
         ? []
         : [words("sheet-date", box.x + box.width / 2, box.y + box.height * 0.62, date, `${day}`)]),
@@ -299,21 +334,33 @@ export const buttonFigures = (buttons: WheelLayout["buttons"]): Drawn[] =>
 
 /**
  * The panel laid for a wheel's scene at a width: the wheel at the brief's size where the panel
- * holds it with its sheets and the room of its rings, smaller where it does not.
+ * holds it with its sheets and the room of its rings, smaller where it does not. What it lays is
+ * centred as a whole, so a sheet at one side takes the room the other side leaves, and the ring's
+ * middle stands off the panel's by half the difference.
  */
 export function wheelLayout(scene: WheelScene, width: number): WheelLayout {
   const on = device(width);
   const sizes = WHEEL_SIZES[on];
   const origin = { x: 0, y: 0 };
   const around = (s: number) => extent(wheelAt(scene, origin, s), origin);
-  const half = (b: Box) => Math.max(-b.x, b.x + b.width);
-  const room = width / 2 - EDGE;
-  let scale = Math.min(sizes.scale, room / half(around(1)));
-  // A hop's number keeps its least size on a wheel laid small, so the room it takes is no share
-  // of the scale: a second fit holds it within the panel.
-  scale = Math.max(0.01, Math.min(scale, (scale * room) / half(around(scale))));
+  const across = (s: number) => around(s).width;
+  const room = width - 2 * EDGE;
+  let scale = Math.min(sizes.scale, room / across(1));
+  // A hop's number and the tag of a sheet with no date keep their least sizes on a wheel laid
+  // small, so the room they take is no share of the scale: a second fit holds most wheels within
+  // the panel, and where a wide sheet still passes it, halving finds the largest scale that holds.
+  scale = Math.max(0.01, Math.min(scale, (scale * room) / across(scale)));
+  if (across(scale) > room) {
+    let [low, high] = [0.01, scale];
+    for (let k = 0; k < 30; k++) {
+      const mid = (low + high) / 2;
+      if (across(mid) > room) high = mid;
+      else low = mid;
+    }
+    scale = low;
+  }
   const whole = around(scale);
-  const centre = { x: width / 2, y: sizes.top - whole.y };
+  const centre = { x: width / 2 - (whole.x + whole.width / 2), y: sizes.top - whole.y };
   const laid = wheelAt(scene, centre, scale);
   let bottom = centre.y + whole.y + whole.height;
   const kept = keepsRoom(scene);

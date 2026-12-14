@@ -86,8 +86,8 @@ describe("the key of the lesson", () => {
   });
 });
 
-describe("the key of the wheel", () => {
-  const scene = namedWheel("cycle-wheel-key");
+describe("a wheel that hops the peg and chooses a day", () => {
+  const scene = namedWheel("cycle-wheel-hop-and-choose");
   const l = wheelLayout(scene, PANEL);
   const parts = wheelShownParts(scene, l, wheelHeldOf(scene, { hops: 3, chosen: "tue" }), "en");
   const figures = (ids: readonly [string, string][]) =>

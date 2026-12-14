@@ -1,33 +1,25 @@
 // The handles and the lesson of the days of the week on the panel of cycle, in the engines, as the
-// platform's host plays them: the lesson's stages laid by view — the riddle's wheel, the key with
-// no buttons for its first three steps and with «−1», «+1», «+7» for the fourth, the fork's wheel
-// from yesterday's sheet, the riddle again as Шкатулка —, each hint of its brief a call of
-// highlight on its step's part; the solver's showings — the days of the way rung and numbered, the
-// day of the answer —, each gone at the next reply or the next state; the key's days where they
-// were once its buttons come; step 4 laid by taps to the very state the lesson writes both ways,
-// «+7» and three «+1» or ten «+1»; the fork's options played by view; and the tasks of Сам as
-// tasks' scenes, a wheel's and a month's page, their handles refused in child mode and played in
-// grown-up mode, child mode brought back taking the showing away. Every state is held to what the
-// kind's rules give in Node, and every message the widget sends to the protocol.
+// platform's host plays them: the lesson's stages laid by view — the riddle's wheel, the key's one
+// scene for its four steps with «−1», «+1» and «+7» from the first and no day to choose, the fork's
+// wheel from yesterday's sheet and its second step on the peg hopped to Thursday, the riddle again
+// for Шкатулка's two steps —, each hint of its brief a call of highlight on its step's part; the
+// solver's showings — the days of the way rung and numbered, the day of the answer —, each gone at
+// the next reply or the next state; the key's days where they stood while step 4 is laid by taps
+// to the very state the lesson writes both ways, «+7» and three «+1» or ten «+1», a tap on a day
+// there changing nothing; the fork's options played by view; and the tasks of Сам as tasks'
+// scenes, a wheel's and a month's page, their handles refused in child mode and played in grown-up
+// mode, child mode brought back taking the showing away. Every state is held to what the kind's
+// rules give in Node, and every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
 import { cycle } from "../kinds/cycle/index.ts";
 import type { Move, Scene, State } from "../kinds/cycle/kind.ts";
 import { engines, parts, played } from "./harness.ts";
 import { at, reports, scenarios, sceneOf, slow, vectorScene } from "./scenarios.engines.ts";
 
-// The key's scene with no hop: its first three steps, drawn with no buttons, which keep their
-// room all the same.
-const keyOf = (scene: unknown): unknown => {
-  const given = structuredClone(scene) as { operations: Record<string, unknown> };
-  delete given.operations.hop;
-  return given;
-};
-
 // The lesson's scenes, as its brief lays them, and the tasks of Сам it names.
 const given = {
   riddle: vectorScene("cycle", "cycle-wheel-riddle"),
-  key: keyOf(vectorScene("cycle", "cycle-wheel-key")),
-  notebook: vectorScene("cycle", "cycle-wheel-key"),
+  key: vectorScene("cycle", "cycle-wheel-key"),
   fork: vectorScene("cycle", "cycle-wheel-fork"),
   play: vectorScene("cycle", "calendar-play-twelve-days"),
   fish: vectorScene("cycle", "calendar-fish-feed-one-row"),
@@ -62,87 +54,94 @@ describe.each(engines())("the lesson of the days of the week on cycle in %s", (e
       const ready = await open({
         mode: "child",
         segment: {
-          scenes: {
-            riddle: given.riddle,
-            key: given.key,
-            notebook: given.notebook,
-            fork: given.fork,
-          },
+          scenes: { riddle: given.riddle, key: given.key, fork: given.fork },
           steps: [
             { scene: "riddle", moves: [] },
             { scene: "key", moves: [] },
             { scene: "key", moves: [] },
             { scene: "key", moves: [] },
-            { scene: "notebook", moves: [] },
+            { scene: "key", moves: [] },
             { scene: "fork", moves: [], fork: options.map((move, option) => ({ option, move })) },
+            { scene: "fork", moves: [hop(3)] },
+            { scene: "riddle", moves: [] },
             { scene: "riddle", moves: [] },
           ],
         },
       });
       expect(ready.result).toMatchObject({ kind: "cycle", version: 0 });
 
-      // Загадка: the learner guesses Saturday by a tap.
+      // Загадка: the hint today's sheet; the learner guesses Saturday by a tap.
+      expect(await hint(["sheet-fri"], 0, 1)).toEqual(done(0));
       await tapOn("sat");
       expect(await drawn("rect.chosen")).toBe(1);
 
-      // Ключ, steps 1 to 3: the hint of each — today's sheet, the gap from Saturday, the gap from
-      // Sunday — and the tutor's showings: the way, seven days rung and ten hops numbered, then
-      // Tuesday rung as the answer.
+      // Ключ, one scene for its four steps, the buttons there from step 1: the hint of each step
+      // — today's sheet, the gap from Saturday, the same gap again — and the tutor's showings: the
+      // way, seven days rung and ten hops numbered, then Tuesday rung as the answer.
       await view({ step: 1 });
-      expect(await hint(["sheet-sat"], 2, 1)).toEqual(done(2));
+      expect(await drawn("rect.button")).toBe(3);
+      expect(await drawn(".day.choosable")).toBe(0);
+      expect(await hint(["sheet-sat"], 2, 2)).toEqual(done(2));
       expect(await drawn("rect.mark.highlight")).toBe(1);
-      expect(await drawn("rect.button")).toBe(0);
-      expect(await shows(2, 2, [{ handle: "show_best_path" }], [ring, number])).toEqual([7, 10]);
+      expect(await shows(2, 3, [{ handle: "show_best_path" }], [ring, number])).toEqual([7, 10]);
+      const stood = await Promise.all(["sat", "sat-sun", "tue", "sheet-sat"].map(boxOf));
       await view({ step: 2 });
-      expect(await hint(["sat-sun"], 2, 3)).toEqual(done(2));
+      expect(await hint(["sat-sun"], 2, 4)).toEqual(done(2));
       expect(await drawn(`${ring}, ${number}`)).toBe(0);
       await view({ step: 3 });
-      expect(await hint(["sun-mon"], 2, 4)).toEqual(done(2));
-      expect(await shows(2, 5, [{ handle: "show_answer" }], [answer])).toEqual([1]);
-      const days = await Promise.all(["sat", "sat-sun", "tue", "sheet-sat"].map(boxOf));
+      expect(await hint(["sat-sun"], 2, 5)).toEqual(done(2));
+      expect(await shows(2, 6, [{ handle: "show_answer" }], [answer])).toEqual([1]);
 
-      // Ключ, step 4, the notebook: the buttons come and no day moves; the hint «+7»; «+7» and
-      // three «+1» hop the peg to the lesson's state, each hop numbered and the strip counted; the
-      // step again, and ten «+1» reach the same state.
+      // Ключ, step 4, the notebook: the hint «+7»; «+7» and three «+1» hop the peg to the lesson's
+      // state, each hop numbered and the strip counted, and no day, gap or sheet moves; a tap on
+      // Tuesday chooses nothing; the step again, and ten «+1» reach the same state.
       await view({ step: 4 });
       expect(await drawn(answer)).toBe(0);
-      expect(await drawn("rect.button")).toBe(3);
-      expect(await Promise.all(["sat", "sat-sun", "tue", "sheet-sat"].map(boxOf))).toEqual(days);
-      expect(await hint(["week"], 3, 6)).toEqual(done(3));
+      expect(await hint(["week"], 2, 7)).toEqual(done(2));
       await tapOn("week", "on", "on", "on");
-      expect(await last()).toEqual({ hops: 10, chosen: null });
+      expect(await last()).toEqual({ hops: 10 });
       expect(await drawn("text.hop")).toBe(10);
+      expect(await Promise.all(["sat", "sat-sun", "tue", "sheet-sat"].map(boxOf))).toEqual(stood);
+      await tapOn("tue");
+      expect(await drawn("rect.chosen")).toBe(0);
       await view({ step: 4 });
       await tapOn(...Array.from({ length: 10 }, () => "on"));
-      expect(await last()).toEqual({ hops: 10, chosen: null });
+      expect(await last()).toEqual({ hops: 10 });
       expect(await drawn("text.hop")).toBe(10);
       // The way along the peg's hops writes no number again; the answer rings Tuesday.
       expect(
         await shows(
-          18,
-          7,
+          17,
+          8,
           [{ handle: "show_best_path" }, { handle: "show_answer" }],
           [ring, number, answer],
         ),
       ).toEqual([7, 0, 1]);
 
       // Развилка: the hint yesterday's sheet; the way from today, two days numbered; the options
-      // by view, each hop numbered from today, the way gone with the first.
+      // by view, each hop numbered from today, the way gone with the first; its second step on the
+      // peg hopped to Thursday, the state the right option left, the hint the peg.
       await view({ step: 5 });
-      expect(await hint(["sheet-mon"], 19, 8)).toEqual(done(19));
-      expect(await shows(19, 9, [{ handle: "show_best_path" }], [number])).toEqual([2]);
+      expect(await hint(["sheet-mon"], 18, 9)).toEqual(done(18));
+      expect(await shows(18, 10, [{ handle: "show_best_path" }], [number])).toEqual([2]);
       for (const option of [0, 1, 2]) await view({ step: 5, option });
       expect(await drawn(number)).toBe(0);
       expect(await drawn("text.hop")).toBe(2);
-
-      // Шкатулка: the riddle again, the hint today's sheet; the way and the answer together, gone
-      // at the learner's tap on Saturday.
       await view({ step: 6 });
-      expect(await hint(["sheet-fri"], 23, 10)).toEqual(done(23));
+      expect(await hint(["peg"], 21, 11)).toEqual(done(21));
+      expect(await drawn("circle.mark.highlight")).toBe(1);
+      expect(await drawn("text.hop")).toBe(2);
+
+      // Шкатулка: the riddle again, the hint the gap after Friday, then today's sheet; the way and
+      // the answer together, gone at the learner's tap on Saturday.
+      await view({ step: 7 });
+      expect(await hint(["fri-sat"], 22, 12)).toEqual(done(22));
+      await view({ step: 8 });
+      expect(await hint(["sheet-fri"], 22, 13)).toEqual(done(22));
       expect(
         await shows(
-          23,
-          11,
+          22,
+          14,
           [{ handle: "show_best_path" }, { handle: "show_answer" }],
           [ring, number, answer],
         ),
@@ -150,13 +149,8 @@ describe.each(engines())("the lesson of the days of the week on cycle in %s", (e
       await tapOn("sat");
       expect(await drawn(`${ring}, ${number}, ${answer}`)).toBe(0);
 
-      const [riddle, key, notebook, fork] = [
-        read("riddle"),
-        read("key"),
-        read("notebook"),
-        read("fork"),
-      ];
-      const forked = options.map((move) => played(cycle, fork, cycle.start(fork), move, at(19)));
+      const [riddle, key, fork] = [read("riddle"), read("key"), read("fork")];
+      const forked = options.map((move) => played(cycle, fork, cycle.start(fork), move, at(18)));
       expect((await states()).map((m) => m.params)).toEqual([
         {
           version: 1,
@@ -164,26 +158,25 @@ describe.each(engines())("the lesson of the days of the week on cycle in %s", (e
           event: { by: "learner", move: choose("sat") },
         },
         { version: 2, state: cycle.start(key), event: walk(1) },
-        { version: 3, state: cycle.start(notebook), event: walk(4) },
-        ...reports(cycle, notebook, cycle.start(notebook), 3, [hop(7), hop(1), hop(1), hop(1)]),
-        { version: 8, state: cycle.start(notebook), event: walk(4) },
+        ...reports(cycle, key, cycle.start(key), 2, [hop(7), hop(1), hop(1), hop(1)]),
+        { version: 7, state: cycle.start(key), event: walk(4) },
         ...reports(
           cycle,
-          notebook,
-          cycle.start(notebook),
-          8,
+          key,
+          cycle.start(key),
+          7,
           Array.from({ length: 10 }, () => hop(1)),
         ),
-        { version: 19, state: cycle.start(fork), event: walk(5) },
+        { version: 18, state: cycle.start(fork), event: walk(5) },
         ...forked.map((state, option) => ({
-          version: 20 + option,
+          version: 19 + option,
           state,
           event: { ...walk(5), option },
         })),
-        { version: 23, state: cycle.start(riddle), event: walk(6) },
+        { version: 22, state: cycle.start(riddle), event: walk(7) },
         {
-          version: 24,
-          state: played(cycle, riddle, cycle.start(riddle), choose("sat"), at(23)),
+          version: 23,
+          state: played(cycle, riddle, cycle.start(riddle), choose("sat"), at(22)),
           event: { by: "learner", move: choose("sat") },
         },
       ]);

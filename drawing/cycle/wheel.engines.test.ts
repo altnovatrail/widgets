@@ -4,10 +4,11 @@
 // and the strip Sun 1 to Tue 10, no day, gap, sheet or button moved; a hop past twenty days said
 // under the panel; the fork's hop onto today, drawn and not numbered; the dates the peg reaches; a
 // day chosen and let go, and by the keys; the tutor's highlights; the brief's sizes on a phone's
-// panel; the theme and the language; and the peg's motion run by Playwright's clock, a day a hop and
-// a week once round in one motion. The vectors of the wheel are played by the shares beside the
-// dial's. Every message the widget sends is held to the protocol by the test host. The engines are
-// those the environment's ENGINES names, all three without it.
+// panel, a sheet with no date writing its tag at 10 among them; the theme and the language; and
+// the peg's motion run by Playwright's clock, a day a hop and a week once round in one motion. The
+// vectors of the wheel are played by the shares beside the dial's. Every message the widget sends
+// is held to the protocol by the test host. The engines are those the environment's ENGINES
+// names, all three without it.
 
 import { beforeAll, describe, expect, test } from "vitest";
 import { type Box, parts as partsOf, quiet, settled, widgetFrame } from "../../template/harness.ts";
@@ -52,9 +53,9 @@ bundleInEngines("cycle", (on) => {
       await open(named("cycle-wheel-key.json").scene);
       const before = await parts();
       await tapOn("week");
-      expect(await stateAt(1)).toEqual({ hops: 7, chosen: null });
+      expect(await stateAt(1)).toEqual({ hops: 7 });
       for (let i = 0; i < 3; i++) await tapOn("on");
-      expect(await stateAt(4)).toEqual({ hops: 10, chosen: null });
+      expect(await stateAt(4)).toEqual({ hops: 10 });
       await settled(tab);
       expect(await hops()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
       expect(await (await frame()).locator("circle.peg.start").count()).toBe(1);
@@ -78,12 +79,12 @@ bundleInEngines("cycle", (on) => {
       await open(named("cycle-wheel-key.json").scene);
       expect(await said()).toBe("");
       for (let i = 0; i < 2; i++) await tapOn("week");
-      expect(await stateAt(2)).toEqual({ hops: 14, chosen: null });
+      expect(await stateAt(2)).toEqual({ hops: 14 });
       await tapOn("week");
       await expect.poll(said).toBe("Twenty days from the start is as far as the peg goes.");
       expect(await status()).toBe("Twenty days from the start is as far as the peg goes.");
       await tapOn("back");
-      expect(await stateAt(3)).toEqual({ hops: 13, chosen: null });
+      expect(await stateAt(3)).toEqual({ hops: 13 });
       await expect.poll(said).toBe("");
       // A scene that plays no hop keeps no line.
       await open(named("cycle-wheel-riddle.json").scene);
@@ -185,7 +186,7 @@ bundleInEngines("cycle", (on) => {
   );
 
   test(
-    "lays the brief's sizes on a phone's panel of 298: the pills a finger's target, the buttons 44 by 36, the cells 28 by 32",
+    "lays the brief's sizes on a phone's panel of 298: the pills a finger's target, the sheet with no date, the buttons 44 by 36, the cells 28 by 32",
     slow,
     async () => {
       await open(named("cycle-wheel-key.json").scene);
@@ -196,8 +197,13 @@ bundleInEngines("cycle", (on) => {
         await quiet(tab);
         const at = await parts();
         const sat = at.get("sat") as Box;
-        // Smaller as a whole, its sheet by Saturday at its side.
-        expect(sat.width).toBeCloseTo(56 * 0.905, 0);
+        // Smaller as a whole, its sheet by Saturday at its side; the sheet, with no date, writes
+        // its tag at 10 in its middle.
+        expect(sat.width).toBeCloseTo(56 * 0.915, 0);
+        expect((at.get("sheet-sat") as Box).width).toBeCloseTo(38, 0);
+        expect(
+          Number(await (await frame()).locator("text.sheet-tag").getAttribute("font-size")),
+        ).toBe(10);
         expect(sat.height).toBeGreaterThanOrEqual(24);
         expect((at.get("week") as Box).width).toBeCloseTo(44, 0);
         expect((at.get("week") as Box).height).toBeCloseTo(36, 0);

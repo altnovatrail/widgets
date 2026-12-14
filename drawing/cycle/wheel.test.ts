@@ -1,7 +1,8 @@
 // Where the panel of cycle lays a wheel of days: the key of the lesson at the brief's sizes on a
-// phone and at the test host's width, smaller where its sheet would pass a phone's panel; the
-// room of the buttons and the strip kept from the key's first steps, by the riddle's goal, and on
-// a wheel only to look at none; the sheet asked across the wheel from the other; the parts and
+// phone and at the test host's width, smaller where its sheet would pass a phone's panel, and
+// centred as a whole; the room of the buttons and the strip kept on the same wheel with no hop, by
+// the riddle's goal, and on a wheel only to look at none; a sheet with no date by its tag, a
+// dated one by its date; the sheet asked across the wheel from the other; the parts and
 // their words; a panel too narrow; and, on every scene vector of a wheel at every width, every
 // part within the panel, the gaps' frames apart and at least 12 CSS px along, no two days, sheets
 // or rings' numbers overlapping, and the days a tap chooses and the buttons a finger's targets.
@@ -23,6 +24,7 @@ import {
 import {
   hopBox,
   keepsRoom,
+  type LaidSheet,
   laysWheel,
   pegAround,
   STRIP_CELLS,
@@ -166,10 +168,22 @@ describe("the key of the lesson", () => {
     ]);
   });
 
-  test("keeps every day where it stands from the first steps, laid with no hop, to the taps", () => {
+  test("centres what it lays as a whole, its ring off the panel's middle away from its sheet", () => {
+    const l = wheelLayout(scene, PANEL);
+    const xs = allParts(scene, l).flatMap(({ box }) => [box.x, box.x + box.width]);
+    const numbers = l.gaps.map((g) =>
+      hopBox(l.centre, l.rings.at(-1) ?? 0, g.angle, "21", l.hopSize),
+    );
+    const left = Math.min(...xs, ...numbers.map((b) => b.x));
+    const right = Math.max(...xs, ...numbers.map((b) => b.x + b.width));
+    expect(left).toBeCloseTo(PANEL - right);
+    // Saturday's sheet stands at the left, so the ring's middle lies right of the panel's.
+    expect(l.centre.x).toBeGreaterThan(PANEL / 2);
+  });
+
+  test("keeps every day where it stands on the same wheel with no hop, as the riddle's, which asks a day", () => {
     const json = jsonIn(folder, "cycle-wheel-key");
-    const operations = json.operations as Record<string, unknown>;
-    const pen = wheelOf({ ...json, operations: { choose: operations.choose } });
+    const pen = wheelOf({ ...json, operations: {} });
     expect(keepsRoom(pen)).toBe(true);
     const taps = wheelLayout(scene, PANEL);
     const first = wheelLayout(pen, PANEL);
@@ -204,6 +218,65 @@ describe("the room under the wheel", () => {
     expect((middle(l.buttons[0]?.box as Box).x + middle(l.buttons[1]?.box as Box).x) / 2).toBe(
       PANEL / 2,
     );
+  });
+});
+
+describe("a sheet with no date", () => {
+  const tagOf = (l: WheelLayout) => {
+    const tag = l.figures.find((f) => f.look === "sheet-tag");
+    if (tag?.el !== "text") throw new Error("no tag");
+    return tag;
+  };
+
+  test("writes its tag in its middle at 10 on a phone's panel, the sheet as wide as the tag needs", () => {
+    // The fork's "yesterday": the sheet 64 wide, the wheel still at the brief's 0.93.
+    const fork = wheelLayout(namedWheel("cycle-wheel-fork"), PANEL);
+    const sheet = fork.sheets[0] as LaidSheet;
+    expect(sheet.tagSize).toBe(10);
+    expect(sheet.box.width).toBeCloseTo(64, 0);
+    expect(sheet.box.height).toBeCloseTo(44 * fork.scale);
+    expect(fork.scale).toBeCloseTo(0.93, 2);
+    expect(tagOf(fork).y).toBeCloseTo(middle(sheet.box).y);
+    expect(fork.figures.some((f) => f.look === "sheet-date")).toBe(false);
+    // The key's "today": its sheet about 38 wide, the wheel at about the brief's 0.9.
+    const key = wheelLayout(namedWheel("cycle-wheel-key"), PANEL);
+    expect(key.sheets[0]?.tagSize).toBe(10);
+    expect(key.sheets[0]?.box.width).toBeCloseTo(38, 0);
+    expect(key.scale).toBeCloseTo(0.9, 1);
+    expect(key.height).toBeCloseTo(403, 0);
+  });
+
+  test("writes it at the kind's 9 times the scale on an iPad, the key's panel 520 high and the fork's 529", () => {
+    const fork = wheelLayout(namedWheel("cycle-wheel-fork"), 630);
+    expect(fork.sheets[0]?.tagSize).toBeCloseTo(9 * (300 / 220));
+    expect(fork.height).toBeCloseTo(528.5, 0);
+    expect(wheelLayout(namedWheel("cycle-wheel-key"), 630).height).toBeCloseTo(520, 0);
+  });
+
+  test("keeps a dated sheet 40 wide, its tag shrunk to it along its top over its date", () => {
+    const l = wheelLayout(namedWheel("calendar-trip-second-sheet"), PANEL);
+    const sheet = l.sheets[0] as LaidSheet;
+    expect(sheet.box.width).toBeCloseTo(40 * l.scale);
+    expect(sheet.tagSize).toBeLessThanOrEqual(9 * l.scale);
+    expect(tagOf(l).y).toBeLessThan(middle(sheet.box).y);
+  });
+
+  test("of the longest tag at a day's side stays within a phone's panel, the wheel smaller", () => {
+    const json = jsonIn(folder, "cycle-wheel-fork");
+    const wide = wheelOf({
+      ...json,
+      wheel: { ...(json.wheel as object), sheets: [{ at: "wed", tag: "WWWWWWWWWWWW" }] },
+    });
+    const l = wheelLayout(wide, PANEL);
+    expect(l.sheets[0]?.tagSize).toBe(10);
+    expect(within(l.sheets[0]?.box as Box, { x: 0, y: 0, width: PANEL, height: l.height })).toBe(
+      true,
+    );
+    expect(l.scale).toBeGreaterThan(0.5);
+    // "yesterday" by Wednesday, at the wheel's side: the wheel at 0.81 on a phone's panel.
+    const dad = wheelLayout(namedWheel("calendar-dad-home-sixteen-days"), PANEL);
+    expect(dad.sheets[0]?.tagSize).toBe(10);
+    expect(dad.scale).toBeCloseTo(0.81, 2);
   });
 });
 

@@ -32,7 +32,7 @@ export const SAMPLE: readonly string[] = [
   "cycle-page-asked.json",
   "cycle-swapped.json",
   "cycle-wheel-asked-before.json",
-  "cycle-wheel-key.json",
+  "cycle-wheel-hop-and-choose.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -93,9 +93,13 @@ function dialThings(scene: DialScene, found: Set<string>): void {
   if (scene.turning !== null) found.add("a clock that turns");
 }
 
-/** What a scene of a wheel draws: the wheel, its sheet asked, its dates, a peg that hops and «+7». */
+/**
+ * What a scene of a wheel draws: the wheel, a sheet with no date, its sheet asked, its dates, a peg
+ * that hops and «+7».
+ */
 function wheelThings(scene: WheelScene, found: Set<string>): void {
   found.add("a wheel");
+  if (scene.wheel.sheets.some((sheet) => sheet.day === null)) found.add("a sheet with no date");
   if (scene.wheel.sheets.some((sheet) => sheet.at === null)) found.add("a sheet asked");
   if (scene.wheel.dates) found.add("dates on the wheel");
   if (scene.hop !== null) found.add(scene.hop.week ? "the buttons with «+7»" : "the buttons");
@@ -133,11 +137,12 @@ function sceneThings(scene: DialScene | WheelScene | PageScene, found: Set<strin
 
 /**
  * What a vector draws and plays, each thing a few words: on a dial each face, a "?", hands
- * swapped, a label, a clock to choose and one that turns; on a wheel the wheel, a sheet asked,
- * dates, its buttons and a day to choose; on a page or a strip what its dates show and its
- * buttons; the goal by what it asks; and each tap it plays to a state — a hop on, back or of
- * several hours, days or dates, a week on or down the dates, a choice, a choice in place of another
- * and one let go. A vector the kind does not take, or with no start, draws nothing.
+ * swapped, a label, a clock to choose and one that turns; on a wheel the wheel, a sheet with no
+ * date, a sheet asked, dates, its buttons and a day to choose; on a page or a strip what its
+ * dates show and its buttons; the goal by what it asks; and each tap it plays to a state — a hop
+ * on, back or of several hours, days or dates, a week on or down the dates, a choice, a choice in
+ * place of another and one let go. A vector the kind does not take, or with no start, draws
+ * nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();

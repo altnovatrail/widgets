@@ -237,7 +237,7 @@ describe("what a showing lays", () => {
 
 describe("what the parts say", () => {
   test("on a wheel, say each hop of the way and the answer after the state, with no part moved", () => {
-    const scene = namedWheel("cycle-wheel-key");
+    const scene = namedWheel("cycle-wheel-hop-and-choose");
     const l = wheelLayout(scene, PANEL);
     const held = wheelHeldOf(scene, { hops: 0, chosen: "tue" });
     const both = joined(shownOf(wayShown(scene)), shownOf(answerShown(scene)));

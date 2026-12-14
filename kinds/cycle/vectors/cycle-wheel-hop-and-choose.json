@@ -1,0 +1,44 @@
+{
+  "description": "A day chosen beside the peg hopped, on the scene of the lesson's key with a tap on a day added: today is Saturday and the goal is 10 days after today. A tap on Tuesday meets the goal while the peg stands at its start, and no longer once it has hopped; a wrong day chosen meets nothing beside the peg rightly hopped, and a second tap on it lets it go, the hops alone meeting the goal again. The key is Tuesday.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "sat",
+      "start": "sat",
+      "sheets": [{ "at": "sat", "tag": "today" }]
+    },
+    "operations": { "hop": { "week": true }, "choose": {} },
+    "goal": { "after": { "days": 10 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0, "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": "tue" }, "state": { "hops": 0, "chosen": "tue" }, "goal": true },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1, "chosen": "tue" }, "goal": false },
+      { "move": { "choose": "mon" }, "state": { "hops": 1, "chosen": "mon" }, "goal": false },
+      { "move": { "hop": { "by": 9 } }, "state": { "hops": 10, "chosen": "mon" }, "goal": false },
+      { "move": { "choose": "mon" }, "state": { "hops": 10, "chosen": null }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": ["tue"],
+    "asks": "parts",
+    "witness": {
+      "from": "sat",
+      "by": 10,
+      "lands": ["sun", "mon", "tue", "wed", "thu", "fri", "sat", "sun", "mon", "tue"],
+      "day": "tue",
+      "start": "sat",
+      "hops": 10
+    }
+  }
+}
