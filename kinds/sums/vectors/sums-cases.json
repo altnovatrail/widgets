@@ -1,5 +1,5 @@
 {
-  "description": "A wall of two rows with a box of one number twice and no goal: a fill of an empty brick, in place of another, the \"?\" filled, a fill again of the same number, the card chosen beside the fills.",
+  "description": "A wall of two rows with a box of one number twice and no goal: a fill of an empty brick, in place of another, the \"?\" filled, a fill again of the same number, the card chosen beside the fills; a choice of what is no number, or of a number the box lacks, refused.",
   "scene": {
     "wall": [["?"], [null, 4]],
     "box": [5, 5, 9]
@@ -97,6 +97,18 @@
           }
         },
         "refused": "given"
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": 11
+        },
+        "refused": "not-in-box"
       }
     ]
   ],

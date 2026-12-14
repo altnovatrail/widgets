@@ -3,8 +3,9 @@
 // or a magic figure a tap on a place to fill — an empty brick or circle, or the "?" — chooses it,
 // and on the place chosen lets it go; a tap on a card, with a place chosen, puts the card's number
 // there, the move fill, and with none chooses the card, the move choose, which the rules let go at
-// a second tap on the card chosen. In a pool a card spent in a place is a target too: a fill moves
-// it, and a choice of it, its every card spent, the rules refuse. A given brick or circle, a line,
+// a second tap on the card chosen — on a scene that takes no choice it plays nothing and says, on
+// the line under the panel, that a place comes first. In a pool a card spent in a place is a target
+// too: a fill moves it, and a choice of it, its every card spent, the rules refuse. A given brick or circle, a line,
 // a tag and the box take no tap: they are the pen's. A fork's supposition is no tap. On a target a
 // tap on a ring of the board the darts are thrown at throws a dart there, the move throw, and a tap
 // on an option chooses it, the move choose, a second tap letting it go; once every dart is thrown
@@ -92,16 +93,20 @@ export function holds(target: Target, p: Point): boolean {
 
 /**
  * What a tap does: the move it plays, if any, and the place left chosen after it; `picked` where
- * the tap chose a place.
+ * the tap chose a place; `placeFirst` where it played nothing on a card, the scene taking no choice.
  */
 export interface Tap {
   readonly move?: Move;
   readonly place: string | null;
   readonly picked?: true;
+  readonly placeFirst?: true;
 }
 
-/** What a tap on a target does, with a place chosen, by its part, or none. */
-export function tapOn(target: Target, place: string | null): Tap {
+/**
+ * What a tap on a target does, with a place chosen, by its part, or none, on a scene that takes a
+ * choice of a card or not.
+ */
+export function tapOn(target: Target, place: string | null, chooses = true): Tap {
   if ("ring" in target) {
     return { move: { throw: { board: target.ring.board, ring: target.ring.ring } }, place: null };
   }
@@ -109,16 +114,21 @@ export function tapOn(target: Target, place: string | null): Tap {
   if ("place" in target) {
     return target.id === place ? { place: null } : { place: target.id, picked: true };
   }
-  if (place === null) return { move: { choose: target.card }, place: null };
+  if (place === null) {
+    return chooses
+      ? { move: { choose: target.card }, place: null }
+      : { place: null, placeFirst: true };
+  }
   return { move: { fill: { at: place, number: target.card } }, place: null };
 }
 
 /**
- * Whether the rules may refuse a tap on a scene: a choice of a card of a pool whose every card is
- * in a place, or a throw once every dart is thrown, so only a scene with a pool or with darts to
- * throw keeps a line under the panel for it.
+ * Whether a tap on a scene may be refused, on the line under the panel that only such a scene keeps:
+ * by the rules, a choice of a card of a pool whose every card is in a place, or a throw once every
+ * dart is thrown; by the panel, a card tapped with no place chosen where the scene takes no choice.
  */
-export const mayRefuse = (scene: Scene): boolean => scene.once || scene.throws > 0;
+export const mayRefuse = (scene: Scene): boolean =>
+  scene.once || scene.throws > 0 || (scene.box !== null && !scene.chooses);
 
 /** Why the rules refused a tap's move, or undefined where it played or played no move. */
 export const refusalOf = (
@@ -147,8 +157,9 @@ export const dartsLeft = (scene: Scene, state: State): number =>
   Math.max(0, scene.throws - dartsOf(scene, state).length);
 
 /**
- * What the panel says after a tap: the place it chose and that a card tapped goes there; why the
- * rules refused its move — a card spent, every dart thrown, or another reason —; or the part it
+ * What the panel says after a tap: the place it chose and that a card tapped goes there; that a
+ * place comes first, where the scene takes no choice; why the rules refused its move — a card
+ * spent, every dart thrown, or another reason —; or the part it
  * acted on as it stands, the place a fill filled, the card or option a choice chose or let go; after
  * a throw its ring and the darts left, which no later throw renumbers as it does the darts' parts;
  * nothing where it let a place go.
@@ -166,6 +177,7 @@ export function tapSaid(
     if (refused === "used") return w.used;
     return refused === "no-dart" ? w.noDart : w.refused;
   }
+  if (tap.placeFirst) return w.placeFirst;
   const part = (id: string | null | undefined) => parts.find((p) => p.id === id);
   if (tap.picked) return `${part(tap.place)?.label ?? ""}: ${w.picked}`;
   if (tap.move === undefined) return "";

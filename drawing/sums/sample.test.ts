@@ -24,14 +24,16 @@ const vectorOf = (file: string): Sampled =>
 sampleOfEngines<Sampled>(folder, SAMPLE, PLAYED_AT, things);
 
 describe("what a vector draws", () => {
-  test("reads the figure, the places asked and empty, the tags, the box and the goal", () => {
+  test("reads the figure, the places asked and empty, the tags, the box, a scene that takes no choice and the goal", () => {
     expect([...things({ ...vectorOf("sums-key"), sequences: [] })]).toEqual([
       "a wall of 3 rows",
       "a place asked",
       "an empty place",
       "Pip's box",
+      "no choice of a card",
       "goal value",
     ]);
+    expect([...things(vectorOf("sums-riddle"))]).not.toContain("no choice of a card");
     expect([...things(vectorOf("number-puzzles-triangle-own-sums"))]).toEqual(
       expect.arrayContaining(["a magic triangle", "a sum's tag"]),
     );

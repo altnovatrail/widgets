@@ -1,7 +1,8 @@
 // The bundle of sums in Chromium, WebKit and Firefox, opened by the test host as the platform's host
 // opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
 // run —, played by touch on the parts the widget reports: every place and card a finger's size;
-// steps 2 and 4 of the lesson's key filled by taps, a place and then a card; the riddle's card
+// steps 2 and 4 of the lesson's key filled by taps, a place and then a card, a card before a place
+// playing nothing and said on the line under the panel, the key taking no choice; the riddle's card
 // chosen, another and let go, and a place let go by a second tap; a pool's card moved by a fill and
 // a choice of a spent card refused on the line under the panel; a given brick that takes no tap;
 // the fork's supposition laid faded with its ring on a widget resumed at it; the presses the panel
@@ -75,7 +76,7 @@ bundleInEngines("sums", (on) => {
 
   choosing(on, {
     panel: "sums",
-    scene: named("sums-key.json").scene,
+    scene: named("sums-riddle.json").scene,
     part: "brick-1-2",
     mark: "rect.mark.picked",
     next: { part: "box-5", state: { filled: {}, chosen: 5 } },
@@ -101,13 +102,24 @@ bundleInEngines("sums", (on) => {
   );
 
   test(
-    "fills steps 2 and 4 of the key by taps, a place and then a card, to the states the steps expect",
+    "fills steps 2 and 4 of the key by taps, a place and then a card, to the states the steps expect, a card before a place playing nothing",
     slow,
     async () => {
       await open(key());
       const f = await frame();
+      // The key takes no choice of a card: a card before a place plays nothing, and the line
+      // under the panel says a place comes first, until the next tap.
+      expect(await f.locator(".bar-said").isHidden()).toBe(false);
+      await tapOn("box-5");
+      await settled(tab);
+      expect(await states()).toHaveLength(0);
+      const said = "Tap a place first, then a card.";
+      expect(await f.locator(".bar-said").textContent()).toBe(said);
+      expect(await status()).toBe(said);
+      expect(await f.locator("circle.chosen").count()).toBe(0);
       await tapOn("brick-1-2");
       await f.locator("rect.mark.picked").waitFor();
+      expect(await f.locator(".bar-said").textContent()).toBe("");
       expect(await status()).toBe("Row 1, brick 2: ?: tap a card of Pip's box to put it there.");
       await tapOn("box-5");
       expect(await stateAt(1)).toEqual({ filled: { "brick-1-2": 5 }, chosen: null });
@@ -207,7 +219,7 @@ bundleInEngines("sums", (on) => {
     "plays by keys: the arrows move along the places and the cards, Enter taps, Escape lets a place go, Ctrl and Z undo",
     slow,
     async () => {
-      await open(key());
+      await open(riddle());
       const f = await frame();
       await f.locator("main.sums > svg").focus();
       await tab.keyboard.press("ArrowRight");
@@ -218,9 +230,9 @@ bundleInEngines("sums", (on) => {
       await tab.keyboard.press("Escape");
       await f.locator("rect.mark.picked").waitFor({ state: "detached" });
       await tab.keyboard.press("End");
-      expect(await status()).toBe("Card 12");
+      expect(await status()).toBe("Card 10");
       await tab.keyboard.press(" ");
-      expect(await stateAt(1)).toEqual({ filled: {}, chosen: 12 });
+      expect(await stateAt(1)).toEqual({ filled: {}, chosen: 10 });
       await undoKeys(tab);
       expect(await stateAt(2)).toEqual({ filled: {}, chosen: null });
     },

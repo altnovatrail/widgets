@@ -22,7 +22,7 @@ import {
 import { maxNumber, maxRows } from "./wall.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.2";
+export const version = "1.3";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -253,6 +253,11 @@ export function sumsSchema(): Schema {
           "true where the box is a pool of cards, each to go into one place: a card put into a second place leaves the first, and a card in a place is chosen or supposed nowhere else; only beside the box.",
         type: "boolean",
       },
+      choose: {
+        description:
+          'false: a tap on a card with no place chosen chooses none, and the move choose is refused op-not-in-scene, so a state holds the fills alone and the goal value is met by a fill of the "?"; a lesson\'s step that compares the whole state then meets no card chosen by a tap before a place. Only beside the box. Where left out, a card is chosen.',
+        const: false,
+      },
       goal: {
         description:
           "The goal, one: beside a wall or a magic figure value or fill, only beside Pip's box; beside a target score, impossible, most or fewest. value, the number on the \"?\", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the \"?\" holds that number, or, with nothing put there, where its card is chosen. A figure that leaves the \"?\" two numbers or none is refused. fill, every place to fill filled: true, to the figure's one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. In a pool a place takes only the box's cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target's one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task's option names it; its key is the board's part, no options beside it; a tie is refused.",
@@ -340,7 +345,7 @@ export function sumsSchema(): Schema {
         },
       },
     ],
-    dependentRequired: { once: ["box"] },
+    dependentRequired: { once: ["box"], choose: ["box"] },
     unevaluatedProperties: false,
     $defs: {
       brick: {

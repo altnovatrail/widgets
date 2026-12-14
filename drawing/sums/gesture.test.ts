@@ -124,6 +124,22 @@ describe("a tap", () => {
     expect(tapOn(card, null)).toEqual({ move: { choose: 5 }, place: null });
   });
 
+  test("on a card with no place chosen plays nothing where the scene takes no choice, and says a place comes first", () => {
+    const card = targetOf(reach, "box-5");
+    expect(key.chooses).toBe(false);
+    expect(tapOn(card, "brick-1-2", key.chooses)).toEqual({
+      move: { fill: { at: "brick-1-2", number: 5 } },
+      place: null,
+    });
+    const tap = tapOn(card, null, key.chooses);
+    expect(tap).toEqual({ place: null, placeFirst: true });
+    const parts = partsOf(layout(key, PANEL), key, sums.start(key), "en");
+    expect(tapSaid(tap, card, parts, undefined, "en")).toBe("Tap a place first, then a card.");
+    expect(tapSaid(tap, card, parts, undefined, "ru")).toBe(
+      "Сначала коснитесь места, потом карточки.",
+    );
+  });
+
   test("marks for a lesson's next tap the place a fill fills and its card, the card a choice chooses, nothing else", () => {
     expect(movedParts({ move: { fill: { at: "brick-2-1", number: 7 } } })).toEqual([
       "brick-2-1",
@@ -198,10 +214,11 @@ describe("a tap", () => {
 });
 
 describe("a refusal", () => {
-  test("may come only on a scene with a pool or with darts to throw", () => {
+  test("may come only on a scene with a pool, with darts to throw or that takes no choice", () => {
     expect(mayRefuse(named("sums-pool-cases"))).toBe(true);
     expect(mayRefuse(nadia)).toBe(true);
-    expect(mayRefuse(key)).toBe(false);
+    expect(mayRefuse(key)).toBe(true);
+    expect(mayRefuse(named("sums-riddle"))).toBe(false);
     expect(mayRefuse(named("number-puzzles-kai-two-darts"))).toBe(false);
   });
 
@@ -243,11 +260,24 @@ describe("what the panel says after a tap", () => {
     expect(tapSaid(tapOn(card, "brick-1-2"), card, filled, undefined, "en")).toBe(
       "Row 1, brick 2: ?, 5",
     );
-    const chosen = partsOf(l, key, { filled: {}, chosen: 5 }, "en");
-    expect(tapSaid(tapOn(card, null), card, chosen, undefined, "en")).toBe("Card 5, chosen");
-    expect(tapSaid(tapOn(card, null), card, partsOf(l, key, start, "en"), undefined, "en")).toBe(
-      "Card 5",
-    );
+    // A choice on the riddle, whose scene takes one; the key's holds no card chosen.
+    const riddle = named("sums-riddle");
+    const lr = layout(riddle, PANEL);
+    const five = targetOf(targets(lr, riddle), "box-5");
+    const chosen = partsOf(lr, riddle, { filled: {}, chosen: 5 }, "en");
+    expect(tapSaid(tapOn(five, null), five, chosen, undefined, "en")).toBe("Card 5, chosen");
+    expect(
+      tapSaid(tapOn(five, null), five, partsOf(lr, riddle, start, "en"), undefined, "en"),
+    ).toBe("Card 5");
+    expect(
+      tapSaid(
+        tapOn(card, null),
+        card,
+        partsOf(l, key, { filled: {}, chosen: 5 }, "en"),
+        undefined,
+        "en",
+      ),
+    ).toBe("Card 5");
   });
 
   test("the first card of a pool's number left chosen where its spent card is tapped", () => {

@@ -97,6 +97,7 @@ function laid(scene: Scene, found: Set<string>): void {
   if (scene.places.some((p) => p.holds === null)) found.add("an empty place");
   if (magic?.lines.some((line) => line.tag !== null)) found.add("a sum's tag");
   if (scene.box !== null) found.add(scene.once ? "a pool" : "Pip's box");
+  if (scene.box !== null && !scene.chooses) found.add("no choice of a card");
   if (scene.box !== null && new Set(scene.box).size < scene.box.length) found.add("a number twice");
   if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);
 }

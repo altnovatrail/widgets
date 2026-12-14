@@ -91,8 +91,9 @@ export class SumsDrawing extends ShowingPanelDrawing<
     return holds(target, p);
   }
 
-  // A scene with a pool or with darts to throw keeps the line under the panel for the one tap the
-  // rules may refuse: a spent card's choice, or a throw past the darts.
+  // A scene with a pool, with darts to throw or that takes no choice keeps the line under the
+  // panel for the one tap it may refuse: a spent card's choice, a throw past the darts, a card
+  // before a place.
   protected override refuses(scene: Scene): boolean {
     return mayRefuse(scene);
   }
@@ -130,10 +131,10 @@ export class SumsDrawing extends ShowingPanelDrawing<
   }
 
   // A tap on a target: its move played, or the place it chooses or lets go, and what the panel says
-  // of it — on the line under the panel too, where the rules refused it.
+  // of it — on the line under the panel too, where the rules or the scene refused it.
   protected entered(view: Seen, l: Layout, target: Target): void {
     const before = this.chosen ?? null;
-    const tap = tapOn(target, before);
+    const tap = tapOn(target, before, view.scene.chooses);
     const taken = tap.move === undefined ? undefined : this.surface.play(tap.move);
     const refused = refusalOf(taken);
     this.chosen = chosenAfter(tap, before, refused) ?? undefined;
@@ -141,8 +142,7 @@ export class SumsDrawing extends ShowingPanelDrawing<
     const laid = this.layout ?? l;
     const left = dartsLeft(now.scene, now.state);
     const words = tapSaid(tap, target, this.shown(now, laid), refused, this.lang, left);
-    if (refused === undefined) this.say(words);
-    else this.refuse(words);
+    this.tell(words, refused !== undefined || tap.placeFirst === true);
     this.lay();
   }
 
