@@ -36,6 +36,7 @@ const words = {
     empty: "empty",
     picked: "tap a thing's option to put it there.",
     word: "A place takes a thing: tap a thing's option.",
+    placeFirst: "Tap a place first, then a thing's option.",
     refused: "That tap is not allowed.",
     row: "Row",
     side: { left: "left side", right: "right side" },
@@ -67,6 +68,7 @@ const words = {
     empty: "пусто",
     picked: "коснитесь варианта-вещи, чтобы поставить её сюда.",
     word: "На место ставят вещь: коснитесь варианта-вещи.",
+    placeFirst: "Сначала коснитесь места, потом варианта-вещи.",
     refused: "Так коснуться нельзя.",
     row: "Ряд",
     side: { left: "левая сторона", right: "правая сторона" },
@@ -124,11 +126,11 @@ export const optionWords = (word: Word, lang: Language): string => words[lang].o
 
 /**
  * What the panel says after a tap: the place it chose and that a thing's option tapped goes there,
- * that a word goes on no place, that a shape is chosen and a number goes in it, that the rules
- * refused its move, or nothing.
+ * that a word goes on no place, that a place comes first, that a shape is chosen and a number goes
+ * in it, that the rules refused its move, or nothing.
  */
 export function tapSaid(
-  tap: { readonly place: number | null; readonly said?: "picked" | "word" | "shape" },
+  tap: { readonly place: number | null; readonly said?: "picked" | "word" | "shape" | "place" },
   taken: boolean,
   lang: Language,
 ): string {
@@ -137,6 +139,7 @@ export function tapSaid(
   if (tap.said === "picked" && tap.place !== null)
     return `${placeLabel(tap.place, lang)}: ${w.picked}`;
   if (tap.said === "shape") return w.shape;
+  if (tap.said === "place") return w.placeFirst;
   return tap.said === "word" ? w.word : "";
 }
 

@@ -177,6 +177,9 @@ function tap(scene: Scene, state: State, move: unknown): Played<State> {
     supposedOf(scene, state),
   ];
   if (typeof m.choose === "string") {
+    // The goal of the chain asks the row alone, and a step that expects its state compares the
+    // option chosen too: an option chosen there would make a right row wrong.
+    if (scene.chain !== null) return { ok: false, reason: "op-not-in-scene" };
     if (!scene.options.includes(m.choose)) return { ok: false, reason: "not-an-option" };
     return {
       ok: true,
@@ -210,11 +213,11 @@ function tap(scene: Scene, state: State, move: unknown): Played<State> {
 
 /**
  * The kind balance with its limits of states and of work. A tap refuses what is no tap,
- * not-a-move, and an ID no option of the scene names, not-an-option; the option chosen chosen again
- * is let go. A thing put on the row refuses a scene with no row, op-not-in-scene, a place past it,
- * no-place, and a thing the scene lacks, no-thing; a supposition, a scene that is no fork,
- * op-not-in-scene, and a thing the scene lacks, no-thing. A move on the balances refuses as weigh
- * of ./level.ts says.
+ * not-a-move, an ID no option of the scene names, not-an-option, and any option where the goal asks
+ * the chain, op-not-in-scene; the option chosen chosen again is let go. A thing put on the row
+ * refuses a scene with no row, op-not-in-scene, a place past it, no-place, and a thing the scene
+ * lacks, no-thing; a supposition, a scene that is no fork, op-not-in-scene, and a thing the scene
+ * lacks, no-thing. A move on the balances refuses as weigh of ./level.ts says.
  */
 export function balanceKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   const weighs = (scene: Scene) => scene.moves.length > 0;
@@ -253,16 +256,17 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
       return weighs(scene) ? weigh(scene, state, move) : tap(scene, state, move);
     },
 
-    // A tap on each option; each thing on each place of the row, in the scene's order of things;
-    // each thing supposed. The row and the supposition are few — three places, eight things —, so
-    // a hint and a showing still find the learner's state in the graph after either.
+    // A tap on each option, where the goal is no chain; each thing on each place of the row, in the
+    // scene's order of things; each thing supposed. The row and the supposition are few — three
+    // places, eight things —, so a hint and a showing still find the learner's state in the graph
+    // after either.
     moves(scene: Scene, state: State): readonly Move[] {
       if (boxes(scene)) return boxMoves(scene, state);
       if (weighs(scene)) return weighsFrom(scene, state);
       const things = [...scene.things.keys()];
       const places = Array.from({ length: scene.places }, (_, i) => i + 1);
       return [
-        ...scene.options.map((id) => ({ choose: id })),
+        ...(scene.chain === null ? scene.options.map((id) => ({ choose: id })) : []),
         ...places.flatMap((at) => things.map((thing) => ({ order: { at, thing } }))),
         ...(scene.suppose ? things.map((thing) => ({ suppose: { thing } })) : []),
       ];

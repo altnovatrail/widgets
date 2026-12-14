@@ -7,6 +7,7 @@
 import { askedValueOf, foundOf, type Values } from "../../kinds/balance/box.js";
 import { chainOf } from "../../kinds/balance/chain.js";
 import type { Scene } from "../../kinds/balance/kind.js";
+import { isRows } from "../../kinds/balance/parts.js";
 import { type Item, numberPart, optionPart } from "../../kinds/balance/scene.js";
 import { stepsOf } from "../../kinds/balance/weights.js";
 import type { Box } from "../frame.js";
@@ -14,7 +15,7 @@ import type { Mark } from "../solver.js";
 import type { Layout } from "./layout.js";
 import type { RowShown, Shown } from "./picture.js";
 import { drawnItems, type RowsHeld } from "./rowShowing.js";
-import { isRows, type LaidRows } from "./rows.js";
+import type { LaidRows } from "./rows.js";
 import { type Held, inPlace } from "./showing.js";
 
 /**

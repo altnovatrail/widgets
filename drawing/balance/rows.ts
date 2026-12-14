@@ -8,13 +8,8 @@
 // is taken off keeps its box, so no item moves under a mark; the beam alone tips, drawn from the
 // state. Nothing here names the DOM.
 
-import {
-  askedNumbersOf,
-  askedOf,
-  type Item,
-  numberPart,
-  type Scene,
-} from "../../kinds/balance/scene.js";
+import { type RowItem, type Token, type Written, writtenRows } from "../../kinds/balance/parts.js";
+import { numberPart, type Scene } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
@@ -102,86 +97,6 @@ export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
     pill: { width: 56, height: 48, gap: 10, line: 10, size: 22 },
   },
 };
-
-/** What an item of a row is: a thing, by its ID, a number, or the "?". */
-export type Token =
-  | { readonly thing: string }
-  | { readonly number: number }
-  | { readonly asked: true };
-
-/** An item of a row, with no place yet: its part, its row and side, and its place on the side from 1. */
-export interface RowItem {
-  readonly id: string;
-  readonly row: number;
-  readonly side: Side;
-  readonly at: number;
-  readonly token: Token;
-}
-
-/** A row as the task writes it: its number from 1, whether it is the "?", and its sides' items. */
-export interface Written {
-  readonly n: number;
-  readonly asked: boolean;
-  readonly left: readonly RowItem[];
-  readonly right: readonly RowItem[];
-}
-
-/**
- * Whether the scene is drawn as rows of shapes and numbers: it lays a number on a pan, as every row
- * of the topic of shape sums does, or Pip's box beside its rows. The balances of things alone stay
- * balances.
- */
-export const isRows = (scene: Scene): boolean =>
-  scene.box.length > 0 ||
-  scene.balances.some((b) => b.numbers.left.length > 0 || b.numbers.right.length > 0);
-
-/** The items of a side, each copy of a thing one, then its numbers in the scene's order. */
-function sideItems(
-  n: number,
-  side: Side,
-  things: readonly Item[],
-  numbers: readonly number[],
-): RowItem[] {
-  const tokens: Token[] = [
-    ...things.flatMap((item) => Array.from({ length: item.count }, () => ({ thing: item.thing }))),
-    ...numbers.map((number) => ({ number })),
-  ];
-  return tokens.map((token, i) => ({
-    id: `row-${n}-${side}-${i + 1}`,
-    row: n,
-    side,
-    at: i + 1,
-    token,
-  }));
-}
-
-/**
- * The rows of a scene as the task writes them: each balance in the scene's order, then, where the
- * goal asks a number, the "?" row — the things and numbers asked before its "=", the "?" after it.
- */
-export function writtenRows(scene: Scene): readonly Written[] {
-  const rows: Written[] = scene.balances.map((b, i) => ({
-    n: i + 1,
-    asked: false,
-    left: sideItems(i + 1, "left", b.left, b.numbers.left),
-    right: sideItems(i + 1, "right", b.right, b.numbers.right),
-  }));
-  const asked = askedOf(scene.goal);
-  if (asked !== undefined && scene.goal !== null && !("as" in scene.goal)) {
-    const n = rows.length + 1;
-    rows.push({
-      n,
-      asked: true,
-      left: sideItems(n, "left", asked, askedNumbersOf(scene.goal)),
-      right: [{ id: `row-${n}-right-1`, row: n, side: "right", at: 1, token: { asked: true } }],
-    });
-  }
-  return rows;
-}
-
-/** The items of every row in order: each row's left side, then its right. */
-export const rowItemsOf = (scene: Scene): readonly RowItem[] =>
-  writtenRows(scene).flatMap((r) => [...r.left, ...r.right]);
 
 /** An item where it lies. */
 export interface LaidItem extends RowItem {

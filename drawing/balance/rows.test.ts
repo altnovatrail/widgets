@@ -7,20 +7,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { balance } from "../../kinds/balance/index.ts";
 import type { Scene } from "../../kinds/balance/kind.ts";
+import { isRows, rowItemsOf, writtenRows } from "../../kinds/balance/parts.ts";
 import { overlap } from "../boxes.fixture.ts";
 import type { Box } from "../frame.ts";
 import { layout } from "./layout.ts";
-import {
-  beamEnds,
-  beamFigure,
-  isRows,
-  type LaidRows,
-  layRows,
-  ROW_SIZES,
-  rowItemsOf,
-  rowParts,
-  writtenRows,
-} from "./rows.ts";
+import { beamEnds, beamFigure, type LaidRows, layRows, ROW_SIZES, rowParts } from "./rows.ts";
 
 /** The sheet of the brief's phone of 390 CSS px, beside the tool bar. */
 const SHEET = 306;

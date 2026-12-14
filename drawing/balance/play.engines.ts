@@ -4,6 +4,7 @@
 // vector is played once, at once.
 
 import { balance } from "../../kinds/balance/index.ts";
+import { rowItemsOf } from "../../kinds/balance/parts.ts";
 import { parts as partsOf } from "../../template/harness.ts";
 import {
   byHandle,
@@ -14,7 +15,6 @@ import {
   stillPlays,
   type Tab,
 } from "../play.engines.ts";
-import { rowItemsOf } from "./rows.ts";
 import { isDrawn, SAMPLE } from "./sample.ts";
 
 type Move =

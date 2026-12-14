@@ -79,7 +79,7 @@
     },
     {
       "name": "choose",
-      "description": "Choose an option by its ID, as the learner would by a tap on it with no place of the row chosen: a thing's option, or \"same\" for \"They weigh the same\" and \"untold\" for \"It cannot be told\"; beside Pip's box of numbers, a number of the box instead, as the learner would by a tap on it with no shape chosen. The one chosen before is let go, and the same again lets it go. Refused on an ID no option of the scene has, a number not in the box, and on a scene of moves on the balances or the rows. The learner can undo it.",
+      "description": "Choose an option by its ID, as the learner would by a tap on it with no place of the row chosen: a thing's option, or \"same\" for \"They weigh the same\" and \"untold\" for \"It cannot be told\"; beside Pip's box of numbers, a number of the box instead, as the learner would by a tap on it with no shape chosen. The one chosen before is let go, and the same again lets it go. Refused on an ID no option of the scene has, a number not in the box, on a scene whose question asks the row of the chain, which no option answers, and on a scene of moves on the balances or the rows. The learner can undo it.",
       "inputSchema": {
         "description": "The option or the number to choose.",
         "type": "object",
@@ -121,7 +121,7 @@
     },
     {
       "name": "order",
-      "description": "Put a thing of the scene on a place of the row of the chain under the options, heaviest first, in place of the one put there before, as the learner would by a tap on the place and then on the thing's option. Refused on a place past the row, on a thing the scene lacks or a word's option, and on a scene with no row. The learner can undo it.",
+      "description": "Put a thing of the scene on a place of the row of the chain under the options, heaviest first, in place of the one put there before, as the learner would by a tap on the place and then on the thing's option. Refused on a place past the row, on a thing the scene lacks or a word's option, on a scene with no row, and while the lesson's step hides the row. The learner can undo it.",
       "inputSchema": {
         "description": "The place and the thing.",
         "type": "object",
@@ -266,7 +266,7 @@
     },
     {
       "name": "show_steps",
-      "description": "Show what the balances tell, read off the scene: the pan that holds the heavier side of each balance ringed — the lower pan where it tips, and on a level balance the pan of a thing that outweighs each thing of the other, as a boot against a hat and a scarf —, and, where the scene lays the row of the chain and the balances put every thing in one chain, that chain laid faded on the row's places, heaviest first; a place that holds its thing already is left as it is. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where no balance tips or tells, and on a scene of moves on the balances or of rows of shapes and numbers.",
+      "description": "Show what the balances tell, read off the scene: the pan that holds the heavier side of each balance ringed — the lower pan where it tips, and on a level balance the pan of a thing that outweighs each thing of the other, as a boot against a hat and a scarf —, and, where the scene lays the row of the chain and the balances put every thing in one chain, that chain laid faded on the row's places, heaviest first, but while the lesson's step hides the row; a place that holds its thing already is left as it is. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where no balance tips or tells, and on a scene of moves on the balances or of rows of shapes and numbers.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -286,7 +286,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene: the option that answers ringed — the heaviest or the lightest thing, or \"It cannot be told\" where the balances leave it open —; where the question asks the row of the chain, the chain laid faded on the row's places, heaviest first, a place that holds its thing already left as it is; on rows of shapes and numbers, the number asked written at the \"?\", and ringed in Pip's box where a tap on it answers. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, where the rows do not tell the number asked one row at a time, and where its answer is a count, as on a scene of moves on the balances.",
+      "description": "Show the answer of the scene's question, read off the scene: the option that answers ringed — the heaviest or the lightest thing, or \"It cannot be told\" where the balances leave it open —; where the question asks the row of the chain, the chain laid faded on the row's places, heaviest first, a place that holds its thing already left as it is; on rows of shapes and numbers, the number asked written at the \"?\", and ringed in Pip's box where a tap on it answers. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, where the question asks the row of the chain while the lesson's step hides the row, where the rows do not tell the number asked one row at a time, and where its answer is a count, as on a scene of moves on the balances.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

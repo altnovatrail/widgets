@@ -13,14 +13,14 @@ import { engines, parts, played } from "./harness.ts";
 import { at, scenarios, sceneOf, slow, statesOf, vectorScene } from "./scenarios.engines.ts";
 
 // The lesson's scenes, as its brief lays them: the riddle, played again as the box; the key's two
-// balances, whose first three steps lay no row and ask the lightest, step 3's circle; the same with
-// the row of the chain, step 4's; the fork; and the task of the stage solved alone.
+// balances with the row of the chain, which its first three steps hide and step 4 shows; the fork;
+// and the task of the stage solved alone.
 const riddle = vectorScene("balance", "balance-lesson-riddle");
 const key = vectorScene("balance", "balance-lesson-key");
 const fork = vectorScene("balance", "balance-lesson-fork");
 const own = vectorScene("balance", "balance-lesson-own");
-const { order: _order, goal: _goal, ...keyBalances } = key as Record<string, unknown>;
-const balances = { ...keyBalances, goal: { which: "lightest" } };
+// The row's places, which a step names to hide the row whole, its gaps with them.
+const row = ["order-1", "order-2", "order-3"];
 // The state step 4 of the key expects, as the lesson writes it.
 const chain = '{"chosen":null,"order":{"1":"drum","2":"teddy-bear","3":"bell"}}';
 
@@ -43,12 +43,12 @@ describe.each(engines())("the handles and the lesson of balance in %s", (engine)
       const ready = await open({
         mode: "child",
         segment: {
-          scenes: { riddle, balances, key, fork },
+          scenes: { riddle, key, fork },
           steps: [
             { scene: "riddle", moves: [] },
-            { scene: "balances", moves: [] },
-            { scene: "balances", moves: [] },
-            { scene: "balances", moves: [] },
+            { scene: "key", moves: [], hidden: row },
+            { scene: "key", moves: [], hidden: row },
+            { scene: "key", moves: [], hidden: row },
             { scene: "key", moves: [] },
             {
               scene: "fork",
@@ -65,7 +65,7 @@ describe.each(engines())("the handles and the lesson of balance in %s", (engine)
       await tapOn("option-bus");
 
       // Ключ, steps 1 to 3: balance 1, the teddy bear on balance 1, the teddy bear on balance 2;
-      // the row is not laid before step 4, so a hint on its place is refused.
+      // the row is hidden before step 4, so a hint on its place is refused.
       await view({ step: 1 });
       expect(await hint(["b1"], 2, 1)).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("rect.mark.highlight")).toBe(1);
@@ -79,31 +79,34 @@ describe.each(engines())("the handles and the lesson of balance in %s", (engine)
       });
       expect(await hint(["b2-right-teddy-bear"], 2, 4)).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("rect.mark.highlight")).toBe(1);
-      // In the lesson's segment the tutor may show what the balances tell and the answer in one
-      // reply: both lower pans ringed and the bell's option; the next reply takes them away.
+      // In the lesson's segment the tutor may show what the balances tell: both lower pans ringed,
+      // and no chain on the row hidden; the answer of the scene, the chain, it cannot show there.
       const shown = await reply({ version: 2, batch: 5 }, [
         { handle: "show_steps" },
         { handle: "show_answer" },
       ]);
       expect(shown.map((a) => a.result)).toEqual([
         { outcome: "done", version: 2 },
-        { outcome: "done", version: 2 },
+        { outcome: "refused", version: 2, reason: "row-hidden" },
       ]);
       expect(await drawn("rect.mark.lower")).toBe(2);
-      expect(await drawn("rect.mark.answer")).toBe(1);
+      expect(await drawn("g.thing.told")).toBe(0);
       expect(await drawn("rect.mark.highlight")).toBe(0);
 
-      // Ключ, step 4: the row comes under the options, and every part above it stays where the pen
-      // marked it. The hint rings place 1; the tutor lays the chain faded on the row, which goes
-      // once the learner fills a place.
+      // Ключ, step 4: the row comes in its room under the options, a view that changes no state,
+      // and every part above it stays where the pen marked it; a tap on an option with no place
+      // chosen plays nothing. The hint rings place 1; the tutor lays the chain faded on the row,
+      // which goes once the learner fills a place.
       const before = await parts(tab());
       await view({ step: 4 });
       const after = await parts(tab());
       for (const [id, box] of before) expect(after.get(id), id).toEqual(box);
+      for (const id of row) expect(after.has(id), id).toBe(true);
+      await tapOn("option-bell");
+      expect(await hint(["order-1"], 2, 6)).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("rect.mark.lower")).toBe(0);
-      expect(await hint(["order-1"], 3, 6)).toEqual({ outcome: "done", version: 3 });
-      const [steps] = await reply({ version: 3, batch: 7 }, [{ handle: "show_steps" }]);
-      expect(steps?.result).toEqual({ outcome: "done", version: 3 });
+      const [steps] = await reply({ version: 2, batch: 7 }, [{ handle: "show_steps" }]);
+      expect(steps?.result).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("g.thing.told")).toBe(3);
       expect(await drawn("rect.mark.lower")).toBe(2);
       await tapOn("order-1", "option-drum");
@@ -116,7 +119,7 @@ describe.each(engines())("the handles and the lesson of balance in %s", (engine)
       // balances, the tractor and the helicopter by none; the tutor's answer rings "It cannot be
       // told".
       await view({ step: 5 });
-      expect(await hint(["b1"], 7, 8)).toEqual({ outcome: "done", version: 7 });
+      expect(await hint(["b1"], 6, 8)).toEqual({ outcome: "done", version: 6 });
       for (const [option, breaks] of [
         [0, 2],
         [1, 0],
@@ -126,46 +129,45 @@ describe.each(engines())("the handles and the lesson of balance in %s", (engine)
         expect(await drawn("rect.mark.supposed"), String(option)).toBe(1);
         expect(await drawn("rect.mark.break"), String(option)).toBe(breaks);
       }
-      const [untold] = await reply({ version: 10, batch: 9 }, [{ handle: "show_answer" }]);
-      expect(untold?.result).toEqual({ outcome: "done", version: 10 });
+      const [untold] = await reply({ version: 9, batch: 9 }, [{ handle: "show_answer" }]);
+      expect(untold?.result).toEqual({ outcome: "done", version: 9 });
       expect(await drawn("rect.mark.answer")).toBe(1);
 
       // Шкатулка: the riddle again, its hint the bus on balance 1; the learner taps the ship.
       await view({ step: 6 });
-      expect(await hint(["b1-right-bus"], 11, 10)).toEqual({ outcome: "done", version: 11 });
+      expect(await hint(["b1-right-bus"], 10, 10)).toEqual({ outcome: "done", version: 10 });
       expect(await drawn("rect.mark.highlight")).toBe(1);
       await tapOn("option-ship");
 
       const walk = (step: number) => ({ by: "walkthrough", step });
       const guess = sceneOf(balance, riddle);
-      const row = sceneOf(balance, key);
+      const laid = sceneOf(balance, key);
       const tried = sceneOf(balance, fork);
       const learner = (move: Move) => ({ by: "learner", move });
       const fills = [order(1, "drum"), order(2, "teddy-bear"), order(3, "bell")];
-      const filledStates = statesOf(balance, row, fills);
+      const filledStates = statesOf(balance, laid, fills);
       expect((await states()).map((m) => m.params)).toEqual([
         {
           version: 1,
           state: played(balance, guess, balance.start(guess), choose("bus"), at(0)),
           event: learner(choose("bus")),
         },
-        { version: 2, state: balance.start(sceneOf(balance, balances)), event: walk(1) },
-        { version: 3, state: balance.start(row), event: walk(4) },
+        { version: 2, state: balance.start(laid), event: walk(1) },
         ...fills.map((move, i) => ({
-          version: 4 + i,
+          version: 3 + i,
           state: filledStates[i],
           event: learner(move),
         })),
-        { version: 7, state: balance.start(tried), event: walk(5) },
+        { version: 6, state: balance.start(tried), event: walk(5) },
         ...things.map((thing, option) => ({
-          version: 8 + option,
-          state: played(balance, tried, balance.start(tried), suppose(thing), at(7)),
+          version: 7 + option,
+          state: played(balance, tried, balance.start(tried), suppose(thing), at(6)),
           event: { ...walk(5), option },
         })),
-        { version: 11, state: balance.start(guess), event: walk(6) },
+        { version: 10, state: balance.start(guess), event: walk(6) },
         {
-          version: 12,
-          state: played(balance, guess, balance.start(guess), choose("ship"), at(11)),
+          version: 11,
+          state: played(balance, guess, balance.start(guess), choose("ship"), at(10)),
           event: learner(choose("ship")),
         },
       ]);
