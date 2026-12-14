@@ -241,7 +241,7 @@
     },
     {
       "name": "show_figures",
-      "description": "Show the figures the scene's goal counts, as the count in order lists them: under the panel, past a hairline, a line of copies in green, each the drawing small with one figure shaded — those made of so many pieces, or every figure, small ones first, where no size is given. It changes nothing; two showings of one reply lie together, and they stay until clear, your next reply or the next change of the state. Refused where the scene has no goal, where its goal counts no figures of a drawing — bands, sticks or digits —, and where no figure is made of so many pieces.",
+      "description": "Show the figures the scene's goal counts, as the count in order lists them: under the panel, past a hairline, a line of copies in green, each the drawing small with one figure shaded — those made of so many pieces, or every figure, small ones first, where no size is given. It changes nothing; two showings of one reply lie together, and they stay until clear, your next reply or the next change of the state. Refused where the scene has no goal, where its goal counts no figures of a drawing — bands, sticks or digits —, and where no figure the goal counts is made of so many pieces: a goal of some sizes counts those alone.",
       "inputSchema": {
         "description": "The size of the figures to show; none for every figure.",
         "type": "object",

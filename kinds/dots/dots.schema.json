@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.5/dots.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.6/dots.schema.json",
   "title": "A scene of the widget kind dots",
   "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides; Pip's box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -274,7 +274,7 @@
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure of the shape and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved or a text to reach.",
+      "description": "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved or a text to reach.",
       "type": "object",
       "properties": {
         "count": {
@@ -298,6 +298,19 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 12
+            },
+            "sizes": {
+              "description": "With a count of figures of a drawing of lines or of a sheet of paper: the figures counted are only those made of so many pieces, each number once, as a lesson's step asks the small pieces alone, or the figures of one piece and of two. The key is how many such figures there are, and a state meets the goal where the copies kept are those figures and nothing else. The drawing holds a figure of each size given.",
+              "type": "array",
+              "items": {
+                "description": "How many pieces a figure counted is made of.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24
+              },
+              "minItems": 1,
+              "maxItems": 24,
+              "uniqueItems": true
             }
           },
           "required": [
@@ -880,6 +893,9 @@
                   },
                   "row": {
                     "description": "The member row."
+                  },
+                  "sizes": {
+                    "description": "The member sizes."
                   }
                 },
                 "unevaluatedProperties": false
@@ -919,6 +935,9 @@
                   },
                   "row": {
                     "description": "The member row."
+                  },
+                  "sizes": {
+                    "description": "The member sizes."
                   }
                 },
                 "unevaluatedProperties": false,
@@ -966,6 +985,9 @@
                   },
                   "row": {
                     "description": "The member row."
+                  },
+                  "sizes": {
+                    "description": "The member sizes."
                   }
                 },
                 "unevaluatedProperties": false,
@@ -1016,6 +1038,9 @@
                   },
                   "row": {
                     "description": "The member row."
+                  },
+                  "sizes": {
+                    "description": "The member sizes."
                   }
                 },
                 "unevaluatedProperties": false
@@ -1088,6 +1113,9 @@
                   },
                   "row": {
                     "description": "The member row."
+                  },
+                  "sizes": {
+                    "description": "The member sizes."
                   }
                 },
                 "unevaluatedProperties": false
@@ -1127,6 +1155,9 @@
                   },
                   "row": {
                     "description": "The member row."
+                  },
+                  "sizes": {
+                    "description": "The member sizes."
                   }
                 },
                 "unevaluatedProperties": false,
@@ -1403,6 +1434,9 @@
                   },
                   "row": {
                     "description": "The member row."
+                  },
+                  "sizes": {
+                    "description": "The member sizes."
                   }
                 },
                 "unevaluatedProperties": false
@@ -1544,6 +1578,9 @@
                   },
                   "row": {
                     "description": "The member row."
+                  },
+                  "sizes": {
+                    "description": "The member sizes."
                   }
                 },
                 "unevaluatedProperties": false
@@ -1557,6 +1594,93 @@
         },
         "required": [
           "sticks",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "Sizes are of a count of figures, made of pieces.",
+      "not": {
+        "description": "Sizes beside a count of sticks.",
+        "properties": {
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count of sticks with sizes.",
+                "properties": {
+                  "of": {
+                    "description": "Sticks.",
+                    "const": "sticks"
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  },
+                  "sizes": {
+                    "description": "The member sizes."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "sizes"
+                ]
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "Sizes count the figures of a drawing or of a sheet: a lattice has no piece.",
+      "not": {
+        "description": "Sizes beside a lattice.",
+        "properties": {
+          "lattice": {
+            "description": "The member lattice."
+          },
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count with sizes.",
+                "properties": {
+                  "of": {
+                    "description": "The member of."
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  },
+                  "sizes": {
+                    "description": "The member sizes."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "sizes"
+                ]
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "lattice",
           "goal"
         ]
       }
@@ -1584,6 +1708,9 @@
                   },
                   "row": {
                     "description": "The member row."
+                  },
+                  "sizes": {
+                    "description": "The member sizes."
                   }
                 },
                 "unevaluatedProperties": false,
@@ -1681,6 +1808,9 @@
                     },
                     "row": {
                       "description": "The member row."
+                    },
+                    "sizes": {
+                      "description": "The member sizes."
                     }
                   },
                   "unevaluatedProperties": false,

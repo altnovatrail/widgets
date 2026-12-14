@@ -291,6 +291,19 @@ describe("the reading", () => {
     expect(errorsOf({ ...key, goal: { count: { of: "triangle", into: "bands" } } })).toEqual([
       { path: "/goal/count/into", message: "no member of this name is allowed here" },
     ]);
+    const sized = (sizes: unknown) => ({ ...key, goal: { count: { of: "triangle", sizes } } });
+    expect(errorsOf(sized([]))).toEqual([
+      { path: "/goal/count/sizes", message: "an array of 1 to 24 items" },
+    ]);
+    expect(errorsOf(sized(2))).toEqual([
+      { path: "/goal/count/sizes", message: "an array of 1 to 24 items" },
+    ]);
+    expect(errorsOf(sized([1, 0]))).toEqual([
+      { path: "/goal/count/sizes/1", message: "a whole number from 1 to 24" },
+    ]);
+    expect(errorsOf(sized([2, 1, 2]))).toEqual([
+      { path: "/goal/count/sizes/2", message: "a size the list holds once" },
+    ]);
   });
 
   test("reads a lattice and its bands in place of every other way to draw", () => {
@@ -379,6 +392,24 @@ describe("the reading", () => {
     expect(errorsOf({ ...boxed, box: [1, 3] })).toEqual([
       { path: "/box", message: "a box that holds the count" },
     ]);
+    // Sizes count the figures of a drawing, which are sets of pieces: bands and sticks have none.
+    expect(
+      errorsOf({ ...fork, goal: { count: { of: "square", in: "bands", sizes: [1] } } }),
+    ).toEqual([
+      {
+        path: "/goal/count/sizes",
+        message: "a drawing of lines or a sheet of paper, whose figures are pieces",
+      },
+    ]);
+    expect(errorsOf({ ...sticks, goal: { count: { of: "sticks", row: 4, sizes: [1] } } })).toEqual([
+      { path: "/goal/count/sizes", message: "a count of figures, whose pieces it counts" },
+    ]);
+    expect(
+      errorsOf({ ...sticks, box: [3], goal: { count: { of: "square", sizes: [1] } } }),
+    ).toContainEqual({
+      path: "/goal/count/sizes",
+      message: "a drawing of lines or a sheet of paper, whose figures are pieces",
+    });
   });
 
   test("refuses what the schema cannot say", () => {
@@ -405,6 +436,13 @@ describe("the reading", () => {
     ]);
     // With no goal nothing is counted, and the same drawing is read.
     expect(read(strip(13)).drawing.pieces).toHaveLength(13);
+    // The key's triangles are of one, two and three pieces: a size of four counts none.
+    expect(errorsOf({ ...key, goal: { count: { of: "triangle", sizes: [4, 1] } } })).toEqual([
+      {
+        path: "/goal/count/sizes/0",
+        message: "a size of which the drawing holds a figure: none is made of 4 pieces",
+      },
+    ]);
   });
 });
 
@@ -761,6 +799,74 @@ describe("the goal", () => {
     }
   });
 
+  test("with sizes counts only the figures made of so many pieces, and is met by their copies alone", () => {
+    const of = (scene: object, sizes: number[]) => ({
+      ...scene,
+      goal: { count: { of: "triangle", sizes } },
+    });
+    // Step 1 of the key: the small pieces alone.
+    const small = read(of(notebook, [1]));
+    expect(small.figures?.map((figure) => figure.pieces)).toEqual([[1], [2], [3]]);
+    expect(proofJson(prove(dots, of(notebook, [1]), "0"))).toEqual({
+      key: 3,
+      asks: "value",
+      witness: { figures: small.figures },
+    });
+    const three = play(small, dots.start(small), ...copy(3), ...copy(1), ...copy(2));
+    expect(three.kept).toEqual([[1], [2], [3]]);
+    expect(dots.meets(small, three)).toBe(true);
+    expect(dots.meets(small, play(small, three, ...copy(1, 2)))).toBe(false);
+    expect(dots.meets(small, play(small, three, { drop: [2] }))).toBe(false);
+    expect(dots.meets(small, play(small, dots.start(small), { choose: 3 }))).toBe(true);
+    // Step 2: the small ones and the two of two pieces side by side, the sizes in any order.
+    const pairs = read(of(notebook, [2, 1]));
+    expect(proofJson(prove(dots, of(notebook, [2, 1]), "0"))).toMatchObject({ key: 5 });
+    const five = play(pairs, three, ...copy(2, 3), ...copy(1, 2));
+    expect(five.kept).toEqual([[1], [1, 2], [2], [2, 3], [3]]);
+    expect(dots.meets(pairs, five)).toBe(true);
+    expect(dots.meets(pairs, play(pairs, five, ...copy(1, 2, 3)))).toBe(false);
+    expect(dots.meets(pairs, play(pairs, five, ...copy(1, 3)))).toBe(false);
+    // Шкатулка: the four halves of the flag, with no small piece.
+    const flagCopies = { ...flag, operations: { pick: {}, keep: {} } };
+    const halves = read(of(flagCopies, [2]));
+    expect(proofJson(prove(dots, of(flagCopies, [2]), "0"))).toMatchObject({ key: 4 });
+    const four = play(halves, dots.start(halves), ...copy(3, 4), ...copy(1, 2), ...copy(2, 4));
+    expect(dots.meets(halves, four)).toBe(false);
+    const all = play(halves, four, ...copy(1, 3));
+    expect(all.kept).toEqual([
+      [1, 2],
+      [1, 3],
+      [2, 4],
+      [3, 4],
+    ]);
+    expect(dots.meets(halves, all)).toBe(true);
+    expect(dots.meets(halves, play(halves, all, ...copy(1)))).toBe(false);
+  });
+
+  test("with sizes is reached by the solver along the count in order of those figures alone", () => {
+    const scene = {
+      ...flag,
+      operations: { pick: {}, keep: {} },
+      goal: { count: { of: "triangle", sizes: [2] } },
+    };
+    const graph = stateGraph(dots, scene, "0");
+    if (!graph.ok) throw new Error("the flag's graph is within the limits");
+    // A state for every set of pieces shaded beside each count of halves kept so far.
+    expect(graph.graph.nodes).toHaveLength(2 ** 4 * 5);
+    // Two picks and a keep for each half.
+    expect(graph.graph.nodes[0]?.distance).toBe(12);
+    // Every state that meets it keeps the four halves, whatever is shaded beside them.
+    const met = graph.graph.nodes.filter((node) => node.goal).map((node) => node.state as State);
+    expect(met).toHaveLength(2 ** 4);
+    for (const state of met)
+      expect(state.kept).toEqual([
+        [1, 2],
+        [1, 3],
+        [2, 4],
+        [3, 4],
+      ]);
+  });
+
   test("none: nothing to prove, and no state meets it", () => {
     const open = without(key, "goal");
     const scene = read(open);
@@ -958,6 +1064,54 @@ describe("the schema", () => {
     ["no operation", { ...key, operations: {} }, true, true],
     ["a goal with no box", { ...without(key, "box"), operations: { pick: {} } }, true, true],
     ["the key with copies", notebook, true, true],
+    [
+      "the key's small ones",
+      { ...notebook, goal: { count: { of: "triangle", sizes: [1] } } },
+      true,
+      true,
+    ],
+    [
+      "sizes of none",
+      { ...notebook, goal: { count: { of: "triangle", sizes: [] } } },
+      false,
+      false,
+    ],
+    [
+      "a size twice",
+      { ...notebook, goal: { count: { of: "triangle", sizes: [1, 1] } } },
+      false,
+      false,
+    ],
+    [
+      "a size of no piece",
+      { ...notebook, goal: { count: { of: "triangle", sizes: [0] } } },
+      false,
+      false,
+    ],
+    [
+      "a size no figure has",
+      { ...notebook, goal: { count: { of: "triangle", sizes: [4] } } },
+      true,
+      false,
+    ],
+    [
+      "sizes of bands",
+      { ...fork, goal: { count: { of: "square", in: "bands", sizes: [1] } } },
+      false,
+      false,
+    ],
+    [
+      "sizes of sticks",
+      { ...sticks, goal: { count: { of: "sticks", row: 4, sizes: [1] } } },
+      false,
+      false,
+    ],
+    [
+      "sizes of the squares of sticks",
+      { ...sticks, operations: {}, box: [2, 3], goal: { count: { of: "square", sizes: [1] } } },
+      false,
+      false,
+    ],
     [
       "copies with no box",
       { ...without(key, "box"), operations: { pick: {}, keep: {} } },
