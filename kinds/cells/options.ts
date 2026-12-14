@@ -130,7 +130,7 @@ export const optionsSchema = {
   },
   tap: {
     description:
-      "false: the options are pictures beside the sheet that take no tap, so a finger that follows one on the sheet chooses none and the state keeps none chosen: a goal met by the option chosen is then met by no state, its key read off the scene, and one that names an option, cut_as, by the state alone; only beside options. Where left out, a tap chooses an option.",
+      "false: the options are pictures beside the sheet that take no tap, so a finger that follows one on the sheet chooses none and the state keeps none chosen: a goal met by the option chosen is then met by no state, its key read off the scene, and one that names an option, cut_as or card_as with its option, by the state alone; only beside options. Where left out, a tap chooses an option.",
     const: false,
   },
   move: id("A tap on an option, by its ID: the option chosen tapped again is let go."),

@@ -1,7 +1,7 @@
 // The parts of a scene of cells as the kind gives them from the scene alone, which a module's gate
 // holds a step's names to, against those the flat panel reports at the scene's start on a phone
-// and an iPad: the same IDs in the same order, but the card's signs, its mirror and ⟳, which the
-// card lays, and the lines paper folds along; and none of them hidden by a step.
+// and an iPad: the same IDs in the same order, the card's dots, signs, mirror and ⟳ among them, but
+// the lines paper folds along, which come and go with the state; and none of them hidden by a step.
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import { parts } from "../../kinds/cells/parts.ts";
@@ -9,8 +9,8 @@ import { PAGE_WIDTH } from "../../template/host.ts";
 import { flatVectors, named, PANEL } from "./flat.fixture.ts";
 import { flatLayout, flatParts } from "./flat.ts";
 
-// What the card lays and the lines the paper folds along, which follow the state.
-const drawingOwn = /^(sign-\d+|mirror|turn|[vh]\d+)$/;
+// The lines the paper folds along, which follow the state.
+const drawingOwn = /^[vh]\d+$/;
 
 describe("the parts of the kind", () => {
   test.each(flatVectors.map(({ file, scene }) => [file, scene] as const))(
@@ -48,5 +48,14 @@ describe("the parts of the kind", () => {
         .filter((p) => p.of === "piece")
         .map((p) => p.id),
     ).toEqual(["figure-a", "figure-b", "figure-c", "figure-d"]);
+    const card = parts(named("mirror-and-turn-riddle")).filter((p) => p.of !== "cell");
+    expect(card.map((p) => [p.id, p.of])).toEqual([
+      ["sign-1", "sign"],
+      ["mirror", "mirror"],
+      ["turn", "turn"],
+      ["option-a", "option"],
+      ["option-b", "option"],
+      ["option-c", "option"],
+    ]);
   });
 });

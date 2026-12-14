@@ -9,6 +9,7 @@
 // the protocol by the test host. The engines are those the environment's ENGINES names, all three
 // without it.
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { MIRROR_PART, TURN_PART } from "../../kinds/cells/parts.ts";
 import {
   type Box,
   parts as partsOf,
@@ -29,7 +30,7 @@ import {
   type Tab,
 } from "../play.engines.ts";
 import { PANEL } from "./flat.fixture.ts";
-import { CARD_MS, MIRROR_PART, TURN_PART } from "./flatCard.ts";
+import { CARD_MS } from "./flatCard.ts";
 import { named } from "./play.engines.ts";
 
 const slow = { timeout: 90_000 };
@@ -42,12 +43,13 @@ bundleInEngines("cells", (on) => {
 
   const { open, parts, stateAt } = on;
   const sizes = async () => (await sentBy(tab)).filter((m) => m.method === "size").length;
+  const states = async () => (await sentBy(tab)).filter((m) => m.method === "state").length;
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));
   const key = () => named("mirror-and-turn-key.json").scene;
   const at = async (version: number) => (await stateAt(version)) as Record<string, unknown>;
 
   test(
-    "lays the key's card with its dot, ⟳ beside it and four pictures under it, each with its letter, chosen by a tap",
+    "lays the key's card with its dot, ⟳ beside it and four pictures under it, each with its letter, which take no tap there and are chosen by a tap where they take one",
     slow,
     async () => {
       await open(key());
@@ -70,9 +72,15 @@ bundleInEngines("cells", (on) => {
       const got = await parts();
       const [a, d] = [got.get("option-a") as Box, got.get("option-d") as Box];
       expect(a.y).toBeCloseTo(d.y);
+      // The key's pictures take no tap: a tap on one chooses nothing.
+      await tapOn("option-c");
+      await quiet(tab);
+      expect(await states()).toBe(0);
+      const { options_tap: _, ...tappable } = key() as Record<string, unknown>;
+      await open(tappable);
       await tapOn("option-c");
       expect((await at(1)).option).toBe("c");
-      await frame.locator("rect.flat-chosen").waitFor();
+      await (await widgetFrame(tab)).locator("rect.flat-chosen").waitFor();
     },
   );
 

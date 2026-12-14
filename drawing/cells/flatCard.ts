@@ -18,6 +18,7 @@ import {
   upright,
 } from "../../kinds/cells/card.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
+import { MIRROR_PART, signPart, TURN_PART } from "../../kinds/cells/parts.js";
 import { cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
@@ -168,13 +169,6 @@ export function cardFigures(laid: CardLaid): readonly Drawn[] {
 export const cardShown = (scene: Scene, state: State, cells: readonly Box[]): SheetDrawn =>
   sheetFigures(scene.sheet, cells, lieIn(state));
 
-/** The part of a sign or a dot of the card, by its place in the sheet's order from 1. */
-export const signPart = (n: number): string => `sign-${n}`;
-
-/** The part of the mirror, and of ⟳, by the names a lesson's hints give them. */
-export const MIRROR_PART = "mirror";
-export const TURN_PART = "turn";
-
 /**
  * The card's parts, in their order: each square by its cell's name, on the square it lies on now,
  * its label its colour; each dot, band or sign by `sign-<n>`, its box a square of 24 about where it
@@ -287,13 +281,16 @@ export const cardCentre = (sheet: Box): readonly [number, number] => [
 /**
  * How the goal asks the card to lie, for the solver's showing of the result, or why there is none
  * to show: the scene lies on the table, `not-seen-flat`; it has no goal, `no-goal`; its goal asks
- * no turn or mirror of the card, `no-card`.
+ * no turn, mirror or option's picture of the card, `no-card`.
  */
 export function resultShown(scene: Scene): { readonly result: Lie } | string {
   if (scene.view !== "flat") return "not-seen-flat";
   if (scene.goal === null) return "no-goal";
   if (scene.goal.goal.name !== cardAs.name) return "no-card";
-  return { result: (scene.goal.options as CardAs).lie };
+  const asked = scene.goal.options as CardAs;
+  // A goal that names an option shows the first way the card lies as its picture shows it.
+  const result = "lie" in asked ? asked.lie : asked.lies[0];
+  return result === undefined ? "no-card" : { result };
 }
 
 /** The part of the card the result shows, faded beside the card. */

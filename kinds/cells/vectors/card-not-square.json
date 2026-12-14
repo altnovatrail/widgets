@@ -26,7 +26,7 @@
       },
       {
         "path": "/goal/card_as",
-        "message": "a turn or a mirror, one of the two"
+        "message": "a turn, a mirror or an option, one of the three"
       }
     ]
   }
