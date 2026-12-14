@@ -58,7 +58,10 @@ export class ExprDrawing
   // them once the next step shows them, the answer of that step before the learner's first tap.
   protected turned(scene: boolean): void {
     // In any order: the same parts hidden are no change.
-    const hidden = this.view === undefined ? "" : [...hiddenOf(this.view)].sort().join(" ");
+    const hidden =
+      this.view === undefined
+        ? ""
+        : [...hiddenOf(this.view)].sort((a, b) => a.localeCompare(b)).join(" ");
     if (scene || hidden !== this.#hidden) this.unshown();
     this.#hidden = hidden;
   }
