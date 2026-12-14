@@ -1,9 +1,9 @@
 // What the drawing of line shows, worked out from the scene and the state alone: the posts, the
 // gaps between neighbouring posts, the cuts, the jumper with its start, the stretch a goal asks
 // posts on, the counters with the values a goal asks of them, what each place holds where the
-// line has things — on a queue that changes, the queue the state keeps —, the part, the queue or
-// the gears' ways supposed with what it gives; and the parts the stage lays — each place, each gap
-// and the jumper —, their IDs, labels, looks and boxes, a line of things its gaps between
+// line has things — on a queue that changes, the queue the state keeps —, the part, the queue,
+// the gears' ways or the rails supposed with what it gives; and the parts the stage lays — each
+// place, each gap and the jumper —, their IDs, labels, looks and boxes, a line of things its gaps between
 // neighbouring places and Pip's box with each of its things too, a line of gears its panel of ways
 // with each way, a row of a notebook's letters its row of them. A lesson's step that hides the end
 // of a row shows the row up to its first place hidden, as the kind's parts read it. Nothing here
@@ -19,6 +19,7 @@ import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.
 import { countersOf } from "../../kinds/line/operation.js";
 import {
   boxPart,
+  drawnAsPosts,
   gapId,
   holdsThings,
   LETTERS,
@@ -30,9 +31,12 @@ import { type Run, rowOf, runOf } from "../../kinds/line/story.js";
 import {
   type QueueSupposition,
   queueSupposition,
+  type RailsSupposition,
+  railsSupposition,
   type Supposition,
   supposedOf,
   supposedQueueOf,
+  supposedRailsOf,
   supposition,
 } from "../../kinds/line/suppose.js";
 import type { Held } from "../../kinds/line/things.js";
@@ -52,7 +56,15 @@ import {
   type Spot,
   stretchPoints,
 } from "./layout.js";
-import { counterName, gearColour, heldName, type Language, text, wayName } from "./text.js";
+import {
+  counterName,
+  gearColour,
+  heldName,
+  type Language,
+  text,
+  thingName,
+  wayName,
+} from "./text.js";
 
 /** A counter as the widget shows it: its value, and what the goal asks of it. */
 export interface Counted {
@@ -88,6 +100,13 @@ export interface Picture {
    * "?" or null, empty —; null where the line names neither things nor what its places hold.
    */
   readonly held: readonly Held[] | null;
+  /**
+   * Whether the gaps between neighbouring places are parts: on a line of things, a line of posts
+   * whose things are Pip's box among them.
+   */
+  readonly gapped: boolean;
+  /** Whether the line of things is drawn as posts beside Pip's box, as `drawnAsPosts` has it. */
+  readonly posted: boolean;
   /** Whether the scene lets the learner put a thing of the box on a place, and choose one by a tap. */
   readonly fill: boolean;
   readonly choose: boolean;
@@ -99,6 +118,8 @@ export interface Picture {
   readonly supposed: (Supposition & { readonly part: readonly string[] }) | null;
   /** The queue supposed last, its names on the "?" and the first clue it breaks, or null where none is. */
   readonly tried: QueueSupposition | null;
+  /** The rails supposed last, with what they give along the posts, or null where none are. */
+  readonly railed: RailsSupposition | null;
   /**
    * The queue the state keeps where the scene lets the learner change it: its front place, its
    * names front first, and how many places it may take; null where the scene plays no change.
@@ -189,14 +210,19 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
   const names = run === undefined ? undefined : queueIn(line, run, state);
   const part = named.has("suppose") ? supposedOf(line, state) : null;
   const queue = named.has("suppose") ? supposedQueueOf(line, state) : null;
+  const rails = named.has("suppose") ? supposedRailsOf(line, state) : null;
+  // The counters the line shows, where it names them; every one where it does not.
+  const shows = (name: string) => line.shown === null || line.shown.includes(name);
   const counters: Counted[] = [];
-  const add = (name: string, value: number) =>
+  const add = (name: string, value: number) => {
+    if (!shows(name)) return;
     counters.push({
       name,
       value,
       ...(targets.has(name) ? { target: targets.get(name) as number } : {}),
       ...(measured?.name === name ? { asks: measured.key } : {}),
     });
+  };
   // The line's own counters where the line has posts or may get them, or the goal names one.
   const ownNamed = Object.keys(lineCounters).some((n) => targets.has(n) || measured?.name === n);
   if (named.has("post") || line.posts.length > 0 || stretch !== undefined || ownNamed) {
@@ -224,15 +250,18 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
     held:
       run !== undefined && names !== undefined
         ? changedRow(line, run, names, state)
-        : holdsThings(line)
+        : holdsThings(line) && !drawnAsPosts(scene)
           ? Array.from({ length: line.places }, (_, i) => thingAt(line, state, line.first + i))
           : null,
+    gapped: holdsThings(line),
+    posted: drawnAsPosts(scene),
     fill: named.has("fill"),
     choose: named.has("choose"),
     box: line.box,
     chosen: chosenOf(line, state),
     supposed: part === null ? null : { part, ...supposition(line, part) },
     tried: queue === null ? null : queueSupposition(line, queue),
+    railed: rails === null ? null : railsSupposition(line, state, rails),
     queue:
       run === undefined || names === undefined ? null : { front: run.front, names, room: run.room },
     gears: gearsShown(scene, state, named.has("suppose")),
@@ -299,13 +328,18 @@ export function placeLabel(shown: Picture, place: number, lang: Language): strin
     ...(held === null
       ? []
       : [heldName(held[indexOf(shown.line, place)] ?? null, shown.line.things, lang)]),
-    ...(shown.posts.includes(place) ? [said.post] : []),
+    ...(shown.posts.includes(place) ? [postName(shown, lang)] : []),
     ...(shown.cuts.includes(place) ? [said.cutAt] : []),
     ...(shown.jumper?.from === place ? [said.start] : []),
+    ...(shown.railed?.past === place ? [said.railsPast] : []),
     ...supposedSaid(shown, place, lang),
   ];
   return what.length === 0 ? said.place(place) : `${said.place(place)}: ${what.join(", ")}`;
 }
+
+/** What a post is called: its picture's name, or a post where it has none. */
+const postName = (shown: Picture, lang: Language): string =>
+  shown.line.post === null ? text(lang).post : thingName({ picture: shown.line.post }, lang);
 
 /** A gear's name: "Gear" and its letter, or its place's number where the gears have no letters. */
 export const gearName = (shown: GearsShown, first: number, place: number, lang: Language): string =>
@@ -369,7 +403,9 @@ function placeLook(shown: Picture, place: number): string {
   const shows = [
     shown.posts.includes(place) ? "post" : "",
     shown.cuts.includes(place) ? "cut" : "",
-    shown.supposed?.breaks === place || shown.tried?.breaks?.places.includes(place) === true
+    shown.supposed?.breaks === place ||
+    shown.tried?.breaks?.places.includes(place) === true ||
+    shown.railed?.past === place
       ? "break"
       : "",
   ];
@@ -418,7 +454,7 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     });
   }
   const between = new Map<string, StagePart>();
-  if (shown.held !== null) {
+  if (shown.gapped) {
     const pairs = line.closed ? l.spots.length : l.spots.length - 1;
     for (let i = 0; i < pairs; i++) {
       const a = (l.spots[i] as Spot).number;
@@ -427,7 +463,10 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       between.set(id, { id, label: said.between(a, b), look: "", box: gapFrame(l, i).box });
     }
   }
-  for (const gap of shown.gaps) {
+  // A gap between posts is a part where the stage draws it, its rail or a rail supposed, or where
+  // the gaps between places are parts: where nothing is drawn, the parts would count the gaps.
+  const drawn = line.rails || shown.gapped || shown.railed !== null;
+  for (const gap of drawn ? shown.gaps : []) {
     const id = gapId(gap);
     const box = boxAround(stretchPoints(l, indexOf(line, gap[0]), indexOf(line, gap[1])), 8);
     const same = between.get(id);
@@ -437,6 +476,15 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       look: "",
       box: same === undefined ? box : boxRound(same.box, box),
     });
+  }
+  const railed = shown.railed;
+  for (const [gap, word] of [
+    [railed?.bare, said.railsBare],
+    [railed?.twice, said.railsTwice],
+  ] as const) {
+    const part = gap == null ? undefined : between.get(gapId(gap));
+    if (part !== undefined)
+      between.set(part.id, { ...part, label: `${part.label}: ${word}`, look: "break" });
   }
   parts.push(...between.values());
   const letters = lettersBox(shown, l);

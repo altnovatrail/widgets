@@ -317,7 +317,7 @@ describe("the frame of a gap between places", () => {
         for (let i = 0; i < pairs; i++) {
           const frame = gapFrame(l, i);
           expect(frame.along, `${file} ${i} at ${width}`).toBeGreaterThanOrEqual(GAP_LEAST);
-          expect(frame.across).toBe(l.thing);
+          expect(frame.across).toBe(l.thing > 0 ? l.thing : l.post);
         }
       }
     }

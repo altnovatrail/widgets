@@ -2,10 +2,12 @@
 // operation that puts one on a free place. The line keeps its posts under "posts" whether or not a
 // scene allows the operation, so a line only to look at has them too, and its counters: the posts,
 // the gaps between neighbouring posts and their lengths together — on a ring, as many gaps as
-// posts, which is what a closed line teaches, and the whole way round. A post is
-// never taken away by a move: the widget's undo is the shell's, and a post that could go would make
-// every graph one of every set of places both ways, with no key shorter.
-import { object } from "../../cores/json.js";
+// posts, which is what a closed line teaches, and the whole way round. A post is taken away by a
+// move only where the scene says so, `down`, and only one a move put: the widget's undo is the
+// shell's, and a post that could go would make every graph one of every set of places both ways,
+// with no key shorter, so only a lesson's step, whose sheet takes no undo of the widget, asks it,
+// on a row whose free places are few.
+import { object, pointer } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { type Line, moveAt, placesOf, type State, withPlace } from "./line.js";
 import type { Counter, Operation } from "./operation.js";
@@ -65,32 +67,70 @@ export function readNone(value: unknown, path: string, errors: SceneError[]): tr
   return object(value, path, errors, []) === undefined || errors.length > before ? undefined : true;
 }
 
-export const post: Operation<true> = {
+/** The parameters of the operation post. */
+export interface PostOptions {
+  /** Whether a move on a post a move put takes it down again. */
+  readonly down: boolean;
+}
+
+function readPost(value: unknown, path: string, errors: SceneError[]): PostOptions | undefined {
+  const o = object(value, path, errors, [], ["down"]);
+  if (o === undefined) return undefined;
+  if (o.down === undefined) return { down: false };
+  if (typeof o.down === "boolean") return { down: o.down };
+  errors.push({ path: pointer(path, "down"), message: "true or false" });
+  return undefined;
+}
+
+/** Whether a post on a place is one the move may take down: the scene allows it, and gave none there. */
+const comesDown = (line: Line, options: PostOptions, at: number): boolean =>
+  options.down && !line.posts.includes(at);
+
+export const post: Operation<PostOptions> = {
   name: "post",
   schema: {
-    options: noOptions("Put a post on any free place of the line; no parameters."),
-    move: placeMove("Put a post on a place."),
+    options: {
+      description:
+        "Put a post on any free place of the line; with down, take a post a move put down again by the same move, never one the scene gives.",
+      type: "object",
+      properties: {
+        down: {
+          description:
+            "Whether a move on a post a move put takes it down, as a learner's second tap on a flag; false where left out.",
+          type: "boolean",
+        },
+      },
+      unevaluatedProperties: false,
+    },
+    move: placeMove(
+      "Put a post on a place, or where the scene allows it, take down one put there.",
+    ),
   },
   read: (value: unknown, _line: Line, path: string, errors: SceneError[]) =>
-    readNone(value, path, errors),
+    readPost(value, path, errors),
 
-  play(line: Line, _options: true, state: State, move: Json): Played<State> {
+  play(line: Line, options: PostOptions, state: State, move: Json): Played<State> {
     const at = moveAt(line, move);
     if (at === undefined) {
       return refuse("no-place");
     }
     const on = posts(line, state);
-    if (on.includes(at)) {
+    if (!on.includes(at)) {
+      return { ok: true, state: { ...state, posts: withPlace(on, at) } };
+    }
+    if (!comesDown(line, options, at)) {
       return refuse("taken");
     }
-    return { ok: true, state: { ...state, posts: withPlace(on, at) } };
+    return { ok: true, state: { ...state, posts: on.filter((place) => place !== at) } };
   },
 
-  moves(line: Line, _options: true, state: State) {
+  // Every free place in order; where posts come down, every place but those the scene gives, a
+  // post put there coming down.
+  moves(line: Line, options: PostOptions, state: State) {
     const on = new Set(posts(line, state));
     const moves: Json[] = [];
     for (let place = line.first; place < line.first + line.places; place++) {
-      if (!on.has(place)) {
+      if (!on.has(place) || comesDown(line, options, place)) {
         moves.push({ at: place });
       }
     }

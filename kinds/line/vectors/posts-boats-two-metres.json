@@ -1,0 +1,43 @@
+{
+  "description": "The task posts-and-gaps-line-boats-two-metres of the lesson of posts and gaps, on its own: seven boats in a row, 2 metres apart; how far is it from the first boat to the last? Seven boats on places 1 to 7, no rope drawn, \"2 m\" over the first gap and no counter on the bar, a line only to look at; the key is its length, 12.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "spacing": 2,
+      "posts": [1, 2, 3, 4, 5, 6, 7],
+      "unit": "m",
+      "post": {
+        "picture": "boat"
+      },
+      "rails": false,
+      "shown": []
+    },
+    "operations": {},
+    "goal": {
+      "counters": {
+        "max": "length"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2, 3, 4, 5, 6, 7]
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 12,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4, 5, 6, 7]
+      }
+    ]
+  }
+}

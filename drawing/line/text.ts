@@ -38,6 +38,7 @@ const reasons: Record<Language, Record<string, string>> = {
     untold: "That answer goes on no place.",
     "no-queue": "Suppose every hidden name once, one on each question mark.",
     "no-ways": "Suppose a way for each gear.",
+    "no-rails": "Suppose how many rails, at least one.",
     "not-hidden": "That is no name hidden in Pip's box.",
     "not-a-change": "A name leaves, joins or passes the one just in front.",
     "not-in-queue": "That name is not in the line.",
@@ -61,6 +62,7 @@ const reasons: Record<Language, Record<string, string>> = {
     untold: "Этот ответ не ставят на место.",
     "no-queue": "Каждое спрятанное имя — один раз, по одному на знак вопроса.",
     "no-ways": "Догадка — направление для каждой шестерни.",
+    "no-rails": "Догадка — сколько перекладин, хотя бы одна.",
     "not-hidden": "Такого спрятанного имени в коробке Пипа нет.",
     "not-a-change": "Имя уходит, встаёт в конец или обгоняет того, кто прямо перед ним.",
     "not-in-queue": "Этого имени нет в очереди.",
@@ -167,6 +169,9 @@ const words = {
       "The arrows go on past the gears to the ways they turn. Enter on a gear chooses it, and on a way marks it.",
     supposedWay: (way: string) => `supposed ${way}`,
     breaksRule: "the ways supposed break the rule here",
+    railsBare: "the rails supposed leave it bare",
+    railsTwice: "the rails supposed lay a second rail here",
+    railsPast: "the rails supposed go on past it, with no post to go to",
   },
   ru: {
     undo: "Отменить",
@@ -239,6 +244,9 @@ const words = {
       "Стрелки ведут дальше шестерён к тому, как они крутятся. Enter на шестерне выбирает её, а на направлении отмечает его.",
     supposedWay: (way: string) => `догадка: ${way}`,
     breaksRule: "догадка здесь нарушает правило",
+    railsBare: "здесь догадка не кладёт перекладины",
+    railsTwice: "здесь догадка кладёт вторую перекладину",
+    railsPast: "догадка ведёт перекладину дальше, где нет столба",
   },
 };
 

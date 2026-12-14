@@ -1,9 +1,9 @@
 // Where the line lies on the widget's stage, in CSS pixels: each place's point and the side its
 // post stands out to, by the line's shape — a row, upright, a round ring or a ring with corners —
-// and the stage's width, a row of things in slots kept for its room; the side of a thing on a
-// place; a queue's names under their pictures; which places carry their number, and how far from
-// it, a queue's none; the target each place takes a touch
-// in, and the frame of the gap between two neighbouring places; Pip's box under the line; a line of
+// and the stage's width, a row of things in slots kept for its room, a line of posts beside Pip's
+// box with its posts on their places and the box under them; the side of a thing on a place, and
+// of a post's picture; a queue's names under their pictures; which places carry their number,
+// and how far from it, a queue's none; the target each place takes a touch in, and the frame of the gap between two neighbouring places; Pip's box under the line; a line of
 // gears, a gear on each place and the panel of ways under them, as gears.ts lays them; the path
 // along the line from one place to another, and the outline round a run of places; a jumper's hop;
 // and the camera's framing of parts, with its scale between the stage and the screen. A row whose end
@@ -19,7 +19,7 @@ import { type GearSize, gearsLayout, type WaysLaid } from "./gears.js";
 import { labelOff, thingSize } from "./thing.js";
 import { NAME, NAME_AFTER, NAME_GAP, untoldCell } from "./words.js";
 
-export { holdsThings, lettered } from "../../kinds/line/parts.js";
+export { drawnAsPosts, holdsThings, lettered } from "../../kinds/line/parts.js";
 export {
   type Box,
   boxAround,
@@ -63,6 +63,10 @@ export interface Layout {
   readonly labelled: readonly boolean[];
   /** How far a thing reaches out from its place, half its side: posts, the jumper and targets stand past it. */
   readonly out: number;
+  /** The side of a post's picture, standing on its place; 0 where a post is a bare post. */
+  readonly picture: number;
+  /** How far a post reaches out from its place's thing, its picture or its bare length. */
+  readonly post: number;
   /** How far under its places a row of things draws its line, a hairline; 0 on every other line. */
   readonly under: number;
   /**
@@ -120,6 +124,11 @@ export const OUT = 44;
 export const IN = 20;
 /** A post's length, the jumper's radius and how far out from the line it stands. */
 export const POST = 30;
+/**
+ * A post's picture: its greatest side, and its least; the room it keeps from its neighbours', and
+ * its share of a round ring's radius; and how far it stands off its place, as a bare post does.
+ */
+export const POST_PICTURE = { most: 44, least: 16, room: 6, ring: 0.5, off: 2 } as const;
 export const JUMPER = { radius: 11, lift: 16 } as const;
 /** The size of the numbers of places, and the room a digit takes at it. */
 export const LABEL = 12;
@@ -255,14 +264,21 @@ export const named = (line: Line): boolean =>
 
 /**
  * Where the line lies on a stage of a width, in CSS pixels. `raised` keeps room out from a row or a
- * ring of things for posts, a cut's stroke and the jumper, where the scene plays them or has posts.
+ * ring of things for posts, a cut's stroke and the jumper, where the scene plays them or has posts;
+ * `posts` lays a line of things as posts, where its scene is drawn so, `drawnAsPosts`.
  */
-export function layout(line: Line, width: number, raised = line.posts.length > 0): Layout {
+export function layout(
+  line: Line,
+  width: number,
+  raised = line.posts.length > 0,
+  posts = false,
+): Layout {
   if (line.gears !== null && !line.closed) return gearLine(line, width);
   const shape = shapeOf(line);
   const n = line.places;
   const number = (i: number) => line.first + i;
-  const holds = holdsThings(line);
+  // A line of posts whose things are Pip's box alone is laid as posts, its box under it.
+  const holds = holdsThings(line) && !posts;
   // An open line is laid for its room, so a line that grows into it keeps each place where it was.
   const slots = Math.max(n, line.room);
   let spots: Spot[];
@@ -384,6 +400,7 @@ export function layout(line: Line, width: number, raised = line.posts.length > 0
   // The numbers of a ring lie inside it, where the room between them is less.
   const inner = shape === "round" && radius > 0 ? (pitch * (radius - numberOff)) / radius : pitch;
   const box = line.box.length > 0 ? boxOf(line, width, height) : undefined;
+  const picture = line.post === null ? 0 : postPicture(pitch, radius);
   return {
     shape,
     width,
@@ -399,6 +416,8 @@ export function layout(line: Line, width: number, raised = line.posts.length > 0
         ? labels(line, inner, labelRoom(line, shape))
         : Array.from({ length: n }, () => false),
     out: side / 2,
+    picture,
+    post: picture > 0 ? POST_PICTURE.off + picture : POST,
     under,
     ...(letters === undefined ? {} : { letters }),
     ...(names === undefined ? {} : { names }),
@@ -429,10 +448,23 @@ function gearLine(line: Line, width: number): Layout {
     numberOff: size.outer + 4 + LABEL / 2,
     labelled: centres.map(() => !lettered),
     out: size.outer,
+    picture: 0,
+    post: POST,
     under: 0,
     gear: size,
     ways: laid.ways,
   };
+}
+
+/**
+ * The side of a post's picture on a line whose neighbouring places lie a pitch apart, on a round
+ * ring of a radius: as large as its room beside its neighbours', at most half the ring's radius,
+ * between the least and the greatest side.
+ */
+export function postPicture(pitch: number, radius = 0): number {
+  const room = pitch - POST_PICTURE.room;
+  const ring = radius > 0 ? radius * POST_PICTURE.ring : Number.POSITIVE_INFINITY;
+  return Math.max(POST_PICTURE.least, Math.min(POST_PICTURE.most, room, ring));
 }
 
 /**
@@ -657,11 +689,20 @@ export function frameBetween(a: Point, b: Point, thing: number): Frame {
   return turnedFrame(add(a, d, 0.5), unit(d), Math.max(GAP_LEAST, length(d) - thing), thing);
 }
 
-/** The frame of the gap between a place and the next, by the first's index, round a ring past the last. */
+/**
+ * The frame of the gap between a place and the next, by the first's index, round a ring past the
+ * last: on a line of things between the things, on a line of posts between the posts — as high as
+ * a post, out from the line, and along it the room between their pictures, at least `GAP_LEAST`.
+ */
 export function gapFrame(l: Layout, index: number): Frame {
-  const a = (l.spots[index] as Spot).at;
-  const b = (l.spots[(index + 1) % l.spots.length] as Spot).at;
-  return frameBetween(a, b, l.thing);
+  const a = l.spots[index] as Spot;
+  const b = l.spots[(index + 1) % l.spots.length] as Spot;
+  if (l.thing > 0) return frameBetween(a.at, b.at, l.thing);
+  const d = sub(b.at, a.at);
+  const normal = unit(add(a.normal, b.normal));
+  const mid = add(add(a.at, d, 0.5), normal, l.post / 2);
+  const along = Math.max(GAP_LEAST, length(d) - Math.max(l.picture, 8));
+  return turnedFrame(mid, unit(d), along, l.post);
 }
 
 /** A rectangle with rounded corners, as an SVG path's data. */

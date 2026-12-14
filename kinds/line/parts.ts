@@ -37,16 +37,39 @@ export const gapId = (gap: readonly [number, number]): string => `${gap[0]}-${ga
 /** Whether a line's places hold things: it names things, or what its places hold. */
 export const holdsThings = (line: Line): boolean => line.things.size > 0 || line.holds !== null;
 
+/**
+ * Whether a scene's line of things is drawn as posts — a fence, a row of flags —, not as a row of
+ * things: it gives posts and no thing on its places, its things those of Pip's box alone, and the
+ * scene puts none on a place. Its gaps between neighbouring places are parts all the same, as a
+ * line of things has them.
+ */
+export const drawnAsPosts = (scene: Scene): boolean =>
+  scene.line.holds === null &&
+  scene.line.posts.length > 0 &&
+  !scene.operations.some(({ op }) => op.name === "fill");
+
 /** Whether a thing of the line has a letter a notebook writes it by. */
 export const lettered = (line: Line): boolean =>
   [...line.things.values()].some((thing) => thing.letter !== undefined);
 
-/** Whether the line is drawn as a row of things side by side: open, not upright, with no gears. */
-const rowOfThings = (line: Line): boolean =>
-  !line.closed && !line.vertical && line.gears === null && holdsThings(line);
+/**
+ * Whether the line is drawn as a row of things side by side: open, not upright, with no gears, and
+ * not drawn as posts.
+ */
+const rowOfThings = (scene: Scene): boolean => {
+  const line = scene.line;
+  return (
+    !line.closed &&
+    !line.vertical &&
+    line.gears === null &&
+    holdsThings(line) &&
+    !drawnAsPosts(scene)
+  );
+};
 
 /** Whether a row of things writes a notebook's letters under its numbers. */
-const hasLetters = (line: Line): boolean => rowOfThings(line) && (line.notebook || lettered(line));
+const hasLetters = (scene: Scene): boolean =>
+  rowOfThings(scene) && (scene.line.notebook || lettered(scene.line));
 
 /** The operations a row may play and still hide its end: a place filled, a thing chosen, a part supposed. */
 const growing = new Set(["fill", "choose", "suppose"]);
@@ -59,7 +82,7 @@ const growing = new Set(["fill", "choose", "suppose"]);
 function hidesEnd(scene: Scene): boolean {
   const line = scene.line;
   return (
-    rowOfThings(line) &&
+    rowOfThings(scene) &&
     line.posts.length === 0 &&
     line.clues.length === 0 &&
     line.story.length === 0 &&
@@ -94,7 +117,7 @@ export function hiddenFrom(scene: Scene, hidden: readonly string[]): number | nu
 
 /** Whether a step's hidden parts hide the row of a notebook's letters, where the scene writes one. */
 export function lettersHidden(scene: Scene, hidden: readonly string[]): boolean {
-  return hasLetters(scene.line) && hidden.includes(LETTERS);
+  return hasLetters(scene) && hidden.includes(LETTERS);
 }
 
 /**
@@ -144,7 +167,7 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
       all.push({ id: gapId([a, b]), of: "gap", places: [a, b] });
     }
   }
-  if (hasLetters(line) && !lettersHidden(scene, hidden)) all.push({ id: LETTERS, of: "letters" });
+  if (hasLetters(scene) && !lettersHidden(scene, hidden)) all.push({ id: LETTERS, of: "letters" });
   if (scene.operations.some(({ op }) => op.name === "jump"))
     all.push({ id: "jumper", of: "jumper" });
   if (line.box.length > 0 && !gears) {

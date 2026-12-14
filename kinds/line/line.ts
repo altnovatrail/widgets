@@ -6,12 +6,14 @@
 // count of gaps times the spacing, in the statement's own unit — metres, steps, minutes. The things
 // the places hold and Pip's box are the line's too, read by things.ts, and so are the clues that
 // place names on them, read by clues.ts, the story that changes their queue, read by story.ts, and
-// the gears that stand on them, read by gears.ts.
+// the gears that stand on them, read by gears.ts; and how the line looks, which no rule reads, by
+// look.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { type Clue, type Frame, readClues } from "./clues.js";
 import { type Gears, readGears } from "./gears.js";
+import { type LineLook, lookMembers, readLineLook } from "./look.js";
 import { type Change, readStory } from "./story.js";
 import { readThings, type Things } from "./things.js";
 
@@ -24,7 +26,7 @@ export const maxNumber = 10_000;
 /** The greatest spacing between two neighbouring places. */
 export const maxSpacing = 10_000;
 
-export interface Line extends Things {
+export interface Line extends Things, LineLook {
   /** The count of places. */
   readonly places: number;
   /** The number of the first place; each next place has the next number. */
@@ -167,7 +169,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     ["places"],
     [
       ...["first", "spacing", "vertical", "closed", "sides", "posts", "things", "holds", "box"],
-      ...["room", "notebook", "clues", "story", "gears"],
+      ...["room", "notebook", "clues", "story", "gears", ...lookMembers],
     ],
   );
   if (o === undefined) {
@@ -208,7 +210,8 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     return undefined;
   }
   const things = readThings(o, { places, closed, most: maxPlaces }, path, errors);
-  if (things === undefined) {
+  const look = readLineLook(o, path, errors);
+  if (things === undefined || look === undefined) {
     return undefined;
   }
   const bare: Frame = { places, first, closed, ...things };
@@ -233,6 +236,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     story: [],
     gears: null,
     ...things,
+    ...look,
   };
   const posts =
     o.posts === undefined ? [] : readPlaces(line, o.posts, pointer(path, "posts"), errors);

@@ -1,0 +1,110 @@
+{
+  "description": "The fork of the lesson of posts and gaps: five posts round a round flowerbed, places 1 to 5 of a ring, 3 metres apart, no rail drawn, \"3 m\" over the gap 1-2 and no counter on the bar; Pip's box of the numbers 5, 12, 15 and 18, which the step after the fork taps as a mark. Each option supposes how many rails go round, laid from post 1 forward: 4 leaves the gap 5-1 bare, 5 closes the ring, 6 lays the gap 1-2 twice. A scene with a supposition has no goal.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "spacing": 3,
+      "closed": true,
+      "posts": [1, 2, 3, 4, 5],
+      "things": {
+        "n5": {
+          "card": 5
+        },
+        "n12": {
+          "card": 12
+        },
+        "n15": {
+          "card": 15
+        },
+        "n18": {
+          "card": 18
+        }
+      },
+      "box": ["n5", "n12", "n15", "n18"],
+      "shown": [],
+      "unit": "m",
+      "rails": false
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2, 3, 4, 5],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "gaps": 4
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5],
+          "supposed": {
+            "gaps": 4
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "gaps": 5
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5],
+          "supposed": {
+            "gaps": 5
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "gaps": 6
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5],
+          "supposed": {
+            "gaps": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "gaps": 0
+          }
+        },
+        "refused": "no-rails"
+      },
+      {
+        "move": {
+          "suppose": {
+            "part": ["n5"]
+          }
+        },
+        "refused": "no-rails"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -6,9 +6,10 @@
 // ways and the ways supposed, the jumps' buttons and the button of leaving a queue; the learner's
 // taps, strokes and keys as moves; and the marks of the tutor, a lesson's step and the solver, with
 // the posts or the gaps counted, the copies and the answer of a row's rule, the answer and a step
-// of a queue, and the answer of gears. What lies where and what a touch means is worked out in
-// layout.ts, picture.ts, thing.ts, gesture.ts, change.ts, turn.ts, gears.ts, showing.ts, rule.ts,
-// letters.ts, suppose.ts, told.ts and chain.ts; this module lays it and listens. The only motion is the
+// of a queue, and the answer of gears; a post's picture, the rails supposed and the spacing's
+// unit. What lies where and what a touch means is worked out in layout.ts, picture.ts, thing.ts,
+// gesture.ts, change.ts, turn.ts, gears.ts, showing.ts, rule.ts, letters.ts, suppose.ts, told.ts,
+// chain.ts and posts.ts; this module lays it and listens. The only motion is the
 // jumper's hop, frame by frame while it runs.
 
 import type { Way } from "../../kinds/line/gears.js";
@@ -40,7 +41,6 @@ import {
   type Box,
   band,
   beside,
-  between,
   type Fit,
   type View as Framed,
   firstPlaces,
@@ -56,7 +56,6 @@ import {
   nameOf,
   onScreen,
   onStage,
-  POST,
   type Point,
   perch,
   roundedBox,
@@ -78,6 +77,7 @@ import {
   raised,
   stageParts,
 } from "./picture.js";
+import { postsLaid } from "./posts.js";
 import { answerOf, type Copy, copiesOf, ruleGoal, ruleLaid } from "./rule.js";
 import { attributes, type Drawn } from "./shapes.js";
 import {
@@ -439,7 +439,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #layoutAt(width: number): Layout {
     const shown = this.#shown as Picture;
     const whole = (this.#view as View<Scene, State, Move>).scene.line;
-    return firstPlaces(layout(whole, width, raised(shown)), shown.line.places);
+    return firstPlaces(layout(whole, width, raised(shown), shown.posted), shown.line.places);
   }
 
   #width(): number {
@@ -585,7 +585,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       }
       return chip;
     });
-    if (line.spacing !== 1) {
+    // A spacing written with its unit over the first gap is not said again on the bar.
+    if (line.spacing !== 1 && line.unit === null) {
       const chip = this.#doc.createElement("span");
       chip.className = "spacing";
       chip.textContent = `${said.spacing}: ${line.spacing}`;
@@ -719,10 +720,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       );
     }
     out.push(this.#el("path", l.under > 0 ? "track hair" : "track", { d: track(l) }));
-    for (const gap of shown.gaps) {
-      const d = between(l, at(gap[0]), at(gap[1]));
-      out.push(this.#el("path", "gap", { d }));
-    }
+    const posts = postsLaid(shown, l);
+    for (const d of posts.rails) out.push(this.#el("path", "gap", { d }));
+    for (const d of posts.supposed) out.push(this.#el("path", "gap supposed", { d }));
     for (const mark of laid) {
       if ("band" in mark) out.push(this.#el("path", `mark-band ${mark.kind}`, { d: mark.band }));
     }
@@ -784,11 +784,18 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         );
       }
     }
-    for (const place of shown.posts) {
-      const spot = l.spots[at(place)];
-      if (spot === undefined) continue;
-      out.push(this.#line("post", beside(spot, 2 + l.out), beside(spot, POST + l.out)));
+    const look = line.post;
+    for (const laid of posts.posts) {
+      if ("from" in laid) {
+        out.push(this.#line("post", laid.from, laid.to));
+      } else if (look !== null) {
+        const g = this.#el("g", "thing post-picture", { transform: placed(laid.at, laid.side) });
+        g.append(...thingFigures({ picture: look }).map((drawn) => this.#figure(drawn)));
+        out.push(g);
+      }
     }
+    for (const ring of posts.rings) out.push(this.#circle("break", ring.at, ring.r));
+    if (posts.unit !== undefined) out.push(this.#text("unit", posts.unit.at, posts.unit.text));
     out.push(...this.#box(shown, l));
     for (const shows of rule.things) {
       out.push(this.#el("path", "answer-ground", { d: shows.ground }));
