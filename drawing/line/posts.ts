@@ -4,7 +4,7 @@
 // twice, or round the last post of an open line, past which a rail has no post to go to; and the
 // spacing with its unit, written over the gap between the first two places.
 
-import { beside, between, LABEL, type Layout, midway, type Point } from "./layout.js";
+import { beside, between, LABEL, type Layout, midway, type Point, UNIT_OFF } from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
 import { BREAK_OUT } from "./suppose.js";
 
@@ -68,6 +68,3 @@ export function postsLaid(shown: Picture, l: Layout): PostsLaid {
         };
   return { posts, rails, supposed, rings, ...(unit === undefined ? {} : { unit }) };
 }
-
-/** How far the spacing and its unit lie out past the posts' tops. */
-export const UNIT_OFF = 10;

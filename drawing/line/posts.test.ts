@@ -15,12 +15,17 @@ import {
   layout,
   POST,
   POST_PICTURE,
+  POSTS_RING,
   placeBox,
   postPicture,
+  postsRadius,
+  RADIUS,
+  RING_MARGIN,
   TARGET,
+  UNIT_OFF,
 } from "./layout.ts";
-import { picture, placeLabel, raised, stageParts } from "./picture.ts";
-import { GAP_RING, gapRing, postsLaid, UNIT_OFF } from "./posts.ts";
+import { picture, placeLabel, raised, stageParts, stillPosts } from "./picture.ts";
+import { GAP_RING, gapRing, postsLaid } from "./posts.ts";
 import { BREAK_OUT } from "./suppose.ts";
 
 /** A phone of 390 CSS px lays the widget 298 wide on its sheet; an iPad's sheet, 630. */
@@ -49,7 +54,7 @@ const played = (scene: Scene, moves: readonly unknown[]): State =>
   }, kind.start(scene));
 const laid = (scene: Scene, width: number, state = kind.start(scene)) => {
   const shown = picture(scene, state);
-  const l = layout(scene.line, width, raised(shown), shown.posted);
+  const l = layout(scene.line, width, raised(shown), shown.posted, stillPosts(shown));
   return { shown, l, posts: postsLaid(shown, l) };
 };
 
@@ -256,5 +261,83 @@ describe("the spacing's unit and the counters", () => {
     });
     if (!some.ok) throw new Error("the line is read");
     expect(laid(some.scene, IPAD_SHEET).shown.counters).toEqual([{ name: "gaps", value: 1 }]);
+  });
+});
+
+describe("a ring of posts", () => {
+  test("is 108 across on a phone's sheet and 184 on an iPad's, the brief's, Pip's box under it", () => {
+    const fork = vector("line-lesson-posts-fork");
+    const phone = laid(fork, PHONE_SHEET);
+    const ipad = laid(fork, IPAD_SHEET);
+    expect(2 * phone.l.radius).toBe(108);
+    expect(2 * ipad.l.radius).toBe(184);
+    // Each post, a bare one's ends or a picture's square, within the stage and above the box, the
+    // unit under the stage's top: so the panel is no taller than they need.
+    const within = (
+      l: { width: number; height: number; box?: { rule: { y: number } } },
+      posts: ReturnType<typeof postsLaid>,
+    ) => {
+      const bottom = l.box?.rule.y ?? l.height;
+      for (const post of posts.posts) {
+        const [lo, hi] =
+          "from" in post
+            ? [post.from, post.to].reduce(
+                ([a, b], p) => [
+                  { x: Math.min(a.x, p.x), y: Math.min(a.y, p.y) },
+                  { x: Math.max(b.x, p.x), y: Math.max(b.y, p.y) },
+                ],
+                [post.from, post.from],
+              )
+            : [
+                { x: post.at.x - post.side / 2, y: post.at.y - post.side / 2 },
+                { x: post.at.x + post.side / 2, y: post.at.y + post.side / 2 },
+              ];
+        expect(lo.x).toBeGreaterThan(0);
+        expect(lo.y).toBeGreaterThan(0);
+        expect(hi.x).toBeLessThan(l.width);
+        expect(hi.y).toBeLessThan(bottom);
+      }
+      if (posts.unit !== undefined) expect(posts.unit.at.y - LABEL / 2).toBeGreaterThan(0);
+    };
+    for (const { l, posts } of [phone, ipad]) within(l, posts);
+    expect(ipad.l.height).toBeLessThan(360);
+    expect(phone.l.height).toBeLessThan(280);
+    // A ring of rocks, with no box, at the same sizes, each rock in the stage.
+    for (const width of [PHONE_SHEET, IPAD_SHEET]) {
+      const rocks = laid(vector("posts-rocks-ring-hops"), width);
+      expect(rocks.l.radius).toBe(laid(fork, width).l.radius);
+      within(rocks.l, rocks.posts);
+    }
+  });
+
+  test("keeps every ring's size and room where the scene plays a post, a cut or a jump", () => {
+    const every = vector("ring-every");
+    const { l } = laid(every, PHONE_SHEET);
+    expect(l.radius).toBe(PHONE_SHEET / 2 - RING_MARGIN);
+    expect(l.centre.y).toBe(RING_MARGIN + l.radius);
+  });
+
+  test("grows with the width along a line, held beyond the phone's and the iPad's, with no step", () => {
+    const fork = vector("line-lesson-posts-fork");
+    // Along the brief's line, or below a phone's sheet along the room beside the stage's sides.
+    const slope = (POSTS_RING.most - POSTS_RING.least) / (POSTS_RING.wide - POSTS_RING.narrow);
+    const step = (width: number) => (width <= 2 * (POSTS_RING.least + RING_MARGIN) ? 0.5 : slope);
+    let was = laid(fork, 200).l;
+    for (let width = 201; width <= 1200; width++) {
+      const l = laid(fork, width).l;
+      expect(l.radius - was.radius, `at ${width}`).toBeGreaterThanOrEqual(-1e-9);
+      expect(l.radius - was.radius, `at ${width}`).toBeLessThanOrEqual(step(width) + 1e-9);
+      expect(Math.abs(l.centre.y - was.centre.y), `at ${width}`).toBeLessThanOrEqual(1);
+      was = l;
+    }
+    expect(postsRadius(1200, 5)).toBe(POSTS_RING.most);
+    expect(postsRadius(POSTS_RING.narrow, 5)).toBe(POSTS_RING.least);
+  });
+
+  test("keeps its neighbours a target apart where many posts stand, within every ring's room", () => {
+    expect(2 * postsRadius(390, 34) * Math.sin(Math.PI / 34)).toBeCloseTo(TARGET, 6);
+    expect(postsRadius(PHONE_SHEET, 24)).toBe(PHONE_SHEET / 2 - RING_MARGIN);
+    expect(postsRadius(5000, 101)).toBe(RADIUS);
+    expect(postsRadius(100, 5)).toBe(0);
   });
 });

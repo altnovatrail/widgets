@@ -76,6 +76,7 @@ import {
   placeLabel,
   raised,
   stageParts,
+  stillPosts,
 } from "./picture.js";
 import { postsLaid } from "./posts.js";
 import { answerOf, type Copy, copiesOf, ruleGoal, ruleLaid } from "./rule.js";
@@ -439,7 +440,10 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #layoutAt(width: number): Layout {
     const shown = this.#shown as Picture;
     const whole = (this.#view as View<Scene, State, Move>).scene.line;
-    return firstPlaces(layout(whole, width, raised(shown), shown.posted), shown.line.places);
+    return firstPlaces(
+      layout(whole, width, raised(shown), shown.posted, stillPosts(shown)),
+      shown.line.places,
+    );
   }
 
   #width(): number {

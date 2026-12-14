@@ -270,6 +270,13 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
 }
 
 /**
+ * Whether a line drawn as posts plays no post, cut or jump, so that nothing but its posts and their
+ * unit stands out past its places: a ring of them is laid at `POSTS_RING`'s size.
+ */
+export const stillPosts = (shown: Picture): boolean =>
+  shown.posted && !shown.post && !shown.cut && shown.jumper === undefined;
+
+/**
  * Whether the stage keeps room out from a line of things for posts, a cut's stroke and the
  * jumper: where the scene plays any of them, or has posts.
  */

@@ -104,6 +104,15 @@ export const FIGURE_HEIGHT = 300;
 /** The least side of a pointer's target that WCAG 2.2 asks, in CSS pixels. */
 export const TARGET = 24;
 /**
+ * A round ring of posts that plays no post, cut or jump, as the lesson of posts and gaps sizes it
+ * beside Pip's box: its radius on a phone's sheet, `narrow`, and on an iPad's, `wide`, along a line
+ * between them and held beyond, so that no width steps; and the room it keeps past its posts' tops
+ * from the stage's edges.
+ */
+export const POSTS_RING = { narrow: 298, least: 54, wide: 630, most: 92, edge: 6 } as const;
+/** How far the spacing and its unit lie out past the posts' tops. */
+export const UNIT_OFF = 10;
+/**
  * A row of things: its widest slot, how far its slots keep from the stage's sides, the room above
  * its things for the marks' rings — or for posts, a cut's stroke and the jumper where the scene
  * plays them —, and how far under its things the hairline lies.
@@ -265,13 +274,15 @@ export const named = (line: Line): boolean =>
 /**
  * Where the line lies on a stage of a width, in CSS pixels. `raised` keeps room out from a row or a
  * ring of things for posts, a cut's stroke and the jumper, where the scene plays them or has posts;
- * `posts` lays a line of things as posts, where its scene is drawn so, `drawnAsPosts`.
+ * `posts` lays a line of things as posts, where its scene is drawn so, `drawnAsPosts`; `still` lays
+ * such a line round a ring at `POSTS_RING`'s size, where the scene plays no post, cut or jump.
  */
 export function layout(
   line: Line,
   width: number,
   raised = line.posts.length > 0,
   posts = false,
+  still = false,
 ): Layout {
   if (line.gears !== null && !line.closed) return gearLine(line, width);
   const shape = shapeOf(line);
@@ -333,6 +344,14 @@ export function layout(
     }));
     height = (slots - 1) * s + 2 * MARGIN;
     centre = { x, y: height / 2 };
+  } else if (shape === "round" && posts && still) {
+    // Above the ring its posts' reach and the unit over them, under it the reach: no hop or cut.
+    radius = postsRadius(width, n);
+    const reach = postReach(line, ringPitch(radius, n), radius);
+    const top = reach + (line.unit === null ? 0 : UNIT_OFF + LABEL) + POSTS_RING.edge;
+    centre = { x: width / 2, y: top + radius };
+    spots = ringSpots(centre, radius, n, number);
+    height = top + 2 * radius + reach + POSTS_RING.edge;
   } else if (shape === "round") {
     radius = Math.max(0, Math.min(RADIUS, width / 2 - RING_MARGIN));
     let margin = RING_MARGIN;
@@ -344,11 +363,7 @@ export function layout(
       if (!raised) margin = thing / 2 + ABOVE;
     }
     centre = { x: width / 2, y: margin + radius };
-    spots = Array.from({ length: n }, (_, i) => {
-      const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
-      const normal = { x: Math.cos(a), y: Math.sin(a) };
-      return { number: number(i), at: add(centre, normal, radius), normal };
-    });
+    spots = ringSpots(centre, radius, n, number);
     height = 2 * (margin + radius);
   } else {
     const sides = line.sides as readonly number[];
@@ -455,6 +470,41 @@ function gearLine(line: Line, width: number): Layout {
     ways: laid.ways,
   };
 }
+
+/** The places round a circle from the top, clockwise, each post standing out from the centre. */
+function ringSpots(
+  centre: Point,
+  radius: number,
+  n: number,
+  number: (i: number) => number,
+): Spot[] {
+  return Array.from({ length: n }, (_, i) => {
+    const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    const normal = { x: Math.cos(a), y: Math.sin(a) };
+    return { number: number(i), at: add(centre, normal, radius), normal };
+  });
+}
+
+/** How far apart neighbouring places of a round ring lie, along the chord; 0 for a lone place, as the layout measures it. */
+const ringPitch = (radius: number, n: number): number =>
+  n < 2 ? 0 : 2 * radius * Math.sin(Math.PI / n);
+
+/**
+ * The radius of a still ring of posts on a stage of a width: `POSTS_RING`'s, larger where its
+ * neighbouring places would lie closer than a target, and never past every ring's room beside the
+ * stage's sides, `RING_MARGIN`.
+ */
+export function postsRadius(width: number, places: number): number {
+  const { narrow, least, wide, most } = POSTS_RING;
+  const share = Math.min(1, Math.max(0, (width - narrow) / (wide - narrow)));
+  const sized = least + (most - least) * share;
+  const apart = places < 2 ? 0 : TARGET / (2 * Math.sin(Math.PI / places));
+  return Math.max(0, Math.min(RADIUS, width / 2 - RING_MARGIN, Math.max(sized, apart)));
+}
+
+/** How far a post reaches out from its place, its picture or its bare length. */
+const postReach = (line: Line, pitch: number, radius: number): number =>
+  line.post === null ? POST : POST_PICTURE.off + postPicture(pitch, radius);
 
 /**
  * The side of a post's picture on a line whose neighbouring places lie a pitch apart, on a round
