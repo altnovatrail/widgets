@@ -771,10 +771,11 @@ describe("a scene seen flat", () => {
     });
   });
 
-  test("lays the step, the paper, the cut, the figures, the tap, the strip, the card, the fill, the candidates, the count from an end and a piece laid over of the kind", () => {
+  test("lays the step, the paper, the path, the cut, the figures, the tap, the strip, the card, the fill, the candidates, the count from an end and a piece laid over of the kind", () => {
     expect(registry.operations.filter((op) => op.flat === true).map((op) => op.name)).toEqual([
       "step",
       "paper",
+      "path",
       "cut",
       "polyomino",
       "choose",
@@ -799,6 +800,37 @@ describe("a scene seen flat", () => {
       errors: [{ path: "/operations/paint", message: no("paint") }],
     });
     expect(valid({ ...painted, view: undefined })).toBe(true);
+  });
+
+  test("lays Pip's way beside no choice and no step, whose taps on a cell would be its step too", () => {
+    const valid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(cellsSchema(registry))
+      .compile({ $ref: schemaId(registry.version) });
+    const row = { rows: 1, cols: 3, things: { cat: { picture: "cat" } }, holds: { A3: "cat" } };
+    const way = { sheet: row, view: "flat", operations: { path: { from: "A1" } } };
+    expect(valid(way)).toBe(true);
+    expect(cellsKind(registry, 10).read(way).ok).toBe(true);
+    for (const [other, why] of [
+      ["choose", "a tap on a cell would choose its thing and step the path there"],
+      ["step", "a tap on a cell would step both the piece and the path there"],
+    ] as const) {
+      const both = {
+        ...way,
+        operations: { path: { from: "A1" }, [other]: other === "step" ? { cell: "A2" } : {} },
+      };
+      expect(valid(both), other).toBe(false);
+      expect(cellsKind(registry, 10).read(both)).toEqual({
+        ok: false,
+        errors: [
+          {
+            path: "/operations/path",
+            message: `the scene is seen flat and allows ${other} beside path: ${why}`,
+          },
+        ],
+      });
+      expect(valid({ ...both, view: undefined }), other).toBe(true);
+      expect(cellsKind(registry, 10).read({ ...both, view: undefined }).ok).toBe(true);
+    }
   });
 });
 

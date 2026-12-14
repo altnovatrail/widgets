@@ -1,0 +1,164 @@
+{
+  "description": "The second and third steps of the key of the lesson of positions, by spec's brief draft/lesson-positions/: the cupboard of positions-key, a sheet of 3 by 4 seen flat, with Pip's way drawn from the drum on A3 by a tap on a cell beside its last, the operation path laid flat. The goal asks the way to end on B3, one square down, the boat: its key is one step. The first sequence steps down to B3, which meets it, then left to the teddy bear on B2, which goes past it. The second holds what the way refuses on the panel: a jump to C3, a step back onto A3 it has been on, and a cell off the sheet.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "things": {
+        "football": {
+          "picture": "football"
+        },
+        "kite": {
+          "picture": "kite"
+        },
+        "drum": {
+          "picture": "drum"
+        },
+        "robot": {
+          "picture": "robot"
+        },
+        "car": {
+          "picture": "car"
+        },
+        "teddy-bear": {
+          "picture": "teddy-bear"
+        },
+        "boat": {
+          "picture": "boat"
+        },
+        "bell": {
+          "picture": "bell"
+        },
+        "yo-yo": {
+          "picture": "yo-yo"
+        },
+        "nesting-doll": {
+          "picture": "nesting-doll"
+        },
+        "rocket": {
+          "picture": "rocket"
+        },
+        "trumpet": {
+          "picture": "trumpet"
+        }
+      },
+      "holds": {
+        "A1": "football",
+        "A2": "kite",
+        "A3": "drum",
+        "A4": "robot",
+        "B1": "car",
+        "B2": "teddy-bear",
+        "B3": "boat",
+        "B4": "bell",
+        "C1": "yo-yo",
+        "C2": "nesting-doll",
+        "C3": "rocket",
+        "C4": "trumpet"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "path": {
+        "from": "A3"
+      }
+    },
+    "goal": {
+      "path_to": {
+        "cell": "B3"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "path": ["A3"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "path": {
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A3", "B3"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A3", "B3", "B2"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "path": {
+            "to": "C3"
+          }
+        },
+        "refused": "not-a-step"
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A3", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A3"
+          }
+        },
+        "refused": "visited"
+      },
+      {
+        "move": {
+          "path": {
+            "to": "Z9"
+          }
+        },
+        "refused": "no-cell"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "path": {
+            "to": "B3"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "path": ["A3", "B3"]
+      }
+    ]
+  }
+}

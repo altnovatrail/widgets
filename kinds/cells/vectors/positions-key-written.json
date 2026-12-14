@@ -1,0 +1,227 @@
+{
+  "description": "The fourth step of the key of the lesson of positions, by spec's brief draft/lesson-positions/: the cupboard and the strip to fill of positions-key, with the step's own goal, strip_end with the arrows the learner is to write, down then left. A state meets it where the arrows put are those, in order, and the figure has done every one; its key is the thing on the cell the walk of the arrows written lands on, the teddy bear, read off the scene with no search. The first sequence writes down and left and walks them to the goal. The second writes left then down, which lands on the teddy bear too, B2, and meets nothing, the way not the one the question gives.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "things": {
+        "football": {
+          "picture": "football"
+        },
+        "kite": {
+          "picture": "kite"
+        },
+        "drum": {
+          "picture": "drum"
+        },
+        "robot": {
+          "picture": "robot"
+        },
+        "car": {
+          "picture": "car"
+        },
+        "teddy-bear": {
+          "picture": "teddy-bear"
+        },
+        "boat": {
+          "picture": "boat"
+        },
+        "bell": {
+          "picture": "bell"
+        },
+        "yo-yo": {
+          "picture": "yo-yo"
+        },
+        "nesting-doll": {
+          "picture": "nesting-doll"
+        },
+        "rocket": {
+          "picture": "rocket"
+        },
+        "trumpet": {
+          "picture": "trumpet"
+        }
+      },
+      "holds": {
+        "A1": "football",
+        "A2": "kite",
+        "A3": "drum",
+        "A4": "robot",
+        "B1": "car",
+        "B2": "teddy-bear",
+        "B3": "boat",
+        "B4": "bell",
+        "C1": "yo-yo",
+        "C2": "nesting-doll",
+        "C3": "rocket",
+        "C4": "trumpet"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "A3",
+        "arrows": [null, null],
+        "box": ["up", "down", "left", "right"]
+      }
+    },
+    "goal": {
+      "strip_end": {
+        "written": ["down", "left"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0,
+      "strip_filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 1,
+              "arrow": "down"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 0,
+          "strip_filled": {
+            "1": "down"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 2,
+              "arrow": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 0,
+          "strip_filled": {
+            "1": "down",
+            "2": "left"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1,
+          "strip_filled": {
+            "1": "down",
+            "2": "left"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2,
+          "strip_filled": {
+            "1": "down",
+            "2": "left"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 1,
+              "arrow": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 0,
+          "strip_filled": {
+            "1": "left"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 2,
+              "arrow": "down"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 0,
+          "strip_filled": {
+            "1": "left",
+            "2": "down"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1,
+          "strip_filled": {
+            "1": "left",
+            "2": "down"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2,
+          "strip_filled": {
+            "1": "left",
+            "2": "down"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-teddy-bear"],
+    "asks": "parts",
+    "witness": {
+      "at": "B2",
+      "way": ["A3", "B3"]
+    }
+  }
+}

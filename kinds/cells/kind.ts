@@ -156,6 +156,13 @@ function check(registry: Registry): void {
       }
       pairs.add(pair);
     }
+    for (const other of op.flatApart ?? []) {
+      if (other.name === op.name || !registry.operations.some((o) => o.name === other.name)) {
+        throw new Error(
+          `the operation ${op.name} is apart on the flat panel from ${other.name}, no other of the kind`,
+        );
+      }
+    }
     for (const other of op.needs ?? []) {
       if (other.name === op.name || !registry.operations.some((o) => o.name === other.name)) {
         throw new Error(`the operation ${op.name} needs ${other.name}, no other of the kind`);
@@ -219,6 +226,12 @@ export function cellsKind(
         errors.push({
           path: at,
           message: `the scene is seen flat, and the flat panel lays no operation ${named}`,
+        });
+      }
+      for (const other of flat ? (op.flatApart ?? []).filter((o) => names.has(o.name)) : []) {
+        errors.push({
+          path: at,
+          message: `the scene is seen flat and allows ${other.name} beside ${named}: ${other.why}`,
         });
       }
       const apart = [

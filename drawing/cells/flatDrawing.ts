@@ -235,6 +235,8 @@ export class FlatDrawing
         ...l.figures.slice(0, l.ground).map((drawn) => this.figure(drawn)),
         ...shown.tints.map((drawn) => this.figure(drawn)),
         ...l.figures.slice(l.ground).map((drawn) => this.figure(drawn)),
+        // Pip's way lies on the cells and the walls, under the things it passes.
+        ...over.way.map((drawn) => this.figure(drawn)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         ...(box === null ? [] : [this.caption("flat-caption", box.caption, w.box)]),
         // A mark on the sheet lies under what the state lays, so no ring hides Pip's finger or a

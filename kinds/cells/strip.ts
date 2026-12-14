@@ -484,12 +484,56 @@ function arrowNamed(items: readonly Item[], arrow: number): string {
 }
 
 /**
- * The strip and the ID of the thing its figure lands on; neither where the strip's own parameters
- * fail, which refuses the scene with their errors alone.
+ * The strip and the ID of the thing its figure lands on, and on a strip to fill the arrows the goal
+ * asks written, by their items' places, the strip's walk theirs; neither where the strip's own
+ * parameters fail, which refuses the scene with their errors alone.
  */
 export type StripEndOptions =
-  | { readonly strip: StripOptions; readonly id: string }
+  | {
+      readonly strip: StripOptions;
+      readonly id: string;
+      readonly written?: ReadonlyMap<number, Direction>;
+    }
   | { readonly strip?: undefined };
+
+/**
+ * The arrows a goal asks written on a strip's empty ones, by their items' places from 1, or
+ * undefined with its errors: one for each empty arrow, in the strip's order, each of Pip's box.
+ */
+function readWritten(
+  options: StripOptions,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): ReadonlyMap<number, Direction> | undefined {
+  const at = pointer(path, "written");
+  if (options.box === undefined) {
+    errors.push({
+      path: at,
+      message: "arrows written on a strip to fill, and the strip gives every arrow",
+    });
+    return undefined;
+  }
+  const empty = options.items.flatMap((item, i) => (item === null ? [i + 1] : []));
+  const list = array(value, at, errors, 1);
+  if (list === undefined) return undefined;
+  if (list.length !== empty.length) {
+    errors.push({
+      path: at,
+      message: `${list.length} arrows written for the strip's ${empty.length} empty ones: one for each`,
+    });
+    return undefined;
+  }
+  const before = errors.length;
+  const written = new Map<number, Direction>();
+  list.forEach((item, i) => {
+    const arrow = arrowOf(item, pointer(at, i), errors);
+    if (arrow !== undefined && !options.box?.includes(arrow)) {
+      errors.push({ path: pointer(at, i), message: "an arrow of Pip's box" });
+    } else if (arrow !== undefined) written.set(empty[i] as number, arrow);
+  });
+  return errors.length > before ? undefined : written;
+}
 
 /**
  * The thing on the cell where the figure lands once it has done every arrow; the key is the thing's
@@ -501,22 +545,39 @@ export const stripEnd: Goal<StripEndOptions> = {
   name: "strip_end",
   schema: {
     description:
-      "The figure has done every arrow of the strip; the key is the part of the thing on the cell it lands on, thing-<id>. The scene allows the operation strip, whose figure can do every arrow and lands on a cell that holds a thing.",
+      "The figure has done every arrow of the strip; the key is the part of the thing on the cell it lands on, thing-<id>. The scene allows the operation strip, whose figure can do every arrow and lands on a cell that holds a thing. On a strip to fill, the arrows to be written name the walk.",
     type: "object",
+    properties: {
+      written: {
+        description:
+          "On a strip to fill, the arrows to be written on its empty ones, one for each in the strip's order, each an arrow of Pip's box: a state meets the goal where those arrows are put, in order, and the figure has done every one, and the key is the thing the walk of them lands on.",
+        type: "array",
+        items: direction("An arrow to be written."),
+        minItems: 1,
+      },
+    },
     unevaluatedProperties: false,
   },
   key: thingKey,
 
   read(value, sheet, path, errors, operations) {
     const before = errors.length;
-    object(value, path, errors, []);
+    const o = object(value, path, errors, [], ["written"]);
     if (!operations.has("strip")) {
       errors.push({ path, message: "the scene allows no operation strip, so no figure moves" });
     }
     if (errors.length > before) return undefined;
-    const options = operations.get("strip") as StripOptions | undefined;
-    if (options === undefined) return {};
-    if (toFill(options, path, errors)) return undefined;
+    const given = operations.get("strip") as StripOptions | undefined;
+    if (given === undefined) return {};
+    const written =
+      o?.written === undefined ? undefined : readWritten(given, o.written, path, errors);
+    if (o?.written !== undefined && written === undefined) return undefined;
+    if (written === undefined && toFill(given, path, errors)) return undefined;
+    const filled =
+      written === undefined
+        ? undefined
+        : stripWalk(sheet, given, { [STRIP_FILLED]: Object.fromEntries(written) });
+    const options = filled === undefined ? given : { ...given, ...filled };
     const end = options.way[options.way.length - 1] as number;
     if (options.blocked !== undefined) {
       const blocked = {
@@ -539,15 +600,17 @@ export const stripEnd: Goal<StripEndOptions> = {
       });
       return undefined;
     }
-    return { strip: options, id };
+    return { strip: options, id, ...(written === undefined ? {} : { written }) };
   },
 
   // A strip only shown is done by no move, so no state of it meets the goal: one from outside
-  // that names the strip's end is not the scene's.
+  // that names the strip's end is not the scene's. On a strip to fill, the arrows put are those
+  // the goal asks, so the walk done is its own.
   meets: (_sheet, goal, state) =>
     goal.strip !== undefined &&
     !goal.strip.shown &&
-    placeOn(goal.strip, state) === goal.strip.arrows.length,
+    placeOn(goal.strip, state) === goal.strip.arrows.length &&
+    (goal.written === undefined || sameArrows(stripFilled(goal.strip, state), goal.written)),
 
   asks: (sheet, goal) => {
     // A scene whose strip fails is refused, so the core never asks it.
@@ -563,6 +626,10 @@ export const stripEnd: Goal<StripEndOptions> = {
     };
   },
 };
+
+/** Whether two fills of a strip put the same arrows on the same places. */
+const sameArrows = (a: ReadonlyMap<number, Direction>, b: ReadonlyMap<number, Direction>) =>
+  a.size === b.size && [...a].every(([at, arrow]) => b.get(at) === arrow);
 
 /**
  * The strip and the ID of the thing it is to land on; no strip where the strip's own parameters

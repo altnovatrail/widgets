@@ -443,6 +443,21 @@ body {
   fill: var(--muted);
   font-weight: 600;
 }
+/* Pip's way: a band from cell to cell, the learner's own blue, faint enough that the things it
+   passes show through, and a dot where it starts. */
+.flat-way {
+  fill: none;
+  stroke: var(--blue);
+  stroke-opacity: 0.4;
+  stroke-width: 8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.flat-way-start {
+  fill: var(--blue);
+  pointer-events: none;
+}
 .flat-figure .finger {
   fill: var(--thing-skin);
   stroke: var(--finger-edge);

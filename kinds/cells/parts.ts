@@ -12,6 +12,7 @@ import { cut } from "./cut.js";
 import type { Scene } from "./kind.js";
 import { LAY_ON } from "./lay.js";
 import { optionPart } from "./options.js";
+import type { PathOptions } from "./path.js";
 import type { Start } from "./piece.js";
 import { bareCells, formKey, forms, type PolyominoOptions, type Square } from "./polyomino.js";
 import { figurePart } from "./set.js";
@@ -157,7 +158,8 @@ function everyOptionSets(scene: Scene, name: string): boolean {
 }
 
 /**
- * The walkers' parts at the scene's start: the strip's figure, "figure"; the piece that steps,
+ * The walkers' parts at the scene's start: the strip's figure, "figure", or Pip's finger at the
+ * start of his way, the path's; the piece that steps,
  * "figure", or "step" beside a strip's figure; and the figures of the options' strips, one for
  * each cell they start from but one where a walker of the scene's own stands — "figure" where the
  * scene has none and every option starts on one cell, else "figure-<id>" of the first option that
@@ -171,6 +173,11 @@ function walkers(scene: Scene): readonly string[] {
   if (strip !== undefined) {
     found.push(FIGURE_PART);
     taken.add(strip.from);
+  }
+  const way = optionsOf(scene, "path") as PathOptions | undefined;
+  if (way !== undefined) {
+    found.push(FIGURE_PART);
+    taken.add(way.from);
   }
   if (step !== undefined) {
     found.push(strip === undefined ? FIGURE_PART : STEP_PART);

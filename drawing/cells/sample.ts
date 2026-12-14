@@ -65,6 +65,7 @@ export const SAMPLE: readonly string[] = [
   "polyomino-grid-56-d5-3.json",
   "positions-fork.json",
   "positions-key.json",
+  "positions-key-way.json",
   "positions-riddle.json",
   "rectangle-grid-56-d5-1.json",
   "rows-and-columns-fork.json",
@@ -113,13 +114,13 @@ export const FLAT_ALONE: Laid = {
 };
 
 /**
- * What both drawings lay: the piece that steps, paper, the figures of a polyomino and a cut, and of
+ * What both drawings lay: the piece that steps, Pip's way, paper, the figures of a polyomino and a cut, and of
  * a sheet its size, its holes, its walls, the doors of its rooms, its cells' marks — of which the
  * flat panel lays the paint alone, a tile — and the marks of its nodes and sides, whose signs the
  * flat panel alone draws.
  */
 const BOTH: Laid = {
-  operations: ["step", "paper", "polyomino", "cut"],
+  operations: ["step", "path", "paper", "polyomino", "cut"],
   members: ["rows", "cols", "holes", "walls", "doors", "marks", "node_marks", "side_marks"],
 };
 
@@ -148,7 +149,7 @@ export const FLAT_OPTIONS: readonly string[] = ["strip", "polyomino", "cut"];
 export const UNHANDLED: readonly string[] = [];
 
 /** The operations whose move a tap on a cell of the flat panel makes before a piece's lay. */
-const CELL_TAPS: readonly string[] = ["choose", "step", "fill"];
+const CELL_TAPS: readonly string[] = ["choose", "step", "fill", "path"];
 
 /** Whether a scene is seen flat, and so lies on the flat panel. */
 export const isFlat = (scene: unknown): boolean => members(scene).view === "flat";
@@ -269,6 +270,11 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
       // step it chooses no cell to fill.
       !(operations.includes("polyomino") && operations.some((name) => CELL_TAPS.includes(name))) &&
       !(operations.includes("fill") && operations.includes("step")) &&
+      // Pip's finger at the end of his way is the panel's one walker, and a cell's tap its step.
+      !(
+        operations.includes("path") &&
+        operations.some((name) => ["strip", "fill", "count_from", "card"].includes(name))
+      ) &&
       // The "?" small in its corner and a count's number take the same corner of a cell.
       !(operations.includes("fill") && operations.includes("count_from")) &&
       // A tap near a side cuts it wherever the scene allows a cut, so beside a cell's own tap the

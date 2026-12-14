@@ -31,7 +31,7 @@ import type { Mark } from "../solver.js";
 import { type FlatLayout, RING } from "./flat.js";
 import { MIRROR_PART, mirrorMove, TURN_PART, turnMove } from "./flatCard.js";
 import { sidesAt } from "./flatCuts.js";
-import { stepOf } from "./flatFigure.js";
+import { pathOptionsOf, stepOf } from "./flatFigure.js";
 import { foldTapped, linesAt, paperAt, punchable, punchTapped } from "./flatPaper.js";
 import { chosenRing, type Held, type PiecesAt, pieceTapped, placeTapped } from "./flatPieces.js";
 import { boxThingPart, fillOf } from "./flatSquare.js";
@@ -90,6 +90,14 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
       : l.cells.flatMap((box, at): Target[] => {
           const step = cellName(sheet, at);
           return sheet.holes.has(at) ? [] : [{ id: step, box, step }];
+        });
+  // A cell's tap is the next step of Pip's way, which the kind allows beside no choice or step.
+  const walked =
+    pathOptionsOf(scene) === undefined
+      ? []
+      : l.cells.flatMap((box, at): Target[] => {
+          const to = cellName(sheet, at);
+          return sheet.holes.has(at) ? [] : [{ id: to, box, plays: { path: { to } } }];
         });
   // A cell of a square to fill is chosen by a tap, where the piece's step does not take the tap.
   const fills = fillOf(scene);
@@ -160,7 +168,7 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
     ),
   ];
   const cells = [
-    ...[...sides, ...folds, ...chosen, ...blanks, ...stepped, ...places, ...punches],
+    ...[...sides, ...folds, ...chosen, ...blanks, ...stepped, ...walked, ...places, ...punches],
     ...[...card, ...puts],
   ];
   const options = stripOf(scene);
@@ -180,11 +188,14 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
 /**
  * Whether the rules or the panel may refuse a tap on the scene, so that the panel keeps a line of
  * words under it whose room stays while nothing is said: a board that pieces are laid on, a walker
- * a tap steps, or a strip — one only shown too, which keeps the room of the strip ▶ plays, so that
+ * a tap steps, Pip's way, or a strip — one only shown too, which keeps the room of the strip ▶ plays, so that
  * a lesson's step that shows it in place of playing it moves nothing.
  */
 export const refusesTap = (scene: Scene, l: FlatLayout): boolean =>
-  l.pieces?.lays === true || l.strip !== null || targets(scene, l).some((t) => "step" in t);
+  l.pieces?.lays === true ||
+  l.strip !== null ||
+  pathOptionsOf(scene) !== undefined ||
+  targets(scene, l).some((t) => "step" in t);
 
 /** Whether the scene has an arrow of the strip for the learner to write, which a tap chooses. */
 export const writes = (scene: Scene, l: FlatLayout): boolean =>

@@ -65,6 +65,12 @@ export interface Operation<Options = unknown> {
    */
   readonly flat?: true;
   /**
+   * The operations a scene seen flat may not allow beside this one, each by its name with why: a
+   * tap on the flat panel would be a move of both. The kind refuses such a scene at this operation,
+   * and its schema says the same; on the table they stand together.
+   */
+  readonly flatApart?: readonly { readonly name: string; readonly why: string }[];
+  /**
    * Whether the operation's move is a showing made a move, as a fork's option is: its member of the
    * state changes nothing a goal reads, and it lists no move for the search to try, so a state that
    * holds one is no state of the scene's graph. The kind gives the solver such a state with the

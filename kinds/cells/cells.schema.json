@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.31/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.32/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -868,8 +868,24 @@
           ]
         },
         "strip_end": {
-          "description": "The figure has done every arrow of the strip; the key is the part of the thing on the cell it lands on, thing-<id>. The scene allows the operation strip, whose figure can do every arrow and lands on a cell that holds a thing.",
+          "description": "The figure has done every arrow of the strip; the key is the part of the thing on the cell it lands on, thing-<id>. The scene allows the operation strip, whose figure can do every arrow and lands on a cell that holds a thing. On a strip to fill, the arrows to be written name the walk.",
           "type": "object",
+          "properties": {
+            "written": {
+              "description": "On a strip to fill, the arrows to be written on its empty ones, one for each in the strip's order, each an arrow of Pip's box: a state meets the goal where those arrows are put, in order, and the figure has done every one, and the key is the thing the walk of them lands on.",
+              "type": "array",
+              "items": {
+                "description": "An arrow to be written.",
+                "enum": [
+                  "up",
+                  "left",
+                  "right",
+                  "down"
+                ]
+              },
+              "minItems": 1
+            }
+          },
           "unevaluatedProperties": false
         },
         "strip_to": {
@@ -1090,6 +1106,7 @@
           "enum": [
             "step",
             "paper",
+            "path",
             "cut",
             "polyomino",
             "choose",
@@ -1100,7 +1117,43 @@
             "count_from",
             "lay_on"
           ]
-        }
+        },
+        "allOf": [
+          {
+            "description": "Not path and choose together on a scene seen flat: a tap on a cell would choose its thing and step the path there.",
+            "not": {
+              "properties": {
+                "path": {
+                  "description": "The operation path."
+                },
+                "choose": {
+                  "description": "The operation choose."
+                }
+              },
+              "required": [
+                "path",
+                "choose"
+              ]
+            }
+          },
+          {
+            "description": "Not path and step together on a scene seen flat: a tap on a cell would step both the piece and the path there.",
+            "not": {
+              "properties": {
+                "path": {
+                  "description": "The operation path."
+                },
+                "step": {
+                  "description": "The operation step."
+                }
+              },
+              "required": [
+                "path",
+                "step"
+              ]
+            }
+          }
+        ]
       },
       "options": {
         "description": "The options of a scene seen flat.",
@@ -1116,6 +1169,7 @@
                     "enum": [
                       "step",
                       "paper",
+                      "path",
                       "cut",
                       "polyomino",
                       "choose",
