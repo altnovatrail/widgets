@@ -11,7 +11,7 @@ import type { Scene } from "../../kinds/sums/kind.js";
 import type { DartTotal } from "../../kinds/sums/showings.js";
 import { type Board, boardPart, dartPart, ringPart } from "../../kinds/sums/targets.js";
 import { type Device, device, reckon } from "../cards/picture.js";
-import type { Box, Point } from "../frame.js";
+import { type Box, boxAround, boxRound, type Point } from "../frame.js";
 import { circle, type Drawn, rect, words } from "../line/shapes.js";
 import { type LaidPill, type PillSizes, pillsUnder } from "../panel.js";
 
@@ -241,14 +241,16 @@ function boardAt(
   const rings = board.rings.map((score, r): LaidRing => {
     const inner = r === 0 ? 0 : hundredth(radius * (shares[r - 1] as number));
     const outer = hundredth(radius * (shares[r] as number));
+    const outline = ringOutline(centre, inner, outer);
     return {
       id: ringPart(board.id, r + 1),
       ring: r + 1,
       score,
       inner,
       outer,
-      box: square(centre, outer),
-      outline: ringOutline(centre, inner, outer),
+      // Its corners rounded to a hundredth may pass the square round the circle.
+      box: boxRound(square(centre, outer), boxAround(outline.flat(), 0)),
+      outline,
     };
   });
   const darts = dartsIn(rings, centre, s.dart, board.hits).map(

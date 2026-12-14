@@ -12,7 +12,7 @@
 import type { Line } from "../../kinds/line/line.js";
 import { holdsThings, lettered } from "../../kinds/line/parts.js";
 import { type Thing, UNTOLD } from "../../kinds/line/things.js";
-import type { Box, Point } from "../frame.js";
+import { type Box, boxAround, type Point } from "../frame.js";
 import { eased } from "../panel.js";
 import { type BoxLaid, boxLayout } from "./box.js";
 import { type GearSize, gearsLayout, type WaysLaid } from "./gears.js";
@@ -711,16 +711,15 @@ export interface Frame {
 
 /**
  * A frame about a middle, its sides along a unit vector and across it, turned with it; as a box on
- * the stage, round the frame turned.
+ * the stage, round its corners as they are laid: a box worked out from the middle and the sizes
+ * leaves a corner out of it by the rounding, and the host refuses an outline out of its box.
  */
 export function turnedFrame(mid: Point, u: Point, along: number, across: number): Frame {
   const n = { x: -u.y, y: u.x };
-  const width = Math.abs(u.x) * along + Math.abs(u.y) * across;
-  const height = Math.abs(u.y) * along + Math.abs(u.x) * across;
   const corner = (s: number, t: number) => add(add(mid, u, (s * along) / 2), n, (t * across) / 2);
   const corners = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
   return {
-    box: { x: mid.x - width / 2, y: mid.y - height / 2, width, height },
+    box: boxAround(corners, 0),
     along,
     across,
     corners,

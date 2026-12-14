@@ -19,7 +19,6 @@ import {
   type Fit,
   fitOf,
   framing,
-  onScreen,
   onStage,
   type Point,
   type Size,
@@ -41,6 +40,7 @@ import {
   keptAt,
   keptWith,
   lessonStep,
+  partsOnScreen,
   type StagePart,
   tappedOn,
 } from "./panel.js";
@@ -354,19 +354,8 @@ export abstract class PanelDrawing<
     const dx = scroller?.scrollLeft ?? 0;
     const dy = scroller?.scrollTop ?? 0;
     const r = svg.getBoundingClientRect();
-    const fit = this.#fit(l);
-    const point = (p: Point): Point => ({
-      x: p.x * fit.scale + fit.x + r.left + dx,
-      y: p.y * fit.scale + fit.y + r.top + dy,
-    });
-    return this.shown(view, l).map((p) => {
-      const b = onScreen(fit, p.box);
-      const box = { x: b.x + r.left + dx, y: b.y + r.top + dy, width: b.width, height: b.height };
-      const part = { id: p.id, label: p.label, look: p.look, box };
-      return p.outline === undefined
-        ? part
-        : { ...part, outline: p.outline.map((polygon) => polygon.map(point)) };
-    });
+    const origin = { x: r.left + dx, y: r.top + dy };
+    return partsOnScreen(this.shown(view, l), this.#fit(l), origin);
   }
 
   size(): Wanted {

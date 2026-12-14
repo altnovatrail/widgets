@@ -6,7 +6,7 @@
 // under what the panel lays, with the ring round the one chosen. The module with the document,
 // panelDrawing.ts, plays them.
 import { reckon } from "./cards/picture.js";
-import type { Box, Point } from "./frame.js";
+import { type Box, boxAround, type Fit, type Point } from "./frame.js";
 import { type Drawn, rect, words } from "./line/shapes.js";
 
 /** A part as a panel reports it, on the stage, before the camera puts it on the screen. */
@@ -19,6 +19,31 @@ export interface StagePart {
   readonly box: Box;
   /** Its faces in sight, where it is drawn in depth: polygons within its box. */
   readonly outline?: readonly (readonly Point[])[];
+}
+
+/**
+ * The parts on the screen, the stage under a camera's fit and the panel's corner at an origin of
+ * the page: a box goes by its two corners as each corner of an outline goes, so an outline within
+ * its box on the stage, as a host compares them, stays within it on the screen — the move is the
+ * same arithmetic, which never turns one point past another, and a box reported by its size,
+ * scaled apart from its corner, could lose a far corner of the outline to the rounding.
+ */
+export function partsOnScreen(
+  parts: readonly StagePart[],
+  fit: Fit,
+  origin: Point,
+): (Omit<StagePart, "outline"> & { readonly outline?: Point[][] })[] {
+  const point = (p: Point): Point => ({
+    x: p.x * fit.scale + fit.x + origin.x,
+    y: p.y * fit.scale + fit.y + origin.y,
+  });
+  return parts.map(({ id, label, look, box, outline }) => {
+    const corners = [box, { x: box.x + box.width, y: box.y + box.height }];
+    const part = { id, label, look, box: boxAround(corners.map(point), 0) };
+    return outline === undefined
+      ? part
+      : { ...part, outline: outline.map((polygon) => polygon.map(point)) };
+  });
 }
 
 /**

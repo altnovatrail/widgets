@@ -7,8 +7,10 @@
 
 import type { Box, Point } from "../shell/messages.ts";
 
-// A part's coordinates are CSS pixels a drawing computes in floating point: a corner off its box
-// by less than this, or an area or a shared stretch below it, is the arithmetic's, not the kind's.
+// A part's coordinates are CSS pixels a drawing computes in floating point: an area or a shared
+// stretch below this is the arithmetic's, not the kind's. A corner is held within its box with no
+// slack, as the platform's host compares them, which refuses a widget whose corner lies out of its
+// box by the rounding alone.
 const EPSILON = 1e-6;
 
 const area = (polygon: readonly Point[]): number => {
@@ -21,10 +23,7 @@ const area = (polygon: readonly Point[]): number => {
 };
 
 const within = (box: Box, { x, y }: Point): boolean =>
-  x >= box.x - EPSILON &&
-  x <= box.x + box.width + EPSILON &&
-  y >= box.y - EPSILON &&
-  y <= box.y + box.height + EPSILON;
+  x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height;
 
 const sides = (polygon: readonly Point[]): (readonly [Point, Point])[] =>
   polygon.map((a, i) => [a, polygon[(i + 1) % polygon.length] as Point] as const);

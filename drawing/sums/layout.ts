@@ -11,7 +11,7 @@ import { toFill } from "../../kinds/sums/figure.js";
 import type { Scene } from "../../kinds/sums/kind.js";
 import { parts } from "../../kinds/sums/parts.js";
 import { type Device, device } from "../cards/picture.js";
-import type { Box, Point } from "../frame.js";
+import { type Box, boxAround, type Point } from "../frame.js";
 import {
   BOX_BOTTOM,
   BOX_EDGE,
@@ -161,11 +161,8 @@ const boxAt = (at: Point, width: number, height: number): Box => ({
 
 /** The box round boxes and points. */
 function bounds(boxes: readonly Box[], points: readonly Point[]): Box {
-  const xs = [...boxes.flatMap((b) => [b.x, b.x + b.width]), ...points.map((p) => p.x)];
-  const ys = [...boxes.flatMap((b) => [b.y, b.y + b.height]), ...points.map((p) => p.y)];
-  const x = Math.min(...xs);
-  const y = Math.min(...ys);
-  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+  const corners = boxes.flatMap((b) => [b, { x: b.x + b.width, y: b.y + b.height }]);
+  return boxAround([...corners, ...points], 0);
 }
 
 /** Where each brick's middle lies, by its row from the bottom and its place from the left. */

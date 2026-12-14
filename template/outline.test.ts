@@ -119,7 +119,7 @@ describe("a part's outline", () => {
     expect(outlineProblems("a", box, [ell(0, 0)])).toEqual([]);
   });
 
-  test("forgives a corner off its box by the arithmetic of floating point alone", () => {
+  test("holds a corner within its box as the platform's host adds its sides, a corner off it by the rounding alone named", () => {
     const box = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 };
     const corners = [
       { x: 0.1, y: 0.2 },
@@ -127,7 +127,14 @@ describe("a part's outline", () => {
       { x: 0.1 + 0.3, y: 0.2 + 0.4 },
     ];
     expect(outlineProblems("a", box, [corners])).toEqual([]);
-    expect(outlineProblems("a", box, [corners.map(({ x, y }) => ({ x: x + 0.01, y }))])).toEqual([
+    // 0.1 + 0.2 is a hair past 0.3 in floating point.
+    const past = { x: 0, y: 0, width: 0.3, height: 1 };
+    const hair = [
+      { x: 0, y: 0 },
+      { x: 0.1 + 0.2, y: 0 },
+      { x: 0, y: 1 },
+    ];
+    expect(outlineProblems("a", past, [hair])).toEqual([
       "part a: polygon 0 of its outline leaves its box",
     ]);
   });
