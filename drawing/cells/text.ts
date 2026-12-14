@@ -57,6 +57,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-shape": "Those cells make no figure of the shapes here.",
     overlap: "Another figure lies there.",
     "all-laid": "Every figure is on the sheet already.",
+    "one-laid": "One figure is on the board already: lift it to lay another.",
     laid: "That figure is on the sheet already.",
     "not-laid": "No figure lies on that cell.",
     "no-figures": "The figures are not on the sheet.",
@@ -95,6 +96,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-shape": "Из этих клеток не сложить здешнюю фигуру.",
     overlap: "Там уже лежит фигура.",
     "all-laid": "Все фигуры уже на листе.",
+    "one-laid": "Одна фигура уже на доске: подними её, чтобы положить другую.",
     laid: "Эта фигура уже на листе.",
     "not-laid": "На этой клетке нет фигуры.",
     "no-figures": "Фигур нет на листе.",
@@ -610,6 +612,21 @@ export function flatTapSaid(
   if (tap.said === "off") return said.off;
   return tap.said === "first" ? said.first : "";
 }
+
+/**
+ * Whether what the flat panel says of a tap is a refusal, which the line under the panel shows
+ * beside the screen reader's: a move the rules refuse, or a tap the panel plays nothing for — an
+ * arrow, a cell or a piece to choose first, a piece that would pass the board.
+ */
+export const flatTapRefused = (
+  tap: { readonly said?: TapSaid },
+  refused: string | undefined,
+): boolean =>
+  refused !== undefined ||
+  tap.said === "first" ||
+  tap.said === "fill-first" ||
+  tap.said === "piece-first" ||
+  tap.said === "off";
 
 /** What a thing in a cell is, in words: a line's name of its look, or a letter as it is. */
 export function flatThingName(thing: CellThing, lang: Language): string {

@@ -175,6 +175,15 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
   return [...cells, ...written, ...play, ...boxed, ...rows];
 }
 
+/**
+ * Whether the rules or the panel may refuse a tap on the scene, so that the panel keeps a line of
+ * words under it whose room stays while nothing is said: a board that pieces are laid on, a walker
+ * a tap steps, or a strip — one only shown too, which keeps the room of the strip ▶ plays, so that
+ * a lesson's step that shows it in place of playing it moves nothing.
+ */
+export const refusesTap = (scene: Scene, l: FlatLayout): boolean =>
+  l.pieces?.lays === true || l.strip !== null || targets(scene, l).some((t) => "step" in t);
+
 /** Whether the scene has an arrow of the strip for the learner to write, which a tap chooses. */
 export const writes = (scene: Scene, l: FlatLayout): boolean =>
   targets(scene, l).some((t) => "arrow" in t);

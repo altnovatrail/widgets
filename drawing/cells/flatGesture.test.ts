@@ -17,13 +17,14 @@ import {
   MARK,
   markBox,
   piecesAt,
+  refusesTap,
   type Tap,
   tap,
   targets,
   writes,
 } from "./flatGesture.ts";
-import { chosenRing, HELD_NONE } from "./flatPieces.ts";
-import { colorName, flatPanelSaid, flatTapSaid, flatWords } from "./text.ts";
+import { chosenRing, HELD_NONE, refusalOn } from "./flatPieces.ts";
+import { colorName, flatPanelSaid, flatTapRefused, flatTapSaid, flatWords } from "./text.ts";
 
 const ids = (scene: Scene, l: FlatLayout) => targets(scene, l).map((t) => t.id);
 
@@ -150,6 +151,38 @@ describe("the taps of a board of pieces", () => {
     expect(flatTapSaid({ said: "off" }, "", undefined, "ru")).toBe(
       "Там фигура не помещается на доске.",
     );
+  });
+
+  test("show a refusal on the line under the panel, and say a second piece lies while one does", () => {
+    expect(refusesTap(key, l)).toBe(true);
+    for (const said of ["piece-first", "off", "first", "fill-first"] as const) {
+      expect(flatTapRefused({ said }, undefined), said).toBe(true);
+    }
+    for (const said of ["piece", "turned", "picked", "fill-picked"] as const) {
+      expect(flatTapRefused({ said }, undefined), said).toBe(false);
+    }
+    expect(flatTapRefused({}, "tile")).toBe(true);
+    expect(flatTapRefused({}, undefined)).toBe(false);
+    // The key lays one piece of four at a time: a second is lifted first, not every one laid.
+    expect(refusalOn(key, "all-laid")).toBe("one-laid");
+    expect(refusalOn(key, "tile")).toBe("tile");
+    expect(refusalOn(named("pieces-box-lid-pair"), "all-laid")).toBe("all-laid");
+    const lay = { move: { polyomino: { lay: { cells: ["A2"] } } } };
+    expect(flatTapSaid(lay, "", "one-laid", "en")).toBe(
+      "One figure is on the board already: lift it to lay another.",
+    );
+    expect(flatTapSaid(lay, "", "one-laid", "ru")).toBe(
+      "Одна фигура уже на доске: подними её, чтобы положить другую.",
+    );
+    // No line where no tap is refused: things to choose, a riddle's pieces, a strip only shown.
+    for (const name of ["positions-riddle", "pieces-riddle", "positions-fork"]) {
+      const scene = named(name);
+      expect(refusesTap(scene, flatLayout(scene, PANEL)), name).toBe(false);
+    }
+    for (const name of ["positions-key", "paths-fork"]) {
+      const scene = named(name);
+      expect(refusesTap(scene, flatLayout(scene, PANEL)), name).toBe(true);
+    }
   });
 
   test("name the panel by its sheet and its pieces, and the keys by the piece to let go", () => {

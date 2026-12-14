@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R243.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R244.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5404,3 +5404,16 @@
 - the same order for a piece over the hole — there the fewest squares off the board already keep it on the board.
 
 — *Consequence:* `kinds/cells/lay.ts`; `kinds/cells/lay.test.ts`; `drawing/cells/flatPieces.ts`; `drawing/cells/flatPieces.test.ts`; `docs/architecture.md`.
+
+## The line of a refusal under the flat panel of `cells`
+
+**R243. The flat panel of `cells` says a refusal on a line under the panel as well as to a screen reader: what the rules refuse — a lay over a tile, a hole or another figure, a walker's step, ▶ with nothing to play —, a piece that would pass the board, and a cell or an arrow of Pip's box tapped with nothing chosen first. The line keeps its room on every scene that lays pieces, steps a walker or plays a strip by ▶, `refusesTap` of `drawing/cells/flatGesture.ts`, and the next tap or state takes its words away. On a scene that lays one piece at a time from a set of more, `"pieces": 1`, the rules' `all-laid` is said as one piece lying already, to be lifted first, `refusalOn` of `drawing/cells/flatPieces.ts`. A turn of the piece chosen reports the parts anew, so a mark the lesson put on it follows its box.**
+
+— *Why:* spec's brief of the lesson of pieces asks the tile's words on the screen at its fourth step, where a child who lays B or C unturned over a tile otherwise sees nothing happen and no reason, and no state changes for the tutor to answer. The room kept whatever is said is the panel's rule that no tap changes its height or a box, which the line a kind of one SVG already lays under its panel keeps. "Every figure is on the sheet" is false while three of four pieces wait in their slots: the child has to lift the one laid, which the brief's mockup says.
+
+— *Rejected:*
+- the refusal sent to the host for the tutor to say — a round trip to a model for words the widget has, and nothing on a device with no tutor;
+- the line laid only while it speaks — the panel would grow under a finger;
+- the line on every scene seen flat — room under a riddle or a sheet of things whose taps nothing refuses.
+
+— *Consequence:* `drawing/cells/flatDrawing.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/flatPieces.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/flatGesture.test.ts`; `drawing/cells/pieces.engines.test.ts`; `docs/architecture.md`.

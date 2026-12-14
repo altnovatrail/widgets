@@ -72,6 +72,18 @@ const polyominoOf = (scene: Scene): PolyominoOptions | undefined =>
     | PolyominoOptions
     | undefined;
 
+/**
+ * The rules' short code of a refusal as the panel words it: on a scene that lays one piece at a
+ * time from a set of more, a second piece is refused as one lying already, to be lifted first,
+ * where the rules say every figure is laid; any other code as it is.
+ */
+export function refusalOn(scene: Scene, reason: string): string {
+  if (reason !== "all-laid") return reason;
+  return polyominoOf(scene)?.pieces === 1 && (piecesOf(scene)?.pieces.length ?? 0) > 1
+    ? "one-laid"
+    : reason;
+}
+
 /** The forms dealt into shapes, in the order they first come, by what turns one into another. */
 function dealt(
   all: readonly (readonly Square[])[],

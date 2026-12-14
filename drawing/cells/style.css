@@ -258,6 +258,27 @@ body {
   color: var(--violet);
   font-weight: 600;
 }
+/* Why a tap was refused, under the panel, on a line whose room stays whatever is said: one line of
+   words on a wider panel, two on a phone's, where the longest refusal wraps. */
+.flat .bar-said {
+  height: 1.3em;
+  overflow: hidden;
+  margin: 0;
+  padding: 0 12px 8px;
+  color: var(--red);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .flat .bar-said {
+    height: 2.6em;
+  }
+}
+.flat .bar-said[hidden] {
+  display: none;
+}
 /* The marks on a part: the arrow of the strip chosen, ringed inside its cell in the blue of the
    cell chosen, which leaves the violet to the tutor's marks; the keys' cursor round it; the tutor's
    highlight, an outline in its violet on the part's sides, a lesson's part the same dashed; inside

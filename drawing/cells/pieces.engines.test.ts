@@ -49,6 +49,8 @@ bundleInEngines("cells", (on) => {
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));
   const key = () => named("pieces-key.json").scene;
   const said = () => expect.poll(status, POLL);
+  const bar = async () => (await widgetFrame(tab)).locator("p.bar-said").textContent();
+  const onBar = () => expect.poll(bar, POLL);
   const laid = async (version: number) =>
     (await stateAt(version)) as { polyomino?: unknown; option?: unknown; laid_on?: unknown };
 
@@ -58,7 +60,8 @@ bundleInEngines("cells", (on) => {
     async () => {
       const ready = await open(key());
       expect(ready.result).toMatchObject({ kind: "cells", version: 0 });
-      expect(ready.result?.size).toEqual({ width: PLAYED_AT, height: 364 });
+      // The board, the slots and the line a refusal is said on under them.
+      expect(ready.result?.size).toEqual({ width: PLAYED_AT, height: 382 });
       const frame = await widgetFrame(tab);
       const panel = frame.locator("main.flat > svg");
       expect(await panel.count()).toBe(1);
@@ -98,6 +101,7 @@ bundleInEngines("cells", (on) => {
       await tapOn("B2");
       await settled(tab);
       expect(await status()).toBe("Tap a piece first.");
+      await onBar().toBe("Tap a piece first.");
       await tapOn("figure-c");
       await frame.locator("rect.mark.picked").waitFor();
       expect(await status()).toBe(
@@ -106,12 +110,15 @@ bundleInEngines("cells", (on) => {
       // As it is drawn the piece covers the tiles A2 and C1, and passes the board from A1.
       await tapOn("A2");
       await said().toBe("It covers a tile. Turn it and try again.");
+      // The refusal stands on the line under the panel too, which kept its room: nothing moved.
+      await onBar().toBe("It covers a tile. Turn it and try again.");
       await tapOn("A1");
       await said().toBe("The piece does not fit on the board there.");
       expect(await states()).toBe(0);
       // Still chosen, it turns a quarter the way clock hands go: three wide and two tall.
       await tapOn("figure-c");
       await said().toBe("C, 4 squares, chosen, turned a quarter");
+      await onBar().toBe("");
       await settled(tab);
       const turned = await parts();
       const [was, now] = [before.get("figure-c") as Box, turned.get("figure-c") as Box];
@@ -149,6 +156,10 @@ bundleInEngines("cells", (on) => {
       const frame = await widgetFrame(tab);
       await layByTaps(tab, key(), HOLE);
       expect((await laid(1)).polyomino).toEqual([HOLE]);
+      // One piece at a time: a second is refused as one lying already, to be lifted first.
+      await tapOn("figure-a");
+      await tapOn("A1");
+      await onBar().toBe("One figure is on the board already: lift it to lay another.");
       await tapOn("C3");
       expect((await laid(2)).polyomino).toEqual([]);
       await frame.locator("path.flat-piece-gone").waitFor({ state: "detached" });
