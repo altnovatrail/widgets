@@ -43,7 +43,7 @@ const board = (operations: Record<string, unknown>, more: Record<string, unknown
 
 describe("the walkers of a scene", () => {
   test("are the strip's figure on the cell its walk gives, with the look the scene gives it", () => {
-    const key = flat("paths-key");
+    const key = flat("paths-key-strip");
     expect(walkersOf(key, stateAfter(key))).toEqual([
       { part: FIGURE_PART, cell: 0, look: { picture: "snail" }, bare: "finger" },
     ]);
@@ -66,7 +66,7 @@ describe("the walkers of a scene", () => {
     expect(walkersOf(plain, stateAfter(plain))).toEqual([
       { part: FIGURE_PART, cell: 0, bare: "piece" },
     ]);
-    expect(stepOf(flat("paths-key"))).toBeUndefined();
+    expect(stepOf(flat("paths-key-strip"))).toBeUndefined();
   });
 
   test("hold no piece where the state puts it on no cell a piece stands on", () => {

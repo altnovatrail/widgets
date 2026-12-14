@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R246.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R247.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5447,3 +5447,19 @@
 - `path` apart from `choose` and `step` everywhere — the table plays them together.
 
 — *Consequence:* `kinds/cells/path.ts`; `kinds/cells/operation.ts`; `kinds/cells/kind.ts`; `kinds/cells/schema.ts`; `kinds/cells/strip.ts`; `kinds/cells/parts.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/kind.test.ts`; `kinds/cells/strip.test.ts`; `kinds/cells/vectors/positions-key-way.json`; `kinds/cells/vectors/positions-key-written.json`; `kinds/cells/vectors/positions-toy-box-up-right-flat.json`; `drawing/cells/flatFigure.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatDrawing.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/sample.ts`; `drawing/cells/style.css`; `drawing/cells/flatWay.test.ts`; `docs/architecture.md`.
+
+## The walker's trail and one walker beside a strip only shown of `cells`
+
+**R246. A `step` leaves its trail where the scene asks, `"trail": true`: the state keeps `step_trail`, the cells the piece has stood on in order, the start first; a move onto the cell before the last takes the last step back, a move onto another cell of the trail is refused `on-trail`, and on the flat panel a step back past the trail a lesson's step laid is refused `trail-start`. The trail is drawn as Pip's way. Beside a strip only shown from the cell the piece starts on, the piece is the one walker, its part `figure`, and such a strip with a figure of its own is refused. An operation may keep more members of the state, `more` of its schema and `startMore`, and check its parameters against the scene's other operations, `checkBeside`, staying one an option may set. The key of the lesson of paths is one scene, `paths-key`; the scenes it had become `paths-key-strip` and `paths-key-strip-shown`. The schema is 3.33.**
+
+— *Why:* spec's brief of the lesson of paths walks the snail cell by cell on steps 1 and 2 and compares the state, so the state must tell the way from where it ends — the topic. A trail that never crosses itself keeps the graph of states finite, no larger than the board's ways that do not cross, so `modules`' gate and `show_best_path` meet no limit, and a slip is mended by a step back as a child mends it with a finger. The floor keeps a step from undoing an earlier one, which the step's view laid; it is the drawing's alone, since a lesson's view is the drawing's and the rules know no step. Two walkers on one square would read as two snails, so the strip lays none.
+
+— *Rejected:*
+- the walk kept whole, every step added — the graph of states has no end, and a child who slips must find undo;
+- no trail, the step expecting `step_at` alone — the step could not tell the way from where it ends;
+- the floor in the rules — a scene's rules know no lesson's step, and the tutor's handle would be refused where it may show;
+- the strip's figure kept beside the piece — two walkers on one square;
+- the refusal of a strip's figure in the strip — its reading knows no other operation;
+- the check as the step's `bind` — that makes an operation the scene's own, and a step among a task's options would be refused.
+
+— *Consequence:* `kinds/cells/piece.ts`; `kinds/cells/step.ts`; `kinds/cells/operation.ts`; `kinds/cells/kind.ts`; `kinds/cells/schema.ts`; `kinds/cells/parts.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/piece.test.ts`; `kinds/cells/vectors/paths-key.json`; `kinds/cells/vectors/paths-key-strip.json`; `kinds/cells/vectors/paths-key-strip-shown.json`; `kinds/cells/vectors/paths-fork.json`; `drawing/cells/flatFigure.ts`; `drawing/cells/flatDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/sample.ts`; `drawing/cells/flatTrail.test.ts`; the tests that named the old vectors; `template/cells-paths.engines.test.ts`; `docs/architecture.md`.

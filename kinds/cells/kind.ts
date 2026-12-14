@@ -128,10 +128,19 @@ function check(registry: Registry): void {
         `the operation ${op.name} keeps a second member of the state and starts it, or neither`,
       );
     }
+    if ((state?.more === undefined) !== (op.startMore === undefined)) {
+      throw new Error(
+        `the operation ${op.name} keeps more members of the state and starts them, or neither`,
+      );
+    }
     if ((op.showing === true || op.shows !== undefined) && state === undefined) {
       throw new Error(`the operation ${op.name} is a showing and keeps no member of the state`);
     }
-    for (const member of [state?.member, state?.beside?.member]) {
+    for (const member of [
+      state?.member,
+      state?.beside?.member,
+      ...(state?.more ?? []).map((more) => more.member),
+    ]) {
       if (member !== undefined) {
         takeName(members, member, "a member of the state");
       }
@@ -613,6 +622,7 @@ export function cellsKind(
         };
         for (const [named, read] of own.chosen) {
           const at = pointer("/operations", named);
+          operations.get(named)?.checkBeside?.(read, beside, at, errors);
           const bound = operations.get(named)?.bind?.(read, beside, at, errors);
           if (bound !== undefined) chosen.set(named, bound);
         }
@@ -646,6 +656,7 @@ export function cellsKind(
         if (beside !== undefined && second !== undefined) {
           state[beside.member] = second;
         }
+        Object.assign(state, op.startMore?.(scene.sheet, options));
       }
       if (scene.options !== undefined) state[OPTION] = null;
       return state;

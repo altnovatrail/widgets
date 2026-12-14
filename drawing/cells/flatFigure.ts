@@ -6,7 +6,8 @@
 // and with none as Pip's finger, the strip's, or as a disc with the table's glyph, the piece's.
 // Its part is "figure"; where a scene has more than one walker, each has a part of its own. Pip's
 // way, the operation path, is his finger on its last cell over a band from the middle of each cell
-// to the next and a dot on its first, which the state draws under the things.
+// to the next and a dot on its first, which the state draws under the things; the trail the piece
+// that steps leaves is drawn the same.
 import type { Scene } from "../../kinds/cells/kind.js";
 import { FIGURE_PART, optionFigurePart, STEP_PART } from "../../kinds/cells/parts.js";
 import { type PathOptions, pathOf } from "../../kinds/cells/path.js";
@@ -36,13 +37,62 @@ export const pathOptionsOf = (scene: Scene): PathOptions | undefined =>
   scene.operations.find(({ op }) => op.name === "path")?.options as PathOptions | undefined;
 
 /**
- * The cells of the way in a state, by index, from its first: undefined where the scene allows no
+ * The cells of Pip's way in a state, by index, from its first: undefined where the scene allows no
  * path; the first cell alone where the state holds a way the rules never draw.
  */
-export function wayOf(scene: Scene, state: State): readonly number[] | undefined {
+export function pathWayOf(scene: Scene, state: State): readonly number[] | undefined {
   const options = pathOptionsOf(scene);
   if (options === undefined) return undefined;
   return pathOf(scene.sheet, options, state) ?? [options.from];
+}
+
+/** The trail of the piece that steps in a state, by index, where the scene keeps one; see wayOf. */
+function trailOn(scene: Scene, state: State): readonly number[] | undefined {
+  const step = stepOf(scene);
+  if (step?.trail !== true) return undefined;
+  const held = state.step_trail;
+  const cells = Array.isArray(held)
+    ? held.map((name) => (typeof name === "string" ? cellAt(scene.sheet, name) : undefined))
+    : [];
+  return cells.length > 0 && cells.every((cell) => cell !== undefined)
+    ? (cells as number[])
+    : [step.cell];
+}
+
+/**
+ * The cells of the way a state lays on the cells, by index, from its first: Pip's way, or the
+ * trail the piece that steps leaves; undefined where the scene keeps neither.
+ */
+export const wayOf = (scene: Scene, state: State): readonly number[] | undefined =>
+  pathWayOf(scene, state) ?? trailOn(scene, state);
+
+/**
+ * Whether a tap's move would take the piece's trail back past the trail the lesson's step laid,
+ * the floor of the step: a step never undoes an earlier one. Never outside a lesson, and never
+ * for a move but the step.
+ */
+export function belowFloor(
+  scene: Scene,
+  state: State,
+  laid: State | undefined,
+  move: { readonly [name: string]: unknown },
+): boolean {
+  const to = (move.step as { readonly to?: unknown } | undefined)?.to;
+  const trail = state.step_trail;
+  const floor = laid?.step_trail;
+  if (stepOf(scene)?.trail !== true || typeof to !== "string") return false;
+  if (!Array.isArray(trail) || !Array.isArray(floor)) return false;
+  return trail.length <= floor.length && trail[trail.length - 2] === to;
+}
+
+/**
+ * Whether the piece that steps is the one walker beside a strip only shown from its cell, which
+ * then lays no figure of its own, so that one square never holds two.
+ */
+export function stepAlone(scene: Scene): boolean {
+  const strip = stripOf(scene);
+  const step = stepOf(scene);
+  return strip?.shown === true && step !== undefined && strip.from === step.cell;
 }
 
 /** The width of the way's band and the radius of its first cell's dot, as shares of a cell. */
@@ -112,14 +162,15 @@ function optionWalkers(scene: Scene, alone: boolean): readonly Walker[] {
  * at the end of his way, the piece that steps — none where the state puts it on no cell a piece stands on —, then the figures of the
  * options' strips, but one on a cell where a walker of the scene's own stands, which would lie
  * under it in the same square. The piece's part is "figure", and "step", its operation's name,
- * beside a strip.
+ * beside a strip but one only shown from its cell, which lays no figure then.
  */
 export function walkersOf(scene: Scene, state: State): readonly Walker[] {
   const { sheet } = scene;
   const strip = stripOf(scene);
   const step = stepOf(scene);
+  const alone = stepAlone(scene);
   const found: Walker[] = [];
-  if (strip !== undefined) {
+  if (strip !== undefined && !alone) {
     found.push({
       part: FIGURE_PART,
       cell: stripAt(sheet, strip, state).cell,
@@ -127,14 +178,14 @@ export function walkersOf(scene: Scene, state: State): readonly Walker[] {
       bare: "finger",
     });
   }
-  const way = wayOf(scene, state);
+  const way = pathWayOf(scene, state);
   const last = way?.[way.length - 1];
   if (last !== undefined) found.push({ part: FIGURE_PART, cell: last, bare: "finger" });
   const held = state.step_at;
   const on = step === undefined || typeof held !== "string" ? undefined : cellAt(sheet, held);
   if (step !== undefined && on !== undefined && !sheet.holes.has(on) && !isStone(sheet, on)) {
     found.push({
-      part: strip === undefined ? FIGURE_PART : STEP_PART,
+      part: strip === undefined || alone ? FIGURE_PART : STEP_PART,
       cell: on,
       ...withLook(step.figure),
       bare: "piece",

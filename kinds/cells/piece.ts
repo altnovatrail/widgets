@@ -8,6 +8,12 @@
 // or an odd count of moves, "<name>_parity", so that a goal may ask for a cell after a count of one
 // parity: on a graph whose states are the cells alone, a cell reached after an odd count is the
 // same state as after an even one, and no key could say the one is never reached.
+//
+// A piece that leaves a trail, where the scene asks for it, keeps the cells it has stood on in
+// order, "<name>_trail", the start first: a move onto the cell before the last takes the last step
+// back, and one onto another cell of the trail is refused, so the trail never crosses itself, a
+// slip is mended by a step back, and the states are no more than the board's ways that do not
+// cross.
 import { integer, type Members, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation } from "./operation.js";
@@ -34,6 +40,8 @@ export interface Piece {
   readonly pictured?: true;
   /** Whether a scene seen flat may allow the piece, as an operation says of itself. */
   readonly flat?: true;
+  /** Whether the piece's parameters take "trail", a walker's way kept in the state. */
+  readonly trail?: true;
 }
 
 /** Whether a piece has made an even or an odd count of moves. */
@@ -49,6 +57,8 @@ export interface Start {
   readonly cell: number;
   readonly parity: boolean;
   readonly figure?: CellThing;
+  /** Whether the state keeps the trail, the cells the piece has stood on. */
+  readonly trail?: true;
 }
 
 /** A goal of standing on a cell, by its index, after a count of moves of a parity where it names one. */
@@ -120,6 +130,20 @@ function where(sheet: Sheet, state: State, member: string): number | undefined {
 const open = (sheet: Sheet, cell: number): boolean =>
   !sheet.holes.has(cell) && !isStone(sheet, cell);
 
+/**
+ * The trail a state keeps, the cells by index from the first, or undefined where its member is no
+ * list of open cells, each once, that ends on the cell the piece stands on.
+ */
+function trailOf(sheet: Sheet, state: State, member: string, on: number): number[] | undefined {
+  const value = state[member];
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const cells = value.map((name) => (typeof name === "string" ? cellAt(sheet, name) : undefined));
+  const clear = cells.every((cell) => cell !== undefined && !sheet.holes.has(cell));
+  return clear && new Set(cells).size === cells.length && cells[cells.length - 1] === on
+    ? (cells as number[])
+    : undefined;
+}
+
 /** The parity a state keeps, or undefined where its member is neither. */
 function parityOf(state: State, member: string): Parity | undefined {
   const value = state[member];
@@ -132,13 +156,19 @@ const cellProperty = (description: string) => ({ description, $ref: "#/$defs/cel
  * The operation and the goal of a kind of piece. A move names the cell the piece goes to, and is
  * refused where that is no cell of the sheet, "no-cell"; where the state puts the piece on none,
  * "no-piece"; where the scene asks for the parity of its moves and the state keeps none,
- * "no-parity"; a hole, "hole"; a stone, "stone"; the piece's own cell, "not-its-move"; or by the
- * piece's own rules.
+ * "no-parity"; a hole, "hole"; a stone, "stone"; the piece's own cell, "not-its-move"; by the
+ * piece's own rules; where the scene asks for a trail and the state keeps none that ends on the
+ * piece, "no-trail"; or a cell of the trail but the one before the last, "on-trail".
  */
 export function piece(kind: Piece): PieceParts {
   const member = `${kind.name}_at`;
   const parityMember = `${kind.name}_parity`;
-  const optional = kind.pictured === true ? ["parity", "figure"] : ["parity"];
+  const trailMember = `${kind.name}_trail`;
+  const optional = [
+    "parity",
+    ...(kind.pictured === true ? ["figure"] : []),
+    ...(kind.trail === true ? ["trail"] : []),
+  ];
 
   const operation: Operation<Start> = {
     name: kind.name,
@@ -161,6 +191,14 @@ export function piece(kind: Piece): PieceParts {
             description: `Whether the state keeps, as ${parityMember}, whether the piece has made an even or an odd count of moves; false where left out.`,
             type: "boolean",
           },
+          ...(kind.trail === true
+            ? {
+                trail: {
+                  description: `Whether the state keeps, as ${trailMember}, the cells the piece has stood on in order, the start first: a move onto the cell before the last takes the last step back, one onto another cell of the trail is refused, on-trail. False where left out.`,
+                  type: "boolean",
+                },
+              }
+            : {}),
         },
         required: ["cell"],
         unevaluatedProperties: false,
@@ -183,6 +221,21 @@ export function piece(kind: Piece): PieceParts {
             enum: [...parities],
           },
         },
+        ...(kind.trail === true
+          ? {
+              more: [
+                {
+                  member: trailMember,
+                  schema: {
+                    description: `The cells the piece ${kind.name} has stood on, in order, the start first and the cell it stands on last; only where the scene's parameters of the piece ask for it.`,
+                    type: "array",
+                    items: { description: "A cell of the trail.", $ref: "#/$defs/cell" },
+                    minItems: 1,
+                  },
+                },
+              ],
+            }
+          : {}),
       },
     },
 
@@ -199,18 +252,32 @@ export function piece(kind: Piece): PieceParts {
         kind.pictured === true && Object.hasOwn(o, "figure")
           ? readFigure(o.figure, pointer(path, "figure"), errors)
           : undefined;
-      if (o.parity !== undefined && typeof o.parity !== "boolean") {
-        errors.push({ path: pointer(path, "parity"), message: "true or false" });
+      for (const flag of ["parity", "trail"]) {
+        if (o[flag] !== undefined && typeof o[flag] !== "boolean") {
+          errors.push({ path: pointer(path, flag), message: "true or false" });
+        }
       }
       return errors.length > before || cell === undefined
         ? undefined
-        : { cell, parity: o.parity === true, ...(figure === undefined ? {} : { figure }) };
+        : {
+            cell,
+            parity: o.parity === true,
+            ...(figure === undefined ? {} : { figure }),
+            ...(o.trail === true ? { trail: true as const } : {}),
+          };
     },
 
     start: (sheet: Sheet, options: Start): Json => cellName(sheet, options.cell),
 
     startBeside: (_sheet: Sheet, options: Start): Json | undefined =>
       options.parity ? "even" : undefined,
+
+    ...(kind.trail === true
+      ? {
+          startMore: (sheet: Sheet, options: Start): Readonly<Record<string, Json>> =>
+            options.trail === true ? { [trailMember]: [cellName(sheet, options.cell)] } : {},
+        }
+      : {}),
 
     play(sheet: Sheet, options: Start, state: State, move: Json): Played<State> {
       const errors: SceneError[] = [];
@@ -238,7 +305,26 @@ export function piece(kind: Piece): PieceParts {
       if (reason !== undefined) {
         return refuse(reason);
       }
-      const moved = { ...state, [member]: cellName(sheet, to) };
+      const trail = options.trail === true ? trailOf(sheet, state, trailMember, from) : undefined;
+      if (options.trail === true && trail === undefined) {
+        return refuse("no-trail");
+      }
+      // A step onto the cell before the last takes the last step back; onto another, it crosses.
+      const back = trail !== undefined && trail[trail.length - 2] === to;
+      if (trail !== undefined && !back && trail.includes(to)) {
+        return refuse("on-trail");
+      }
+      const moved = {
+        ...state,
+        [member]: cellName(sheet, to),
+        ...(trail === undefined
+          ? {}
+          : {
+              [trailMember]: (back ? trail.slice(0, -1) : [...trail, to]).map((cell) =>
+                cellName(sheet, cell),
+              ),
+            }),
+      };
       return {
         ok: true,
         state: options.parity
@@ -253,8 +339,17 @@ export function piece(kind: Piece): PieceParts {
       if (from === undefined || (options.parity && parityOf(state, parityMember) === undefined)) {
         return moves;
       }
+      const trail = options.trail === true ? trailOf(sheet, state, trailMember, from) : undefined;
+      if (options.trail === true && trail === undefined) return moves;
+      // Of the trail, only the cell before the last, a step back.
+      const crossed = new Set(trail?.slice(0, -2));
       for (let to = 0; to < sheet.rows * sheet.cols; to++) {
-        if (to !== from && open(sheet, to) && kind.refusal(sheet, from, to) === undefined) {
+        if (
+          to !== from &&
+          !crossed.has(to) &&
+          open(sheet, to) &&
+          kind.refusal(sheet, from, to) === undefined
+        ) {
           moves.push({ to: cellName(sheet, to) });
         }
       }
@@ -391,6 +486,12 @@ export function piece(kind: Piece): PieceParts {
         errors.push({
           path,
           message: `the operation ${kind.name} keeps the parity of its moves: a count of the cells reached counts the piece's cells alone`,
+        });
+      }
+      if (start?.trail === true) {
+        errors.push({
+          path,
+          message: `the operation ${kind.name} keeps the piece's trail: a count of the cells reached counts the piece's cells alone`,
         });
       }
       if (errors.length > before || least === undefined || most === undefined) {

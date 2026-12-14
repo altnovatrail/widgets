@@ -37,7 +37,7 @@ describe("the parts of the kind", () => {
       "option",
     ]);
     expect(parts(key, ["option-b"])).toEqual(parts(key));
-    const strip = new Map(parts(named("paths-key")).map((p) => [p.id, p.of]));
+    const strip = new Map(parts(named("paths-key-strip")).map((p) => [p.id, p.of]));
     expect([strip.get("figure"), strip.get("strip-play"), strip.get("arrow-1")]).toEqual([
       "walker",
       "play",

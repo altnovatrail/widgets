@@ -51,7 +51,7 @@ export const SAMPLE: readonly string[] = [
   "paths-fork.json",
   "paths-frog-toy-rooms.json",
   "paths-horse-walls-program.json",
-  "paths-key-shown.json",
+  "paths-key.json",
   "paths-robot-frame-three-times.json",
   "perimeter-grid-56-d2-1.json",
   "pieces-corner-tiles-rug.json",

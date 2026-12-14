@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson of paths, by spec's brief draft/lesson-paths/: a sheet of 3 by 3 seen flat, the hedgehog a step on B1, drawn as its picture, the apple on B3 and rocks on B2 and C2. The goal asks the fewest steps to the apple: up, right, right, down, 4, the key. Each option of the fork is a step of the hedgehog. Down, to C1, is the trap of the first way found: the rock on C2 is refused, and the only way on is back up, five steps more. Up, to A1, leaves three, which the second sequence walks to the apple. A step onto the rock beside the hedgehog is refused.",
+  "description": "The fork of the lesson of paths, by spec's brief draft/lesson-paths/: a sheet of 3 by 3 seen flat, the hedgehog a step on B1 that leaves its trail, drawn as its picture, the apple on B3 and rocks on B2 and C2. The goal asks the fewest steps to the apple: up, right, right, down, 4, the key. Each option of the fork is a step of the hedgehog. Down, to C1, is the trap of the first way found: the rock on C2 is refused, and the only way on is back up, a step onto B1, the cell before the last of the trail, which takes the step back, the trail the start alone again, five steps more. Up, to A1, leaves three, which the second sequence walks to the apple. A step onto the rock beside the hedgehog is refused.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -25,7 +25,8 @@
         "cell": "B1",
         "figure": {
           "picture": "hedgehog"
-        }
+        },
+        "trail": true
       }
     },
     "goal": {
@@ -38,7 +39,8 @@
   "start": {
     "state": {
       "marks": {},
-      "step_at": "B1"
+      "step_at": "B1",
+      "step_trail": ["B1"]
     },
     "goal": false
   },
@@ -52,7 +54,8 @@
         },
         "state": {
           "marks": {},
-          "step_at": "C1"
+          "step_at": "C1",
+          "step_trail": ["B1", "C1"]
         },
         "goal": false
       },
@@ -72,7 +75,8 @@
         },
         "state": {
           "marks": {},
-          "step_at": "B1"
+          "step_at": "B1",
+          "step_trail": ["B1"]
         },
         "goal": false
       }
@@ -86,7 +90,8 @@
         },
         "state": {
           "marks": {},
-          "step_at": "A1"
+          "step_at": "A1",
+          "step_trail": ["B1", "A1"]
         },
         "goal": false
       },
@@ -98,7 +103,8 @@
         },
         "state": {
           "marks": {},
-          "step_at": "A2"
+          "step_at": "A2",
+          "step_trail": ["B1", "A1", "A2"]
         },
         "goal": false
       },
@@ -110,7 +116,8 @@
         },
         "state": {
           "marks": {},
-          "step_at": "A3"
+          "step_at": "A3",
+          "step_trail": ["B1", "A1", "A2", "A3"]
         },
         "goal": false
       },
@@ -122,7 +129,8 @@
         },
         "state": {
           "marks": {},
-          "step_at": "B3"
+          "step_at": "B3",
+          "step_trail": ["B1", "A1", "A2", "A3", "B3"]
         },
         "goal": true
       }
@@ -167,7 +175,8 @@
     "ends": [
       {
         "marks": {},
-        "step_at": "B3"
+        "step_at": "B3",
+        "step_trail": ["B1", "A1", "A2", "A3", "B3"]
       }
     ]
   }

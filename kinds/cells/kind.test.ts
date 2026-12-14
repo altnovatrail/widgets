@@ -262,6 +262,32 @@ describe("a registry", () => {
     expect(() => cellsKind({ ...testRegistry, operations: [started] }, 1)).toThrow(/second/);
   });
 
+  test("refuses more members of the state that are not started, or started and not kept, and starts them", () => {
+    const more = {
+      ...tally,
+      schema: {
+        ...tally.schema,
+        state: { member: "count", schema: {}, more: [{ member: "seen", schema: {} }] },
+      },
+    };
+    expect(() => cellsKind({ ...testRegistry, operations: [more] }, 1)).toThrow(/more members/);
+    const unkept = { ...tally, startMore: () => ({ seen: 0 }) };
+    expect(() => cellsKind({ ...testRegistry, operations: [unkept] }, 1)).toThrow(/more members/);
+    const kept = { ...more, startMore: () => ({ seen: 0 }) };
+    const kind = cellsKind({ ...testRegistry, operations: [kept] }, 1);
+    const r = kind.read({ sheet: { rows: 1, cols: 1 }, operations: { tally: { most: 1 } } });
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    expect(kind.start(r.scene)).toMatchObject({ seen: 0 });
+    const twice = {
+      ...kept,
+      schema: {
+        ...kept.schema,
+        state: { ...kept.schema.state, more: [{ member: "marks", schema: {} }] },
+      },
+    };
+    expect(() => cellsKind({ ...testRegistry, operations: [twice] }, 1)).toThrow(/marks/);
+  });
+
   test("refuses a showing made a move that keeps no member of the state to set back", () => {
     const shown = { ...idle, showing: true as const };
     expect(() => cellsKind({ ...testRegistry, operations: [shown] }, 1)).toThrow(/idle.*showing/);

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.32/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.33/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1248,6 +1248,10 @@
             },
             "parity": {
               "description": "Whether the state keeps, as step_parity, whether the piece has made an even or an odd count of moves; false where left out.",
+              "type": "boolean"
+            },
+            "trail": {
+              "description": "Whether the state keeps, as step_trail, the cells the piece has stood on in order, the start first: a move onto the cell before the last takes the last step back, one onto another cell of the trail is refused, on-trail. False where left out.",
               "type": "boolean"
             }
           },
@@ -3762,6 +3766,15 @@
             "even",
             "odd"
           ]
+        },
+        "step_trail": {
+          "description": "The cells the piece step has stood on, in order, the start first and the cell it stands on last; only where the scene's parameters of the piece ask for it.",
+          "type": "array",
+          "items": {
+            "description": "A cell of the trail.",
+            "$ref": "#/$defs/cell"
+          },
+          "minItems": 1
         },
         "knight_at": {
           "description": "The cell the piece knight stands on.",

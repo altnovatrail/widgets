@@ -73,6 +73,7 @@ export function cellsSchema(registry: Registry): Schema {
     if (op.schema.state?.beside !== undefined) {
       state[op.schema.state.beside.member] = op.schema.state.beside.schema;
     }
+    for (const more of op.schema.state?.more ?? []) state[more.member] = more.schema;
   }
   // A tap on an option, after the operations.
   moves[OPTION] = optionsSchema.move;

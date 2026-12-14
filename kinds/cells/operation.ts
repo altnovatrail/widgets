@@ -43,6 +43,8 @@ export interface Operation<Options = unknown> {
       readonly member: string;
       readonly schema: Schema;
       readonly beside?: { readonly member: string; readonly schema: Schema };
+      /** More members beside it, each a state holds only where the scene's parameters ask. */
+      readonly more?: readonly { readonly member: string; readonly schema: Schema }[];
     };
   };
   /**
@@ -97,10 +99,18 @@ export interface Operation<Options = unknown> {
    * schema says the same.
    */
   bind?(options: Options, scene: Beside, path: string, errors: SceneError[]): Options | undefined;
+  /**
+   * A check of the parameters against the scene's other operations, once the whole scene has read
+   * with no error, its errors added. Unlike bind it takes nothing of the scene into the rules, so
+   * the operation stays one an option may set, where it is not checked.
+   */
+  checkBeside?(options: Options, scene: Beside, path: string, errors: SceneError[]): void;
   /** The value of the operation's own member of the state at the scene's start. */
   start?(sheet: Sheet, options: Options): Json;
   /** The value of the second member at the scene's start, or undefined where the state holds none. */
   startBeside?(sheet: Sheet, options: Options): Json | undefined;
+  /** The members of more the scene's start holds, by their names: those its parameters ask. */
+  startMore?(sheet: Sheet, options: Options): Readonly<Record<string, Json>>;
   /** A move, given what it holds under the operation's name, or the rules' short reason to refuse it. */
   play(sheet: Sheet, options: Options, state: State, move: Json): Played<State>;
   /** What every move of the operation to try from the state holds, in a fixed order. */

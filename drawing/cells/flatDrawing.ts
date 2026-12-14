@@ -30,6 +30,7 @@ import {
   cardTransform,
   lieIn,
 } from "./flatCard.js";
+import { belowFloor } from "./flatFigure.js";
 import {
   fills,
   flatMarks,
@@ -167,7 +168,19 @@ export class FlatDrawing
         ? undefined
         : { arrow: next.arrow, blank, piece: slot };
     if (next.said === "turned" || next.said === "piece") this.owed = true;
-    const taken = next.move === undefined ? undefined : this.surface.play(next.move);
+    // A step back past the trail the lesson's step laid is refused here: the tutor's handle is not.
+    const lesson = view.lesson;
+    const laid =
+      lesson?.option === undefined
+        ? lesson?.position
+        : (lesson.fork.find((f) => f.option === lesson.option)?.state ?? lesson.position);
+    const floored = next.move !== undefined && belowFloor(view.scene, view.state, laid, next.move);
+    const taken =
+      next.move === undefined
+        ? undefined
+        : floored
+          ? { ok: false as const, reason: "trail-start" }
+          : this.surface.play(next.move);
     const refused =
       taken === undefined || taken.ok ? undefined : refusalOn(view.scene, taken.reason);
     const chosen =

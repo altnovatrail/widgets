@@ -246,10 +246,10 @@ describe("the targets of the flat panel", () => {
   });
 
   test("are ▶ alone on a strip the scene gives: a given arrow and a frame take no tap", () => {
-    const scene = named("paths-key");
+    const scene = named("paths-key-strip");
     expect(ids(scene, flatLayout(scene, PANEL))).toEqual(["strip-play"]);
     // A strip only shown is the pen's alone: no ▶, and no tap.
-    const shown = named("paths-key-shown");
+    const shown = named("paths-key-strip-shown");
     expect(ids(shown, flatLayout(shown, PANEL))).toEqual([]);
     const framed = read({
       sheet: { rows: 3, cols: 3 },
@@ -525,7 +525,7 @@ describe("what the flat panel says of a tap", () => {
   test("says of the keys what the scene has: Escape only where an arrow is the learner's to write", () => {
     const key = named("positions-key");
     const riddle = named("positions-riddle");
-    const given = named("paths-key");
+    const given = named("paths-key-strip");
     expect(writes(key, flatLayout(key, PANEL))).toBe(true);
     expect(writes(riddle, flatLayout(riddle, PANEL))).toBe(false);
     expect(writes(given, flatLayout(given, PANEL))).toBe(false);

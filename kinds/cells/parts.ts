@@ -159,18 +159,20 @@ function everyOptionSets(scene: Scene, name: string): boolean {
 
 /**
  * The walkers' parts at the scene's start: the strip's figure, "figure", or Pip's finger at the
- * start of his way, the path's; the piece that steps,
- * "figure", or "step" beside a strip's figure; and the figures of the options' strips, one for
- * each cell they start from but one where a walker of the scene's own stands — "figure" where the
- * scene has none and every option starts on one cell, else "figure-<id>" of the first option that
- * starts there.
+ * start of his way, the path's; the piece that steps, "figure", or "step" beside a strip's
+ * figure but one only shown from its cell, which then lays none; and the figures of the options'
+ * strips, one for each cell they start from but one where a walker of the scene's own stands —
+ * "figure" where the scene has none and every option starts on one cell, else "figure-<id>" of the
+ * first option that starts there.
  */
 function walkers(scene: Scene): readonly string[] {
   const strip = optionsOf(scene, "strip") as StripOptions | undefined;
   const step = optionsOf(scene, "step") as Start | undefined;
   const found: string[] = [];
   const taken = new Set<number>();
-  if (strip !== undefined) {
+  // Beside a strip only shown from its cell, the piece that steps is the one walker there.
+  const stepAlone = strip?.shown === true && step !== undefined && strip.from === step.cell;
+  if (strip !== undefined && !stepAlone) {
     found.push(FIGURE_PART);
     taken.add(strip.from);
   }
@@ -180,7 +182,7 @@ function walkers(scene: Scene): readonly string[] {
     taken.add(way.from);
   }
   if (step !== undefined) {
-    found.push(strip === undefined ? FIGURE_PART : STEP_PART);
+    found.push(strip === undefined || stepAlone ? FIGURE_PART : STEP_PART);
     taken.add(step.cell);
   }
   const starts = new Map<number, string>();

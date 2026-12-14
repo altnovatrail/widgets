@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson of paths for its first three steps, by spec's brief draft/lesson-paths/: the sheet and the strip of paths-key, the strip only shown, so that the learner draws the snail's way and crosses each arrow out before anything plays it. No move does an arrow: the next arrow is refused, a fill finds no empty arrow, the state stays the start, and the key is still the tulip, read off the scene.",
+  "description": "The strip of paths-key-strip only shown, the strip's own vector of a strip no move plays, with its figure: no step stands beside it. No move does an arrow: the next arrow is refused, a fill finds no empty arrow, the state stays the start, and the key is still the tulip, read off the scene.",
   "scene": {
     "sheet": {
       "rows": 3,

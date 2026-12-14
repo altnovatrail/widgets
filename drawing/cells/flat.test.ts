@@ -167,7 +167,7 @@ describe("the sheet", () => {
   });
 
   test("ends the panel under a strip with no box, and under Pip's box", () => {
-    const paths = flatLayout(flat("paths-key"), PANEL);
+    const paths = flatLayout(flat("paths-key-strip"), PANEL);
     expect(paths.height).toBe((paths.strip?.bottom ?? 0) + FLAT_SIZES.phone.bottom);
     const key = flatLayout(flat("positions-key"), PANEL);
     expect(key.height).toBe(key.strip?.box?.bottom);
@@ -253,7 +253,7 @@ describe("the panel of a way", () => {
       expect(l.options?.rows[0]?.mark.width).toBe(s.option);
       expect(l.height).toBe((l.options?.bottom ?? 0) + s.bottom);
     }
-    expect(flatLayout(flat("paths-key"), PANEL).options).toBeNull();
+    expect(flatLayout(flat("paths-key-strip"), PANEL).options).toBeNull();
   });
 
   test("lays the options' rows under the scene's own strip", () => {
