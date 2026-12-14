@@ -129,6 +129,19 @@ describe("the answer", () => {
     ]);
   });
 
+  test("of paired: the things left over ringed, whatever the state pairs", () => {
+    const key = sceneOf(jsonIn(folder, "bars-compare-key-paired"));
+    expect(showing(answerShown(key, { pairs: {}, chosen: null })).framed).toEqual([
+      "guests-5",
+      "guests-6",
+      "guests-7",
+    ]);
+    const box = sceneOf(jsonIn(folder, "bars-compare-box-paired"));
+    expect(showing(answerShown(box, { pairs: { "saucers-7": "cups-6" } })).framed).toEqual([
+      "saucers-7",
+    ]);
+  });
+
   test("is refused with no goal and where it lays nothing, a row's difference with no option", () => {
     expect(answerShown(named("bars-no-goal"), {})).toBe("no-goal");
     expect(answerShown(named("bars-read-off"), {})).toBe("no-answer");

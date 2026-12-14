@@ -27,6 +27,7 @@ import {
   type Language,
   overLabel,
   pictureName,
+  rowLabel,
   said,
   thingLabel,
   wholeLabel,
@@ -123,9 +124,9 @@ function countedPart(scene: Scene) {
 }
 
 /**
- * Every part the panel reports at a state, in the keys' order: the groups, their things — the one
- * a tap chose to move "chosen" —, the bar and its cells, those past its end, the gaps, the buttons
- * and the options.
+ * Every part the panel reports at a state, in the keys' order: the rows of kinds, the groups, their
+ * things — the one a tap chose to move or to pair "chosen", one a line joins "paired" —, the bar
+ * and its cells, those past its end, the gaps, the buttons and the options.
  */
 export function partsOf(
   l: Layout,
@@ -142,7 +143,14 @@ export function partsOf(
     return t.standing.hidden ? said(lang).hidden : pictureName(t.thing.picture, lang);
   };
   const bar = l.bar;
+  const paired = new Set(l.pairs.flat());
   return [
+    ...l.rows.map((r) => ({
+      id: r.id,
+      label: rowLabel((scene.things.get(r.thing) as Thing).picture, lang),
+      look: "",
+      box: r.box,
+    })),
     ...l.groups.map((g) => ({
       id: g.group.id,
       label: groupName(g.group, lang),
@@ -151,7 +159,7 @@ export function partsOf(
     })),
     ...l.things.map((t) => ({
       id: t.standing.part,
-      label: thingLabel(t.thing, t.standing, lang, t.came),
+      label: thingLabel(t.thing, t.standing, lang, t.came, paired.has(t.standing.part)),
       look: t.standing.part === picked ? said(lang).chosen : "",
       box: t.box,
     })),

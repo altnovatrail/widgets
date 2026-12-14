@@ -1,0 +1,51 @@
+{
+  "description": "The goal paired of two rows that hold as many: six cups and six saucers leave no thing over, so the goal has no key. Refused at the goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cup": {
+          "picture": "cup"
+        },
+        "saucer": {
+          "picture": "saucer"
+        }
+      },
+      "groups": [
+        {
+          "id": "cups",
+          "items": {
+            "cup": 6
+          }
+        },
+        {
+          "id": "saucers",
+          "items": {
+            "saucer": 6
+          },
+          "span": "2/5"
+        }
+      ],
+      "rows": "spread"
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "paired": {
+        "a": "cups",
+        "b": "saucers"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/paired",
+        "message": "two rows that do not hold as many"
+      }
+    ]
+  }
+}

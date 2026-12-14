@@ -1,11 +1,12 @@
 // The handles and the lesson of comparing groups on the panel of bars in its mode of rows, in the
 // engines, as the platform's host plays them: the lesson's stages laid by view — the riddle's cups
 // spread over the saucers, the key's guests and cupcakes with the button's room kept for its first
-// three steps and the button come for the fourth, the fork's trees, the riddle again as
-// Шкатулка —, each hint of its data a call of highlight on its step's part; the solver's showings —
+// three steps and the button come for the fourth, the fork's trees, Шкатулка's cups and saucers to
+// pair —, each hint of its data a call of highlight on its step's part; the solver's showings —
 // the pairs of two rows with the things left over ringed, the option and the row that answer —,
-// each gone at the next view or the next state; step 4 laid by three taps to the very state the
-// lesson writes; the fork's options, two birds added, two flown the wrong way and two flown the
+// each gone at the next view or the next state; step 1 paired by the learner's taps, a cupcake to
+// each guest over it, the lines steps 2 and 3 lay; step 4 laid by three taps to the very state the
+// lesson writes, a cupcake taken back by a tap on it and baked again; the fork's options, two birds added, two flown the wrong way and two flown the
 // right way, played by view; the task of Сам as a task's scene, a row numbered in child mode, the
 // learner's move by two taps, the kind's other handles refused there and played in grown-up mode,
 // child mode brought back taking the showing away; and Узнай, the lesson's one stage of another
@@ -24,6 +25,7 @@ const given = {
   key: vectorScene("bars", "bars-compare-key"),
   notebook: vectorScene("bars", "bars-compare-notebook"),
   fork: vectorScene("bars", "bars-compare-fork"),
+  box: vectorScene("bars", "bars-compare-box"),
   own: vectorScene("bars", "compare-groups-ducks-swim-across"),
 };
 const read = (name: keyof typeof given): Scene => sceneOf(bars, given[name]);
@@ -69,6 +71,10 @@ const recog = {
 
 const choose = (option: string): Move => ({ choose: option });
 const cupcake: Move = { add: { to: "cupcakes", thing: "cupcake", count: 1 } };
+const backCupcake: Move = { take: { from: "cupcakes", thing: "cupcake", count: 1 } };
+const paired = (x: string, y: string): Move => ({ pair: { things: [x, y] } });
+// Step 1 as the learner pairs it, a tap on a cupcake and one on the guest over it, four times.
+const columns = [1, 2, 3, 4].map((n) => paired(`cupcakes-${n}`, `guests-${n}`));
 const flown = (from: string, to: string, count = 2): Move => ({
   move: { from, to, count, thing: "bird" },
 });
@@ -80,6 +86,7 @@ const options: readonly Move[] = [
 ];
 
 const pair = "path.shown-pair";
+const line = "path.pair";
 const over = "rect.mark.over";
 const answer = "rect.mark.answer";
 const faded = "g.thing.faded";
@@ -110,11 +117,11 @@ describe.each(engines())("the lesson of comparing groups on bars in %s", (engine
           steps: [
             { scene: "riddle", moves: [] },
             { scene: "key", moves: [] },
-            { scene: "key", moves: [] },
-            { scene: "key", moves: [] },
+            { scene: "key", moves: columns },
+            { scene: "key", moves: columns },
             { scene: "notebook", moves: [] },
             { scene: "fork", moves: [], fork: options.map((move, option) => ({ option, move })) },
-            { scene: "riddle", moves: [] },
+            { scene: "box", moves: [] },
           ],
         },
       });
@@ -124,32 +131,46 @@ describe.each(engines())("the lesson of comparing groups on bars in %s", (engine
       await tapOn("option-cups");
       expect(await drawn("rect.option-chosen")).toBe(1);
 
-      // Ключ, steps 1 to 3: the hint of each — the first guest, the fifth, the guests' row — and
-      // the tutor's showings: each cupcake paired with the guest over it, three guests left over;
-      // then the option 3 ringed.
+      // Ключ, step 1: the hint the first guest; the tutor's showing of the pairs, three guests left
+      // over, gone at the learner's first pair; the learner pairs each cupcake with the guest over
+      // it, a line each. Steps 2 and 3 lay the same four lines, at no new version; the hint of
+      // each — the fifth guest, the guests' row —, then the option 3 ringed.
       await view({ step: 1 });
       expect(await hint(["guests-1"], 2, 1)).toEqual(done(2));
       expect(await drawn("rect.mark.highlight")).toBe(1);
       expect(await drawn("rect.button")).toBe(0);
       expect(await shows(2, 2, [{ handle: "show_pairs" }], [pair, over])).toEqual([4, 3]);
-      await view({ step: 2 });
-      expect(await hint(["guests-5"], 2, 3)).toEqual(done(2));
+      await tapOn(...columns.flatMap((move) => ("pair" in move ? move.pair.things : [])));
       expect(await drawn(`${pair}, ${over}`)).toBe(0);
+      expect(await drawn(line)).toBe(4);
+      expect(await last()).toEqual({
+        pairs: {
+          "cupcakes-1": "guests-1",
+          "cupcakes-2": "guests-2",
+          "cupcakes-3": "guests-3",
+          "cupcakes-4": "guests-4",
+        },
+        chosen: null,
+      });
+      await view({ step: 2 });
+      expect(await hint(["guests-5"], 6, 3)).toEqual(done(6));
+      expect(await drawn(line)).toBe(4);
       await view({ step: 3 });
-      expect(await hint(["guests"], 2, 4)).toEqual(done(2));
-      expect(await shows(2, 5, [{ handle: "show_answer" }], [answer, faded])).toEqual([1, 0]);
+      expect(await hint(["guests"], 6, 4)).toEqual(done(6));
+      expect(await shows(6, 5, [{ handle: "show_answer" }], [answer, faded])).toEqual([1, 0]);
       const kept = ["guests-1", "cupcakes-4", "option-3", "option-11"];
       const laid = await boxesOf(kept);
 
-      // Ключ, step 4, the notebook: the cupcakes' button comes and nothing moves; the hint the
-      // button; three taps to the lesson's state, each cupcake under a guest that waited; the
-      // answer then the option alone, every guest paired.
+      // Ключ, step 4, the notebook: the cupcakes' button comes, nothing moves and no line stays;
+      // the hint the button; three taps to the lesson's state, each cupcake under a guest that
+      // waited; the answer then the option alone, every guest paired; the last cupcake taken back
+      // by a tap on it, and baked again.
       await view({ step: 4 });
-      expect(await drawn(`${answer}, ${faded}`)).toBe(0);
+      expect(await drawn(`${answer}, ${faded}, ${line}`)).toBe(0);
       expect(await drawn("rect.button")).toBe(1);
       expect(await boxesOf(kept)).toEqual(laid);
-      expect(await hint(["add-cupcakes-cupcake"], 3, 6)).toEqual(done(3));
-      expect(await shows(3, 7, [{ handle: "show_answer" }], [faded, answer])).toEqual([3, 1]);
+      expect(await hint(["add-cupcakes-cupcake"], 7, 6)).toEqual(done(7));
+      expect(await shows(7, 7, [{ handle: "show_answer" }], [faded, answer])).toEqual([3, 1]);
       await tapOn(...Array.from({ length: 3 }, () => "add-cupcakes-cupcake"));
       expect(await last()).toEqual({
         counts: { guests: { rabbit: 7 }, cupcakes: { cupcake: 7 } },
@@ -158,51 +179,61 @@ describe.each(engines())("the lesson of comparing groups on bars in %s", (engine
       expect(await drawn("rect.came.added")).toBe(3);
       expect(
         await shows(
-          6,
+          10,
           8,
           [{ handle: "show_answer" }, { handle: "show_pairs" }],
           [faded, answer, pair, over],
         ),
       ).toEqual([0, 1, 7, 0]);
+      await tapOn("cupcakes-7");
+      expect(await drawn("rect.came.added")).toBe(2);
+      await tapOn("add-cupcakes-cupcake");
 
       // Развилка: the hint tree A; the rows paired, A's two left over; the options by view, the
       // right one last — two places left in A, B's two birds left over once they are paired.
       await view({ step: 5 });
-      expect(await hint(["a"], 7, 9)).toEqual(done(7));
-      expect(await shows(7, 10, [{ handle: "show_pairs" }], [pair, over])).toEqual([4, 2]);
+      expect(await hint(["a"], 13, 9)).toEqual(done(13));
+      expect(await shows(13, 10, [{ handle: "show_pairs" }], [pair, over])).toEqual([4, 2]);
       for (const option of [0, 1, 2]) await view({ step: 5, option });
       expect(await drawn(`${pair}, ${over}`)).toBe(0);
       expect(await drawn("circle.place-left")).toBe(2);
-      expect(await shows(10, 11, [{ handle: "show_pairs" }], [pair, over])).toEqual([4, 2]);
+      expect(await shows(16, 11, [{ handle: "show_pairs" }], [pair, over])).toEqual([4, 2]);
       expect(await boxesOf(["b-5", "b-6"])).not.toContain(undefined);
 
-      // Шкатулка: the riddle again, the hint the first cup; each cup paired with a saucer, the
-      // seventh saucer left over, the saucers' row and its option ringed, nothing moved, all gone
-      // at the learner's tap.
+      // Шкатулка: the riddle's rows to pair, with no option; the hint the first cup; each cup
+      // paired with a saucer, the seventh saucer left over, the saucers' row ringed, nothing
+      // moved, all gone at the learner's first pair, which lays its line.
       await view({ step: 6 });
-      expect(await hint(["cups-1"], 11, 12)).toEqual(done(11));
-      const rows = ["cups-6", "saucers-7", "option-same"];
+      expect(await hint(["cups-1"], 17, 12)).toEqual(done(17));
+      const rows = ["cups-6", "saucers-7"];
       const before = await boxesOf(rows);
       expect(
         await shows(
-          11,
+          17,
           13,
           [{ handle: "show_pairs" }, { handle: "show_answer" }],
           [pair, over, answer],
         ),
-      ).toEqual([6, 1, 2]);
+      ).toEqual([6, 1, 1]);
       expect(await boxesOf(rows)).toEqual(before);
-      await tapOn("option-saucers");
+      await tapOn("cups-1", "saucers-1");
       expect(await drawn(`${pair}, ${over}, ${answer}`)).toBe(0);
+      expect(await drawn(line)).toBe(1);
 
-      const [riddle, key, notebook, fork] = [
+      const [riddle, key, notebook, fork, box] = [
         read("riddle"),
         read("key"),
         read("notebook"),
         read("fork"),
+        read("box"),
       ];
-      const forked = options.map((move) => played(bars, fork, bars.start(fork), move, at(7)));
+      const forked = options.map((move) => played(bars, fork, bars.start(fork), move, at(13)));
       expect(forked.at(-1)).toEqual({ counts: { a: { bird: 4 }, b: { bird: 6 } } });
+      const baked = [cupcake, cupcake, cupcake].reduce(
+        (state, move, i) => played(bars, notebook, state, move, at(7 + i)),
+        bars.start(notebook),
+      );
+      const taken = played(bars, notebook, baked, backCupcake, at(10));
       expect((await states()).map((m) => m.params)).toEqual([
         {
           version: 1,
@@ -210,21 +241,23 @@ describe.each(engines())("the lesson of comparing groups on bars in %s", (engine
           event: { by: "learner", move: choose("cups") },
         },
         { version: 2, state: bars.start(key), event: walk(1) },
-        { version: 3, state: bars.start(notebook), event: walk(4) },
-        ...reports(bars, notebook, bars.start(notebook), 3, [cupcake, cupcake, cupcake]),
-        { version: 7, state: bars.start(fork), event: walk(5) },
+        ...reports(bars, key, bars.start(key), 2, columns),
+        { version: 7, state: bars.start(notebook), event: walk(4) },
+        ...reports(bars, notebook, bars.start(notebook), 7, [cupcake, cupcake, cupcake]),
+        ...reports(bars, notebook, baked, 10, [backCupcake, cupcake]),
+        { version: 13, state: bars.start(fork), event: walk(5) },
         ...forked.map((state, option) => ({
-          version: 8 + option,
+          version: 14 + option,
           state,
           event: { ...walk(5), option },
         })),
-        { version: 11, state: bars.start(riddle), event: walk(6) },
-        {
-          version: 12,
-          state: played(bars, riddle, bars.start(riddle), choose("saucers"), at(11)),
-          event: { by: "learner", move: choose("saucers") },
-        },
+        { version: 17, state: bars.start(box), event: walk(6) },
+        ...reports(bars, box, bars.start(box), 17, [paired("cups-1", "saucers-1")]),
       ]);
+      expect(taken).toEqual({
+        counts: { guests: { rabbit: 7 }, cupcakes: { cupcake: 6 } },
+        chosen: null,
+      });
     },
   );
 

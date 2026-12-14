@@ -5,13 +5,15 @@
 // each part the statement tells; in the mode of rows each group, or each kind, is a row of things
 // with no parts, the rows aligned or spread, so that things pair one to one. The options are pills
 // a tap chooses among; add lets things join a group, grow lets heads grow, move lets things go from
-// a row to another; and at most one goal — parts, the parts of the things a selection takes,
+// a row to another, pair lets a thing of one of two rows be joined to one of the other; and at most
+// one goal — parts, the parts of the things a selection takes,
 // most-parts, the group whose things have the most parts, reach, how many of a thing a group takes
 // to make the whole, heads, how many heads are of a kind once the parts make the whole, difference,
 // by how many one selection outnumbers another, most and fewest, the group that holds the most or
 // the fewest things, each of the last three after the moves the statement tells, and same, the
-// fewest moves that make two groups hold as many. The reading finds no answer: what a goal asks is
-// the kind's.
+// fewest moves that make two groups hold as many, and paired, the things of the longer of two rows
+// left over once they pair column by column. The reading finds no answer: what a goal asks is the
+// kind's.
 import { compare, type Fraction, fraction, readFraction } from "../../cores/arith.js";
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
@@ -67,7 +69,7 @@ export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** The goals a scene may ask, one at most. */
 export const goalNames = [
   ...["parts", "most-parts", "reach", "heads"],
-  ...["difference", "most", "fewest", "same"],
+  ...["difference", "most", "fewest", "same", "paired"],
 ] as const;
 
 /**
@@ -194,7 +196,7 @@ export type Goal =
       readonly of: string | null;
       readonly after: readonly Moved[];
     }
-  | { readonly asks: "same"; readonly a: string; readonly b: string };
+  | { readonly asks: "same" | "paired"; readonly a: string; readonly b: string };
 
 export interface Scene {
   readonly things: ReadonlyMap<string, Thing>;
@@ -213,6 +215,8 @@ export interface Scene {
   readonly grow: boolean;
   /** The ways things may go from a row to another; none where the scene plays no move. */
   readonly ways: readonly Way[];
+  /** Whether a thing of one row may be paired with one of the other, by the move pair. */
+  readonly pair: boolean;
   /** The options a tap chooses among, in the scene's order; null where the scene lays none. */
   readonly options: readonly Option[] | null;
   readonly goal: Goal | null;
@@ -612,18 +616,20 @@ function readWays(
 
 /**
  * The operations the scene plays: add, or grow of a scene that shows heads, not both, and move,
- * so that every count they reach is within the kind's limit of states; a tap on an option needs
- * none.
+ * so that every count they reach is within the kind's limit of states; or pair alone, as a thing's
+ * ID is its place in its row, which the others change; a tap on an option needs none.
  */
 function readOperations(
   value: unknown,
   errors: SceneError[],
   things: ReadonlyMap<string, Thing> | undefined,
   groups: readonly Group[] | undefined,
-): { readonly adds: Add[]; readonly grow: boolean; readonly ways: Way[] } | undefined {
-  if (value === undefined) return { adds: [], grow: false, ways: [] };
+):
+  | { readonly adds: Add[]; readonly grow: boolean; readonly ways: Way[]; readonly pair: boolean }
+  | undefined {
+  if (value === undefined) return { adds: [], grow: false, ways: [], pair: false };
   const path = "/operations";
-  const members = object(value, path, errors, [], ["add", "grow", "move"]);
+  const members = object(value, path, errors, [], ["add", "grow", "move", "pair"]);
   if (members === undefined) return undefined;
   const before = errors.length;
   const adds = members.add === undefined ? [] : readAdds(members.add, errors, things, groups);
@@ -637,9 +643,16 @@ function readOperations(
   }
   const ways =
     members.move === undefined ? [] : readWays(members.move, errors, things, groups, adds);
+  const pair = members.pair !== undefined;
+  if (pair) {
+    object(members.pair, pointer(path, "pair"), errors, []);
+    if (members.add !== undefined || grow || members.move !== undefined) {
+      errors.push({ path, message: "pair alone, beside no add, grow or move" });
+    }
+  }
   return errors.length > before || adds === undefined || ways === undefined
     ? undefined
-    : { adds, grow, ways };
+    : { adds, grow, ways, pair };
 }
 
 /** The bar of the whole and whether it fills: no filling with no bar. */
@@ -731,7 +744,8 @@ function readGoal(
     const selection = readSelection(members.parts, at, errors, things, groups);
     return selection === undefined ? undefined : { asks: "parts", selection };
   }
-  if (name === "same") return readSame(members.same, at, errors, groups);
+  if (name === "same" || name === "paired")
+    return readSame(name, members[name], at, errors, groups);
   if (name === "difference") {
     const sides = object(members.difference, at, errors, ["a", "b"], ["after"]);
     if (sides === undefined) return undefined;
@@ -754,8 +768,9 @@ function readGoal(
   return { asks: name, of: (of as string | undefined) ?? null, after };
 }
 
-/** The goal same: two groups of the scene apart. */
+/** The goal same or paired: two groups of the scene apart. */
 function readSame(
+  name: "same" | "paired",
   value: unknown,
   at: string,
   errors: SceneError[],
@@ -774,7 +789,7 @@ function readSame(
     }
   }
   if (errors.length === before && a === b) errors.push({ path: at, message: "two groups apart" });
-  return errors.length > before ? undefined : { asks: "same", a: a as string, b: b as string };
+  return errors.length > before ? undefined : { asks: name, a: a as string, b: b as string };
 }
 
 /**
@@ -852,10 +867,54 @@ function readSelection(
 }
 
 /**
+ * Whether a kind's ID is another part's too: a group's, a thing's of a group, `a-1`, or an
+ * option's or a button's, by their words.
+ */
+const namesAPart = (id: string, groups: readonly Group[]): boolean =>
+  groups.some((group) => id === group.id || new RegExp(`^${group.id}-[0-9]+$`).test(id)) ||
+  /^(option|add|grow)-/.test(id);
+
+/**
+ * The most states the pairings of two rows may reach, times the choices of the options: those of
+ * rows of six and seven, which the kind's limit of work holds, so that a scene the reading takes is
+ * proved.
+ */
+export const maxPairings = 1716;
+
+/** How many ways there are to choose k of n. */
+function choose(n: number, k: number): number {
+  let ways = 1;
+  for (let i = 1; i <= k; i++) ways = (ways * (n - k + i)) / i;
+  return Math.round(ways);
+}
+
+/**
+ * Refuses a scene that pairs where the pairings of its two rows that never cross, as many as the
+ * ways to choose the things of one row among those of both, times the options' choices and the
+ * one of none, pass maxPairings.
+ */
+function checkPairings(
+  groups: readonly Group[],
+  options: readonly unknown[] | null,
+  errors: SceneError[],
+): void {
+  const [upper, lower] = groups.map((group) => group.items.reduce((n, [, count]) => n + count, 0));
+  if (upper === undefined || lower === undefined) return;
+  const states = choose(upper + lower, upper) * (options === null ? 1 : options.length + 1);
+  if (states > maxPairings) {
+    errors.push({
+      path: "/operations/pair",
+      message: `two rows whose pairings, times the options' choices, are ${maxPairings} at most`,
+    });
+  }
+}
+
+/**
  * The mode of rows, where the scene gives rows: how they lie, what a row is, and each group's span
  * where they are spread, the whole where it gives none. A row's things have no parts and no bar
- * lies under the rows; rows of kinds lie aligned, four at most; a span stands only in a spread row;
- * things move only between rows of groups.
+ * lies under the rows; rows of kinds lie aligned, four at most, no kind of another part's ID; a
+ * span stands only in a spread row; things move only between rows of groups, and pair only between
+ * two no fence hides.
  * What it reads of the things, the groups and the pairs to add it checks where they read, so that
  * an error of theirs hides none of the rows'.
  */
@@ -866,10 +925,18 @@ function readRows(
   groups: readonly Group[] | undefined,
   adds: readonly Add[] | undefined,
   moving: boolean,
+  pairing: boolean,
 ): { readonly rows: Rows | null; readonly by: By; readonly groups: Group[] } | undefined {
   const before = errors.length;
   if (moving && (bars.rows === undefined || bars.by === "kind")) {
     errors.push({ path: "/operations/move", message: "rows of groups to move things between" });
+  }
+  if (pairing && (bars.rows === undefined || bars.by === "kind" || groups?.length !== 2)) {
+    errors.push({ path: "/operations/pair", message: "two rows of groups to pair things between" });
+  }
+  // A fence hides things a tap cannot reach, which a pairing the goal asks would still need.
+  if (pairing && groups?.some((group) => group.holder === "fence")) {
+    errors.push({ path: "/operations/pair", message: "rows no fence hides" });
   }
   const rows =
     bars.rows === undefined
@@ -904,6 +971,15 @@ function readRows(
     if (kinds.size > maxGroups) {
       errors.push({ path: "/bars/by", message: `at most ${maxGroups} kinds, a row each` });
     }
+    // A row of a kind is the part of the kind's ID, beside the other parts.
+    for (const id of things?.keys() ?? []) {
+      if (namesAPart(id, groups)) {
+        errors.push({
+          path: pointer("/bars/things", id),
+          message: "no ID of another part, as its row is a part",
+        });
+      }
+    }
   }
   for (const [i, group] of (groups ?? []).entries()) {
     if (group.span !== null && rows !== "spread") {
@@ -929,11 +1005,12 @@ function readRows(
  * group or a thing the scene lacks, given twice, past a group's kinds or into a group of heads,
  * heads of a thing the scene lacks, of kinds whose parts differ in name or do not grow, or in two
  * groups, grow with no heads, a goal that reads a thing or a group the scene lacks; and, in the
- * mode of rows, a bar, a thing with parts, rows of kinds spread or more than four, a span of a row
- * not spread, or one past its bounds; move with no rows or rows of kinds, of a group to itself, of two ways that are
- * not a way and its way back, past a group's kinds, or beside add of more than one kind or into a
- * group it does not go between; a move a statement tells of a group to itself or of a group that
- * shows heads; same of a group to itself.
+ * mode of rows, a bar, a thing with parts, rows of kinds spread, more than four or of a kind that
+ * is a group's ID, a span of a row not spread, or one past its bounds; move with no rows or rows of
+ * kinds, of a group to itself, of two ways that are not a way and its way back, past a group's
+ * kinds, or beside add of more than one kind or into a group it does not go between; pair beside
+ * add, grow or move, or where the scene lays no two rows of groups; a move a statement tells of a
+ * group to itself or of a group that shows heads; same or paired of a group to itself.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
@@ -948,10 +1025,14 @@ export function readScene(input: unknown): Read<Scene> {
     bars === undefined || bars.options === undefined ? null : readOptions(bars.options, errors);
   const operations = readOperations(root.operations, errors, things, groups);
   const moving = isObject(root.operations) && root.operations.move !== undefined;
+  const pairing = isObject(root.operations) && root.operations.pair !== undefined;
   const rows =
     bars === undefined
       ? undefined
-      : readRows(bars, errors, things, groups, operations?.adds, moving);
+      : readRows(bars, errors, things, groups, operations?.adds, moving, pairing);
+  if (pairing && groups?.length === 2 && options !== undefined) {
+    checkPairings(groups, options, errors);
+  }
   const goal = root.goal === undefined ? null : readGoal(root.goal, errors, things, groups);
   if (
     things === undefined ||

@@ -51,6 +51,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("add" in move) return { name: "add", args: move.add as unknown as Json };
   if ("grow" in move) return { name: "grow", args: move.grow as unknown as Json };
   if ("move" in move) return { name: "move", args: move.move as unknown as Json };
+  if ("take" in move) return { name: "take", args: move.take as unknown as Json };
+  if ("pair" in move) return { name: "pair", args: move.pair as unknown as Json };
   if ("choose" in move) return { name: "choose", args: { option: move.choose } };
   return { name: "", args: {} };
 }
@@ -171,11 +173,13 @@ describe("the arguments of the handles of bars", () => {
     }
   });
 
-  test("are four moves and three showings of the class solve, and a row numbered of the class show", () => {
+  test("are six moves and three showings of the class solve, and a row numbered of the class show", () => {
     expect(barsHandles.map((h) => [h.name, h.class])).toEqual([
       ["add", "solve"],
+      ["take", "solve"],
       ["grow", "solve"],
       ["move", "solve"],
+      ["pair", "solve"],
       ["choose", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
@@ -341,6 +345,8 @@ describe("the handles of bars through the shell", () => {
       add: { to: "fence", thing: "cow", count: 1 },
       grow: { in: "fence", count: 1 },
       move: { from: "fence", to: "pond", count: 1 },
+      take: { from: "fence", thing: "cow", count: 1 },
+      pair: { things: ["fence-1", "pond-1"] },
       choose: { option: "3" },
     };
     for (const handle of barsHandles.filter((h) => h.class === "solve")) {

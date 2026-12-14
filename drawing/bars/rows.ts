@@ -5,7 +5,9 @@
 // next; aligned rows in the same columns from the left, a spread row's things spread over its span
 // of the width; a thing that came past what the scene gives its group in the tint of how it came,
 // added or moved, and the places things have left as faint rings; in rows by kind a stroke under
-// each group's run with its label; under the rows the buttons that add, and the options as pills.
+// each group's run with its label; a line in the marks' violet between the two things of each pair
+// a state joins, under their pictures; under the rows the buttons that add, and the options as
+// pills.
 // What a state chooses is shown.ts's. Nothing here names the DOM.
 
 import { type Counts, type Standing, standing } from "../../kinds/bars/counts.js";
@@ -21,6 +23,7 @@ import {
   type Figure,
   type LaidButton,
   type LaidGroup,
+  type LaidRow,
   type LaidThing,
   type Layout,
   layout,
@@ -169,6 +172,8 @@ const leftOf = (scene: Scene, counts: Counts, group: string): number =>
 interface Row {
   /** Its group, or null for a row of a kind. */
   readonly group: Group | null;
+  /** Its kind, for a row of a kind; null for a group's. */
+  readonly thing: string | null;
   readonly holder: Holder | null;
   readonly label: string | null;
   readonly things: readonly Standing[];
@@ -195,6 +200,7 @@ function groupRows(
     const left = leftOf(scene, counts, group.id);
     return {
       group,
+      thing: null,
       holder: group.holder,
       label: group.label,
       things,
@@ -225,6 +231,7 @@ function kindRows(scene: Scene, counts: Counts, stood: readonly Standing[]): Row
     const things = stood.filter((st) => st.thing === kind);
     return {
       group: null,
+      thing: kind,
       holder,
       label: null,
       things,
@@ -389,15 +396,27 @@ const keepsButtons = (scene: Scene): boolean =>
   scene.adds.length > 0 || scene.groups.some((group) => group.room > givenTotal(group));
 
 /**
- * The panel laid for a scene of the mode of rows at a width and the counts of a state: the rows top
- * down, a line of buttons under them where kept, and the options; a row of a group keeps slots past
- * its things and the places they left for the solver's faded things, its spares.
+ * A pair's line, from the foot of the upper thing's picture to the head of the lower's, each at the
+ * middle of its picture.
+ */
+function pairLine(upper: Box, lower: Box): Drawn {
+  const x1 = r2(upper.x + upper.width / 2);
+  const x2 = r2(lower.x + lower.width / 2);
+  return path("pair", `M${x1} ${r2(upper.y + upper.height)} L${x2} ${r2(lower.y)}`);
+}
+
+/**
+ * The panel laid for a scene of the mode of rows at a width and the counts and the pairs of a
+ * state: the rows top down, a line of buttons under them where kept, and the options; a row of a
+ * group keeps slots past its things and the places they left for the solver's faded things, its
+ * spares.
  */
 export function rowsLayout(
   scene: Scene,
   width: number,
   counts: Counts,
   spares: readonly Spare[] = [],
+  pairs: readonly (readonly [upper: string, lower: string])[] = [],
 ): Layout {
   const g = gridOf(width);
   const { s, on } = g;
@@ -410,6 +429,7 @@ export function rowsLayout(
   const front: Figure[] = [];
   const things: LaidThing[] = [];
   const left: Box[] = [];
+  const laidRows: LaidRow[] = [];
   const laidGroups = new Map<string, { box: Box; label: LaidGroup["label"]; slots: Box[] }>();
   let top = s.top;
   let bottom = top;
@@ -467,8 +487,15 @@ export function rowsLayout(
           words("group-label", column.label.x, column.label.y, column.label.size, row.label),
         );
       }
-    } else if (scene.groups.length > 1) {
-      back.push(...runFigures(scene, laid, g));
+    } else {
+      const box: Box = {
+        x: g.left,
+        y: top - s.pad,
+        width: s.column + g.area,
+        height: (lines - 1) * s.row + g.thing + 2 * s.pad,
+      };
+      laidRows.push({ id: row.thing as string, thing: row.thing as string, box });
+      if (scene.groups.length > 1) back.push(...runFigures(scene, laid, g));
     }
     const last = top + (lines - 1) * s.row;
     bottom = byKind ? last + s.row : last + g.thing + s.pad;
@@ -526,13 +553,21 @@ export function rowsLayout(
     };
   });
   const options = optionsUnder(scene, width, y, SIZES[on]);
+  const pictured = new Map(things.map((t) => [t.standing.part, t.picture] as const));
+  for (const [upper, lower] of pairs) {
+    const a = pictured.get(upper);
+    const b = pictured.get(lower);
+    if (a !== undefined && b !== undefined) back.push(pairLine(a, b));
+  }
   return {
     device: on,
     width,
     height: options.bottom + s.top,
+    rows: laidRows,
     groups,
     things,
     left,
+    pairs,
     bar: null,
     options: options.laid,
     targets: targetsOf(groups, options.laid),
@@ -542,15 +577,18 @@ export function rowsLayout(
 
 /**
  * The panel laid for a scene at a width and the counts of a state, in its mode, rows or parts, with
- * the slots a group keeps for the solver's faded things.
+ * the slots a group keeps for the solver's faded things and, in rows, the pairs the state joins.
  */
 export const panelLayout = (
   scene: Scene,
   width: number,
   counts: Counts,
   spares: readonly Spare[] = [],
+  pairs: readonly (readonly [upper: string, lower: string])[] = [],
 ): Layout =>
-  inRows(scene) ? rowsLayout(scene, width, counts, spares) : layout(scene, width, counts, spares);
+  inRows(scene)
+    ? rowsLayout(scene, width, counts, spares, pairs)
+    : layout(scene, width, counts, spares);
 
 /**
  * A thing a tap has chosen to move, on a disc of the marks' violet under its picture, laid again

@@ -10,6 +10,7 @@
 // state fills, counts and chooses is shown.ts's. Nothing here names the DOM.
 
 import { type Counts, type Standing, standing } from "../../kinds/bars/counts.js";
+import { addPart, growPart, optionPart } from "../../kinds/bars/parts.js";
 import {
   type Group,
   headsGroup,
@@ -231,15 +232,26 @@ export interface LaidBar {
 
 export type LaidOption = LaidPill<Option>;
 
+/** A row of a kind, in rows by kind: the kind's ID, its part, and the box round the row. */
+export interface LaidRow {
+  readonly id: string;
+  readonly thing: string;
+  readonly box: Box;
+}
+
 export interface Layout {
   readonly device: Device;
   readonly width: number;
   readonly height: number;
+  /** The rows of kinds, top down, where the rows are by kind; none elsewhere. */
+  readonly rows: readonly LaidRow[];
   readonly groups: readonly LaidGroup[];
   /** Every thing as it stands, group by group, each group's from its left. */
   readonly things: readonly LaidThing[];
   /** The places in rows that things have left, laid as faint rings and no part; none in parts. */
   readonly left: readonly Box[];
+  /** The pairs of two rows the state joins, each by its upper thing's part and its lower's. */
+  readonly pairs: readonly (readonly [upper: string, lower: string])[];
   readonly bar: LaidBar | null;
   readonly options: readonly LaidOption[];
   /** What a tap acts on, in the keys' order: the buttons, then the options. */
@@ -248,14 +260,14 @@ export interface Layout {
   readonly figures: readonly Figure[];
 }
 
-/** The part of an option. */
-export const optionPart = (id: string): string => `option-${id}`;
-/** The part of a cell of the bar, by its number. */
-export const cellPart = (n: number): string => String(n);
-/** The part of the gap between a cell and the next. */
-export const gapPart = (from: number): string => `${from}-${from + 1}`;
-/** The part of the bar of the whole. */
-export const WHOLE_PART = "whole";
+export {
+  addPart,
+  cellPart,
+  gapPart,
+  growPart,
+  optionPart,
+  WHOLE_PART,
+} from "../../kinds/bars/parts.js";
 
 /** Whether a scene lays the mode of parts, which this module lays: no rows; rows.ts lays rows. */
 export const inParts = (scene: Scene): boolean => scene.rows === null;
@@ -299,11 +311,6 @@ function buttonsOf(scene: Scene, group: Group): Kept[] {
   if (grow !== null && (scene.grow || asked)) kept.push({ move: grow, played: scene.grow });
   return kept;
 }
-
-/** The part of the button that puts a thing into a group. */
-export const addPart = (to: string, thing: string): string => `add-${to}-${thing}`;
-/** The part of the button that grows a group's heads. */
-export const growPart = (group: string): string => `grow-${group}`;
 
 const buttonId = (move: ButtonMove): string =>
   "add" in move ? addPart(move.add.to, move.add.thing) : growPart(move.grow.in);
@@ -674,9 +681,11 @@ export function layout(
     device: on,
     width,
     height: options.bottom + s.top,
+    rows: [],
     groups,
     things,
     left: [],
+    pairs: [],
     bar,
     options: options.laid,
     targets: targetsOf(groups, options.laid),

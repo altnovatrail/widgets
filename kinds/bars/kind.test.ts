@@ -221,7 +221,8 @@ describe("the reading", () => {
     expect(errorsOf({ ...farm, goal: {} })).toEqual([
       {
         path: "/goal",
-        message: "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same",
+        message:
+          "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired",
       },
     ]);
     expect(errorsOf({ ...farm, goal: { parts: { at: "pen" } } })).toEqual([
@@ -242,7 +243,8 @@ describe("the reading", () => {
       { path: "/goal/count", message: "no member of this name is allowed here" },
       {
         path: "/goal",
-        message: "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same",
+        message:
+          "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired",
       },
     ]);
   });
@@ -1437,6 +1439,78 @@ describe("the schema", () => {
       true,
       false,
     ],
+    ["pair", { ...rows(), operations: { pair: {} } }, true, true],
+    [
+      "paired",
+      { ...rows({}, { paired: { a: "a", b: "b" } }), operations: { pair: {} } },
+      true,
+      true,
+    ],
+    ["pair of a member", { ...rows(), operations: { pair: { lines: 1 } } }, false, false],
+    [
+      "pair beside add",
+      { ...rows(), operations: { pair: {}, add: [{ to: "a", thing: "duck" }] } },
+      false,
+      false,
+    ],
+    [
+      "pair with no rows",
+      { bars: without(rows().bars, "rows"), operations: { pair: {} } },
+      false,
+      false,
+    ],
+    ["pair in rows of kinds", { ...rows({ by: "kind" }), operations: { pair: {} } }, false, false],
+    [
+      "pair of three rows",
+      {
+        ...rows({
+          groups: [
+            { id: "a", items: { duck: 1 } },
+            { id: "b", items: { duck: 1 } },
+            { id: "c", items: { duck: 1 } },
+          ],
+        }),
+        operations: { pair: {} },
+      },
+      false,
+      false,
+    ],
+    ["paired with no pair", rows({}, { paired: { a: "a", b: "b" } }), true, false],
+    [
+      "paired of rows that hold as many",
+      {
+        ...rows({}, { paired: { a: "a", b: "b" } }),
+        bars: {
+          ...rows().bars,
+          groups: [
+            { id: "a", items: { duck: 2 } },
+            { id: "b", items: { duck: 2 } },
+          ],
+        },
+        operations: { pair: {} },
+      },
+      true,
+      false,
+    ],
+    [
+      "paired of one side",
+      { ...rows({}, { paired: { a: "a" } }), operations: { pair: {} } },
+      false,
+      false,
+    ],
+    [
+      "rows of kinds, a kind of a group's ID",
+      rows({
+        by: "kind",
+        things: { a: { picture: "duck" } },
+        groups: [
+          { id: "a", items: { a: 1 } },
+          { id: "b", items: { a: 2 } },
+        ],
+      }),
+      true,
+      false,
+    ],
   ];
 
   test.each(samples)("%s", (_, scene, schema, kind) => {
@@ -1455,6 +1529,9 @@ describe("the schema", () => {
       { grow: { in: "fence", count: 10 } },
       { move: { from: "a", to: "b", count: 1 } },
       { move: { from: "a", to: "b", count: 20, thing: "duck" } },
+      { take: { from: "fence", thing: "duck", count: 1 } },
+      { pair: { things: ["guests-1", "cupcakes-20"] } },
+      { pair: { things: ["cupcakes-1", "g-7"] } },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
@@ -1476,6 +1553,15 @@ describe("the schema", () => {
       { move: { from: "a", count: 1 } },
       { move: { from: "a", to: "b", count: 1, thing: "Duck" } },
       { move: { from: "a", to: "b", count: 1, more: 1 } },
+      { take: { from: "fence", thing: "duck", count: 0 } },
+      { take: { from: "fence", thing: "duck" } },
+      { take: { from: "fence", thing: "duck", count: 1, more: 1 } },
+      { pair: { things: ["guests-1"] } },
+      { pair: { things: ["guests-1", "guests-1"] } },
+      { pair: { things: ["guests-1", "cupcakes-0"] } },
+      { pair: { things: ["guests-1", "cupcakes-21x"] } },
+      { pair: { things: ["guests", "cupcakes-1"] } },
+      { pair: { things: ["guests-1", "cupcakes-1"], more: 1 } },
       { choose: "Six" },
       { choose: 6 },
       { choose: null },
@@ -1491,6 +1577,8 @@ describe("the schema", () => {
       { counts: { yard: { dog: 1 }, fence: { duck: 5 } }, chosen: null },
       { counts: { fence: { duck: 0 } } },
       { counts: { fence: { cat: 2, hen: 4 } }, chosen: null },
+      { pairs: {} },
+      { pairs: { "cupcakes-1": "guests-1", "cupcakes-4": "guests-7" }, chosen: null },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
@@ -1504,10 +1592,23 @@ describe("the schema", () => {
       { chosen: "Six" },
       { chosen: ["6"] },
       { chosen: null, more: 1 },
+      { pairs: { cupcakes: "guests-1" } },
+      { pairs: { "cupcakes-1": "guests" } },
+      { pairs: { "cupcakes-1": 1 } },
+      { pairs: [] },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
-    for (const k of [1, 14, 80, ["yard"], ["joss"]] as Json[]) {
+    for (const k of [
+      1,
+      14,
+      80,
+      ["yard"],
+      ["joss"],
+      ["saucers-7"],
+      ["guests-5", "guests-6", "guests-7"],
+      ["a-20"],
+    ] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(true);
     }
     for (const k of [
@@ -1517,6 +1618,9 @@ describe("the schema", () => {
       ["yard", "pen"],
       ["big-yard"],
       ["y".repeat(13)],
+      ["guests-0"],
+      ["guests-5", "guests-5"],
+      [`${"y".repeat(13)}-1`],
       [],
       "14",
       "unreachable",

@@ -135,8 +135,8 @@ export function stepsShown(scene: Scene): Showing | string {
  * The goal's answer at a state: of `reach`, the things the group still lacks of the answer's, past
  * those the state added, laid faded; of `heads`, the heads grown at the answer, from the left,
  * ringed; of `same`, the things its fewest moves still put into a row laid faded at its end, and
- * those they still take from another ringed; the group a goal names ringed; and the option that
- * answers ringed. Refused with no goal, `no-goal`; where it would lay nothing — no option and
+ * those they still take from another ringed; the group a goal names ringed; of `paired`, the
+ * things left over ringed; and the option that answers ringed. Refused with no goal, `no-goal`; where it would lay nothing — no option and
  * nothing to add, ring or name —, `no-answer`.
  */
 export function answerShown(scene: Scene, state: State): Showing | string {
@@ -164,6 +164,7 @@ export function answerShown(scene: Scene, state: State): Showing | string {
     }
   }
   if (typeof answer === "string") framed.push(answer);
+  if (Array.isArray(answer)) framed.push(...answer);
   if (faded.length === 0 && framed.length === 0) return "no-answer";
   return { ...NOTHING, faded, framed };
 }

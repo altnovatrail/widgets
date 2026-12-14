@@ -458,3 +458,60 @@ describe("every scene vector of the mode of rows", () => {
     },
   );
 });
+
+describe("the pairs", () => {
+  test("draw a line from the foot of each upper thing to the head of the lower it joins, under the pictures", () => {
+    const key = namedRows("bars-compare-key");
+    const l = rowsLayout(
+      key,
+      PANEL,
+      countsOf(key, {}),
+      [],
+      [
+        ["guests-1", "cupcakes-1"],
+        ["guests-3", "cupcakes-2"],
+      ],
+    );
+    const lines = l.figures.filter((f) => f.el === "path" && f.look === "pair");
+    expect(lines).toHaveLength(2);
+    const at = (f: Figure) => (f.el === "path" ? f.d : "");
+    const upper = thingIn(l, "guests-3").picture;
+    const lower = thingIn(l, "cupcakes-2").picture;
+    expect(at(lines[1] as Figure)).toBe(
+      `M${upper.x + upper.width / 2} ${upper.y + upper.height} L${lower.x + lower.width / 2} ${lower.y}`,
+    );
+    expect(l.figures.indexOf(lines[0] as Figure)).toBeLessThan(
+      l.figures.findIndex((f) => f.el === "stamp"),
+    );
+    expect(l.pairs).toEqual([
+      ["guests-1", "cupcakes-1"],
+      ["guests-3", "cupcakes-2"],
+    ]);
+    expect(laid(key, PANEL).figures.some((f) => f.el === "path" && f.look === "pair")).toBe(false);
+  });
+
+  test("say each thing a line joins as paired", () => {
+    const key = namedRows("bars-compare-key");
+    const l = rowsLayout(key, PANEL, countsOf(key, {}), [], [["guests-1", "cupcakes-1"]]);
+    const label = (id: string) => partsOf(l, key, null, "en").find((p) => p.id === id)?.label;
+    expect(label("guests-1")).toBe("rabbit, paired");
+    expect(label("cupcakes-1")).toBe("cupcake, paired");
+    expect(label("guests-2")).toBe("rabbit");
+  });
+});
+
+describe("the rows by kind as parts", () => {
+  test("are each kind's row, by the kind's ID, round its things, before the groups", () => {
+    const scene = namedRows("compare-groups-green-and-red-apples");
+    const l = laid(scene, PANEL);
+    expect(l.rows.map((r) => r.id)).toEqual(["green-apple", "red-apple"]);
+    const green = l.rows[0]?.box as Box;
+    expect(within(thingIn(l, "a-1").box, green) && within(thingIn(l, "b-8").box, green)).toBe(true);
+    const ids = partsOf(l, scene, null, "ru").map((p) => [p.id, p.label]);
+    expect(ids.slice(0, 2)).toEqual([
+      ["green-apple", expect.stringMatching(/^Ряд: /)],
+      ["red-apple", expect.stringMatching(/^Ряд: /)],
+    ]);
+    expect(laid(namedRows("bars-compare-key"), PANEL).rows).toEqual([]);
+  });
+});

@@ -1,0 +1,54 @@
+{
+  "description": "Pair beside add: a thing is paired by its place in its row, which a cup put in or taken back would change under the lines. Refused at the operations.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cup": {
+          "picture": "cup"
+        },
+        "saucer": {
+          "picture": "saucer"
+        }
+      },
+      "groups": [
+        {
+          "id": "cups",
+          "items": {
+            "cup": 6
+          }
+        },
+        {
+          "id": "saucers",
+          "items": {
+            "saucer": 7
+          },
+          "span": "2/5"
+        }
+      ],
+      "rows": "spread"
+    },
+    "operations": {
+      "pair": {},
+      "add": [
+        {
+          "to": "cups",
+          "thing": "cup"
+        }
+      ]
+    },
+    "goal": {
+      "most": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations",
+        "message": "pair alone, beside no add, grow or move"
+      }
+    ]
+  }
+}
