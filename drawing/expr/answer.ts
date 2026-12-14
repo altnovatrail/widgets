@@ -67,12 +67,18 @@ export function turnedShown(scene: Scene): Showing | "no-chain" | "no-turned" {
 }
 
 /**
- * The answer: the number of the tile asked, or the operation of the box asked, whatever the goal,
- * so it shows on a fork, whose scene has none. Refused on a scene of rule cards or of a walk, and
- * where the chain asks no tile and no box.
+ * The answer: the number of the tile the goal names, asked or left empty, or the operation of the
+ * box asked; with no goal of a tile or a box, the number of the tile asked or the operation of the
+ * box asked, so it shows on a fork, whose scene has none. Refused on a scene of rule cards or of a
+ * walk, and where the chain asks no tile and no box and the goal names none.
  */
 export function answerShown(scene: Scene): Showing | "no-chain" | "no-asked" {
   if (scene.mode !== "chain") return "no-chain";
+  const goal = scene.goal;
+  const answer = answerOf(scene);
+  if (goal !== null && answer !== null && ("tile" in goal || "op" in goal)) {
+    return { ...NOTHING, answer: { part: "tile" in goal ? goal.tile : goal.op, card: answer } };
+  }
   const tile = scene.tiles.indexOf(ASKED);
   if (tile >= 0) {
     return {
@@ -160,7 +166,10 @@ export function showingMarks(
   const answer = showing?.answer ?? null;
   if (answer === null || scene.mode !== "chain" || answerOf(scene) !== answer.card) return [];
   const there = filled.get(answer.part);
+  // With the place asked chosen, its own card tapped again would take the answer off.
   const answers =
-    place === null ? there === undefined || there === answer.card : place === answer.part;
+    place === null
+      ? there === undefined || there === answer.card
+      : place === answer.part && there !== answer.card;
   return answers ? [{ id: cardPart(answer.card), kind: "answer" }] : [];
 }

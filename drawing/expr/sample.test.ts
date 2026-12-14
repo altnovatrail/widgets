@@ -49,6 +49,8 @@ describe("what a vector draws", () => {
           { move: { choose: 5 }, state: state({}, null) },
           { move: { fill: { at: "tile-2", card: 2 } }, state: state({ "tile-2": 2 }, null) },
           { move: { fill: { at: "tile-2", card: 5 } }, state: state({ "tile-2": 5 }, null) },
+          { move: { fill: { at: "tile-2", card: 5 } }, state: state({}, null) },
+          { move: { fill: { at: "tile-2", card: 5 } }, state: state({ "tile-2": 5 }, null) },
           { move: { fill: { at: "op-2", card: "+3" } }, state: state({ "op-2": "+3" }, null) },
           {
             move: { fill: { at: "turn-op-2", card: "-3" } },
@@ -64,6 +66,7 @@ describe("what a vector draws", () => {
       "a choice let go",
       "fill a tile",
       "fill in place of another",
+      "a fill that takes the card off",
       "fill a box asked",
       "fill a turned box",
     ]) {

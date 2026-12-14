@@ -2,11 +2,11 @@
 // tile a number, the asked "?" or empty, a box an operation that adds or takes away, or "?" where it
 // is asked; beside it the machine turned round, a box under each box, empty or given; Pip's box of
 // number cards and operation cards; whether a fork's option lays a number in the tile in; and the
-// goal: the number of the tile asked, what the box asked does, the turned machine filled, or every
-// empty tile filled. The reading tells every tile's number and every box's operation from what the
-// scene gives, so that a goal's answer is read off the scene with no search. A scene of rule cards
-// or of a walk along arrows gives its own member in place of the chain, read by rules.ts and
-// walk.ts beside the things they draw.
+// goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned
+// machine filled, or every empty tile filled. The reading tells every tile's number and every
+// box's operation from what the scene gives, so that a goal's answer is read off the scene with no
+// search. A scene of rule cards or of a walk along arrows gives its own member in place of the
+// chain, read by rules.ts and walk.ts beside the things they draw.
 import { array, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import {
@@ -41,7 +41,7 @@ export const maxToFill = 4;
 export const goalNames = ["tile", "op", "turned", "run"] as const;
 
 /**
- * The goal: the number of the tile asked, by its part; what the box asked does, by its part; every
+ * The goal: the number of a tile left to fill, asked or empty, by its part; what the box asked does, by its part; every
  * turned box the opposite of its box; or every tile the scene leaves to fill holding its number.
  */
 export type Goal =
@@ -197,12 +197,13 @@ function readGoal(
   const [name] = names as [(typeof goalNames)[number]];
   const at = goal[name];
   if (name === "tile" || name === "op") {
-    const asked =
+    const open =
       name === "tile"
-        ? scene.tiles.flatMap((tile, i) => (tile === ASKED ? [tilePart(i + 1)] : []))
+        ? scene.tiles.flatMap((tile, i) => (typeof tile === "number" ? [] : [tilePart(i + 1)]))
         : scene.ops.flatMap((op, i) => (op === null ? [opPart(i + 1)] : []));
-    if (typeof at !== "string" || !asked.includes(at)) {
-      errors.push({ path: "/goal", message: `the ${name === "tile" ? "tile" : "box"} asked` });
+    if (typeof at !== "string" || !open.includes(at)) {
+      const message = name === "tile" ? "a tile asked or left empty" : "the box asked";
+      errors.push({ path: "/goal", message });
       return undefined;
     }
     return name === "tile" ? { tile: at } : { op: at };
@@ -237,8 +238,8 @@ const modes = ["chain", "rules", "walk"] as const;
  * numbers that do not tell every tile or disagree, a number in or out of a box past 0 to 20, an
  * asked box that would do nothing or more than its step, a turned box given that is not the
  * opposite of its box, more places to fill than a chain fills, a card given twice, a fork whose
- * tile in is given or whose box is asked, and a goal of a tile or a box whose answer the box lacks;
- * of rule cards and of a walk, what their readings refuse.
+ * tile in is given or whose box is asked, a goal of a given tile or of a box not asked, and a goal
+ * of a tile or a box whose answer the box lacks; of rule cards and of a walk, what their readings refuse.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];

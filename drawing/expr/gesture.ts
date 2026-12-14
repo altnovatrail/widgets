@@ -2,8 +2,9 @@
 // place to fill or card of Pip's box is a tap there, and what it plays depends on the place chosen.
 // A tap on a place to fill — a tile left empty or asked, the box asked, an empty turned box —
 // chooses it, and on the place chosen lets it go; a tap on a card, with a place chosen, puts the card
-// there, the move fill, where the place takes it, and else plays nothing and says what the place
-// takes; with none, it chooses the card, the move choose. A given tile or box takes no tap: it is the
+// there, the move fill, where the place takes it — the card the place holds already, tapped again,
+// takes it off, the fill's own rule, which a lesson's words teach —, and else plays nothing and
+// says what the place takes; with none, it chooses the card, the move choose. A given tile or box takes no tap: it is the
 // pen's to mark, and so is a place no card of the box fits. A fork's supposition is no tap. The
 // arrows move a cursor along the targets, in order, and Enter or Space taps there. Nothing here
 // names the DOM.

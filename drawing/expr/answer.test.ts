@@ -103,6 +103,18 @@ describe("the answer", () => {
     // The fork has no goal, and the key's fourth step asks the turned machine: the "?" is told.
     expect(shown(answerShown(read(fork.scene))).answer).toEqual({ part: "tile-1", card: 11 });
     expect(shown(answerShown(t)).answer).toEqual({ part: "tile-1", card: 10 });
+    // The key's second step names the middle tile, left empty: the answer is its number, there.
+    const m = read({ ...key.scene, goal: { tile: "tile-2" } });
+    expect(shown(answerShown(m)).answer).toEqual({ part: "tile-2", card: 15 });
+    expect(showingMarks(m, shown(answerShown(m)), new Map(), null)).toEqual([
+      { id: "box-15", kind: "answer" },
+    ]);
+    const given = read({
+      chain: { ops: ["+5", "-3"], tiles: [10, null, 12] },
+      box: [9, 15],
+      goal: { tile: "tile-2" },
+    });
+    expect(shown(answerShown(given)).answer).toEqual({ part: "tile-2", card: 15 });
   });
 
   test("is refused where the chain asks no tile and no box, and on rule cards and a walk", () => {
@@ -211,5 +223,7 @@ describe("what a showing lays", () => {
     expect(showingMarks(k, all, new Map([["tile-1", 9]]), "tile-1")).toEqual(mark);
     expect(showingMarks(k, all, new Map(), "tile-1")).toEqual(mark);
     expect(showingMarks(k, all, new Map(), "tile-2")).toEqual([]);
+    // With the answer on the place asked and that place chosen, its card tapped would take it off.
+    expect(showingMarks(k, all, new Map([["tile-1", 10]]), "tile-1")).toEqual([]);
   });
 });

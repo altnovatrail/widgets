@@ -19,7 +19,7 @@ import { maxBox, maxPut, maxStart, maxTo, thingsSchema } from "./things.js";
 import { maxHops, maxStates, minStates } from "./walk.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.7";
+export const version = "1.8";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -123,7 +123,7 @@ export function exprSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind expr",
     description:
-      'A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number; the machine turned round, a box under each box; Pip\'s box of number cards and operation cards; whether a fork\'s option lays a number in the tile in; and at most one goal: the number of the tile asked, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part "tile-<n>", a box "op-<n>", a turned box "turn-op-<n>", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; Pip\'s box of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number; the machine turned round, a box under each box; Pip\'s box of number cards and operation cards; whether a fork\'s option lays a number in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part "tile-<n>", a box "op-<n>", a turned box "turn-op-<n>", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; Pip\'s box of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       chain: {
@@ -196,11 +196,11 @@ export function exprSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, by one member. Of a chain: the number of the tile asked, by its part; what the box asked does, by its part; every turned box the opposite of its box; or every tile the scene leaves to fill holding its number. Of rule cards: which strip is the row after the steps, how long that row is, or how many of a thing it holds. Of a walk: where it stops after the hops.",
+          "The goal, by one member. Of a chain: the number of a tile left to fill, asked or empty, by its part; what the box asked does, by its part; every turned box the opposite of its box; or every tile the scene leaves to fill holding its number. Of rule cards: which strip is the row after the steps, how long that row is, or how many of a thing it holds. Of a walk: where it stops after the hops.",
         type: "object",
         properties: {
           tile: {
-            description: "The tile asked, by its part.",
+            description: "A tile left to fill, asked or empty, by its part.",
             type: "string",
             pattern: `^tile-[1-${places}]$`,
           },
@@ -498,7 +498,7 @@ export function exprSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the number of the tile asked, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene; the length of a row or the count of a thing after the steps; the part of Pip's box that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
+          "The key of a scene, the form of the kind solver's proof: the number of the tile a goal names, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene; the length of a row or the count of a thing after the steps; the part of Pip's box that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
         oneOf: [
           {
             description:
