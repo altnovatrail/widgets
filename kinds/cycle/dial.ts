@@ -82,6 +82,12 @@ export const gapPart = (clock: string, from: number): string =>
 /** The part of a hand of a clock. */
 export const handPart = (clock: string, hand: "short" | "long"): string => `${clock}-${hand}`;
 
+/** A clock's two buttons, which hop it an hour back and an hour on. */
+export type Button = "back" | "on";
+
+/** The part of a button under a clock that turns. */
+export const buttonPart = (clock: string, button: Button): string => `${clock}-${button}`;
+
 const timeRe = new RegExp(timePattern);
 const hourTimeRe = new RegExp(hourTimePattern);
 const idRe = new RegExp(idPattern);
