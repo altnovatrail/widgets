@@ -355,6 +355,21 @@ body {
   stroke: var(--ink);
   stroke-width: 2;
 }
+/* Why a tap on the plan or a wall wrote nothing, under the panel: its room kept while nothing is
+   said, 30 high at a phone's 298 and 34 at an iPad's 630, growing with the width between. */
+.bar-said {
+  box-sizing: border-box;
+  min-height: clamp(30px, calc(26.4px + 1.205vw), 34px);
+  margin: 0;
+  padding: clamp(2px, calc(-1.6px + 1.205vw), 6px) 12px 12px;
+  color: var(--muted);
+  font-size: clamp(11.5px, calc(10.15px + 0.452vw), 13px);
+  line-height: 16px;
+  text-align: center;
+}
+.bar-said[hidden] {
+  display: none;
+}
 /* What the panel says to a screen reader alone. */
 .status {
   position: absolute;

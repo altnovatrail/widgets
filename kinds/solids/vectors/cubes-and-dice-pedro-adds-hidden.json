@@ -1,12 +1,12 @@
 {
-  "description": "The task cubes-and-dice-pedro-adds-hidden: Pedro's die in view, 4 dots on top, 5 on the front and 1 on the right. The faces out of sight: 3 on the bottom, 2 on the back and 6 on the left, 11 dots. 5, the bottom and the back, the trap missed-case, meets nothing; 11 meets the goal.",
+  "description": "The task cubes-and-dice-pedro-adds-hidden: Pedro's die in view, 4 dots on top, 1 on the front and 5 on the right, as a real die lies. The faces out of sight: 3 on the bottom, 6 on the back and 2 on the left, 11 dots. 5, the bottom and the left, the back missed, the trap missed-case, meets nothing; 11 meets the goal.",
   "scene": {
     "dice": [
       {
         "id": "die",
         "top": 4,
-        "front": 5,
-        "right": 1
+        "front": 1,
+        "right": 5
       }
     ],
     "box": [
@@ -71,8 +71,8 @@
     "witness": {
       "faces": {
         "die-bottom": 3,
-        "die-back": 2,
-        "die-left": 6
+        "die-back": 6,
+        "die-left": 2
       }
     }
   }

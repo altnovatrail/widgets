@@ -7,7 +7,8 @@
 // whose cards are written and never chosen, it says to tap a square first. A tower, a cube, a view
 // given or asked, a square off the ground, a die and a flat face take no tap: they are the pen's to
 // mark. A look and a supposition are no tap. The arrows move a cursor along the targets, in order,
-// and Enter or Space taps there. Nothing here names the DOM.
+// and Enter or Space taps there. Where the panel lays the plan, keeps its room or lays a wall, why
+// a tap wrote nothing stands on a line under it. Nothing here names the DOM.
 import type { Move } from "../../kinds/solids/kind.js";
 import { maxTower, type Scene } from "../../kinds/solids/scene.js";
 import type { Box, Point } from "../frame.js";
@@ -49,12 +50,12 @@ export function targets(scene: Scene, l: Layout): readonly Target[] {
 /**
  * What a tap does: the move it plays, if any, the square of the plan left chosen after it, and,
  * where the tap plays nothing, what the panel says — that a square is chosen, that no tower is as
- * high as the card, or that a square of the plan comes first.
+ * high as the card, that the thing is no card of 1 to 4, or that a square of the plan comes first.
  */
 export interface Tap {
   readonly move?: Move;
   readonly square: string | null;
-  readonly said?: "picked" | "height" | "first";
+  readonly said?: "picked" | "height" | "card" | "first";
 }
 
 /** What a tap on a target does, with a square of the plan chosen, by its tower's part, or none. */
@@ -66,8 +67,9 @@ export function tapOn(scene: Scene, target: Target, square: string | null): Tap 
   }
   const n = target.number;
   if (square !== null) {
-    // A thing that is no card of a number is no tower's height either.
-    if (n === null || n < 1 || n > maxTower) return { square, said: "height" };
+    // A thing that is no card of a number, or of 0, is no tower's height either.
+    if (n === null || n < 1) return { square, said: "card" };
+    if (n > maxTower) return { square, said: "height" };
     return { move: { fill: { at: square, number: n } }, square: null };
   }
   if (scene.goal !== null && "plan" in scene.goal) return { square: null, said: "first" };
@@ -85,3 +87,15 @@ export function tap(
   const target = tapIn(targets(scene, l), from, to);
   return target === undefined ? undefined : tapOn(scene, target, square);
 }
+
+/**
+ * Whether the panel keeps a line under it for why a tap wrote nothing: where it lays the plan or
+ * keeps its room, so the plan's scene and the scene before it are alike in height, and where a
+ * wall's tower may be full.
+ */
+export const refusesTap = (scene: Scene): boolean =>
+  scene.plan || scene.room.includes("plan") || scene.wall !== null;
+
+/** Whether what a tap said is why it wrote nothing: the rules' refusal, or the panel's own. */
+export const tapRefused = (tap: Tap, refused: string | null): boolean =>
+  refused !== null || tap.said === "height" || tap.said === "card" || tap.said === "first";

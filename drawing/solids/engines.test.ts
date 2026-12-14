@@ -113,25 +113,35 @@ bundleInEngines("solids", (on) => {
   );
 
   test(
-    "writes on the plan by a square and a card; says a card no tower is as high as, and a square first",
+    "writes on the plan by a square and a card; says under the panel a card no tower is as high as, and a square first",
     slow,
     async () => {
       await open(named("solids-cubes-plan.json").scene);
       const frame = await widgetFrame(tab);
+      const bar = frame.locator("p.bar-said");
+      expect(await bar.isVisible()).toBe(true);
+      expect(await bar.textContent()).toBe("");
+      const kept = (await bar.boundingBox())?.height ?? 0;
+      expect(kept).toBeGreaterThanOrEqual(30);
       await tapOn("box-2");
       await settled(tab);
-      expect(await status()).toBe("Tap a square of the plan first, then a card.");
+      expect(await status()).toBe("A square of the plan first, then a card.");
+      expect(await bar.textContent()).toBe("A square of the plan first, then a card.");
       await tapOn("plan-back-2");
       await frame.locator("rect.plan-chosen").waitFor();
       expect(await status()).toBe(
         "Back row, place 2: none: tap a card of Pip's box to write its number there.",
       );
+      expect(await bar.textContent()).toBe("");
       await tapOn("box-6");
       await settled(tab);
-      expect(await status()).toBe("No tower is that high: tap a card of 1 to 4.");
+      expect(await status()).toBe("No tower is over 4 cubes: pick a smaller card.");
+      expect(await bar.textContent()).toBe("No tower is over 4 cubes: pick a smaller card.");
+      expect((await bar.boundingBox())?.height).toBe(kept);
       expect(await states()).toHaveLength(0);
       await tapOn("box-2");
       expect(await stateAt(1)).toEqual({ ...start, filled: { "back-2": 2 } });
+      expect(await bar.textContent()).toBe("");
       await frame.locator("rect.plan-chosen").waitFor({ state: "detached" });
       expect(await frame.locator("text.plan-number").allTextContents()).toEqual(["2"]);
       await tapOn("plan-front-1");
@@ -156,6 +166,9 @@ bundleInEngines("solids", (on) => {
       await tapOn("front-1");
       await settled(tab);
       expect(await status()).toBe("That tower is as high as the wall already.");
+      expect(await (await widgetFrame(tab)).locator("p.bar-said").textContent()).toBe(
+        "That tower is as high as the wall already.",
+      );
       expect(await states()).toHaveLength(2);
     },
   );
@@ -254,6 +267,31 @@ bundleInEngines("solids", (on) => {
     await frame.locator("rect.mark.highlight").first().waitFor();
     expect(await frame.locator("rect.mark.highlight").count()).toBe(3);
   });
+
+  test(
+    "says on one line under the panel, at a phone's width, why a card wrote nothing; Escape takes it away",
+    slow,
+    async () => {
+      await open(named("solids-cubes-plan.json").scene);
+      const wide = await width("298px");
+      try {
+        await quiet(tab);
+        const bar = (await widgetFrame(tab)).locator("p.bar-said");
+        const kept = (await bar.boundingBox())?.height ?? 0;
+        expect(kept).toBeCloseTo(30, 0);
+        await tapOn("plan-back-2");
+        await tapOn("box-6");
+        await settled(tab);
+        expect(await bar.textContent()).toBe("No tower is over 4 cubes: pick a smaller card.");
+        expect((await bar.boundingBox())?.height).toBeCloseTo(kept, 0);
+        await (await widgetFrame(tab)).locator("main.solids > svg").press("Escape");
+        await expect.poll(() => bar.textContent()).toBe("");
+      } finally {
+        await width(wide);
+        await settled(tab);
+      }
+    },
+  );
 
   test(
     "lays the brief's sizes at a phone's width: squares of 26, cells of 64, the grid right of the building",

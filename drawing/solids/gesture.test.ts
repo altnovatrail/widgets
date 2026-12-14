@@ -3,10 +3,11 @@
 // paints it, on a place puts a cube on, on a square of the plan chooses it or lets it go, on a card
 // with a square chosen writes its number there or says no tower is that high, and with none chooses
 // the thing, or, where the goal is the plan, says a square comes first; a touch that ends off its
-// start taps nothing; and every move a vector plays by a tap is a tap of the panel.
+// start taps nothing; every move a vector plays by a tap is a tap of the panel; and the line under
+// the panel that says why a tap wrote nothing, kept where the plan, its room or a wall is laid.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { type Target, tap, tapOn, targets } from "./gesture.ts";
+import { refusesTap, type Target, tap, tapOn, tapRefused, targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { named, vectors } from "./vectors.fixture.ts";
 
@@ -107,7 +108,7 @@ describe("a tap", () => {
     const { scene, all } = at("solids-cases");
     expect(tapOn(scene, target(all, "box-a"), "front-2")).toEqual({
       square: "front-2",
-      said: "height",
+      said: "card",
     });
   });
 
@@ -143,5 +144,29 @@ describe("a tap", () => {
         expect(made, `${file} ${JSON.stringify(m)}`).toEqual(m);
       }
     }
+  });
+});
+
+describe("the line under the panel", () => {
+  test("is kept where the scene lays the plan or its room, or a wall; not on a riddle or a die", () => {
+    expect(refusesTap(named("solids-cubes-plan"))).toBe(true);
+    expect(refusesTap(named("solids-cubes-key"))).toBe(true);
+    expect(refusesTap(named("cubes-and-dice-wall-one-longer"))).toBe(true);
+    expect(refusesTap(named("solids-cubes-riddle"))).toBe(false);
+    expect(refusesTap(named("solids-dice-fork"))).toBe(false);
+  });
+
+  test("says why a card wrote nothing and why the rules refused a move, never a square chosen", () => {
+    const { scene, all } = at("solids-cubes-plan");
+    const first = tapOn(scene, target(all, "box-2"), null);
+    const picked = tapOn(scene, target(all, "plan-back-2"), null);
+    const high = tapOn(scene, target(all, "box-6"), picked.square);
+    const written = tapOn(scene, target(all, "box-2"), picked.square);
+    expect(tapRefused(first, null)).toBe(true);
+    expect(tapRefused(high, null)).toBe(true);
+    expect(tapRefused(picked, null)).toBe(false);
+    expect(tapRefused(written, null)).toBe(false);
+    expect(tapRefused(written, "full")).toBe(true);
+    expect(tapRefused({ square: "back-2", said: "card" }, null)).toBe(true);
   });
 });

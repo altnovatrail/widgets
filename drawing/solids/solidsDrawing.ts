@@ -3,15 +3,16 @@
 // cubes put on, the numbers written, a supposition's dots and rings —; the thing chosen and the
 // marks of a lesson's step, the tutor's highlights and the keys' cursor over the panel; the
 // solver's showings the tutor asks for, until another version is laid; the learner's taps and
-// keys as moves. Where each figure lies, what the state paints and what a touch means is worked
-// out in layout.ts, showing.ts, answer.ts and gesture.ts; the document, its touch, keys and camera
-// are the panel's every kind shares, panelDrawing.ts; this module lays what is the kind's own.
+// keys as moves, and why a tap on the plan or a wall wrote nothing, on a line under the panel.
+// Where each figure lies, what the state paints and what a touch means is worked out in layout.ts,
+// showing.ts, answer.ts and gesture.ts; the document, its touch, keys and camera are the panel's
+// every kind shares, panelDrawing.ts; this module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/solids/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { joined, markBox, type Showing, type Showings, showingMarks } from "./answer.js";
-import { type Target, tapOn, targets } from "./gesture.js";
+import { refusesTap, type Target, tapOn, tapRefused, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
 import { inPanel, panelMarks, type Shown, shown } from "./showing.js";
 import { said, tapSaid } from "./text.js";
@@ -71,8 +72,13 @@ export class SolidsDrawing
     const parts = l === undefined ? [] : this.#shown(this.view ?? view, l).parts;
     const label = parts.find((p) => p.id === `plan-${next.square ?? ""}`)?.label ?? "";
     const refused = taken === undefined || taken.ok ? null : taken.reason;
-    this.say(tapSaid(next, label, refused, this.lang));
+    this.tell(tapSaid(next, label, refused, this.lang), tapRefused(next, refused));
     this.lay();
+  }
+
+  // A child who taps a card too high for any tower, or a card before a square, sees why.
+  protected override refuses(scene: Scene): boolean {
+    return refusesTap(scene);
   }
 
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {

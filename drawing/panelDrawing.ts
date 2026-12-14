@@ -426,6 +426,18 @@ export abstract class PanelDrawing<
     this.say(words);
   }
 
+  /**
+   * Says what a tap did: why it was refused on the line under the panel, until the next state or
+   * tap; any other words to a screen reader alone, taking the refusal before them away.
+   */
+  protected tell(words: string, refused: boolean): void {
+    if (refused) this.refuse(words);
+    else {
+      this.refuse("");
+      this.say(words);
+    }
+  }
+
   /** The share of its time the motion has run, 0 to 1, as the frame now is laid; none while still. */
   protected get moving(): number | undefined {
     const motion = this.#motion;
@@ -456,14 +468,14 @@ export abstract class PanelDrawing<
   }
 
   /**
-   * Lets the part chosen go, and the words that named it, the shell owed the parts' looks; says
-   * whether one was chosen.
+   * Lets the part chosen go, and the words that named it or said why a tap on it was refused, the
+   * shell owed the parts' looks; says whether one was chosen.
    */
   protected letGo(): boolean {
     if (this.#chosen === undefined) return false;
     this.#chosen = undefined;
     this.owed = true;
-    this.say("");
+    this.refuse("");
     this.lay();
     return true;
   }

@@ -1,5 +1,5 @@
 {
-  "description": "The task cubes-and-dice-jun-dice-on-mat: two dice in view, A with 4 dots on top, 5 on the front and 6 on the right, B with 6, 3 and 5. A hides 3, 2 and 1, B hides 1, 4 and 2: 13 dots, the witness naming each face out of sight by its die. 6, die A alone, meets nothing; 13 meets the goal.",
+  "description": "The task cubes-and-dice-jun-dice-on-mat: two dice in view, each as a real die lies, A with 4 dots on top, 5 on the front and 6 on the right, B with 6, 5 and 3. A hides 3, 2 and 1, B hides 1, 2 and 4: 13 dots, the witness naming each face out of sight by its die. 6, die A alone, meets nothing; 13 meets the goal.",
   "scene": {
     "dice": [
       {
@@ -12,8 +12,8 @@
       {
         "id": "b",
         "top": 6,
-        "front": 3,
-        "right": 5,
+        "front": 5,
+        "right": 3,
         "label": "B"
       }
     ],
@@ -82,8 +82,8 @@
         "a-back": 2,
         "a-left": 1,
         "b-bottom": 1,
-        "b-back": 4,
-        "b-left": 2
+        "b-back": 2,
+        "b-left": 4
       }
     }
   }
