@@ -316,13 +316,11 @@ export abstract class PanelDrawing<
       this.owed = true;
       this.refuse("");
     }
-    // A new state takes a refusal's words away; the motion of the state before ends where it
-    // would have, and the new one starts from there. A step that lays the state that stood lets it
-    // run on.
-    if (state) {
-      if (this.#bar !== undefined) this.#bar.textContent = "";
-      this.#still();
-    }
+    // A new state and a lesson's step take a refusal's words away: they answered a tap of the
+    // view before. The motion of the state before ends where it would have, and the new one starts
+    // from there; a step that lays the state that stood lets it run on.
+    if ((state || stepped) && this.#bar !== undefined) this.#bar.textContent = "";
+    if (state) this.#still();
     const ms =
       !scene && state && change.animate && before !== undefined
         ? this.motion(before, view, change)
@@ -419,7 +417,7 @@ export abstract class PanelDrawing<
 
   /**
    * Says why the rules refused a tap, on the line under the panel and to a screen reader, until
-   * the next state.
+   * the next state or a lesson's step.
    */
   protected refuse(words: string): void {
     if (this.#bar !== undefined) this.#bar.textContent = words;
@@ -427,8 +425,8 @@ export abstract class PanelDrawing<
   }
 
   /**
-   * Says what a tap did: why it was refused on the line under the panel, until the next state or
-   * tap; any other words to a screen reader alone, taking the refusal before them away.
+   * Says what a tap did: why it was refused on the line under the panel, until the next state,
+   * step or tap; any other words to a screen reader alone, taking the refusal before them away.
    */
   protected tell(words: string, refused: boolean): void {
     if (refused) this.refuse(words);

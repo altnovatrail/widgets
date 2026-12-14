@@ -92,6 +92,7 @@ describe("the keys", () => {
 describe("a tap on tiles", () => {
   const dominoes = scene("lesson-dominoes-key.json");
   const solo = scene("lesson-dominoes-solo.json");
+  const choosing = scene("tiles-place-and-choose.json");
   const tries = scene("lesson-dominoes-fork.json");
   const laid: State = { chosen: [], laid: { gap: { card: "C", turned: false } } };
 
@@ -119,7 +120,9 @@ describe("a tap on tiles", () => {
   });
 
   test("chooses a tile of the box with no gap chosen, or says to tap the gap first", () => {
-    expect(act(dominoes, none, undefined, "C")).toEqual({ move: { choose: "C" } });
+    expect(act(choosing, none, undefined, "C")).toEqual({ move: { choose: "C" } });
+    // The lesson's key chooses no tile, so the state its step 4 expects holds no choice.
+    expect(act(dominoes, none, undefined, "C")).toEqual({ gapFirst: true });
     expect(act(solo, none, undefined, "D")).toEqual({ gapFirst: true });
   });
 

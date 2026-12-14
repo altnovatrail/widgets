@@ -29,7 +29,7 @@ const choose = (part: string): Move => ({ choose: part });
 const tries: readonly Move[] = ["A", "B", "C"].map((card) => ({ try: { card } }));
 
 describe.each(engines())("the lesson on dominoes on cards in %s", (engine) => {
-  const { tab, open, reply, states, undo, view, mode, hint, drawn, tapOn } = scenarios(
+  const { tab, open, reply, states, undo, view, mode, hint, drawn, tapOn, words } = scenarios(
     "cards",
     engine,
     "keys",
@@ -78,7 +78,12 @@ describe.each(engines())("the lesson on dominoes on cards in %s", (engine) => {
       expect(await hint(["join:t1:gap"], 2, 4)).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("rect.mark.highlight")).toBe(1);
       const before = await parts(tab());
+      // The key chooses no tile: C tapped before the gap plays nothing, so the state the step
+      // expects holds no choice, and the line under the panel says to tap the gap first.
+      await tapOn("C");
+      expect(await words("p.bar-said")).toBe("Tap the gap first.");
       await tapOn("gap", "C", "gap");
+      expect(await words("p.bar-said")).toBe("");
       expect(await drawn("g.card.tile.faded")).toBe(1);
       const after = await parts(tab());
       for (const [id, b] of before) expect(after.get(id), id).toEqual(b);

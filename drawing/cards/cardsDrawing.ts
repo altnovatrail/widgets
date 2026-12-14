@@ -110,9 +110,19 @@ export class CardsDrawing
     if (scene) this.#answer = undefined;
   }
 
-  // A tap off every target lets the gap go.
+  // A child who taps a tile of the box before the gap, or one the rules refuse, sees why.
+  protected override refuses(scene: Scene): boolean {
+    return scene.box.length > 0;
+  }
+
+  // The words under the panel were said in the language before.
+  protected override spoken(): void {
+    this.refuse("");
+  }
+
+  // A tap off every target lets the gap go, and the words under the panel with it.
   protected override missed(): void {
-    this.letGo();
+    if (!this.letGo()) this.refuse("");
   }
 
   protected entered(view: Seen, _l: Layout, target: Aimed): void {
@@ -120,23 +130,23 @@ export class CardsDrawing
   }
 
   #play(move: Move): void {
-    this.say("");
+    this.tell("", false);
     const taken = this.surface.play(move);
-    if (!taken.ok) this.say(refusal(taken.reason, this.lang));
+    if (!taken.ok) this.tell(refusal(taken.reason, this.lang), true);
   }
 
   // Does what a tap or Enter meant: plays its move, keeping the gap chosen where it says so, or
-  // chooses the gap or lets it go, or says to tap the gap first.
+  // chooses the gap or lets it go, or says to tap the gap first, on the line under the panel too.
   #act(acted: Acted): void {
     const said = text(this.lang);
     if (acted.gapFirst === true) {
-      this.say(said.gapFirst);
+      this.tell(said.gapFirst, true);
       this.lay();
       return;
     }
     if (acted.move === undefined) {
       this.chosen = acted.gap ?? undefined;
-      this.say(this.chosen === undefined ? "" : said.gapChosen);
+      this.tell(this.chosen === undefined ? "" : said.gapChosen, false);
       this.owed = true;
       this.lay();
       return;
