@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R244.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R245.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5417,3 +5417,18 @@
 - the line on every scene seen flat — room under a riddle or a sheet of things whose taps nothing refuses.
 
 — *Consequence:* `drawing/cells/flatDrawing.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/flatPieces.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/flatGesture.test.ts`; `drawing/cells/pieces.engines.test.ts`; `docs/architecture.md`.
+
+## The cut the learner makes as an option's, options that take no tap, and the kind's parts of `cells`
+
+**R244. `cells` has a goal `cut_as {"option": "b"}`, met where the state's cut, a sketch's too, holds exactly the sides the named option's cut gives, whichever option is chosen, its key the option's part; a scene's member `"options_tap": false`, beside options alone, by which its options are pictures that take no tap, refused `no-tap`, the state keeping no option chosen; and `kinds/cells/parts.ts`, the IDs the flat panel reports at a scene's start, read off the scene alone, for a module's gate. On a phone the copies of the options' cuts take 14 CSS px a cell, the key's four in one line; on a wider panel every copy lies in one line. The schema is 3.31.**
+
+— *Why:* spec's brief of the lesson of cutting compares the bar the child cuts at the fourth step with the cut of B, and the format holds a step's expected state to a goal, which no goal of the kind met: the scene's cut is a sketch, which no goal reads, as the bar's seventeen sides would pass the limit of states. A goal told off the state with no search takes a sketch of any size, and naming the option writes B's sides once, in the option. On that step the finger follows B's line on the copy under the bar, and a tap there would choose the option and leave a state the step never expects; the copies stay on the panel, ringed and crossed out by the earlier steps. Without the kind's parts the gate holds no part a step, a hint or a highlight names, so a typo in `"option-b"` passes it. The brief measures the copies at 14 a cell so the bar, its four copies and a statement of four lines fit a phone's sheet above Pip's panel.
+
+— *Rejected:*
+- `cut_as {"sides": [...]}` — the sides written twice in the scene, once in the option;
+- the scene's cut read by `parts_alike` — past the limit of states, and A's and D's cuts meet it without the nuts as B does;
+- the step hiding the options — B's line, which the child follows, and the marks of the earlier steps go with them;
+- a wrong state for each option tapped — only the bar uncut with an option chosen would have words;
+- the parts worked out from the layout in the gate — a module's gate lays no panel, and the IDs follow the scene alone.
+
+— *Consequence:* `kinds/cells/cut.ts`; `kinds/cells/kind.ts`; `kinds/cells/operation.ts`; `kinds/cells/options.ts`; `kinds/cells/parts.ts`; `kinds/cells/registry.ts`; `kinds/cells/schema.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cut.test.ts`; `kinds/cells/options.test.ts`; `kinds/cells/vectors/cutting-key.json`; `kinds/cells/vectors/cutting-key-cut.json`; `drawing/cells/flatCuts.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/flatFigure.ts`; `drawing/cells/flatOptions.ts`; `drawing/cells/flatPieces.ts`; `drawing/cells/flatSquare.ts`; `drawing/cells/flatStrip.ts`; `drawing/cells/kindParts.test.ts`; `drawing/cells/flatCuts.test.ts`; `docs/architecture.md`.

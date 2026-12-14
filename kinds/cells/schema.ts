@@ -167,6 +167,7 @@ export function cellsSchema(registry: Registry): Schema {
         unevaluatedProperties: false,
       },
       options: optionsSchema.member,
+      options_tap: optionsSchema.tap,
       goal: {
         description: "What a state is to meet, one goal by its name with its parameters.",
         type: "object",
@@ -177,6 +178,7 @@ export function cellsSchema(registry: Registry): Schema {
       },
     },
     required: ["sheet", "operations"],
+    dependentRequired: { options_tap: ["options"] },
     // A scene seen flat allows the operations the flat panel lays alone, as the kind's reading has
     // it. An option's are named under allOf: the option is closed where the scene lists it.
     if: {

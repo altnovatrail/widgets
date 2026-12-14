@@ -9,7 +9,9 @@
 // in a notebook: the state keeps it all the same, no goal reads it and the search tries none of it.
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
+import { idPattern, maxIdLength } from "../line/things.js";
 import type { Goal, Operation, Schema } from "./operation.js";
+import { isOptionId } from "./options.js";
 import { type Sheet, type State, wallKey } from "./sheet.js";
 import {
   type GridNode,
@@ -616,4 +618,62 @@ export const sides: Goal<Count> = {
     key: "max",
     measure: (state: State) => countedSides(sheet, goal, state)?.length ?? 0,
   }),
+};
+
+/** What the goal cut_as reads: the option it names, and the sides that option's cut gives. */
+export interface CutAs {
+  readonly option: string;
+  readonly sides: ReadonlySet<number>;
+}
+
+/**
+ * The sheet cut as an option's cut runs, side for side, told off the state with no search: so a
+ * sketch's scene of any size takes it, as a lesson's step compares the cut the learner drew with
+ * the option the task asked. It stands beside options alone, read with each option's operations,
+ * and the option it names is the key.
+ */
+export const cutAs: Goal<CutAs> = {
+  name: "cut_as",
+  schema: {
+    description:
+      "Met by a state whose cut holds exactly the sides the named option's cut gives, a sketch's too, whichever option is chosen; only beside a task's options, each of which sets a cut. The key is the option's part.",
+    type: "object",
+    properties: {
+      option: {
+        description: "The ID of the option whose cut the state is to hold, an option of the scene.",
+        type: "string",
+        pattern: idPattern.source,
+        maxLength: maxIdLength,
+      },
+    },
+    required: ["option"],
+    unevaluatedProperties: false,
+  },
+  read(value, _sheet, path, errors, operations) {
+    const o = object(value, path, errors, ["option"]);
+    if (o === undefined) return undefined;
+    const option = typeof o.option === "string" && isOptionId(o.option) ? o.option : undefined;
+    if (option === undefined) {
+      errors.push({ path: pointer(path, "option"), message: "an option's ID" });
+    }
+    if (!operations.has("cut")) {
+      errors.push({
+        path,
+        message: "the scene allows no operation cut, so the sheet is never cut",
+      });
+    }
+    return option === undefined || !operations.has("cut")
+      ? undefined
+      : { option, sides: givenCuts(operations.get("cut") as CutOptions | undefined) };
+  },
+  meets(sheet, goal, state) {
+    const cuts = cutsOf(sheet, state);
+    return (
+      cuts !== undefined &&
+      cuts.size === goal.sides.size &&
+      [...cuts].every((i) => goal.sides.has(i))
+    );
+  },
+  alone: () => "the goal names a task's option, and the scene gives none",
+  names: (goal) => goal.option,
 };

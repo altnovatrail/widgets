@@ -143,6 +143,23 @@ describe("options", () => {
       { path: "/goal/fly", message: "no goal of the kind has this name" },
     ]);
   });
+  test("take no tap where the scene says so, its goal and key unchanged, and refuse the member anywhere else", () => {
+    const untapped = read({ ...scene, options_tap: false });
+    const start = cells.start(untapped);
+    expect(start).toEqual({ marks: {}, option: null });
+    expect(cells.moves(untapped, start)).toEqual([]);
+    expect(cells.play(untapped, start, { option: "long" } as Move, at)).toEqual({
+      ok: false,
+      reason: "no-tap",
+    });
+    expect(cells.asks?.(untapped)).toMatchObject({ key: "parts", parts: ["option-long"] });
+    expect(errors({ ...scene, options_tap: true })).toEqual([
+      { path: "/options_tap", message: "false, its one value: the options take no tap" },
+    ]);
+    expect(errors({ sheet: row, operations: strip("A1", ["right"]), options_tap: false })).toEqual([
+      { path: "/options_tap", message: "options that take no tap, and the scene gives none" },
+    ]);
+  });
 });
 
 describe("rooms with doors", () => {

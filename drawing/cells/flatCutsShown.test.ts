@@ -7,7 +7,7 @@ import { describe, expect, test } from "vitest";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import type { Box } from "../frame.ts";
 import type { Drawn } from "../line/shapes.ts";
-import { named, PANEL, read, stateAfter, written } from "./flat.fixture.ts";
+import { named, PANEL, read, stateAfter, tapped, written } from "./flat.fixture.ts";
 import { flatLayout, flatParts } from "./flat.ts";
 import { optionCuts, partsShown, tintFigures } from "./flatCuts.ts";
 import { type FlatAsked, moveParts, placeShown, SHOWN, shownFigures } from "./flatShowing.ts";
@@ -140,8 +140,10 @@ describe("the answer among the copies of the options' cuts", () => {
         height: copy.height - 2 * inset,
       },
     ]);
-    const l = flatLayout(key, PANEL);
-    const looks = flatParts(key, stateAfter(key, { option: "b" }), l, "en", undefined, {
+    // Where a tap chooses an option, the answer chosen says both.
+    const chosen = tapped("cutting-key");
+    const l = flatLayout(chosen, PANEL);
+    const looks = flatParts(chosen, stateAfter(chosen, { option: "b" }), l, "en", undefined, {
       key: "b",
     })
       .filter((p) => p.id.startsWith("option-"))

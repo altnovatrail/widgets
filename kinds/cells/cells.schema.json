@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.30/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.31/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -46,6 +46,10 @@
       },
       "minItems": 2,
       "maxItems": 10
+    },
+    "options_tap": {
+      "description": "false: the options are pictures beside the sheet that take no tap, so a finger that follows one on the sheet chooses none and the state keeps none chosen; only beside options. Where left out, a tap chooses an option.",
+      "const": false
     },
     "goal": {
       "description": "What a state is to meet, one goal by its name with its parameters.",
@@ -595,6 +599,22 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "cut_as": {
+          "description": "Met by a state whose cut holds exactly the sides the named option's cut gives, a sketch's too, whichever option is chosen; only beside a task's options, each of which sets a cut. The key is the option's part.",
+          "type": "object",
+          "properties": {
+            "option": {
+              "description": "The ID of the option whose cut the state is to hold, an option of the scene.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            }
+          },
+          "required": [
+            "option"
+          ],
+          "unevaluatedProperties": false
+        },
         "nodes": {
           "description": "Met by every state; the key is the count of the nodes of the grid, the corners of the cells that are no hole, each once, the most there are. On a sheet only to look at, its one state's.",
           "type": "object",
@@ -1045,6 +1065,11 @@
     "sheet",
     "operations"
   ],
+  "dependentRequired": {
+    "options_tap": [
+      "options"
+    ]
+  },
   "if": {
     "properties": {
       "view": {

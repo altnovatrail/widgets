@@ -26,6 +26,12 @@ export const written = (file: string): Record<string, unknown> =>
 /** The scene of a vector by its file's name. */
 export const named = (file: string): Scene => read(written(file));
 
+/** The scene of a vector whose options take a tap, whatever its file says of them. */
+export function tapped(file: string): Scene {
+  const { options_tap: _, ...scene } = written(file);
+  return read(scene);
+}
+
 /** The scene of a vector seen flat, whatever its file says of its view. */
 export const flat = (file: string): Scene => read({ ...written(file), view: "flat" });
 

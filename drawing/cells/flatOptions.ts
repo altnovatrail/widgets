@@ -6,6 +6,7 @@
 // shown and never played. The state changes no box here.
 import type { Scene } from "../../kinds/cells/kind.js";
 import { chosenOption, optionPart } from "../../kinds/cells/options.js";
+import { optionStripsOf } from "../../kinds/cells/parts.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { StripOptions } from "../../kinds/cells/strip.js";
 import type { Box } from "../frame.js";
@@ -51,17 +52,10 @@ export function optionLetters(ids: readonly string[]): readonly string[] {
  * which the panel does not lay.
  */
 export function optionStrips(scene: Scene): readonly OptionStrip[] | undefined {
-  const options = scene.options;
-  if (options === undefined) return undefined;
-  const letters = optionLetters(options.ids);
-  const strips = options.ids.flatMap((id, i): OptionStrip[] => {
-    const set = options.sets.get(id);
-    const strip = set?.get("strip") as StripOptions | undefined;
-    return strip === undefined || set?.size !== 1
-      ? []
-      : [{ id, letter: letters[i] as string, strip }];
-  });
-  return strips.length === options.ids.length ? strips : undefined;
+  const strips = optionStripsOf(scene);
+  if (strips === undefined) return undefined;
+  const letters = optionLetters(strips.map(({ id }) => id));
+  return strips.map(({ id, strip }, i) => ({ id, letter: letters[i] as string, strip }));
 }
 
 /** How far a row's box stands out of its letter and arrows, and the room between two rows. */

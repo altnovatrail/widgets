@@ -22,6 +22,7 @@ import {
   maxOptions,
   minOptions,
   OPTION,
+  OPTIONS_TAP,
   type Options,
   optionMoves,
   optionPart,
@@ -376,7 +377,8 @@ export function cellsKind(
       found !== undefined &&
       found.fits === undefined &&
       found.fitsSheet === undefined &&
-      found.fitsAmong === undefined
+      found.fitsAmong === undefined &&
+      found.names === undefined
     ) {
       errors.push({
         path: pointer("/goal", found.name),
@@ -454,11 +456,13 @@ export function cellsKind(
       const fits =
         sheet === undefined || goal === null
           ? undefined
-          : among !== undefined
-            ? among[i]
-            : shown === undefined
-              ? goal.goal.fits?.(sheet, goal.options)
-              : goal.goal.fitsSheet?.(sheet, goal.options, shown);
+          : goal.goal.names !== undefined
+            ? { fits: goal.goal.names(goal.options) === id, witness: {} }
+            : among !== undefined
+              ? among[i]
+              : shown === undefined
+                ? goal.goal.fits?.(sheet, goal.options)
+                : goal.goal.fitsSheet?.(sheet, goal.options, shown);
       if (fits !== undefined && "refused" in fits) {
         errors.push({ path: pointer(at, "sheet"), message: fits.refused });
         return [];
@@ -468,6 +472,14 @@ export function cellsKind(
     if (told.length < read.length) return { goal: null };
     const fitting = told.filter((option) => option.fits);
     const [first] = fitting;
+    const naming = told[0]?.goal.goal;
+    if (first === undefined && naming?.names !== undefined) {
+      errors.push({
+        path: pointer(pointer("/goal", naming.name), "option"),
+        message: "no option of the scene has this ID",
+      });
+      return { goal: null };
+    }
     if (first === undefined || fitting.length > 1) {
       errors.push({
         path: "/options",
@@ -499,7 +511,13 @@ export function cellsKind(
     workLimit,
     read(input: unknown): Read<Scene> {
       const errors: SceneError[] = [];
-      const o = object(input, "", errors, ["sheet", "operations"], ["goal", "options", "view"]);
+      const o = object(
+        input,
+        "",
+        errors,
+        ["sheet", "operations"],
+        ["goal", "options", "view", OPTIONS_TAP],
+      );
       if (o === undefined) {
         return { ok: false, errors };
       }
@@ -550,6 +568,22 @@ export function cellsKind(
         told = readOptions(o.options, sheet, own, errors, flat);
         if (told !== undefined) {
           ({ goal, options } = answer(o.goal, told, readGoalWith, sheet, errors));
+        }
+      }
+      // Options that take no tap are pictures, which a finger may follow on the sheet.
+      if (o[OPTIONS_TAP] !== undefined) {
+        if (o[OPTIONS_TAP] !== false) {
+          errors.push({
+            path: `/${OPTIONS_TAP}`,
+            message: "false, its one value: the options take no tap",
+          });
+        } else if (o.options === undefined) {
+          errors.push({
+            path: `/${OPTIONS_TAP}`,
+            message: "options that take no tap, and the scene gives none",
+          });
+        } else if (options !== undefined) {
+          options = { ...options, untapped: true };
         }
       }
 
@@ -647,9 +681,10 @@ export function cellsKind(
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
-    // Beside options, a state meets the goal where the option that leads to it is chosen.
+    // Beside options, a state meets the goal where the option that leads to it is chosen; a goal
+    // that names an option is met by the state itself, as the option's operations leave the sheet.
     meets: (scene: Scene, state: State) =>
-      scene.options === undefined
+      scene.options === undefined || scene.goal?.goal.names !== undefined
         ? (scene.goal?.goal.meets(scene.sheet, scene.goal.options, state) ?? false)
         : scene.options.answer !== undefined &&
           chosenOption(scene.options, state) === scene.options.answer.id,

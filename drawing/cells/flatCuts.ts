@@ -57,25 +57,17 @@ export function optionCuts(scene: Scene): readonly OptionCut[] | undefined {
 }
 
 /**
- * The sizes of the copies in CSS px, on one device, by the brief of the lesson of cutting: a cell
- * of a copy, 20 on a phone and 28 on an iPad, and the room of a letter under a copy.
+ * The sizes of the copies in CSS px, on one device, by the brief of the lesson of cutting: on a
+ * phone a cell of 14, so the key's bar, its four cuts in one line 278 wide, each 62 by 64 with its
+ * letter, and a statement of four lines fit the sheet above Pip's panel, and five copies lie three
+ * and two; on an iPad a cell of 28 at most, every copy in one line, its cell smaller where they
+ * would pass the room. A program's mark rings a copy, never the pen, so the gaps only keep the
+ * copies apart to the eye.
  */
-export const COPY_SIZES: Readonly<
-  Record<Device, { readonly cell: number; readonly letter: number }>
-> = {
-  phone: { cell: 20, letter: 22 },
-  ipad: { cell: 28, letter: 28 },
+export const COPY_SIZES: Readonly<Record<Device, CopySpacing>> = {
+  phone: { cell: 14, letter: 16, pad: 3, gap: 10, line: 10 },
+  ipad: { cell: 28, letter: 20, pad: 8, gap: 20, line: 14, row: true },
 };
-
-/**
- * How far a copy's box, its part and the tap's target, stands out of the copy, and the room
- * between two boxes of a line and between two lines: wide enough that a loop the pen draws round
- * one copy is not read round its neighbour, and two copies of the key's bar take the 204 CSS px
- * the brief measures on a phone.
- */
-export const COPY_PAD = 6;
-export const COPY_GAP = 20;
-export const COPY_LINE_GAP = 12;
 
 /** The width of a copy's cut, its thick line, as a share of its cell, and the least it is. */
 export const CUT_LINE = { share: 0.15, least: 3 } as const;
@@ -91,6 +83,8 @@ export interface LaidCopy {
 export interface CopiesLaid {
   readonly cell: number;
   readonly letter: number;
+  /** How far a copy's box stands out of the copy and its letter's room. */
+  readonly pad: number;
   readonly copies: readonly LaidCopy[];
   /** Where the copies' room ends. */
   readonly bottom: number;
@@ -105,6 +99,8 @@ export interface CopySpacing {
   /** The room between two boxes of a line, and between two lines. */
   readonly gap: number;
   readonly line: number;
+  /** Every copy in one line, a copy's cell made smaller where they would pass the room. */
+  readonly row?: true;
 }
 
 /** A copy of the sheet where it lies: what it shows, its own box, each cell's square, its part's box. */
@@ -119,6 +115,7 @@ export interface Copy<T> {
 export interface Copies<T> {
   readonly cell: number;
   readonly letter: number;
+  readonly pad: number;
   readonly copies: readonly Copy<T>[];
   readonly bottom: number;
 }
@@ -127,7 +124,7 @@ export interface Copies<T> {
  * Small copies of the sheet laid on a panel of a width from a height down, within a room: as many
  * on a line as the room holds, the lines as even as that many lines allow — four copies two and
  * two, five three and two —, each line centred; a copy's cell smaller than the spacing's only
- * where one copy would pass the room.
+ * where one copy would pass the room, or, where the spacing lays them in one line, where they would.
  */
 export function copiesOf<T>(
   items: readonly T[],
@@ -138,7 +135,12 @@ export function copiesOf<T>(
   spacing: CopySpacing,
 ): Copies<T> {
   const { letter, pad, gap } = spacing;
-  const cell = Math.max(1, Math.min(spacing.cell, Math.floor((room - 2 * pad) / sheet.cols)));
+  const n = Math.max(1, items.length);
+  const across =
+    spacing.row === true
+      ? Math.floor((room - n * 2 * pad - (n - 1) * gap) / (n * sheet.cols))
+      : Math.floor((room - 2 * pad) / sheet.cols);
+  const cell = Math.max(1, Math.min(spacing.cell, across));
   const [wide, tall] = [sheet.cols * cell, sheet.rows * cell];
   const boxWidth = wide + 2 * pad;
   const boxHeight = tall + letter + 2 * pad;
@@ -168,7 +170,7 @@ export function copiesOf<T>(
     return { of, copy, cells, box };
   });
   const bottom = lines === 0 ? top : top + lines * boxHeight + (lines - 1) * spacing.line;
-  return { cell, letter, copies, bottom };
+  return { cell, letter, pad, copies, bottom };
 }
 
 /**
@@ -183,8 +185,7 @@ export function copiesLayout(
   room: number,
   on: Device,
 ): CopiesLaid {
-  const spacing = { ...COPY_SIZES[on], pad: COPY_PAD, gap: COPY_GAP, line: COPY_LINE_GAP };
-  const laid = copiesOf(cuts, sheet, width, top, room, spacing);
+  const laid = copiesOf(cuts, sheet, width, top, room, COPY_SIZES[on]);
   return { ...laid, copies: laid.copies.map(({ of, ...rest }) => ({ cut: of, ...rest })) };
 }
 
@@ -264,7 +265,7 @@ export function copiesFigures(sheet: Sheet, laid: CopiesLaid): readonly Drawn[] 
     words(
       "flat-piece-name",
       copy.x + copy.width / 2,
-      copy.y + copy.height + COPY_PAD / 2 + laid.letter / 2,
+      copy.y + copy.height + laid.pad / 2 + laid.letter / 2,
       Math.round(laid.letter * LETTER_TYPE),
       option.letter,
     ),

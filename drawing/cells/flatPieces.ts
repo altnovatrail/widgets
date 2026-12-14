@@ -20,8 +20,8 @@ import {
   layOverPiece,
 } from "../../kinds/cells/lay.js";
 import { OPTION, optionPart } from "../../kinds/cells/options.js";
+import { laysBoard, shapePart, shapesOf } from "../../kinds/cells/parts.js";
 import {
-  bareCells,
   formKey,
   forms,
   laidOf,
@@ -64,8 +64,7 @@ export interface Pieces {
   readonly lays: boolean;
 }
 
-/** The part of a shape of a polyomino that names none, by its place from 1. */
-export const shapePart = (at: number): string => `shape-${at}`;
+export { shapePart };
 
 const polyominoOf = (scene: Scene): PolyominoOptions | undefined =>
   scene.operations.find(({ op }) => op.name === "polyomino")?.options as
@@ -82,44 +81,6 @@ export function refusalOn(scene: Scene, reason: string): string {
   return polyominoOf(scene)?.pieces === 1 && (piecesOf(scene)?.pieces.length ?? 0) > 1
     ? "one-laid"
     : reason;
-}
-
-/** The forms dealt into shapes, in the order they first come, by what turns one into another. */
-function dealt(
-  all: readonly (readonly Square[])[],
-  turn: boolean,
-  flip: boolean,
-): (readonly Square[])[][] {
-  const left = new Map(all.map((form) => [formKey(form), form]));
-  const shapes: (readonly Square[])[][] = [];
-  for (const form of all) {
-    if (!left.has(formKey(form))) continue;
-    shapes.push(forms(form, turn, flip).filter((way) => left.delete(formKey(way))));
-  }
-  return shapes;
-}
-
-/**
- * The forms of a polyomino dealt into its shapes: a form and every other it turns or turns over
- * into are the ways one shape lies. Where the scene counts its shapes, they are dealt by the most
- * turning that gives as many, so two shapes the scene does not turn into one another stay two
- * pieces; forms that no turning deals into that count are each a piece.
- */
-function shapesOf(
-  all: readonly (readonly Square[])[],
-  count: number | undefined,
-): (readonly Square[])[][] {
-  const turnings = [
-    [true, true],
-    [true, false],
-    [false, true],
-    [false, false],
-  ] as const;
-  return (
-    turnings
-      .map(([turn, flip]) => dealt(all, turn, flip))
-      .find((shapes) => count === undefined || shapes.length === count) ?? all.map((form) => [form])
-  );
 }
 
 /**
@@ -201,24 +162,11 @@ function piecesApart(scene: Scene): Pieces | undefined {
 }
 
 /**
- * Whether the panel lays the sheet over the pieces. It does not where the pieces are a task's
- * options and the sheet is only the paper their shapes were written on: nothing on it — no hole,
- * no paint, no thing, no wall —, no operation of the scene's own but a piece laid over, and no
- * goal that reads its cells. "Which piece is not like the others" shows the pieces alone.
+ * Whether the panel lays the sheet over the pieces: "which piece is not like the others" shows the
+ * pieces alone, as the kind's parts have it.
  */
-export function boardLaid(scene: Scene, pieces: Pieces | undefined): boolean {
-  if (pieces === undefined || pieces.lays) return true;
-  const { sheet } = scene;
-  const blank =
-    bareCells(sheet).size === sheet.rows * sheet.cols &&
-    sheet.walls.size === 0 &&
-    (sheet.holds?.size ?? 0) === 0;
-  return (
-    !blank ||
-    scene.goal?.goal.name === "shape_fills" ||
-    scene.operations.some(({ op }) => op.name !== LAY_ON)
-  );
-}
+export const boardLaid = (scene: Scene, pieces: Pieces | undefined): boolean =>
+  laysBoard(scene, pieces);
 
 /** The least and the most row, or column, of squares and of the square 0, 0. */
 function ends(squares: readonly Square[], of: (square: Square) => number): [number, number] {

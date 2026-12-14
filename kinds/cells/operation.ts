@@ -179,6 +179,13 @@ export interface Goal<Options = unknown> {
     sheet: Sheet,
     each: readonly Options[],
   ): readonly { readonly fits: boolean; readonly witness: Witness }[];
+  /**
+   * The ID of the option the goal names, as read with that option's operations: a goal that gives
+   * it stands beside options, in place of fits, the option it names the key, and a state meets it
+   * by the goal's own meets, as the option's operations would leave the sheet, whichever option is
+   * chosen. The kind refuses at the goal an ID no option has.
+   */
+  names?(options: Options): string;
 }
 
 /** What shows a key read off the scene, in the kind's own form. */

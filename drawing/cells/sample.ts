@@ -25,6 +25,7 @@ export const SAMPLE: readonly string[] = [
   "cut-gaps-56-d2-1.json",
   "cut-grid-56-d4-1.json",
   "cutting-key.json",
+  "cutting-key-cut.json",
   "cutting-paper-three-parts.json",
   "cutting-toffee-tray-biggest.json",
   "cutting-ways-zigzag-shape.json",

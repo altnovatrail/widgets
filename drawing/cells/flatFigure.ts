@@ -6,6 +6,7 @@
 // and with none as Pip's finger, the strip's, or as a disc with the table's glyph, the piece's.
 // Its part is "figure"; where a scene has more than one walker, each has a part of its own.
 import type { Scene } from "../../kinds/cells/kind.js";
+import { FIGURE_PART, optionFigurePart, STEP_PART } from "../../kinds/cells/parts.js";
 import type { Start } from "../../kinds/cells/piece.js";
 import { cellAt, cellName, isStone, type Sheet, type State } from "../../kinds/cells/sheet.js";
 import type { StripOptions } from "../../kinds/cells/strip.js";
@@ -18,11 +19,7 @@ import { stripAt, stripOf } from "./flatStrip.js";
 import { cellThingFigures, inMiddle, type Stamp } from "./flatThings.js";
 import { flatThingName, flatWords, type Language, pieceName } from "./text.js";
 
-/** The part of the scene's one walker, and of the piece that steps beside a strip's figure. */
-export const FIGURE_PART = "figure";
-export const STEP_PART = "step";
-/** The part of the figure of an option's strip, where the options start from more than one cell. */
-export const optionFigurePart = (id: string): string => `figure-${id}`;
+export { FIGURE_PART, optionFigurePart, STEP_PART };
 
 /** The share of its cell's side a walker takes in the cell's corner, over a thing or as the finger. */
 export const FINGER_SHARE = 0.55;

@@ -13,7 +13,7 @@
 // turns it, and a tap on a cell lays it there or lifts the figure that covers the cell, as
 // flatPieces.ts reads them. Where the scene allows a cut, a tap near a side between two cells cuts
 // it, and the rules say why where they refuse it; a tap on the copy of an option's cut, or on the
-// picture of an option, chooses the option. A tap on ⟳ turns the card a quarter the way clock
+// picture of an option, chooses the option, where the options take a tap. A tap on ⟳ turns the card a quarter the way clock
 // hands go, and a tap on the mirror shows the card as the mirror does. A tap near a line the paper
 // folds along folds its narrower part over, and a tap on a cell of the paper punches it. A cell no
 // move acts on, an arrow the scene gives, a frame of the strip and a frame of a sum take no tap:
@@ -71,7 +71,7 @@ export type Target = { readonly id: string; readonly box: Box } & (
  * is folded; where it fills a square and steps no piece, each cell the sheet leaves empty; the
  * mirror and ⟳ of the card; the things of Pip's box; then, where it plays a strip, the arrows the learner
  * writes, ▶, and the arrows of Pip's box, ▶ never on a strip only shown; then the rows of the
- * options, the copies of their cuts or their pictures; then the pieces, each by its slot and its
+ * options, the copies of their cuts or their pictures, where the options take a tap; then the pieces, each by its slot and its
  * letter. With no state the paper takes no tap.
  */
 export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Target[] {
@@ -143,17 +143,19 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
               ]),
           { id: TURN_PART, box: l.card.turn, plays: turnMove },
         ];
+  // Options that take no tap are pictures: a finger that follows one chooses nothing.
+  const tapped = scene.options?.untapped !== true;
   const rows = [
-    ...(l.options?.rows ?? []).map(
+    ...(tapped ? (l.options?.rows ?? []) : []).map(
       (row): Target => ({ id: optionPart(row.id), box: row.box, option: row.id }),
     ),
-    ...(l.copies?.copies ?? []).map(
+    ...(tapped ? (l.copies?.copies ?? []) : []).map(
       ({ cut, box }): Target => ({ id: optionPart(cut.id), box, option: cut.id }),
     ),
-    ...(l.pictures?.copies ?? []).map(
+    ...(tapped ? (l.pictures?.copies ?? []) : []).map(
       ({ of, box }): Target => ({ id: optionPart(of.id), box, option: of.id }),
     ),
-    ...(l.pieces?.slots ?? []).map(
+    ...(tapped || l.pieces?.lays === true ? (l.pieces?.slots ?? []) : []).map(
       ({ piece, box }, at): Target => ({ id: piece.part, box, piece: at }),
     ),
   ];

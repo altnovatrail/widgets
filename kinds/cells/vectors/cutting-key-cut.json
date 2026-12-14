@@ -1,0 +1,226 @@
+{
+  "description": "The fourth step of the key of the lesson of cutting, by spec's brief draft/lesson-cutting/: the scene of cutting-key, the bar of 3 by 4 seen flat with nuts on A2 and C2, its own cut a sketch and the four cuts of the options taking no tap, with the step's own goal, cut_as B: a state meets it where its cut holds exactly the five sides B's cut gives, told off the state with no search, whichever option is chosen, and the key is B's part, as a goal of options keys. The first sequence cuts B's sides in the order of the taps, the goal met at the fifth; a sixth side cut goes past it. The second cuts A's three sides, which meet nothing, and a tap on B is refused, no-tap.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "things": {
+        "nut": {
+          "picture": "nut"
+        }
+      },
+      "holds": {
+        "A2": "nut",
+        "C2": "nut"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["v2:A", "v2:B", "v2:C"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["v3:B", "h1:4", "h2:1", "h2:2", "h2:3"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": ["v3:A", "v3:B", "h2:1", "h2:2", "h2:3"]
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "cut_as": {
+        "option": "b"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": [],
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "h1:3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["h1:3"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["h1:3", "h1:4"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:B"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:B", "h1:3", "h1:4"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:B", "h1:3", "h1:4", "h2:1"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"],
+          "option": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v3:C"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:B", "v3:C", "h1:3", "h1:4", "h2:1", "h2:2"],
+          "option": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:B"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "v2:B"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:C"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "v2:B", "v2:C"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false
+        },
+        {
+          "option": "b",
+          "fits": true
+        },
+        {
+          "option": "c",
+          "fits": false
+        },
+        {
+          "option": "d",
+          "fits": false
+        }
+      ]
+    }
+  }
+}
