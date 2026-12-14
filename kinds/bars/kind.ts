@@ -1,20 +1,20 @@
 // The kind bars: things in groups, with the strips of their parts in its mode of parts, or in rows
 // that pair them one to one in its mode of rows. A learner taps an option of those the scene lays,
-// choose, the guess of a riddle or the answer of a task; another tap moves the choice, and a tap
-// on the option chosen lets it go. Where the scene lets a kind of thing join a group, add puts
-// more of them there, and take takes the last added back; where it shows heads over a fence and
-// lets them grow, grow gives plain heads the grown kind's parts; where it lets things go from a row
-// to another, move takes them from the end of one and puts them at the end of the other; where it
-// lets two rows pair, pair joins a thing of one to a thing of the other. A goal's answer is read
-// off the scene, whatever a move reaches: how many parts the things a selection takes have, the
-// group whose things have the most parts, how many of a thing a group takes to make the whole of
-// the bar, how many heads are of a kind once the parts make it, by how many one selection's things
-// outnumber another's, or the group that holds the most or the fewest things, after the moves the
-// statement tells, the fewest things added or moved that make two groups hold as many, or the
-// things of the longer of two rows left over once they pair column by column. A state meets the
-// goal where the option chosen is the answer — its ID the number in figures, or the group's ID —,
-// or, where no other option is chosen, where the things added, the heads grown or the things moved
-// make the answer, or the pairs are those the goal asks.
+// choose, the guess of a riddle or the answer of a task; another tap moves the choice, and a tap on
+// the option chosen lets it go. Where the scene lets a kind of thing join a group, add puts more of
+// them there, as many as the scene lets at most, and take takes the last added back; where it shows
+// heads over a fence and lets them grow, grow gives plain heads the grown kind's parts; where it
+// lets things go from a row to another, move takes them from the end of one and puts them at the
+// end of the other; where it lets two rows pair, pair joins a thing of one to a thing of the other.
+// A goal's answer is read off the scene, whatever a move reaches: how many parts the things a
+// selection takes have, the group whose things have the most parts, how many of a thing a group
+// takes to make the whole of the bar, how many heads are of a kind once the parts make it, by how
+// many one selection's things outnumber another's, or the group that holds the most or the fewest
+// things, after the moves the statement tells, the fewest things added or moved that make two
+// groups hold as many, or the things of the longer of two rows left over once they pair column by
+// column. A state meets the goal where the option chosen is the answer — its ID the number in
+// figures, or the group's ID —, or, where no other option is chosen, where the things added, the
+// heads grown or the things moved make the answer, or the pairs are those the goal asks.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
@@ -194,11 +194,13 @@ function add(scene: SceneRead, state: State, value: unknown): Played<State> {
   ) {
     return refuse("not-a-move");
   }
-  if (!scene.adds.some((one) => one.to === to && one.thing === thing)) {
-    return refuse("not-in-scene");
-  }
+  const pair = scene.adds.find((one) => one.to === to && one.thing === thing);
+  if (pair === undefined) return refuse("not-in-scene");
   const counts = countsOf(scene, state);
   if (thingsIn(counts) + count > maxItems) return refuse("too-many");
+  if (pair.most !== null && addedOf(scene, counts, to, thing) + count > pair.most) {
+    return refuse("too-many");
+  }
   return {
     ok: true,
     state: stateOf(scene, added(counts, to, thing, count), chosenOf(scene, state)),
@@ -346,7 +348,8 @@ function reachOf(scene: SceneRead, thing: string, to: string): Answered {
   const each = scene.things.get(thing)?.parts ?? null;
   if (each === null) return refused(path, "a thing with parts to add");
   if (scene.whole === null) return refused(path, "a bar of the whole to reach");
-  if (scene.adds.length > 0 && !scene.adds.some((add) => add.to === to && add.thing === thing)) {
+  const joins = scene.adds.find((add) => add.to === to && add.thing === thing);
+  if (scene.adds.length > 0 && joins === undefined) {
     return refused(path, "a thing and a group the scene lets join, where it plays add");
   }
   if (headsGroup(scene.groups) !== undefined) {
@@ -360,6 +363,9 @@ function reachOf(scene: SceneRead, thing: string, to: string): Answered {
   const count = left / each;
   if (things.length + count > maxItems) {
     return refused(path, `a whole made within ${maxItems} things in all`);
+  }
+  if (joins?.most != null && count > joins.most) {
+    return refused(path, "a whole made within the most things the scene's add puts");
   }
   const group = scene.groups.find((one) => one.id === to);
   const kinds = new Set([...(group?.items ?? []).map(([id]) => id), thing]);
@@ -526,9 +532,10 @@ function mostOf(
  * The fewest moves that make two groups hold as many things, as the scene gives them: one moved at
  * a time from the group of more to the other, half the difference, where the scene lets them go
  * that way and the difference is even, one added to the group of fewer first where it is odd and
- * the scene lets a thing join; else one added at a time, the whole difference; each within
- * maxItems things in all. The witness gives the things each holds, in the order they stand, and
- * the moves that make them as many, in turn and of the kind's form, so that a showing plays them.
+ * the scene lets a thing join; else one added at a time, the whole difference; each within maxItems
+ * things in all and the add's most. The witness gives the things each holds, in the order they
+ * stand, and the moves that make them as many, in turn and of the kind's form, so that a showing
+ * plays them.
  */
 function sameOf(scene: SceneRead, a: string, b: string): Answered {
   const path = "/goal/same";
@@ -538,8 +545,11 @@ function sameOf(scene: SceneRead, a: string, b: string): Answered {
   const [more, fewer] = difference > 0 ? [a, b] : [b, a];
   const apart = Math.abs(difference);
   const way = scene.ways.find((one) => one.from === more && one.to === fewer);
-  const joining = scene.adds.find((one) => one.to === fewer);
-  const within = (count: number): boolean => thingsIn(counts) + count <= maxItems;
+  // Of the pairs that add into the group of fewer, the first whose most takes the whole difference.
+  const joins = scene.adds.filter((one) => one.to === fewer);
+  const joining = joins.find((one) => (one.most ?? maxItems) >= apart) ?? joins[0];
+  const within = (count: number): boolean =>
+    thingsIn(counts) + count <= maxItems && count <= (joining?.most ?? maxItems);
   const half = Math.floor(apart / 2);
   const moving: Json[] = half > 0 ? [{ move: { from: more, to: fewer, count: half } }] : [];
   let answer: number;
@@ -561,7 +571,8 @@ function sameOf(scene: SceneRead, a: string, b: string): Answered {
   } else if (way !== undefined && joining === undefined) {
     return refused(path, "an even difference, where things move one at a time");
   } else if (joining !== undefined) {
-    return refused(path, `as many made within ${maxItems} things in all`);
+    const most = joining.most === null ? "" : " and the add's most";
+    return refused(path, `as many made within ${maxItems} things in all${most}`);
   } else {
     return refused(path, "a scene that lets things join the group of fewer or go to it");
   }
@@ -643,23 +654,24 @@ function asks(scene: Scene): Ask<State> {
  * move of an operation the scene does not play, op-not-in-scene, take where it plays move too; a
  * tap on an option it does not lay, no-option; things put into a group or taken back of a kind the
  * scene does not let join, heads grown in a group that shows none, things moved along no way it
- * gives or of a thing it lacks, or a thing paired that it lacks, not-in-scene; past maxItems
- * things in all, too-many; more heads grown than are plain, no-heads; more things moved than the
- * group holds, none-left; more taken back than were added, none-added; two things of one row
- * paired, same-row, and a pair whose line would cross another's, crossing. As it reads, it
- * refuses a goal whose selection takes no thing or a thing with no parts; most-parts over fewer
- * than two groups, over a thing with no parts, or with a tie; reach of a thing with no parts, with
- * no bar, of a whole that no count of the thing makes, one or more, within maxItems things in all,
- * on a scene that shows heads, or into a group that would hold a kind too many; parts of a
- * selection that takes a head, and most-parts over a scene that shows heads; heads of a group that
- * shows none, of a kind not its heads', with no bar, or of a whole that heads of both kinds do not
- * make; difference where a selection takes no thing or a head, where the two share a thing, or
- * where a does not outnumber b; most and fewest over fewer than two groups, over a scene that
- * shows heads, or with a tie; a move the statement tells of more things than the group then holds,
- * or of a kind too many for the group they join; same of two groups that hold as many, or that no
- * way the scene gives makes as many — an odd difference to move, past maxItems things to add, or
- * neither; paired on a scene that plays no pair or of two rows that hold as many; and, with a goal
- * but paired, options none of which is the answer.
+ * gives or of a thing it lacks, or a thing paired that it lacks, not-in-scene; past maxItems things
+ * in all, or past the most an add's pair puts, too-many; more heads grown than are plain, no-heads;
+ * more things moved than the group holds, none-left; more taken back than were added, none-added;
+ * two things of one row paired, same-row, and a pair whose line would cross another's, crossing. As
+ * it reads, it refuses a goal whose selection takes no thing or a thing with no parts; most-parts
+ * over fewer than two groups, over a thing with no parts, or with a tie; reach of a thing with no
+ * parts, with no bar, of a whole that no count of the thing makes, one or more, within maxItems
+ * things in all and the most the scene's add puts, on a scene that shows heads, or into a group
+ * that would hold a kind too many; parts of a selection that takes a head, and most-parts over a
+ * scene that shows heads; heads of a group that shows none, of a kind not its heads', with no bar,
+ * or of a whole that heads of both kinds do not make; difference where a selection takes no thing
+ * or a head, where the two share a thing, or where a does not outnumber b; most and fewest over
+ * fewer than two groups, over a scene that shows heads, or with a tie; a move the statement tells
+ * of more things than the group then holds, or of a kind too many for the group they join; same of
+ * two groups that hold as many, or that no way the scene gives makes as many — an odd difference to
+ * move, past maxItems things or the add's most to add, or neither; paired on a scene that plays no
+ * pair or of two rows that hold as many; and, with a goal but paired, options none of which is the
+ * answer.
  */
 export function barsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {

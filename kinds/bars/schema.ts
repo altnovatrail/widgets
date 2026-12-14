@@ -42,7 +42,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.7";
+export const version = "1.8";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -330,6 +330,13 @@ export function barsSchema(): Schema {
               properties: {
                 to: ref("The group.", "group"),
                 thing: ref("The kind of thing.", "thing"),
+                most: {
+                  description:
+                    "The most things of the kind the pair puts into the group past those the scene gives it, a move past it refused too-many; only where nothing moves.",
+                  type: "integer",
+                  minimum: 1,
+                  maximum: maxItems,
+                },
               },
               required: ["to", "thing"],
               unevaluatedProperties: false,
@@ -389,6 +396,32 @@ export function barsSchema(): Schema {
             },
             // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
             then: { description: "Pair alone.", maxProperties: 1 },
+          },
+          {
+            description:
+              "An add's most only where nothing moves: a thing moved in is told from one added by no count.",
+            if: {
+              description: "Operations with move.",
+              properties: { move: { description: "The operation move." } },
+              required: ["move"],
+            },
+            // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+            then: {
+              description: "Pairs of add with no most.",
+              properties: {
+                add: {
+                  description: "The operation add.",
+                  items: {
+                    description: "A pair with no most.",
+                    not: {
+                      description: "A most.",
+                      properties: { most: { description: "The most." } },
+                      required: ["most"],
+                    },
+                  },
+                },
+              },
+            },
           },
         ],
         unevaluatedProperties: false,

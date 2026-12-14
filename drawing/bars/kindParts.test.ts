@@ -46,6 +46,11 @@ describe("the parts of the kind", () => {
     expect(notebook.map((p) => p.id)).toEqual(
       expect.arrayContaining(["whole", "1", "1-2", "add-fence-duck"]),
     );
+    // The fence's places are its room of eight, past the five ducks its button puts at most,
+    // and no more, where twenty things in all would give it nineteen.
+    const ids = notebook.map((p) => p.id);
+    expect(ids).toContain("fence-8");
+    expect(ids).not.toContain("fence-9");
   });
 
   test("name in rows each row of groups, the places, the buttons and the options, and hide none a step names", () => {

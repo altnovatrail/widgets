@@ -1,5 +1,5 @@
 {
-  "description": "Step 4 of the key of the lesson legs-and-ears: the key's scene with the bar filling and the ducks to add, laid where the key's was. Each tap of the button puts a duck behind the opened fence; five make the 14 socks, the state the step expects, and meet the goal; a sixth runs past the bar and meets it no more, and undo is the shell's. A wrong number chosen meets none.",
+  "description": "Step 4 of the key of the lesson legs-and-ears: the key's scene with the bar filling and the ducks to add, laid where the key's was. Each tap of the button puts a duck behind the opened fence, five at most, so that the bar of 10 and the room of a duck past its end keep one line on a phone; three make the 10 socks, the state the step expects, and meet the goal; a fourth runs past the bar and meets it no more, and a tap on a duck takes the last one added back. A wrong number chosen meets none.",
   "scene": {
     "bars": {
       "things": {
@@ -29,20 +29,20 @@
           "room": 8
         }
       ],
-      "whole": 14,
+      "whole": 10,
       "fill": true,
       "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
         {
           "id": "5",
           "label": "5"
         },
         {
-          "id": "7",
-          "label": "7"
-        },
-        {
-          "id": "10",
-          "label": "10"
+          "id": "6",
+          "label": "6"
         }
       ]
     },
@@ -50,7 +50,8 @@
       "add": [
         {
           "to": "fence",
-          "thing": "duck"
+          "thing": "duck",
+          "most": 5
         }
       ]
     },
@@ -139,7 +140,49 @@
           },
           "chosen": null
         },
+        "goal": true
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "yard": {
+              "dog": 1
+            },
+            "fence": {
+              "duck": 4
+            }
+          },
+          "chosen": null
+        },
         "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "from": "fence",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "yard": {
+              "dog": 1
+            },
+            "fence": {
+              "duck": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
       },
       {
         "move": {
@@ -181,12 +224,22 @@
           },
           "chosen": null
         },
-        "goal": true
+        "goal": false
       },
       {
         "move": {
           "add": {
             "to": "fence",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "take": {
+            "from": "fence",
             "thing": "duck",
             "count": 1
           }
@@ -197,7 +250,7 @@
               "dog": 1
             },
             "fence": {
-              "duck": 6
+              "duck": 4
             }
           },
           "chosen": null
@@ -211,7 +264,7 @@
           "add": {
             "to": "fence",
             "thing": "duck",
-            "count": 5
+            "count": 3
           }
         },
         "state": {
@@ -220,7 +273,7 @@
               "dog": 1
             },
             "fence": {
-              "duck": 5
+              "duck": 3
             }
           },
           "chosen": null
@@ -229,7 +282,7 @@
       },
       {
         "move": {
-          "choose": "7"
+          "choose": "5"
         },
         "state": {
           "counts": {
@@ -237,16 +290,16 @@
               "dog": 1
             },
             "fence": {
-              "duck": 5
+              "duck": 3
             }
           },
-          "chosen": "7"
+          "chosen": "5"
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "7"
+          "choose": "5"
         },
         "state": {
           "counts": {
@@ -254,7 +307,7 @@
               "dog": 1
             },
             "fence": {
-              "duck": 5
+              "duck": 3
             }
           },
           "chosen": null
@@ -264,13 +317,13 @@
     ]
   ],
   "proof": {
-    "key": 5,
+    "key": 3,
     "asks": "value",
     "witness": {
       "things": ["yard-1"],
       "each": [4],
-      "left": 10,
-      "steps": [2, 4, 6, 8, 10]
+      "left": 6,
+      "steps": [2, 4, 6]
     }
   }
 }

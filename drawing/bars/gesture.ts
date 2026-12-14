@@ -6,20 +6,21 @@
 // and on itself lets it go; while it is chosen, a tap anywhere on a row a way leads to from its own
 // moves one thing of its kind there, `move`. Where the rows pair, a tap on a thing of either row
 // chooses it the same way, and a tap on a thing of the other row joins the two, or parts them where
-// they are a pair, `pair`. Where nothing moves, a tap on a thing of a row in the added tint takes
-// the last added of its kind back, `take`. A group's holder, a head, a cell, a gap and the bar take
-// no tap: they are the pen's, and so are the things of a row none leaves, pairs or takes back. The
-// arrows move a cursor along the targets — the things or the rows top down, the buttons, then the
-// options —, and Enter or Space taps there. What the panel says after a tap is what the groups it
-// changed now hold and how far the bar is filled, the two things it joined or parted, or the thing
-// or the option as it stands, or, where the rules refuse the move, why.
+// they are a pair, `pair`. Where nothing moves, a tap on a thing added — of a row, in the added
+// tint, or past what the scene gives its group in the mode of parts — takes the last added of its
+// kind back, `take`. A group's holder, a head, a cell, a gap and the bar take no tap: they are the
+// pen's, and so are the things none leaves, pairs or takes back. The arrows move a cursor along the
+// targets — the things or the rows top down, the buttons, then the options —, and Enter or Space
+// taps there. What the panel says after a tap is what the groups it changed now hold and how far
+// the bar is filled, the two things it joined or parted, or the thing or the option as it stands,
+// or, where the rules refuse the move, why.
 
 import type { Move } from "../../kinds/bars/kind.js";
 import type { Scene } from "../../kinds/bars/scene.js";
 import type { Box } from "../frame.js";
 import { cursorSaid, type StagePart } from "../panel.js";
 import { addPart, growPart, type LaidThing, type Layout, optionPart } from "./layout.js";
-import { groupName, heldSaid, type Language, pairSaid, refusal } from "./text.js";
+import { groupName, heldSaid, type Language, mostSaid, pairSaid, refusal } from "./text.js";
 
 /**
  * What a tap lands on: its part, its box, and the move it plays — or, a thing of a row things may
@@ -49,11 +50,11 @@ function pairTarget(t: LaidThing, chosen: LaidThing | undefined): Target {
 }
 
 /**
- * The targets of the rows, top down: where the rows pair, every thing of both, but those a fence
- * hides; where nothing moves, each thing in the added tint, a tap taking the last added of its kind
- * back; while a thing is chosen to move, each row a way leads to from its own as a whole, a tap
- * there moving one thing of its kind; and the things of every other row things may leave, but
- * those a fence hides, a tap choosing one.
+ * The targets of the rows, or of the groups in the mode of parts, top down: where the rows pair,
+ * every thing of both, but those a fence hides; where nothing moves, each thing added, a tap taking
+ * the last added of its kind back; while a thing is chosen to move, each row a way leads to from
+ * its own as a whole, a tap there moving one thing of its kind; and the things of every other row
+ * things may leave, but those a fence hides, a tap choosing one.
  */
 function rowTargets(l: Layout, scene: Scene, picked: string | null): Target[] {
   const chosen = l.things.find((t) => t.standing.part === picked);
@@ -145,11 +146,28 @@ function heldIn(
 }
 
 /**
+ * The most things an add's pair puts where the group already holds as many added past what the
+ * scene gives it, so that its refusal is that most and not the panel's twenty; else null.
+ */
+function mostOf(
+  scene: Scene,
+  l: Layout,
+  add: { readonly to: string; readonly thing: string },
+): number | null {
+  const most = scene.adds.find((one) => one.to === add.to && one.thing === add.thing)?.most ?? null;
+  const added = l.things.filter(
+    (t) => t.standing.group === add.to && t.standing.thing === add.thing && t.came === "added",
+  ).length;
+  return most !== null && added >= most ? most : null;
+}
+
+/**
  * What the panel says after a tap, on the layout of the state it played to: why, where the rules
- * refused its move; after a choice, or a thing chosen to move or let go, the part as it stands;
- * after a thing added or taken back or a head grown, what the group holds — its things, or its
- * heads grown — and how far the bar is filled where the scene fills it; after a thing moved, what
- * the row it left and the row it joined hold; after a pair, the two things it joined or parted.
+ * refused its move — a button that has put the most its scene lets it saying that most —; after a
+ * choice, or a thing chosen to move or let go, the part as it stands; after a thing added or taken
+ * back or a head grown, what the group holds — its things, or its heads grown — and how far the bar
+ * is filled where the scene fills it; after a thing moved, what the row it left and the row it
+ * joined hold; after a pair, the two things it joined or parted.
  */
 export function tapSaid(
   target: Target,
@@ -159,8 +177,14 @@ export function tapSaid(
   refused: string | undefined,
   lang: Language,
 ): string {
-  if (refused !== undefined) return refusal(refused, lang);
   const { move } = target;
+  if (refused !== undefined) {
+    const most =
+      refused === "too-many" && move !== undefined && "add" in move
+        ? mostOf(scene, l, move.add)
+        : null;
+    return most === null ? refusal(refused, lang) : mostSaid(most, lang);
+  }
   if (move === undefined || "choose" in move) {
     return cursorSaid(parts.find((part) => part.id === target.id));
   }

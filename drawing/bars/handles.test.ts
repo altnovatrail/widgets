@@ -216,20 +216,30 @@ describe("the handles of bars through the shell", () => {
         version: 0,
       },
     ]);
-    expect(await notebook.call("add", { to: "fence", thing: "duck", count: 5 }, 0)).toMatchObject({
+    expect(await notebook.call("add", { to: "fence", thing: "duck", count: 3 }, 0)).toMatchObject({
       outcome: "done",
       version: 1,
-      state: { counts: { yard: { dog: 1 }, fence: { duck: 5 } }, chosen: null },
+      state: { counts: { yard: { dog: 1 }, fence: { duck: 3 } }, chosen: null },
     });
-    expect(await notebook.call("choose", { option: "5" }, 1)).toMatchObject({
+    expect(await notebook.call("choose", { option: "3" }, 1)).toMatchObject({
       outcome: "done",
       version: 2,
-      state: { counts: { yard: { dog: 1 }, fence: { duck: 5 } }, chosen: "5" },
+      state: { counts: { yard: { dog: 1 }, fence: { duck: 3 } }, chosen: "3" },
     });
     expect(await notebook.call("show_answer", {}, 2)).toMatchObject({ outcome: "done" });
     expect(notebook.stand().shown.at(-1)?.showing).toMatchObject({
       faded: [],
-      framed: ["option-5"],
+      framed: ["option-3"],
+    });
+    // The button's most: two ducks more past the three, and no third.
+    expect(await notebook.call("add", { to: "fence", thing: "duck", count: 3 }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "too-many",
+    });
+    expect(await notebook.call("add", { to: "fence", thing: "duck", count: 2 }, 2)).toMatchObject({
+      outcome: "done",
+      version: 3,
+      state: { counts: { yard: { dog: 1 }, fence: { duck: 5 } }, chosen: "3" },
     });
   });
 
@@ -296,7 +306,7 @@ describe("the handles of bars through the shell", () => {
     await refused("bars-lesson-fork", "grow", "not-in-scene", { in: "yard", count: 1 });
     await refused("bars-lesson-notebook", "grow", "op-not-in-scene", { in: "fence", count: 1 });
     await refused("bars-lesson-fork", "choose", "op-not-in-scene", { option: "2" });
-    await refused("bars-lesson-key", "choose", "no-option", { option: "6" });
+    await refused("bars-lesson-key", "choose", "no-option", { option: "7" });
     await refused("bars-lesson-key", "choose", "bad-arguments", { option: "Six" });
   });
 

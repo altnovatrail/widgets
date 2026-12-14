@@ -21,7 +21,7 @@ import type { Change, Surface, View } from "../../shell/widget.js";
 import { markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type Target, tapSaid, targets } from "./gesture.js";
-import { type Figure, inParts, type Layout, layout } from "./layout.js";
+import { addPart, type Figure, inParts, type Layout, layout } from "./layout.js";
 import { panelMarks } from "./marks.js";
 import { type Fill, fillMs, fillOf, unfilledAt } from "./motion.js";
 import { panelLayout, pickedFigures } from "./rows.js";
@@ -144,6 +144,7 @@ export class BarsDrawing extends ShowingPanelDrawing<
     } else {
       const taken = this.surface.play(target.move);
       refused = taken.ok ? undefined : taken.reason;
+      if (taken.ok) this.refocus(this.followed(target));
     }
     const view = this.view;
     const l = this.layout;
@@ -152,6 +153,28 @@ export class BarsDrawing extends ShowingPanelDrawing<
     if (refused === undefined) this.say(words);
     else this.refuse(words);
     this.lay();
+  }
+
+  // The things added stand before the buttons in the keys' order and change in number with a
+  // move, so the cursor follows the part the learner acted on: «+» after an add, so that Enter
+  // adds again; after a take, the thing now last added of its kind, or «+» once none is left, so
+  // that Enter never puts back the thing it took.
+  private followed(target: Target): string {
+    const move = target.move;
+    const view = this.view;
+    const l = this.layout;
+    if (move === undefined || !("take" in move) || view === undefined || l === undefined) {
+      return target.id;
+    }
+    const { from, thing } = move.take;
+    const left = this.reach(view, l).filter(
+      (t) =>
+        t.move !== undefined &&
+        "take" in t.move &&
+        t.move.take.from === from &&
+        t.move.take.thing === thing,
+    );
+    return left.at(-1)?.id ?? addPart(from, thing);
   }
 
   // Escape lets the thing chosen go: the cursor stays on it as the targets change back.

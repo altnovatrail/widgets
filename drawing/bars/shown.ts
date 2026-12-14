@@ -12,6 +12,7 @@ import {
   cellPart,
   type Figure,
   gapPart,
+  inParts,
   type LaidThing,
   type Layout,
   optionPart,
@@ -137,6 +138,7 @@ export function partsOf(
 ): StagePart[] {
   const filled = filling(l, scene);
   const part = countedPart(scene);
+  const ofParts = inParts(scene);
   const filler = (n: number): string => {
     const t = filled.get(n);
     if (t === undefined) return "";
@@ -159,7 +161,14 @@ export function partsOf(
     })),
     ...l.things.map((t) => ({
       id: t.standing.part,
-      label: thingLabel(t.thing, t.standing, lang, t.came, paired.has(t.standing.part)),
+      // A thing added in the mode of parts keeps the words of its parts, which its strip shows.
+      label: thingLabel(
+        t.thing,
+        t.standing,
+        lang,
+        ofParts ? null : t.came,
+        paired.has(t.standing.part),
+      ),
       look: t.standing.part === picked ? said(lang).chosen : "",
       box: t.box,
     })),

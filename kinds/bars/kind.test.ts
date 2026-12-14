@@ -400,7 +400,7 @@ describe("the bar of the whole, add and reach", () => {
     expect(scene.whole).toBe(14);
     expect(scene.fill).toBe(true);
     expect(scene.groups.map((group) => group.room)).toEqual([1, 8]);
-    expect(scene.adds).toEqual([{ to: "fence", thing: "duck" }]);
+    expect(scene.adds).toEqual([{ to: "fence", thing: "duck", most: null }]);
     expect(scene.goal).toEqual({ asks: "reach", thing: "duck", to: "fence" });
   });
 
@@ -489,6 +489,52 @@ describe("the bar of the whole, add and reach", () => {
     const plain = read({ ...key, operations: {} });
     expect(bars.start(plain)).toEqual({});
     expect(refusal(plain, {}, add(1))).toBe("op-not-in-scene");
+  });
+
+  test("puts no more than an add's most past what the scene gives, and again once one is taken back", () => {
+    const most = (n: unknown) => ({
+      bars: key.bars,
+      operations: { add: [{ to: "fence", thing: "duck", most: n }] },
+    });
+    const scene = read(most(5));
+    expect(scene.adds).toEqual([{ to: "fence", thing: "duck", most: 5 }]);
+    const add = (count: number): Move => ({ add: { to: "fence", thing: "duck", count } });
+    const take: Move = { take: { from: "fence", thing: "duck", count: 1 } };
+    const five = play(scene, bars.start(scene), add(5));
+    expect(five).toEqual({ counts: { yard: { dog: 1 }, fence: { duck: 5 } } });
+    expect(refusal(scene, five, add(1))).toBe("too-many");
+    expect(refusal(scene, play(scene, bars.start(scene), add(4)), add(2))).toBe("too-many");
+    expect(play(scene, five, take, add(1))).toEqual(five);
+    // The things a scene gives count for none of the most: a fence given two ducks takes five more.
+    const given = read({
+      ...most(5),
+      bars: {
+        ...key.bars,
+        groups: [key.bars.groups[0], { id: "fence", holder: "fence", items: { duck: 2 }, room: 8 }],
+      },
+    });
+    const seven = play(given, bars.start(given), add(5));
+    expect(seven).toEqual({ counts: { yard: { dog: 1 }, fence: { duck: 7 } } });
+    expect(refusal(given, seven, add(1))).toBe("too-many");
+    for (const n of [0, 21, 2.5, "5"]) {
+      expect(errorsOf(most(n)), String(n)).toEqual([
+        { path: "/operations/add/0/most", message: "a whole number from 1 to 20" },
+      ]);
+    }
+    // The answer of reach, five ducks, is past a most of four.
+    expect(errorsOf({ ...most(4), goal: key.goal })).toEqual([
+      { path: "/goal/reach", message: "a whole made within the most things the scene's add puts" },
+    ]);
+    expect(errorsOf({ ...most(5), goal: key.goal })).toEqual([]);
+    // From outside, a count past the most counts as the scene gives it.
+    expect(countsOf(scene, { counts: { yard: { dog: 1 }, fence: { duck: 6 } } })).toEqual([
+      ["yard", [["dog", 1]]],
+      ["fence", [["duck", 0]]],
+    ]);
+    expect(countsOf(given, { counts: { fence: { duck: 7 } } })).toEqual([
+      ["yard", [["dog", 1]]],
+      ["fence", [["duck", 7]]],
+    ]);
   });
 
   test("reads the counts of a state from outside, the scene's own for what is no count", () => {

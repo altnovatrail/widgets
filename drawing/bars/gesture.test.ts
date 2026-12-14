@@ -24,15 +24,29 @@ describe("the targets", () => {
   test("are the buttons the scene plays, then the options, each one tap and one move", () => {
     const l = laid(notebook, ducks(0));
     const reach = targets(l, notebook);
-    expect(reach.map((t) => t.id)).toEqual(["add-fence-duck", "option-5", "option-7", "option-10"]);
+    expect(reach.map((t) => t.id)).toEqual(["add-fence-duck", "option-3", "option-5", "option-6"]);
     expect(reach.map((t) => t.id)).toEqual(l.targets.map((t) => t.id));
     expect(reach.map((t) => t.move)).toEqual([
       { add: { to: "fence", thing: "duck", count: 1 } },
+      { choose: "3" },
       { choose: "5" },
-      { choose: "7" },
-      { choose: "10" },
+      { choose: "6" },
     ]);
     for (const [i, t] of reach.entries()) expect(t.box).toEqual(l.targets[i]?.box);
+  });
+
+  test("are each duck added behind the opened fence first, a tap taking the last added back", () => {
+    const l = laid(notebook, ducks(2));
+    const reach = targets(l, notebook);
+    const take = { take: { from: "fence", thing: "duck", count: 1 } };
+    expect(reach.slice(0, 3).map((t) => [t.id, t.move])).toEqual([
+      ["fence-1", take],
+      ["fence-2", take],
+      ["add-fence-duck", { add: { to: "fence", thing: "duck", count: 1 } }],
+    ]);
+    expect(reach[0]?.box).toEqual(l.things.find((t) => t.standing.part === "fence-1")?.box);
+    // The dog the scene gives is no target, nor a duck a fence hides.
+    expect(reach.some((t) => t.id === "yard-1")).toBe(false);
   });
 
   test("grow one head at a tap of «+2»", () => {
@@ -44,7 +58,7 @@ describe("the targets", () => {
   test("leave out the button whose room the key keeps but does not play", () => {
     expect(
       targets(laid(named("bars-lesson-key")), named("bars-lesson-key")).map((t) => t.id),
-    ).toEqual(["option-5", "option-7", "option-10"]);
+    ).toEqual(["option-3", "option-5", "option-6"]);
   });
 });
 
@@ -181,10 +195,12 @@ describe("what the panel says after a tap", () => {
   const growHead = targets(laid(fork), fork)[0] as Target;
 
   test("is what the group holds and how far the bar is filled, in either language", () => {
-    expect(said(notebook, ducks(5), addDuck)).toBe("Fence, things: 5. Filled: 14 of 14.");
-    expect(said(notebook, ducks(6), addDuck, undefined, "ru")).toBe(
-      "Забор, вещей: 6. Заполнено: 16 из 14.",
+    expect(said(notebook, ducks(3), addDuck)).toBe("Fence, things: 3. Filled: 10 of 10.");
+    expect(said(notebook, ducks(4), addDuck, undefined, "ru")).toBe(
+      "Забор, вещей: 4. Заполнено: 12 из 10.",
     );
+    const takeDuck = targets(laid(notebook, ducks(3)), notebook)[0] as Target;
+    expect(said(notebook, ducks(2), takeDuck)).toBe("Fence, things: 2. Filled: 8 of 10.");
     const twoCats = { counts: { fence: { cat: 2, hen: 4 } } };
     expect(said(fork, twoCats, growHead)).toBe("Fence, grown: 2. Filled: 16 of 16.");
     expect(said(fork, twoCats, growHead, undefined, "ru")).toBe(
@@ -199,7 +215,7 @@ describe("what the panel says after a tap", () => {
   });
 
   test("is the option as it stands after a choice", () => {
-    const five = targets(laid(notebook), notebook)[1] as Target;
+    const five = targets(laid(notebook), notebook)[2] as Target;
     expect(said(notebook, { ...ducks(0), chosen: "5" }, five)).toBe("5, chosen");
     expect(said(notebook, { ...ducks(0), chosen: null }, five)).toBe("5");
   });
@@ -209,6 +225,11 @@ describe("what the panel says after a tap", () => {
       "Twenty things are as many as the panel holds.",
     );
     expect(said(fork, {}, growHead, "no-heads", "ru")).toBe("Все головы уже выросли.");
+    // The button that has put the five ducks its scene lets it says that most, not twenty.
+    expect(said(notebook, ducks(5), addDuck, "too-many")).toBe("This button puts no more than 5.");
+    expect(said(notebook, ducks(5), addDuck, "too-many", "ru")).toBe(
+      "Эта кнопка добавляет не больше 5.",
+    );
     expect(said(fork, {}, growHead, "not-in-scene")).toBe("That tap is not allowed.");
   });
 

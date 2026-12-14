@@ -69,6 +69,7 @@ const recog = {
 
 const choose = (option: string): Move => ({ choose: option });
 const add = (thing: string, count = 1): Move => ({ add: { to: "fence", thing, count } });
+const take = (thing: string): Move => ({ take: { from: "fence", thing, count: 1 } });
 const grow = (count: number): Move => ({ grow: { in: "fence", count } });
 // The fork's options: 1 cat, 3 cats, 2 cats.
 const options: readonly Move[] = [grow(1), grow(3), grow(2)];
@@ -119,36 +120,37 @@ describe.each(engines())("the lesson of legs and ears on bars in %s", (engine) =
       expect(await drawn("rect.option-chosen")).toBe(1);
 
       // Ключ, steps 1 to 3: the hint of each — the dog, the sock 5, the gap 5-6 — and the tutor's
-      // showings: the dog's 4 and the ducks' 2 to 10 under the bar, then five ducks faded behind
-      // the fence and the option 5 ringed.
+      // showings: the dog's 4 and the ducks' 2 to 6 under the bar, then three ducks faded behind
+      // the fence and the option 3 ringed.
       await view({ step: 1 });
       expect(await hint(["yard-1"], 2, 1)).toEqual(done(2));
       expect(await drawn("rect.mark.highlight")).toBe(1);
       expect(await drawn("rect.button")).toBe(0);
-      expect(await shows(2, 2, [{ handle: "show_steps" }], [count, step])).toEqual([1, 5]);
+      expect(await shows(2, 2, [{ handle: "show_steps" }], [count, step])).toEqual([1, 3]);
       await view({ step: 2 });
       expect(await hint(["5"], 2, 3)).toEqual(done(2));
       expect(await drawn(`${count}, ${step}`)).toBe(0);
       await view({ step: 3 });
       expect(await hint(["5-6"], 2, 4)).toEqual(done(2));
-      expect(await shows(2, 5, [{ handle: "show_answer" }], [faded, answer])).toEqual([10, 1]);
-      const kept = ["1", "14", "5-6", "option-5", "yard"];
+      expect(await shows(2, 5, [{ handle: "show_answer" }], [faded, answer])).toEqual([6, 1]);
+      const kept = ["1", "10", "5-6", "option-3", "yard"];
       const laid = await boxesOf(kept);
 
       // Ключ, step 4, the notebook: the ducks' button comes and nothing moves; the hint the button;
-      // five taps to the lesson's state, the count in steps written by the state; the answer the
-      // option alone, the tutor's steps none where the state writes its own.
+      // four taps, the fourth duck taken back by a tap on a duck, to the lesson's state, the count
+      // in steps written by the state; the answer the option alone, the tutor's steps none where
+      // the state writes its own.
       await view({ step: 4 });
       expect(await drawn(`${faded}, ${answer}`)).toBe(0);
       expect(await drawn("rect.button")).toBe(1);
       expect(await boxesOf(kept)).toEqual(laid);
       expect(await hint(["add-fence-duck"], 3, 6)).toEqual(done(3));
-      await tapOn(...Array.from({ length: 5 }, () => "add-fence-duck"));
+      await tapOn(...Array.from({ length: 4 }, () => "add-fence-duck"), "fence-4");
       expect(await last()).toEqual({
-        counts: { yard: { dog: 1 }, fence: { duck: 5 } },
+        counts: { yard: { dog: 1 }, fence: { duck: 3 } },
         chosen: null,
       });
-      expect(await drawn("text.step")).toBe(5);
+      expect(await drawn("text.step")).toBe(3);
       expect(
         await shows(
           8,
@@ -207,13 +209,10 @@ describe.each(engines())("the lesson of legs and ears on bars in %s", (engine) =
         },
         { version: 2, state: bars.start(key), event: walk(1) },
         { version: 3, state: bars.start(notebook), event: walk(4) },
-        ...reports(
-          bars,
-          notebook,
-          bars.start(notebook),
-          3,
-          [1, 2, 3, 4, 5].map(() => add("duck")),
-        ),
+        ...reports(bars, notebook, bars.start(notebook), 3, [
+          ...[1, 2, 3, 4].map(() => add("duck")),
+          take("duck"),
+        ]),
         { version: 9, state: bars.start(fork), event: walk(5) },
         ...forked.map((state, option) => ({
           version: 10 + option,

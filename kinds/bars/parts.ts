@@ -1,13 +1,13 @@
 // The parts of a scene of bars, each with its ID, which the widget's parts carry and a handle, a
 // mark and a lesson's step name. In the mode of parts: each group, "yard"; each thing of a group by
-// its place from 1, "yard-1", up to the most the group may hold in the scene; the bar of the whole,
-// "whole", its cells, "3", and the gaps between neighbouring cells, "4-5"; each button the scene
-// plays, "add-fence-duck" or "grow-fence"; and each option, "option-5". In the mode of rows: each
-// row, a group's by its ID, or in rows by kind a kind's by its ID beside each group; the things by
-// place, counting what the scene's ways of move may bring a group; the buttons; the options. They
-// follow the scene alone, never the layout, so a part keeps its ID on an iPad and on a phone. The
-// cells past the bar's end, the places things have left and the lines of pairs come with the state
-// and are the panel's alone; no step hides a part of bars.
+// its place from 1, "yard-1", up to the most the group may hold in the scene, an add's most
+// counted; the bar of the whole, "whole", its cells, "3", and the gaps between neighbouring cells,
+// "4-5"; each button the scene plays, "add-fence-duck" or "grow-fence"; and each option,
+// "option-5". In the mode of rows: each row, a group's by its ID, or in rows by kind a kind's by
+// its ID beside each group; the things by place, counting what the scene's ways of move may bring a
+// group; the buttons; the options. They follow the scene alone, never the layout, so a part keeps
+// its ID on an iPad and on a phone. The cells past the bar's end, the places things have left and
+// the lines of pairs come with the state and are the panel's alone; no step hides a part of bars.
 import type { Scene } from "./kind.js";
 import { type Group, maxItems, thingPart } from "./scene.js";
 
@@ -40,7 +40,8 @@ const givenIn = (group: Group): number =>
  * The most things a group may hold in the scene: what it is given or its room, whichever is more;
  * where add or move may bring it more, what it is given and what the groups a way leads from to it
  * are given, with what add may put into any of them within maxItems things in all, never more than
- * the things the groups that send none to it leave of maxItems.
+ * the things the groups that send none to it leave of maxItems, nor, where each pair of add into it
+ * names its most, than what it is given and those mosts.
  */
 export function mostIn(scene: Scene, group: Group): number {
   const given = scene.groups.reduce((n, g) => n + givenIn(g), 0);
@@ -49,7 +50,12 @@ export function mostIn(scene: Scene, group: Group): number {
   const adding = scene.adds.some((add) => feeding.some((g) => g.id === add.to));
   const fed = feeding.reduce((n, g) => n + givenIn(g), 0) + (adding ? maxItems - given : 0);
   const kept = maxItems - (given - feeding.reduce((n, g) => n + givenIn(g), 0));
-  return Math.max(group.room, givenIn(group), Math.min(fed, kept));
+  const into = scene.adds.filter((add) => add.to === group.id);
+  const capped =
+    into.length > 0 && into.every((add) => add.most !== null)
+      ? into.reduce((n, add) => n + (add.most ?? 0), givenIn(group))
+      : maxItems;
+  return Math.max(group.room, givenIn(group), Math.min(fed, kept, capped));
 }
 
 /** Each thing of a group by its place, from 1 to the most it may hold. */

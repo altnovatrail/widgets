@@ -139,10 +139,14 @@ export interface Group {
   readonly span: Fraction | null;
 }
 
-/** A pair the scene lets join: things of a kind put into a group, by the move add. */
+/**
+ * A pair the scene lets join: things of a kind put into a group, by the move add, and the most of
+ * them it puts there past those the scene gives, null where only the kind's limit of things holds.
+ */
 export interface Add {
   readonly to: string;
   readonly thing: string;
+  readonly most: number | null;
 }
 
 /**
@@ -507,7 +511,7 @@ function readOptions(value: unknown, errors: SceneError[]): Option[] | undefined
 
 /**
  * The pairs of the operation add: each a group and a thing of the scene, none twice, and none that
- * would give a group a kind of thing past its most.
+ * would give a group a kind of thing past its most; each with the most things it puts, or none.
  */
 function readAdds(
   value: unknown,
@@ -522,9 +526,13 @@ function readAdds(
   const adds: Add[] = [];
   for (const [i, item] of items.entries()) {
     const at = pointer(path, i);
-    const members = object(item, at, errors, ["to", "thing"]);
+    const members = object(item, at, errors, ["to", "thing"], ["most"]);
     if (members === undefined) continue;
     const { to, thing } = members;
+    const most =
+      members.most === undefined
+        ? null
+        : integer(members.most, pointer(at, "most"), errors, 1, maxItems);
     const group = typeof to === "string" ? groups?.find((g) => g.id === to) : undefined;
     if (typeof to !== "string" || (groups !== undefined && group === undefined)) {
       errors.push({ path: pointer(at, "to"), message: "a group of the scene" });
@@ -534,11 +542,11 @@ function readAdds(
     if (typeof thing !== "string" || (things !== undefined && !things.has(thing))) {
       errors.push({ path: pointer(at, "thing"), message: "a thing of the scene" });
     }
-    if (typeof to !== "string" || typeof thing !== "string") continue;
+    if (typeof to !== "string" || typeof thing !== "string" || most === undefined) continue;
     if (adds.some((other) => other.to === to && other.thing === thing)) {
       errors.push({ path: at, message: "a pair of a group and a thing of its own" });
     }
-    adds.push({ to, thing });
+    adds.push({ to, thing, most });
   }
   if (errors.length > before) return undefined;
   for (const group of groups ?? []) {
@@ -617,7 +625,8 @@ function readWays(
 /**
  * The operations the scene plays: add, or grow of a scene that shows heads, not both, and move,
  * so that every count they reach is within the kind's limit of states; or pair alone, as a thing's
- * ID is its place in its row, which the others change; a tap on an option needs none.
+ * ID is its place in its row, which the others change; a tap on an option needs none. An add's
+ * most stands only where nothing moves, as a thing moved in is told from one added by no count.
  */
 function readOperations(
   value: unknown,
@@ -643,6 +652,9 @@ function readOperations(
   }
   const ways =
     members.move === undefined ? [] : readWays(members.move, errors, things, groups, adds);
+  if (members.move !== undefined && adds?.some((add) => add.most !== null)) {
+    errors.push({ path, message: "an add's most where nothing moves" });
+  }
   const pair = members.pair !== undefined;
   if (pair) {
     object(members.pair, pointer(path, "pair"), errors, []);

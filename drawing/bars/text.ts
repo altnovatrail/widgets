@@ -24,6 +24,7 @@ const words = {
     keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
     refused: "That tap is not allowed.",
     "too-many": "Twenty things are as many as the panel holds.",
+    most: "This button puts no more than {n}.",
     "no-heads": "Every head has grown already.",
     "none-added": "Only a thing added can be taken back.",
     "same-row": "Join a thing to one of the other row.",
@@ -78,6 +79,7 @@ const words = {
     keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
     refused: "Так коснуться нельзя.",
     "too-many": "Больше двадцати вещей не поместится.",
+    most: "Эта кнопка добавляет не больше {n}.",
     "no-heads": "Все головы уже выросли.",
     "none-added": "Убрать можно только добавленную вещь.",
     "same-row": "Соедините вещь с вещью другого ряда.",
@@ -201,6 +203,10 @@ export const addLabel = (picture: Picture, lang: Language): string =>
 /** The button that grows a head: "grow: +2 legs". */
 export const growLabel = (more: number, part: PartName, lang: Language): string =>
   `${words[lang].grow}: +${partsSaid(more, part, lang)}`;
+
+/** Why the rules refused a tap on a button that has put the most its scene lets it: "… than 5." */
+export const mostSaid = (most: number, lang: Language): string =>
+  words[lang].most.replace("{n}", String(most));
 
 /**
  * Why the rules refused a tap, by their short code: past twenty things, every head grown, a thing

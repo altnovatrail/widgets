@@ -167,7 +167,10 @@ export interface LaidThing {
   readonly strip: readonly Box[];
   /** Its part's box: its picture and its strip, which a fence covers where it hides the thing. */
   readonly box: Box;
-  /** In a row, how it came past what the scene gives its group, laid in its tint; else null. */
+  /**
+   * How it came past what the scene gives its group, laid in its tint in a row; in the mode of
+   * parts, where nothing moves, added, in no tint of its own; else null.
+   */
   readonly came: Came | null;
 }
 
@@ -617,7 +620,13 @@ export function layout(
       );
       groups.push({ group: p.group, n: p.n, box, label, buttons, slots });
       const way = fenceWay(scene, p.group);
+      const given = new Map(p.group.items);
+      const seen = new Map<string, number>();
       const laid = p.things.map((st, i): LaidThing => {
+        const nth = (seen.get(st.thing) ?? 0) + 1;
+        seen.set(st.thing, nth);
+        // A thing past those the scene gives its group was added: a head is grown, never added.
+        const came = !st.head && nth > (given.get(st.thing) ?? 0) ? "added" : null;
         const thing = scene.things.get(st.thing) as Thing;
         const slot = slots[i] as Box;
         const { picture, strip } = placed(slot, thing, on);
@@ -628,7 +637,7 @@ export function layout(
             : { ...picture, height: count > 0 ? slotHeight : s.thing };
         // A closed fence hides every thing behind it, whatever a state from outside counts.
         const hidden = st.hidden || way === "closed";
-        return { standing: { ...st, hidden }, thing, picture, strip, box, came: null };
+        return { standing: { ...st, hidden }, thing, picture, strip, box, came };
       });
       things.push(...laid);
       if (way === null) back.push(...holderFigures(p.group.holder, box, s.holder));

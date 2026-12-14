@@ -147,6 +147,13 @@ describe("the operation move", () => {
         operations: { add: [{ to: "a", thing: "bird" }], move: [{ from: "a", to: "b" }] },
       }),
     ).toEqual([]);
+    // A bird moved in is told from one added by no count, so no most stands beside move.
+    expect(
+      errorsOf({
+        ...birds,
+        operations: { add: [{ to: "a", thing: "bird", most: 2 }], move: [{ from: "a", to: "b" }] },
+      }),
+    ).toEqual([{ path: "/operations", message: "an add's most where nothing moves" }]);
   });
 
   test("moves the last things of a row where it names no kind, and joins a kind in its order", () => {
@@ -528,6 +535,56 @@ describe("same", () => {
         operations: { add: [{ to: "b", thing: "duck" }] },
       }),
     ).toEqual([{ path: "/goal/same", message: "as many made within 20 things in all" }]);
+    // Six ducks apart within twenty, and the pond of fewer takes five at most.
+    expect(
+      errorsOf({
+        bars: {
+          ...many.bars,
+          groups: [
+            { id: "a", items: { duck: 10 } },
+            { id: "b", items: { duck: 4 } },
+          ],
+        },
+        goal: { same: { a: "a", b: "b" } },
+        operations: { add: [{ to: "b", thing: "duck", most: 5 }] },
+      }),
+    ).toEqual([
+      { path: "/goal/same", message: "as many made within 20 things in all and the add's most" },
+    ]);
+    expect(
+      keyOf({
+        ...many,
+        bars: {
+          ...many.bars,
+          groups: [
+            { id: "a", items: { duck: 8 } },
+            { id: "b", items: { duck: 4 } },
+          ],
+        },
+        goal: { same: { a: "a", b: "b" } },
+        operations: { add: [{ to: "b", thing: "duck", most: 4 }] },
+      }),
+    ).toMatchObject({ key: 4 });
+    // Of two pairs into the pond of fewer, the one whose most takes the whole difference.
+    expect(
+      keyOf({
+        bars: {
+          things: { duck: { picture: "duck" }, hen: { picture: "hen" } },
+          groups: [
+            { id: "a", items: { duck: 10 } },
+            { id: "b", items: { duck: 4 } },
+          ],
+          rows: "aligned",
+        },
+        goal: { same: { a: "a", b: "b" } },
+        operations: {
+          add: [
+            { to: "b", thing: "duck", most: 2 },
+            { to: "b", thing: "hen" },
+          ],
+        },
+      }),
+    ).toMatchObject({ key: 6 });
     // An odd difference within 19 things leaves room for the one added before the moves.
     expect(
       keyOf({

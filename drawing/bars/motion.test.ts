@@ -18,8 +18,8 @@ const notebook = named("bars-lesson-notebook");
 describe("the cells filled", () => {
   test("are the first ones, as many as the things' parts, past the end where they make more", () => {
     expect(filledCount(notebook, countsOf(notebook, ducks(0)))).toBe(4);
+    expect(filledCount(notebook, countsOf(notebook, ducks(3)))).toBe(10);
     expect(filledCount(notebook, countsOf(notebook, ducks(5)))).toBe(14);
-    expect(filledCount(notebook, countsOf(notebook, ducks(6)))).toBe(16);
     const fork = named("bars-lesson-fork");
     expect(filledCount(fork, countsOf(fork, { counts: { fence: { cat: 3, hen: 3 } } }))).toBe(18);
   });
