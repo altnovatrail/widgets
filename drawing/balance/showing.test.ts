@@ -208,12 +208,18 @@ describe("the marks", () => {
 });
 
 describe("what the panel says after a tap", () => {
-  test("is the place chosen, a word on no place, a refusal, or nothing", () => {
+  test("is the place chosen, a word on no place, a place first, a refusal, or nothing", () => {
     expect(tapSaid({ place: 2, said: "picked" }, true, "en")).toBe(
       "Place 2: tap a thing's option to put it there.",
     );
     expect(tapSaid({ place: 2, said: "word" }, true, "ru")).toBe(
       "На место ставят вещь: коснитесь варианта-вещи.",
+    );
+    expect(tapSaid({ place: null, said: "place" }, true, "en")).toBe(
+      "Tap a place first, then a thing's option.",
+    );
+    expect(tapSaid({ place: null, said: "place" }, true, "ru")).toBe(
+      "Сначала коснитесь места, потом варианта-вещи.",
     );
     expect(tapSaid({ place: null }, false, "en")).toBe("That tap is not allowed.");
     expect(tapSaid({ place: null }, true, "en")).toBe("");

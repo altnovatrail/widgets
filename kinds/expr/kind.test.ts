@@ -54,6 +54,15 @@ const turnedKey = {
 // The fork: "-4, then +6, and 13 came out".
 const fork = { chain: { ops: ["-4", "+6"], tiles: ["?", null, 13] }, suppose: true };
 
+// The key as the lesson lays it, one scene for its four steps: the turned machine under the chain,
+// Pip's numbers and operations, the tile in asked.
+const lessonKey = {
+  chain: { ops: ["+5", "-3"], tiles: ["?", null, 12] },
+  turned: [null, null],
+  box: [9, 10, 15, 20, "+3", "-3", "-5"],
+  goal: { tile: "tile-1" },
+};
+
 // A scene with one member left out.
 const without = (scene: object, member: string) =>
   Object.fromEntries(Object.entries(scene).filter(([name]) => name !== member));
@@ -227,8 +236,8 @@ describe("the reading", () => {
         turned: [null, null, null],
       }),
     ).toEqual([{ path: "", message: "a chain of at most 4 places to fill" }]);
-    expect(errorsOf({ ...key, goal: { tile: "tile-2" } })).toEqual([
-      { path: "/goal", message: "the tile asked" },
+    expect(errorsOf({ ...key, goal: { tile: "tile-3" } })).toEqual([
+      { path: "/goal", message: "a tile asked or left empty" },
     ]);
     expect(errorsOf({ ...key, goal: { op: "op-1" } })).toEqual([
       { path: "/goal", message: "the box asked" },
@@ -267,7 +276,7 @@ describe("the moves", () => {
     expect(expr.start(read(fork))).toEqual({ filled: {}, chosen: null, supposed: null });
   });
 
-  test("fill a place in place of the card before, the places in order", () => {
+  test("fill a place in place of the card before, the places in order, the same card taking it off", () => {
     const state = play(
       scene,
       start,
@@ -276,7 +285,19 @@ describe("the moves", () => {
       { fill: { at: "tile-2", card: 15 } },
     );
     expect(state).toEqual({ filled: { "tile-1": 10, "tile-2": 15 }, chosen: null });
-    expect(play(scene, state, { fill: { at: "tile-2", card: 15 } })).toEqual(state);
+    // A lesson's panel has no undo of the widget's: the card a place holds, put again, comes off.
+    expect(play(scene, state, { fill: { at: "tile-1", card: 10 } })).toEqual({
+      filled: { "tile-2": 15 },
+      chosen: null,
+    });
+    expect(
+      play(
+        scene,
+        play(scene, start, { choose: 9 }),
+        { fill: { at: "tile-2", card: 9 } },
+        { fill: { at: "tile-2", card: 9 } },
+      ),
+    ).toEqual(start);
     const turned = read(turnedKey);
     expect(
       play(
@@ -286,6 +307,25 @@ describe("the moves", () => {
         { fill: { at: "turn-op-1", card: "-5" } },
       ),
     ).toEqual({ filled: { "turn-op-1": "-5", "turn-op-2": "+3" }, chosen: null });
+  });
+
+  test("let the card chosen go at a fill, so a state a lesson compares whole holds no choice", () => {
+    const k = read(lessonKey);
+    const chosen = play(k, expr.start(k), { choose: 20 });
+    expect(play(k, chosen, { fill: { at: "tile-2", card: 15 } })).toEqual({
+      filled: { "tile-2": 15 },
+      chosen: null,
+    });
+    // The 10 chosen on step 3 goes with step 4's first fill: the state is the one step 4 expects.
+    const third = play(k, expr.start(k), { fill: { at: "tile-2", card: 15 } }, { choose: 10 });
+    expect(
+      play(
+        k,
+        third,
+        { fill: { at: "turn-op-1", card: "-5" } },
+        { fill: { at: "turn-op-2", card: "+3" } },
+      ),
+    ).toEqual({ filled: { "tile-2": 15, "turn-op-1": "-5", "turn-op-2": "+3" }, chosen: null });
   });
 
   test("choose a card, another in its place, and let the one chosen go", () => {
@@ -378,16 +418,17 @@ describe("the moves", () => {
     expect(supposition(read(key), { filled: {}, chosen: null, supposed: 3 })).toBeNull();
   });
 
-  test("list each card a place takes but the one there, each card chosen, each number supposed", () => {
+  test("list each card a place takes, the one there taking it off, each card chosen and number supposed", () => {
     const filled = play(scene, start, { fill: { at: "tile-1", card: 10 } });
     const moves = expr.moves(scene, filled);
-    expect(moves.slice(0, 4)).toEqual([
+    expect(moves.slice(0, 5)).toEqual([
       { fill: { at: "tile-1", card: 9 } },
+      { fill: { at: "tile-1", card: 10 } },
       { fill: { at: "tile-1", card: 12 } },
       { fill: { at: "tile-1", card: 15 } },
       { fill: { at: "tile-1", card: 20 } },
     ]);
-    expect(moves).toHaveLength(4 + 5 + 5);
+    expect(moves).toHaveLength(5 + 5 + 5);
     const forked = read(fork);
     const supposes = expr.moves(
       forked,
@@ -420,6 +461,23 @@ describe("the goals", () => {
     expect(expr.meets(scene, play(scene, start, { fill: { at: "tile-2", card: 15 } }))).toBe(false);
     expect(proofJson(prove(expr, key, "0"))).toEqual({
       key: 10,
+      asks: "value",
+      witness: { tiles: [10, 15, 12], ops: [5, -3] },
+    });
+  });
+
+  test("of an empty tile: its number, told by the chain, met as the tile asked is", () => {
+    // The key's second step asks the middle tile, a goal of its own on the key's one scene.
+    const middle = { ...lessonKey, goal: { tile: "tile-2" } };
+    const scene = read(middle);
+    const start = expr.start(scene);
+    expect(expr.meets(scene, start)).toBe(false);
+    expect(expr.meets(scene, play(scene, start, { fill: { at: "tile-2", card: 15 } }))).toBe(true);
+    expect(expr.meets(scene, play(scene, start, { fill: { at: "tile-2", card: 9 } }))).toBe(false);
+    expect(expr.meets(scene, play(scene, start, { fill: { at: "tile-1", card: 10 } }))).toBe(false);
+    expect(expr.meets(scene, play(scene, start, { choose: 15 }))).toBe(true);
+    expect(proofJson(prove(expr, middle, "0"))).toEqual({
+      key: 15,
       asks: "value",
       witness: { tiles: [10, 15, 12], ops: [5, -3] },
     });
@@ -506,6 +564,20 @@ describe("the limits", () => {
     };
     expect(proofJson(prove(expr, wide, "0"))).toEqual({ undecided: "limit" });
   });
+
+  test("hold the lesson's key, its four places beside seven cards, and pass it with the 12 a card too", () => {
+    const graph = stateGraph(expr, lessonKey, "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(5 * 5 * 4 * 4 * 8);
+    expect(5 * 5 * 4 * 4 * 8).toBeLessThanOrEqual(limit);
+    // Its step 4 asks the turned machine from the 15 put: two fills.
+    const fourth = { ...lessonKey, chain: { ops: ["+5", "-3"], tiles: ["?", 15, 12] } };
+    expect(proofJson(prove(expr, { ...fourth, goal: { turned: true } }, "0"))).toMatchObject({
+      key: 2,
+    });
+    // The 12 on the tile out as a card too: eight cards beside the four places pass the limit.
+    const twelve = { ...lessonKey, box: [9, 10, 12, 15, 20, "+3", "-3", "-5"] };
+    expect(proofJson(prove(expr, twelve, "0"))).toEqual({ undecided: "limit" });
+  });
 });
 
 describe("the schema", () => {
@@ -528,7 +600,7 @@ describe("the schema", () => {
   const keyValid = ajv.compile({ $ref: `${id}#/$defs/key` });
 
   // A scene, whether the schema takes it, and whether the kind reads it. The kind refuses some
-  // that the schema takes — numbers that disagree, a goal of a tile not asked —, never the reverse.
+  // that the schema takes — numbers that disagree, a goal of a given tile —, never the reverse.
   const samples: readonly (readonly [string, unknown, boolean, boolean])[] = [
     ["the key of the lesson", key, true, true],
     ["its fourth step", turnedKey, true, true],
@@ -567,7 +639,8 @@ describe("the schema", () => {
     ["a turned box of a number", { ...turnedKey, turned: [5, null] }, false, false],
     ["a suppose not true or false", { ...fork, suppose: "yes" }, false, false],
     ["numbers that disagree", { chain: { ops: ["+5"], tiles: [1, 7] } }, true, false],
-    ["a goal of a tile not asked", { ...key, goal: { tile: "tile-2" } }, true, false],
+    ["a goal of an empty tile", { ...key, goal: { tile: "tile-2" } }, true, true],
+    ["a goal of a given tile", { ...key, goal: { tile: "tile-3" } }, true, false],
     ["tiles as many as the boxes", { chain: { ops: ["+5", "+1"], tiles: [1, 6] } }, true, false],
     ["two asked", { chain: { ops: ["?"], tiles: ["?", 4] } }, true, false],
   ];

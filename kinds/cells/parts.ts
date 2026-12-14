@@ -1,0 +1,267 @@
+// The parts of a scene of cells seen flat that every state of it lays on the panel, each with its
+// ID, which the widget's parts carry and a handle, a mark and a lesson's step name: each cell by
+// its name, "B3", where the panel lays a board; each thing a cell holds, "thing-<id>"; each side a
+// cut may part, "v2:B"; the frames of a square to fill, "frame-<id>", and Pip's box of things,
+// "box" and "box-<id>"; the strip's items, "arrow-3", the arrows of a frame, "arrow-3-2", ▶,
+// "strip-play", and Pip's box of arrows, "box" and "box-<arrow>"; a task's options, "option-<id>";
+// the walkers, "figure", and "step" for the piece that steps beside a strip's figure; and the
+// pieces of a polyomino, "figure-<id>" of a set and "shape-<n>" of the shapes. They follow the scene
+// alone, never the layout. The card's signs, its mirror and ⟳ and the lines paper folds along come
+// with the card and the state, and are the drawing's alone. A step hides no part of cells.
+import { cut } from "./cut.js";
+import type { Scene } from "./kind.js";
+import { LAY_ON } from "./lay.js";
+import { optionPart } from "./options.js";
+import type { PathOptions } from "./path.js";
+import type { Start } from "./piece.js";
+import { bareCells, formKey, forms, type PolyominoOptions, type Square } from "./polyomino.js";
+import { figurePart } from "./set.js";
+import { cellName, wallKey } from "./sheet.js";
+import { gridSides, sideCells, sideName } from "./side.js";
+import { framePart } from "./square.js";
+import type { StripOptions } from "./strip.js";
+import { thingPart } from "./things.js";
+
+export type Part =
+  | { readonly id: string; readonly of: "cell" | "thing" | "side" | "frame" | "option" }
+  | { readonly id: string; readonly of: "arrow" | "play" | "box" | "walker" | "piece" };
+
+/** The parts of the strip: an item by its place from 1, an arrow of a frame by both, ▶, the box. */
+export const arrowPart = (at: number): string => `arrow-${at}`;
+export const framedPart = (at: number, own: number): string => `arrow-${at}-${own}`;
+export const PLAY_PART = "strip-play";
+export const BOX_PART = "box";
+
+/** The part of a thing of Pip's box, an arrow's or a thing's, by its name or ID. */
+export const boxPart = (item: string): string => `box-${item}`;
+
+/** The part of the scene's one walker, and of the piece that steps beside a strip's figure. */
+export const FIGURE_PART = "figure";
+export const STEP_PART = "step";
+
+/** The part of the figure of an option's strip, where the options start from more than one cell. */
+export const optionFigurePart = (id: string): string => `figure-${id}`;
+
+/** The part of a shape of a polyomino that names none, by its place from 1. */
+export const shapePart = (at: number): string => `shape-${at}`;
+
+const optionsOf = (scene: Scene, name: string) =>
+  scene.operations.find(({ op }) => op.name === name)?.options;
+
+/** The forms dealt into shapes, in the order they first come, by what turns one into another. */
+function dealt(
+  all: readonly (readonly Square[])[],
+  turn: boolean,
+  flip: boolean,
+): (readonly Square[])[][] {
+  const left = new Map(all.map((form) => [formKey(form), form]));
+  const shapes: (readonly Square[])[][] = [];
+  for (const form of all) {
+    if (!left.has(formKey(form))) continue;
+    shapes.push(forms(form, turn, flip).filter((way) => left.delete(formKey(way))));
+  }
+  return shapes;
+}
+
+/**
+ * The forms of a polyomino dealt into its shapes: a form and every other it turns or turns over
+ * into are the ways one shape lies. Where the scene counts its shapes, they are dealt by the most
+ * turning that gives as many, so two shapes the scene does not turn into one another stay two
+ * pieces; forms that no turning deals into that count are each a piece.
+ */
+export function shapesOf(
+  all: readonly (readonly Square[])[],
+  count: number | undefined,
+): (readonly Square[])[][] {
+  const turnings = [
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ] as const;
+  return (
+    turnings
+      .map(([turn, flip]) => dealt(all, turn, flip))
+      .find((shapes) => count === undefined || shapes.length === count) ?? all.map((form) => [form])
+  );
+}
+
+/**
+ * The parts of the pieces a scene lays apart, and whether a tap lays them on the board: the
+ * figures of the set of its polyomino; the shapes of a polyomino with no set; or, where it allows
+ * no polyomino, its options, where each gives the polyomino one shape and nothing else. Undefined
+ * where the scene has none of them.
+ */
+export function pieceParts(
+  scene: Scene,
+): { readonly parts: readonly string[]; readonly lays: boolean } | undefined {
+  const own = optionsOf(scene, "polyomino") as PolyominoOptions | undefined;
+  if (own?.set !== undefined) return { parts: own.set.map(({ id }) => figurePart(id)), lays: true };
+  if (own !== undefined) {
+    return { parts: shapesOf(own.forms, own.shapes).map((_, i) => shapePart(i + 1)), lays: true };
+  }
+  const options = scene.options;
+  if (options === undefined) return undefined;
+  const each = options.ids.every((id) => {
+    const set = options.sets.get(id);
+    return (set?.get("polyomino") as PolyominoOptions | undefined)?.shapes === 1 && set?.size === 1;
+  });
+  return each ? { parts: options.ids.map(optionPart), lays: false } : undefined;
+}
+
+/**
+ * Whether the panel lays the scene's board under its pieces. It does not where the pieces are a
+ * task's options and the sheet is only the paper their shapes were written on: no hole, no paint,
+ * no thing, no wall, no operation of the scene's own but a piece laid over, and no goal that reads
+ * its cells.
+ */
+export function laysBoard(scene: Scene, pieces: { readonly lays: boolean } | undefined): boolean {
+  if (pieces === undefined || pieces.lays) return true;
+  const { sheet } = scene;
+  const blank =
+    bareCells(sheet).size === sheet.rows * sheet.cols &&
+    sheet.walls.size === 0 &&
+    (sheet.holds?.size ?? 0) === 0;
+  return (
+    !blank ||
+    scene.goal?.goal.name === "shape_fills" ||
+    scene.operations.some(({ op }) => op.name !== LAY_ON)
+  );
+}
+
+/**
+ * The strips of a scene's options, by the option's ID, where every option sets a strip and nothing
+ * else; undefined where one does not.
+ */
+export function optionStripsOf(
+  scene: Scene,
+): readonly { readonly id: string; readonly strip: StripOptions }[] | undefined {
+  const options = scene.options;
+  if (options === undefined) return undefined;
+  const strips = options.ids.flatMap((id) => {
+    const set = options.sets.get(id);
+    const strip = set?.get("strip") as StripOptions | undefined;
+    return strip === undefined || set?.size !== 1 ? [] : [{ id, strip }];
+  });
+  return strips.length === options.ids.length ? strips : undefined;
+}
+
+/** Whether every option of a scene sets one operation of the name and nothing else. */
+function everyOptionSets(scene: Scene, name: string): boolean {
+  const options = scene.options;
+  return (
+    options?.ids.every((id) => {
+      const set = options.sets.get(id);
+      return set?.has(name) === true && set.size === 1;
+    }) === true
+  );
+}
+
+/**
+ * The walkers' parts at the scene's start: the strip's figure, "figure", or Pip's finger at the
+ * start of his way, the path's; the piece that steps, "figure", or "step" beside a strip's
+ * figure but one only shown from its cell, which then lays none; and the figures of the options'
+ * strips, one for each cell they start from but one where a walker of the scene's own stands —
+ * "figure" where the scene has none and every option starts on one cell, else "figure-<id>" of the
+ * first option that starts there.
+ */
+function walkers(scene: Scene): readonly string[] {
+  const strip = optionsOf(scene, "strip") as StripOptions | undefined;
+  const step = optionsOf(scene, "step") as Start | undefined;
+  const found: string[] = [];
+  const taken = new Set<number>();
+  // Beside a strip only shown from its cell, the piece that steps is the one walker there.
+  const stepAlone = strip?.shown === true && step !== undefined && strip.from === step.cell;
+  if (strip !== undefined && !stepAlone) {
+    found.push(FIGURE_PART);
+    taken.add(strip.from);
+  }
+  const way = optionsOf(scene, "path") as PathOptions | undefined;
+  if (way !== undefined) {
+    found.push(FIGURE_PART);
+    taken.add(way.from);
+  }
+  if (step !== undefined) {
+    found.push(strip === undefined || stepAlone ? FIGURE_PART : STEP_PART);
+    taken.add(step.cell);
+  }
+  const starts = new Map<number, string>();
+  for (const { id, strip: own } of optionStripsOf(scene) ?? []) {
+    if (!starts.has(own.from)) starts.set(own.from, id);
+  }
+  const alone = found.length === 0 && starts.size === 1;
+  for (const [cell, id] of starts) {
+    if (!taken.has(cell)) found.push(alone ? FIGURE_PART : optionFigurePart(id));
+  }
+  return found;
+}
+
+/**
+ * Every part of a scene seen flat, in the order the panel reports them: the cells, but a hole's on a
+ * card; the things; the sides a cut may part; the frames of a square to fill and Pip's box of
+ * things; the strip's items, each item's arrow before its frame's arrows, ▶ and Pip's box of
+ * arrows; the options; the walkers; the pieces. A step hides none of them, whatever `hidden` names.
+ */
+export function parts(scene: Scene, _hidden: readonly string[] = []): Part[] {
+  const { sheet } = scene;
+  const all: Part[] = [];
+  const pieces = pieceParts(scene);
+  const card = optionsOf(scene, "card") !== undefined;
+  if (laysBoard(scene, pieces)) {
+    for (let i = 0; i < sheet.rows * sheet.cols; i++) {
+      if (!card || !sheet.holes.has(i)) all.push({ id: cellName(sheet, i), of: "cell" });
+    }
+    const things = new Set([...(sheet.holds ?? [])].sort(([a], [b]) => a - b).map(([, id]) => id));
+    for (const id of things) {
+      if (sheet.things?.has(id) === true) all.push({ id: thingPart(id), of: "thing" });
+    }
+    if (scene.operations.some(({ op }) => op.name === cut.name)) {
+      for (const side of gridSides(sheet)) {
+        const [a, b] = sideCells(sheet, side);
+        if (
+          a !== undefined &&
+          b !== undefined &&
+          !sheet.holes.has(a) &&
+          !sheet.holes.has(b) &&
+          !sheet.walls.has(wallKey(a, b))
+        ) {
+          all.push({ id: sideName(side), of: "side" });
+        }
+      }
+    }
+    for (const frame of sheet.frames ?? []) all.push({ id: framePart(frame.id), of: "frame" });
+  }
+  const strip = optionsOf(scene, "strip") as StripOptions | undefined;
+  const fill = optionsOf(scene, "fill") as { readonly box?: readonly string[] } | undefined;
+  if (strip === undefined && fill?.box !== undefined && fill.box.length > 0) {
+    all.push({ id: BOX_PART, of: "box" });
+    for (const id of fill.box) all.push({ id: boxPart(id), of: "box" });
+  }
+  if (strip !== undefined) {
+    strip.items.forEach((item, i) => {
+      all.push({ id: arrowPart(i + 1), of: "arrow" });
+      if (item !== null && typeof item === "object") {
+        for (let k = 1; k <= item.arrows.length; k++) {
+          all.push({ id: framedPart(i + 1, k), of: "arrow" });
+        }
+      }
+    });
+    if (strip.shown !== true) all.push({ id: PLAY_PART, of: "play" });
+    if (strip.box !== undefined) {
+      all.push({ id: BOX_PART, of: "box" });
+      for (const arrow of strip.box) all.push({ id: boxPart(arrow), of: "box" });
+    }
+  }
+  const options = scene.options;
+  if (
+    options !== undefined &&
+    (optionStripsOf(scene) !== undefined ||
+      everyOptionSets(scene, cut.name) ||
+      options.sheets?.size === options.ids.length)
+  ) {
+    for (const id of options.ids) all.push({ id: optionPart(id), of: "option" });
+  }
+  for (const id of walkers(scene)) all.push({ id, of: "walker" });
+  for (const id of pieces?.parts ?? []) all.push({ id, of: "piece" });
+  return all;
+}

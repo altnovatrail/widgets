@@ -8,6 +8,7 @@
 // stands in `UNDRAWN` of sample.ts.
 import type { Json } from "../../cores/kind.js";
 import type { Move } from "../../kinds/line/kind.js";
+import { isPlace } from "../../kinds/line/line.js";
 import { moveHandle, solverHandle } from "../handles.js";
 import type { Shown } from "../solver.js";
 import { gearsGoal } from "./chain.js";
@@ -18,6 +19,29 @@ import { orderGoal, queueAnswer, queueStep } from "./told.js";
 const move = (name: string, made: (args: { readonly [name: string]: Json }) => Move): LineHandle =>
   moveHandle(spec(name), made);
 const showing = (name: string, shown: Shown): LineHandle => solverHandle(spec(name), shown);
+
+/**
+ * Puts a thing of the box on a place, as the learner's two taps do; refused as `bad-arguments` on a
+ * place the step hides, which is none of the widget's parts while it stands.
+ */
+const fill: LineHandle = {
+  ...spec("fill"),
+  run(args, hand) {
+    const at = args.at;
+    // Parts not laid yet, or a scene that plays no fill, leave the move to the kind's own refusals.
+    const fills = hand.scene.operations.some(({ op }) => op.name === "fill");
+    if (
+      fills &&
+      hand.parts.length > 0 &&
+      isPlace(hand.scene.line, at) &&
+      !hand.parts.includes(String(at))
+    ) {
+      return { ok: false, reason: "bad-arguments" };
+    }
+    const taken = hand.play({ fill: args });
+    return taken.ok ? { ok: true } : taken;
+  },
+};
 
 /** Outlines each copy of the part the row repeats; refused where the row repeats none. */
 const showPeriod: LineHandle = {
@@ -75,7 +99,7 @@ export const lineHandles: readonly LineHandle[] = [
   move("post", (args) => ({ post: args })),
   move("cut", (args) => ({ cut: args })),
   move("jump", (args) => ({ jump: args.direction as Json })),
-  move("fill", (args) => ({ fill: args })),
+  fill,
   move("choose", (args) => ({ choose: args.thing as Json })),
   move("suppose", (args) => ({ suppose: args })),
   move("change", (args) => ({ change: args })),

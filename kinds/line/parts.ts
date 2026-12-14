@@ -1,0 +1,155 @@
+// The parts of a scene of line that every state of it lays on the stage, each with its ID, which the
+// widget's parts carry and a handle, a mark and a lesson's step name: a place by its number, "3"; a
+// gap between two neighbouring places of a line of things, "3-4", round a ring "8-1"; the row of a
+// notebook's letters, "letters"; the jumper; Pip's box, "box", and each of its things,
+// "box-<id>"; the panel of ways under a line of gears and each of its ways. They follow the scene
+// alone, never the layout. What comes and goes with the state — a gap between posts that stand
+// apart, the counters, the buttons of the jumps and of leaving a queue — is the drawing's alone.
+//
+// A lesson's step may hide the end of an open row of things that a learner fills, chooses from or
+// supposes on, so that the row grows on one scene: a place hides with every place after it and
+// the gaps between them, a gap with the place after it, never the first place; and the row of a
+// notebook's letters hides by itself, since the bars between its copies tell the part that repeats.
+// Nothing else of the kind hides.
+import { wayPart, ways } from "./gears.js";
+import type { Scene } from "./kind.js";
+import type { Line } from "./line.js";
+
+export type Part =
+  | { readonly id: string; readonly of: "place"; readonly place: number }
+  | { readonly id: string; readonly of: "gap"; readonly places: readonly [number, number] }
+  | { readonly id: string; readonly of: "letters" }
+  | { readonly id: string; readonly of: "jumper" }
+  | { readonly id: string; readonly of: "box" }
+  | { readonly id: string; readonly of: "thing"; readonly thing: string }
+  | { readonly id: string; readonly of: "ways" }
+  | { readonly id: string; readonly of: "way"; readonly way: string };
+
+/** The row of a notebook's letters, as a part. */
+export const LETTERS = "letters";
+
+/** The part of a thing of Pip's box, by the thing's ID. */
+export const boxPart = (thing: string): string => `box-${thing}`;
+
+/** The gap from one place to another, forward, by their numbers. */
+export const gapId = (gap: readonly [number, number]): string => `${gap[0]}-${gap[1]}`;
+
+/** Whether a line's places hold things: it names things, or what its places hold. */
+export const holdsThings = (line: Line): boolean => line.things.size > 0 || line.holds !== null;
+
+/** Whether a thing of the line has a letter a notebook writes it by. */
+export const lettered = (line: Line): boolean =>
+  [...line.things.values()].some((thing) => thing.letter !== undefined);
+
+/** Whether the line is drawn as a row of things side by side: open, not upright, with no gears. */
+const rowOfThings = (line: Line): boolean =>
+  !line.closed && !line.vertical && line.gears === null && holdsThings(line);
+
+/** Whether a row of things writes a notebook's letters under its numbers. */
+const hasLetters = (line: Line): boolean => rowOfThings(line) && (line.notebook || lettered(line));
+
+/** The operations a row may play and still hide its end: a place filled, a thing chosen, a part supposed. */
+const growing = new Set(["fill", "choose", "suppose"]);
+
+/**
+ * Whether a lesson's step may hide the end of the scene's row: an open row of things with no posts,
+ * clues or story, whose operations only fill, choose and suppose, so that no post, jumper or name
+ * stands on a place hidden.
+ */
+function hidesEnd(scene: Scene): boolean {
+  const line = scene.line;
+  return (
+    rowOfThings(line) &&
+    line.posts.length === 0 &&
+    line.clues.length === 0 &&
+    line.story.length === 0 &&
+    scene.operations.every(({ op }) => growing.has(op.name))
+  );
+}
+
+/**
+ * The first place a step's hidden parts hide, by its number: the least of each place named past
+ * the first, and of each place after a gap named between neighbours; null where they hide none, or
+ * the row hides no end.
+ */
+export function hiddenFrom(scene: Scene, hidden: readonly string[]): number | null {
+  if (hidden.length === 0 || !hidesEnd(scene)) return null;
+  const line = scene.line;
+  const last = line.first + line.places - 1;
+  let from: number | null = null;
+  const take = (place: number) => {
+    if (place > line.first && place <= last && (from === null || place < from)) from = place;
+  };
+  for (const id of hidden) {
+    const gap = /^([0-9]+)-([0-9]+)$/.exec(id);
+    if (gap !== null) {
+      const [a, b] = [Number(gap[1]), Number(gap[2])];
+      if (b === a + 1 && gapId([a, b]) === id) take(b);
+    } else if (/^[0-9]+$/.test(id) && String(Number(id)) === id) {
+      take(Number(id));
+    }
+  }
+  return from;
+}
+
+/** Whether a step's hidden parts hide the row of a notebook's letters, where the scene writes one. */
+export function lettersHidden(scene: Scene, hidden: readonly string[]): boolean {
+  return hasLetters(scene.line) && hidden.includes(LETTERS);
+}
+
+/**
+ * The line a step shows: the scene's, or where the step hides the end of its row, the row up to
+ * the first place hidden, laid for the room of the whole, so that each place shown stands where it
+ * would with nothing hidden. It changes no rule: the state and the moves are the scene's.
+ */
+export function shownLine(scene: Scene, hidden: readonly string[]): Line {
+  const line = scene.line;
+  const from = hiddenFrom(scene, hidden);
+  if (from === null) return line;
+  const places = from - line.first;
+  return {
+    ...line,
+    places,
+    holds: line.holds?.slice(0, places) ?? null,
+    room: Math.max(line.room, line.places),
+  };
+}
+
+/**
+ * Every part of the scene a step shows, in the order the drawing reports them: the places; the
+ * panel of ways and its ways, under a line of gears; the gaps between neighbouring places of a line
+ * of things, round a ring the last to the first; the row of letters; the jumper; Pip's box and its
+ * things. `hidden` is the step's hidden parts, by their IDs, as `hiddenFrom` and `lettersHidden`
+ * read them; an ID of any other part, or of none, is left out of the reckoning, and that part
+ * stays. With nothing hidden it is every part of the scene.
+ */
+export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
+  const line = scene.line;
+  const shown = shownLine(scene, hidden);
+  const all: Part[] = [];
+  for (let i = 0; i < shown.places; i++) {
+    const place = line.first + i;
+    all.push({ id: String(place), of: "place", place });
+  }
+  const gears = line.gears !== null && !line.closed;
+  if (gears) {
+    all.push({ id: "ways", of: "ways" });
+    for (const way of ways) all.push({ id: wayPart(way), of: "way", way });
+  }
+  if (holdsThings(line)) {
+    const pairs = line.closed ? shown.places : shown.places - 1;
+    for (let i = 0; i < pairs; i++) {
+      const a = line.first + i;
+      const b = line.first + ((i + 1) % shown.places);
+      all.push({ id: gapId([a, b]), of: "gap", places: [a, b] });
+    }
+  }
+  if (hasLetters(line) && !lettersHidden(scene, hidden)) all.push({ id: LETTERS, of: "letters" });
+  if (scene.operations.some(({ op }) => op.name === "jump"))
+    all.push({ id: "jumper", of: "jumper" });
+  if (line.box.length > 0 && !gears) {
+    all.push({ id: "box", of: "box" });
+    for (const thing of line.box) all.push({ id: boxPart(thing), of: "thing", thing });
+  }
+  return all;
+}

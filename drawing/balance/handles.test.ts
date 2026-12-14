@@ -19,6 +19,7 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import type { Showing } from "./answer.ts";
 import { balanceHandles, spec } from "./handles.ts";
 import { layout, panelParts } from "./layout.ts";
@@ -29,10 +30,11 @@ type Node = { readonly [keyword: string]: unknown };
 const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
 const folder = new URL("../../kinds/balance/vectors/", import.meta.url);
 
-// A panel that lays nothing: its parts are the layout's at the test host's width.
+// A panel that lays nothing: its parts are the layout's at the test host's width, without those
+// the lesson's step hides.
 const stand = () =>
   new Stand<Scene, State, Move, Showing>((view) =>
-    panelParts(view.scene, layout(view.scene, 640, "en"), "en"),
+    panelParts(view.scene, layout(view.scene, 640, "en", hiddenOf(view)), "en"),
   );
 
 const opened = (params: Record<string, unknown>) => openStand(balanceWidget, stand, params);
@@ -204,7 +206,8 @@ describe("the handles of balance through the shell", () => {
     };
     const widget = await opened({ scene: level });
     expect(await widget.call("show_steps", {}, 0)).toMatchObject({ reason: "no-steps" });
-    await refused("balance-lesson-key", "choose", "not-an-option", { option: "kite" });
+    await refused("balance-lesson-own", "choose", "not-an-option", { option: "kite" });
+    await refused("balance-lesson-key", "choose", "op-not-in-scene", { option: "bell" });
     await refused("balance-lesson-riddle", "order", "op-not-in-scene", { at: 1, thing: "bus" });
     await refused("balance-lesson-riddle", "suppose", "op-not-in-scene", { thing: "bus" });
     await refused("balance-lesson-key", "order", "bad-arguments", { at: 4, thing: "bell" });
@@ -241,6 +244,52 @@ describe("the handles of balance through the shell", () => {
     await refused("shape-sums-lesson-fork", "suppose", "bad-arguments", {
       take: "square",
       from: "left",
+    });
+  });
+
+  test("on a step that hides the row, refuse a thing put on it and lay no chain on it", async () => {
+    const widget = await opened({
+      mode: "child",
+      segment: {
+        scenes: { key: scene("balance-lesson-key") },
+        steps: [{ scene: "key", moves: [], hidden: ["order-2-3"] }],
+      },
+    });
+    const ids = widget
+      .stand()
+      .parts()
+      .map((part) => part.id);
+    expect(ids.filter((id) => id.startsWith("order-"))).toEqual([]);
+    expect(ids).toContain("b2-right-teddy-bear");
+    expect(await widget.call("order", { at: 1, thing: "drum" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await widget.call("show_answer", {}, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "row-hidden",
+    });
+    expect(widget.stand().shown).toEqual([]);
+    // What the balances tell is the lower pans alone while the row is hidden.
+    expect(await widget.call("show_steps", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
+    expect(widget.stand().shown.at(-1)?.showing).toEqual({
+      pans: ["b1-left", "b2-right"],
+      options: [],
+      row: [],
+    });
+    // An answer that is an option lays as it is beside a row hidden.
+    const own = await opened({
+      mode: "child",
+      segment: {
+        scenes: { own: scene("balance-lesson-own") },
+        steps: [{ scene: "own", moves: [], hidden: ["order-1"] }],
+      },
+    });
+    expect(await own.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
+    expect(own.stand().shown.at(-1)?.showing).toEqual({
+      pans: [],
+      options: ["option-robot"],
+      row: [],
     });
   });
 

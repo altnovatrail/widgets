@@ -139,6 +139,7 @@ const words = {
     short: "The goal can still be met, but not at its best.",
     layered: "States by moves from the start",
     box: "Pip's box",
+    letters: "The notebook's letters",
     boxThing: (name: string, chosen: boolean) => `Pip's box: ${name}${chosen ? ", chosen" : ""}`,
     between: (a: number, b: number) => `The gap between places ${a} and ${b}`,
     picked: (place: string) => `${place}. Now tap a thing of Pip's box.`,
@@ -209,6 +210,7 @@ const words = {
     short: "Цель ещё выполнима, но не лучшим образом.",
     layered: "Состояния по числу ходов от начала",
     box: "Коробка Пипа",
+    letters: "Буквы тетради",
     boxThing: (name: string, chosen: boolean) =>
       `Коробка Пипа: ${name}${chosen ? ", выбрано" : ""}`,
     between: (a: number, b: number) => `Промежуток между местами ${a} и ${b}`,

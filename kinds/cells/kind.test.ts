@@ -262,6 +262,32 @@ describe("a registry", () => {
     expect(() => cellsKind({ ...testRegistry, operations: [started] }, 1)).toThrow(/second/);
   });
 
+  test("refuses more members of the state that are not started, or started and not kept, and starts them", () => {
+    const more = {
+      ...tally,
+      schema: {
+        ...tally.schema,
+        state: { member: "count", schema: {}, more: [{ member: "seen", schema: {} }] },
+      },
+    };
+    expect(() => cellsKind({ ...testRegistry, operations: [more] }, 1)).toThrow(/more members/);
+    const unkept = { ...tally, startMore: () => ({ seen: 0 }) };
+    expect(() => cellsKind({ ...testRegistry, operations: [unkept] }, 1)).toThrow(/more members/);
+    const kept = { ...more, startMore: () => ({ seen: 0 }) };
+    const kind = cellsKind({ ...testRegistry, operations: [kept] }, 1);
+    const r = kind.read({ sheet: { rows: 1, cols: 1 }, operations: { tally: { most: 1 } } });
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    expect(kind.start(r.scene)).toMatchObject({ seen: 0 });
+    const twice = {
+      ...kept,
+      schema: {
+        ...kept.schema,
+        state: { ...kept.schema.state, more: [{ member: "marks", schema: {} }] },
+      },
+    };
+    expect(() => cellsKind({ ...testRegistry, operations: [twice] }, 1)).toThrow(/marks/);
+  });
+
   test("refuses a showing made a move that keeps no member of the state to set back", () => {
     const shown = { ...idle, showing: true as const };
     expect(() => cellsKind({ ...testRegistry, operations: [shown] }, 1)).toThrow(/idle.*showing/);
@@ -771,10 +797,11 @@ describe("a scene seen flat", () => {
     });
   });
 
-  test("lays the step, the paper, the cut, the figures, the tap, the strip, the card, the fill, the candidates, the count from an end and a piece laid over of the kind", () => {
+  test("lays the step, the paper, the path, the cut, the figures, the tap, the strip, the card, the fill, the candidates, the count from an end and a piece laid over of the kind", () => {
     expect(registry.operations.filter((op) => op.flat === true).map((op) => op.name)).toEqual([
       "step",
       "paper",
+      "path",
       "cut",
       "polyomino",
       "choose",
@@ -799,6 +826,52 @@ describe("a scene seen flat", () => {
       errors: [{ path: "/operations/paint", message: no("paint") }],
     });
     expect(valid({ ...painted, view: undefined })).toBe(true);
+  });
+
+  test("lays Pip's way beside no choice and no step, whose taps on a cell would be its step too", () => {
+    const valid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(cellsSchema(registry))
+      .compile({ $ref: schemaId(registry.version) });
+    const row = { rows: 1, cols: 3, things: { cat: { picture: "cat" } }, holds: { A3: "cat" } };
+    const way = { sheet: row, view: "flat", operations: { path: { from: "A1" } } };
+    expect(valid(way)).toBe(true);
+    expect(cellsKind(registry, 10).read(way).ok).toBe(true);
+    for (const [other, why] of [
+      ["choose", "a tap on a cell would choose its thing and step the path there"],
+      ["step", "a tap on a cell would step both the piece and the path there"],
+      ["strip", "Pip's finger would stand for both the strip's walk and the path"],
+      ["fill", "a tap on a cell would fill it and step the path there"],
+    ] as const) {
+      const params = {
+        choose: {},
+        step: { cell: "A2" },
+        strip: { from: "A1", arrows: ["right"] },
+        fill: { box: ["cat"] },
+      }[other];
+      const both = { ...way, operations: { path: { from: "A1" }, [other]: params } };
+      expect(valid(both), other).toBe(false);
+      expect(cellsKind(registry, 10).read(both)).toEqual({
+        ok: false,
+        errors: [
+          {
+            path: "/operations/path",
+            message: `the scene is seen flat and allows ${other} beside path: ${why}`,
+          },
+        ],
+      });
+      expect(valid({ ...both, view: undefined }), other).toBe(true);
+      expect(cellsKind(registry, 10).read({ ...both, view: undefined }).ok, other).toBe(true);
+    }
+    // An option's operations are never played, so none of them is a cell's tap beside the scene's.
+    const options = ["a", "b"].map((id, i) => ({
+      id,
+      operations: { path: { from: i === 0 ? "A1" : "A2" } },
+    }));
+    const beside = { ...way, operations: { step: { cell: "A2" } }, options };
+    const read = cellsKind(registry, 10).read(beside);
+    expect(read.ok ? [] : read.errors).not.toContainEqual(
+      expect.objectContaining({ message: expect.stringMatching(/seen flat and allows/) }),
+    );
   });
 });
 

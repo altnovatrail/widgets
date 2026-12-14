@@ -89,7 +89,8 @@ export function tap(
   if (picture.pieces.length === 1 && only !== undefined) {
     return { move: { [only.name]: { to: cell(picture, index) } } };
   }
-  // A closed route has no end to choose: a step on is the rules' to refuse, where no piece is left.
+  // A closed route has no end to choose: a step on is the rules' to refuse, and the step back onto
+  // the cell before its last theirs to take, where no piece is left.
   if (picture.operations.has("path") && picture.pieces.length === 0) {
     return { move: { path: { to: cell(picture, index) } } };
   }

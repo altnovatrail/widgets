@@ -25,6 +25,18 @@ const base = {
 };
 const row = read({ ...base, order: { places: 2 } });
 const fork = read({ ...base, suppose: true });
+// Two balances whose steps put the kite, the bus and the ship in one chain, the goal the row.
+const chain = read({
+  ...base,
+  things: { ...base.things, ship: pic("ship") },
+  balances: [
+    ...base.balances,
+    { left: [{ thing: "bus" }], right: [{ thing: "ship" }], tilt: "right" },
+  ],
+  options: ["kite", "bus", "ship", "same", "untold"],
+  order: { places: 3 },
+  goal: { order: "heaviest-first" },
+});
 const target = (scene: Scene, id: string): Target => {
   const found = targets(scene, layout(scene, 306, "en")).find((t) => t.id === id);
   if (found === undefined) throw new Error(id);
@@ -90,6 +102,26 @@ describe("a tap", () => {
       place: null,
     });
     expect(tapOn(row, target(row, "option-same"), 2)).toEqual({ place: 2, said: "word" });
+  });
+
+  test("on an option with no place chosen, where the goal asks the chain, plays nothing and says a place comes first", () => {
+    expect(tapOn(chain, target(chain, "option-ship"), null)).toEqual({
+      place: null,
+      said: "place",
+    });
+    expect(tapOn(chain, target(chain, "option-untold"), null)).toEqual({
+      place: null,
+      said: "place",
+    });
+    expect(tapOn(chain, target(chain, "option-ship"), 1)).toEqual({
+      move: { order: { at: 1, thing: "ship" } },
+      place: null,
+    });
+    // While a lesson's step hides the row, no place is there to ask for: the tap says nothing.
+    const hidden = layout(chain, 306, "en", ["order-1"]);
+    const ship = target(chain, "option-ship");
+    expect(tap(chain, hidden, centre(ship), centre(ship), null)).toEqual({ place: null });
+    expect(targets(chain, hidden).some((t) => "place" in t)).toBe(false);
   });
 
   test("on rows: a shape chooses it, again lets it go; a number writes in the shape chosen, else is chosen", () => {

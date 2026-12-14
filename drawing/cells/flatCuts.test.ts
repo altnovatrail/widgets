@@ -10,11 +10,10 @@ import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
-import { middle, named, PANEL, read, stateAfter, within, written } from "./flat.fixture.ts";
+import { middle, named, PANEL, read, stateAfter, tapped, within, written } from "./flat.fixture.ts";
 import { flatLayout, flatParts, flatShown } from "./flat.ts";
 import {
-  COPY_GAP,
-  COPY_PAD,
+  COPY_SIZES,
   copiesFigures,
   copiesParts,
   copiesShown,
@@ -67,18 +66,17 @@ describe("the options that set a cut", () => {
 });
 
 describe("the copies of the options' cuts", () => {
-  test("lie in two lines of two on a phone's panel, cells of 20, two copies of the bar 204 wide", () => {
+  test("lie in one line on a phone's panel, cells of 14, the bar's four each 62 by 64 and 278 wide", () => {
     const l = flatLayout(named("cutting-key"), PANEL);
     const laid = l.copies;
-    expect(laid?.cell).toBe(20);
-    const [a, b, c, d] = (laid?.copies ?? []).map((copy) => copy.box) as Box[];
-    expect([a?.width, a?.height]).toEqual([80 + 2 * COPY_PAD, 60 + 22 + 2 * COPY_PAD]);
-    expect((b?.x ?? 0) + (b?.width ?? 0) - (a?.x ?? 0)).toBe(204);
-    expect(b?.x).toBe((a?.x ?? 0) + (a?.width ?? 0) + COPY_GAP);
-    expect([c?.x, d?.x]).toEqual([a?.x, b?.x]);
-    expect(c?.y).toBeGreaterThan((a?.y ?? 0) + (a?.height ?? 0));
-    // The lines are centred, and lie under the sheet.
-    expect((a?.x ?? 0) + ((b?.x ?? 0) + (b?.width ?? 0) - (a?.x ?? 0)) / 2).toBeCloseTo(
+    expect(laid?.cell).toBe(14);
+    const [a, b, , d] = (laid?.copies ?? []).map((copy) => copy.box) as Box[];
+    for (const { box } of laid?.copies ?? []) expect([box.width, box.height]).toEqual([62, 64]);
+    expect(new Set(laid?.copies.map((copy) => copy.box.y)).size).toBe(1);
+    expect((d?.x ?? 0) + (d?.width ?? 0) - (a?.x ?? 0)).toBe(278);
+    expect(b?.x).toBe((a?.x ?? 0) + (a?.width ?? 0) + COPY_SIZES.phone.gap);
+    // The line is centred, and lies under the sheet.
+    expect((a?.x ?? 0) + ((d?.x ?? 0) + (d?.width ?? 0) - (a?.x ?? 0)) / 2).toBeCloseTo(
       PANEL / 2,
       0,
     );
@@ -86,18 +84,27 @@ describe("the copies of the options' cuts", () => {
     expect(l.height).toBe((laid?.bottom ?? 0) + 8);
   });
 
-  test("lie in one line at the test host's width, cells of 28, and the riddle's three in one line on a phone", () => {
+  test("lie in one line at the test host's width, cells of 28, the riddle's three in one line on a phone, the arch's five three and two", () => {
     const wide = flatLayout(named("cutting-key"), PAGE_WIDTH).copies;
     expect(wide?.cell).toBe(28);
     expect(new Set(wide?.copies.map((copy) => copy.box.y)).size).toBe(1);
     const riddle = flatLayout(named("cutting-riddle"), PANEL).copies;
-    expect(riddle?.copies.map((copy) => copy.copy.width)).toEqual([60, 60, 60]);
+    expect(riddle?.copies.map((copy) => [copy.box.width, copy.box.height])).toEqual([
+      [48, 50],
+      [48, 50],
+      [48, 50],
+    ]);
     expect(new Set(riddle?.copies.map((copy) => copy.box.y)).size).toBe(1);
-    // Five copies of the arch go two, two and one on a phone.
+    // Five copies of the arch go three and two on a phone, and one line of a smaller cell wider.
     const arch = flatLayout(sketched("cutting-arch-biscuit-share"), PANEL).copies;
     const lines = new Map<number, number>();
     for (const { box } of arch?.copies ?? []) lines.set(box.y, (lines.get(box.y) ?? 0) + 1);
-    expect([...lines.values()]).toEqual([2, 2, 1]);
+    expect([...lines.values()]).toEqual([3, 2]);
+    const archWide = flatLayout(sketched("cutting-arch-biscuit-share"), PAGE_WIDTH).copies;
+    expect(new Set(archWide?.copies.map((copy) => copy.box.y)).size).toBe(1);
+    expect(archWide?.cell).toBeLessThan(28);
+    const last = archWide?.copies.at(-1)?.box;
+    expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(PAGE_WIDTH);
   });
 
   test("draw each cell tinted by its part, a hole none, the cut a thick line on each of its sides, and the letter", () => {
@@ -112,7 +119,7 @@ describe("the copies of the options' cuts", () => {
     expect(
       figures.filter((f) => f.el === "text").map((f) => (f.el === "text" ? f.text : "")),
     ).toEqual([..."ABCD"]);
-    // A cut's line is 3 CSS px wide on cells of 20, along its side.
+    // A cut's line is 3 CSS px wide on cells of 14, the least, along its side.
     const line = figures.find((f) => f.look === "flat-copy-cut");
     expect(line?.el === "rect" ? Math.min(line.width, line.height) : 0).toBe(3);
     // The arch's two holes have no square in any copy.
@@ -125,11 +132,11 @@ describe("the copies of the options' cuts", () => {
     expect(squares).toHaveLength(5 * 6);
     // The things are drawn small in their cells, in every copy.
     expect(copiesStamps(scene.sheet, laid)).toHaveLength(4 * 2);
-    for (const stamp of copiesStamps(scene.sheet, laid)) expect(stamp.box.width).toBe(12);
+    for (const stamp of copiesStamps(scene.sheet, laid)) expect(stamp.box.width).toBe(6);
   });
 
   test("are the options' parts, each its letter and its count of parts, the one chosen ringed and said so", () => {
-    const scene = named("cutting-key");
+    const scene = tapped("cutting-key");
     const l = flatLayout(scene, PANEL);
     if (l.copies === null) throw new Error("no copies");
     const state = stateAfter(scene, { option: "b" });
@@ -161,13 +168,15 @@ describe("the sides a tap cuts", () => {
     expect(v?.box).toEqual({ x: (b3?.x ?? 0) - 12, y: b2?.y, width: SIDE_REACH, height: 40 });
     const h = sides.find((s) => s.name === "h1:3")?.box;
     expect([h?.width, h?.height]).toEqual([40, SIDE_REACH]);
-    // The sides lead the targets, before the copies.
+    // The sides lead the targets, before the copies, which take no tap where the scene says so.
     expect(
       targets(scene, l)
         .map((t) => t.id)
         .slice(0, 2),
     ).toEqual(["v1:A", "v1:B"]);
-    expect(targets(scene, l).at(-1)?.id).toBe("option-d");
+    expect(targets(scene, l).some((t) => t.id.startsWith("option-"))).toBe(false);
+    const chosen = tapped("cutting-key");
+    expect(targets(chosen, flatLayout(chosen, PANEL)).at(-1)?.id).toBe("option-d");
   });
 
   test("are none where the scene allows no cut, and none beside a hole or on a wall", () => {
@@ -219,7 +228,7 @@ describe("the sides a tap cuts", () => {
     });
   });
 
-  test("cut the side tapped, and say why the rules refuse a side cut already", () => {
+  test("cut the side tapped, take a sketch's side back at a second tap, and say why another cut refuses it", () => {
     const scene = named("cutting-key");
     const l = flatLayout(scene, PANEL);
     const box = sidesAt(scene, l.cells).find((s) => s.name === "v2:B")?.box as Box;
@@ -227,7 +236,7 @@ describe("the sides a tap cuts", () => {
     expect(next?.move).toEqual({ cut: { side: "v2:B" } });
     const state = stateAfter(scene, next?.move as Move);
     const again = kind.play(scene, state, next?.move as Move, { version: 0, seed: "0" });
-    expect(again.ok ? "" : again.reason).toBe("cut");
+    expect(again.ok ? again.state.cut : again.reason).toEqual([]);
     expect(flatTapSaid(next ?? {}, "", "cut", "en")).toBe("That side is cut already.");
     // The middle of a cell lies on no side.
     const cell = l.cells[0] as Box;

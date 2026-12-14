@@ -172,12 +172,12 @@ describe("the path on the canvas", () => {
     expect(play.picture.path?.cells).toEqual([0]);
     expect(play.move(at("A1"), 85)).toBe(false);
     expect(play.up(90)).toBeUndefined();
-    // A drag drew no step back past its own: onto a visited cell is a step for the rules to refuse.
+    // A drag takes back no step but its own: back onto the cell before an end it did not draw, none.
     const a2 = played(route, cells.start(route), { path: { to: "A2" } });
     play.show(picture(route, a2), { path: { to: "A2" } }, false, 100);
     const again = play.parts("en", origin);
     play.down(middle(box(again, "path")), 110);
-    expect(play.move(middle(box(again, "A1")), 120)).toEqual({ kind: "path", to: [0] });
+    expect(play.move(middle(box(again, "A1")), 120)).toBe(false);
     // A step the drag did not ask, the tutor's, ends it: drawn back, it takes back nothing.
     const tutor = played(route, a2, { path: { to: "B2" } });
     play.show(picture(route, tutor), { path: { to: "B2" } }, true, 130);

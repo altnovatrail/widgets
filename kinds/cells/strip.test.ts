@@ -414,6 +414,50 @@ describe("a strip to fill", () => {
       { path: "/goal/strip_to", message },
     ]);
   });
+  test("lands where the arrows the goal asks written lead, met where they are put and walked", () => {
+    const options = { from: "A1", arrows: [null], box: ["right", "down", "up"] };
+    const written = scene(options, { strip_end: { written: ["right"] } });
+    expect(proof(written)).toEqual({
+      key: ["thing-owl"],
+      asks: "parts",
+      witness: { at: "A2", way: ["A1"] },
+    });
+    const s = read(written);
+    const right = play(s, cells.start(s), { fill: { at: 1, arrow: "right" } }) as State;
+    expect(cells.meets(s, right)).toBe(false);
+    const walked = play(s, right, {}) as State;
+    expect(cells.meets(s, walked)).toBe(true);
+    // Another arrow walked meets nothing, wherever it lands.
+    const down = play(s, cells.start(s), { fill: { at: 1, arrow: "down" } }) as State;
+    expect(cells.meets(s, play(s, down, {}) as State)).toBe(false);
+    const at = "/goal/strip_end";
+    expect(errors(scene(options, { strip_end: { written: ["down"] } }))).toEqual([
+      {
+        path: at,
+        message: "the figure lands on B1, which holds no thing, so the goal has no answer",
+      },
+    ]);
+    expect(errors(scene(options, { strip_end: { written: ["up"] } }))).toEqual([
+      { path: at, message: expect.stringMatching(/off the sheet from A1, so it never lands$/) },
+    ]);
+    expect(errors(scene(options, { strip_end: { written: ["left"] } }))).toEqual([
+      { path: `${at}/written/0`, message: "an arrow of Pip's box" },
+    ]);
+    expect(errors(scene(options, { strip_end: { written: ["right", "down"] } }))).toEqual([
+      {
+        path: `${at}/written`,
+        message: "2 arrows written for the strip's 1 empty ones: one for each",
+      },
+    ]);
+    expect(
+      errors(scene({ from: "A1", arrows: ["right"] }, { strip_end: { written: ["right"] } })),
+    ).toEqual([
+      {
+        path: `${at}/written`,
+        message: "arrows written on a strip to fill, and the strip gives every arrow",
+      },
+    ]);
+  });
 });
 
 describe("the goal of where the figure lands", () => {

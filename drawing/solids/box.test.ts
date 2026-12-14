@@ -2,11 +2,12 @@
 // of 56, six number cards in cells of 46 by 40, 276 wide —, in one centred line split by
 // hairlines under a hairline across the panel, narrower where the line would pass it; each thing
 // drawn within its cell — a picture as a view given, a side by its words, a building with its arrow
-// but where its front is at the left, a card by its number — with its part and its label; on every
-// scene vector the kind reads, every cell a finger's size within the panel.
+// but where its front is at the left, a card by its number — with its part and its label; a
+// picture's and a building's letter in its cell's corner, clear of what it draws; on every scene
+// vector the kind reads, every cell a finger's size within the panel.
 import { describe, expect, test } from "vitest";
 import { bounds } from "../line/shapes.ts";
-import { cellOf, HAIR, layBox } from "./box.ts";
+import { cellOf, fitted, HAIR, layBox, letterBox } from "./box.ts";
 import { SIZES } from "./sizes.ts";
 import { named, read, SHEET, vectors, within } from "./vectors.fixture.ts";
 
@@ -65,16 +66,16 @@ describe("the cells", () => {
 describe("a thing in its cell", () => {
   test("is a picture from a side or from above at squares of 12, a view's ground under a side's", () => {
     const a = thing("solids-lesson-riddle", "a");
-    expect(a.label).toBe("Columns 2, 1 and 3");
+    expect(a.label).toBe("A: columns 2, 1 and 3");
     const squares = a.figures.filter((f) => f.look.startsWith("square"));
     expect(squares).toHaveLength(9);
     expect(squares[0]).toMatchObject({ width: 12, height: 12 });
     expect(a.figures.filter((f) => f.look === "ground small")).toHaveLength(1);
     const c = thing("solids-lesson-riddle", "c");
-    expect(c.label).toBe("From above: front row place 1, 2 and 3");
+    expect(c.label).toBe("C: from above: front row place 1, 2 and 3");
     expect(c.figures.some((f) => f.look.startsWith("ground"))).toBe(false);
     expect(thing("solids-lesson-key", "c").label).toBe(
-      "From above: back row place 1 and 2; front row place 1 and 3",
+      "C: from above: back row place 1 and 2; front row place 1 and 3",
     );
   });
 
@@ -109,8 +110,10 @@ describe("a thing in its cell", () => {
   test("is a building with its arrow, but none where its front is at the left", () => {
     const marked = thing("views-building-from-two-sides", "a");
     expect(marked.figures.some((f) => f.look === "arrow small")).toBe(true);
-    expect(marked.figures.some((f) => f.el === "text")).toBe(false);
-    expect(marked.label).toMatch(/^Building: back row /);
+    expect(marked.figures.filter((f) => f.el === "text").map((f) => f.look)).toEqual([
+      "box-letter",
+    ]);
+    expect(marked.label).toMatch(/^A: building: back row /);
     const left = thing("views-front-and-right-cubes", "a");
     expect(left.figures.some((f) => f.look.startsWith("arrow"))).toBe(false);
     // Its one row of three drawn as seen from its right: three squares of floor going back, the
@@ -119,10 +122,60 @@ describe("a thing in its cell", () => {
     expect(new Set(floors).size).toBe(3);
     const front = thing("views-building-from-two-sides", "c");
     expect(front.figures.some((f) => f.look === "arrow small")).toBe(true);
-    expect(left.label).toBe("Building: front row 1, 1 and 2, front at the left");
+    expect(left.label).toBe("A: building: front row 1, 1 and 2, front at the left");
     expect(
       layBox(named("views-front-and-right-cubes"), SHEET, 0, phone, "ru")?.things[1]?.label,
-    ).toBe("Постройка: задний ряд 0, 2 и 2; передний ряд 1, 1 и 0, перед слева");
+    ).toBe("B: постройка: задний ряд 0, 2 и 2; передний ряд 1, 1 и 0, перед слева");
+  });
+
+  test("has its letter in its cell's top left corner, a picture and a building alone", () => {
+    const a = thing("views-tall-one-at-back", "a");
+    const letter = a.figures.find((f) => f.look === "box-letter");
+    expect(letter).toMatchObject({ el: "text", text: "A", size: 10 });
+    expect(letter).toMatchObject({ x: a.box.x + 6, y: a.box.y + 8 });
+    expect(a.label).toBe("A: columns 1, 1 and 2");
+    expect(thing("views-tall-one-at-back", "c").figures.some((f) => f.look === "box-letter")).toBe(
+      true,
+    );
+    const ipad = layBox(named("views-tall-one-at-back"), 640, 0, SIZES.ipad, "en")?.things[3];
+    expect(ipad?.figures.find((f) => f.look === "box-letter")).toMatchObject({
+      text: "D",
+      size: 12,
+      x: (ipad?.box.x ?? 0) + 9,
+      y: (ipad?.box.y ?? 0) + 11,
+    });
+    // A side's words and a card's number name the thing already; an ID longer than a letter is
+    // no letter the answers name.
+    for (const t of [thing("views-hana-draws-a-side", "front"), thing("solids-cubes-key", "6")]) {
+      expect(t.letter).toBeNull();
+      expect(t.figures.some((f) => f.look === "box-letter")).toBe(false);
+    }
+    const long = layBox(
+      read({ building: { rows: [[1, 2]] }, box: [{ id: "tall", shows: [1, 2] }] }),
+      SHEET,
+      0,
+      phone,
+      "en",
+    )?.things[0];
+    expect(long?.letter).toBeNull();
+    expect(long?.label).toBe("Columns 1 and 2");
+  });
+
+  test("is drawn smaller where it would reach its letter, past it or under it", () => {
+    const cell = { x: 0, y: 0, width: 56, height: 56 };
+    const letter = letterBox("A", cell, phone);
+    // Three columns of three at 12 start 10 in, a little short of the letter's right: a hair smaller.
+    const three = fitted({ width: 3, height: 3 }, 12, cell, 4, letter);
+    expect(three).toBeLessThan(12);
+    expect(three).toBeGreaterThan(11.5);
+    expect(fitted({ width: 3, height: 3 }, 12, cell, 4, null)).toBe(12);
+    // Five columns by two from above start under the letter already.
+    expect(fitted({ width: 5, height: 2 }, 12, cell, 4, letter)).toBe(48 / 5);
+    // Five by four would cover it: it starts past the letter's right or under its bottom.
+    const k = fitted({ width: 5, height: 4 }, 12, cell, 4, letter);
+    const x = (56 - 5 * k) / 2;
+    const y = (56 - 4 * k) / 2;
+    expect(x >= letter.x + letter.width - 1e-9 || y >= letter.y + letter.height - 1e-9).toBe(true);
   });
 
   test("is a card by its number", () => {
@@ -147,11 +200,22 @@ describe("every box of every scene vector", () => {
           expect(t.box.height, file).toBeGreaterThanOrEqual(24);
           expect(within(t.box, { x: 0, y: 0, width, height: box.bottom }), file).toBe(true);
           expect(t.label.length, file).toBeGreaterThan(0);
+          if (t.letter !== null) expect(within(t.letter, t.box), `${file} ${t.id}`).toBe(true);
           for (const f of t.figures) {
             if (f.el === "text") continue;
             const b = bounds(f);
             const box = { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 };
             expect(within(box, t.box, 0.1), `${file} ${t.id} ${f.look}`).toBe(true);
+            // What the thing draws keeps clear of its letter.
+            const l = t.letter;
+            if (l !== null) {
+              const apart =
+                box.x >= l.x + l.width - 0.1 ||
+                box.y >= l.y + l.height - 0.1 ||
+                box.x + box.width <= l.x + 0.1 ||
+                box.y + box.height <= l.y + 0.1;
+              expect(apart, `${file} ${t.id} ${f.look} ${width}`).toBe(true);
+            }
           }
         }
       }

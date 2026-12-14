@@ -13,7 +13,7 @@
 // turns it, and a tap on a cell lays it there or lifts the figure that covers the cell, as
 // flatPieces.ts reads them. Where the scene allows a cut, a tap near a side between two cells cuts
 // it, and the rules say why where they refuse it; a tap on the copy of an option's cut, or on the
-// picture of an option, chooses the option. A tap on ⟳ turns the card a quarter the way clock
+// picture of an option, chooses the option, where the options take a tap. A tap on ⟳ turns the card a quarter the way clock
 // hands go, and a tap on the mirror shows the card as the mirror does. A tap near a line the paper
 // folds along folds its narrower part over, and a tap on a cell of the paper punches it. A cell no
 // move acts on, an arrow the scene gives, a frame of the strip and a frame of a sum take no tap:
@@ -31,7 +31,7 @@ import type { Mark } from "../solver.js";
 import { type FlatLayout, RING } from "./flat.js";
 import { MIRROR_PART, mirrorMove, TURN_PART, turnMove } from "./flatCard.js";
 import { sidesAt } from "./flatCuts.js";
-import { stepOf } from "./flatFigure.js";
+import { pathOptionsOf, stepOf } from "./flatFigure.js";
 import { foldTapped, linesAt, paperAt, punchable, punchTapped } from "./flatPaper.js";
 import { chosenRing, type Held, type PiecesAt, pieceTapped, placeTapped } from "./flatPieces.js";
 import { boxThingPart, fillOf } from "./flatSquare.js";
@@ -71,7 +71,7 @@ export type Target = { readonly id: string; readonly box: Box } & (
  * is folded; where it fills a square and steps no piece, each cell the sheet leaves empty; the
  * mirror and ⟳ of the card; the things of Pip's box; then, where it plays a strip, the arrows the learner
  * writes, ▶, and the arrows of Pip's box, ▶ never on a strip only shown; then the rows of the
- * options, the copies of their cuts or their pictures; then the pieces, each by its slot and its
+ * options, the copies of their cuts or their pictures, where the options take a tap; then the pieces, each by its slot and its
  * letter. With no state the paper takes no tap.
  */
 export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Target[] {
@@ -90,6 +90,14 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
       : l.cells.flatMap((box, at): Target[] => {
           const step = cellName(sheet, at);
           return sheet.holes.has(at) ? [] : [{ id: step, box, step }];
+        });
+  // A cell's tap is the next step of Pip's way, which the kind allows beside no choice or step.
+  const walked =
+    pathOptionsOf(scene) === undefined
+      ? []
+      : l.cells.flatMap((box, at): Target[] => {
+          const to = cellName(sheet, at);
+          return sheet.holes.has(at) ? [] : [{ id: to, box, plays: { path: { to } } }];
         });
   // A cell of a square to fill is chosen by a tap, where the piece's step does not take the tap.
   const fills = fillOf(scene);
@@ -143,22 +151,24 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
               ]),
           { id: TURN_PART, box: l.card.turn, plays: turnMove },
         ];
+  // Options that take no tap are pictures: a finger that follows one chooses nothing.
+  const tapped = scene.options?.untapped !== true;
   const rows = [
-    ...(l.options?.rows ?? []).map(
+    ...(tapped ? (l.options?.rows ?? []) : []).map(
       (row): Target => ({ id: optionPart(row.id), box: row.box, option: row.id }),
     ),
-    ...(l.copies?.copies ?? []).map(
+    ...(tapped ? (l.copies?.copies ?? []) : []).map(
       ({ cut, box }): Target => ({ id: optionPart(cut.id), box, option: cut.id }),
     ),
-    ...(l.pictures?.copies ?? []).map(
+    ...(tapped ? (l.pictures?.copies ?? []) : []).map(
       ({ of, box }): Target => ({ id: optionPart(of.id), box, option: of.id }),
     ),
-    ...(l.pieces?.slots ?? []).map(
+    ...(tapped || l.pieces?.lays === true ? (l.pieces?.slots ?? []) : []).map(
       ({ piece, box }, at): Target => ({ id: piece.part, box, piece: at }),
     ),
   ];
   const cells = [
-    ...[...sides, ...folds, ...chosen, ...blanks, ...stepped, ...places, ...punches],
+    ...[...sides, ...folds, ...chosen, ...blanks, ...stepped, ...walked, ...places, ...punches],
     ...[...card, ...puts],
   ];
   const options = stripOf(scene);
@@ -174,6 +184,18 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
   const play: Target[] = laid.plays ? [{ id: PLAY_PART, box: laid.play, play: true }] : [];
   return [...cells, ...written, ...play, ...boxed, ...rows];
 }
+
+/**
+ * Whether the rules or the panel may refuse a tap on the scene, so that the panel keeps a line of
+ * words under it whose room stays while nothing is said: a board that pieces are laid on, a walker
+ * a tap steps, Pip's way, or a strip — one only shown too, which keeps the room of the strip ▶ plays, so that
+ * a lesson's step that shows it in place of playing it moves nothing.
+ */
+export const refusesTap = (scene: Scene, l: FlatLayout): boolean =>
+  l.pieces?.lays === true ||
+  l.strip !== null ||
+  pathOptionsOf(scene) !== undefined ||
+  targets(scene, l).some((t) => "step" in t);
 
 /** Whether the scene has an arrow of the strip for the learner to write, which a tap chooses. */
 export const writes = (scene: Scene, l: FlatLayout): boolean =>

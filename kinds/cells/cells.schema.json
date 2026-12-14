@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.30/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.33/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -46,6 +46,10 @@
       },
       "minItems": 2,
       "maxItems": 10
+    },
+    "options_tap": {
+      "description": "false: the options are pictures beside the sheet that take no tap, so a finger that follows one on the sheet chooses none and the state keeps none chosen: a goal met by the option chosen is then met by no state, its key read off the scene, and one that names an option, cut_as, by the state alone; only beside options. Where left out, a tap chooses an option.",
+      "const": false
     },
     "goal": {
       "description": "What a state is to meet, one goal by its name with its parameters.",
@@ -595,6 +599,22 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "cut_as": {
+          "description": "Met by a state whose cut holds exactly the sides the named option's cut gives, a sketch's too, whichever option is chosen; only beside a task's options, each of which sets a cut. The key is the option's part.",
+          "type": "object",
+          "properties": {
+            "option": {
+              "description": "The ID of the option whose cut the state is to hold, an option of the scene.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            }
+          },
+          "required": [
+            "option"
+          ],
+          "unevaluatedProperties": false
+        },
         "nodes": {
           "description": "Met by every state; the key is the count of the nodes of the grid, the corners of the cells that are no hole, each once, the most there are. On a sheet only to look at, its one state's.",
           "type": "object",
@@ -848,8 +868,24 @@
           ]
         },
         "strip_end": {
-          "description": "The figure has done every arrow of the strip; the key is the part of the thing on the cell it lands on, thing-<id>. The scene allows the operation strip, whose figure can do every arrow and lands on a cell that holds a thing.",
+          "description": "The figure has done every arrow of the strip; the key is the part of the thing on the cell it lands on, thing-<id>. The scene allows the operation strip, whose figure can do every arrow and lands on a cell that holds a thing. On a strip to fill, the arrows to be written name the walk.",
           "type": "object",
+          "properties": {
+            "written": {
+              "description": "On a strip to fill, the arrows to be written on its empty ones, one for each in the strip's order, each an arrow of Pip's box: a state meets the goal where those arrows are put, in order, and the figure has done every one, and the key is the thing the walk of them lands on.",
+              "type": "array",
+              "items": {
+                "description": "An arrow to be written.",
+                "enum": [
+                  "up",
+                  "left",
+                  "right",
+                  "down"
+                ]
+              },
+              "minItems": 1
+            }
+          },
           "unevaluatedProperties": false
         },
         "strip_to": {
@@ -1045,6 +1081,11 @@
     "sheet",
     "operations"
   ],
+  "dependentRequired": {
+    "options_tap": [
+      "options"
+    ]
+  },
   "if": {
     "properties": {
       "view": {
@@ -1065,6 +1106,7 @@
           "enum": [
             "step",
             "paper",
+            "path",
             "cut",
             "polyomino",
             "choose",
@@ -1075,7 +1117,77 @@
             "count_from",
             "lay_on"
           ]
-        }
+        },
+        "allOf": [
+          {
+            "description": "Not path and choose together on a scene seen flat: a tap on a cell would choose its thing and step the path there.",
+            "not": {
+              "properties": {
+                "path": {
+                  "description": "The operation path."
+                },
+                "choose": {
+                  "description": "The operation choose."
+                }
+              },
+              "required": [
+                "path",
+                "choose"
+              ]
+            }
+          },
+          {
+            "description": "Not path and step together on a scene seen flat: a tap on a cell would step both the piece and the path there.",
+            "not": {
+              "properties": {
+                "path": {
+                  "description": "The operation path."
+                },
+                "step": {
+                  "description": "The operation step."
+                }
+              },
+              "required": [
+                "path",
+                "step"
+              ]
+            }
+          },
+          {
+            "description": "Not path and strip together on a scene seen flat: Pip's finger would stand for both the strip's walk and the path.",
+            "not": {
+              "properties": {
+                "path": {
+                  "description": "The operation path."
+                },
+                "strip": {
+                  "description": "The operation strip."
+                }
+              },
+              "required": [
+                "path",
+                "strip"
+              ]
+            }
+          },
+          {
+            "description": "Not path and fill together on a scene seen flat: a tap on a cell would fill it and step the path there.",
+            "not": {
+              "properties": {
+                "path": {
+                  "description": "The operation path."
+                },
+                "fill": {
+                  "description": "The operation fill."
+                }
+              },
+              "required": [
+                "path",
+                "fill"
+              ]
+            }
+          }
+        ]
       },
       "options": {
         "description": "The options of a scene seen flat.",
@@ -1091,6 +1203,7 @@
                     "enum": [
                       "step",
                       "paper",
+                      "path",
                       "cut",
                       "polyomino",
                       "choose",
@@ -1169,6 +1282,10 @@
             },
             "parity": {
               "description": "Whether the state keeps, as step_parity, whether the piece has made an even or an odd count of moves; false where left out.",
+              "type": "boolean"
+            },
+            "trail": {
+              "description": "Whether the state keeps, as step_trail, the cells the piece has stood on in order, the start first: a move onto the cell before the last takes the last step back, one onto another cell of the trail is refused, on-trail. False where left out.",
               "type": "boolean"
             }
           },
@@ -1290,7 +1407,7 @@
           "unevaluatedProperties": false
         },
         "path": {
-          "description": "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, onto a stone, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps.",
+          "description": "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, onto a stone, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps, or onto the cell before its last, which takes the last step back.",
           "type": "object",
           "properties": {
             "from": {
@@ -1341,7 +1458,7 @@
               "uniqueItems": true
             },
             "sketch": {
-              "description": "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, no goal reads them — a goal reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
+              "description": "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, a side cut again takes back the run a cut there cuts but for the sides the scene starts cut, no goal reads them — a goal reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
               "const": true
             }
           },
@@ -3299,7 +3416,7 @@
           "unevaluatedProperties": false
         },
         "path": {
-          "description": "A step of the path onto a cell beside its last one.",
+          "description": "A step of the path onto a cell beside its last one; onto the cell before its last, the last step taken back.",
           "type": "object",
           "properties": {
             "to": {
@@ -3683,6 +3800,15 @@
             "even",
             "odd"
           ]
+        },
+        "step_trail": {
+          "description": "The cells the piece step has stood on, in order, the start first and the cell it stands on last; only where the scene's parameters of the piece ask for it.",
+          "type": "array",
+          "items": {
+            "description": "A cell of the trail.",
+            "$ref": "#/$defs/cell"
+          },
+          "minItems": 1
         },
         "knight_at": {
           "description": "The cell the piece knight stands on.",

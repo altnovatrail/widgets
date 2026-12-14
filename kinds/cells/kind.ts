@@ -22,6 +22,7 @@ import {
   maxOptions,
   minOptions,
   OPTION,
+  OPTIONS_TAP,
   type Options,
   optionMoves,
   optionPart,
@@ -127,10 +128,19 @@ function check(registry: Registry): void {
         `the operation ${op.name} keeps a second member of the state and starts it, or neither`,
       );
     }
+    if ((state?.more === undefined) !== (op.startMore === undefined)) {
+      throw new Error(
+        `the operation ${op.name} keeps more members of the state and starts them, or neither`,
+      );
+    }
     if ((op.showing === true || op.shows !== undefined) && state === undefined) {
       throw new Error(`the operation ${op.name} is a showing and keeps no member of the state`);
     }
-    for (const member of [state?.member, state?.beside?.member]) {
+    for (const member of [
+      state?.member,
+      state?.beside?.member,
+      ...(state?.more ?? []).map((more) => more.member),
+    ]) {
       if (member !== undefined) {
         takeName(members, member, "a member of the state");
       }
@@ -154,6 +164,13 @@ function check(registry: Registry): void {
         throw new Error(`the operations ${pair} are named apart twice`);
       }
       pairs.add(pair);
+    }
+    for (const other of op.flatApart ?? []) {
+      if (other.name === op.name || !registry.operations.some((o) => o.name === other.name)) {
+        throw new Error(
+          `the operation ${op.name} is apart on the flat panel from ${other.name}, no other of the kind`,
+        );
+      }
     }
     for (const other of op.needs ?? []) {
       if (other.name === op.name || !registry.operations.some((o) => o.name === other.name)) {
@@ -206,6 +223,8 @@ export function cellsKind(
     // The operations an option stands beside, but those it sets in their place.
     const outer = [...besides].filter((name) => !Object.hasOwn(allowed ?? {}, name));
     const names = new Set([...outer, ...Object.keys(allowed ?? {})]);
+    // A cell's tap is a move of the scene's own operations alone: an option's are never played.
+    const tapped = flat && path === "/operations";
     for (const [named, item] of Object.entries(allowed ?? {})) {
       const at = pointer(path, named);
       const op = operations.get(named);
@@ -218,6 +237,12 @@ export function cellsKind(
         errors.push({
           path: at,
           message: `the scene is seen flat, and the flat panel lays no operation ${named}`,
+        });
+      }
+      for (const other of tapped ? (op.flatApart ?? []).filter((o) => names.has(o.name)) : []) {
+        errors.push({
+          path: at,
+          message: `the scene is seen flat and allows ${other.name} beside ${named}: ${other.why}`,
         });
       }
       const apart = [
@@ -376,7 +401,8 @@ export function cellsKind(
       found !== undefined &&
       found.fits === undefined &&
       found.fitsSheet === undefined &&
-      found.fitsAmong === undefined
+      found.fitsAmong === undefined &&
+      found.names === undefined
     ) {
       errors.push({
         path: pointer("/goal", found.name),
@@ -454,11 +480,13 @@ export function cellsKind(
       const fits =
         sheet === undefined || goal === null
           ? undefined
-          : among !== undefined
-            ? among[i]
-            : shown === undefined
-              ? goal.goal.fits?.(sheet, goal.options)
-              : goal.goal.fitsSheet?.(sheet, goal.options, shown);
+          : goal.goal.names !== undefined
+            ? { fits: goal.goal.names(goal.options) === id, witness: {} }
+            : among !== undefined
+              ? among[i]
+              : shown === undefined
+                ? goal.goal.fits?.(sheet, goal.options)
+                : goal.goal.fitsSheet?.(sheet, goal.options, shown);
       if (fits !== undefined && "refused" in fits) {
         errors.push({ path: pointer(at, "sheet"), message: fits.refused });
         return [];
@@ -468,6 +496,14 @@ export function cellsKind(
     if (told.length < read.length) return { goal: null };
     const fitting = told.filter((option) => option.fits);
     const [first] = fitting;
+    const naming = told[0]?.goal.goal;
+    if (first === undefined && naming?.names !== undefined) {
+      errors.push({
+        path: pointer(pointer("/goal", naming.name), "option"),
+        message: "no option of the scene has this ID",
+      });
+      return { goal: null };
+    }
     if (first === undefined || fitting.length > 1) {
       errors.push({
         path: "/options",
@@ -499,7 +535,13 @@ export function cellsKind(
     workLimit,
     read(input: unknown): Read<Scene> {
       const errors: SceneError[] = [];
-      const o = object(input, "", errors, ["sheet", "operations"], ["goal", "options", "view"]);
+      const o = object(
+        input,
+        "",
+        errors,
+        ["sheet", "operations"],
+        ["goal", "options", "view", OPTIONS_TAP],
+      );
       if (o === undefined) {
         return { ok: false, errors };
       }
@@ -551,6 +593,33 @@ export function cellsKind(
         if (told !== undefined) {
           ({ goal, options } = answer(o.goal, told, readGoalWith, sheet, errors));
         }
+        // A goal that names an option is met by the scene's own state, which holds the scene's own
+        // operations alone: read with them too, it refuses a scene that only its options let read.
+        if (goal?.goal.names !== undefined) {
+          const ownErrors: SceneError[] = [];
+          readGoalWith(own.allows, ownErrors);
+          errors.push(
+            ...ownErrors.filter(
+              (e) => !errors.some((x) => x.path === e.path && x.message === e.message),
+            ),
+          );
+        }
+      }
+      // Options that take no tap are pictures, which a finger may follow on the sheet.
+      if (o[OPTIONS_TAP] !== undefined) {
+        if (o[OPTIONS_TAP] !== false) {
+          errors.push({
+            path: `/${OPTIONS_TAP}`,
+            message: "false, its one value: the options take no tap",
+          });
+        } else if (o.options === undefined) {
+          errors.push({
+            path: `/${OPTIONS_TAP}`,
+            message: "options that take no tap, and the scene gives none",
+          });
+        } else if (options !== undefined) {
+          options = { ...options, untapped: true };
+        }
       }
 
       // An operation that reads more of the scene than its own parameters is bound by a scene that
@@ -566,6 +635,7 @@ export function cellsKind(
         };
         for (const [named, read] of own.chosen) {
           const at = pointer("/operations", named);
+          operations.get(named)?.checkBeside?.(read, beside, at, errors);
           const bound = operations.get(named)?.bind?.(read, beside, at, errors);
           if (bound !== undefined) chosen.set(named, bound);
         }
@@ -599,6 +669,7 @@ export function cellsKind(
         if (beside !== undefined && second !== undefined) {
           state[beside.member] = second;
         }
+        Object.assign(state, op.startMore?.(scene.sheet, options));
       }
       if (scene.options !== undefined) state[OPTION] = null;
       return state;
@@ -647,9 +718,10 @@ export function cellsKind(
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
-    // Beside options, a state meets the goal where the option that leads to it is chosen.
+    // Beside options, a state meets the goal where the option that leads to it is chosen; a goal
+    // that names an option is met by the state itself, as the option's operations leave the sheet.
     meets: (scene: Scene, state: State) =>
-      scene.options === undefined
+      scene.options === undefined || scene.goal?.goal.names !== undefined
         ? (scene.goal?.goal.meets(scene.sheet, scene.goal.options, state) ?? false)
         : scene.options.answer !== undefined &&
           chosenOption(scene.options, state) === scene.options.answer.id,

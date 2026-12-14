@@ -1,0 +1,47 @@
+{
+  "description": "Ключ of the lesson of rules, its second step: the key's one scene, \"The first box adds 5, the second takes away 3, and 12 came out\", with the goal the step gives of its own, the middle tile, empty, whose number the chain tells, 15. 9, 20 and 10 on the middle tile meet it not, 15 does; 10 put on the tile in too, as a child may, stays beside it until 10 put there again takes it off, the lesson's panel having no undo of the widget's; 15 chosen with nothing on the middle tile meets it, as the tile asked is met.",
+  "scene": {
+    "chain": { "ops": ["+5", "-3"], "tiles": ["?", null, 12] },
+    "turned": [null, null],
+    "box": [9, 10, 15, 20, "+3", "-3", "-5"],
+    "goal": { "tile": "tile-2" }
+  },
+  "seed": "0",
+  "start": { "state": { "filled": {}, "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "fill": { "at": "tile-2", "card": 9 } },
+        "state": { "filled": { "tile-2": 9 }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "fill": { "at": "tile-2", "card": 20 } },
+        "state": { "filled": { "tile-2": 20 }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "fill": { "at": "tile-2", "card": 10 } },
+        "state": { "filled": { "tile-2": 10 }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "fill": { "at": "tile-2", "card": 15 } },
+        "state": { "filled": { "tile-2": 15 }, "chosen": null },
+        "goal": true
+      },
+      {
+        "move": { "fill": { "at": "tile-1", "card": 10 } },
+        "state": { "filled": { "tile-1": 10, "tile-2": 15 }, "chosen": null },
+        "goal": true
+      },
+      {
+        "move": { "fill": { "at": "tile-1", "card": 10 } },
+        "state": { "filled": { "tile-2": 15 }, "chosen": null },
+        "goal": true
+      }
+    ],
+    [{ "move": { "choose": 15 }, "state": { "filled": {}, "chosen": 15 }, "goal": true }]
+  ],
+  "proof": { "key": 15, "asks": "value", "witness": { "tiles": [10, 15, 12], "ops": [5, -3] } }
+}

@@ -2,8 +2,9 @@
 // place to fill or card of Pip's box is a tap there, and what it plays depends on the place chosen.
 // A tap on a place to fill — a tile left empty or asked, the box asked, an empty turned box —
 // chooses it, and on the place chosen lets it go; a tap on a card, with a place chosen, puts the card
-// there, the move fill, where the place takes it, and else plays nothing and says what the place
-// takes; with none, it chooses the card, the move choose. A given tile or box takes no tap: it is the
+// there, the move fill, where the place takes it — the card the place holds already, tapped again,
+// takes it off, the fill's own rule, which a lesson's words teach —, and else plays nothing and
+// says what the place takes; with none, it chooses the card, the move choose. A given tile or box takes no tap: it is the
 // pen's to mark, and so is a place no card of the box fits. A fork's supposition is no tap. The
 // arrows move a cursor along the targets, in order, and Enter or Space taps there. Nothing here
 // names the DOM.
@@ -26,7 +27,9 @@ export const takes = (place: Place, card: Card): boolean =>
 
 /**
  * What a tap may land on, in the keys' order: the places to fill that a card of the box fits, along
- * the chain and then the turned machine, then the cards of the box.
+ * the chain and then the turned machine, then the cards of the box; a turned box or a card the
+ * lesson's step hides, which the layout does not lay, is none, nor a place that only a hidden card
+ * fits.
  */
 export function targets(scene: Scene, l: Layout): readonly Target[] {
   if (scene.mode !== "chain") return [];
@@ -34,7 +37,7 @@ export function targets(scene: Scene, l: Layout): readonly Target[] {
   return [
     ...scene.places.flatMap((place) => {
       const box = boxes.get(place.part);
-      return box !== undefined && scene.box.some((card) => takes(place, card))
+      return box !== undefined && l.cards.some((c) => takes(place, c.card))
         ? [{ id: place.part, box, place }]
         : [];
     }),

@@ -1,11 +1,12 @@
 {
-  "description": "Ключ of the lesson of rules, steps 1 to 3, \"The first box adds 5, the second takes away 3, and 12 came out. What number went in?\": the number cards 9, 10, 12, 15 and 20. Step 2 fills the middle tile, 9 and 12 the traps, then 15; step 3 chooses 10, which meets the goal, where 20 and 15 do not; 10 put on the tile in meets it too, and a number on the tile out, given, an operation the box lacks and a part of no tile are refused.",
+  "description": "Ключ of the lesson of rules, one scene for its four steps, \"The first box adds 5, the second takes away 3, and 12 came out. What number went in?\": the machine turned round under the chain, the number cards 9, 10, 15 and 20 and the operation cards +3, -3 and -5, the step's view hiding the turned boxes and the operations on steps 1 to 3. Step 2 fills the middle tile, 9, 20 and 10 the wrong ones, then 15; step 3 chooses 10, which meets the goal, where 20 and 15 do not; step 4 fills the turned boxes from the 15 put, which lets the 10 chosen go: \"-3\" under \"-3\", the swapped pair, then \"-5\" and \"+3\", the state the step expects. A card chosen before a place is let go by the fill; 10 put on the tile in meets the goal too; a number on a turned box, an operation on a tile, a card the box lacks, the tile out, given, and a part of no tile are refused.",
   "scene": {
     "chain": {
       "ops": ["+5", "-3"],
       "tiles": ["?", null, 12]
     },
-    "box": [9, 10, 12, 15, 20],
+    "turned": [null, null],
+    "box": [9, 10, 15, 20, "+3", "-3", "-5"],
     "goal": {
       "tile": "tile-1"
     }
@@ -39,12 +40,27 @@
         "move": {
           "fill": {
             "at": "tile-2",
-            "card": 12
+            "card": 20
           }
         },
         "state": {
           "filled": {
-            "tile-2": 12
+            "tile-2": 20
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 10
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 10
           },
           "chosen": null
         },
@@ -100,9 +116,118 @@
           "chosen": 10
         },
         "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "-3"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 15,
+            "turn-op-2": "-3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "+3"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 15,
+            "turn-op-1": "+3",
+            "turn-op-2": "-3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "-5"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 15,
+            "turn-op-1": "+3",
+            "turn-op-2": "-5"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "-5"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 15,
+            "turn-op-1": "-5",
+            "turn-op-2": "-5"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+3"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 15,
+            "turn-op-1": "-5",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": false
       }
     ],
     [
+      {
+        "move": {
+          "choose": 20
+        },
+        "state": {
+          "filled": {},
+          "chosen": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 15
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 15
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
       {
         "move": {
           "fill": {
@@ -112,11 +237,48 @@
         },
         "state": {
           "filled": {
-            "tile-1": 10
+            "tile-1": 10,
+            "tile-2": 15
           },
           "chosen": null
         },
         "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": 15
+          }
+        },
+        "refused": "wrong-card"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": "+3"
+          }
+        },
+        "refused": "wrong-card"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+5"
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 12
+          }
+        },
+        "refused": "not-in-box"
       },
       {
         "move": {
@@ -126,15 +288,6 @@
           }
         },
         "refused": "given"
-      },
-      {
-        "move": {
-          "fill": {
-            "at": "tile-2",
-            "card": "+3"
-          }
-        },
-        "refused": "not-in-box"
       },
       {
         "move": {

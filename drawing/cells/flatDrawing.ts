@@ -30,21 +30,23 @@ import {
   cardTransform,
   lieIn,
 } from "./flatCard.js";
+import { belowFloor } from "./flatFigure.js";
 import {
   fills,
   flatMarks,
   markBox,
   piecesAt,
+  refusesTap,
   type Target,
   tapOn,
   targets,
   writes,
 } from "./flatGesture.js";
-import { HELD_NONE, type Held } from "./flatPieces.js";
+import { HELD_NONE, type Held, refusalOn } from "./flatPieces.js";
 import { type FlatShowing, joined, shownFigures, shownLines } from "./flatShowing.js";
 import { arrowPart } from "./flatStrip.js";
 import { layerKeeper, type Showings, type Shown } from "./showing.js";
-import { flatPanelSaid, flatTapSaid, flatWords } from "./text.js";
+import { flatPanelSaid, flatTapRefused, flatTapSaid, flatWords } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
@@ -98,6 +100,12 @@ export class FlatDrawing
     this.#names = false;
     this.owed = true;
     super.clear();
+  }
+
+  // A board of pieces, a walker and a strip keep a line under the panel for why a tap is refused.
+  protected override refuses(scene: Scene): boolean {
+    const l = this.layout;
+    return l !== undefined && refusesTap(scene, l);
   }
 
   // The solver's lines lie under the sheet and the strip, so none moves a cell or an arrow.
@@ -160,21 +168,39 @@ export class FlatDrawing
         ? undefined
         : { arrow: next.arrow, blank, piece: slot };
     if (next.said === "turned" || next.said === "piece") this.owed = true;
-    const taken = next.move === undefined ? undefined : this.surface.play(next.move);
-    const refused = taken === undefined || taken.ok ? undefined : taken.reason;
+    // A step back past the way the lesson's step laid is refused here: the tutor's handle is not.
+    const lesson = view.lesson;
+    const laid =
+      lesson?.option === undefined
+        ? lesson?.position
+        : (lesson.fork.find((f) => f.option === lesson.option)?.state ?? lesson.position);
+    const floored = next.move !== undefined && belowFloor(view.scene, view.state, laid, next.move);
+    const taken =
+      next.move === undefined
+        ? undefined
+        : floored
+          ? { ok: false as const, reason: "trail-start" }
+          : this.surface.play(next.move);
+    const refused =
+      taken === undefined || taken.ok ? undefined : refusalOn(view.scene, taken.reason);
     const chosen =
       next.about ?? next.blank ?? (next.arrow === null ? undefined : arrowPart(next.arrow));
     const part = this.shown(view, l).find((p) => p.id === chosen);
     const piece = l.pieces?.slots.find((slot) => slot.piece.part === next.about)?.piece;
-    this.say(
-      flatTapSaid(
-        next,
-        piece === undefined ? (part?.label ?? "") : cursorSaid(part),
-        refused,
-        this.lang,
-        (piece?.ways.length ?? 0) > 1,
-      ),
+    const words = flatTapSaid(
+      next,
+      piece === undefined ? (part?.label ?? "") : cursorSaid(part),
+      refused,
+      this.lang,
+      (piece?.ways.length ?? 0) > 1,
     );
+    // A refusal stands on the line under the panel until the next state or tap; any other words
+    // are the screen reader's alone, and take the refusal before them away.
+    if (flatTapRefused(next, refused)) this.refuse(words);
+    else {
+      this.refuse("");
+      this.say(words);
+    }
     this.lay();
   }
 
@@ -222,6 +248,8 @@ export class FlatDrawing
         ...l.figures.slice(0, l.ground).map((drawn) => this.figure(drawn)),
         ...shown.tints.map((drawn) => this.figure(drawn)),
         ...l.figures.slice(l.ground).map((drawn) => this.figure(drawn)),
+        // Pip's way lies on the cells and the walls, under the things it passes.
+        ...over.way.map((drawn) => this.figure(drawn)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         ...(box === null ? [] : [this.caption("flat-caption", box.caption, w.box)]),
         // A mark on the sheet lies under what the state lays, so no ring hides Pip's finger or a

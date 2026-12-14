@@ -1,16 +1,17 @@
 // The kind expr: a number machine, a chain of tiles and boxes from the left, each box adding or
 // taking away a number. A learner puts a card of Pip's box on a place the scene leaves to fill — a
 // number on a tile, an operation on a box asked or on a box of the machine turned round —, fill,
-// and chooses a card with no place chosen, choose; where the scene names the supposition, a fork's
-// option lays a number in the tile in and runs it through the boxes, suppose, which no tap makes
-// and the next move clears. A goal asks the number of the tile asked or what the box asked does,
-// read off the scene with no search, a state meeting it where that place holds the answer or, with
-// nothing put there, its card is chosen; or the turned machine or every empty tile filled, its key
-// the fewest moves. The state graph is every way of filling the places, with the card chosen and
-// the number supposed, which the search core lays and holds within the kind's limits, so that a
-// hint leads to the answer from wherever the learner is. A scene of rule cards, whose rows a
-// learner writes with put, and one of a walk, whose walker hops along its arrows, are the kind's
-// too, by rules.ts and walk.ts.
+// which lets the card chosen go and takes off a card put there again, and chooses a card with no
+// place chosen, choose; where the scene names the supposition, a fork's option lays a number in the
+// tile in and runs it through the boxes, suppose, which no tap makes and the next move clears. A
+// goal asks the number of a tile left to fill, asked or empty, or what the box asked does, read off
+// the scene with no search, a state meeting it where that place holds the answer or, with nothing
+// put there, its card is chosen; or the turned machine or every empty tile filled, its key the
+// fewest moves. The state graph is every way of filling the places, with the card chosen and the
+// number supposed, which the search core lays and holds within the kind's limits, so that a hint
+// leads to the answer from wherever the learner is. A scene of rule cards, whose rows a learner
+// writes with put, and one of a walk, whose walker hops along its arrows, are the kind's too, by
+// rules.ts and walk.ts.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
 import {
@@ -147,8 +148,14 @@ function fill(scene: Scene, state: State, value: unknown): Played<State> {
   if (place === undefined) return refuse(isGiven(scene, at) ? "given" : "no-place");
   if (!scene.box.includes(card)) return refuse("not-in-box");
   if (!fits(place, card)) return refuse("wrong-card");
-  const filled = new Map(filledOf(scene, state)).set(at, card);
-  return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state), null) };
+  // A fill lets the card chosen go: else a learner who tapped a card before the place would hold it
+  // still, and a state that a lesson compares whole would differ from the one it expects. The card
+  // the place holds already comes off: a lesson's panel has no undo of the widget's, and a tile
+  // filled where the step asks none would else stay filled.
+  const filled = new Map(filledOf(scene, state));
+  if (filled.get(at) === card) filled.delete(at);
+  else filled.set(at, card);
+  return { ok: true, state: stateOf(scene, filled, null, null) };
 }
 
 /** Whether a part names a tile or a box of the scene that is no place to fill: one it gives. */
@@ -175,17 +182,16 @@ function suppose(scene: Scene, state: State, value: unknown): Played<State> {
 }
 
 /**
- * The moves of a chain to try: each place with each card it takes but the one there; each number
- * supposed but the one there.
+ * The moves of a chain to try: each place with each card it takes, the one there taking it off; each
+ * number supposed but the one there.
  */
 function chainMoves(scene: ChainScene, state: State): { fills: Move[]; supposes: Move[] } {
-  const filled = filledOf(scene, state);
   const supposed = supposedOf(scene, state);
   const numbers = Array.from({ length: maxNumber - minNumber + 1 }, (_, i) => minNumber + i);
   return {
     fills: scene.places.flatMap((place) =>
       scene.box
-        .filter((card) => fits(place, card) && filled.get(place.part) !== card)
+        .filter((card) => fits(place, card))
         .map((card) => ({ fill: { at: place.part, card } })),
     ),
     supposes: scene.suppose
@@ -234,11 +240,11 @@ function chainAsks(scene: ChainScene): Ask<State> {
  * a move of another scene's — a fill, a supposition, a put or a hop where the scene has none —,
  * op-not-in-scene. A fill refuses a part of no tile or box of the scene, no-place, and one the
  * scene gives, given; a card the box lacks, not-in-box; and a number on a box or an operation on a
- * tile, wrong-card. A choice refuses a card the box lacks, not-in-box, and lets the card chosen go
- * when chosen again. A supposition refuses a number past 0 to 20, not-a-number; the same number
- * again leaves the state, and any other move clears it. A put refuses a thing the box lacks,
- * not-in-box, and any thing once every row is written whole, written; a hop past the most hops,
- * too-far.
+ * tile, wrong-card; it lets the card chosen go. A choice refuses a card the box lacks, not-in-box,
+ * and lets the card chosen go when chosen again. A supposition refuses a number past 0 to 20,
+ * not-a-number; the same number again leaves the state, and any other move clears it. A put
+ * refuses a thing the box lacks, not-in-box, and any thing once every row is written whole,
+ * written; a hop past the most hops, too-far.
  */
 export function exprKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -285,8 +291,8 @@ export function exprKind(limit: number, workLimit: number): Kind<Scene, State, M
       return refuse("not-a-move");
     },
 
-    // Of a chain, each place in order with each card of the box it takes but the one there, and
-    // each number supposed but the one there; of rule cards, the thing the cards put next; of a
+    // Of a chain, each place in order with each card of the box it takes, the one there taking it
+    // off, and each number supposed but the one there; of rule cards, the thing the cards put next; of a
     // walk, a hop; then each card or thing of the box chosen.
     moves(scene: Scene, state: State): readonly Move[] {
       const chosen: Move[] = scene.choices.map((card) => ({ choose: card }));

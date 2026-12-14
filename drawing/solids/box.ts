@@ -2,18 +2,28 @@
 // line of cells split by hairlines, each cell a thing's target — a picture from a side or from
 // above drawn as a view given at a small square, a side by its words, a building in depth at a
 // small cube with an arrow at its front where the task's picture marks one, a card by its number.
-// The cells are the brief's: up to three things at the larger size, four or more at the smaller,
-// number cards lower; narrower where the line would pass the panel. Nothing here names the DOM.
+// A picture and a building whose ID is one letter have the letter upper-cased in their cell's top
+// left corner, as the answers and Pip name them, and are drawn clear of it, smaller where they
+// would reach it. The cells are the brief's: up to three things at the larger size, four or more
+// at the smaller, number cards lower; narrower where the line would pass the panel. Nothing here
+// names the DOM.
 
 import type { Scene, Thing } from "../../kinds/solids/scene.js";
 import { boxPart } from "../../kinds/solids/scene.js";
-import { LEADING, wrap } from "../cards/picture.js";
+import { LEADING, reckon, wrap } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
 import { layBuilding } from "./building.js";
 import { layGrid, type Squares, sideSquares, topSquares } from "./grid.js";
 import type { Cell, Sizes } from "./sizes.js";
-import { boxLabel, buildingLabel, columnsLabel, type Language, topLabel } from "./text.js";
+import {
+  boxLabel,
+  buildingLabel,
+  columnsLabel,
+  type Language,
+  lettered,
+  topLabel,
+} from "./text.js";
 
 /** The width of a hairline between two cells, and how far it keeps from the cells' top and bottom. */
 export const HAIR = 1;
@@ -26,6 +36,8 @@ export interface LaidThing {
   readonly label: string;
   readonly box: Box;
   readonly figures: readonly Drawn[];
+  /** Round its letter, where it has one. */
+  readonly letter: Box | null;
 }
 
 export interface LaidBox {
@@ -50,10 +62,49 @@ export function cellOf(box: readonly Thing[], s: Sizes): Cell {
 const sideWords = (scene: Scene, thing: Thing & { side: string; label: string | null }) =>
   thing.label ?? scene.words[thing.side as keyof Scene["words"]] ?? thing.side;
 
-/** A picture's squares drawn as large as fit the cell, at most the box's square. */
-function picture(squares: Squares, cell: Box, s: Sizes): Drawn[] {
-  const room = { width: cell.width - 2 * s.pad, height: cell.height - 2 * s.pad };
-  const side = Math.min(s.boxSquare, room.width / squares.columns, room.height / squares.levels);
+/** The letter of a thing: its ID upper-cased, for a picture or a building whose ID is one letter. */
+export function letterOf(thing: Thing): string | null {
+  if ("number" in thing || "side" in thing) return null;
+  return /^[a-z]$/.test(thing.id) ? thing.id.toUpperCase() : null;
+}
+
+/** The box round a letter in its cell's top left corner, as wide as its type is reckoned. */
+export function letterBox(letter: string, cell: Box, s: Pick<Sizes, "letter">): Box {
+  const { size, x, y } = s.letter;
+  const width = reckon(letter) * size;
+  return { x: cell.x + x - width / 2, y: cell.y + y - size / 2, width, height: size };
+}
+
+/**
+ * How large a figure is drawn centred in a cell, by its size at a scale of 1: as large as fits
+ * within the cell's room, at most `most`; where it would reach the letter, smaller, so that it
+ * starts right of the letter or under it, whichever leaves it larger.
+ */
+export function fitted(
+  unit: { readonly width: number; readonly height: number },
+  most: number,
+  cell: Box,
+  pad: number,
+  letter: Box | null,
+): number {
+  const room = (width: number, height: number) =>
+    Math.max(0, Math.min(width / unit.width, height / unit.height));
+  const k = Math.min(most, room(cell.width - 2 * pad, cell.height - 2 * pad));
+  if (letter === null) return k;
+  const x = cell.x + (cell.width - k * unit.width) / 2;
+  const y = cell.y + (cell.height - k * unit.height) / 2;
+  const right = letter.x + letter.width;
+  const bottom = letter.y + letter.height;
+  if (x >= right || y >= bottom) return k;
+  const past = room(cell.width - 2 * (right - cell.x), cell.height - 2 * pad);
+  const under = room(cell.width - 2 * pad, cell.height - 2 * (bottom - cell.y));
+  return Math.min(k, Math.max(past, under));
+}
+
+/** A picture's squares drawn as large as fit the cell, at most the box's square, clear of its letter. */
+function picture(squares: Squares, cell: Box, s: Sizes, letter: Box | null): Drawn[] {
+  const unit = { width: squares.columns, height: squares.levels };
+  const side = fitted(unit, s.boxSquare, cell, s.pad, letter);
   const width = squares.columns * side;
   const height = squares.levels * side;
   const at = { x: cell.x + (cell.width - width) / 2, y: cell.y + (cell.height - height) / 2 };
@@ -62,14 +113,41 @@ function picture(squares: Squares, cell: Box, s: Sizes): Drawn[] {
 
 /** A thing drawn in its cell, with its label in the interface language. */
 function thingIn(scene: Scene, thing: Thing, cell: Box, s: Sizes, lang: Language) {
+  const letter = letterOf(thing);
+  const corner = letter === null ? null : letterBox(letter, cell, s);
+  const drawn = ownIn(scene, thing, cell, s, lang, corner);
+  if (letter === null || corner === null) return { ...drawn, letter: null };
+  const { size } = s.letter;
+  return {
+    label: lettered(letter, drawn.label),
+    figures: [
+      ...drawn.figures,
+      words("box-letter", corner.x + corner.width / 2, corner.y + size / 2, size, letter),
+    ],
+    letter: corner,
+  };
+}
+
+/** What a thing draws of its own in its cell, clear of its letter's box where it has one. */
+function ownIn(
+  scene: Scene,
+  thing: Thing,
+  cell: Box,
+  s: Sizes,
+  lang: Language,
+  letter: Box | null,
+): { readonly label: string; readonly figures: readonly Drawn[] } {
   if ("shows" in thing) {
     return {
       label: columnsLabel(thing.shows, lang),
-      figures: picture(sideSquares(thing.shows), cell, s),
+      figures: picture(sideSquares(thing.shows), cell, s, letter),
     };
   }
   if ("top" in thing) {
-    return { label: topLabel(thing.top, lang), figures: picture(topSquares(thing.top), cell, s) };
+    return {
+      label: topLabel(thing.top, lang),
+      figures: picture(topSquares(thing.top), cell, s, letter),
+    };
   }
   if ("number" in thing) {
     const inset = s.pad / 2;
@@ -108,17 +186,22 @@ function thingIn(scene: Scene, thing: Thing, cell: Box, s: Sizes, lang: Language
   }
   return {
     label: buildingLabel(thing.rows, thing.front === "left", lang),
-    figures: building(thing, cell, s),
+    figures: building(thing, cell, s, letter),
   };
 }
 
 /**
- * A building of the box in depth, its cube as large as fits the cell, at most the box's cube: an
- * arrow with no word at its front, as the task's pictures mark it; or, where the task says its
- * front is at the left, drawn as seen from its right, its front row the column at the left, and
- * no arrow, as the task draws none.
+ * A building of the box in depth, its cube as large as fits the cell clear of its letter, at most
+ * the box's cube: an arrow with no word at its front, as the task's pictures mark it; or, where
+ * the task says its front is at the left, drawn as seen from its right, its front row the column
+ * at the left, and no arrow, as the task draws none.
  */
-function building(thing: Thing & { rows: readonly (readonly number[])[] }, cell: Box, s: Sizes) {
+function building(
+  thing: Thing & { rows: readonly (readonly number[])[] },
+  cell: Box,
+  s: Sizes,
+  letter: Box | null,
+) {
   const front = "front" in thing && thing.front === "left";
   const options = (cube: number) => ({
     cube,
@@ -139,8 +222,7 @@ function building(thing: Thing & { rows: readonly (readonly number[])[] }, cell:
     small: true,
   });
   const unit = layBuilding(thing.rows, options(1), { x: 0, y: 0 }).box;
-  const room = { width: cell.width - 2 * s.pad, height: cell.height - 2 * s.pad };
-  const cube = Math.min(s.boxCube, room.width / unit.width, room.height / unit.height);
+  const cube = fitted(unit, s.boxCube, cell, s.pad, letter);
   const size = layBuilding(thing.rows, options(cube), { x: 0, y: 0 }).box;
   const at: Point = {
     x: cell.x + (cell.width - size.width) / 2,
@@ -180,6 +262,7 @@ export function layBox(
       label: drawn.label,
       box,
       figures: drawn.figures,
+      letter: drawn.letter,
     };
   });
   return {

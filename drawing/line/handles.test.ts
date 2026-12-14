@@ -32,9 +32,10 @@ import {
   type Vector,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import type { Shown } from "../solver.ts";
 import { lineHandles } from "./handles.ts";
-import { layout } from "./layout.ts";
+import { firstPlaces, layout } from "./layout.ts";
 import { picture, stageParts } from "./picture.ts";
 import type { Copy } from "./rule.ts";
 import { isDrawn, UNDRAWN } from "./sample.ts";
@@ -65,8 +66,9 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   settings(_settings: Settings): void {}
   parts(): readonly DrawnPart[] {
     const view = this.view as View<Scene, State, Move>;
-    const shown = picture(view.scene, view.state);
-    return stageParts(shown, layout(view.scene.line, 640), "en").map((part) => ({
+    const shown = picture(view.scene, view.state, hiddenOf(view));
+    const laid = firstPlaces(layout(view.scene.line, 640), shown.line.places);
+    return stageParts(shown, laid, "en").map((part) => ({
       id: part.id,
       label: part.label,
       box: part.box,
@@ -531,5 +533,55 @@ describe("the handles of line through the shell", () => {
     expect(await widget.call("post", { at: 1 }, 0)).toMatchObject({ outcome: "done" });
     expect(await widget.call("show_distance", {}, 1)).toMatchObject({ outcome: "done" });
     expect(widget.stand().solved[0]?.answers.distance).toBe(5);
+  });
+
+  test("refuses a fill on a place the step hides, and a call that names a part it hides", async () => {
+    const key = sceneOf("patterns-key-notebook");
+    const widget = await opened({
+      mode: "child",
+      segment: {
+        scenes: { key },
+        steps: [
+          { scene: "key", moves: [], hidden: ["10", "11", "12", "letters"] },
+          { scene: "key", moves: [] },
+        ],
+      },
+    });
+    for (const [handle, args] of [
+      ["fill", { at: 11, thing: "red" }],
+      ["highlight", { parts: ["letters"] }],
+      ["highlight", { parts: ["10-11"] }],
+    ] as const) {
+      expect(await widget.call(handle, args, 0), handle).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
+    // A place shown fills, and one off the line is the kind's refusal, as with nothing hidden.
+    expect(await widget.call("fill", { at: 9, thing: "blue" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { filled: { "9": "blue" } },
+    });
+    expect(await widget.call("fill", { at: 13, thing: "blue" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "no-place",
+    });
+  });
+
+  test("leaves a fill on a scene that plays none to the kind's refusal, whatever the step hides", async () => {
+    const riddle = sceneOf("patterns-riddle");
+    const hiding = await opened({
+      mode: "grown_up",
+      segment: { scenes: { riddle }, steps: [{ scene: "riddle", moves: [], hidden: ["8"] }] },
+    });
+    const plain = await opened({ scene: riddle, mode: "grown_up" });
+    const asked = { at: 8, thing: "blue" };
+    const refused = (await plain.call("fill", asked, 0)) as { reason?: string };
+    expect(refused).toMatchObject({ outcome: "refused" });
+    expect(refused.reason).not.toBe("bad-arguments");
+    expect(await hiding.call("fill", asked, 0)).toMatchObject({
+      outcome: "refused",
+      reason: refused.reason,
+    });
   });
 });

@@ -6,8 +6,9 @@
 // answer. The kind has no handle of the class show of its own: the shell's highlight shows a part.
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
-import type { Handle } from "../../shell/widget.js";
-import { moveHandle, sceneHandle, specIn } from "../handles.js";
+import { isRows, placePart } from "../../kinds/balance/parts.js";
+import type { Hand, Handle } from "../../shell/widget.js";
+import { moveHandle, specIn } from "../handles.js";
 import { answerShown, type Showing, type Showings, stepsShown, valuesShown } from "./answer.js";
 
 /** A handle of balance, which acts with a panel that lays the solver's showings. */
@@ -16,9 +17,50 @@ export type BalanceHandle = Handle<Scene, State, Move, Showings>;
 /** The handle of a name, as the file of balance's handles lists it. */
 export const spec = specIn("balance", file);
 
-/** A showing's handle: what it lays, read off the scene, or why it is refused. */
-const showing = (name: string, of: (scene: Scene) => Showing | string): BalanceHandle =>
-  sceneHandle(spec(name), of);
+/**
+ * Whether the lesson's step hides the row of the chain: the scene lays one on balances, and the
+ * widget's parts, once laid, name no place of it. Parts not laid yet leave it shown.
+ */
+const rowHidden = (hand: Hand<Scene, State, Move, Showings>): boolean =>
+  hand.scene.places > 0 &&
+  !isRows(hand.scene) &&
+  hand.parts.length > 0 &&
+  !hand.parts.includes(placePart(1));
+
+/**
+ * A showing's handle: what it lays, read off the scene, or why it is refused. While the step hides
+ * the row, what lies on the row is no part of the widget, so the showing lays none of it, and an
+ * answer that is the chain alone, with nothing else to lay, is refused `row-hidden`.
+ */
+const showing = (name: string, of: (scene: Scene) => Showing | string): BalanceHandle => ({
+  ...spec(name),
+  run(_args, hand) {
+    const laid = of(hand.scene);
+    if (typeof laid === "string") return { ok: false, reason: laid };
+    if (!rowHidden(hand) || laid.row.length === 0) {
+      hand.drawing.shows(laid, hand.version);
+      return { ok: true };
+    }
+    if (laid.pans.length === 0 && laid.options.length === 0) {
+      return { ok: false, reason: "row-hidden" };
+    }
+    hand.drawing.shows({ ...laid, row: [] }, hand.version);
+    return { ok: true };
+  },
+});
+
+/**
+ * Puts a thing on a place of the row, as the learner's two taps do; refused as `bad-arguments`
+ * while the lesson's step hides the row, whose places are none of the widget's parts.
+ */
+const order: BalanceHandle = {
+  ...spec("order"),
+  run(args, hand) {
+    if (rowHidden(hand)) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play({ order: { at: args.at as number, thing: args.thing as string } });
+    return taken.ok ? { ok: true } : taken;
+  },
+};
 
 /** The handles of balance beside the shell's, in the order of their file. */
 export const balanceHandles: readonly BalanceHandle[] = [
@@ -28,9 +70,7 @@ export const balanceHandles: readonly BalanceHandle[] = [
       ? { choose: args.option as string }
       : { choose: args.number as number },
   ),
-  moveHandle(spec("order"), (args) => ({
-    order: { at: args.at as number, thing: args.thing as string },
-  })),
+  order,
   moveHandle(spec("swap"), (args) => ({
     swap: { shape: args.shape as string, number: args.number as number },
   })),

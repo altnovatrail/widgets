@@ -1,14 +1,14 @@
 // What a touch means on the panel of expr: the targets in the keys' order — the places to fill a
 // card of the box fits, then the cards —; a tap on a place that chooses it and lets it go, a card
 // that fills the place chosen or says what it takes, a card chosen with no place; a touch that
-// starts and ends on the same target; the cursor's steps; and what the panel says after a tap.
+// starts and ends on the same target; the cursor's steps; and what the panel says after a tap. A
+// turned box or a card a lesson's step hides is no target.
 import { describe, expect, test } from "vitest";
 import { expr } from "../../kinds/expr/index.ts";
 import type { Scene } from "../../kinds/expr/kind.ts";
 import cases from "../../kinds/expr/vectors/expr-cases.json" with { type: "json" };
 import fork from "../../kinds/expr/vectors/expr-lesson-fork.json" with { type: "json" };
 import key from "../../kinds/expr/vectors/expr-lesson-key.json" with { type: "json" };
-import turned from "../../kinds/expr/vectors/expr-lesson-key-turned.json" with { type: "json" };
 import type { Box } from "../frame.ts";
 import { hit, type Target, tap, tapOn, targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
@@ -32,22 +32,41 @@ describe("the targets", () => {
     expect(targets(k, layout(k, 298)).map((t) => t.id)).toEqual([
       "tile-1",
       "tile-2",
+      "turn-op-1",
+      "turn-op-2",
       "box-9",
       "box-10",
-      "box-12",
+      "box-15",
+      "box-20",
+      "box-add-3",
+      "box-take-3",
+      "box-take-5",
+    ]);
+  });
+
+  test("leave out what a lesson's step hides, and a place only a hidden card fits", () => {
+    const k = read(key.scene);
+    const ops = ["box-add-3", "box-take-3", "box-take-5"];
+    // Steps 1 to 3 of the key: the turned boxes and the operations hidden.
+    const first = layout(k, 298, ["turn-op-1", "turn-op-2", ...ops]);
+    expect(targets(k, first).map((t) => t.id)).toEqual([
+      "tile-1",
+      "tile-2",
+      "box-9",
+      "box-10",
       "box-15",
       "box-20",
     ]);
-    // Step 4's box holds operations alone, so the tile asked takes no tap there.
-    const t = read(turned.scene);
-    expect(targets(t, layout(t, 298)).map((x) => x.id)).toEqual([
-      "turn-op-1",
-      "turn-op-2",
-      "box-add-3",
-      "box-take-3",
-      "box-add-5",
-      "box-take-5",
+    // The turned boxes shown with every operation hidden take no tap: no card shown fits them.
+    expect(targets(k, layout(k, 298, ops)).map((t) => t.id)).toEqual([
+      "tile-1",
+      "tile-2",
+      "box-9",
+      "box-10",
+      "box-15",
+      "box-20",
     ]);
+    expect(targets(k, layout(k, 298, ["box-take-3"])).map((t) => t.id)).not.toContain("box-take-3");
   });
 
   test("are none on a fork with no box: its supposition is no tap", () => {
@@ -79,11 +98,8 @@ describe("a tap", () => {
       place: "tile-2",
       said: "number",
     });
-    const t = read(turned.scene);
-    // A number card the box lacks here; a turned box takes an operation.
-    expect(
-      tapOn(t, { id: "box-9", box: { x: 0, y: 0, width: 1, height: 1 }, card: 9 }, "turn-op-1"),
-    ).toEqual({ place: "turn-op-1", said: "op" });
+    // A turned box takes an operation.
+    expect(tapOn(k, target(k, "box-9"), "turn-op-1")).toEqual({ place: "turn-op-1", said: "op" });
   });
 
   test("is a touch that starts and ends on the same target", () => {

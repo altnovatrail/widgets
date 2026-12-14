@@ -1,8 +1,8 @@
 // What the solver's showings of expr lay, read off the chain: the run's numbers on the tiles the
 // scene leaves empty, the machine turned round, the answer of the tile or the box asked, and why
 // each is refused; two showings of one version as one; what a showing writes on the places to fill,
-// the turned machine it lays whole in the row's room where the scene lays none, and the card of
-// Pip's box it marks.
+// the turned machine it lays whole in the row's room where the scene lays none or a lesson's step
+// hides a turned box, and the card of Pip's box it marks.
 import { describe, expect, test } from "vitest";
 import type { Card } from "../../kinds/expr/chain.ts";
 import { expr } from "../../kinds/expr/index.ts";
@@ -10,7 +10,6 @@ import type { Scene } from "../../kinds/expr/kind.ts";
 import cases from "../../kinds/expr/vectors/expr-cases.json" with { type: "json" };
 import fork from "../../kinds/expr/vectors/expr-lesson-fork.json" with { type: "json" };
 import key from "../../kinds/expr/vectors/expr-lesson-key.json" with { type: "json" };
-import turned from "../../kinds/expr/vectors/expr-lesson-key-turned.json" with { type: "json" };
 import limit from "../../kinds/expr/vectors/expr-limit.json" with { type: "json" };
 import given from "../../kinds/expr/vectors/expr-turned-given.json" with { type: "json" };
 import hidden from "../../kinds/expr/vectors/rules-machine-hidden-box.json" with { type: "json" };
@@ -44,8 +43,10 @@ const shown = (of: Showing | string): Showing => {
   if (typeof of === "string") throw new Error(`refused: ${of}`);
   return of;
 };
-const k = read(key.scene);
-const t = read(turned.scene);
+// The key's machine with no turned row, and with it, asked as the key's fourth step asks it.
+const { turned: _, ...chain } = key.scene;
+const k = read(chain);
+const t = read({ ...key.scene, goal: { turned: true } });
 
 describe("the run", () => {
   test("is the number of every tile the scene leaves empty, the tile asked the answer's", () => {
@@ -66,7 +67,9 @@ describe("the run", () => {
 
   test("is refused where no tile is empty, and on rule cards and a walk", () => {
     expect(runShown(read(four.scene))).toBe("no-run");
-    expect(runShown(t)).toBe("no-run");
+    expect(runShown(read({ ...chain, chain: { ops: ["+5", "-3"], tiles: ["?", 15, 12] } }))).toBe(
+      "no-run",
+    );
     expect(runShown(read(cards.scene))).toBe("no-chain");
     expect(runShown(read(mouse.scene))).toBe("no-chain");
   });
@@ -100,6 +103,18 @@ describe("the answer", () => {
     // The fork has no goal, and the key's fourth step asks the turned machine: the "?" is told.
     expect(shown(answerShown(read(fork.scene))).answer).toEqual({ part: "tile-1", card: 11 });
     expect(shown(answerShown(t)).answer).toEqual({ part: "tile-1", card: 10 });
+    // The key's second step names the middle tile, left empty: the answer is its number, there.
+    const m = read({ ...key.scene, goal: { tile: "tile-2" } });
+    expect(shown(answerShown(m)).answer).toEqual({ part: "tile-2", card: 15 });
+    expect(showingMarks(m, shown(answerShown(m)), new Map(), null)).toEqual([
+      { id: "box-15", kind: "answer" },
+    ]);
+    const given = read({
+      chain: { ops: ["+5", "-3"], tiles: [10, null, 12] },
+      box: [9, 15],
+      goal: { tile: "tile-2" },
+    });
+    expect(shown(answerShown(given)).answer).toEqual({ part: "tile-2", card: 15 });
   });
 
   test("is refused where the chain asks no tile and no box, and on rule cards and a walk", () => {
@@ -156,6 +171,17 @@ describe("what a showing lays", () => {
     }
   });
 
+  test("lays the turned machine in the room of each turned box a lesson's step hides", () => {
+    const opposite = shown(turnedShown(t));
+    const texts = (hidden: readonly string[]) =>
+      laidTurned(t, layout(t, 298, hidden), opposite).flatMap((d) =>
+        d.el === "text" ? [d.text] : [],
+      );
+    expect(texts(["turn-op-1", "turn-op-2"])).toEqual(["−5", "+3"]);
+    expect(texts(["turn-op-2"])).toEqual(["+3"]);
+    expect(texts(["box-take-5"])).toEqual([]);
+  });
+
   test("lays no turned machine of its own where the scene lays the turned row, with no showing of it, or on rule cards", () => {
     expect(laidTurned(t, layout(t, 298), shown(turnedShown(t)))).toEqual([]);
     expect(laidTurned(k, layout(k, 298), shown(runShown(k)))).toEqual([]);
@@ -197,5 +223,7 @@ describe("what a showing lays", () => {
     expect(showingMarks(k, all, new Map([["tile-1", 9]]), "tile-1")).toEqual(mark);
     expect(showingMarks(k, all, new Map(), "tile-1")).toEqual(mark);
     expect(showingMarks(k, all, new Map(), "tile-2")).toEqual([]);
+    // With the answer on the place asked and that place chosen, its card tapped would take it off.
+    expect(showingMarks(k, all, new Map([["tile-1", 10]]), "tile-1")).toEqual([]);
   });
 });

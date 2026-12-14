@@ -54,7 +54,7 @@ import {
   sidesParts,
   slitFigures,
 } from "./flatCuts.js";
-import { walkerParts, walkerStamps, walkersOf } from "./flatFigure.js";
+import { walkerParts, walkerStamps, walkersOf, wayFigures } from "./flatFigure.js";
 import {
   chosenRow,
   type OptionsLaid,
@@ -380,6 +380,8 @@ export interface FlatShown {
    * the walkers and the holes of the paper opened.
    */
   readonly stamps: readonly Stamp[];
+  /** Pip's way, which lies on the cells under the things. */
+  readonly way: readonly Drawn[];
   /**
    * The paper as it is folded, the slits of the sides cut, the ring of the option chosen, the
    * pieces in their slots and on the board, a part of the sheet laid over another, the ring of a
@@ -407,6 +409,7 @@ export function flatShown(
   const square = squareShown(scene, squareAt(scene, state), l.cells, l.thing, l.device, told);
   return {
     card: l.card === null ? { figures: [], stamps: [] } : cardShown(scene, state, l.cells),
+    way: wayFigures(scene, state, l.cells),
     stamps: [
       ...(strip === undefined ? [] : stripShown(strip.at, strip.laid)),
       ...square.stamps,

@@ -1,7 +1,7 @@
 // The panel of cutting of cells in Chromium, WebKit and Firefox, opened by the test host as the
 // platform's host opens it, played by touch on the parts the widget reports: the bar with its
-// nuts and the four cuts of the key's options under it, a small copy each with its letter, chosen
-// by a tap; step 4 of the key cut by taps to the brief's state — a slit on each side, a side cut
+// nuts and the four cuts of the key's options under it, a small copy each with its letter, which
+// take no tap there and are chosen by a tap where a scene's options take one; step 4 of the key cut by taps to the brief's state — a slit on each side, a side cut
 // already refused in words, the undo's chord, no box and no height changed —; the brief's sizes on
 // a phone's panel; a task for practice seen flat with a sketch, its holes and its five cuts; and a
 // part of the mat laid over another by a lesson's step, faded, the squares that differ ringed.
@@ -21,7 +21,6 @@ import {
   click,
   frameWidth,
   openSegment,
-  POLL,
   type Tab,
   undoKeys,
   viewStep,
@@ -40,7 +39,7 @@ bundleInEngines("cells", (on) => {
     tab = on.tab;
   });
 
-  const { open, parts, stateAt, status } = on;
+  const { open, parts, stateAt } = on;
   const states = async () => (await sentBy(tab)).filter((m) => m.method === "state").length;
   const sizes = async () => (await sentBy(tab)).filter((m) => m.method === "size").length;
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));
@@ -49,7 +48,7 @@ bundleInEngines("cells", (on) => {
     (await stateAt(version)) as { cut?: unknown; option?: unknown };
 
   test(
-    "lays the bar with its nuts, a part for each side, and the four cuts in one line of copies at 28 a cell, each chosen by a tap",
+    "lays the bar with its nuts, a part for each side, and the four cuts in one line of copies at 28 a cell, which take no tap until a scene's options take one",
     slow,
     async () => {
       await open(key());
@@ -75,17 +74,23 @@ bundleInEngines("cells", (on) => {
       const at640 = await parts();
       const [a, d] = [at640.get("option-a") as Box, at640.get("option-d") as Box];
       expect(a.y).toBeCloseTo(d.y);
-      expect(a.width).toBeCloseTo(4 * 28 + 12);
+      expect(a.width).toBeCloseTo(4 * 28 + 16);
+      // The key's copies are pictures the finger follows: a tap on one chooses nothing.
+      await tapOn("option-b");
+      await quiet(tab);
+      expect(await states()).toBe(0);
+      const { options_tap: _, ...tappable } = key() as Record<string, unknown>;
+      await open(tappable);
       await tapOn("option-b");
       expect((await at(1)).option).toBe("b");
-      await frame.locator("rect.flat-chosen").waitFor();
+      await (await widgetFrame(tab)).locator("rect.flat-chosen").waitFor();
       await tapOn("option-b");
       expect((await at(2)).option).toBeNull();
     },
   );
 
   test(
-    "cuts step 4 of the key by taps to the brief's state, a slit on each side, a side cut already refused in words, the undo taking the last back, no box and no height changed",
+    "cuts step 4 of the key by taps to the brief's state, a slit on each side, a side cut taken back by a second tap and the undo cutting it again, no box and no height changed",
     slow,
     async () => {
       await open(key());
@@ -101,19 +106,20 @@ bundleInEngines("cells", (on) => {
       expect((await at(5)).cut).toEqual(["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]);
       expect(await frame.locator("rect.flat-slit").count()).toBe(5);
       await tapOn("h1:3");
-      await expect.poll(status, POLL).toBe("That side is cut already.");
-      expect(await states()).toBe(5);
-      await undoKeys(tab);
       expect((await at(6)).cut).toEqual(["v2:B", "h1:4", "h2:1", "h2:2"]);
       await quiet(tab);
       expect(await frame.locator("rect.flat-slit").count()).toBe(4);
+      await undoKeys(tab);
+      expect((await at(7)).cut).toEqual(["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]);
+      await quiet(tab);
+      expect(await frame.locator("rect.flat-slit").count()).toBe(5);
       expect(await parts()).toEqual(before);
       expect(await sizes()).toBe(asked);
     },
   );
 
   test(
-    "lays the brief's sizes on a phone's panel — cells of 40, the cuts at 20 a cell in two lines of two, 204 wide — and cuts a side there",
+    "lays the brief's sizes on a phone's panel — cells of 40, the cuts at 14 a cell in one line, each 62 by 64, 278 wide — and cuts a side there",
     slow,
     async () => {
       await open(key());
@@ -124,10 +130,10 @@ bundleInEngines("cells", (on) => {
         const [first, last] = [got.get("A1") as Box, got.get("C4") as Box];
         expect(first.width).toBeCloseTo(40);
         expect(last.x + last.width - first.x).toBeCloseTo(160);
-        const [a, b, c] = ["a", "b", "c"].map((id) => got.get(`option-${id}`) as Box);
-        expect((b?.x ?? 0) + (b?.width ?? 0) - (a?.x ?? 0)).toBeCloseTo(204);
-        expect(c?.x).toBeCloseTo(a?.x ?? 0);
-        expect(c?.y).toBeGreaterThan((a?.y ?? 0) + (a?.height ?? 0));
+        const [a, d] = ["a", "d"].map((id) => got.get(`option-${id}`) as Box);
+        expect((d?.x ?? 0) + (d?.width ?? 0) - (a?.x ?? 0)).toBeCloseTo(278);
+        expect(d?.y).toBeCloseTo(a?.y ?? 0);
+        expect([a?.width, a?.height]).toEqual([62, 64]);
         const side = got.get("v2:B") as Box;
         expect(Math.min(side.width, side.height)).toBeGreaterThanOrEqual(24);
         await tapOn("v2:B");

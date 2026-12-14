@@ -241,6 +241,25 @@ describe("the row of the chain", () => {
     expect(none.options.map((o) => o.box)).toEqual(laid.options.map((o) => o.box));
     expect(none.height).toBeLessThan(laid.height);
   });
+
+  test("hidden by a step that names a place or a gap of it, keeps its room and moves nothing", () => {
+    const key = named("balance-lesson-key");
+    for (const width of [SHEET, PAGE_WIDTH, 1024]) {
+      const laid = layout(key, width, "en");
+      const all = new Map(panelParts(key, laid, "en").map((p) => [p.id, p.box]));
+      for (const id of ["order-1", "order-3", "order-1-2"]) {
+        const hidden = layout(key, width, "en", [id]);
+        expect(hidden.row, id).toBeNull();
+        expect(hidden.height).toBe(laid.height);
+        expect(hidden.figures.filter((f) => f.look === "sign" || f.look === "place")).toEqual([]);
+        const shown = panelParts(key, hidden, "en");
+        expect(shown.some((p) => p.id.startsWith("order-"))).toBe(false);
+        for (const part of shown) expect(part.box, part.id).toEqual(all.get(part.id));
+      }
+      // A part the row does not have, or of another kind, hides nothing.
+      expect(layout(key, width, "en", ["order-4", "b1", "order-3-4"]).row).toEqual(laid.row);
+    }
+  });
 });
 
 describe("the parts", () => {

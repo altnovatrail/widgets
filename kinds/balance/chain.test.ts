@@ -144,10 +144,28 @@ describe("the row of the chain", () => {
     expect(balance.asks?.(scene)).toEqual({ key: "fewest" });
   });
 
-  test("lays every state of the lesson's row, each option chosen beside it, within the limit", () => {
+  test("chooses no option, so a right row is one state whatever was tapped before", () => {
+    const at = { version: 0, seed: "0" };
+    expect(balance.play(scene, balance.start(scene), { choose: "bell" }, at)).toEqual({
+      ok: false,
+      reason: "op-not-in-scene",
+    });
+    expect(balance.moves(scene, balance.start(scene)).some((move) => "choose" in move)).toBe(false);
+    // Beside a goal of an option, as on Сам, the row leaves the choice as it was.
+    const own = read({ ...key, goal: { which: "lightest" } });
+    expect(balance.play(own, balance.start(own), { choose: "bell" }, at)).toEqual({
+      ok: true,
+      state: { chosen: "bell", order: {} },
+    });
+  });
+
+  test("lays every state of the lesson's row within the limit, and of a row beside a choice", () => {
     const graph = stateGraph(balance, key, "0");
-    // Each of three places empty or one of three things, beside none or one of five options.
-    expect(graph.ok && graph.graph.nodes.length).toBe(4 ** 3 * 6);
+    // Each of three places empty or one of three things.
+    expect(graph.ok && graph.graph.nodes.length).toBe(4 ** 3);
+    // Beside a goal of an option, none or one of five options chosen too.
+    const own = stateGraph(balance, { ...key, goal: { which: "lightest" } }, "0");
+    expect(own.ok && own.graph.nodes.length).toBe(4 ** 3 * 6);
     expect(4 ** 3 * 6).toBeLessThan(limit);
   });
 });

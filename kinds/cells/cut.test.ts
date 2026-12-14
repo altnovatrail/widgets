@@ -382,12 +382,36 @@ describe("a sketch", () => {
     const scene = read(sketch);
     const cut = cutting(scene, "h1:3", "h1:4", "v2:B", "h2:1", "h2:2");
     expect(cut).toEqual({ marks: {}, cut: ["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"] });
-    expect(reason(scene, cut, { cut: { side: "v2:B" } })).toBe("cut");
     expect(cells.moves(scene, cells.start(scene))).toEqual([]);
     expect(cells.moves(scene, cut)).toEqual([]);
     // The cut's own graph of 3 by 4 passes the limit; a sketch's is the scene's start alone.
     expect(states({ sheet: bar, operations: { cut: {} } })).toBe("limit");
     expect(states(sketch)).toBe(1);
+  });
+
+  test("takes a side cut back at a second tap on it, where any other cut refuses it", () => {
+    const scene = read(sketch);
+    const cut = cutting(scene, "h1:3", "v2:B", "h2:1");
+    expect(cells.play(scene, cut, { cut: { side: "v2:B" } }, at)).toEqual({
+      ok: true,
+      state: { marks: {}, cut: ["h1:3", "h2:1"] },
+    });
+    expect(cutting(scene, "v2:B", "v2:B")).toEqual(cells.start(scene));
+    const whole = read({ sheet: bar, operations: { cut: {} } });
+    expect(reason(whole, cutting(whole, "v2:B"), { cut: { side: "v2:B" } })).toBe("cut");
+  });
+
+  test("takes back the run a cut there cuts, but never a side the scene starts cut", () => {
+    const line = read({ sheet: bar, operations: { cut: { sketch: true, along: "line" } } });
+    expect(cutting(line, "v1:A")).toEqual({ marks: {}, cut: ["v1:A", "v1:B", "v1:C"] });
+    expect(cutting(line, "v1:A", "v2:B", "v1:B")).toEqual({
+      marks: {},
+      cut: ["v2:A", "v2:B", "v2:C"],
+    });
+    const given = read({ sheet: bar, operations: { cut: { sketch: true, sides: ["v1:A"] } } });
+    const start = cells.start(given);
+    expect(reason(given, start, { cut: { side: "v1:A" } })).toBe("cut");
+    expect(cutting(given, "v2:A", "v2:A")).toEqual(start);
   });
 
   test("is no state of the scene's graph: the solver is given the sheet as the scene starts it", () => {
@@ -477,6 +501,71 @@ describe("a sketch", () => {
     });
     expect(cells.meets(scene, cut)).toBe(false);
     expect(cells.moves(scene, cut)).toEqual(["a", "b", "c"].map((id) => ({ option: id })));
+  });
+
+  test("is cut as an option by the goal cut_as, the sides exactly, told off the state with no search", () => {
+    const option = (id: string, ...sides: string[]) => ({ id, operations: { cut: { sides } } });
+    const options = [
+      option("a", "v2:A", "v2:B", "v2:C"),
+      option("b", "v2:B", "h1:3", "h1:4", "h2:1", "h2:2"),
+    ];
+    const task = { sheet: bar, operations: { cut: { sketch: true } }, options, options_tap: false };
+    const as = { ...task, goal: { cut_as: { option: "b" } } };
+    expect(key(as)).toEqual(["option-b"]);
+    expect(states(as)).toBe(1);
+    const scene = read(as);
+    const b = cutting(scene, "h1:3", "h1:4", "v2:B", "h2:1", "h2:2");
+    expect(cells.meets(scene, b)).toBe(true);
+    // One side short or one past is another cut, as are A's sides.
+    expect(cells.meets(scene, cutting(scene, "h1:3", "h1:4", "v2:B", "h2:1"))).toBe(false);
+    expect(cells.meets(scene, cutting(scene, "h1:3", "h1:4", "v2:B", "h2:1", "h2:2", "v1:A"))).toBe(
+      false,
+    );
+    expect(cells.meets(scene, cutting(scene, "v2:A", "v2:B", "v2:C"))).toBe(false);
+    expect(cells.meets(scene, cells.start(scene))).toBe(false);
+    // Whichever option a tap chose, where the options take one, the cut alone meets it.
+    const tapped = read({ ...as, options_tap: undefined });
+    const chosen = { ...cutting(tapped, "h1:3", "h1:4", "v2:B", "h2:1", "h2:2"), option: "a" };
+    expect(cells.meets(tapped, chosen)).toBe(true);
+    // It names an option of the scene, of a scene that cuts, beside options alone.
+    expect(errors({ ...task, goal: { cut_as: { option: "e" } } })).toEqual([
+      { path: "/goal/cut_as/option", message: "no option of the scene has this ID" },
+    ]);
+    expect(errors({ ...task, goal: { cut_as: { option: "B" } } })).toEqual([
+      { path: "/goal/cut_as/option", message: "an option's ID" },
+    ]);
+    expect(
+      errors({
+        sheet: bar,
+        operations: { cut: { sketch: true } },
+        goal: { cut_as: { option: "b" } },
+      }),
+    ).toEqual([
+      { path: "/goal/cut_as", message: "the goal names a task's option, and the scene gives none" },
+    ]);
+    expect(
+      errors({
+        sheet: bar,
+        operations: {},
+        options: [
+          { id: "a", operations: {} },
+          { id: "b", operations: {} },
+        ],
+        goal: { cut_as: { option: "b" } },
+      }),
+    ).toEqual([
+      {
+        path: "/goal/cut_as",
+        message: "the scene allows no operation cut, so the sheet is never cut",
+      },
+    ]);
+    // The state is the scene's own: options that cut beside a scene that does not are no cut.
+    expect(errors({ ...task, operations: {}, goal: { cut_as: { option: "b" } } })).toEqual([
+      {
+        path: "/goal/cut_as",
+        message: "the scene allows no operation cut, so the sheet is never cut",
+      },
+    ]);
   });
 
   test("is true or left out, and lies on the flat panel", () => {

@@ -255,6 +255,48 @@ describe("the panel's sections", () => {
     }
   });
 
+  test("lay the options of counts on a line of their own under Pip's numbers, and a step that hides them keeps every part shown where it lies, the panel ending under Pip's numbers", () => {
+    const fork = read(
+      JSON.parse(readFileSync(new URL("lesson-count-fork.json", folder), "utf8")).scene,
+    );
+    const counts = ["every", "strawberries", "kinds"];
+    const numbers = ["n2", "n3", "n4", "n7"];
+    for (const width of [PAGE_WIDTH, PHONE_WIDTH]) {
+      const all = layout(fork, width);
+      const boxes = partBoxes(all);
+      const top = (id: string) => (boxes.get(id) as Box).y;
+      const bottom = (id: string) => top(id) + (boxes.get(id) as Box).height;
+      // Pip's numbers first, in one line; the counts start a line of their own under them.
+      expect(all.options.map((o) => o.id)).toEqual([...numbers, ...counts]);
+      for (const id of numbers) expect(top(id), id).toBe(top("n2"));
+      for (const id of counts) expect(top(id), id).toBeGreaterThan(bottom("n7"));
+      const hiding = layout(fork, width, counts);
+      const shown = partBoxes(hiding);
+      expect([...shown.keys()].sort()).toEqual(
+        parts(fork, counts)
+          .map((p) => p.id)
+          .sort(),
+      );
+      for (const [id, box] of shown) expect(box, id).toEqual(boxes.get(id));
+      expect(hiding.cards).toEqual(all.cards);
+      expect(hiding.rules).toEqual(all.rules);
+      // The lines of counts take no room: the panel ends under Pip's numbers.
+      const option = ROOM[width === PAGE_WIDTH ? "ipad" : "phone"];
+      expect(hiding.height).toBe(Math.ceil(bottom("n7") + option.bottom));
+      expect(hiding.height).toBeLessThan(all.height);
+      // A number hidden leaves its room empty, and the others keep theirs.
+      const gap = partBoxes(layout(fork, width, ["n3"]));
+      expect(gap.has("n3")).toBe(false);
+      for (const [id, box] of gap) expect(box, id).toEqual(boxes.get(id));
+      expect(layout(fork, width, ["n3"]).height).toBe(all.height);
+    }
+    // Every option hidden on a scene with no table takes away the section and its hairline.
+    const none = layout(fork, PHONE_WIDTH, [...counts, ...numbers]);
+    expect(none.options).toEqual([]);
+    expect(none.rules.length).toBe(layout(fork, PHONE_WIDTH).rules.length - 1);
+    expect(none.height).toBe(layout({ ...fork, options: [], counters: [] }, PHONE_WIDTH).height);
+  });
+
   test("draw the table in runs of what is shown side by side, the IDs' column first", () => {
     expect(shownRuns(30, 76, [false, false])).toEqual([{ from: 0, to: 182 }]);
     expect(shownRuns(30, 76, [true, false])).toEqual([

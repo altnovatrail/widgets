@@ -1,11 +1,12 @@
 // The lesson of counting in a picture on the panel of cards, in the engines, as the platform's
 // host plays it: the six stages laid by view, each hint of its data a call of highlight on its
 // step's part, the state step 4 of the key expects the very JSON the lesson writes, the things
-// keeping their boxes as the taps number them, the fork's three options played out as counts, and
-// the solver's showing — the things counted numbered and the answer's option ringed —; and a task
-// of Сам, the kind's handles refused in child mode and played in grown-up mode, a batch taken back
-// by one undo. Every state is held to what the kind's rules give in Node, and every message the
-// widget sends to the protocol.
+// keeping their boxes as the taps number them, the fork's three options played out as counts from
+// a view that hides their options, Pip's numbers keeping their boxes, and the solver's showing —
+// the things counted numbered and the answer's option ringed —; and a task of Сам, the kind's
+// handles refused in child mode and played in grown-up mode, a batch taken back by one undo. Every
+// state is held to what the kind's rules give in Node, and every message the widget sends to the
+// protocol.
 import { describe, expect, test } from "vitest";
 import { cards } from "../kinds/cards/index.ts";
 import type { Move } from "../kinds/cards/kind.ts";
@@ -36,7 +37,9 @@ const numbered = `{"chosen":${JSON.stringify(fruits)}}`;
 
 const choose = (part: string): Move => ({ choose: part });
 const fruit = { sign: "family", is: "fruit" };
-// The fork's options, as the brief names them: every fruit, the strawberries, each kind once.
+// The fork's options, as the brief names them: every fruit, the strawberries, each kind once; the
+// options of the scene that lay them, which both steps of the fork hide, its options in Pip's panel.
+const hidden = ["every", "strawberries", "kinds"];
 const counts: readonly Move[] = [
   { count: { by: "things", of: fruit } },
   { count: { by: "things", of: { sign: "kind", is: "strawberry" } } },
@@ -64,7 +67,13 @@ describe.each(engines())("the lesson of counting in a picture on cards in %s", (
             { scene: "key", moves: [] },
             { scene: "key", moves: [] },
             { scene: "key", moves: [] },
-            { scene: "fork", moves: [], fork: counts.map((move, option) => ({ option, move })) },
+            {
+              scene: "fork",
+              moves: [],
+              fork: counts.map((move, option) => ({ option, move })),
+              hidden,
+            },
+            { scene: "fork", moves: [counts[2] as Move], hidden },
             { scene: "solo", moves: [] },
             { scene: "recog", moves: [] },
             { scene: "box", moves: [] },
@@ -101,9 +110,13 @@ describe.each(engines())("the lesson of counting in a picture on cards in %s", (
       const written = (await states()).at(-1)?.params as { state?: unknown } | undefined;
       expect(JSON.stringify(written?.state)).toBe(numbered);
 
-      // Развилка: the hint shows the second lemon; each option counts out what it names — every
-      // fruit 1 to 7, the strawberries 1 to 4, each kind once, the others of a kind faded.
+      // Развилка: the options of counts are hidden, Pip's numbers alone on the panel; the hint
+      // shows the second lemon; each option counts out what it names — every fruit 1 to 7, the
+      // strawberries 1 to 4, each kind once, the others of a kind faded.
       await view({ step: 5 });
+      const numbers = await parts(tab());
+      for (const id of hidden) expect(numbers.has(id), id).toBe(false);
+      for (const id of ["n2", "n3", "n4", "n7"]) expect(numbers.has(id), id).toBe(true);
       expect(await hint(["g-lemon-2"], 12, 5)).toEqual({ outcome: "done", version: 12 });
       expect(await drawn("rect.mark.highlight")).toBe(1);
       for (const [option, numbers, faded] of [
@@ -120,15 +133,25 @@ describe.each(engines())("the lesson of counting in a picture on cards in %s", (
       expect(shown?.result).toEqual({ outcome: "done", version: 15 });
       expect(await drawn("g.answer-number")).toBe(3);
       expect(await drawn("rect.mark.answer")).toBe(1);
+      // The fork's number: the count of kinds laid, the counts still hidden, Pip's numbers where
+      // they were; the hint shows the plate.
+      await view({ step: 6 });
+      expect(await drawn("rect.number-pill")).toBe(3);
+      expect(await drawn("g.card.faded")).toBe(4);
+      const counted = await parts(tab());
+      for (const id of hidden) expect(counted.has(id), id).toBe(false);
+      for (const id of ["n2", "n3", "n4", "n7"])
+        expect(counted.get(id), id).toEqual(numbers.get(id));
+      expect(await hint(["g"], 15, 7)).toEqual({ outcome: "done", version: 15 });
 
       // Сам, the birds on two trees, for the pen alone; Узнай, where the learner taps the task of
       // today's class; Шкатулка, the riddle's baskets again, its hint basket B.
-      await view({ step: 6 });
-      expect(await drawn("g.answer-number")).toBe(0);
       await view({ step: 7 });
-      await tapOn("th1");
+      expect(await drawn("g.answer-number")).toBe(0);
       await view({ step: 8 });
-      expect(await hint(["B"], 19, 7)).toEqual({ outcome: "done", version: 19 });
+      await tapOn("th1");
+      await view({ step: 9 });
+      expect(await hint(["B"], 19, 8)).toEqual({ outcome: "done", version: 19 });
       expect(await drawn("rect.mark.highlight")).toBe(1);
 
       const walk = (step: number) => ({ by: "walkthrough", step });
@@ -155,14 +178,14 @@ describe.each(engines())("the lesson of counting in a picture on cards in %s", (
           state: played(cards, plate, cards.start(plate), move, at(12)),
           event: { ...walk(5), option },
         })),
-        { version: 16, state: start, event: walk(6) },
-        { version: 17, state: start, event: walk(7) },
+        { version: 16, state: start, event: walk(7) },
+        { version: 17, state: start, event: walk(8) },
         {
           version: 18,
           state: played(cards, tasks, cards.start(tasks), choose("th1"), at(17)),
           event: learner(choose("th1")),
         },
-        { version: 19, state: start, event: walk(8) },
+        { version: 19, state: start, event: walk(9) },
       ]);
     },
   );
@@ -185,17 +208,17 @@ describe.each(engines())("the lesson of counting in a picture on cards in %s", (
       }
       await mode("grown_up");
       // On a task for the pen no option lays a count; the answer numbers the eight birds, the owls
-      // and the parrots among them, and rings Pip's 8.
+      // and the parrots among them, and rings nothing, as no option names the answer.
       const solved = await reply({ version: 0, batch: 3 }, [
         { handle: "show_answer" },
         { handle: "count", arguments: { part: "n8" } },
       ]);
       expect(solved.map((a) => a.result)).toEqual([
         { outcome: "done", version: 0 },
-        { outcome: "refused", version: 0, reason: "not-countable" },
+        { outcome: "refused", version: 0, reason: "no-part" },
       ]);
       expect(await drawn("g.answer-number")).toBe(8);
-      expect(await drawn("rect.mark.answer")).toBe(1);
+      expect(await drawn("rect.mark.answer")).toBe(0);
       // Child mode brought back takes the answer away.
       await mode("child");
       expect(await drawn("g.answer-number")).toBe(0);

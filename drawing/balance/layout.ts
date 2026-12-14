@@ -7,6 +7,7 @@
 // rows.ts in their place. The state changes nothing here, so no tap moves a part and a mark keeps
 // its place; no part has a frame of its own. Nothing here names the DOM.
 
+import { gapPart, isRows, panThings, placePart, rowHidden } from "../../kinds/balance/parts.js";
 import type { Balance, Item, Scene, Word } from "../../kinds/balance/scene.js";
 import { optionPart, words as wordIds } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
@@ -14,7 +15,7 @@ import { type Device, device, LEADING, reckon, wrap } from "../cards/picture.js"
 import type { Box, Point } from "../frame.js";
 import { bar, circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import type { Shown } from "./picture.js";
-import { isRows, type LaidRows, layRows, rowParts } from "./rows.js";
+import { type LaidRows, layRows, rowParts } from "./rows.js";
 import {
   balanceLabel,
   gapLabel,
@@ -211,6 +212,7 @@ export interface Layout {
   readonly beside: boolean;
   readonly balances: readonly LaidBalance[];
   readonly options: readonly LaidOption[];
+  /** The row of the chain; none where the scene lays none, or a lesson's step hides it. */
   readonly row: LaidRow | null;
   /**
    * The rows of shapes and numbers and Pip's box, where the scene is drawn as rows, in place of the
@@ -241,12 +243,10 @@ export function panShown(
   items: readonly Item[],
   prefix: string,
 ): { readonly id: string; readonly shown: Shown }[] {
-  return items.flatMap((item) =>
-    Array.from({ length: item.count }, (_, i) => ({
-      id: item.count === 1 ? `${prefix}-${item.thing}` : `${prefix}-${item.thing}-${i + 1}`,
-      shown: scene.things.get(item.thing) as Look<Picture>,
-    })),
-  );
+  return panThings(prefix, items).map((t) => ({
+    id: t.id,
+    shown: scene.things.get(t.thing) as Look<Picture>,
+  }));
 }
 
 /** How many things a pan holds, each copy one. */
@@ -514,7 +514,7 @@ function layRow(places: number, s: Sizes, width: number, top: number) {
   const laid = Array.from({ length: places }, (_, i) => {
     const box = { x: x0 + i * (s.place + s.sign), y: top, width: s.place, height: s.place };
     figures.push(rect("place", box.x, box.y, box.width, box.height, s.place / 6));
-    return { id: `order-${i + 1}`, box };
+    return { id: placePart(i + 1), box };
   });
   const arm = s.sign / 4;
   const gaps = laid.slice(1).map((place, i) => {
@@ -524,7 +524,7 @@ function layRow(places: number, s: Sizes, width: number, top: number) {
       bar("sign", cx - arm, cy - 1.5 * arm, cx + arm, cy, s.sign / 8),
       bar("sign", cx + arm, cy, cx - arm, cy + 1.5 * arm, s.sign / 8),
     );
-    return { id: `order-${i + 1}-${i + 2}`, box };
+    return { id: gapPart(i + 1), box };
   });
   return {
     row: { box: { x: x0, y: top, width: total, height: s.place }, places: laid, gaps },
@@ -532,8 +532,17 @@ function layRow(places: number, s: Sizes, width: number, top: number) {
   };
 }
 
-/** The panel laid for the scene at a width, its words in the interface language. */
-export function layout(scene: Scene, width: number, lang: Language): Layout {
+/**
+ * The panel laid for the scene at a width, its words in the interface language. A row of the chain
+ * that a lesson's step hides keeps its room, so the panel is as high and every part above it lies
+ * where it does with the row shown.
+ */
+export function layout(
+  scene: Scene,
+  width: number,
+  lang: Language,
+  hidden: readonly string[] = [],
+): Layout {
   const on = device(width);
   if (isRows(scene)) {
     const rows = layRows(scene, width, on);
@@ -565,9 +574,11 @@ export function layout(scene: Scene, width: number, lang: Language): Layout {
   let row: LaidRow | null = null;
   if (scene.places > 0) {
     const laid = layRow(scene.places, s, width, bottom + s.section);
-    figures.push(...laid.figures);
-    row = laid.row;
-    bottom = row.box.y + row.box.height;
+    bottom = laid.row.box.y + laid.row.box.height;
+    if (!rowHidden(scene, hidden)) {
+      figures.push(...laid.figures);
+      row = laid.row;
+    }
   }
   return {
     device: on,

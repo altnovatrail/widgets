@@ -143,7 +143,7 @@ describe("the showings of a strip", () => {
 
   test("read the cells its figure reaches and the cell it lands on off a goal of its end", () => {
     // The snail's five arrows: A2, A3, B3, C3 and the tulip on C2. A strip only shown reads alike.
-    for (const scene of [named("paths-key"), named("paths-key-shown")]) {
+    for (const scene of [named("paths-key-strip"), named("paths-key-strip-shown")]) {
       expect(placeShown(scene, "way")).toEqual({ way: [1, 2, 6, 10, 9] });
       expect(placeShown(scene, "answer")).toEqual({ answer: [9] });
     }
@@ -394,8 +394,8 @@ describe("what the flat panel lays for the tutor and a lesson's step", () => {
 
   test("rings a lesson's next move and the solver's path inside their parts, the path numbered", () => {
     // A strip written whole, the goal its end: the path is ▶, once for each arrow.
-    const strip = named("paths-key");
-    const answers = solved(written("paths-key"), stateAfter(strip));
+    const strip = named("paths-key-strip");
+    const answers = solved(written("paths-key-strip"), stateAfter(strip));
     const laid = flatLayout(strip, PANEL);
     const parts = flatParts(strip, stateAfter(strip), laid, "en");
     const part = (id: string): Box => parts.find((p) => p.id === id)?.box as Box;

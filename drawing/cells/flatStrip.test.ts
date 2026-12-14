@@ -102,7 +102,7 @@ describe("the strip's layout", () => {
   });
 
   test("lays no box where every arrow is given, its room ending under the arrows", () => {
-    const laid = stripLayout(optionsOf(flat("paths-key")), PANEL, 100, 40, 9);
+    const laid = stripLayout(optionsOf(flat("paths-key-strip")), PANEL, 100, 40, 9);
     expect(laid.box).toBeNull();
     expect(laid.bottom).toBe(140);
     expect(laid.items).toHaveLength(5);
@@ -251,7 +251,7 @@ describe("what the strip draws that no state changes", () => {
   });
 
   test("draws no hairline where the strip has no box", () => {
-    const options = optionsOf(flat("paths-key"));
+    const options = optionsOf(flat("paths-key-strip"));
     const figures = stripFigures(options, stripLayout(options, PANEL, 0, 40, 9));
     expect(figures.every((f) => f.look === "strip-cell")).toBe(true);
     expect(figures).toHaveLength(5);
@@ -306,7 +306,7 @@ describe("where a state stands on the strip", () => {
   });
 
   test("is the scene's own walk where every arrow is given", () => {
-    const paths = flat("paths-key");
+    const paths = flat("paths-key-strip");
     const given = optionsOf(paths);
     expect(stripAt(paths.sheet, given, stateAfter(paths))).toMatchObject({
       cell: given.from,
@@ -359,8 +359,8 @@ describe("what a state lays of the strip", () => {
 });
 
 describe("a strip only shown", () => {
-  const played = named("paths-key");
-  const shown = named("paths-key-shown");
+  const played = named("paths-key-strip");
+  const shown = named("paths-key-strip-shown");
 
   test("keeps the room of ▶ and lays none, so its arrows lie where the strip played has them", () => {
     for (const width of [PANEL, 640]) {
@@ -529,7 +529,7 @@ describe("the strip's parts", () => {
   });
 
   test("lay no part of Pip's box where the strip has none", () => {
-    const paths = flat("paths-key");
+    const paths = flat("paths-key-strip");
     const given = optionsOf(paths);
     const laid = flatLayout(paths, PANEL);
     const ids = stripParts(

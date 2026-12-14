@@ -43,6 +43,11 @@ export interface Sizes {
   readonly boxSquare: number;
   readonly boxCube: number;
   readonly pad: number;
+  /**
+   * The letter of a picture or a building of the box, its ID upper-cased: its type, and its middle
+   * from its cell's top left corner.
+   */
+  readonly letter: { readonly size: number; readonly x: number; readonly y: number };
   /** The type of a side's words in the box and of a card's number. */
   readonly sideWords: number;
   readonly cardNumber: number;
@@ -66,9 +71,10 @@ export interface Sizes {
  * The brief's phone: cubes of 26, squares of 26, so a grid of three columns by three squares is 78
  * wide; Pip's box of three things in cells of 64 by 64, its views at squares of 12, five things in
  * cells of 56 by 56, six number cards in cells of 46 by 40, their numbers 20 px; the plan's squares
- * 36 by 36, a die 90 across and its flat face 44. An iPad: cubes of 44, squares of 36, cells of 96
- * by 88, the plan's squares 56, a die 140 across, the rest grown alike. A counted cube's disc is as
- * wide as a cube's top is high, half its edge, so it lies within a top in sight.
+ * 36 by 36, a die 90 across and its flat face 44; a picture's letter 10 px, its middle 6 and 8 in
+ * from its cell's corner, as the brief's mockup writes it. An iPad: cubes of 44, squares of 36,
+ * cells of 96 by 88, the plan's squares 56, a die 140 across, the rest grown alike. A counted
+ * cube's disc is as wide as a cube's top is high, half its edge, so it lies within a top in sight.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
   phone: {
@@ -86,6 +92,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     boxSquare: 12,
     boxCube: 12,
     pad: 4,
+    letter: { size: 10, x: 6, y: 8 },
     sideWords: 12,
     cardNumber: 20,
     boxGap: 6,
@@ -113,6 +120,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     boxSquare: 18,
     boxCube: 18,
     pad: 6,
+    letter: { size: 12, x: 9, y: 11 },
     sideWords: 15,
     cardNumber: 30,
     boxGap: 10,

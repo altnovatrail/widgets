@@ -6,8 +6,9 @@
 // that a look lays beside a view given is drawn as a view given, and the column where the two
 // differ is ringed. Nothing here names the DOM.
 
+import { viewGrid, viewPart } from "../../kinds/solids/parts.js";
 import type { View } from "../../kinds/solids/scene.js";
-import { gridOf, type Rows, squareName } from "../../kinds/solids/views.js";
+import { type Rows, squareName } from "../../kinds/solids/views.js";
 import { LEADING, reckon, wrap } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 import { bar, type Drawn, rect, words } from "../line/shapes.js";
@@ -50,13 +51,14 @@ export function squaresOf(
   painted: readonly string[],
   levels = 0,
 ): Squares {
-  if ("shows" in view) return sideSquares(view.shows, levels);
-  if ("top" in view) return topSquares(view.top);
-  const grid = gridOf(rows ?? [[0]], view.from);
+  // The kind's own count of a grid's columns and levels, which the parts a module's gate reads
+  // are counted by too.
+  const grid = viewGrid(view, rows, levels);
+  if ("shows" in view) return { ...sideSquares(view.shows), ...grid };
+  if ("top" in view) return { ...topSquares(view.top), ...grid };
   const on = new Set(painted);
   return {
-    columns: grid.columns,
-    levels: grid.levels,
+    ...grid,
     filled: (column, level) => on.has(squareName(column, level)),
     top: view.from === "top",
   };
@@ -199,7 +201,7 @@ export function layView(
   const over = squares.top || asked ? 0 : s.groundOver;
   const width = Math.max(gridWidth + 2 * over, widest);
   const origin = { x: at.x + (width - gridWidth) / 2, y: at.y };
-  const id = `view-${view.id}`;
+  const id = viewPart(view.id);
   let grid: Box;
   let figures: Drawn[];
   let laidSquares: (LaidSquare & { label: string })[] = [];

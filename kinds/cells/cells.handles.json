@@ -224,7 +224,7 @@
     },
     {
       "name": "cut",
-      "description": "Cut from a side between two cells, as the learner would: the side alone, along its line through the part it lies in, or along its whole line, as the scene runs a cut. Only where the scene allows cuts; refused where the side is on the sheet's edge, beside a hole, a wall, or cut already. The learner can undo it.",
+      "description": "Cut from a side between two cells, as the learner would: the side alone, along its line through the part it lies in, or along its whole line, as the scene runs a cut. Only where the scene allows cuts; refused where the side is on the sheet's edge, beside a hole, a wall, or cut already — but where the scene's cut is a sketch, a side cut already, but for one the scene starts cut, is taken back with the run a cut there cuts. The learner can undo it.",
       "inputSchema": {
         "description": "Where the cut starts.",
         "type": "object",

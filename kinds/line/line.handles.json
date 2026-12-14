@@ -135,7 +135,7 @@
     },
     {
       "name": "fill",
-      "description": "Put a thing of Pip's box on a place to fill — the \"?\" or an empty place —, in place of the one put there before, as the learner would by a tap on the place and then on the thing. Only where the scene lets the learner fill places; refused on a place the row gives a thing, on a thing not in the box, or where the line has no such place. The learner can undo it.",
+      "description": "Put a thing of Pip's box on a place to fill — the \"?\" or an empty place —, in place of the one put there before, as the learner would by a tap on the place and then on the thing. Only where the scene lets the learner fill places; refused on a place the row gives a thing, on a thing not in the box, where the line has no such place, or on a place the lesson's step hides. The learner can undo it.",
       "inputSchema": {
         "description": "The place and the thing.",
         "type": "object",

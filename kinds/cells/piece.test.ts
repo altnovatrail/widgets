@@ -180,19 +180,139 @@ describe("a step's look", () => {
 describe("the fork of the lesson of paths", () => {
   const { scene: input } = vector("paths-fork");
   const g = graph(input);
-  const left = (cell: string) => g.at({ marks: {}, step_at: cell })?.distance;
+  // The hedgehog's trail to a cell: the board is one row of cells round the rocks, so one each.
+  const ways: Record<string, readonly string[]> = {
+    B1: ["B1"],
+    C1: ["B1", "C1"],
+    A1: ["B1", "A1"],
+    A3: ["B1", "A1", "A2", "A3"],
+    B3: ["B1", "A1", "A2", "A3", "B3"],
+  };
+  const left = (cell: string) =>
+    g.at({ marks: {}, step_at: cell, step_trail: [...(ways[cell] ?? [])] })?.distance;
 
-  test("has a graph of the cells the hedgehog reaches, the fewest steps left from each", () => {
+  test("has a graph of the trails the hedgehog walks, the fewest steps left from each", () => {
     expect(g.nodes.length).toBe(7);
     expect(left("B1")).toBe(4);
-    // The trap goes down: the way on is back up, so five are left, six in all.
+    // The trap goes down: the way on is back up, a step back along the trail, so five are left.
     expect(left("C1")).toBe(5);
     expect(left("A1")).toBe(3);
     expect(left("B3")).toBe(0);
   });
 
   test("puts the hedgehog on no rock", () => {
-    for (const rock of ["B2", "C2"]) expect(g.at({ marks: {}, step_at: rock })).toBeUndefined();
+    for (const rock of ["B2", "C2"]) {
+      expect(g.at({ marks: {}, step_at: rock, step_trail: ["B1", rock] })).toBeUndefined();
+    }
+  });
+});
+
+describe("the trail of a step", () => {
+  const sheet = { rows: 2, cols: 3 };
+  const scene = read({
+    sheet,
+    operations: { step: { cell: "A1", trail: true } },
+    goal: { step_on: { cell: "B3" } },
+  });
+  const start = cells.start(scene);
+  const walked = (...cells: readonly string[]) =>
+    cells.reduce((state, to) => moved(scene, state, { step: { to } }), start);
+
+  test("keeps the cells the piece stood on, the start first, and the start alone at first", () => {
+    expect(start).toEqual({ marks: {}, step_at: "A1", step_trail: ["A1"] });
+    expect(walked("A2", "B2")).toEqual({
+      marks: {},
+      step_at: "B2",
+      step_trail: ["A1", "A2", "B2"],
+    });
+  });
+
+  test("takes the last step back by a move onto the cell before the last", () => {
+    expect(walked("A2", "B2", "A2")).toEqual(walked("A2"));
+  });
+
+  test("refuses a move onto another cell of the trail, and a state with no trail on the piece", () => {
+    expect(play(scene, walked("A2", "B2", "B1"), { step: { to: "A1" } })).toEqual({
+      ok: false,
+      reason: "on-trail",
+    });
+    expect(play(scene, { marks: {}, step_at: "A1" }, { step: { to: "A2" } })).toEqual({
+      ok: false,
+      reason: "no-trail",
+    });
+    expect(
+      play(scene, { marks: {}, step_at: "A2", step_trail: ["A1"] }, { step: { to: "A3" } }),
+    ).toEqual({ ok: false, reason: "no-trail" });
+  });
+
+  test("lists the moves on and the step back, never another cell of the trail", () => {
+    expect(targets(scene, walked("A2", "B2", "B1"))).toEqual([{ to: "B2" }]);
+    expect(targets(scene, walked("A2"))).toEqual([{ to: "A1" }, { to: "A3" }, { to: "B2" }]);
+  });
+
+  test("keeps no trail where the scene asks none, and is refused by a count of the cells reached", () => {
+    const plain = read({
+      sheet,
+      operations: { step: { cell: "A1" } },
+      goal: { step_on: { cell: "B3" } },
+    });
+    expect(cells.start(plain)).toEqual({ marks: {}, step_at: "A1" });
+    expect(
+      cells.read({
+        sheet,
+        operations: { step: { cell: "A1", trail: true } },
+        goal: { step_reach: {} },
+      }),
+    ).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: "/goal/step_reach",
+          message:
+            "the operation step keeps the piece's trail: a count of the cells reached counts the piece's cells alone",
+        },
+      ],
+    });
+    expect(
+      cells.read({
+        sheet,
+        operations: { step: { cell: "A1", trail: "yes" } },
+        goal: { step_on: { cell: "B3" } },
+      }),
+    ).toEqual({
+      ok: false,
+      errors: [{ path: "/operations/step/trail", message: "true or false" }],
+    });
+  });
+
+  test("is the one walker beside a strip only shown from its cell, which gives no figure", () => {
+    const strip = { from: "A1", arrows: ["right"], shown: true };
+    expect(
+      cells.read({
+        sheet,
+        operations: {
+          step: { cell: "A1", trail: true },
+          strip: { ...strip, figure: { picture: "snail" } },
+        },
+        goal: { step_on: { cell: "B3" } },
+      }),
+    ).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: "/operations/step",
+          message:
+            "the strip is only shown from the cell the piece starts on, so the piece is its one walker there: the strip gives no figure",
+        },
+      ],
+    });
+    expect(
+      cells.read({
+        sheet,
+        operations: { step: { cell: "A1" }, strip },
+        goal: { step_on: { cell: "B3" } },
+      }).ok,
+    ).toBe(true);
   });
 });
 

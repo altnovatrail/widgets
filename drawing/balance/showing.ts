@@ -7,6 +7,7 @@
 // and no part moves. On rows of shapes and numbers, what the state shows is rowShowing.ts's.
 import { breaksOf, rowOf, supposedOf } from "../../kinds/balance/chain.js";
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
+import { rowItemsOf } from "../../kinds/balance/parts.js";
 import { numberPart, optionPart } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import type { Lesson } from "../../shell/widget.js";
@@ -15,7 +16,6 @@ import { allMarks, type Mark } from "../solver.js";
 import { type Layout, type PanelPart, panelParts } from "./layout.js";
 import type { Shown } from "./picture.js";
 import { rowLooks, rowsHeldOf } from "./rowShowing.js";
-import { rowItemsOf } from "./rows.js";
 import { type Language, said, thingWord } from "./text.js";
 
 /** What a state shows on the panel: the option chosen, the row, the thing supposed and its breaks. */

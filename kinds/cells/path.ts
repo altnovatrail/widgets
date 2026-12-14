@@ -1,8 +1,10 @@
 // A path drawn on the sheet from cell to cell across their sides, as a robot walks a board: from
 // the cell the scene names, in the directions it allows, never into a hole, onto a stone, through a
 // wall or onto a cell it has visited, but back onto its first cell, which closes it into a route.
-// The state keeps the whole path, so a goal reads which cells it passes, and a count of the states
-// that meet a goal is a count of the paths.
+// A step onto the cell before its last takes the last step back, in whatever direction, so a slip
+// is mended by a step back as a child mends it with a finger; it reaches only a state the path drew
+// before, so the states stay the paths. The state keeps the whole path, so a goal reads which cells
+// it passes, and a count of the states that meet a goal is a count of the paths.
 import { array, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation, Schema } from "./operation.js";
@@ -20,7 +22,7 @@ export interface PathOptions {
 
 /**
  * The fewest cells a path has drawn before a step back onto its first closes it: a step back onto
- * the cell just left closes nothing.
+ * the cell just left takes that step back.
  */
 const shortest = 3;
 
@@ -103,16 +105,27 @@ function refusal(
   return undefined;
 }
 
+/** The cell a step back leads to, the one before the path's last, or undefined on its first. */
+const backTo = (path: readonly number[]): number | undefined => path[path.length - 2];
+
 function refuse(reason: string): Played<State> {
   return { ok: false, reason };
 }
 
 export const path: Operation<PathOptions> = {
   name: "path",
+  // Pip's way on the flat panel: a tap on a cell is its next step.
+  flat: true,
+  flatApart: [
+    { name: "choose", why: "a tap on a cell would choose its thing and step the path there" },
+    { name: "step", why: "a tap on a cell would step both the piece and the path there" },
+    { name: "strip", why: "Pip's finger would stand for both the strip's walk and the path" },
+    { name: "fill", why: "a tap on a cell would fill it and step the path there" },
+  ],
   schema: {
     options: {
       description:
-        "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, onto a stone, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps.",
+        "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, onto a stone, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps, or onto the cell before its last, which takes the last step back.",
       type: "object",
       properties: {
         from: {
@@ -132,7 +145,8 @@ export const path: Operation<PathOptions> = {
       unevaluatedProperties: false,
     },
     move: {
-      description: "A step of the path onto a cell beside its last one.",
+      description:
+        "A step of the path onto a cell beside its last one; onto the cell before its last, the last step taken back.",
       type: "object",
       properties: { to: { description: "The cell the path steps onto.", $ref: "#/$defs/cell" } },
       required: ["to"],
@@ -191,6 +205,9 @@ export const path: Operation<PathOptions> = {
     if (drawn === undefined) {
       return refuse("no-path");
     }
+    if (to === backTo(drawn)) {
+      return { ok: true, state: { ...state, path: (state.path as Json[]).slice(0, -1) } };
+    }
     if (isClosed(drawn)) {
       return refuse("closed");
     }
@@ -202,15 +219,20 @@ export const path: Operation<PathOptions> = {
 
   moves(sheet, options, state) {
     const drawn = pathOf(sheet, options, state);
-    if (drawn === undefined || isClosed(drawn)) {
+    if (drawn === undefined) {
       return [];
     }
     const last = drawn[drawn.length - 1] as number;
+    const back = backTo(drawn);
+    const closed = isClosed(drawn);
     const moves: Json[] = [];
-    // In reading order: up, left, right, down.
+    // In reading order: up, left, right, down; a closed route takes only the step back.
     for (const direction of directions) {
       const to = stepTo(sheet, last, direction);
-      if (to !== undefined && refusal(sheet, options, drawn, to) === undefined) {
+      if (
+        to !== undefined &&
+        (to === back || (!closed && refusal(sheet, options, drawn, to) === undefined))
+      ) {
         moves.push({ to: cellName(sheet, to) });
       }
     }

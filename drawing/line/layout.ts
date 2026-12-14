@@ -6,9 +6,11 @@
 // in, and the frame of the gap between two neighbouring places; Pip's box under the line; a line of
 // gears, a gear on each place and the panel of ways under them, as gears.ts lays them; the path
 // along the line from one place to another, and the outline round a run of places; a jumper's hop;
-// and the camera's framing of parts, with its scale between the stage and the screen. Nothing here
-// names the DOM.
+// and the camera's framing of parts, with its scale between the stage and the screen. A row whose end
+// a lesson's step hides is laid whole and shows its first places alone, so no place moves when the
+// next step shows the rest. Nothing here names the DOM.
 import type { Line } from "../../kinds/line/line.js";
+import { holdsThings, lettered } from "../../kinds/line/parts.js";
 import { type Thing, UNTOLD } from "../../kinds/line/things.js";
 import type { Box, Point } from "../frame.js";
 import { eased } from "../panel.js";
@@ -17,6 +19,7 @@ import { type GearSize, gearsLayout, type WaysLaid } from "./gears.js";
 import { labelOff, thingSize } from "./thing.js";
 import { NAME, NAME_AFTER, NAME_GAP, untoldCell } from "./words.js";
 
+export { holdsThings, lettered } from "../../kinds/line/parts.js";
 export {
   type Box,
   boxAround,
@@ -134,10 +137,6 @@ export const LETTER = { least: 16, most: 22, share: 0.6, gap: 3, after: 2 } as c
 export const letterSize = (thing: number): number =>
   Math.min(LETTER.most, Math.max(LETTER.least, Math.round(thing * LETTER.share)));
 
-/** Whether a thing of the line has a letter a notebook writes it by. */
-export const lettered = (line: Line): boolean =>
-  [...line.things.values()].some((thing) => thing.letter !== undefined);
-
 /** The room a row of letters takes under a row of things' numbers, none where it has none. */
 export const letterRoom = (letters: Layout["letters"]): number =>
   letters === undefined ? 0 : letters.size + LETTER.gap + LETTER.after;
@@ -253,9 +252,6 @@ export const nameOf = (thing: Thing | undefined): string | undefined =>
 /** Whether a line is a queue for the drawing: a thing of it has a name. */
 export const named = (line: Line): boolean =>
   [...line.things.values()].some((thing) => nameOf(thing) !== undefined);
-
-/** Whether a line's places hold things: it names things, or what its places hold. */
-export const holdsThings = (line: Line): boolean => line.things.size > 0 || line.holds !== null;
 
 /**
  * Where the line lies on a stage of a width, in CSS pixels. `raised` keeps room out from a row or a
@@ -449,6 +445,16 @@ function boxOf(line: Line, width: number, top: number): BoxLaid {
     untold < 0 ? undefined : { index: untold, width: untoldCell(line.untold ?? "").width };
   const names = line.box.some((id) => nameOf(line.things.get(id)) !== undefined);
   return boxLayout(line.box.length, width, top, wide, names);
+}
+
+/**
+ * The layout of a whole line with only its first places shown, where a lesson's step hides the end
+ * of its row: every place shown, and the stage, stay where the whole line lays them.
+ */
+export function firstPlaces(l: Layout, places: number): Layout {
+  return places >= l.spots.length
+    ? l
+    : { ...l, spots: l.spots.slice(0, places), labelled: l.labelled.slice(0, places) };
 }
 
 /** A point beside a place: out along its post's side, or in, the other way, where negative. */

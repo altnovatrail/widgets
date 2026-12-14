@@ -1,5 +1,5 @@
 {
-  "description": "The robot of the course's task par-56-d3-3: a board of 3 by 3, a path from A1 across the sides of cells, closed back on A1 without a cell visited twice. The goal is a closed route, and the key the most cells one visits: 8, the task's key, round the edge. A step onto a visited cell, the one just left among them, is refused, and a closed route takes no more steps.",
+  "description": "The robot of the course's task par-56-d3-3: a board of 3 by 3, a path from A1 across the sides of cells, closed back on A1 without a cell visited twice. The goal is a closed route, and the key the most cells one visits: 8, the task's key, round the edge. A step onto the cell before the last takes the last step back, the one just left after the first step among them, a closed route's too; a step onto another visited cell is refused, and a closed route takes no step but back.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -42,7 +42,23 @@
             "to": "A1"
           }
         },
-        "refused": "visited"
+        "state": {
+          "marks": {},
+          "path": ["A1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2"]
+        },
+        "goal": false
       },
       {
         "move": {
@@ -135,6 +151,18 @@
           }
         },
         "refused": "closed"
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3", "B3", "C3", "C2", "C1", "B1"]
+        },
+        "goal": false
       }
     ],
     [
@@ -185,6 +213,76 @@
           "path": ["A1", "B1", "B2", "A2", "A1"]
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "path": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2", "B3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2", "B3", "A3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2", "B3", "A3", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B2"
+          }
+        },
+        "refused": "visited"
       }
     ]
   ],

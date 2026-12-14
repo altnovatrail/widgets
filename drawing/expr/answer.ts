@@ -3,8 +3,9 @@
 // opposite of each box; and the answer, the number of the tile asked or the operation of the box
 // asked, with its card of Pip's box while a tap on it answers. A showing is the scene's, so it
 // shows on a chain past the kind's limits; it covers what the learner put on a place, so the panel
-// lets it go once it lays another version. The turned machine is written in the turned row where
-// the scene lays one, and laid whole in the row's room, kept under every chain, where it lays none.
+// lets it go once it lays another version. The turned machine is written in the turned boxes the
+// panel lays, and laid whole in the row's room, kept under every chain, where it lays none: where
+// the scene turns no machine, or under a box whose turned box a lesson's step hides.
 import {
   ASKED,
   type Card,
@@ -66,12 +67,18 @@ export function turnedShown(scene: Scene): Showing | "no-chain" | "no-turned" {
 }
 
 /**
- * The answer: the number of the tile asked, or the operation of the box asked, whatever the goal,
- * so it shows on a fork, whose scene has none. Refused on a scene of rule cards or of a walk, and
- * where the chain asks no tile and no box.
+ * The answer: the number of the tile the goal names, asked or left empty, or the operation of the
+ * box asked; with no goal of a tile or a box, the number of the tile asked or the operation of the
+ * box asked, so it shows on a fork, whose scene has none. Refused on a scene of rule cards or of a
+ * walk, and where the chain asks no tile and no box and the goal names none.
  */
 export function answerShown(scene: Scene): Showing | "no-chain" | "no-asked" {
   if (scene.mode !== "chain") return "no-chain";
+  const goal = scene.goal;
+  const answer = answerOf(scene);
+  if (goal !== null && answer !== null && ("tile" in goal || "op" in goal)) {
+    return { ...NOTHING, answer: { part: "tile" in goal ? goal.tile : goal.op, card: answer } };
+  }
   const tile = scene.tiles.indexOf(ASKED);
   if (tile >= 0) {
     return {
@@ -118,9 +125,10 @@ export function shownOn(scene: Scene, showing: Showing | undefined): ReadonlyMap
 }
 
 /**
- * The turned machine a showing lays whole, where the scene lays no turned row: in the row's room, a
- * frame under each box with the opposite of the box written in it, and the arrows pointing left
- * beside it. They are no parts: the scene turns no machine, and no tap fills them.
+ * The turned machine a showing lays whole where the panel lays no turned box: in the row's room, a
+ * frame under each such box with the opposite of the box written in it, and the arrows pointing
+ * left beside it — under every box where the scene turns no machine, under a box whose turned box
+ * a lesson's step hides where it does. They are no parts, and no tap fills them.
  */
 export function laidTurned(
   scene: Scene,
@@ -129,10 +137,11 @@ export function laidTurned(
 ): readonly Drawn[] {
   const turned = showing?.turned ?? null;
   const c = l.chain;
-  if (turned === null || c === null || scene.mode !== "chain" || scene.turned !== null) return [];
+  if (turned === null || c === null || scene.mode !== "chain") return [];
+  const laid = new Set(l.turned.map((place) => place.id));
   return l.room.flatMap((place, i) => {
     const op = turned[i];
-    if (op === undefined) return [];
+    if (op === undefined || laid.has(place.id)) return [];
     const { box } = place;
     return [
       ...turnedBox(l, box, "op laid", "arrow laid"),
@@ -157,7 +166,10 @@ export function showingMarks(
   const answer = showing?.answer ?? null;
   if (answer === null || scene.mode !== "chain" || answerOf(scene) !== answer.card) return [];
   const there = filled.get(answer.part);
+  // With the place asked chosen, its own card tapped again would take the answer off.
   const answers =
-    place === null ? there === undefined || there === answer.card : place === answer.part;
+    place === null
+      ? there === undefined || there === answer.card
+      : place === answer.part && there !== answer.card;
   return answers ? [{ id: cardPart(answer.card), kind: "answer" }] : [];
 }

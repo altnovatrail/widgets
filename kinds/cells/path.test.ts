@@ -164,9 +164,9 @@ describe("a step of the path", () => {
       ok: true,
       state: { marks: {}, path: ["A1", "B1"] },
     });
-    // A wall below A2, a hole below B1, and the cell just left are no steps.
-    expect(targets(scene, { marks: {}, path: ["A1", "A2"] })).toEqual(["A3"]);
-    expect(targets(scene, { marks: {}, path: ["A1", "B1"] })).toEqual(["B2"]);
+    // A wall below A2 and a hole below B1 are no steps; the cell just left is the step back.
+    expect(targets(scene, { marks: {}, path: ["A1", "A2"] })).toEqual(["A1", "A3"]);
+    expect(targets(scene, { marks: {}, path: ["A1", "B1"] })).toEqual(["A1", "B2"]);
   });
 
   test("refuses what is no cell, no path, a closed route, a hole, a wall, a cell apart or visited", () => {
@@ -191,31 +191,52 @@ describe("a step of the path", () => {
     expect(reason(scene, start, { path: { to: "B2" } })).toBe("not-a-step");
     expect(reason(scene, start, { path: { to: "A3" } })).toBe("not-a-step");
     expect(reason(scene, start, { path: { to: "A1" } })).toBe("not-a-step");
-    expect(reason(scene, { marks: {}, path: ["A1", "B1"] }, { path: { to: "A1" } })).toBe(
-      "visited",
-    );
-    expect(
-      reason(
-        scene,
-        { marks: {}, path: ["A1", "B1", "B2", "B3", "A3", "A2"] },
-        {
-          path: { to: "A3" },
-        },
-      ),
-    ).toBe("visited");
+    const turned = { marks: {}, path: ["A1", "B1", "B2", "C2", "C3", "B3"] };
+    expect(reason(scene, turned, { path: { to: "B2" } })).toBe("visited");
     const route = { marks: {}, path: ["A1", "A2", "A3", "B3", "B2", "B1", "A1"] };
-    expect(reason(scene, route, { path: { to: "B1" } })).toBe("closed");
-    expect(targets(scene, route)).toEqual([]);
+    expect(reason(scene, route, { path: { to: "A2" } })).toBe("closed");
+    expect(targets(scene, route)).toEqual(["B1"]);
     expect(targets(scene, { marks: {}, path: "A1" })).toEqual([]);
   });
 
   test("closes a route back on its first cell, from the third cell drawn on", () => {
     const open = { marks: {}, path: ["A1", "A2", "A3", "B3", "B2", "B1"] };
-    expect(targets(scene, open)).toEqual(["A1"]);
+    // The first cell closes it; B2, the cell before the last, takes the last step back.
+    expect(targets(scene, open)).toEqual(["A1", "B2"]);
     const played = play(scene, open, { path: { to: "A1" } });
     expect(played.ok && played.state.path).toEqual([...open.path, "A1"]);
     expect(isClosed([0, 1, 4, 3, 0])).toBe(true);
     expect(isClosed([0, 1, 0])).toBe(false);
+  });
+
+  test("takes the last step back by a step onto the cell before its last, down to its first", () => {
+    const walked = { marks: {}, path: ["A1", "B1", "B2"] };
+    expect(play(scene, walked, { path: { to: "B1" } })).toEqual({
+      ok: true,
+      state: { marks: {}, path: ["A1", "B1"] },
+    });
+    expect(play(scene, { marks: {}, path: ["A1", "B1"] }, { path: { to: "A1" } })).toEqual({
+      ok: true,
+      state: { marks: {}, path: ["A1"] },
+    });
+    // A closed route takes its close back, and nothing below the first cell is taken.
+    const route = { marks: {}, path: ["A1", "A2", "A3", "B3", "B2", "B1", "A1"] };
+    expect(play(scene, route, { path: { to: "B1" } })).toEqual({
+      ok: true,
+      state: { marks: {}, path: route.path.slice(0, -1) },
+    });
+    expect(targets(scene, start)).not.toContain("A1");
+    // Back in a direction the scene does not allow a step in, as left of a path going right.
+    const right = read({
+      sheet: sheet3,
+      operations: { path: { from: "B1", directions: ["right", "down"] } },
+    });
+    const on = { marks: {}, path: ["B1", "B2"] };
+    expect(targets(right, on)).toEqual(["B1", "B3", "C2"]);
+    expect(play(right, on, { path: { to: "B1" } })).toEqual({
+      ok: true,
+      state: { marks: {}, path: ["B1"] },
+    });
   });
 
   test("goes only in the directions the scene allows", () => {

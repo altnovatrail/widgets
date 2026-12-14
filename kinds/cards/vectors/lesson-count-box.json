@@ -1,5 +1,5 @@
 {
-  "description": "The box of the lesson on counting: the riddle's baskets again, for the pen alone; its key the option Basket B.",
+  "description": "The box of the lesson on counting: the riddle's baskets again, Pip's two baskets of pears and carrots and Mo's of apples and a lemon, for the pen alone, with no option and no goal: the lesson's steps cross out by taps what is no fruit and ring a basket, each a mark of the sheet, so no pill stands beside the baskets as a second answer.",
   "scene": {
     "signs": [
       {
@@ -134,30 +134,7 @@
           }
         ]
       }
-    ],
-    "options": [
-      {
-        "id": "a",
-        "label": "Basket A",
-        "groups": ["A"]
-      },
-      {
-        "id": "b",
-        "label": "Basket B",
-        "groups": ["B"]
-      },
-      {
-        "id": "same",
-        "label": "The same",
-        "groups": ["A", "B"]
-      }
-    ],
-    "goal": {
-      "group-most": {
-        "sign": "family",
-        "is": "fruit"
-      }
-    }
+    ]
   },
   "seed": "0",
   "start": {
@@ -168,21 +145,6 @@
   },
   "sequences": [],
   "proof": {
-    "key": ["b"],
-    "asks": "parts",
-    "witness": {
-      "cards": ["A-pear-1", "A-pear-2", "B-apple-1", "B-apple-2", "B-apple-3", "B-lemon-1"],
-      "groups": [
-        {
-          "group": "A",
-          "count": 2
-        },
-        {
-          "group": "B",
-          "count": 4
-        }
-      ],
-      "option": "b"
-    }
+    "undecided": "no-goal"
   }
 }

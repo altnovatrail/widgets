@@ -46,9 +46,9 @@ export class BalanceDrawing
   }
 
   // The options' words where the scene gives none are the interface's, so the panel is laid in
-  // the language.
-  protected laidOut(scene: Scene, width: number): Layout {
-    return layout(scene, width, this.lang);
+  // the language; a row of the chain a lesson's step hides keeps its room.
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
+    return layout(scene, width, this.lang, hidden);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -72,9 +72,9 @@ export class BalanceDrawing
 
   // A tap on a target: its move played, or the place or the shape it chooses and what the panel
   // says of it.
-  protected entered(view: Seen, _l: Layout, target: Target): void {
+  protected entered(view: Seen, l: Layout, target: Target): void {
     const { place = null, shape = null } = this.chosen ?? {};
-    const next = tapOn(view.scene, target, place, shape);
+    const next = tapOn(view.scene, target, place, shape, l.row !== null);
     const chosen = { place: next.place, shape: next.shape ?? null };
     this.chosen = chosen.place === null && chosen.shape === null ? undefined : chosen;
     const taken = next.move === undefined ? undefined : this.surface.play(next.move);

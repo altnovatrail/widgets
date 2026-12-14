@@ -4,8 +4,8 @@
    asked as a dashed box with "?", the ring where the eye's view differs or a supposition breaks;
    the plan's squares, the ground framed and the rest dotted, the one chosen and the numbers
    written; a die white in either theme with dark dots, its flat faces with "?" or dots, faded where
-   supposed; Pip's box with its hairlines, a side's words and a card with its number; the solver's
-   showings in green, an answer's squares, numbers and dots, the towers that make a view and those
+   supposed; Pip's box with its hairlines, a picture's letter, a side's words and a card with its
+   number; the solver's showings in green, an answer's squares, numbers and dots, the towers that make a view and those
    faded, a hidden cube brought out and the cubes counted; the marks over
    them — the thing chosen, a lesson's parts and its next tap, the tutor's highlights and the keys'
    cursor —, in the light theme and the dark one, which init and settings choose by data-theme on
@@ -191,6 +191,7 @@ body {
 .caption,
 .side-words,
 .card-number,
+.box-letter,
 .ask-sign {
   fill: var(--ink);
 }
@@ -199,6 +200,7 @@ body {
   font-weight: 600;
 }
 .card-number,
+.box-letter,
 .ask-sign {
   font-weight: 700;
   font-variant-numeric: tabular-nums;

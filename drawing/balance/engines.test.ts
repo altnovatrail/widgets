@@ -215,7 +215,7 @@ bundleInEngines("balance", (on) => {
   );
 
   test(
-    "puts no word on a place and says so; lets the place go by a second tap; chooses a word",
+    "puts no word on a place and says so; lets the place go by a second tap; chooses no option where the goal asks the chain",
     slow,
     async () => {
       await open(named("balance-lesson-key.json").scene);
@@ -227,9 +227,13 @@ bundleInEngines("balance", (on) => {
       expect(await states()).toHaveLength(0);
       await tapOn("order-2");
       await frame.locator("rect.mark.picked").waitFor({ state: "detached" });
-      await tapOn("option-untold");
-      expect(await stateAt(1)).toEqual({ chosen: "untold", order: {} });
-      expect(await frame.locator("rect.mark.chosen").count()).toBe(1);
+      for (const option of ["option-untold", "option-bell"]) {
+        await tapOn(option);
+        await settled(tab);
+        expect(await status(), option).toBe("Tap a place first, then a thing's option.");
+      }
+      expect(await states()).toHaveLength(0);
+      expect(await frame.locator("rect.mark.chosen").count()).toBe(0);
     },
   );
 
@@ -268,7 +272,14 @@ bundleInEngines("balance", (on) => {
       expect(await status()).toBe("teddy bear");
       expect(await frame.locator("rect.mark.cursor").count()).toBe(1);
       await tab.keyboard.press("Enter");
-      expect(await stateAt(1)).toEqual({ chosen: "teddy-bear", order: {} });
+      await settled(tab);
+      expect(await status()).toBe("Tap a place first, then a thing's option.");
+      await tab.keyboard.press("End");
+      await tab.keyboard.press(" ");
+      await frame.locator("rect.mark.picked").waitFor();
+      await tab.keyboard.press("Home");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(1)).toEqual({ chosen: null, order: { 3: "drum" } });
       await tab.keyboard.press("End");
       await tab.keyboard.press(" ");
       await frame.locator("rect.mark.picked").waitFor();

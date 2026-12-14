@@ -2,8 +2,9 @@
 // schema of handles and leads with the shell's own, its arguments the kind's schema's; fill, choose
 // and suppose play every chain's scene vector as the rules do; show_run, show_turned and
 // show_answer give the panel what they read off the chain, or are refused; a hint is a highlight of
-// a part the step lays; and on a task's scene in child mode the shell's handles pass while the
-// kind's, of the class solve, are refused.
+// a part the step lays; a step that hides the turned boxes and the operations refuses a move that
+// names one and lays the turned machine in their room; and on a task's scene in child mode the
+// shell's handles pass while the kind's, of the class solve, are refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
@@ -19,6 +20,7 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import type { Showing } from "./answer.ts";
 import { exprHandles, spec } from "./handles.ts";
 import { layout, panelParts } from "./layout.ts";
@@ -28,10 +30,11 @@ import { exprWidget } from "./widget.ts";
 type Node = { readonly [keyword: string]: unknown };
 const folder = new URL("../../kinds/expr/vectors/", import.meta.url);
 
-// A panel that lays nothing: its parts are the layout's at the test host's width.
+// A panel that lays nothing: its parts are the layout's at the test host's width, with what the
+// lesson's step hides left out.
 const stand = () =>
   new Stand<Scene, State, Move, Showing>((view) =>
-    panelParts(view.scene, layout(view.scene, 640), "en"),
+    panelParts(view.scene, layout(view.scene, 640, hiddenOf(view)), "en"),
   );
 
 const widget = () => exprWidget(stand);
@@ -50,6 +53,18 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if (op === "choose") return { name: op, args: { card: m.choose as Json } };
   return { name: "", args: {} };
 }
+
+// The key's steps 1 to 3: the turned boxes and the operations hidden.
+const keyHidden = {
+  scenes: { key: scene("expr-lesson-key") },
+  steps: [
+    {
+      scene: "key",
+      moves: [],
+      hidden: ["turn-op-1", "turn-op-2", "box-add-3", "box-take-3", "box-take-5"],
+    },
+  ],
+};
 
 fileOfHandles("expr", file, new Handles(widget()).list(), exprHandles, { spec });
 
@@ -151,8 +166,8 @@ describe("the handles of expr through the shell", () => {
       await refused("rules-two-cards-two-steps", handle, "no-chain");
     }
     await refused("expr-lesson-key", "fill", "given", { at: "tile-3", card: 12 });
-    await refused("expr-lesson-key", "fill", "not-in-box", { at: "tile-2", card: "+3" });
-    await refused("expr-lesson-key-turned", "fill", "wrong-card", { at: "tile-1", card: "+3" });
+    await refused("expr-lesson-key", "fill", "not-in-box", { at: "turn-op-1", card: "+5" });
+    await refused("expr-lesson-key", "fill", "wrong-card", { at: "tile-1", card: "+3" });
     await refused("expr-lesson-key", "fill", "no-place", { at: "tile-4", card: 12 });
     await refused("expr-lesson-key", "choose", "not-in-box", { card: 11 });
     await refused("expr-lesson-key", "suppose", "op-not-in-scene", { number: 10 });
@@ -166,15 +181,50 @@ describe("the handles of expr through the shell", () => {
     const key = await opened({ scene: scene("expr-lesson-key") });
     expect(await key.call("highlight", { parts: ["op-2"] }, 0)).toMatchObject({ outcome: "done" });
     expect(key.stand().highlighted.at(-1)).toEqual(["op-2"]);
-    // The turned row is laid from the key's fourth step on.
     expect(await key.call("highlight", { parts: ["turn-op-2"] }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    // The turned row is laid from the key's fourth step on.
+    const first = await opened({ mode: "child", segment: keyHidden });
+    expect(await first.call("highlight", { parts: ["turn-op-2"] }, 0)).toMatchObject({
       outcome: "refused",
       reason: "bad-arguments",
     });
-    const fourth = await opened({ scene: scene("expr-lesson-key-turned") });
-    expect(await fourth.call("highlight", { parts: ["turn-op-2"] }, 0)).toMatchObject({
+  });
+
+  test("on a step that hides the turned boxes and the operations, refuse a move that names one and lay the turned machine in their room", async () => {
+    const widget = await opened({ mode: "child", segment: keyHidden });
+    const ids = widget
+      .stand()
+      .parts()
+      .map((part) => part.id);
+    expect(ids.filter((id) => id.startsWith("turn-op") || id.startsWith("box-take"))).toEqual([]);
+    expect(ids).toContain("box-15");
+    for (const [handle, args] of [
+      ["fill", { at: "turn-op-1", card: "-5" }],
+      ["fill", { at: "turn-op-2", card: 15 }],
+      ["fill", { at: "tile-1", card: "+3" }],
+      ["choose", { card: "-3" }],
+    ] as const) {
+      expect(await widget.call(handle, args, 0), `${handle} ${JSON.stringify(args)}`).toMatchObject(
+        {
+          outcome: "refused",
+          reason: "bad-arguments",
+        },
+      );
+    }
+    // What the step lays plays as ever, and a card the box lacks is the rules' to refuse.
+    expect(await widget.call("fill", { at: "tile-2", card: 15 }, 0)).toMatchObject({
       outcome: "done",
+      version: 1,
     });
+    expect(await widget.call("choose", { card: 11 }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "not-in-box",
+    });
+    // The turned machine is the scene's to show, in the room the hidden boxes keep.
+    expect(await widget.call("show_turned", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(widget.stand().shown.at(-1)?.showing.turned).toEqual([-5, 3]);
   });
 
   test("play, show and take back in a lesson's segment in child mode", async () => {

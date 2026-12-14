@@ -2,9 +2,12 @@
 // interface language alone: the chain in one line from the left, centred — tiles as rounded
 // squares with their numbers, boxes as wider frames with their operations, an arrow between each
 // two —; under it the room of the machine turned round, a box under each box with arrows pointing
-// left, laid where the scene turns it; under them, past a hairline, Pip's box, its cards in one line
-// of cells split by hairlines, laid as line's box is. The state changes nothing here, so no tap
-// moves a part and a mark keeps its place; what a state writes on the places is showing.ts's.
+// left, laid where the scene turns it; under them, past a hairline, Pip's box, its cards in cells
+// split by hairlines, laid as line's box is, its numbers on a line and its operations on a line of
+// their own under them. A turned box or a card that a lesson's step hides is not laid, its room
+// kept, and a line of cards it leaves empty at the box's bottom goes, so no part shown moves and the
+// panel grows at its bottom alone once the step shows them. The state changes nothing here, so no
+// tap moves a part and a mark keeps its place; what a state writes on the places is showing.ts's.
 // Nothing here names the DOM.
 
 import {
@@ -15,6 +18,7 @@ import {
   tilePart,
   turnedPart,
 } from "../../kinds/expr/chain.js";
+import { boxCards } from "../../kinds/expr/parts.js";
 import type { ChainScene, Scene } from "../../kinds/expr/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
@@ -96,14 +100,20 @@ export interface Layout {
   readonly chain: ChainSizes | null;
   readonly tiles: readonly LaidPlace[];
   readonly ops: readonly LaidPlace[];
-  /** The turned boxes, where the scene turns the machine; none else, its room kept all the same. */
+  /**
+   * The turned boxes, where the scene turns the machine, but those the lesson's step hides; none
+   * else, their room kept all the same.
+   */
   readonly turned: readonly LaidPlace[];
   /**
    * The room of the turned row: where a turned box lies under each box, whether the scene turns the
    * machine or not, so a showing of the solver lays the turned machine there on any chain.
    */
   readonly room: readonly LaidPlace[];
-  /** Pip's box laid as line's is, and its cards; none where the scene has no box. */
+  /**
+   * Pip's box laid as line's is, and its cards but those the lesson's step hides; none where the
+   * scene has no box.
+   */
   readonly box: BoxLaid | null;
   readonly cards: readonly LaidCard[];
   /**
@@ -200,13 +210,14 @@ function chainSizes(scene: ChainScene, on: Device, room: number): ChainSizes {
 }
 
 /**
- * The panel laid for the scene at a width. A scene of rule cards or of a walk is not drawn yet:
- * its panel is its room alone, with no part.
+ * The panel laid for the scene at a width, with the parts a lesson's step hides left out. A scene
+ * of rule cards or of a walk is not drawn yet: its panel is its room alone, with no part.
  */
-export function layout(scene: Scene, width: number): Layout {
+export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   if (scene.mode !== "chain") return emptyLayout(on, width);
   const s = SIZES[on];
+  const named = new Set(hidden);
   const c = chainSizes(scene, on, width - 2 * s.side);
   const count = scene.ops.length;
   const total = (count + 1) * c.tile + count * (c.op + 2 * c.arrow);
@@ -247,9 +258,10 @@ export function layout(scene: Scene, width: number): Layout {
     n: op.n,
     box: { ...op.box, y: turnTop },
   }));
-  const turned = scene.turned === null ? [] : room;
+  const turned = scene.turned === null ? [] : room.filter((place) => !named.has(place.id));
   scene.turned?.forEach((op, i) => {
-    const { box } = room[i] as LaidPlace;
+    const { id, box } = room[i] as LaidPlace;
+    if (named.has(id)) return;
     figures.push(...turnedBox({ device: on, chain: c }, box, op === null ? "op place" : "op"));
     if (op !== null) given(box, opWritten(op));
   });
@@ -257,15 +269,21 @@ export function layout(scene: Scene, width: number): Layout {
   let box: BoxLaid | null = null;
   const cards: LaidCard[] = [];
   if (scene.box.length > 0) {
-    box = boxLayout(scene.box.length, width, bottom);
-    figures.push(...boxHairs(box, "hair"));
-    const laid = box;
-    scene.box.forEach((card, i) => {
+    const all = boxCards(scene.box);
+    const numbers = all.filter((card) => typeof card === "number").length;
+    const laid = boxLayout(all.length, width, bottom, undefined, false, [numbers]);
+    // The hairlines go under the cards' words, once the cards shown tell which lines stay.
+    const hairs = figures.length;
+    all.forEach((card, i) => {
+      const id = cardPart(card);
+      if (named.has(id)) return;
       const cell = laid.cells[i] as Box;
-      cards.push({ id: cardPart(card), card, box: cell });
+      cards.push({ id, card, box: cell });
       const text = typeof card === "number" ? String(card) : opWritten(Number(card));
       figures.push(words("card", cell.x + cell.width / 2, cell.y + cell.height / 2, s.card, text));
     });
+    box = shownBox(laid, cards);
+    figures.splice(hairs, 0, ...boxHairs(box, "hair"));
     bottom = box.bottom;
   } else {
     bottom += s.bottom;
@@ -282,6 +300,23 @@ export function layout(scene: Scene, width: number): Layout {
     box,
     cards,
     figures,
+  };
+}
+
+/**
+ * Pip's box as its cards shown lay it: its lines down to the last that holds one, the first at
+ * least where every card is hidden, each with every cell of it, a hidden card's left empty between
+ * its hairlines, and its bottom under them.
+ */
+function shownBox(laid: BoxLaid, cards: readonly LaidCard[]): BoxLaid {
+  const first = laid.cells[0] as Box;
+  const end = Math.max(first.y + first.height, ...cards.map((c) => c.box.y + c.box.height));
+  const cut = laid.box.y + laid.box.height - end;
+  return {
+    ...laid,
+    cells: laid.cells.filter((cell) => cell.y + cell.height <= end),
+    box: { ...laid.box, height: laid.box.height - cut },
+    bottom: laid.bottom - cut,
   };
 }
 
@@ -306,9 +341,9 @@ export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[]
         : [{ id: op.id, label: boxLabel(op.n, scene.ops[i] ?? null, lang), box: op.box }]),
     ];
   });
-  const turned = l.turned.map((t, i) => ({
+  const turned = l.turned.map((t) => ({
     id: t.id,
-    label: turnedLabel(t.n, scene.turned?.[i] ?? null, lang),
+    label: turnedLabel(t.n, scene.turned?.[t.n - 1] ?? null, lang),
     box: t.box,
   }));
   const box =

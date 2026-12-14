@@ -17,6 +17,7 @@ import {
   toFill,
 } from "../../kinds/cells/fill.js";
 import type { Scene } from "../../kinds/cells/kind.js";
+import { boxPart as boxThingPart } from "../../kinds/cells/parts.js";
 import type { Sheet, State } from "../../kinds/cells/sheet.js";
 import { type Frame, framePart } from "../../kinds/cells/square.js";
 import type { CellThing } from "../../kinds/cells/things.js";
@@ -34,8 +35,7 @@ import { flatThingName, flatWords, type Language } from "./text.js";
 export const fillOf = (scene: Scene): FillOptions | undefined =>
   scene.operations.find(({ op }) => op.name === FILL)?.options as FillOptions | undefined;
 
-/** The part of each thing of Pip's box; the box's own is the box of arrows' part. */
-export const boxThingPart = (id: string): string => `box-${id}`;
+export { boxThingPart };
 
 /**
  * The side of a candidate laid small, in CSS px, on each device: of up to three in a line, and of

@@ -361,7 +361,7 @@ bundleInEngines("cells", (on) => {
       expect(await parts()).toEqual(before);
       // On a strip written whole the path is ▶ pressed for each arrow: its ring and its places lie
       // over ▶, which would hide them.
-      await open(named("paths-key.json").scene);
+      await open(named("paths-key-strip.json").scene);
       expect(await call("show_best_path", {}, 0, 1)).toMatchObject(done);
       const strip = await widgetFrame(tab);
       await strip.locator("rect.step-pill").waitFor();
@@ -488,8 +488,11 @@ bundleInEngines("cells", (on) => {
       await walkerOn("B1");
       expect(await frame.locator("g.thing.flat-figure").count()).toBe(1);
       await tapOn("C1");
-      expect(await stateAt(1)).toEqual({ marks: {}, step_at: "C1" });
+      expect(await stateAt(1)).toEqual({ marks: {}, step_at: "C1", step_trail: ["B1", "C1"] });
       await walkerOn("C1");
+      // The hedgehog leaves its trail, a band from cell to cell over its dot on the start.
+      expect(await frame.locator("path.flat-way").count()).toBe(1);
+      expect(await frame.locator("circle.flat-way-start").count()).toBe(1);
       // A rock takes the tap, and so does a cell too far: the rules say why the walker stays.
       await tapOn("C2");
       await settled(tab);
@@ -499,8 +502,10 @@ bundleInEngines("cells", (on) => {
       expect(await status()).toBe("The piece does not move there.");
       expect(await sent("state")).toHaveLength(1);
       await tapOn("B1");
-      expect(await stateAt(2)).toEqual({ marks: {}, step_at: "B1" });
+      // A step onto the cell before the last takes the step back, the trail the start alone.
+      expect(await stateAt(2)).toEqual({ marks: {}, step_at: "B1", step_trail: ["B1"] });
       await walkerOn("B1");
+      expect(await frame.locator("path.flat-way").count()).toBe(0);
       await quiet(tab);
       const after = await parts();
       for (const [id, box] of before) expect(after.get(id), id).toEqual(box);
@@ -595,9 +600,9 @@ bundleInEngines("cells", (on) => {
     "lays a strip only shown with no ▶ in the room it keeps, each arrow where the strip played has it, and refuses to play it",
     slow,
     async () => {
-      const first = await open(named("paths-key.json").scene);
+      const first = await open(named("paths-key-strip.json").scene);
       const played = await parts();
-      const ready = await open(named("paths-key-shown.json").scene);
+      const ready = await open(named("paths-key-strip-shown.json").scene);
       expect(ready.result?.size).toEqual(first.result?.size);
       const shown = await parts();
       expect(shown.has("strip-play")).toBe(false);

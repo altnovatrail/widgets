@@ -9,7 +9,7 @@
 // own.
 import type { Move, Scene, State } from "../../kinds/expr/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
-import type { StagePart } from "../panel.js";
+import { hiddenOf, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import {
   joined,
@@ -33,12 +33,16 @@ export class ExprDrawing
   extends ShowingPanelDrawing<Scene, State, Move, Layout, Target, Chosen, Showing>
   implements Showings
 {
+  /** The parts the lesson's step hid when the showings were last kept, by their IDs. */
+  #hidden = "";
+
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "expr", joined);
   }
 
-  protected laidOut(scene: Scene, width: number): Layout {
-    return layout(scene, width);
+  // A turned box or a card a lesson's step hides keeps its room.
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
+    return layout(scene, width, hidden);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -49,9 +53,17 @@ export class ExprDrawing
     return targets(view.scene, l);
   }
 
-  // A new scene takes the tutor's showings away.
+  // A new scene takes the tutor's showings away, and so does a step that hides or shows a part: a
+  // turned machine shown in the room while the step hid the turned boxes would else be written in
+  // them once the next step shows them, the answer of that step before the learner's first tap.
   protected turned(scene: boolean): void {
-    if (scene) this.unshown();
+    // In any order: the same parts hidden are no change.
+    const hidden =
+      this.view === undefined
+        ? ""
+        : [...hiddenOf(this.view)].sort((a, b) => a.localeCompare(b)).join(" ");
+    if (scene || hidden !== this.#hidden) this.unshown();
+    this.#hidden = hidden;
   }
 
   // The labels and the caption are the interface's; the boxes stay where they were.

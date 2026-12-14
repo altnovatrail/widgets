@@ -73,6 +73,7 @@ export function cellsSchema(registry: Registry): Schema {
     if (op.schema.state?.beside !== undefined) {
       state[op.schema.state.beside.member] = op.schema.state.beside.schema;
     }
+    for (const more of op.schema.state?.more ?? []) state[more.member] = more.schema;
   }
   // A tap on an option, after the operations.
   moves[OPTION] = optionsSchema.move;
@@ -109,6 +110,20 @@ export function cellsSchema(registry: Registry): Schema {
           description,
           propertyNames: { description: "An operation the flat panel lays.", enum: flat },
         };
+  // Each pair of operations a scene seen flat may not allow together, which the kind refuses too.
+  const flatApart = registry.operations.flatMap((op) =>
+    (op.flatApart ?? []).map(
+      (other): Json => ({
+        description: `Not ${op.name} and ${other.name} together on a scene seen flat: ${other.why}.`,
+        not: {
+          properties: Object.fromEntries(
+            [op.name, other.name].map((name) => [name, { description: `The operation ${name}.` }]),
+          ),
+          required: [op.name, other.name],
+        },
+      }),
+    ),
+  );
   // The operations that read the whole scene, which are the scene's own to allow: the kind refuses
   // one among an option's, which are never played.
   const whole = registry.operations.filter((op) => op.bind !== undefined).map((op) => op.name);
@@ -167,6 +182,7 @@ export function cellsSchema(registry: Registry): Schema {
         unevaluatedProperties: false,
       },
       options: optionsSchema.member,
+      options_tap: optionsSchema.tap,
       goal: {
         description: "What a state is to meet, one goal by its name with its parameters.",
         type: "object",
@@ -177,6 +193,7 @@ export function cellsSchema(registry: Registry): Schema {
       },
     },
     required: ["sheet", "operations"],
+    dependentRequired: { options_tap: ["options"] },
     // A scene seen flat allows the operations the flat panel lays alone, as the kind's reading has
     // it. An option's are named under allOf: the option is closed where the scene lists it.
     if: {
@@ -186,7 +203,10 @@ export function cellsSchema(registry: Registry): Schema {
     // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
     then: {
       properties: {
-        operations: flatOperations("The operations of a scene seen flat."),
+        operations: {
+          ...flatOperations("The operations of a scene seen flat."),
+          ...(flatApart.length === 0 ? {} : { allOf: flatApart }),
+        },
         options: {
           description: "The options of a scene seen flat.",
           items: {

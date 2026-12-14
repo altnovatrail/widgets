@@ -37,6 +37,10 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-its-move": "The piece does not move there.",
     "no-piece": "The piece is not on the sheet.",
     "no-parity": "The count of the piece's moves is lost.",
+    "no-trail": "The piece's trail is lost.",
+    "no-tap": "The options are pictures: they take no tap.",
+    "on-trail": "The trail has been on that cell already: step back along it.",
+    "trail-start": "That step was made before: go on from here.",
     "no-line": "That line is off the paper.",
     "not-given": "The paper is not folded along that line here.",
     "no-side": "That side is not the line's.",
@@ -47,8 +51,8 @@ const reasons: Record<Language, Record<string, string>> = {
     counted: "The numbers are counted out by that already.",
     "no-sieve": "The numbers counted out are not the table's.",
     "not-a-step": "The path does not step there.",
-    visited: "The path has been on that cell already.",
-    closed: "The route is closed: no more steps.",
+    visited: "The path has been on that cell already: step back along it.",
+    closed: "The route is closed: it only steps back.",
     "no-path": "The path is not on the sheet.",
     "not-between": "There is no side between two cells there.",
     "beside-hole": "A hole lies there: no side to cut.",
@@ -57,6 +61,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-shape": "Those cells make no figure of the shapes here.",
     overlap: "Another figure lies there.",
     "all-laid": "Every figure is on the sheet already.",
+    "one-laid": "One figure is on the board already: lift it to lay another.",
     laid: "That figure is on the sheet already.",
     "not-laid": "No figure lies on that cell.",
     "no-figures": "The figures are not on the sheet.",
@@ -75,6 +80,10 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-its-move": "Фигура так не ходит.",
     "no-piece": "Фигуры нет на листе.",
     "no-parity": "Счёт ходов фигуры потерян.",
+    "no-trail": "След фигуры потерян.",
+    "no-tap": "Варианты — картинки: их не нажимают.",
+    "on-trail": "След уже был на этой клетке: шагни назад по нему.",
+    "trail-start": "Этот шаг сделан раньше: иди дальше отсюда.",
     "no-line": "Эта линия не на бумаге.",
     "not-given": "По этой линии здесь не сгибают.",
     "no-side": "У этой линии нет такой стороны.",
@@ -85,8 +94,8 @@ const reasons: Record<Language, Record<string, string>> = {
     counted: "На столько уже отсчитали.",
     "no-sieve": "Отсчитанное — не из этой таблицы.",
     "not-a-step": "Путь туда не шагает.",
-    visited: "Путь уже был на этой клетке.",
-    closed: "Маршрут замкнут: шагать дальше нельзя.",
+    visited: "Путь уже был на этой клетке: шагни назад по нему.",
+    closed: "Маршрут замкнут: можно только шагнуть назад.",
     "no-path": "Пути нет на листе.",
     "not-between": "Там нет стороны между двумя клетками.",
     "beside-hole": "Там дырка: резать нечего.",
@@ -95,6 +104,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-shape": "Из этих клеток не сложить здешнюю фигуру.",
     overlap: "Там уже лежит фигура.",
     "all-laid": "Все фигуры уже на листе.",
+    "one-laid": "Одна фигура уже на доске: подними её, чтобы положить другую.",
     laid: "Эта фигура уже на листе.",
     "not-laid": "На этой клетке нет фигуры.",
     "no-figures": "Фигур нет на листе.",
@@ -610,6 +620,21 @@ export function flatTapSaid(
   if (tap.said === "off") return said.off;
   return tap.said === "first" ? said.first : "";
 }
+
+/**
+ * Whether what the flat panel says of a tap is a refusal, which the line under the panel shows
+ * beside the screen reader's: a move the rules refuse, or a tap the panel plays nothing for — an
+ * arrow, a cell or a piece to choose first, a piece that would pass the board.
+ */
+export const flatTapRefused = (
+  tap: { readonly said?: TapSaid },
+  refused: string | undefined,
+): boolean =>
+  refused !== undefined ||
+  tap.said === "first" ||
+  tap.said === "fill-first" ||
+  tap.said === "piece-first" ||
+  tap.said === "off";
 
 /** What a thing in a cell is, in words: a line's name of its look, or a letter as it is. */
 export function flatThingName(thing: CellThing, lang: Language): string {

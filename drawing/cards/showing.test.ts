@@ -229,8 +229,12 @@ describe("the answer the tutor shows", () => {
   test("on a goal of counts numbers the cards it counts and rings the option of its answer, none where no option names it", () => {
     const n = (shown: ReturnType<typeof answerShown>) => shown?.numbers.map((c) => [c.id, c.n]);
     // One by one: the last number is the count, and Pip's number of it ringed.
+    const key = answerShown(named("lesson-count-key.json"));
+    expect(key?.parts).toEqual(["n7"]);
+    expect(key?.numbers.at(-1)).toEqual({ id: "B-pear-3", n: 7 });
+    // A task of Сам lays no option, so its birds are numbered and nothing is ringed.
     const birds = answerShown(named("lesson-count-solo.json"));
-    expect(birds?.parts).toEqual(["n8"]);
+    expect(birds?.parts).toEqual([]);
     expect(birds?.numbers.at(-1)).toEqual({ id: "t2-bird-1", n: 8 });
     // By the legs of each kind: the last number is the sum, and no option names numbers.
     const legs = answerShown(named("count-objects-hens-pigs-legs.json"));

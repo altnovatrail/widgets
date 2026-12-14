@@ -3,10 +3,12 @@
 // tap on a place chooses it, and on the place chosen lets it go; a tap on a thing's option, with a
 // place chosen, puts the thing there, the move order; with none, it supposes the thing on a fork,
 // the move suppose, and chooses it elsewhere, the move choose; a tap on a word's option chooses it,
-// but with a place chosen it puts nothing and says that a place takes a thing. A thing on a pan,
-// a pan and a balance take no tap: they are the pen's to mark. On rows of shapes and numbers the
-// targets and taps are rowGesture.ts's. The arrows move a cursor along the targets, in order, and
-// Enter or Space taps there. Nothing here names the DOM.
+// but with a place chosen it puts nothing and says that a place takes a thing. Where the goal asks
+// the chain, an option with no place chosen plays nothing and says to tap a place first, or says
+// nothing while a lesson's step hides the row. A thing on a pan, a pan and a balance take no tap:
+// they are the pen's to mark. On rows of shapes and numbers the targets and taps are
+// rowGesture.ts's. The arrows move a cursor along the targets, in order, and Enter or Space taps
+// there. Nothing here names the DOM.
 import type { Move, Scene } from "../../kinds/balance/kind.js";
 import type { Box, Point } from "../frame.js";
 import { hitIn, tapIn } from "../panel.js";
@@ -51,15 +53,19 @@ export interface Tap {
   readonly move?: Move;
   readonly place: number | null;
   readonly shape?: string | null;
-  readonly said?: "picked" | "word" | "shape";
+  readonly said?: "picked" | "word" | "shape" | "place";
 }
 
-/** What a tap on a target does, with a place of the row chosen or none, on rows a shape or none. */
+/**
+ * What a tap on a target does, with a place of the row chosen or none, on rows a shape or none, and
+ * the row laid or hidden by a lesson's step.
+ */
 export function tapOn(
   scene: Scene,
   target: Target,
   place: number | null,
   shape: string | null = null,
+  laid = true,
 ): Tap {
   if ("shape" in target || "number" in target) return rowTapOn(target, shape);
   if ("place" in target) {
@@ -72,6 +78,8 @@ export function tapOn(
       : { place, said: "word" };
   }
   if (thing && scene.suppose) return { move: { suppose: { thing: target.option } }, place: null };
+  // The goal of the chain chooses no option: the tap says a place comes first, where one is laid.
+  if (scene.chain !== null) return laid ? { place: null, said: "place" } : { place: null };
   return { move: { choose: target.option }, place: null };
 }
 
@@ -85,5 +93,5 @@ export function tap(
   shape: string | null = null,
 ): Tap | undefined {
   const target = tapIn(targets(scene, l), from, to);
-  return target === undefined ? undefined : tapOn(scene, target, place, shape);
+  return target === undefined ? undefined : tapOn(scene, target, place, shape, l.row !== null);
 }

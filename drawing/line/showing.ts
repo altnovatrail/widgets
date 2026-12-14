@@ -8,6 +8,7 @@ import { queueIn } from "../../kinds/line/change.js";
 import { type Way, wayPart, ways } from "../../kinds/line/gears.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { isPlace, type State } from "../../kinds/line/line.js";
+import { LETTERS } from "../../kinds/line/parts.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
 import { type Run, runOf } from "../../kinds/line/story.js";
 import { UNTOLD } from "../../kinds/line/things.js";
@@ -32,7 +33,7 @@ import {
   roundedBox,
   type Spot,
 } from "./layout.js";
-import { boxCentre, boxPart, gapId, indexOf, type Picture } from "./picture.js";
+import { boxCentre, boxPart, gapId, indexOf, lettersBox, type Picture } from "./picture.js";
 import type { Copy } from "./rule.js";
 
 /** What the tutor may have counted one by one along the line. */
@@ -379,6 +380,11 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     const first = shown.held === null ? -1 : gapBetween(shown, l, mark.id);
     if (first >= 0) {
       laid.push({ kind: mark.kind, outline: gapFrame(l, first).outline });
+      continue;
+    }
+    const letters = mark.id === LETTERS ? lettersBox(shown, l) : undefined;
+    if (letters !== undefined) {
+      laid.push({ kind: mark.kind, outline: roundedBox(grown(letters, BOX_OUT), 6) });
       continue;
     }
     if (mark.id === "box" && l.box !== undefined) {

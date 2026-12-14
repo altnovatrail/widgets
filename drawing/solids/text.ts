@@ -234,6 +234,12 @@ export const boxLabel = (lang: Language): string => words[lang].box;
 export const eyeLabel = (shows: readonly number[], lang: Language): string =>
   `${words[lang].eye}: ${words[lang].columns} ${listed(shows, lang)}`;
 
+/**
+ * A thing of Pip's box after its letter, as the answers name it: "A: columns 1, 1 and 2".
+ */
+export const lettered = (letter: string, label: string): string =>
+  `${letter}: ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+
 /** A picture of Pip's box from a side: its columns from the left. */
 export const columnsLabel = (shows: readonly number[], lang: Language): string =>
   `${upper(words[lang].columns)} ${listed(shows, lang)}`;

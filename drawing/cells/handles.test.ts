@@ -316,7 +316,7 @@ describe("the handles of cells through the shell", () => {
   });
 
   test("show the way and the end of a strip, and refuse to play a strip only shown", async () => {
-    for (const name of ["paths-key.json", "paths-key-shown.json"]) {
+    for (const name of ["paths-key-strip.json", "paths-key-strip-shown.json"]) {
       const key = await opened({ scene: vector(name).scene as unknown as Json });
       expect(await key.call("show_way", {}, 0), name).toMatchObject({ outcome: "done" });
       expect(await key.call("show_answer", {}, 0), name).toMatchObject({ outcome: "done" });
@@ -331,7 +331,7 @@ describe("the handles of cells through the shell", () => {
       });
     }
     const shownOnly = await opened({
-      scene: vector("paths-key-shown.json").scene as unknown as Json,
+      scene: vector("paths-key-strip-shown.json").scene as unknown as Json,
     });
     expect(await shownOnly.call("strip", {}, 0)).toMatchObject({
       outcome: "refused",

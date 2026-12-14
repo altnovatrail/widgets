@@ -7,6 +7,13 @@
 // where they do once a lesson's step plays the strip. The state changes no box here, so a tap moves nothing. A row of items is
 // laid and drawn here for the strips of a task's options too, flatOptions.ts.
 import type { Scene } from "../../kinds/cells/kind.js";
+import {
+  arrowPart,
+  BOX_PART,
+  boxPart as boxArrowPart,
+  framedPart,
+  PLAY_PART,
+} from "../../kinds/cells/parts.js";
 import type { Direction } from "../../kinds/cells/path.js";
 import type { Sheet, State } from "../../kinds/cells/sheet.js";
 import {
@@ -28,15 +35,7 @@ import { arrowLabel, flatWords, framedLabel, type Language } from "./text.js";
 export const stripOf = (scene: Scene): StripOptions | undefined =>
   scene.operations.find(({ op }) => op.name === "strip")?.options as StripOptions | undefined;
 
-/**
- * The parts of the strip: an item by its place from 1, an arrow of a frame by the frame's place
- * and its own, ▶, Pip's box and its arrows.
- */
-export const arrowPart = (at: number): string => `arrow-${at}`;
-export const framedPart = (at: number, own: number): string => `arrow-${at}-${own}`;
-export const PLAY_PART = "strip-play";
-export const BOX_PART = "box";
-export const boxArrowPart = (arrow: Direction): string => `box-${arrow}`;
+export { arrowPart, BOX_PART, boxArrowPart, framedPart, PLAY_PART };
 
 /** The room before ▶ on its line, and between two lines of the strip, in CSS px. */
 export const PLAY_GAP = 8;

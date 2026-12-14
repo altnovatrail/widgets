@@ -34,7 +34,15 @@ export interface Options {
   readonly sheets?: ReadonlyMap<string, Sheet>;
   /** The option whose scene leads to the goal, and what shows it; none where the scene has no goal. */
   readonly answer?: { readonly id: string; readonly witness: Witness };
+  /**
+   * Whether the options take no tap, as the scene says: pictures beside the sheet, which a finger
+   * that follows one on the sheet must not choose, so the state keeps no option chosen.
+   */
+  readonly untapped?: true;
 }
+
+/** The member of a scene by which its options take no tap, false its one value. */
+export const OPTIONS_TAP = "options_tap";
 
 /** The part of an option on the widget, which the key names. */
 export const optionPart = (id: string): string => `option-${id}`;
@@ -51,17 +59,23 @@ export function chosenOption(options: Options, state: State): string | undefined
 
 /**
  * A tap on an option, by its ID: the option chosen, or let go where it is the one chosen. It
- * refuses what is no ID, "not-a-move", and an ID no option has, "not-an-option".
+ * refuses what is no ID, "not-a-move", an ID no option has, "not-an-option", and any tap where the
+ * options take none, "no-tap".
  */
 export function playOption(options: Options, state: State, held: Json): Played<State> {
   if (typeof held !== "string") return { ok: false, reason: "not-a-move" };
+  if (options.untapped === true) return { ok: false, reason: "no-tap" };
   if (!options.ids.includes(held)) return { ok: false, reason: "not-an-option" };
   const chosen = chosenOption(options, state) === held ? null : held;
   return { ok: true, state: { ...state, [OPTION]: chosen } };
 }
 
-/** A tap on each option, in the scene's order: the one chosen too, which lets it go. */
-export const optionMoves = (options: Options): readonly Json[] => options.ids;
+/**
+ * A tap on each option, in the scene's order: the one chosen too, which lets it go; none where the
+ * options take no tap.
+ */
+export const optionMoves = (options: Options): readonly Json[] =>
+  options.untapped === true ? [] : options.ids;
 
 const id = (description: string): Schema => ({
   description,
@@ -113,6 +127,11 @@ export const optionsSchema = {
       having("operations", "An option that sets operations."),
       having("sheet", "An option that shows a sheet."),
     ],
+  },
+  tap: {
+    description:
+      "false: the options are pictures beside the sheet that take no tap, so a finger that follows one on the sheet chooses none and the state keeps none chosen: a goal met by the option chosen is then met by no state, its key read off the scene, and one that names an option, cut_as, by the state alone; only beside options. Where left out, a tap chooses an option.",
+    const: false,
   },
   move: id("A tap on an option, by its ID: the option chosen tapped again is let go."),
   state: {

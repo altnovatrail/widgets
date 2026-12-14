@@ -1,5 +1,5 @@
 {
-  "description": "Ключ of the lesson balance, \"Pip weighs three toys. Which toy is the lightest?\": balance 1, a drum on the left pan, which is lower, a teddy bear on the right; balance 2, a bell on the left pan, the teddy bear on the right, which is lower; the options with their words and the things' names, and the row of three places of step 4. The goal asks the chain heaviest first, drum > teddy bear > bell, which the steps tell through the teddy bear on both balances: its key is the fewest moves, a thing on each place, and step 4's state is the one that meets it. A tap on the bell chooses it, which the row and the goal leave aside; a wrong thing on place 2 meets nothing until the teddy bear is put in its place; the row filled lightest first meets nothing.",
+  "description": "Ключ of the lesson balance, \"Pip weighs three toys. Which toy is the lightest?\": balance 1, a drum on the left pan, which is lower, a teddy bear on the right; balance 2, a bell on the left pan, the teddy bear on the right, which is lower; the options with their words and the things' names, and the row of three places of step 4. The goal asks the chain heaviest first, drum > teddy bear > bell, which the steps tell through the teddy bear on both balances: its key is the fewest moves, a thing on each place, and step 4's state is the one that meets it. No option is chosen under the goal of the chain, so a tap on the bell is refused and the state step 4 expects holds no choice; a wrong thing on place 2 meets nothing until the teddy bear is put in its place; the row filled lightest first meets nothing.",
   "scene": {
     "things": {
       "drum": {
@@ -69,11 +69,7 @@
         "move": {
           "choose": "bell"
         },
-        "state": {
-          "chosen": "bell",
-          "order": {}
-        },
-        "goal": false
+        "refused": "op-not-in-scene"
       },
       {
         "move": {
@@ -83,7 +79,7 @@
           }
         },
         "state": {
-          "chosen": "bell",
+          "chosen": null,
           "order": {
             "1": "drum"
           }
@@ -98,7 +94,7 @@
           }
         },
         "state": {
-          "chosen": "bell",
+          "chosen": null,
           "order": {
             "1": "drum",
             "2": "bell"
@@ -114,7 +110,7 @@
           }
         },
         "state": {
-          "chosen": "bell",
+          "chosen": null,
           "order": {
             "1": "drum",
             "2": "bell",
@@ -131,7 +127,7 @@
           }
         },
         "state": {
-          "chosen": "bell",
+          "chosen": null,
           "order": {
             "1": "drum",
             "2": "teddy-bear",

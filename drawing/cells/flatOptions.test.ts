@@ -70,7 +70,7 @@ describe("the strips of a scene's options", () => {
   });
 
   test("are none where the scene has no options, or one of them sets no strip", () => {
-    expect(optionStrips(flat("paths-key"))).toBeUndefined();
+    expect(optionStrips(flat("paths-key-strip"))).toBeUndefined();
     const mixed = read({
       sheet: { rows: 2, cols: 2 },
       view: "flat",
@@ -223,7 +223,7 @@ describe("what the options' rows draw", () => {
     ]);
     // Tapped again, the option is let go.
     expect(chosenRow(scene, stateAfter(scene, { option: "d" }, { option: "d" }))).toBeUndefined();
-    expect(chosenRow(flat("paths-key"), stateAfter(flat("paths-key")))).toBeUndefined();
+    expect(chosenRow(flat("paths-key-strip"), stateAfter(flat("paths-key-strip")))).toBeUndefined();
   });
 });
 
