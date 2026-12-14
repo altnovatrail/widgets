@@ -17,6 +17,7 @@ import type { Move, Scene, State } from "../kinds/dots/kind.ts";
 import { engines, played } from "./harness.ts";
 import {
   at,
+  longest,
   reports,
   scenarios,
   sceneOf,
@@ -76,7 +77,7 @@ describe.each(engines())("the lesson of counting figures on dots in %s", (engine
 
   test(
     "lays the stages by view, each laying the copies kept before it, its hints as highlights, the figures and the answer shown, the key's steps and Шкатулка's halves kept by taps to the lesson's states, the fork's options and the tutor's moves",
-    slow,
+    longest,
     async () => {
       const ready = await open({
         mode: "child",

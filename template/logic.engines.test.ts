@@ -14,6 +14,7 @@ import type { Move, Scene, State } from "../kinds/logic/kind.ts";
 import { engines, parts, played } from "./harness.ts";
 import {
   at,
+  longest,
   type Reported,
   reports,
   scenarios,
@@ -62,169 +63,171 @@ describe.each(engines())("the lesson who has what on logic in %s", (engine) => {
   const line = async () =>
     (await drawn("p.solver:not([hidden])")) === 0 ? null : await words("p.solver");
 
-  test("lays the lesson's stages by view, its hints as highlights, the solver's steps and answers, the fork's suppositions, and the state of step 4 as the lesson writes it", {
-    timeout: 180_000,
-  }, async () => {
-    const ready = await open({
-      mode: "child",
-      segment: {
-        scenes: given,
-        steps: [
-          { scene: "riddle", moves: [] },
-          { scene: "key", moves: [] },
-          { scene: "key", moves: [] },
-          { scene: "key", moves: [] },
-          { scene: "key", moves: [] },
-          { scene: "fork", moves: [], fork: options.map((move, option) => ({ option, move })) },
-          { scene: "answer", moves: [] },
-          { scene: "own", moves: [] },
-          { scene: "riddle", moves: [] },
-        ],
-      },
-    });
-    expect(ready.result).toMatchObject({ kind: "logic", version: 0 });
+  test(
+    "lays the lesson's stages by view, its hints as highlights, the solver's steps and answers, the fork's suppositions, and the state of step 4 as the lesson writes it",
+    longest,
+    async () => {
+      const ready = await open({
+        mode: "child",
+        segment: {
+          scenes: given,
+          steps: [
+            { scene: "riddle", moves: [] },
+            { scene: "key", moves: [] },
+            { scene: "key", moves: [] },
+            { scene: "key", moves: [] },
+            { scene: "key", moves: [] },
+            { scene: "fork", moves: [], fork: options.map((move, option) => ({ option, move })) },
+            { scene: "answer", moves: [] },
+            { scene: "own", moves: [] },
+            { scene: "riddle", moves: [] },
+          ],
+        },
+      });
+      expect(ready.result).toMatchObject({ kind: "logic", version: 0 });
 
-    // Загадка: the learner guesses Nia by a tap on Pip's box.
-    await tapOn("box-nia");
+      // Загадка: the learner guesses Nia by a tap on Pip's box.
+      await tapOn("box-nia");
 
-    // Ключ, steps 1 and 2: the hints ring Zuri's row and the kite's column.
-    await view({ step: 1 });
-    const table = await parts(tab());
-    expect(await hint(["row:zuri"], 2, 1)).toEqual(done(2));
-    expect(await drawn("rect.mark.highlight")).toBe(1);
-    await view({ step: 2 });
-    expect(await hint(["col:kite"], 2, 2)).toEqual(done(2));
-    // The tutor shows the second step of the derivation: Zuri's row crossed but for the kite,
-    // ticked, and why, under the panel; the reply takes the hint away.
-    const [second] = await reply({ version: 2, batch: 3 }, [
-      { handle: "show_step", arguments: { n: 2 } },
-    ]);
-    expect(second?.result).toEqual(done(2));
-    expect(await drawn("path.cross.shown")).toBe(2);
-    expect(await drawn("path.tick.shown")).toBe(1);
-    expect(await line()).toBe("Step 2: by clue 1.");
-    expect(await drawn("rect.mark.highlight")).toBe(0);
+      // Ключ, steps 1 and 2: the hints ring Zuri's row and the kite's column.
+      await view({ step: 1 });
+      const table = await parts(tab());
+      expect(await hint(["row:zuri"], 2, 1)).toEqual(done(2));
+      expect(await drawn("rect.mark.highlight")).toBe(1);
+      await view({ step: 2 });
+      expect(await hint(["col:kite"], 2, 2)).toEqual(done(2));
+      // The tutor shows the second step of the derivation: Zuri's row crossed but for the kite,
+      // ticked, and why, under the panel; the reply takes the hint away.
+      const [second] = await reply({ version: 2, batch: 3 }, [
+        { handle: "show_step", arguments: { n: 2 } },
+      ]);
+      expect(second?.result).toEqual(done(2));
+      expect(await drawn("path.cross.shown")).toBe(2);
+      expect(await drawn("path.tick.shown")).toBe(1);
+      expect(await line()).toBe("Step 2: by clue 1.");
+      expect(await drawn("rect.mark.highlight")).toBe(0);
 
-    // Step 3 lays the state shown, so no version grows; the hint rings Kit's row. The tutor
-    // shows the last step and the answer in one reply: the later stands alone — every cell
-    // ticked or crossed, each name under its toy in the solver's green, Remy framed in the box.
-    await view({ step: 3 });
-    expect(await hint(["row:kit"], 2, 4)).toEqual(done(2));
-    expect(await line()).toBeNull();
-    const shown = await reply({ version: 2, batch: 5 }, [
-      { handle: "show_step", arguments: { n: 4 } },
-      { handle: "show_answer" },
-    ]);
-    expect(shown.map((a) => a.result)).toEqual([done(2), done(2)]);
-    expect(await drawn("path.tick.shown")).toBe(3);
-    expect(await drawn("path.cross.shown")).toBe(6);
-    expect(await drawn("text.held.shown")).toBe(3);
-    expect(await drawn("rect.mark.answer")).toBe(1);
-    expect(await line()).toBeNull();
+      // Step 3 lays the state shown, so no version grows; the hint rings Kit's row. The tutor
+      // shows the last step and the answer in one reply: the later stands alone — every cell
+      // ticked or crossed, each name under its toy in the solver's green, Remy framed in the box.
+      await view({ step: 3 });
+      expect(await hint(["row:kit"], 2, 4)).toEqual(done(2));
+      expect(await line()).toBeNull();
+      const shown = await reply({ version: 2, batch: 5 }, [
+        { handle: "show_step", arguments: { n: 4 } },
+        { handle: "show_answer" },
+      ]);
+      expect(shown.map((a) => a.result)).toEqual([done(2), done(2)]);
+      expect(await drawn("path.tick.shown")).toBe(3);
+      expect(await drawn("path.cross.shown")).toBe(6);
+      expect(await drawn("text.held.shown")).toBe(3);
+      expect(await drawn("rect.mark.answer")).toBe(1);
+      expect(await line()).toBeNull();
 
-    // Step 4: the hint rings the drum's column, and its reply takes the answer away. The learner
-    // puts Remy under the drum, the trap, then Kit, Zuri under the kite and Remy under the
-    // robot: the state is the lesson's, and no part has moved under the pen's marks.
-    await view({ step: 4 });
-    expect(await hint(["col:drum"], 2, 6)).toEqual(done(2));
-    expect(await drawn("path.shown")).toBe(0);
-    expect(await drawn("rect.mark.answer")).toBe(0);
-    await tapOn("slot:drum", "box-remy", "slot:drum", "box-kit");
-    await tapOn("slot:kite", "box-zuri", "slot:robot", "box-remy");
-    expect(await last()).toBe(written);
-    expect(await drawn("text.held.filled")).toBe(3);
-    expect(await parts(tab())).toEqual(table);
+      // Step 4: the hint rings the drum's column, and its reply takes the answer away. The learner
+      // puts Remy under the drum, the trap, then Kit, Zuri under the kite and Remy under the
+      // robot: the state is the lesson's, and no part has moved under the pen's marks.
+      await view({ step: 4 });
+      expect(await hint(["col:drum"], 2, 6)).toEqual(done(2));
+      expect(await drawn("path.shown")).toBe(0);
+      expect(await drawn("rect.mark.answer")).toBe(0);
+      await tapOn("slot:drum", "box-remy", "slot:drum", "box-kit");
+      await tapOn("slot:kite", "box-zuri", "slot:robot", "box-remy");
+      expect(await last()).toBe(written);
+      expect(await drawn("text.held.filled")).toBe(3);
+      expect(await parts(tab())).toEqual(table);
 
-    // Развилка: the hint rings house 3. Mae in house 3 breaks the first clue, houses 3 and 4
-    // ringed; in house 2 she leaves Teo no house, houses 1 and 3 ringed and the bar saying so;
-    // in house 1 every clue holds, and Lio and Teo follow, faded.
-    await view({ step: 5 });
-    expect(await hint(["3"], 7, 7)).toEqual(done(7));
-    for (const [option, faded, rings, said] of [
-      [0, 1, 2, 0],
-      [1, 1, 2, 1],
-      [2, 3, 0, 0],
-    ] as const) {
-      await view({ step: 5, option });
-      expect(await drawn("text.held.supposed"), String(option)).toBe(faded);
-      expect(await drawn("rect.mark.break"), String(option)).toBe(rings);
-      expect(await drawn("text.bar-said"), String(option)).toBe(said);
-    }
-    // The fork's scene asks nothing, so the solver has nothing to show on it.
-    const [none] = await reply({ version: 10, batch: 8 }, [{ handle: "show_answer" }]);
-    expect(none?.result).toEqual({ outcome: "refused", version: 10, reason: "no-goal" });
+      // Развилка: the hint rings house 3. Mae in house 3 breaks the first clue, houses 3 and 4
+      // ringed; in house 2 she leaves Teo no house, houses 1 and 3 ringed and the bar saying so;
+      // in house 1 every clue holds, and Lio and Teo follow, faded.
+      await view({ step: 5 });
+      expect(await hint(["3"], 7, 7)).toEqual(done(7));
+      for (const [option, faded, rings, said] of [
+        [0, 1, 2, 0],
+        [1, 1, 2, 1],
+        [2, 3, 0, 0],
+      ] as const) {
+        await view({ step: 5, option });
+        expect(await drawn("text.held.supposed"), String(option)).toBe(faded);
+        expect(await drawn("rect.mark.break"), String(option)).toBe(rings);
+        expect(await drawn("text.bar-said"), String(option)).toBe(said);
+      }
+      // The fork's scene asks nothing, so the solver has nothing to show on it.
+      const [none] = await reply({ version: 10, batch: 8 }, [{ handle: "show_answer" }]);
+      expect(none?.result).toEqual({ outcome: "refused", version: 10, reason: "no-goal" });
 
-    // The fork's answer, on the same row with its question: the tutor shows the try of the
-    // derivation — Mae crossed under house 2 and laid under house 1, and the line of why —,
-    // then the answer, each name under its house and Teo framed. The learner's tap on Lio, the
-    // trap, takes the showing away; the tap on Teo answers.
-    await view({ step: 6 });
-    const row = await parts(tab());
-    const [tried] = await reply({ version: 11, batch: 9 }, [
-      { handle: "show_step", arguments: { n: 5 } },
-    ]);
-    expect(tried?.result).toEqual(done(11));
-    expect(await drawn("text.held.shown")).toBe(2);
-    expect(await drawn("path.cross.shown")).toBe(1);
-    expect(await line()).toBe("Step 5: a try, which leaves Teo no place.");
-    expect(await parts(tab())).toEqual(row);
-    const [told] = await reply({ version: 11, batch: 10 }, [{ handle: "show_answer" }]);
-    expect(told?.result).toEqual(done(11));
-    expect(await drawn("text.held.shown")).toBe(3);
-    expect(await drawn("path.cross.shown")).toBe(0);
-    expect(await drawn("rect.mark.answer")).toBe(1);
-    expect(await line()).toBeNull();
-    await tapOn("box-lio");
-    expect(await drawn("text.held.shown")).toBe(0);
-    expect(await drawn("rect.mark.answer")).toBe(0);
-    await tapOn("box-teo");
+      // The fork's answer, on the same row with its question: the tutor shows the try of the
+      // derivation — Mae crossed under house 2 and laid under house 1, and the line of why —,
+      // then the answer, each name under its house and Teo framed. The learner's tap on Lio, the
+      // trap, takes the showing away; the tap on Teo answers.
+      await view({ step: 6 });
+      const row = await parts(tab());
+      const [tried] = await reply({ version: 11, batch: 9 }, [
+        { handle: "show_step", arguments: { n: 5 } },
+      ]);
+      expect(tried?.result).toEqual(done(11));
+      expect(await drawn("text.held.shown")).toBe(2);
+      expect(await drawn("path.cross.shown")).toBe(1);
+      expect(await line()).toBe("Step 5: a try, which leaves Teo no place.");
+      expect(await parts(tab())).toEqual(row);
+      const [told] = await reply({ version: 11, batch: 10 }, [{ handle: "show_answer" }]);
+      expect(told?.result).toEqual(done(11));
+      expect(await drawn("text.held.shown")).toBe(3);
+      expect(await drawn("path.cross.shown")).toBe(0);
+      expect(await drawn("rect.mark.answer")).toBe(1);
+      expect(await line()).toBeNull();
+      await tapOn("box-lio");
+      expect(await drawn("text.held.shown")).toBe(0);
+      expect(await drawn("rect.mark.answer")).toBe(0);
+      await tapOn("box-teo");
 
-    // Сам: a tap on Umbrella before a slot plays nothing, as the scene plays fill; the learner
-    // puts it in Priya's slot. Шкатулка: the riddle again, its hint Otto's row; the tutor shows
-    // the step of Otto's clue, and the learner taps Suri.
-    await view({ step: 7 });
-    await tapOn("box-umbrella", "slot:priya", "box-umbrella");
-    await view({ step: 8 });
-    expect(await hint(["row:otto"], 16, 11)).toEqual(done(16));
-    const [otto] = await reply({ version: 16, batch: 12 }, [
-      { handle: "show_step", arguments: { n: 2 } },
-    ]);
-    expect(otto?.result).toEqual(done(16));
-    expect(await drawn("path.cross.shown")).toBe(2);
-    expect(await drawn("path.tick.shown")).toBe(1);
-    await tapOn("box-suri");
-    expect(await drawn("path.shown")).toBe(0);
-    expect(await line()).toBeNull();
+      // Сам: a tap on Umbrella before a slot plays nothing, as the scene plays fill; the learner
+      // puts it in Priya's slot. Шкатулка: the riddle again, its hint Otto's row; the tutor shows
+      // the step of Otto's clue, and the learner taps Suri.
+      await view({ step: 7 });
+      await tapOn("box-umbrella", "slot:priya", "box-umbrella");
+      await view({ step: 8 });
+      expect(await hint(["row:otto"], 16, 11)).toEqual(done(16));
+      const [otto] = await reply({ version: 16, batch: 12 }, [
+        { handle: "show_step", arguments: { n: 2 } },
+      ]);
+      expect(otto?.result).toEqual(done(16));
+      expect(await drawn("path.cross.shown")).toBe(2);
+      expect(await drawn("path.tick.shown")).toBe(1);
+      await tapOn("box-suri");
+      expect(await drawn("path.shown")).toBe(0);
+      expect(await line()).toBeNull();
 
-    const laid = (name: keyof typeof given, version: number, step: number): Reported<State> => ({
-      version,
-      state: logic.start(read(name)),
-      event: { by: "walkthrough", step },
-    });
-    expect((await states()).map((m) => m.params)).toEqual([
-      ...from("riddle", 0, [choose("nia")]),
-      // A view that lays the state shown, as steps 2 to 4 of the key do, changes no version.
-      laid("key", 2, 1),
-      ...from("key", 2, [
-        fill("drum", "remy"),
-        fill("drum", "kit"),
-        fill("kite", "zuri"),
-        fill("robot", "remy"),
-      ]),
-      laid("fork", 7, 5),
-      ...options.map((move, option) => ({
-        version: 8 + option,
-        state: played(logic, read("fork"), logic.start(read("fork")), move, at(7)),
-        event: { by: "walkthrough", step: 5, option },
-      })),
-      laid("answer", 11, 6),
-      ...from("answer", 11, [choose("lio"), choose("teo")]),
-      laid("own", 14, 7),
-      ...from("own", 14, [fill("priya", "umbrella")]),
-      laid("riddle", 16, 8),
-      ...from("riddle", 16, [choose("suri")]),
-    ]);
-  });
+      const laid = (name: keyof typeof given, version: number, step: number): Reported<State> => ({
+        version,
+        state: logic.start(read(name)),
+        event: { by: "walkthrough", step },
+      });
+      expect((await states()).map((m) => m.params)).toEqual([
+        ...from("riddle", 0, [choose("nia")]),
+        // A view that lays the state shown, as steps 2 to 4 of the key do, changes no version.
+        laid("key", 2, 1),
+        ...from("key", 2, [
+          fill("drum", "remy"),
+          fill("drum", "kit"),
+          fill("kite", "zuri"),
+          fill("robot", "remy"),
+        ]),
+        laid("fork", 7, 5),
+        ...options.map((move, option) => ({
+          version: 8 + option,
+          state: played(logic, read("fork"), logic.start(read("fork")), move, at(7)),
+          event: { by: "walkthrough", step: 5, option },
+        })),
+        laid("answer", 11, 6),
+        ...from("answer", 11, [choose("lio"), choose("teo")]),
+        laid("own", 14, 7),
+        ...from("own", 14, [fill("priya", "umbrella")]),
+        laid("riddle", 16, 8),
+        ...from("riddle", 16, [choose("suri")]),
+      ]);
+    },
+  );
 
   test(
     "refuses the kind's handles in child mode on the task of Сам, plays and shows them in grown-up mode, takes a batch back by one undo and stops a reply at its first stale call",
