@@ -1,0 +1,107 @@
+// The parts of a scene of dots, each with its ID, which the widget's parts carry and a handle, a
+// mark and a lesson's step name: each piece of a drawing of lines or of squared paper,
+// "piece-2", each point, "point:T", and each stretch of a line between neighbouring points,
+// "seg:T-P"; each band, "band-c", and each of its sides, "band-c:2"; each stick and empty place of
+// a lattice of sticks by its name, "1.0-2.0", and each cell, "cell-1.0"; each symbol of a text of
+// digits, "s1", and each of its places, "s1:top"; Pip's box, "box", and each of its things,
+// "box-6" or a sum by its ID; and where the scene keeps copies, their line, "copies", and its
+// empty copy, "copy-new". They follow the scene alone, never the layout, so a part keeps its ID
+// on an iPad and on a phone. A copy kept, "copy:1.2", comes with the state and is the panel's
+// alone; no step hides a part of dots.
+import { bandPart, sidePart } from "./bands.js";
+import { copiesPart, newCopyPart } from "./copies.js";
+import { placePart } from "./digits.js";
+import { boxPart, piecePart, type Scene } from "./scene.js";
+import { cellPart, type Place, placeOf, type Sticks } from "./sticks.js";
+
+export type Part = {
+  readonly id: string;
+  readonly of:
+    | "piece"
+    | "point"
+    | "stretch"
+    | "band"
+    | "side"
+    | "place"
+    | "cell"
+    | "symbol"
+    | "symbol-place"
+    | "box"
+    | "item"
+    | "copies"
+    | "copy";
+};
+
+/** The part of a point of a drawing, and of a stretch of a line between two neighbouring points. */
+export const pointPart = (name: string): string => `point:${name}`;
+export const stretchPart = (from: string, to: string): string => `seg:${from}-${to}`;
+
+/** The part of Pip's box, round its cells. */
+export const BOX_PART = "box";
+
+/**
+ * The places of a lattice of sticks in the order the panel lays them, a stick given or an empty
+ * place alike: by the middle of each from the top down, and on one height from the left.
+ */
+export function placesInOrder(sticks: Pick<Sticks, "lying" | "empty">): string[] {
+  // Twice a middle's steps are whole: a stick across has its middle half a step right of its
+  // point, one standing half a step under it.
+  const middle = (name: string) => {
+    const { x, y, across } = placeOf(name) as Place;
+    return across ? { x: 2 * x + 1, y: 2 * y } : { x: 2 * x, y: 2 * y + 1 };
+  };
+  return [...sticks.lying, ...sticks.empty]
+    .map((name) => ({ name, at: middle(name) }))
+    .sort((a, b) => a.at.y - b.at.y || a.at.x - b.at.x)
+    .map(({ name }) => name);
+}
+
+/**
+ * Every part of the scene, in the order the panel reports them: the pieces, the points and the
+ * stretches of a drawing; each band and then its sides, from its first corner; the places of a
+ * lattice of sticks and its cells, row by row; each symbol of a text and then its places; Pip's
+ * box and its things in the box's order; and the line of copies and its empty copy, where the
+ * scene keeps them. No step hides any of them: a hidden ID changes nothing, so a module's gate
+ * refuses a step whose view names one.
+ */
+export function parts(
+  scene: Pick<Scene, "drawing" | "bands" | "sticks" | "digits" | "box" | "sums" | "plays">,
+  _hidden: readonly string[] = [],
+): Part[] {
+  const { drawing, sticks, digits } = scene;
+  const out: Part[] = [
+    ...drawing.pieces.map((piece): Part => ({ id: piecePart(piece.number), of: "piece" })),
+    ...drawing.points.map((point): Part => ({ id: pointPart(point.name), of: "point" })),
+    ...drawing.stretches.map(
+      (stretch): Part => ({ id: stretchPart(stretch.from, stretch.to), of: "stretch" }),
+    ),
+  ];
+  for (const band of scene.bands) {
+    out.push({ id: bandPart(band.id), of: "band" });
+    for (let side = 1; side <= band.corners.length; side++) {
+      out.push({ id: sidePart(band.id, side), of: "side" });
+    }
+  }
+  if (sticks !== null) {
+    out.push(...placesInOrder(sticks).map((name): Part => ({ id: name, of: "place" })));
+    for (let y = 0; y < sticks.down - 1; y++) {
+      for (let x = 0; x < sticks.across - 1; x++) out.push({ id: cellPart(x, y), of: "cell" });
+    }
+  }
+  for (const symbol of digits?.symbols ?? []) {
+    out.push({ id: symbol.id, of: "symbol" });
+    out.push(
+      ...symbol.places.map((place): Part => ({ id: placePart(symbol, place), of: "symbol-place" })),
+    );
+  }
+  const things = scene.sums.length > 0 ? scene.sums.map((sum) => sum.id) : scene.box;
+  if (things.length > 0) {
+    out.push({ id: BOX_PART, of: "box" });
+    out.push(...things.map((thing): Part => ({ id: boxPart(thing), of: "item" })));
+  }
+  // Copies are of a drawing's pieces: the kind keeps none on a scene that draws no point.
+  if (scene.plays.has("keep") && drawing.points.length > 0) {
+    out.push({ id: copiesPart, of: "copies" }, { id: newCopyPart, of: "copy" });
+  }
+  return out;
+}

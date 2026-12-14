@@ -1,6 +1,7 @@
-// What the Node tests of the drawing of dots share: the scene vectors of lines and of squared
-// paper the kind reads, those of bands, those of sticks and those of digits, a scene, read and as JSON, by its vector's name, a scene of the tests' own, the
-// widths a panel is tried at, and what the test host's reading asks of every part's outline.
+// What the Node tests of the drawing of dots share: every scene vector the kind reads, and those
+// of lines and of squared paper, of bands, of sticks and of digits apart; a scene, read and as
+// JSON, by its vector's name; a scene of the tests' own; the widths a panel is tried at; and what
+// the test host's reading asks of every part's outline.
 import { expect } from "vitest";
 import { dots } from "../../kinds/dots/index.ts";
 import type { Scene } from "../../kinds/dots/kind.ts";
@@ -13,10 +14,11 @@ export const WIDTHS = [PANEL, 390, 640] as const;
 
 const folder = new URL("../../kinds/dots/vectors/", import.meta.url);
 
+/** Every vector the kind reads, of whatever it draws, with the states its sequences reach. */
+export const allVectors = vectorsOf(folder, dots);
+
 /** Every vector of a drawing of lines or of squared paper, with the states its sequences reach. */
-export const vectors = vectorsOf(folder, dots).filter(
-  ({ scene }) => scene.drawing.points.length > 0,
-);
+export const vectors = allVectors.filter(({ scene }) => scene.drawing.points.length > 0);
 
 /** The scene of a vector, by its file's name without the extension. */
 export const named = (file: string): Scene => namedIn(vectors, file);
@@ -25,7 +27,7 @@ export const named = (file: string): Scene => namedIn(vectors, file);
  * Every vector of bands on a lattice, with the states its sequences reach and, where it plays
  * check, every band checked at once, which no tap makes and which lays the most.
  */
-export const bandVectors = vectorsOf(folder, dots)
+export const bandVectors = allVectors
   .filter(({ scene }) => scene.bands.length > 0)
   .map((v) => ({
     ...v,
@@ -38,13 +40,13 @@ export const bandVectors = vectorsOf(folder, dots)
 export const bandsNamed = (file: string): Scene => namedIn(bandVectors, file);
 
 /** Every vector of sticks on a lattice, with the states its sequences reach. */
-export const stickVectors = vectorsOf(folder, dots).filter(({ scene }) => scene.sticks !== null);
+export const stickVectors = allVectors.filter(({ scene }) => scene.sticks !== null);
 
 /** The scene of a vector of sticks, by its file's name without the extension. */
 export const sticksNamed = (file: string): Scene => namedIn(stickVectors, file);
 
 /** Every vector of digits and signs, with the states its sequences reach. */
-export const textVectors = vectorsOf(folder, dots).filter(({ scene }) => scene.digits !== null);
+export const textVectors = allVectors.filter(({ scene }) => scene.digits !== null);
 
 /** The scene of a vector of digits, by its file's name without the extension. */
 export const textNamed = (file: string): Scene => namedIn(textVectors, file);
@@ -54,6 +56,18 @@ export const jsonOf = (file: string): Record<string, unknown> => jsonIn(folder, 
 
 /** A scene of the tests' own, read by the kind. */
 export const sceneOf = (input: unknown): Scene => readBy(dots, input);
+
+/**
+ * The lesson's key with its copies and Pip's choice together, as JSON, as a task of the topic plays
+ * them: the lesson's own scene keeps copies and plays no choice.
+ */
+export const keyChoosingJson: Record<string, unknown> = {
+  ...jsonOf("dots-lesson-key-copies"),
+  operations: { pick: {}, keep: {}, choose: {} },
+};
+
+/** That scene, read by the kind. */
+export const keyChoosing: Scene = sceneOf(keyChoosingJson);
 
 /** Each outline holds what the protocol asks of one beyond its schema, and its schema's counts. */
 export function expectOutlines(

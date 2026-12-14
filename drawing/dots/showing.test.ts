@@ -9,6 +9,7 @@ import { heldOf, shownParts, sized, stateLaid } from "./showing.ts";
 import {
   bandsNamed,
   expectOutlines,
+  keyChoosing,
   named,
   PANEL,
   vectors,
@@ -16,8 +17,8 @@ import {
   within,
 } from "./vectors.fixture.ts";
 
-describe("the lesson's key with its copies", () => {
-  const scene = named("dots-lesson-key-copies");
+describe("the key's drawing with its copies and a choice", () => {
+  const scene = keyChoosing;
   const l = layout(scene, PANEL);
   const shown = (state: State, lang: "en" | "ru" = "en") => {
     const held = heldOf(scene, state);

@@ -10,6 +10,7 @@
 // what the tally writes, is a state's: `placeFigures` and `tallyWords` lay them. Nothing here names
 // the DOM.
 
+import { placesInOrder } from "../../kinds/dots/parts.js";
 import type { Scene } from "../../kinds/dots/scene.js";
 import { cellPart, type Place, placeOf, type Tallied } from "../../kinds/dots/sticks.js";
 import type { Device } from "../cards/picture.js";
@@ -81,7 +82,10 @@ export interface LaidSticks {
   readonly end: number;
   /** The box round the points. */
   readonly box: Box;
-  /** Every place a stick or an empty place names, top to bottom, then left to right. */
+  /**
+   * Every place a stick or an empty place names, in the order of the kind's parts: by their
+   * middles, top to bottom, then left to right.
+   */
   readonly places: readonly LaidPlace[];
   /** Every cell of the lattice, in rows from the top. */
   readonly cells: readonly LaidCell[];
@@ -164,27 +168,22 @@ export function laySticks(
   const first = top + half;
   const at = (x: number, y: number): Point => ({ x: left + x * pitch, y: first + y * pitch });
   const given = new Set(sticks.lying);
-  const places = [...sticks.lying, ...sticks.empty]
-    .map((name): LaidPlace => {
-      // Every name the kind read holds a place of the lattice.
-      const place = placeOf(name) as Place;
-      const from = at(place.x, place.y);
-      const to = place.across ? at(place.x + 1, place.y) : at(place.x, place.y + 1);
-      const band = bandOf(from, place.across, pitch, half, bandEnd);
-      return {
-        name,
-        given: given.has(name),
-        across: place.across,
-        from,
-        to,
-        band,
-        box: boxAround(band, 0),
-      };
-    })
-    .sort((a, b) => {
-      const [ya, yb] = [a.box.y + a.box.height / 2, b.box.y + b.box.height / 2];
-      return ya - yb || a.box.x - b.box.x;
-    });
+  const places = placesInOrder(sticks).map((name): LaidPlace => {
+    // Every name the kind read holds a place of the lattice.
+    const place = placeOf(name) as Place;
+    const from = at(place.x, place.y);
+    const to = place.across ? at(place.x + 1, place.y) : at(place.x, place.y + 1);
+    const band = bandOf(from, place.across, pitch, half, bandEnd);
+    return {
+      name,
+      given: given.has(name),
+      across: place.across,
+      from,
+      to,
+      band,
+      box: boxAround(band, 0),
+    };
+  });
   const cells: LaidCell[] = [];
   for (let y = 0; y < down; y++) {
     for (let x = 0; x < across; x++) {

@@ -219,12 +219,12 @@ describe("the handles of dots through the shell", () => {
     expect(await key.call("pick", { piece: 2 }, 0)).toMatchObject({
       outcome: "done",
       version: 1,
-      state: { picked: [2], kept: [], chosen: null },
+      state: { picked: [2], kept: [] },
     });
     expect(await key.call("keep", {}, 1)).toMatchObject({
       outcome: "done",
       version: 2,
-      state: { picked: [], kept: [[2]], chosen: null },
+      state: { picked: [], kept: [[2]] },
     });
     expect(await key.call("show_figures", { size: 2 }, 2)).toMatchObject({
       outcome: "done",
@@ -239,12 +239,13 @@ describe("the handles of dots through the shell", () => {
     expect(await key.call("drop", { copy: [2] }, 2)).toMatchObject({
       outcome: "done",
       version: 3,
-      state: { picked: [], kept: [], chosen: null },
+      state: { picked: [], kept: [] },
     });
+    // The lesson's key keeps copies and plays no choice.
     expect(await key.call("choose", { thing: 6 }, 3)).toMatchObject({
-      outcome: "done",
-      version: 4,
-      state: { chosen: 6 },
+      outcome: "refused",
+      version: 3,
+      reason: "op-not-in-scene",
     });
   });
 
@@ -451,13 +452,13 @@ describe("the handles of dots through the shell", () => {
     expect(await lesson.call("pick", { piece: 1 }, 0)).toMatchObject({
       outcome: "done",
       version: 1,
-      state: { picked: [1], kept: [], chosen: null },
+      state: { picked: [1], kept: [] },
     });
     expect(await lesson.call("show_answer", {}, 1)).toMatchObject({ outcome: "done" });
     expect(await lesson.call("reset", {}, 1)).toMatchObject({
       outcome: "done",
       version: 2,
-      state: { picked: [], kept: [], chosen: null },
+      state: { picked: [], kept: [] },
     });
   });
 });

@@ -1,5 +1,5 @@
 {
-  "description": "Step 4 of the key of the lesson on counting figures, in the notebook: each triangle kept on a copy of its own. The six kept in an order a child may take — the middle one, the whole, the left, the right, then the two of two pieces — stand in the state in one order, by their pieces, 1; 1, 2; 1, 2, 3; 2; 2, 3; 3, the state the lesson's step compares; the pieces shaded are let go at each copy, and the sixth copy meets the goal with no number chosen. The copy of pieces 1 and 3, which only touch at the top, is kept all the same, and with it the copies are no more the triangles alone; let go, they are again. A copy of no piece shaded is refused none-picked, and of the pieces of one kept already, kept. In the second sequence the copy of pieces 1 and 3 alone; a copy the state lacks is refused no-copy, its pieces in another order too. In the third the choice meets the goal whatever is kept.",
+  "description": "The key of the lesson on counting figures, its scene for every step: a big triangle and two lines from its top to its bottom side, its pieces numbered from the left, 1, 2 and 3, each triangle kept on a copy of its own, and no choice, so that a tap on Pip's box changes no state a step compares and a state is the pieces shaded and the copies alone. In the first sequence the six kept in an order a child may take — the middle one, the whole, the left, the right, then the two of two pieces — stand in the state in one order, by their pieces, 1; 1, 2; 1, 2, 3; 2; 2, 3; 3; the pieces shaded are let go at each copy, and the sixth copy meets the goal. The copy of pieces 1 and 3, which only touch at the top, is kept all the same, and with it the copies are no more the triangles alone; let go, they are again. A copy of no piece shaded is refused none-picked, and of the pieces of one kept already, kept. In the second sequence the copy of pieces 1 and 3 alone, the wrong shape of steps 2 and 4; a copy the state lacks is refused no-copy, its pieces in another order too. The third is the lesson's steps in order: the three small copies, the state of step 1; with the two of two pieces side by side, the state of step 2, whose views of steps 3 and 4 lay it again; and with the whole, the six of step 4, which meet the goal; a choice of the box is refused op-not-in-scene. A wrong state of step 1 lacks a small copy, [[1], [2]]; of step 2 lacks a pair, [[1], [1, 2], [2], [3]], holds the copy of 1 and 3, or the whole already.",
   "scene": {
     "points": {
       "T": [6, 0],
@@ -12,8 +12,7 @@
     "box": [3, 5, 6, 7],
     "operations": {
       "pick": {},
-      "keep": {},
-      "choose": {}
+      "keep": {}
     },
     "goal": {
       "count": {
@@ -25,8 +24,7 @@
   "start": {
     "state": {
       "picked": [],
-      "kept": [],
-      "chosen": null
+      "kept": []
     },
     "goal": false
   },
@@ -38,8 +36,7 @@
         },
         "state": {
           "picked": [2],
-          "kept": [],
-          "chosen": null
+          "kept": []
         },
         "goal": false
       },
@@ -49,8 +46,7 @@
         },
         "state": {
           "picked": [],
-          "kept": [[2]],
-          "chosen": null
+          "kept": [[2]]
         },
         "goal": false
       },
@@ -60,8 +56,7 @@
         },
         "state": {
           "picked": [1],
-          "kept": [[2]],
-          "chosen": null
+          "kept": [[2]]
         },
         "goal": false
       },
@@ -71,8 +66,7 @@
         },
         "state": {
           "picked": [1, 2],
-          "kept": [[2]],
-          "chosen": null
+          "kept": [[2]]
         },
         "goal": false
       },
@@ -82,8 +76,7 @@
         },
         "state": {
           "picked": [1, 2, 3],
-          "kept": [[2]],
-          "chosen": null
+          "kept": [[2]]
         },
         "goal": false
       },
@@ -93,8 +86,7 @@
         },
         "state": {
           "picked": [],
-          "kept": [[1, 2, 3], [2]],
-          "chosen": null
+          "kept": [[1, 2, 3], [2]]
         },
         "goal": false
       },
@@ -104,8 +96,7 @@
         },
         "state": {
           "picked": [1],
-          "kept": [[1, 2, 3], [2]],
-          "chosen": null
+          "kept": [[1, 2, 3], [2]]
         },
         "goal": false
       },
@@ -115,8 +106,7 @@
         },
         "state": {
           "picked": [],
-          "kept": [[1], [1, 2, 3], [2]],
-          "chosen": null
+          "kept": [[1], [1, 2, 3], [2]]
         },
         "goal": false
       },
@@ -126,8 +116,7 @@
         },
         "state": {
           "picked": [3],
-          "kept": [[1], [1, 2, 3], [2]],
-          "chosen": null
+          "kept": [[1], [1, 2, 3], [2]]
         },
         "goal": false
       },
@@ -137,8 +126,7 @@
         },
         "state": {
           "picked": [],
-          "kept": [[1], [1, 2, 3], [2], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2, 3], [2], [3]]
         },
         "goal": false
       },
@@ -148,8 +136,7 @@
         },
         "state": {
           "picked": [2],
-          "kept": [[1], [1, 2, 3], [2], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2, 3], [2], [3]]
         },
         "goal": false
       },
@@ -159,8 +146,7 @@
         },
         "state": {
           "picked": [2, 3],
-          "kept": [[1], [1, 2, 3], [2], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2, 3], [2], [3]]
         },
         "goal": false
       },
@@ -170,8 +156,7 @@
         },
         "state": {
           "picked": [],
-          "kept": [[1], [1, 2, 3], [2], [2, 3], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2, 3], [2], [2, 3], [3]]
         },
         "goal": false
       },
@@ -181,8 +166,7 @@
         },
         "state": {
           "picked": [1],
-          "kept": [[1], [1, 2, 3], [2], [2, 3], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2, 3], [2], [2, 3], [3]]
         },
         "goal": false
       },
@@ -192,8 +176,7 @@
         },
         "state": {
           "picked": [1, 2],
-          "kept": [[1], [1, 2, 3], [2], [2, 3], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2, 3], [2], [2, 3], [3]]
         },
         "goal": false
       },
@@ -203,8 +186,7 @@
         },
         "state": {
           "picked": [],
-          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]]
         },
         "goal": true
       },
@@ -220,8 +202,7 @@
         },
         "state": {
           "picked": [1],
-          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]]
         },
         "goal": true
       },
@@ -231,8 +212,7 @@
         },
         "state": {
           "picked": [1, 3],
-          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]]
         },
         "goal": true
       },
@@ -242,8 +222,7 @@
         },
         "state": {
           "picked": [],
-          "kept": [[1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]
         },
         "goal": false
       },
@@ -253,8 +232,7 @@
         },
         "state": {
           "picked": [],
-          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]]
         },
         "goal": true
       },
@@ -264,8 +242,7 @@
         },
         "state": {
           "picked": [2],
-          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]],
-          "chosen": null
+          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]]
         },
         "goal": true
       },
@@ -283,8 +260,7 @@
         },
         "state": {
           "picked": [1],
-          "kept": [],
-          "chosen": null
+          "kept": []
         },
         "goal": false
       },
@@ -294,8 +270,7 @@
         },
         "state": {
           "picked": [1, 3],
-          "kept": [],
-          "chosen": null
+          "kept": []
         },
         "goal": false
       },
@@ -305,8 +280,7 @@
         },
         "state": {
           "picked": [],
-          "kept": [[1, 3]],
-          "chosen": null
+          "kept": [[1, 3]]
         },
         "goal": false
       },
@@ -328,8 +302,7 @@
         },
         "state": {
           "picked": [],
-          "kept": [],
-          "chosen": null
+          "kept": []
         },
         "goal": false
       }
@@ -341,19 +314,7 @@
         },
         "state": {
           "picked": [1],
-          "kept": [],
-          "chosen": null
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "pick": 3
-        },
-        "state": {
-          "picked": [1, 3],
-          "kept": [],
-          "chosen": null
+          "kept": []
         },
         "goal": false
       },
@@ -363,32 +324,155 @@
         },
         "state": {
           "picked": [],
-          "kept": [[1, 3]],
-          "chosen": null
+          "kept": [[1]]
         },
         "goal": false
       },
       {
         "move": {
-          "choose": 6
+          "pick": 2
+        },
+        "state": {
+          "picked": [2],
+          "kept": [[1]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
         },
         "state": {
           "picked": [],
-          "kept": [[1, 3]],
-          "chosen": 6
+          "kept": [[1], [2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [3],
+          "kept": [[1], [2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [2], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": [[1], [2], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 2],
+          "kept": [[1], [2], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [1, 2], [2], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [2],
+          "kept": [[1], [1, 2], [2], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [2, 3],
+          "kept": [[1], [1, 2], [2], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [1, 2], [2], [2, 3], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": [[1], [1, 2], [2], [2, 3], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 2],
+          "kept": [[1], [1, 2], [2], [2, 3], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [1, 2, 3],
+          "kept": [[1], [1, 2], [2], [2, 3], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]]
         },
         "goal": true
       },
       {
         "move": {
-          "choose": 3
+          "choose": 6
         },
-        "state": {
-          "picked": [],
-          "kept": [[1, 3]],
-          "chosen": 3
-        },
-        "goal": false
+        "refused": "op-not-in-scene"
       }
     ]
   ],

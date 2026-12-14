@@ -8,9 +8,9 @@ import type { Lesson } from "../../shell/widget.ts";
 import { layout, pathOf } from "./layout.ts";
 import { markFigures, panelMarks } from "./marks.ts";
 import { heldOf, shownParts, stateLaid } from "./showing.ts";
-import { bandsNamed, named, PANEL } from "./vectors.fixture.ts";
+import { bandsNamed, keyChoosing, PANEL } from "./vectors.fixture.ts";
 
-const scene = named("dots-lesson-key-copies");
+const scene = keyChoosing;
 const l = layout(scene, PANEL);
 const state = { picked: [1], kept: [[2]], chosen: 6 };
 const held = heldOf(scene, state);

@@ -45,8 +45,9 @@ describe("what a vector draws", () => {
       kept,
       chosen,
     });
+    // A task of the topic keeps copies and chooses its answer; the lesson's key plays no choice.
     const played = drawn(
-      jsonOf("dots-lesson-key-copies"),
+      jsonOf("figure-counting-green-strip"),
       [
         [
           { move: { pick: 1 }, state: state([1], [], null) },
