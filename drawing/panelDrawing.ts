@@ -314,7 +314,7 @@ export abstract class PanelDrawing<
     if ((state || stepped) && this.#chosen !== undefined) {
       this.#chosen = undefined;
       this.owed = true;
-      this.say("");
+      this.refuse("");
     }
     // A new state takes a refusal's words away; the motion of the state before ends where it
     // would have, and the new one starts from there. A step that lays the state that stood lets it

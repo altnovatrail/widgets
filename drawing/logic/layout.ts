@@ -10,6 +10,7 @@
 // here names the DOM.
 
 import { cellId, columnId, rowId } from "../../kinds/cards/parts.js";
+import { BOX_PART, headPart, slotPart } from "../../kinds/logic/parts.js";
 import { boxPart, type Group, type Scene, type Thing } from "../../kinds/logic/scene.js";
 import { CARD_MARGIN, cardBox, type Device, device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
@@ -44,10 +45,7 @@ import {
   thingWords,
 } from "./text.js";
 
-/** The parts of the panel beside a place, which is its number, and the table's, named as cards names a table's. */
-export const headPart = (member: string): string => `head:${member}`;
-export const slotPart = (member: string): string => `slot:${member}`;
-export const BOX_PART = "box";
+export { BOX_PART, headPart, slotPart };
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
 export interface Sizes {

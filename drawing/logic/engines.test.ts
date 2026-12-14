@@ -1,8 +1,9 @@
 // The bundle of logic in Chromium, WebKit and Firefox, opened by the test host as the platform's
 // host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
 // run —, played by touch on the parts the widget reports: every target a finger's size and every
-// word within its room, step 4 of the lesson's key filled by taps to the brief's state, an item
-// that goes in no slot, the parts that take no tap, a touch that is no tap, the slot let go at a
+// word within its room, step 4 of the lesson's key filled by taps to the brief's state, what a tap
+// that plays nothing says on the line under the panel — a slot chosen, an item that goes in no
+// slot, an item before a slot —, the parts that take no tap, a touch that is no tap, the slot let go at a
 // lesson's step, the fork's suppositions with the parts they ring and the bar's line, the solver's
 // showings — a step with its line under the panel, the answer, the two matches of an answer that
 // cannot be told — and what takes them away, the keys, the tutor's camera and highlights, the
@@ -20,6 +21,7 @@ import {
   settled,
   widgetFrame,
 } from "../../template/harness.ts";
+import type { Page } from "../../template/host.ts";
 import {
   bundleInEngines,
   byHandle,
@@ -112,16 +114,26 @@ bundleInEngines("logic", (on) => {
       await open(named("logic-lesson-key.json").scene);
       const frame = await widgetFrame(tab);
       const before = await parts();
+      const bar = frame.locator("p.bar-said");
+      expect(await bar.isVisible()).toBe(true);
+      const kept = (await bar.boundingBox())?.height ?? 0;
+      expect(kept).toBeGreaterThanOrEqual(30);
+      // A name before a slot plays nothing: the line says a slot comes first.
+      await tapOn("box-remy");
+      await expect.poll(() => bar.textContent()).toBe("Tap a slot first, then a name or a thing.");
+      expect(await status()).toBe("Tap a slot first, then a name or a thing.");
+      expect(await states()).toHaveLength(0);
       await tapOn("slot:drum");
       await frame.locator("rect.mark.picked").waitFor();
-      expect(await status()).toBe(
-        "Slot: drum: tap a name or a thing of Pip's box to put it there.",
-      );
+      expect(await bar.textContent()).toBe("Slot chosen: tap a name in Pip's box.");
+      expect(await status()).toBe("Slot: drum. Slot chosen: tap a name in Pip's box.");
+      expect((await bar.boundingBox())?.height).toBe(kept);
       // The panel the click focused shows its own cursor.
       expect(await frame.locator("rect.mark.cursor").count()).toBe(1);
       await tapOn("box-kit");
       expect(await stateAt(1)).toEqual({ pairs: { kit: "drum" }, chosen: null });
       await frame.locator("rect.mark.picked").waitFor({ state: "detached" });
+      expect(await bar.textContent()).toBe("");
       await tapOn("slot:kite");
       await tapOn("box-zuri");
       expect(await stateAt(2)).toEqual({ pairs: { kit: "drum", zuri: "kite" }, chosen: null });
@@ -145,29 +157,54 @@ bundleInEngines("logic", (on) => {
     scene: named("logic-lesson-key.json").scene,
     part: "slot:drum",
     mark: "rect.mark.picked",
-    next: { part: "box-kit", state: { pairs: {}, chosen: "kit" } },
+    next: { part: "box-kit", state: null },
   });
 
   test(
-    "puts no words of an option in a slot and says so; lets the slot go by a second tap; chooses the words",
+    "puts no words of an option in a slot and says so under the panel; lets the slot go by a second tap; with no slot chooses the words, an answer, and no thing",
     slow,
     async () => {
       await open(named("logic-cases.json").scene);
       const frame = await widgetFrame(tab);
       await tapOn("slot:ben");
       await frame.locator("rect.mark.picked").waitFor();
+      const bar = frame.locator("p.bar-said");
       await tapOn("box-untold");
       await expect.poll(status).toBe("A slot takes a name or a thing, not these words.");
+      expect(await bar.textContent()).toBe("A slot takes a name or a thing, not these words.");
       await tapOn("box-cap");
       await expect.poll(status).toBe("That one is given already: it goes in no slot.");
+      expect(await bar.textContent()).toBe("That one is given already: it goes in no slot.");
       expect(await frame.locator("rect.mark.picked").count()).toBe(1);
-      expect(await states()).toHaveLength(0);
       await tapOn("slot:ben");
       await frame.locator("rect.mark.picked").waitFor({ state: "detached" });
+      await expect.poll(() => bar.textContent()).toBe("");
+      await tapOn("box-cup");
+      await expect.poll(() => bar.textContent()).toBe("Tap a slot first, then a name or a thing.");
+      await quiet(tab);
+      expect(await states()).toHaveLength(0);
+      // The words of an option are an answer: chosen with no slot, though the scene plays fill.
       await tapOn("box-untold");
       expect(await stateAt(1)).toEqual({ pairs: {}, chosen: "untold" });
       await frame.locator("rect.mark.chosen").waitFor();
-      expect(await frame.locator("rect.mark.chosen").count()).toBe(1);
+      expect(await bar.textContent()).toBe("");
+    },
+  );
+
+  test(
+    "takes the words of a slot chosen off the line under the panel at a lesson's step that lays the state that stood",
+    slow,
+    async () => {
+      const step = { scene: "s", moves: [] };
+      await openSegment(tab, {
+        scenes: { s: named("logic-lesson-key.json").scene },
+        steps: [step, step],
+      });
+      const bar = (await widgetFrame(tab)).locator("p.bar-said");
+      await tapOn("slot:drum");
+      await expect.poll(() => bar.textContent()).toBe("Slot chosen: tap a name in Pip's box.");
+      await viewStep(tab, 1);
+      await expect.poll(() => bar.textContent()).toBe("");
     },
   );
 
@@ -177,9 +214,10 @@ bundleInEngines("logic", (on) => {
     async () => {
       await open(named("logic-lesson-key.json").scene);
       for (const id of ["cell:zuri:kite", "head:kit", "head:drum"]) await tapOn(id);
-      // The first state a tap makes is the choice's: the taps before it made none.
+      // The first state a tap makes is the fill's: the taps before it made none.
+      await tapOn("slot:drum");
       await tapOn("box-kit");
-      expect(await stateAt(1)).toEqual({ pairs: {}, chosen: "kit" });
+      expect(await stateAt(1)).toEqual({ pairs: { kit: "drum" }, chosen: null });
       await open(named("logic-row-cases.json").scene);
       const at = await parts();
       const place = at.get("1") as Box;
@@ -269,14 +307,17 @@ bundleInEngines("logic", (on) => {
       const panel = (await frame.locator("main.logic > svg").boundingBox()) as Box;
       expect(line.y).toBeGreaterThanOrEqual(panel.y + panel.height - 0.5);
       await expect.poll(high).toBeGreaterThanOrEqual(bare + line.height - 1);
-      // The learner's tap makes a new state: the showing goes, and the panel is its own height.
-      await tapOn("box-kit");
+      // A new state goes the showing, and the panel is its own height: the tutor's choice, as the
+      // panel chooses no item on a scene that plays fill.
+      expect(await call("choose", { thing: "kit" }, 0, 2)).toMatchObject({
+        result: { outcome: "done" },
+      });
       expect(await stateAt(1)).toEqual({ pairs: {}, chosen: "kit" });
       await frame.locator("path.shown").first().waitFor({ state: "detached" });
       expect(await said.isHidden()).toBe(true);
       await expect.poll(high).toBeCloseTo(bare, 0);
       // The answer stands until clear: Remy framed beside the learner's ring round Kit.
-      expect(await call("show_answer", {}, 1, 2)).toMatchObject({ result: { outcome: "done" } });
+      expect(await call("show_answer", {}, 1, 3)).toMatchObject({ result: { outcome: "done" } });
       await frame.locator("rect.mark.answer").waitFor();
       expect(await frame.locator("rect.mark.chosen").count()).toBe(1);
       expect(await frame.locator("text.held.shown").allTextContents()).toEqual([
@@ -284,7 +325,7 @@ bundleInEngines("logic", (on) => {
         "Remy",
         "Zuri",
       ]);
-      expect(await call("clear", {}, 1, 3)).toMatchObject({ result: { outcome: "done" } });
+      expect(await call("clear", {}, 1, 4)).toMatchObject({ result: { outcome: "done" } });
       await frame.locator("rect.mark.answer").waitFor({ state: "detached" });
       expect(await frame.locator("path.shown").count()).toBe(0);
       expect(await parts()).toEqual(before);
@@ -333,7 +374,7 @@ bundleInEngines("logic", (on) => {
   );
 
   test(
-    "plays by keys: the arrows move along the slots and the box, Enter taps, Escape lets a slot go, Ctrl and Z undo",
+    "plays by keys: the arrows move along the slots and the box, Enter taps, Escape lets a slot go and its line, Ctrl and Z undo",
     slow,
     async () => {
       await open(named("logic-lesson-key.json").scene);
@@ -344,20 +385,24 @@ bundleInEngines("logic", (on) => {
       expect(await frame.locator("rect.mark.cursor").count()).toBe(1);
       await tab.keyboard.press("Enter");
       await frame.locator("rect.mark.picked").waitFor();
+      const bar = frame.locator("p.bar-said");
+      expect(await bar.textContent()).toBe("Slot chosen: tap a name in Pip's box.");
       await tab.keyboard.press("Escape");
       await frame.locator("rect.mark.picked").waitFor({ state: "detached" });
+      expect(await bar.textContent()).toBe("");
       await tab.keyboard.press("Enter");
       await frame.locator("rect.mark.picked").waitFor();
       await tab.keyboard.press("End");
       expect(await status()).toBe("Pip's box: Zuri");
       await tab.keyboard.press(" ");
       expect(await stateAt(1)).toEqual({ pairs: { zuri: "kite" }, chosen: null });
+      // With no slot chosen, Enter on a name plays nothing on a scene that plays fill.
       await tab.keyboard.press("Enter");
-      expect(await stateAt(2)).toEqual({ pairs: { zuri: "kite" }, chosen: "zuri" });
+      await expect.poll(() => bar.textContent()).toBe("Tap a slot first, then a name or a thing.");
       await frame
         .locator("body")
         .dispatchEvent("keydown", { key: "я", code: "KeyZ", ctrlKey: true });
-      expect(await stateAt(3)).toEqual({ pairs: { zuri: "kite" }, chosen: null });
+      expect(await stateAt(2)).toEqual({ pairs: {}, chosen: null });
     },
   );
 
@@ -420,6 +465,49 @@ bundleInEngines("logic", (on) => {
         await tapOn("slot:drum");
         await tapOn("box-kit");
         expect(await stateAt(1)).toEqual({ pairs: { kit: "drum" }, chosen: null });
+      } finally {
+        await width(wide);
+        await settled(tab);
+      }
+    },
+  );
+
+  test(
+    "says on one line under the panel, at a phone's width and in Russian, a slot first and a slot chosen; the fork's answer keeps the fork's height",
+    slow,
+    async () => {
+      await open(named("logic-lesson-key.json").scene);
+      const wide = await width("298px");
+      try {
+        await tab.evaluate(() =>
+          (globalThis as unknown as Page).host.notify("settings", { language: "ru" }),
+        );
+        await quiet(tab);
+        const frame = await widgetFrame(tab);
+        const bar = frame.locator("p.bar-said");
+        const kept = (await bar.boundingBox())?.height ?? 0;
+        expect(kept).toBeCloseTo(30, 0);
+        await tapOn("box-kit");
+        await expect
+          .poll(() => bar.textContent())
+          .toBe("Сначала коснитесь ячейки, потом имени или вещи.");
+        expect((await bar.boundingBox())?.height).toBeCloseTo(kept, 0);
+        await tapOn("slot:drum");
+        await expect
+          .poll(() => bar.textContent())
+          .toBe("Ячейка выбрана: коснитесь имени в коробке Пипа.");
+        expect((await bar.boundingBox())?.height).toBeCloseTo(kept, 0);
+        const high = async () =>
+          ((await tab.locator("#widget iframe").boundingBox()) as Box).height;
+        await open(named("logic-lesson-fork.json").scene);
+        await quiet(tab);
+        const fork = await high();
+        await open(named("logic-lesson-fork-answer.json").scene);
+        await quiet(tab);
+        expect(await high()).toBeCloseTo(fork, 0);
+        await open(named("logic-lesson-riddle.json").scene);
+        await quiet(tab);
+        expect(await (await widgetFrame(tab)).locator("p.bar-said").isVisible()).toBe(false);
       } finally {
         await width(wide);
         await settled(tab);

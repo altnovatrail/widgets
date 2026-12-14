@@ -1,16 +1,17 @@
 // What a touch means on the panel of logic: the targets in the keys' order — the slots a tap
 // fills, then the items of Pip's box —, each 24 by 24 or more on every scene vector; a tap on a
 // slot that chooses it and lets it go, an item that fills the slot chosen or says why it goes in
-// none, an item chosen with no slot, a fill of the member a slot holds already, which the rules
-// take; a touch that starts and ends on the same target; and what the panel says after a tap.
+// none, an item chosen with no slot where the scene plays no fill and refused where it plays one,
+// a fill of the member a slot holds already, which the rules take; a touch that starts and ends on
+// the same target; what the panel says after a tap, and where it keeps a line for it.
 import { describe, expect, test } from "vitest";
 import { logic } from "../../kinds/logic/index.ts";
 import type { Scene, State } from "../../kinds/logic/kind.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
-import { hit, kept, type Target, tap, tapOn, targets } from "./gesture.ts";
+import { hit, kept, saysUnder, type Target, tap, tapOn, targets } from "./gesture.ts";
 import { layout, panelParts } from "./layout.ts";
-import { tapSaid } from "./text.ts";
+import { pickedHeard, tapSaid } from "./text.ts";
 import { named, overlap, PANEL, vectors, within } from "./vectors.fixture.ts";
 
 const centre = (b: Box) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
@@ -105,15 +106,37 @@ describe("a tap", () => {
     });
   });
 
-  test("on an item with no slot chosen chooses it, the words of an option too", () => {
-    expect(tapOn(key, target(key, "box-remy"), null)).toEqual({
-      move: { choose: "remy" },
+  test("on an item with no slot chosen chooses it where the scene plays no fill, the words of an option too", () => {
+    const riddle = named("logic-lesson-riddle");
+    expect(tapOn(riddle, target(riddle, "box-suri"), null)).toEqual({
+      move: { choose: "suri" },
       slot: null,
     });
+    const untold = named("who-has-what-treats-undecided");
+    expect(tapOn(untold, target(untold, "box-untold"), null)).toEqual({
+      move: { choose: "untold" },
+      slot: null,
+    });
+  });
+
+  test("on a name or a thing with no slot chosen where the scene plays fill plays nothing and says a slot comes first, or that a given member goes in none", () => {
+    expect(tapOn(key, target(key, "box-remy"), null)).toEqual({ slot: null, said: "first" });
+    expect(tapOn(row, target(row, "box-mae"), null)).toEqual({ slot: null, said: "first" });
+    expect(tapOn(cases, target(cases, "box-cup"), null)).toEqual({ slot: null, said: "first" });
+    expect(tapOn(cases, target(cases, "box-cap"), null)).toEqual({ slot: null, said: "given" });
+  });
+
+  test("on the words of an option with no slot chosen chooses them where the scene plays fill, an answer; on the item chosen lets it go", () => {
     expect(tapOn(cases, target(cases, "box-untold"), null)).toEqual({
       move: { choose: "untold" },
       slot: null,
     });
+    expect(tapOn(cases, target(cases, "box-none"), "ben")).toEqual({ slot: "ben", said: "words" });
+    expect(tapOn(key, target(key, "box-kit"), null, "kit")).toEqual({
+      move: { choose: "kit" },
+      slot: null,
+    });
+    expect(tapOn(key, target(key, "box-remy"), null, "kit")).toEqual({ slot: null, said: "first" });
   });
 
   test("puts no words and no member the scene gives in a slot: it plays nothing, keeps the slot and says why", () => {
@@ -189,26 +212,45 @@ describe("a touch", () => {
 });
 
 describe("what the panel says after a tap", () => {
-  test("names the slot chosen and that an item tapped goes there", () => {
-    expect(tapSaid({ said: "picked" }, "Slot: drum", true, "en")).toBe(
-      "Slot: drum: tap a name or a thing of Pip's box to put it there.",
+  test("says a slot is chosen and what of Pip's box goes there: a name, or a thing; a screen reader hears the slot first", () => {
+    expect(pickedHeard("Slot: drum", "Slot chosen: tap a name in Pip's box.")).toBe(
+      "Slot: drum. Slot chosen: tap a name in Pip's box.",
     );
-    expect(tapSaid({ said: "picked" }, "Ячейка: Ben", true, "ru")).toBe(
-      "Ячейка: Ben: коснитесь имени или вещи в коробке Пипа, чтобы поставить сюда.",
+    expect(tapSaid({ said: "picked" }, key.boxGroup, true, "en")).toBe(
+      "Slot chosen: tap a name in Pip's box.",
+    );
+    expect(tapSaid({ said: "picked" }, key.boxGroup, true, "ru")).toBe(
+      "Ячейка выбрана: коснитесь имени в коробке Пипа.",
+    );
+    expect(tapSaid({ said: "picked" }, cases.boxGroup, true, "ru")).toBe(
+      "Ячейка выбрана: коснитесь вещи в коробке Пипа.",
     );
   });
 
-  test("says why an item goes in no slot, that the rules refused a move, and nothing after a move taken", () => {
-    expect(tapSaid({ said: "words" }, "", true, "en")).toBe(
+  test("says a slot comes first, why an item goes in no slot, that the rules refused a move, and nothing after a move taken", () => {
+    expect(tapSaid({ said: "first" }, "who", true, "ru")).toBe(
+      "Сначала коснитесь ячейки, потом имени или вещи.",
+    );
+    expect(tapSaid({ said: "first" }, "who", true, "en")).toBe(
+      "Tap a slot first, then a name or a thing.",
+    );
+    expect(tapSaid({ said: "words" }, "who", true, "en")).toBe(
       "A slot takes a name or a thing, not these words.",
     );
-    expect(tapSaid({ said: "given" }, "", true, "en")).toBe(
+    expect(tapSaid({ said: "given" }, "who", true, "en")).toBe(
       "That one is given already: it goes in no slot.",
     );
-    expect(tapSaid({ said: "given" }, "", true, "ru")).toBe(
+    expect(tapSaid({ said: "given" }, "who", true, "ru")).toBe(
       "Это уже дано: в ячейку оно не ставится.",
     );
-    expect(tapSaid({}, "", false, "en")).toBe("That tap is not allowed.");
-    expect(tapSaid({}, "", true, "en")).toBe("");
+    expect(tapSaid({}, "who", false, "en")).toBe("That tap is not allowed.");
+    expect(tapSaid({}, "who", true, "en")).toBe("");
+  });
+
+  test("keeps a line under the panel where the scene plays fill or lays a row, so a fork and its answer stand alike", () => {
+    expect(saysUnder(key)).toBe(true);
+    expect(saysUnder(named("logic-lesson-fork"))).toBe(true);
+    expect(saysUnder(named("logic-lesson-fork-answer"))).toBe(true);
+    expect(saysUnder(named("logic-lesson-riddle"))).toBe(false);
   });
 });

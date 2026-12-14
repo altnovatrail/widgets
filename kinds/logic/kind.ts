@@ -1,13 +1,15 @@
 // The kind logic: two groups matched one to one by the clues of a statement — children and the
-// things they have, or the places of a row they live on. A learner taps an item of Pip's box with
-// no slot chosen, choose, the guess of a riddle or the answer of a task; where the scene plays fill,
-// taps a slot of the line of pairs and then a member of the box, which goes in the slot, so that a
-// name gets a thing or a place. A fork's option supposes pairs, suppose, on a scene with no goal,
-// and the panel lays what suppose.ts gives of them. The goal asks whose a thing is or what a name
-// has, who is at a place or a name's place: its answer is the core of constraints', read off the
-// scene with no search, with the derivation by steps that a hint and a walkthrough show, or "It
-// cannot be told" where two matches that fit the clues answer apart. A state meets it where the
-// item chosen is the answer, or where every name has its thing or place and every clue holds.
+// things they have, or the places of a row they live on. An item of Pip's box chosen, choose, is
+// the guess of a riddle or the answer of a task, which the panel's tap makes where the scene plays
+// no fill, and on one that does only for the words of an option; where the scene plays fill, a
+// learner taps a slot of the line of pairs and then a member of the box, which goes in the slot,
+// so that a name gets a thing or a place. A fork's option supposes pairs, suppose, on a scene with
+// no goal, and the panel lays what suppose.ts gives of them. The goal asks whose a thing is or
+// what a name has, who is at a place or a name's place: its answer is the core of constraints',
+// read off the scene with no search, with the derivation by steps that a hint and a walkthrough
+// show, or "It cannot be told" where two matches that fit the clues answer apart. A state meets
+// it where the item chosen is the answer, or where every name has its thing or place and every
+// clue holds.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import { clueHeld } from "../line/clues.js";

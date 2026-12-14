@@ -2,22 +2,23 @@
 // pairs and Pip's box with its caption, the scene's own words each kept to its room; what the state
 // lays over them — a member a fill put in a slot, a supposition's pairs and what follows from them
 // faded, the bar's line —; the parts a supposition breaks, the item chosen and the slot chosen,
-// marked over the panel; the learner's taps and keys as moves; the marks of a lesson's step, the
+// marked over the panel; the learner's taps and keys as moves, and what a tap that plays nothing
+// says, on a line under the panel; the marks of a lesson's step, the
 // tutor's highlights and the keys' cursor; and the solver's showings — a step of the derivation
 // with its line under the panel, and the answer. What lies where and what a touch means is worked
 // out in layout.ts, picture.ts, gesture.ts, showing.ts and told.ts; the document, its touch, keys
 // and camera are the panel's every kind shares, panelDrawing.ts; this module lays what is the
 // kind's own. No state and no showing moves a part: a step's line stands under Pip's box, and the
 // panel asks its height while it stands.
-import type { Move, Scene, State } from "../../kinds/logic/kind.js";
+import { chosenOf, type Move, type Scene, type State } from "../../kinds/logic/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
 import { words } from "../line/shapes.js";
 import { inPanel, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
-import { type Target, tapOn, targets } from "./gesture.js";
+import { saysUnder, type Target, tapOn, targets } from "./gesture.js";
 import { captionOf, type Layout, layout, slotPart, type Written } from "./layout.js";
 import { heldOf, markBox, panelMarks, shownParts, stateLaid } from "./showing.js";
-import { said, tapSaid } from "./text.js";
+import { pickedHeard, said, tapSaid } from "./text.js";
 import { latest, type Showing, type Showings, toldLaid } from "./told.js";
 
 type Seen = View<Scene, State, Move>;
@@ -62,19 +63,31 @@ export class LogicDrawing
   }
 
   // The labels, the caption and the bar's line are the interface's; the boxes stay where they were.
+  // What the line under the panel said, in the language before, goes.
   protected override spoken(): void {
     this.owed = true;
+    this.refuse("");
   }
 
-  // A tap on a target: its move played, or the slot it chooses and what the panel says of it.
+  // A tap on a target: its move played, or the slot it chooses, and what the panel says of it on
+  // the line under it; a screen reader hears the slot chosen named before the words.
   protected entered(view: Seen, l: Layout, target: Target): void {
-    const next = tapOn(view.scene, target, this.chosen ?? null);
+    const next = tapOn(view.scene, target, this.chosen ?? null, chosenOf(view.scene, view.state));
     this.chosen = next.slot ?? undefined;
     const taken = next.move === undefined ? undefined : this.surface.play(next.move);
-    const chosen = next.slot === null ? undefined : slotPart(next.slot);
-    const label = this.shown(view, l).find((p) => p.id === chosen)?.label ?? "";
-    this.say(tapSaid(next, label, taken?.ok ?? true, this.lang));
+    const line = tapSaid(next, view.scene.boxGroup, taken?.ok ?? true, this.lang);
+    this.refuse(line);
+    if (next.said === "picked") {
+      const chosen = slotPart(next.slot ?? "");
+      const label = this.shown(view, l).find((p) => p.id === chosen)?.label ?? "";
+      this.say(pickedHeard(label, line));
+    }
     this.lay();
+  }
+
+  // A first-grader who taps where nothing happens sees why, under Pip's box.
+  protected override refuses(scene: Scene): boolean {
+    return saysUnder(scene);
   }
 
   // Words of the scene's own, or the bar's line, centred on their point and kept to their room.

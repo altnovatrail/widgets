@@ -179,10 +179,11 @@ describe.each(engines())("the lesson who has what on logic in %s", (engine) => {
     expect(await drawn("rect.mark.answer")).toBe(0);
     await tapOn("box-teo");
 
-    // Сам: the learner answers Umbrella by a tap. Шкатулка: the riddle again, its hint Otto's
-    // row; the tutor shows the step of Otto's clue, and the learner taps Suri.
+    // Сам: a tap on Umbrella before a slot plays nothing, as the scene plays fill; the learner
+    // puts it in Priya's slot. Шкатулка: the riddle again, its hint Otto's row; the tutor shows
+    // the step of Otto's clue, and the learner taps Suri.
     await view({ step: 7 });
-    await tapOn("box-umbrella");
+    await tapOn("box-umbrella", "slot:priya", "box-umbrella");
     await view({ step: 8 });
     expect(await hint(["row:otto"], 16, 11)).toEqual(done(16));
     const [otto] = await reply({ version: 16, batch: 12 }, [
@@ -219,7 +220,7 @@ describe.each(engines())("the lesson who has what on logic in %s", (engine) => {
       laid("answer", 11, 6),
       ...from("answer", 11, [choose("lio"), choose("teo")]),
       laid("own", 14, 7),
-      ...from("own", 14, [choose("umbrella")]),
+      ...from("own", 14, [fill("priya", "umbrella")]),
       laid("riddle", 16, 8),
       ...from("riddle", 16, [choose("suri")]),
     ]);
@@ -242,8 +243,8 @@ describe.each(engines())("the lesson who has what on logic in %s", (engine) => {
         const [answered] = await reply({ version: 0, batch: 2 + i }, [call]);
         expect(answered?.result, call.handle).toEqual(barred);
       }
-      // The learner chooses the hat, the trap.
-      await tapOn("box-hat");
+      // The learner puts the hat in Priya's slot, the trap.
+      await tapOn("slot:priya", "box-hat");
 
       // Grown-up mode: the tutor chooses the umbrella and puts it in Priya's slot, then shows a
       // step and the answer: the table ticked and crossed, the hat and the scarf laid in their
@@ -268,22 +269,22 @@ describe.each(engines())("the lesson who has what on logic in %s", (engine) => {
       expect(await drawn("path.shown")).toBe(0);
       expect(await drawn("rect.mark.answer")).toBe(0);
       await undo();
-      // The learner chooses the scarf: a reply to the version before it is stale at its move.
+      // The learner puts the scarf there: a reply to the version before it is stale at its move.
       await mode("grown_up");
-      await tapOn("box-scarf");
+      await tapOn("slot:priya", "box-scarf");
       const stale = await reply({ version: 4, batch: 8 }, [
         { handle: "highlight", arguments: { parts: ["col:scarf"] } },
         { handle: "fill", arguments: { at: "priya", thing: "umbrella" } },
       ]);
       expect(stale.map((a) => a.result)).toEqual([done(5), { outcome: "stale", version: 5 }]);
 
-      const [first] = reports(logic, scene, logic.start(scene), 0, [choose("hat")]);
+      const [first] = reports(logic, scene, logic.start(scene), 0, [fill("priya", "hat")]);
       const guessed = (first as Reported<State>).state;
       expect((await states()).map((m) => m.params)).toEqual([
         first,
         ...reports(logic, scene, guessed, 1, moves, "tutor"),
         { version: 4, state: guessed, event: { by: "learner", rewind: "undo" } },
-        ...reports(logic, scene, guessed, 4, [choose("scarf")]),
+        ...reports(logic, scene, guessed, 4, [fill("priya", "scarf")]),
       ]);
     },
   );
