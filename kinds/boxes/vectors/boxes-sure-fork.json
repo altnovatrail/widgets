@@ -1,5 +1,5 @@
 {
-  "description": "The lesson's Развилка: a jar of 4 red, 2 green and 1 white ball, two of one colour wanted; each option played by the bag as one draw from the start — 2 gives red, green; 3 red, green, white; 4 red, green, white, red, the key.",
+  "description": "A jar of 4 red, 2 green and 1 white ball, two of one colour wanted, with the button and numbers; a draw of 2, 3 or 4 from the start played by the bag — 2 gives red, green; 3 red, green, white; 4 red, green, white, red, the key.",
   "scene": {
     "bag": {
       "look": "jar",

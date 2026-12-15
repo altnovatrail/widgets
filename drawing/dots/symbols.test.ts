@@ -2,10 +2,11 @@
 // and on the test host's, a digit's bands that meet only at a corner and a sign's that share its
 // square, a stick lifted by a tap and put back by another, the empty places of its number dashed
 // while it is lifted and a tap there that moves it, no tap on a sign or where the scene plays no
-// move, Pip's box of sums, the words in both languages, how long a text keeps its taps on a phone,
-// and, on every scene vector of digits at every width, every state it reaches and every stick
-// lifted, every part within the panel, each ID once, every outline held to the test host's reading
-// and every target a finger's size.
+// move, the learner's undo and reset over a text whose sticks move, Pip's box of sums, the words
+// in both languages, how long a text keeps its taps on a phone, and, on every scene vector of
+// digits at every width, every state it reaches and every stick lifted, every part within the
+// panel, each ID once, every outline held to the test host's reading and every target a finger's
+// size.
 import { describe, expect, test } from "vitest";
 import type { State } from "../../kinds/dots/kind.ts";
 import { overlap as polygonsOverlap } from "../../template/outline.ts";
@@ -15,11 +16,12 @@ import { type Layout, layout } from "./layout.ts";
 import { markFigures } from "./marks.ts";
 import { heldOf, shownParts, stateLaid } from "./showing.ts";
 import { placeFigures } from "./sticks.ts";
-import { type LaidSpot, stepFor, TEXT_MOST, textFigures } from "./symbols.ts";
+import { type LaidSpot, stepFor, TEXT_MOST, textFigures, undoes } from "./symbols.ts";
 import {
   expectOutlines,
   PANEL,
   sceneOf,
+  sticksNamed,
   textNamed,
   textVectors,
   WIDTHS,
@@ -298,6 +300,18 @@ describe("Pip's box of sums", () => {
     const words = layout(scene, PANEL).sums.map((s) => (s.words.el === "text" ? s.words.text : ""));
     expect(words).toEqual(["5−2=3", "5−3=3"]);
   });
+});
+
+test("lays undo and reset over a text whose sticks the learner moves, and over no other scene", () => {
+  expect(undoes(fork)).toBe(true);
+  expect(undoes(five)).toBe(true);
+  // A text too long for a finger's taps keeps the bar: it comes and goes with the scene alone.
+  expect(undoes(sceneOf({ text: "12345678", operations: { move: {} } }))).toBe(true);
+  // A text whose sticks only the tutor lays, one with no move, and a lattice that lays sticks.
+  expect(undoes(textNamed("dots-digits-lay"))).toBe(false);
+  expect(undoes(textNamed("matchsticks-shirt-number"))).toBe(false);
+  expect(undoes(sceneOf({ text: "5" }))).toBe(false);
+  expect(undoes(sticksNamed("matchsticks-lesson-key"))).toBe(false);
 });
 
 describe("how long a text keeps its taps", () => {

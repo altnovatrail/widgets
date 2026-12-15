@@ -1,12 +1,13 @@
 // The parts of a scene of cells as the kind gives them from the scene alone, which a module's gate
 // holds a step's names to, against those the flat panel reports at the scene's start on a phone
 // and an iPad: the same IDs in the same order, the card's dots, signs, mirror and ⟳ among them, but
-// the lines paper folds along, which come and go with the state; and none of them hidden by a step.
+// the lines paper folds along, which come and go with the state; the rows and the columns of a square
+// to fill among them, on the tasks a lesson gives seen flat too; and none of them hidden by a step.
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import { parts } from "../../kinds/cells/parts.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
-import { flatVectors, named, PANEL } from "./flat.fixture.ts";
+import { flat, flatVectors, named, PANEL } from "./flat.fixture.ts";
 import { flatLayout, flatParts } from "./flat.ts";
 
 // The lines the paper folds along, which follow the state.
@@ -26,6 +27,29 @@ describe("the parts of the kind", () => {
       }
     },
   );
+
+  // The tasks the lesson of rows and columns gives to solve alone, which a module sees flat.
+  test.each([
+    "rows-and-columns-toys-bottom-row",
+    "rows-and-columns-moon-square-triangle",
+    "rows-and-columns-pond-four",
+  ])("are those the flat panel reports at the start of %s seen flat", (file) => {
+    const scene = flat(file);
+    const panel = flatParts(scene, kind.start(scene), flatLayout(scene, PANEL), "en");
+    expect(parts(scene).map((p) => p.id)).toEqual(panel.map((p) => p.id));
+  });
+
+  test("name a square's rows from the top and its columns from the left, before Pip's box", () => {
+    const square = parts(named("rows-and-columns-fork")).filter(
+      (p) => p.of === "row" || p.of === "column" || p.of === "box",
+    );
+    expect(square.map((p) => [p.id, p.of])).toEqual([
+      ...["A", "B", "C", "D"].map((r) => [`row-${r}`, "row"]),
+      ...[1, 2, 3, 4].map((c) => [`column-${c}`, "column"]),
+      ["box", "box"],
+      ...["bell", "drum", "kite", "balloon"].map((t) => [`box-${t}`, "box"]),
+    ]);
+  });
 
   test("name a side by its kind, an option, a walker and a piece, and hide none for a step", () => {
     const key = named("cutting-key");

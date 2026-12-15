@@ -1,0 +1,8 @@
+# The step waits on a state of the widget now: the moves are the learner's again.
+{
+  "jsonrpc": "2.0",
+  "method": "settings",
+  "params": {
+    "learner_moves": true
+  }
+}

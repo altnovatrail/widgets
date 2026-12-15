@@ -1,5 +1,5 @@
 {
-  "description": "Step 4 of Ключ: the note read, Pip's box of the three strips of step 3 and the word SHIP with a slot under each letter; write is triangle, star, circle and pink heart, the red heart under P first.",
+  "description": "Step 4 of Ключ: the note read, Pip's box of the three strips of step 3, which takes no tap here, and the word SHIP with a slot under each letter; write is triangle, star, circle and pink heart, the red heart under P first; a strip chosen is refused.",
   "scene": {
     "signs": {
       "heart-red": {
@@ -71,6 +71,7 @@
         "strip": [["moon-orange"], ["circle-blue"], ["triangle-green"], ["heart-red"]]
       }
     ],
+    "choose": false,
     "goal": {
       "write": true
     }
@@ -200,6 +201,12 @@
           "chosen": null
         },
         "goal": true
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "refused": "op-not-in-scene"
       }
     ]
   ],

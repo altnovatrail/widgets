@@ -102,7 +102,7 @@
     },
     {
       "name": "choose",
-      "description": "Choose a word or a strip of Pip's box, as the learner would by a tap on it: the thing chosen before is let go, and the same thing again lets it go. The thing chosen is the answer the learner gives. Refused on a thing the box lacks and on a scene with no box. The learner can undo it.",
+      "description": "Choose a word or a strip of Pip's box, as the learner would by a tap on it: the thing chosen before is let go, and the same thing again lets it go. The thing chosen is the answer the learner gives. Refused on a thing the box lacks, on a scene with no box, and on a box that takes no tap. The learner can undo it.",
       "inputSchema": {
         "description": "The thing to choose.",
         "type": "object",

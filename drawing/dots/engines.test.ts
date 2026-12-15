@@ -9,7 +9,8 @@
 // on the brief's panel; the key of sticks laid by taps with its tally, a place laid refused, the
 // empty places walked by the keys, and the brief's sticks on its panel; the fork's 3 made a 5 by a
 // stick lifted and put down, a stick put back with no move and one let go by Escape, the fork's
-// first part by taps, and the brief's digits and sum on its panel. The scene vectors themselves are played
+// first part by taps, the undo and reset over the 3, hidden where the moves are the host's, and
+// the brief's digits and sum on its panel. The scene vectors themselves are played
 // by the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them.
 // Every message the widget sends is held to the protocol by the test host. The engines are those
 // the environment's ENGINES names, all three without it.
@@ -30,6 +31,7 @@ import {
   click,
   focusOutline,
   frameWidth,
+  laysHostMoves,
   laysSettings,
   playedIn,
   pressing,
@@ -140,9 +142,9 @@ bundleInEngines("dots", (on) => {
       await tapOn("piece-2");
       expect(await stateAt(1)).toEqual({ picked: [2], kept: [] });
       await frame.locator("path.shaded").waitFor();
-      // The panel the click focused shows its own cursor, and no outline of the engine's.
+      // The panel the click focused shows no outline of the engine's, and no keys' cursor.
       expect(await focusOutline(tab)).toBe("none");
-      expect(await frame.locator(".mark.cursor").count()).toBe(1);
+      expect(await frame.locator(".mark.cursor").count()).toBe(0);
       await tapOn("copy-new");
       expect(await stateAt(2)).toEqual({ picked: [], kept: [[2]] });
       expect(await status()).toBe("Copies, kept: 1");
@@ -593,6 +595,40 @@ bundleInEngines("dots", (on) => {
       await tapOn("s1:lower-right");
       await stateAt(3);
       expect(await status()).toBe("Digit 1, no digit");
+    },
+  );
+
+  test(
+    "lays undo and reset over the fork's 3: a wrong move taken back to the 3, the 5 made in one move, the 3 laid again; none over a lattice",
+    slow,
+    async () => {
+      const five = named("matchsticks-lesson-fork-five.json").scene;
+      await open(five);
+      const frame = await widgetFrame(tab);
+      const three = {
+        symbols: { s1: ["bottom", "lower-right", "middle", "top", "upper-right"] },
+        moves: 0,
+      };
+      const undo = frame.getByRole("button", { name: "Undo" });
+      const reset = frame.getByRole("button", { name: "Start again" });
+      // The lower right stick to the lower left makes a 2, the wrong move; undo takes it back.
+      await tapOn("s1:lower-right");
+      await tapOn("s1:lower-left");
+      expect(await stateAt(1)).toMatchObject({ moves: 1 });
+      await undo.click();
+      expect(await stateAt(2)).toEqual(three);
+      await tapOn("s1:upper-right");
+      await tapOn("s1:upper-left");
+      expect(await stateAt(3)).toEqual({
+        symbols: { s1: ["bottom", "lower-right", "middle", "top", "upper-left"] },
+        moves: 1,
+      });
+      await reset.click();
+      expect(await stateAt(4)).toEqual(three);
+      // The fork's first part, its moves the options': the buttons hidden, their room kept.
+      await laysHostMoves(on, five);
+      await open(named("matchsticks-lesson-key.json").scene);
+      expect(await (await widgetFrame(tab)).locator(".bar").isHidden()).toBe(true);
     },
   );
 

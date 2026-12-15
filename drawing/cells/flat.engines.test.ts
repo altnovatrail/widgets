@@ -144,9 +144,9 @@ bundleInEngines("cells", (on) => {
       await tapOn("A3");
       expect(await stateAt(1)).toEqual({ marks: {}, chosen: "A3" });
       await frame.locator("rect.flat-chosen").waitFor();
-      // The panel the click focused shows its own cursor, and no outline of the engine's.
+      // The panel the click focused shows no outline of the engine's, and no keys' cursor.
       expect(await focusOutline(tab)).toBe("none");
-      expect(await frame.locator("rect.mark.cursor").count()).toBe(1);
+      expect(await frame.locator("rect.mark.cursor").count()).toBe(0);
       await tapOn("A1");
       expect(await stateAt(2)).toEqual({ marks: {}, chosen: "A1" });
       expect(await frame.locator("rect.flat-chosen").count()).toBe(1);

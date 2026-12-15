@@ -14,11 +14,11 @@
 // on as it stands: the node grown, the option or the holder chosen or let go, the tray a take fills
 // — the coin taken where the scene has no tray —, the hidden coins a guess tries.
 
-import { coinAt, coinPart, HIDDEN, kindPart, takenCount } from "../../kinds/tree/coins.js";
+import { coinAt, coinPart, HIDDEN, kindPart, TRAY, takenCount } from "../../kinds/tree/coins.js";
 import { type Move, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
 import { optionPart } from "../../kinds/tree/scene.js";
 import { type Aimed, cursorSaid, type StagePart } from "../panel.js";
-import { type CoinsLayout, TRAY } from "./coinsLayout.js";
+import type { CoinsLayout } from "./coinsLayout.js";
 import { takenPlaces } from "./coinsShown.js";
 import type { Layout } from "./layout.js";
 import { isCoins, type TreeLayout } from "./modes.js";

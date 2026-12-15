@@ -1,14 +1,15 @@
-// What a touch means on the panel of boxes: the targets in the keys' order with their moves, every
-// move of every vector made by taps on the part a lesson's next tap marks, each a target 24 by 24
-// whose move the rules take and which plays to the vector's state, and the words after a tap.
+// What a touch means on the panel of boxes: the targets in the keys' order with their moves, the
+// scenes the learner's undo and reset lie over, every move of every vector made by taps on the part
+// a lesson's next tap marks, each a target 24 by 24 whose move the rules take and which plays to
+// the vector's state, and the words after a tap.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { boxes } from "../../kinds/boxes/index.ts";
 import type { Move, State } from "../../kinds/boxes/kind.ts";
-import { filledBox, movedParts, type Target, tapSaid, taps, targets } from "./gesture.ts";
+import { filledBox, movedParts, type Target, tapSaid, taps, targets, undoes } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { partsOf } from "./shown.ts";
-import { named, PANEL, WIDTHS } from "./vectors.fixture.ts";
+import { named, PANEL, vectors, WIDTHS } from "./vectors.fixture.ts";
 
 const key = named("boxes-unlucky-key");
 const bag = named("boxes-sure-key");
@@ -64,6 +65,25 @@ const raw = readdirSync(folder)
     },
   }))
   .filter(({ vector }) => vector.start !== undefined);
+
+describe("the learner's undo and reset", () => {
+  test("lie over a scene a tap plays a move on, and over no bag only to look at", () => {
+    // The riddle takes balls and chooses, the key and Шкатулка take balls, the fork draws.
+    for (const file of [
+      "boxes-sure-riddle",
+      "boxes-sure-lucky",
+      "boxes-lesson-sure-to-get-fork",
+      "boxes-lesson-sure-to-get-box",
+      "sure-to-get-jar-orange-pumpkin",
+    ]) {
+      expect(undoes(named(file)), file).toBe(true);
+    }
+    expect(undoes({ out: false, draw: null, choose: true })).toBe(true);
+    expect(vectors.filter(({ scene }) => !undoes(scene)).map(({ file }) => file)).toEqual([
+      "boxes-look.json",
+    ]);
+  });
+});
 
 describe("every vector's moves", () => {
   test("are taps on the part a lesson's next tap marks, 24 by 24, playing to the vector's state", () => {

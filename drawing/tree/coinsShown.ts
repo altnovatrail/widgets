@@ -5,7 +5,17 @@
 // the slots left empty rings; the option chosen ringed, and the holder of its ID where an option
 // names one; and every part with its label and what it shows.
 
-import { biggestFirst, countOf, HIDDEN, type Holder, type Taken } from "../../kinds/tree/coins.js";
+import {
+  biggestFirst,
+  countOf,
+  goodPart,
+  HIDDEN,
+  type Holder,
+  slotPart,
+  type Taken,
+  TRAY,
+  tagPart,
+} from "../../kinds/tree/coins.js";
 import { chosenOf, guessOf, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
 import { optionPart } from "../../kinds/tree/scene.js";
 import type { Stamp } from "../cells/flatThings.js";
@@ -13,16 +23,7 @@ import type { Drawn } from "../line/shapes.js";
 import { thingName } from "../line/text.js";
 import { chosenRing, type StagePart } from "../panel.js";
 import { guessedFigures } from "./coins.js";
-import {
-  type CoinsLayout,
-  coinAt,
-  coinStamp,
-  goodPart,
-  type LaidCoin,
-  slotPart,
-  TRAY,
-  tagPart,
-} from "./coinsLayout.js";
+import { type CoinsLayout, coinAt, coinStamp, type LaidCoin } from "./coinsLayout.js";
 import {
   coinLabel,
   guessLabel,

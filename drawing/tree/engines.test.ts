@@ -1,16 +1,18 @@
-// The bundle of tree in Chromium, WebKit and Firefox, opened by the test host as the platform's host
-// opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
+// The bundle of tree in Chromium, WebKit and Firefox, opened by the test host as the platform's
+// host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
 // run —, played by touch on the parts the widget reports: every target a finger's size; step 2 of
 // the lesson's key by taps, every ride grown and nothing of the key's moved; an option chosen,
 // another and let go; the fork's two options as a lesson's view plays them, the tree laid anew in
 // each order and the options where they stood; the presses the panel takes, the keys, the tutor's
 // camera and highlights, a run of leaves one outline, the solver's ways and answer gone at a tap,
 // the settings, the brief's sizes on a phone's panel; of coins, step 2 of the key paid by taps,
-// nothing moved, the fork's coin of 2 played on by taps, a purse chosen by its frame, a kind tried
-// on the hidden coins and let go, and the brief's sizes on a phone's panel. The scene
-// vectors themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as
-// play.engines.ts splits them. Every message the widget sends is held to the protocol by the test
-// host. The engines are those the environment's ENGINES names, all three without it.
+// nothing moved, a wrong coin taken back by the widget's undo and the purse laid again by its
+// reset, the buttons hidden with their room kept where the host takes every touch, the fork's coin
+// of 2 played on by taps, a purse chosen by its frame, a kind tried on the hidden coins and let go,
+// and the brief's sizes on a phone's panel. The scene vectors themselves are played by the files of
+// their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every message the
+// widget sends is held to the protocol by the test host. The engines are those the environment's
+// ENGINES names, all three without it.
 
 import { beforeAll, expect, test } from "vitest";
 import { tree } from "../../kinds/tree/index.ts";
@@ -26,6 +28,7 @@ import {
   bundleInEngines,
   click,
   frameWidth,
+  laysHostMoves,
   laysSettings,
   openSegment,
   playedIn,
@@ -298,6 +301,37 @@ bundleInEngines("tree", (on) => {
       await tapOn("purse.6");
       await tapOn("purse.5");
       expect(await stateAt(4)).toEqual({ taken: { purse: [5, 2, 1, 1] } });
+    },
+  );
+
+  test(
+    "lays undo and reset over the key's purse: 5 and 5 taken back to 5, the boat paid, the purse laid again; none over Шкатулка's hand or a tree of ways",
+    slow,
+    async () => {
+      const coins = named("tree-coins-key.json").scene;
+      await open(coins);
+      const f = await frame();
+      const undo = f.getByRole("button", { name: "Undo" });
+      const reset = f.getByRole("button", { name: "Start again" });
+      // Two coins of 5 pay 10, the step's trap: undo takes the second back, a coin at a time. The
+      // first coin of 5 takes again, the second lying as a ring.
+      await tapOn("purse.1");
+      await tapOn("purse.1");
+      expect(await stateAt(2)).toEqual({ taken: { purse: [5, 5] } });
+      await undo.click();
+      expect(await stateAt(3)).toEqual({ taken: { purse: [5] } });
+      await tapOn("purse.3");
+      await tapOn("purse.4");
+      expect(await stateAt(5)).toEqual({ taken: { purse: [5, 2, 1] } });
+      await reset.click();
+      expect(await stateAt(6)).toEqual({ taken: {} });
+      // The key's steps of marks, the host's touches: the buttons hidden, their room kept.
+      await laysHostMoves(on, coins);
+      // Шкатулка's hand plays nothing, and a tree of ways lays no bar.
+      for (const scene of [named("tree-coins-box.json").scene, key()]) {
+        await open(scene);
+        expect(await (await frame()).locator(".bar").isHidden()).toBe(true);
+      }
     },
   );
 

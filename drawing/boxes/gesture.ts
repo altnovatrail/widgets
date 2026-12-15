@@ -6,7 +6,8 @@
 // let go by the kind's rule. A ball, a box, a slot and the bag where the scene plays out take no
 // tap: they are the pen's. The arrows move a cursor along the targets — the bag, the rows top
 // down, the button, the options —, and Enter or Space taps there. What the panel says after a tap
-// is the part it acted on as it stands: the box a ball went to, the option chosen or let go.
+// is the part it acted on as it stands: the box a ball went to, the option chosen or let go. Over a
+// scene a tap plays a move on, the panel lays the learner's undo and reset.
 
 import { type Move, outOf, type Scene, type State } from "../../kinds/boxes/kind.js";
 import { boxPart, DRAW, optionPart, rowPart } from "../../kinds/boxes/scene.js";
@@ -72,3 +73,12 @@ export function tapSaid(
   const id = "choose" in target.move ? target.id : filledBox(scene, before, after);
   return id === undefined ? "" : cursorSaid(parts.find((part) => part.id === id));
 }
+
+/**
+ * Whether the panel lays the learner's undo and reset over a scene: one on which a tap plays a
+ * move — takes a ball out, draws or chooses —, by the scene alone, so that the bar neither comes
+ * nor goes with the width. A ball out comes back by no move, and a finger has no key chord. A bag
+ * only to look at takes none.
+ */
+export const undoes = (scene: Pick<Scene, "out" | "draw" | "choose">): boolean =>
+  scene.out || scene.draw !== null || scene.choose;

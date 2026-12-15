@@ -3,13 +3,16 @@
    a white tray with a hairline edge, its colour's ball small at its left end and its slots' dashed
    rings; the button that takes a ball without looking, white with a hairline edge, its hidden ball
    and its words in the ink; the options as pills, the one chosen ringed; the solver's showings in
-   green, the balls to come faded, their numbers in badges, the answer ringed; the marks over them — a
-   lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; and the skeleton
-   the document shows before its first frame. A ball and a ring take the shared look of a thing,
-   the bag the shared look of holders. The light theme and the dark one are chosen by data-theme on
-   the root, which init and settings set. No font is fetched: the system's own faces serve. */
+   green, the balls to come faded, their numbers in badges, the answer ringed; the marks over them —
+   a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; over a scene a
+   tap plays a move on, the undo and reset; and the skeleton the document shows before its first
+   frame. A ball and a ring take the shared look of a thing, the bag the shared look of holders, the
+   undo and reset the shared look of the bar. The light theme and the dark one are chosen by
+   data-theme on the root, which init and settings set. No font is fetched: the system's own faces
+   serve. */
 @import "../things.css";
 @import "../holders.css";
+@import "../undo.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;

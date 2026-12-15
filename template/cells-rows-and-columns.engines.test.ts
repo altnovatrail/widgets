@@ -1,9 +1,10 @@
 // The lesson of rows and columns on the flat panel of cells, in the engines, as the platform's host
 // plays it: its stages laid by view — the riddle's square of stars, circles and hearts, guessed by a
-// fill of the "?"; the key's square of an owl, a fox and a rabbit for the three steps drawn by pen
-// and the fourth filled by taps; the fork's square of 4 by 4, each option the candidates of a cell;
-// the riddle again as Шкатулка —, each hint of its data a call of highlight on a cell or a run of
-// cells; the tutor's lines of the "?", the candidates of every bare cell and the answer's filling;
+// fill of the "?"; the key's square of an owl, a fox and a rabbit for the three steps of marks on
+// its rows, its columns and Pip's box, and the fourth filled by taps; the fork's square of 4 by 4,
+// each option the candidates of a cell, and the step of the toy after it, the bell laid under the
+// "?"; the riddle again as Шкатулка —, each hint of its brief a call of highlight on a cell, a row
+// or a column; the tutor's lines of the "?", the candidates of every bare cell and the filling;
 // the fourth step filled by taps to the very JSON the lesson writes; and a task of the stage solved
 // alone, refused the showings and the square's moves in child mode. Every state is held to what the
 // kind's rules give in Node, and every message the widget sends to the protocol. A file apart from
@@ -50,7 +51,7 @@ describe.each(engines())("the lesson of rows and columns on cells in %s", (engin
   const call = (handle: string) => ({ handle });
 
   test(
-    "lays the stages of the lesson by view, its hints as highlights, the tutor's lines, candidates and filling, step 4 filled by taps to the state the lesson writes, and the fork's options as candidates",
+    "lays the stages of the lesson by view, its hints as highlights on cells, rows and columns, the tutor's lines, candidates and filling, step 4 filled by taps to the state the lesson writes, the fork's options as candidates and the bell kept under the \"?\" for the toy",
     slow,
     async () => {
       const options = ["B3", "B2", "C3"].map(lay);
@@ -65,6 +66,7 @@ describe.each(engines())("the lesson of rows and columns on cells in %s", (engin
             { scene: "key", moves: [] },
             { scene: "key", moves: [] },
             { scene: "fork", moves: [], fork: options.map((move, option) => ({ option, move })) },
+            { scene: "fork", moves: [lay("C3")] },
             { scene: "riddle", moves: [] },
           ],
         },
@@ -72,25 +74,28 @@ describe.each(engines())("the lesson of rows and columns on cells in %s", (engin
       expect(ready.result).toMatchObject({ kind: "cells", version: 0 });
       expect(await drawn("main.flat > svg")).toBe(1);
 
-      // Загадка: the learner guesses by a fill of the "?", the star.
+      // Загадка: the hint the "?"; the learner guesses by a fill of the "?", the star.
+      expect(await hint(["B2"], 0, 1)).toEqual(done(0));
+      expect(await drawn("rect.mark.highlight")).toBe(1);
       await tapOn("B2", "box-star");
 
-      // Ключ, steps 1 to 3: the hints the "?", its row, then its column, each run one outline.
-      for (const [i, parts] of [["B2"], ["B1", "B2", "B3"], ["A2", "B2", "C2"]].entries()) {
+      // Ключ, steps 1 to 3: the hints the "?" twice, then the row of the "?", one outline round it.
+      for (const [i, parts] of [["B2"], ["B2"], ["row-B"]].entries()) {
         await view({ step: 1 + i });
-        expect(await hint(parts, 2, 1 + i)).toEqual(done(2));
+        expect(await hint(parts, 2, 2 + i)).toEqual(done(2));
         expect(await drawn("rect.mark.highlight")).toBe(1);
       }
       // The tutor shades the row and the column of the "?" and lays every bare cell's things.
       expect(
-        await shows(2, 4, [call("show_lines"), call("show_candidates")], [LINES, CANDIDATES]),
+        await shows(2, 5, [call("show_lines"), call("show_candidates")], [LINES, CANDIDATES]),
       ).toEqual([5, 5]);
 
-      // Ключ, step 4: the hint is row C; the tutor lays the filling, the "?" and the rabbit of the
+      // Ключ, step 4: the hint is row A; the tutor lays the filling, the "?" and the rabbit of the
       // box ringed, then the learner fills every bare cell by taps, and the showings go.
       await view({ step: 4 });
-      expect(await hint(["C1", "C2", "C3"], 2, 5)).toEqual(done(2));
-      expect(await shows(2, 6, [call("show_answer")], [FILLING, ANSWER])).toEqual([5, 2]);
+      expect(await hint(["row-A"], 2, 6)).toEqual(done(2));
+      expect(await drawn("rect.mark.highlight")).toBe(1);
+      expect(await shows(2, 7, [call("show_answer")], [FILLING, ANSWER])).toEqual([5, 2]);
       for (const move of FILLS) {
         const { at: cell, thing } = (move as { fill: { at: string; thing: string } }).fill;
         await tapOn(cell, `box-${thing}`);
@@ -103,22 +108,29 @@ describe.each(engines())("the lesson of rows and columns on cells in %s", (engin
       });
       expect(await drawn([LINES, CANDIDATES, FILLING, ANSWER].join(", "))).toBe(0);
 
-      // Развилка: the hint row C; each option the candidates of a cell, the bell faded alone under
+      // Развилка: the hint the "?"; each option the candidates of a cell, the bell faded alone under
       // the "?"; the tutor's filling then lies there in their place, the ring kept.
       await view({ step: 5 });
-      expect(await hint(["C1", "C2", "C3", "C4"], 8, 7)).toEqual(done(8));
+      expect(await hint(["B3"], 8, 8)).toEqual(done(8));
       expect(await drawn("rect.mark.highlight")).toBe(1);
       for (const option of [0, 1, 2]) await view({ step: 5, option });
       expect(await drawn("g.flat-candidate.one")).toBe(1);
-      expect(await shows(11, 8, [call("show_answer")], [FILLING, ANSWER])).toEqual([3, 2]);
+      expect(await shows(11, 9, [call("show_answer")], [FILLING, ANSWER])).toEqual([3, 2]);
       expect(await drawn("g.flat-candidate.one, rect.flat-candidates")).toBe(1);
+
+      // The toy after it: its view plays the candidates of C3 again, the bell kept under the "?"
+      // at the same version; the hint the column of the "?", one outline round it.
+      await view({ step: 6 });
+      expect(await hint(["column-3"], 11, 10)).toEqual(done(11));
+      expect(await drawn("rect.mark.highlight")).toBe(1);
+      expect(await drawn("rect.flat-candidates")).toBe(1);
 
       // Шкатулка: the riddle again, nothing filled, the hint the "?"; the tutor shades its lines
       // and lays the filling.
-      await view({ step: 6 });
-      expect(await hint(["B2"], 12, 9)).toEqual(done(12));
+      await view({ step: 7 });
+      expect(await hint(["B2"], 12, 11)).toEqual(done(12));
       expect(
-        await shows(12, 10, [call("show_lines"), call("show_answer")], [LINES, FILLING, ANSWER]),
+        await shows(12, 12, [call("show_lines"), call("show_answer")], [LINES, FILLING, ANSWER]),
       ).toEqual([5, 4, 2]);
 
       const walk = (step: number) => ({ by: "walkthrough", step });
@@ -142,7 +154,7 @@ describe.each(engines())("the lesson of rows and columns on cells in %s", (engin
           state: played(cells, toys, cells.start(toys), move, at(8)),
           event: { ...walk(5), option },
         })),
-        { version: 12, state: cells.start(stars), event: walk(6) },
+        { version: 12, state: cells.start(stars), event: walk(7) },
       ]);
     },
   );
@@ -166,25 +178,26 @@ describe.each(engines())("the lesson of rows and columns on cells in %s", (engin
         expect(answered?.result, one.handle).toEqual(refused(0, "not-allowed"));
       }
       expect(await drawn([LINES, CANDIDATES, FILLING, ANSWER].join(", "))).toBe(0);
-      // The learner fills the "?" by taps, as the brief lets a child do.
-      await tapOn("A1", "box-peach");
+      // The learner fills by taps the way the brief teaches: first the one gap of row C, the kiwi,
+      // then the "?", which column 1 leaves the peach alone.
+      await tapOn("C1", "box-kiwi", "A1", "box-peach");
 
       await mode("grown_up");
-      expect(await shows(1, 7, [call("show_lines"), call("show_answer")], [LINES, ANSWER])).toEqual(
+      expect(await shows(2, 7, [call("show_lines"), call("show_answer")], [LINES, ANSWER])).toEqual(
         [5, 2],
       );
       // Child mode brought back takes away what the tutor showed.
       await mode("child");
       expect(await drawn([LINES, ANSWER].join(", "))).toBe(0);
       await mode("grown_up");
-      await moved(1, 8, "fill", { at: "A2", thing: "kiwi" });
+      await moved(2, 8, "fill", { at: "A2", thing: "kiwi" });
       const scene = read(task);
-      const moves = [fill("A1", "peach"), fill("A2", "kiwi")];
+      const moves = [fill("C1", "kiwi"), fill("A1", "peach"), fill("A2", "kiwi")];
       expect((await states()).map((m) => m.params)).toEqual(
         statesOf(cells, scene, moves).map((state, i) => ({
           version: 1 + i,
           state,
-          event: { by: i < 1 ? "learner" : "tutor", move: moves[i] },
+          event: { by: i < 2 ? "learner" : "tutor", move: moves[i] },
         })),
       );
     },

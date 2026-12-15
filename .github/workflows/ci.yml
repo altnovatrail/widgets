@@ -36,8 +36,8 @@ jobs:
   # for release-verify-npm. Its coverage job sends the report of ci-test to Codecov by OIDC, and a
   # nested job has no more than this one gives it: without id-token: write the run would not start
   # at all. The tests in the browsers run in Chromium inside ci-test, and by the input engines in
-  # WebKit as the check "TypeScript / engines", side by side; the job browsers below runs the rest
-  # of them.
+  # WebKit as the check "TypeScript / engines", side by side, each but for the shares of the scene
+  # vectors; the job browsers below runs the rest of them.
   typescript:
     name: TypeScript
     permissions:
@@ -48,10 +48,12 @@ jobs:
       engines: true
 
   # The tests in the browsers that the two jobs of the shared checks cannot hold within the limit
-  # of time a job has there: ci-firefox, the tests of ci-engines in Firefox, and ci-vectors, every
-  # scene vector played in Chromium, which ci-test leaves out. A job each, side by side with the
-  # shared ones and named as theirs are, "TypeScript / firefox" and "TypeScript / vectors", so that
-  # a check keeps its name if the shared checks come to run its recipe. A test of
+  # of time a job has there: ci-vectors and ci-vectors-even, every scene vector played in Chromium,
+  # which ci-test leaves out, by the shares' numbers, odd and even; ci-webkit-vectors, the sample of
+  # them in WebKit, which ci-engines leaves out; ci-firefox, the tests of ci-engines in Firefox; and
+  # ci-firefox-vectors, the sample in Firefox. A job each, side by side with the shared ones and
+  # named as theirs are, "TypeScript / <check>", so that a check keeps its name if the shared checks
+  # come to run its recipe. A test of
   # scripts/checks.test.ts holds the matrix to the justfile's recipes: a recipe of the browsers that
   # no job runs would pass unseen.
   #
@@ -71,10 +73,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
-      # Each check reports on its own, rather than the first one to fail cancelling the other.
+      # Each check reports on its own, rather than the first one to fail cancelling the others.
       fail-fast: false
       matrix:
-        check: [firefox, vectors]
+        check: [firefox, vectors, vectors-even, webkit-vectors, firefox-vectors]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

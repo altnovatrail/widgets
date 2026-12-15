@@ -1,5 +1,5 @@
 {
-  "description": "The task alternation-gears-pair-apart: five gears A to E in a row, A turning clockwise, a gap between C and D, D touching E. How many other gears turn like B? The key is 0, the task's key: nothing turns D, and D cannot turn E.",
+  "description": "The task alternation-gears-pair-apart: five gears A to E in a row, A red, B blue, C yellow, D green and E purple, as the task draws them, A turning clockwise, a gap between C and D, D touching E. How many other gears turn like B? The key is 0, the task's key: nothing turns D, and D cannot turn E.",
   "scene": {
     "line": {
       "places": 5,
@@ -7,7 +7,29 @@
       "gears": {
         "driver": 1,
         "way": "clockwise",
-        "apart": [3]
+        "apart": [3],
+        "looks": [
+          {
+            "color": "red",
+            "letter": "A"
+          },
+          {
+            "color": "blue",
+            "letter": "B"
+          },
+          {
+            "color": "yellow",
+            "letter": "C"
+          },
+          {
+            "color": "green",
+            "letter": "D"
+          },
+          {
+            "color": "purple",
+            "letter": "E"
+          }
+        ]
       }
     },
     "operations": {

@@ -24,6 +24,7 @@ import {
   pointIn,
   quiet,
   messages as sentBy,
+  settled,
   type TestHost,
   widgetFrame,
 } from "../template/harness.ts";
@@ -344,6 +345,43 @@ export async function laysSettings(
 }
 
 /**
+ * Opens a scene whose moves are the host's, then makes them the learner's by the settings: the
+ * bar's undo and reset are out of sight and out of the keys' reach, kept in the bar, then back, and
+ * no part lies elsewhere than where it lies with the moves the learner's from the start.
+ */
+export async function laysHostMoves(on: OnHost, scene: unknown): Promise<void> {
+  await on.open(scene);
+  const learner = await on.parts();
+  await on.open(scene, { learner_moves: false });
+  const frame = await widgetFrame(on.tab);
+  const undo = frame.getByRole("button", { name: "Undo" });
+  const reset = frame.getByRole("button", { name: "Start again" });
+  expect(await undo.count()).toBe(0);
+  expect(await reset.count()).toBe(0);
+  expect(await frame.locator(".bar .undo, .bar .reset").count()).toBe(2);
+  expect(await on.parts()).toEqual(learner);
+  const partsSent = () =>
+    on.tab.evaluate(
+      () =>
+        (globalThis as unknown as Page).host.messages.filter((m) => m.method === "parts").length,
+    );
+  const before = await partsSent();
+  await on.tab.evaluate(() =>
+    (globalThis as unknown as Page).host.notify("settings", { learner_moves: true }),
+  );
+  await undo.waitFor();
+  await reset.waitFor();
+  await on.tab.waitForFunction(
+    (count) =>
+      (globalThis as unknown as Page).host.messages.filter((m) => m.method === "parts").length >
+      count,
+    before,
+  );
+  await settled(on.tab);
+  expect(await on.parts()).toEqual(learner);
+}
+
+/**
  * The style of the outline the engine draws round the panel that holds the keys' focus, an SVG, in
  * the widget's frame: "none" where the look takes it off, since the cursor is the panel's own mark;
  * empty where no panel holds the focus.
@@ -439,11 +477,36 @@ export function choosing(on: OnHost, c: Chooses): void {
 }
 
 /**
- * The test of a panel of one SVG, in each engine of `bundleInEngines`: a press taps the part only
+ * The tests of a panel of one SVG, in each engine of `bundleInEngines`: a press taps the part only
  * where it is the main button's, and not once its own pointer's cancel or its leaving the panel
- * ended it; another finger's cancel keeps it.
+ * ended it; another finger's cancel keeps it; the keys' cursor shows once a key moves it, never
+ * after a tap.
  */
 export function pressing(on: OnHost, c: Presses): void {
+  test("lays the keys' cursor once a key moves it, and takes it away at a tap", {
+    timeout: 60_000,
+  }, async () => {
+    await on.open(c.scene);
+    const frame = await widgetFrame(on.tab);
+    const panel = frame.locator(`main.${c.panel} > svg`);
+    const cursor = panel.locator(".mark.cursor");
+    const focused = () => panel.evaluate((svg) => svg === svg.ownerDocument.activeElement);
+    // A tap focuses the panel in an engine that focuses at a click, and lays no cursor.
+    await click(on.tab, (await on.parts()).get(c.part));
+    await quiet(on.tab);
+    if (on.engine === "chromium") expect(await focused()).toBe(true);
+    expect(await cursor.count()).toBe(0);
+    await panel.focus();
+    await on.tab.keyboard.press("Home");
+    await expect.poll(() => cursor.count()).toBe(1);
+    // A tap where the cursor shows takes it away; the next key brings it back.
+    await click(on.tab, (await on.parts()).get(c.part));
+    await expect.poll(() => cursor.count()).toBe(0);
+    await panel.focus();
+    await on.tab.keyboard.press("End");
+    await expect.poll(() => cursor.count()).toBe(1);
+  });
+
   test("takes a press of the main button alone, ends it at its own pointer's cancel and as it leaves the panel, and keeps it at another finger's cancel", {
     timeout: 60_000,
   }, async () => {

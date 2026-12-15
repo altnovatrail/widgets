@@ -51,7 +51,7 @@ const key = {
   goal: { unlucky: { k: 1, of: "blue" } },
 };
 
-// The lesson's key played by the bag alone, its step 4: a tap on the button draws a ball.
+// The key's box played by the bag alone: a tap on the button draws a ball.
 const button = { label: "Take one without looking" };
 const keyBag = {
   bag: key.bag,

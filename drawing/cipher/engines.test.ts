@@ -1,14 +1,15 @@
 // The bundle of cipher in Chromium, WebKit and Firefox, opened by the test host as the platform's
 // host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
 // run —, played by touch on the parts the widget reports: every line, slot and thing a finger's
-// size; steps 2 and 4 of the lesson's key filled by taps, a slot and then a line; a line tapped with
-// no slot chosen, a slot let go by a second tap, a thing chosen with a slot chosen, another and let
-// go; the fork's supposition laid faded with its ring on a widget resumed at it; the presses the
-// panel takes, the keys, the tutor's camera and highlights, the brief's sizes on a phone's panel and
-// the settings. The scene vectors themselves are played by the files of their shares,
-// `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every message the widget sends is
-// held to the protocol by the test host. The engines are those the environment's ENGINES names,
-// all three without it.
+// size; steps 2 and 4 of the lesson's key filled by taps, a slot and then a line; a line tapped
+// with no slot chosen, a slot let go by a second tap, a thing chosen with a slot chosen, another
+// and let go; the line under the panel, its room kept, saying what comes first at a line or at a
+// strip of a box that takes no tap; the fork's supposition laid faded with its ring on a widget
+// resumed at it; the presses the panel takes, the keys, the tutor's camera and highlights, the
+// brief's sizes on a phone's panel and the settings. The scene vectors themselves are played by the
+// files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every
+// message the widget sends is held to the protocol by the test host. The engines are those the
+// environment's ENGINES names, all three without it.
 
 import { beforeAll, expect, test } from "vitest";
 import { cipher } from "../../kinds/cipher/index.ts";
@@ -173,6 +174,60 @@ bundleInEngines("cipher", (on) => {
   );
 
   test(
+    "says on the line under the panel, its room kept, that a slot comes first at a line or a strip of a box that takes no tap, and a line next with a slot chosen",
+    slow,
+    async () => {
+      await open(write());
+      const f = await frame();
+      const bar = f.locator("p.bar-said");
+      expect(await bar.isVisible()).toBe(true);
+      expect(await bar.textContent()).toBe("");
+      const kept = (await bar.boundingBox())?.height ?? 0;
+      expect(kept).toBeGreaterThanOrEqual(28);
+      // A line of the key before a slot: nothing played, the line says a slot comes first.
+      await tapOn("key-3");
+      await quiet(tab);
+      expect(await bar.textContent()).toBe("Tap a slot first.");
+      expect(await status()).toBe(
+        "Line 3: green triangle = S: tap a slot first, then a line of the key.",
+      );
+      expect((await bar.boundingBox())?.height).toBe(kept);
+      // A slot chosen takes the words away; a strip then plays nothing, keeps the slot chosen, and
+      // the line says a line of the key comes next.
+      await tapOn("write-1");
+      await f.locator("rect.mark.picked").waitFor();
+      expect(await bar.textContent()).toBe("");
+      await tapOn("box-a");
+      await quiet(tab);
+      expect(await bar.textContent()).toBe("Now tap a line of the key.");
+      expect(await f.locator("rect.mark.picked").count()).toBe(1);
+      expect(await f.locator("rect.option-chosen").count()).toBe(0);
+      expect(await states()).toHaveLength(0);
+      // The fill the slot waited for, and the words gone with it.
+      await tapOn("key-3");
+      expect(await stateAt(1)).toEqual({ read: {}, written: { "1": "key-3" }, chosen: null });
+      expect(await bar.textContent()).toBe("");
+      // A strip with no slot chosen: a slot comes first, until a touch off every part.
+      await tapOn("box-b");
+      await quiet(tab);
+      expect(await bar.textContent()).toBe("Tap a slot first.");
+      expect(await states()).toHaveLength(1);
+      const panel = (await f.locator("main.cipher > svg").boundingBox()) as Box;
+      await click(tab, { x: panel.x + 1, y: panel.y + 1, width: 2, height: 2 });
+      await quiet(tab);
+      expect(await bar.textContent()).toBe("");
+      expect((await bar.boundingBox())?.height).toBe(kept);
+    },
+  );
+
+  test("keeps no line under the panel where no tap comes to nothing", slow, async () => {
+    await open(named("cipher-riddle.json").scene);
+    const f = await frame();
+    await f.locator("main.cipher > svg").waitFor();
+    expect(await f.locator("p.bar-said:visible").count()).toBe(0);
+  });
+
+  test(
     "lays a supposition's codes faded under the note and rings the code it does not fit, on a widget resumed at it",
     slow,
     async () => {
@@ -249,7 +304,7 @@ bundleInEngines("cipher", (on) => {
   });
 
   test(
-    "lays the brief's sizes on a phone's panel of 298: lines of 140 by 36 in two columns, signs of 32, slots of 36, pills of 80 by 36",
+    "lays the brief's sizes on a phone's panel of 298: lines of 140 by 36 in two columns, signs of 32, slots of 36, pills of 80 by 36, the line under the panel 28 high",
     slow,
     async () => {
       await open(write());
@@ -266,6 +321,9 @@ bundleInEngines("cipher", (on) => {
         expect(slot.width).toBeGreaterThanOrEqual(36);
         expect(slot.height).toBeCloseTo(36);
         expect((at.get("box-a") as Box).width).toBeCloseTo(92);
+        // The line under the panel keeps its room, 28 high on a phone.
+        const bar = (await frame()).locator("p.bar-said");
+        expect((await bar.boundingBox())?.height).toBeCloseTo(28, 0);
         await fill("write-1", "key-3");
         expect(await stateAt(1)).toEqual({ read: {}, written: { "1": "key-3" }, chosen: null });
       } finally {

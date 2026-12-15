@@ -15,6 +15,7 @@ import {
   countOf,
   HIDDEN,
   paidBy,
+  slotPart,
   type Taken,
 } from "../../kinds/tree/coins.js";
 import { type Move, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
@@ -26,7 +27,7 @@ import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
-import { type CoinsLayout, coinAt, type LaidCoin, slotPart } from "./coinsLayout.js";
+import { type CoinsLayout, coinAt, type LaidCoin } from "./coinsLayout.js";
 import { inTray, takenPlaces } from "./coinsShown.js";
 import { NOTHING, type Showing } from "./showings.js";
 import { coinsShownLook, type Language } from "./text.js";

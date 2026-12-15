@@ -1,16 +1,18 @@
 // The handles and the lesson of secret codes on the panel of cipher, in the engines, as the
 // platform's host plays them: the lesson's stages laid by view, each hint of its data a call of
-// highlight on its step's part, the solver's showings — the lookup's pairs ringed with their badges,
-// the answer laid under the codes and letters and its thing framed —, each gone at the next scene;
-// steps 2 and 4 of the key by taps to the very states the steps expect, no line, code or slot
-// moving; the fork's three options played out as suppositions; and the task of Сам as a task's
-// scene, its handles refused in child mode and played in grown-up mode, a batch taken back by one
-// undo and a reply stopped at its first stale call. Узнай is a stage of cards. Every state is held
-// to what the kind's rules give in Node, and every message the widget sends to the protocol.
+// highlight on its step's part, the solver's showings — the lookup's pairs ringed with their
+// badges, the answer laid under the codes and letters and its thing framed —, each gone at the next
+// scene; steps 2 and 4 of the key by taps to the very states the steps expect, no line, code or
+// slot moving, a strip of step 4's box, which takes no tap, playing nothing; the fork's three
+// options played out as suppositions, and its second step on POT chosen; Шкатулка's two taps, each
+// with its hint; and the task of Сам as a task's scene, its handles refused in child mode and
+// played in grown-up mode, a batch taken back by one undo and a reply stopped at its first stale
+// call. Узнай is a stage of cards. Every state is held to what the kind's rules give in Node, and
+// every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
 import { cipher } from "../kinds/cipher/index.ts";
 import type { Move, Scene, State } from "../kinds/cipher/kind.ts";
-import { engines, parts, played } from "./harness.ts";
+import { engines, parts, played, widgetFrame } from "./harness.ts";
 import {
   at,
   type Reported as Report,
@@ -86,6 +88,8 @@ describe.each(engines())("the lesson of secret codes on cipher in %s", (engine) 
     await drawn("text.value.shown"),
     await drawn("g.thing.shown"),
   ];
+  // What the line under the panel says.
+  const said = async () => (await widgetFrame(tab())).locator("p.bar-said").textContent();
   // Where the key's lines, the note's codes and the slots under them lie.
   const kept = async () =>
     [...(await parts(tab()))]
@@ -107,7 +111,9 @@ describe.each(engines())("the lesson of secret codes on cipher in %s", (engine) 
             { scene: "encode", moves: reads },
             { scene: "write", moves: reads },
             { scene: "fork", moves: [], fork: options.map((move, option) => ({ option, move })) },
+            { scene: "fork", moves: [choose("pot")] },
             { scene: "own", moves: [] },
+            { scene: "riddle", moves: [] },
             { scene: "riddle", moves: [] },
           ],
         },
@@ -131,12 +137,12 @@ describe.each(engines())("the lesson of secret codes on cipher in %s", (engine) 
       expect(await last()).toBe('{"read":{"1":"key-1","2":"key-2","3":"key-3","4":"key-4"}}');
       expect(await drawn("text.value.filled")).toBe(4);
 
-      // Step 3: Pip's strips and DISH come, the letters kept; the hint rings Pip's box. The tutor
-      // shows the lookup and the answer in one reply: the four codes and DISH's letters ringed with
-      // the five lines they stand in, each with its badge; the letters in green over the learner's,
-      // DISH's shapes under its letters, and the strip that writes it framed.
+      // Step 3: Pip's strips and DISH come, the letters kept; the hint rings D, the word's first
+      // letter. The tutor shows the lookup and the answer in one reply: the four codes and DISH's
+      // letters ringed with the five lines they stand in, each with its badge; the letters in green
+      // over the learner's, DISH's shapes under its letters, and the strip that writes it framed.
       await view({ step: 3 });
-      expect(await hint(["box"], 8, 3)).toEqual(done(8));
+      expect(await hint(["word-1"], 8, 3)).toEqual(done(8));
       const shown = await reply({ version: 8, batch: 4 }, [
         { handle: "show_lookup" },
         { handle: "show_answer" },
@@ -146,13 +152,17 @@ describe.each(engines())("the lesson of secret codes on cipher in %s", (engine) 
       expect(await drawn("text.value.filled")).toBe(0);
       expect(await kept()).toEqual(where);
 
-      // Step 4: SHIP comes with a slot under each letter, the showings gone; the hint rings P; the
-      // learner draws each letter's shape by taps, to the state the step expects, no line, code or
-      // slot moving.
+      // Step 4: SHIP comes with a slot under each letter, the showings gone; the hint rings P. Pip's
+      // strips stand where step 3 laid them and take no tap: one tapped plays nothing, and the line
+      // under the panel says a slot comes first. The learner draws each letter's shape by taps, to
+      // the state the step expects, no line, code or slot moving.
       await view({ step: 4 });
       expect(await laid()).toEqual([0, 0, 0, 0, 0]);
       expect(await hint(["word-4"], 9, 5)).toEqual(done(9));
+      await tapOn("box-a");
+      expect(await said()).toBe("Tap a slot first.");
       await tapOn(...tapsOf(writes));
+      expect(await said()).toBe("");
       expect(await last()).toBe(
         '{"read":{"1":"key-1","2":"key-2","3":"key-3","4":"key-4"},"written":{"1":"key-3","2":"key-4","3":"key-2","4":"key-6"},"chosen":null}',
       );
@@ -177,13 +187,20 @@ describe.each(engines())("the lesson of secret codes on cipher in %s", (engine) 
       expect(await laid()).toEqual([6, 6, 1, 3, 0]);
       expect(await drawn("g.thing.faded")).toBe(0);
       expect(await drawn("rect.supposed-ring")).toBe(0);
-
-      // Сам: the learner chooses NEH, the trap, then HEN. Шкатулка: the riddle again, its hint the
-      // note's first code; the learner taps SUN.
+      // Развилка's second step lays POT chosen, the supposition gone; its hint rings the smudge.
       await view({ step: 6 });
-      await tapOn("box-neh", "box-hen");
+      expect(await drawn("rect.option-chosen")).toBe(1);
+      expect(await hint(["note-2"], 18, 8)).toEqual(done(18));
+
+      // Сам: the learner chooses NEH, the trap, then HEN. Шкатулка: the riddle again, the hint of
+      // its line the note's first code, the hint of its word the second, a step that lays the
+      // same state; the learner taps SUN.
       await view({ step: 7 });
-      expect(await hint(["note-1"], 21, 8)).toEqual(done(21));
+      await tapOn("box-neh", "box-hen");
+      await view({ step: 8 });
+      expect(await hint(["note-1"], 22, 9)).toEqual(done(22));
+      await view({ step: 9 });
+      expect(await hint(["note-2"], 22, 10)).toEqual(done(22));
       await tapOn("box-sun");
 
       const read = (name: keyof typeof given) => sceneOf(cipher, given[name]);
@@ -216,10 +233,16 @@ describe.each(engines())("the lesson of secret codes on cipher in %s", (engine) 
           ),
           event: { by: "walkthrough", step: 5, option },
         })),
-        step("own", 18, 6),
-        ...from("own", 18, [choose("neh"), choose("hen")]),
-        step("riddle", 21, 7),
-        ...from("riddle", 21, [choose("sun")]),
+        step(
+          "fork",
+          18,
+          6,
+          played(cipher, read("fork"), cipher.start(read("fork")), choose("pot"), at(17)),
+        ),
+        step("own", 19, 7),
+        ...from("own", 19, [choose("neh"), choose("hen")]),
+        step("riddle", 22, 8),
+        ...from("riddle", 22, [choose("sun")]),
       ]);
     },
   );

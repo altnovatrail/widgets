@@ -7,11 +7,13 @@
    and the places left it shows of sticks; the marks over them — the number of Pip's box chosen,
    the answer framed or ringed and a stick shared ringed in the solver's green, a lesson's parts
    and its next tap, the tutor's highlights and the keys' cursor —; the line under the panel that says why
-   a tap was refused; and the skeleton the document shows before its first frame. A number of
+   a tap was refused; the undo and reset over a text whose sticks move, in the shared look of the
+   bar; and the skeleton the document shows before its first frame. A number of
    the box is painted by the shared look of a thing, in the light theme and the dark one, which
    init and settings choose by data-theme on the root; the look of a thing reads the surface, the
    track and the violet here beside the ink. No font is fetched: the system's own faces serve. */
 @import "../things.css";
+@import "../undo.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;

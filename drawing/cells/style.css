@@ -163,6 +163,11 @@ body {
   min-height: 36px;
   cursor: pointer;
 }
+/* Where the host takes every touch, the learner's undo and reset are not theirs: hidden, their room
+   kept, so that no part under the bar moves under the host's marks. */
+.bar[data-host-moves] :is(.undo, .reset) {
+  visibility: hidden;
+}
 /* The place of the words: beside the buttons where 12rem are left of the bar's width, else a row of
    its own, and as tall as the tallest of the words it keeps room for, laid hidden in the same place
    of a grid, so that what is said never changes the widget's height. */

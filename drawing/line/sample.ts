@@ -19,7 +19,6 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "alternation-bracelet-red-white.json",
   "alternation-crab-shells-from-three.json",
-  "alternation-fork.json",
   "alternation-gear-column-like-d.json",
   "alternation-moons-stars-gaps.json",
   "alternation-six-gears-row.json",
@@ -27,6 +26,7 @@ export const SAMPLE: readonly string[] = [
   "gaps-12-d2-1.json",
   "gaps-12-d4-4.json",
   "gears-untold.json",
+  "line-lesson-alternation-fork.json",
   "line-lesson-posts-fork.json",
   "line-lesson-posts-key.json",
   "ordering-box.json",

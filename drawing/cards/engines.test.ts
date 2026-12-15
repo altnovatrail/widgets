@@ -42,6 +42,11 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 });
 
 const slow = { timeout: 60_000 };
+/** The riddle with an option a tap chooses beside its cards. */
+const withOption = {
+  ...(named("riddle.json").scene as object),
+  options: [{ id: "unsure", label: "Not sure yet" }],
+};
 
 /** Whether two boxes share an area, more than a side. */
 const overlaps = (a: Box, b: Box) =>
@@ -107,7 +112,7 @@ bundleInEngines("cards", (on) => {
     "chooses a card by a tap, rings it with its tag, moves the choice, and lets it go",
     slow,
     async () => {
-      await open(named("riddle.json").scene);
+      await open(withOption);
       const frame = await widgetFrame(tab);
       await click(tab, (await parts()).get("A"));
       expect(await stateAt(1)).toEqual({ chosen: ["A"] });
@@ -129,7 +134,7 @@ bundleInEngines("cards", (on) => {
   );
 
   test("chooses nothing by a touch the panel was laid anew under", slow, async () => {
-    await open(named("riddle.json").scene);
+    await open(withOption);
     const choosable = ["A", "B", "C", "D", "E", "unsure"];
     const centre = (b: Box) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
     const inside = (p: { x: number; y: number }, b: Box) =>
@@ -177,7 +182,7 @@ bundleInEngines("cards", (on) => {
     "plays by keys: the arrows move along what a tap chooses, Enter chooses, Ctrl and Z undo",
     slow,
     async () => {
-      await open(named("riddle.json").scene);
+      await open(withOption);
       const frame = await widgetFrame(tab);
       await frame.locator("main.cards > svg").focus();
       await tab.keyboard.press("ArrowRight");
@@ -217,7 +222,7 @@ bundleInEngines("cards", (on) => {
     "marks the parts the tutor highlights, a card with «Pip shows»: a group, a card, an option and a cell",
     slow,
     async () => {
-      await open(named("riddle.json").scene);
+      await open(withOption);
       expect(await call("highlight", { parts: ["bips", "C", "unsure"] }, 0, 1)).toMatchObject({
         result: { outcome: "done" },
       });

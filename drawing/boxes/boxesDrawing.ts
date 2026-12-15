@@ -5,19 +5,19 @@
 // chosen ringed —; the solver's showings the tutor asks, the balls the bag would give faded in
 // their slots, numbered in green badges, and the answer ringed; the marks over all — a lesson's
 // parts and its next tap, the tutor's highlights and the keys' cursor —, but for the badges, laid
-// over them; and the learner's taps and
-// keys as moves. Nothing moves: every ball and slot has its place whatever the state or showing.
-// What lies where, what a state and a showing lay and what a touch means are worked out in
-// layout.ts, shown.ts, showings.ts and gesture.ts; the document, its touch, keys, camera, frames
-// and the showings kept by their version are the panel's every kind shares, panelDrawing.ts; this
-// module lays what is the kind's own.
+// over them; the learner's taps and keys as moves; and, over a scene a tap plays a move on, the
+// learner's undo and reset, PanelDrawing's. Nothing moves: every ball and slot has its place
+// whatever the state or showing. What lies where, what a state and a showing lay and what a touch
+// means are worked out in layout.ts, shown.ts, showings.ts and gesture.ts; the document, its touch,
+// keys, camera, frames and the showings kept by their version are the panel's every kind shares,
+// panelDrawing.ts; this module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/boxes/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Drawn } from "../line/shapes.js";
 import { markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { allMarks } from "../solver.js";
-import { movedParts, type Target, tapSaid, targets } from "./gesture.js";
+import { movedParts, type Target, tapSaid, targets, undoes } from "./gesture.js";
 import { type Layout, layout, SIZES } from "./layout.js";
 import { joined, type Showing, shownLaid, shownSaid } from "./showings.js";
 import { partsOf, shownFigures } from "./shown.js";
@@ -36,6 +36,10 @@ export class BoxesDrawing extends ShowingPanelDrawing<
 > {
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "boxes", joined);
+  }
+
+  protected override undoes(scene: Scene): boolean {
+    return undoes(scene);
   }
 
   protected laidOut(scene: Scene, width: number): Layout {

@@ -29,7 +29,7 @@ import type {
   View,
 } from "../../shell/widget.js";
 import { hiddenOf } from "../panel.js";
-import { squeeze } from "../panelDrawing.js";
+import { KeysCursor, squeeze } from "../panelDrawing.js";
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
 import { cellCentre, nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
@@ -145,6 +145,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #cameraParts: readonly string[] = [];
   /** The keys' item: a place by its index, or past the places a thing of Pip's box. */
   #focus = 0;
+  #cursor?: KeysCursor;
   /**
    * The place chosen for a fill, by its number, until a thing of the box goes on it; on a queue
    * that changes, the place of the name chosen, or the place a name joins on.
@@ -182,6 +183,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     svg.setAttribute("role", "application");
     svg.setAttribute("tabindex", "0");
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    this.#cursor = new KeysCursor(svg, () => this.#lay());
     stage.append(svg);
     const jumpsRow = doc.createElement("div");
     jumpsRow.className = "jumps";
@@ -296,6 +298,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     html.dataset.theme = settings.theme;
     html.lang = settings.language;
     this.#bar?.words(this.#lang);
+    this.#bar?.moves(settings.learnerMoves);
+    this.#root?.toggleAttribute("data-host-moves", !settings.learnerMoves);
     this.#lay();
   }
 
@@ -532,11 +536,14 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       : undefined;
     if (to !== undefined) {
       event.preventDefault();
+      this.#cursor?.keyed();
       this.#focus = to;
       this.#bar?.say(itemLabel(shown, to, this.#lang));
       this.#lay();
     } else if (bare && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
+      // Enter after a tap shows the cursor where it acts, whether or not the tap lays anew.
+      if (this.#cursor?.keyed() === true) this.#lay();
       if (event.repeat) return;
       this.#tapped(keyTap(shown, this.#focus, event.shiftKey, this.#picked));
     }
@@ -553,7 +560,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const said = text(this.#lang);
     const line = shown.line;
     const view = this.#view as View<Scene, State, Move>;
-    const cursor = this.#doc.activeElement === svg ? itemId(shown, this.#focus) : undefined;
+    const cursor = this.#cursor?.shown === true ? itemId(shown, this.#focus) : undefined;
     const marks = lineMarks(shown, view.lesson, this.#tutor, this.#highlights, cursor);
     const classes = (base: string, id: string) => {
       const more = partClasses(id, marks);

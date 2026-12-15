@@ -21,6 +21,7 @@ import {
   click,
   drag,
   focusOutline,
+  laysHostMoves,
   laysSettings,
   type Message,
   POLL,
@@ -119,6 +120,24 @@ bundleInEngines("line", (on) => {
       expect(await stateAt(3)).toEqual({ posts: [2, 5], cuts: [3], at: 3 });
     },
   );
+
+  test("lays the keys' cursor once a key moves it, and takes it away at a tap", slow, async () => {
+    await open(named("patterns-key-notebook.json").scene);
+    const frame = await widgetFrame(tab);
+    const stage = frame.locator(".stage svg");
+    const cursor = stage.locator(".cursor");
+    await stage.focus();
+    await tab.keyboard.press("ArrowRight");
+    await expect.poll(() => cursor.count()).toBe(1);
+    // The stage keeps the keys' focus through a press, and the tap takes the cursor away.
+    await click(tab, (await parts()).get("9"));
+    expect(await status()).toBe("Place 9: ?. Now tap a thing of Pip's box.");
+    await expect.poll(() => cursor.count()).toBe(0);
+    await stage.focus();
+    await tab.keyboard.press("ArrowRight");
+    expect(await status()).toBe("Place 10: empty");
+    await expect.poll(() => cursor.count()).toBe(1);
+  });
 
   test(
     "fills by touch and keys: a place, then a thing of Pip's box; the box alone says to tap a place first",
@@ -306,7 +325,7 @@ bundleInEngines("line", (on) => {
     "marks gears by touch and keys: a gear, then its way; a refusal said; ways supposed faded and ringed",
     slow,
     async () => {
-      await open(named("alternation-key.json").scene);
+      await open(named("line-lesson-alternation-key.json").scene);
       const frame = await widgetFrame(tab);
       const stage = frame.locator("svg");
       // A way with no gear chosen says to tap a gear first.
@@ -345,7 +364,7 @@ bundleInEngines("line", (on) => {
       await frame.getByRole("button", { name: "Undo" }).click();
       expect(await stateAt(3)).toEqual({ posts: [], turns: { "2": "anticlockwise" } });
       // The fork's ways supposed by the handle: faded on every gear, the first that breaks ringed.
-      await open(named("alternation-fork.json").scene);
+      await open(named("line-lesson-alternation-fork.json").scene);
       const ways = ["clockwise", "clockwise", "clockwise", "clockwise", "clockwise", "clockwise"];
       expect(await call("suppose", { ways }, 0, 1)).toMatchObject({ result: { outcome: "done" } });
       await stateAt(1);
@@ -413,6 +432,23 @@ bundleInEngines("line", (on) => {
       // Undo takes the last change back.
       await frame.getByRole("button", { name: "Undo" }).click();
       expect(await stateAt(5)).toEqual({ posts: [], queue: ["cy", "bo", "dee"] });
+    },
+  );
+
+  test(
+    "hides its undo and reset where the moves are the host's, and moves no part",
+    slow,
+    async () => {
+      await laysHostMoves(on, named("gaps-12-d1-1.json").scene);
+      // The jumps' buttons too, their row kept.
+      const jumps = named("ring-jump.json").scene;
+      await open(jumps);
+      const learner = await parts();
+      await open(jumps, { learner_moves: false });
+      const frame = await widgetFrame(tab);
+      expect(await frame.getByRole("button", { name: "Jump forward" }).count()).toBe(0);
+      expect(await frame.locator(".jumps button").count()).toBeGreaterThan(0);
+      expect(await parts()).toEqual(learner);
     },
   );
 

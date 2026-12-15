@@ -168,14 +168,6 @@ export interface CoinsLayout {
   readonly stamps: readonly Stamp[];
 }
 
-/** A good's part and its tag's. */
-export const goodPart = (good: string): string => `good-${good}`;
-export const tagPart = (good: string): string => `tag-${good}`;
-
-/** Pip's tray's part, and a slot's, from 1. */
-export const TRAY = "tray";
-export const slotPart = (place: number): string => `${TRAY}.${place}`;
-
 /** A box of a width and height centred on a point. */
 const centred = (cx: number, cy: number, width: number, height: number): Box => ({
   x: cx - width / 2,

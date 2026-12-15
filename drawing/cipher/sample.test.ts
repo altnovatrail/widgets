@@ -30,6 +30,8 @@ describe("what a vector draws", () => {
       expect.arrayContaining(["an arrow", "a note"]),
     );
     expect([...things(vectorOf("ciphers-number-code-frog"))]).toContain("a digit");
+    expect([...things(vectorOf("cipher-key-write"))]).toContain("Pip's box that takes no tap");
+    expect([...things(vectorOf("cipher-key-encode"))]).not.toContain("Pip's box that takes no tap");
     expect([...things(vectorOf("cipher-fork-top"))]).toEqual(
       expect.arrayContaining(["a smudged sign", "a supposition"]),
     );

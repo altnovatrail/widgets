@@ -1,17 +1,19 @@
 // The parts of a scene of cells seen flat that every state of it lays on the panel, each with its
 // ID, which the widget's parts carry and a handle, a mark and a lesson's step name: each cell by
 // its name, "B3", where the panel lays a board; each thing a cell holds, "thing-<id>"; each side a
-// cut may part, "v2:B"; the frames of a square to fill, "frame-<id>", and Pip's box of things,
-// "box" and "box-<id>"; the strip's items, "arrow-3", the arrows of a frame, "arrow-3-2", ▶,
-// "strip-play", and Pip's box of arrows, "box" and "box-<arrow>"; a card's dots, bands and signs,
-// "sign-<n>", the scene's mirror, "mirror", and ⟳, "turn"; a task's options, "option-<id>"; the
-// walkers, "figure", and "step" for the piece that steps beside a strip's figure; and the pieces
-// of a polyomino, "figure-<id>" of a set and "shape-<n>" of the shapes. They follow the scene
+// cut may part, "v2:B"; the frames of a square to fill, "frame-<id>", its rows from the top,
+// "row-A", and its columns from the left, "column-1", as the goal's derivation names its lines,
+// and Pip's box of things, "box" and "box-<id>"; the strip's items, "arrow-3", the arrows of a
+// frame, "arrow-3-2", ▶, "strip-play", and Pip's box of arrows, "box" and "box-<arrow>"; a
+// card's dots, bands and signs, "sign-<n>", the scene's mirror, "mirror", and ⟳, "turn"; a task's
+// options, "option-<id>"; the walkers, "figure", and "step" for the piece that steps beside a
+// strip's figure; and the pieces of a polyomino, "figure-<id>" of a set and "shape-<n>" of the shapes. They follow the scene
 // alone, never the layout: a card's parts lie where the card lies now, but which they are the
 // scene says. The lines paper folds along come and go with the state, and are the drawing's alone.
 // A step hides no part of cells.
 import { CARD, type CardOptions } from "./card.js";
 import { cut } from "./cut.js";
+import { linesOf } from "./fill.js";
 import type { Scene } from "./kind.js";
 import { LAY_ON } from "./lay.js";
 import { optionPart } from "./options.js";
@@ -27,6 +29,7 @@ import { thingPart } from "./things.js";
 
 export type Part =
   | { readonly id: string; readonly of: "cell" | "thing" | "side" | "frame" | "option" }
+  | { readonly id: string; readonly of: "row" | "column" }
   | { readonly id: string; readonly of: "arrow" | "play" | "box" | "walker" | "piece" }
   | { readonly id: string; readonly of: "sign" | "mirror" | "turn" };
 
@@ -231,16 +234,17 @@ function walkers(scene: Scene): readonly string[] {
 /**
  * Every part of a scene seen flat, in the order the panel reports them: the cells, but a hole's on a
  * card; the card's dots, bands and signs, its mirror and ⟳; the things; the sides a cut may part;
- * the frames of a square to fill and Pip's box of things; the strip's items, each item's arrow
- * before its frame's arrows, ▶ and Pip's box of arrows; the options; the walkers; the pieces. A
- * step hides none of them, whatever `hidden` names.
+ * the frames of a square to fill, its rows and its columns, and Pip's box of things; the strip's
+ * items, each item's arrow before its frame's arrows, ▶ and Pip's box of arrows; the options; the
+ * walkers; the pieces. A step hides none of them, whatever `hidden` names.
  */
 export function parts(scene: Scene, _hidden: readonly string[] = []): Part[] {
   const { sheet } = scene;
   const all: Part[] = [];
   const pieces = pieceParts(scene);
   const card = optionsOf(scene, "card") !== undefined;
-  if (laysBoard(scene, pieces)) {
+  const board = laysBoard(scene, pieces);
+  if (board) {
     for (let i = 0; i < sheet.rows * sheet.cols; i++) {
       if (!card || !sheet.holes.has(i)) all.push({ id: cellName(sheet, i), of: "cell" });
     }
@@ -268,6 +272,7 @@ export function parts(scene: Scene, _hidden: readonly string[] = []): Part[] {
   const strip = optionsOf(scene, "strip") as StripOptions | undefined;
   const fill = optionsOf(scene, "fill") as { readonly box?: readonly string[] } | undefined;
   if (strip === undefined && fill?.box !== undefined && fill.box.length > 0) {
+    if (board) for (const { id, of } of linesOf(sheet)) all.push({ id, of });
     all.push({ id: BOX_PART, of: "box" });
     for (const id of fill.box) all.push({ id: boxPart(id), of: "box" });
   }

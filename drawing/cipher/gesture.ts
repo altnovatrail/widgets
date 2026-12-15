@@ -5,9 +5,10 @@
 // with a slot chosen fills the slot with the line, the move fill, and with none plays nothing but
 // says that a slot comes first; a tap on a word or a strip of the box chooses it, the move choose,
 // which the rules let go at a second tap on the thing chosen, and lets a slot chosen go as every
-// move does. A code, a sign, a letter, the key and the box take no tap: they are the pen's. A fork's
-// supposition is no tap. The arrows move a cursor along the targets — the key's lines, the slots
-// under the note, then under the word, then the box's things —, and Enter or Space taps there.
+// move does — where the scene's box takes no tap, it plays nothing, keeps the slot chosen and says
+// what comes next. A code, a sign, a letter, the key and the box take no tap: they are the pen's. A
+// fork's supposition is no tap. The arrows move a cursor along the targets — the key's lines, the
+// slots under the note, then under the word, then the box's things —, and Enter or Space taps there.
 
 import { thingPart } from "../../kinds/cipher/goals.js";
 import type { Move, State } from "../../kinds/cipher/kind.js";
@@ -20,9 +21,16 @@ import type { Layout } from "./layout.js";
 import { targetsOf } from "./shown.js";
 import { type Language, said } from "./text.js";
 
-/** What a tap lands on: a slot, a line of the key by its part, or a thing of Pip's box by its ID. */
+/**
+ * What a tap lands on: a slot, a line of the key by its part, or a thing of Pip's box by its ID,
+ * `still` where the box takes no tap.
+ */
 export type Target = Aimed &
-  ({ readonly slot: true } | { readonly line: true } | { readonly thing: string });
+  (
+    | { readonly slot: true }
+    | { readonly line: true }
+    | { readonly thing: string; readonly still?: true }
+  );
 
 /** What a tap may land on, in the keys' order: the key's lines, the slots, then the box's things. */
 export function targets(l: Layout, scene: Scene): readonly Target[] {
@@ -30,20 +38,24 @@ export function targets(l: Layout, scene: Scene): readonly Target[] {
   const lines = new Set(l.lines.map((line) => line.id));
   return targetsOf(l, scene).map((aimed): Target => {
     const thing = things.get(aimed.id);
-    if (thing !== undefined) return { ...aimed, thing };
+    if (thing !== undefined) {
+      return scene.choose ? { ...aimed, thing } : { ...aimed, thing, still: true };
+    }
     return lines.has(aimed.id) ? { ...aimed, line: true } : { ...aimed, slot: true };
   });
 }
 
 /**
  * What a tap does: the move it plays, if any, and the slot left chosen after it; `picked` where the
- * tap chose a slot, `first` where it fell on a line with no slot chosen.
+ * tap chose a slot, `first` where it fell on a line, or on a thing of a box that takes no tap, with
+ * no slot chosen, `next` where on such a thing with a slot chosen.
  */
 export interface Tap {
   readonly move?: Move;
   readonly slot: string | null;
   readonly picked?: true;
   readonly first?: true;
+  readonly next?: true;
 }
 
 /** What a tap on a target does, with a slot chosen, by its part, or none. */
@@ -51,7 +63,10 @@ export function tapOn(target: Target, slot: string | null): Tap {
   if ("slot" in target) {
     return target.id === slot ? { slot: null } : { slot: target.id, picked: true };
   }
-  if ("thing" in target) return { move: { choose: target.thing }, slot: null };
+  if ("thing" in target) {
+    if (target.still !== true) return { move: { choose: target.thing }, slot: null };
+    return slot === null ? { slot, first: true } : { slot, next: true };
+  }
   if (slot === null) return { slot: null, first: true };
   return { move: { fill: { at: slot, line: target.id } }, slot: null };
 }
@@ -69,10 +84,11 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
 }
 
 /**
- * What the panel says after a tap: the slot it chose and that a line tapped fills it; the line
- * tapped with no slot chosen and that a slot comes first; or the part a move acted on as it stands,
- * the slot a fill filled or the thing a choice chose or let go; nothing where it let a slot go or
- * where its move was not played.
+ * What the panel says after a tap: the slot it chose, or kept chosen past a thing of a box that
+ * takes no tap, and that a line tapped fills it; the line or such a thing tapped with no slot chosen
+ * and that a slot comes first; or the part a move acted on as it stands, the slot a fill filled or
+ * the thing a choice chose or let go; nothing where it let a slot go or where its move was not
+ * played.
  */
 export function tapSaid(
   tap: Tap,
@@ -83,11 +99,22 @@ export function tapSaid(
 ): string {
   const w = said(lang);
   const part = (id: string | undefined) => parts.find((p) => p.id === id);
-  if (tap.picked) return `${part(tap.slot ?? undefined)?.label ?? ""}: ${w.picked}`;
+  if (tap.picked || tap.next) return `${part(tap.slot ?? undefined)?.label ?? ""}: ${w.picked}`;
   if (tap.first) return `${part(target.id)?.label ?? ""}: ${w.first}`;
   if (tap.move === undefined || !played) return "";
   if ("fill" in tap.move) return cursorSaid(part(tap.move.fill.at));
   return cursorSaid(part(target.id));
+}
+
+/**
+ * What the line under the panel says after a tap, in a child's words: that a slot comes first, at a
+ * line or a thing of a box that takes no tap tapped with none chosen; that a line of the key comes
+ * next, at such a thing tapped with a slot chosen; nothing after any other tap.
+ */
+export function tapBar(tap: Tap, lang: Language): string {
+  const w = said(lang);
+  if (tap.first) return w.barFirst;
+  return tap.next ? w.barNext : "";
 }
 
 /**

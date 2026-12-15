@@ -1,13 +1,16 @@
-// The bundle of boxes in Chromium, WebKit and Firefox, opened by the test host as the platform's host
-// opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
+// The bundle of boxes in Chromium, WebKit and Firefox, opened by the test host as the platform's
+// host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
 // run —, played by touch on the parts the widget reports: every target a finger's size; step 2 of
-// the lesson's key by taps, the unluckiest handful out and nothing moved; step 4, the bag's draws
-// by taps on the button and on the bag until a blue ball comes; an option chosen, another and let
-// go; the presses the panel takes, the keys, the tutor's camera and highlights, the brief's sizes
-// on a phone's panel with six options in one line, the theme and the language. The scene vectors
-// themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as
-// play.engines.ts splits them. Every message the widget sends is held to the protocol by the test
-// host. The engines are those the environment's ENGINES names, all three without it.
+// the lesson's key by taps, the unluckiest handful out and nothing moved; the key's box played by
+// taps on the button and on the bag until a blue ball comes; a blue ball out by mistake taken back
+// by the widget's undo, the box laid again by its reset, a tutor's draw of four taken back whole,
+// the buttons hidden with their room kept where the host takes every touch and none over a bag only
+// to look at; an option chosen, another and let go; the presses the panel takes, the keys, the
+// tutor's camera and highlights, the brief's sizes on a phone's panel with six options in one line,
+// the theme and the language. The scene vectors themselves are played by the files of their shares,
+// `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every message the widget sends is
+// held to the protocol by the test host. The engines are those the environment's ENGINES names, all
+// three without it.
 
 import { beforeAll, expect, test } from "vitest";
 import { boxes } from "../../kinds/boxes/index.ts";
@@ -17,6 +20,7 @@ import {
   bundleInEngines,
   click,
   frameWidth,
+  laysHostMoves,
   laysSettings,
   playedIn,
   pressing,
@@ -44,6 +48,7 @@ const everyVector = { timeout: 180_000 };
 const key = () => named("boxes-unlucky-key.json").scene;
 const bag = () => named("boxes-sure-key.json").scene;
 const cases = () => named("cases.json").scene;
+const fork = () => named("boxes-lesson-sure-to-get-fork.json").scene;
 
 /** The boxes of the parts as the widget reports them, by their IDs. */
 const boxesOf = (at: Map<string, Box>) =>
@@ -101,7 +106,7 @@ bundleInEngines("boxes", (on) => {
   );
 
   test(
-    "plays the bag's draws by taps, step 4: the bag, then the button, until a blue ball comes as the seventh",
+    "plays the bag's draws on the key's box by taps: the bag, then the button, until a blue ball comes as the seventh",
     slow,
     async () => {
       await open(bag());
@@ -112,6 +117,41 @@ bundleInEngines("boxes", (on) => {
       expect(await stateAt(7)).toEqual({ out: { red: 4, blue: 1, yellow: 2 } });
       await settled(tab);
       expect(await status()).toBe("blue box, 1 ball");
+    },
+  );
+
+  test(
+    "lays undo and reset over the key's box: a blue ball out by mistake taken back, the handful laid, the box laid again; a draw of four undone whole; none over a bag to look at",
+    slow,
+    async () => {
+      const lucky = named("boxes-sure-lucky.json").scene;
+      await open(lucky);
+      const f = await frame();
+      const undo = f.getByRole("button", { name: "Undo" });
+      const reset = f.getByRole("button", { name: "Start again" });
+      // A blue ball out is step 2's trap: undo takes it back, and the handful comes out after it.
+      await tapOn("in-red");
+      await tapOn("in-blue");
+      expect(await stateAt(2)).toEqual({ out: { red: 1, blue: 1 } });
+      await undo.click();
+      expect(await stateAt(3)).toEqual({ out: { red: 1 } });
+      for (const row of ["in-red", "in-red", "in-red", "in-yellow", "in-yellow"]) await tapOn(row);
+      expect(await stateAt(8)).toEqual({ out: { red: 4, yellow: 2 } });
+      await reset.click();
+      expect(await stateAt(9)).toEqual({ out: {} });
+      // The key's steps of marks, the host's touches: the buttons hidden, their room kept.
+      await laysHostMoves(on, lucky);
+      // The tutor's draw of four on the fork's jar is one move, and undo takes it back whole.
+      await open(fork());
+      expect(await call("draw", { count: 4 }, 0, 1)).toMatchObject({
+        result: { outcome: "done", version: 1 },
+      });
+      expect(await stateAt(1)).toEqual({ out: { red: 2, green: 1, white: 1 } });
+      await (await frame()).getByRole("button", { name: "Undo" }).click();
+      expect(await stateAt(2)).toEqual({ out: {} });
+      // A bag only to look at plays nothing, and lays no bar.
+      await open(named("boxes-look.json").scene);
+      expect(await (await frame()).locator(".bar").isHidden()).toBe(true);
     },
   );
 

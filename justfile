@@ -2,12 +2,14 @@
 # container of a stage of .devcontainer/Dockerfile, as the runner's user, with HOME=/tmp and with CI
 # from the step's environment: the five .github's typescript.yml runs — ci-test and ci-engines in
 # toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no browser — and
-# the two of .github/workflows/ci.yml's own job, ci-firefox and ci-vectors, in toolchain. The tests
-# in the browsers — the test host's and the drawings' — drive the engines by Playwright, from
-# toolchain's browsers, each recipe in the one engine it sets as ENGINES, which template/harness.ts
-# reads, so that no job plays more than the shared checks' limit of time lets it: ci-test Chromium,
-# but for the plays of every scene vector, which are ci-vectors; ci-engines WebKit; ci-firefox
-# Firefox. Only ci-licenses reads spec/: it runs spec's recipes licenses-check-repo and
+# the five of .github/workflows/ci.yml's own job, ci-vectors, ci-vectors-even, ci-webkit-vectors,
+# ci-firefox and ci-firefox-vectors, in toolchain. The tests in the browsers — the test host's and
+# the drawings' — drive the engines by Playwright, from toolchain's browsers, each recipe in the
+# one engine it sets as ENGINES, which template/harness.ts reads, so that no job plays more than
+# the shared checks' limit of time lets it: in each engine the plays of the scene vectors, the
+# shares, apart from the other tests — Chromium's ci-test, and its shares by their numbers,
+# ci-vectors and ci-vectors-even; WebKit's ci-engines and ci-webkit-vectors; Firefox's ci-firefox
+# and ci-firefox-vectors. Only ci-licenses reads spec/: it runs spec's recipes licenses-check-repo and
 # release-verify-npm, and the licenses job alone gets the submodule. The code and its tests read
 # nothing of spec/ — the generator's vectors they read from format/, which random-vectors copies
 # from spec's release —, and the documents are checked by spec's own recipe,
@@ -19,8 +21,8 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # fetched on the fly.
 bin := "node_modules/.bin"
 
-# Run the seven checks CI runs, before a pull request: ci-lint first, which fails the most often
-# and at once, then the four with the browsers, their outputs interleaved, then the two that read
+# Run the ten checks CI runs, before a pull request: ci-lint first, which fails the most often
+# and at once, then the seven with the browsers, their outputs interleaved, then the two that read
 # the lock file. It refuses to start while the environment names ENGINES: each check with the
 # browsers runs in its own engine whatever that names, and would refuse another only after ci-lint.
 ci: _every-engine ci-lint _browsers ci-vuln ci-licenses
@@ -41,13 +43,13 @@ _engine name:
 [private]
 _browsers: _chromium _beyond
 
-# Each row one check after the other, where CI runs the four side by side, a runner each: the
+# Each row one check after the other, where CI runs the seven side by side, a runner each: the
 # tests' waits are bounded, and twice the browsers at once would pass them on a loaded machine.
 [private]
-_chromium: ci-test ci-vectors
+_chromium: ci-test ci-vectors ci-vectors-even
 
 [private]
-_beyond: ci-engines ci-firefox
+_beyond: ci-engines ci-webkit-vectors ci-firefox ci-firefox-vectors
 
 # Fail on code Biome would format or flag — the layer's sources by the rules of the layer too, in
 # biome.json and biome/layer.grit, and the shell's and the drawings' by their own — and on a type
@@ -71,32 +73,55 @@ ci-lint: _install
 ci-test: (_engine "chromium") build
     ENGINES=chromium {{ bin }}/vitest run --coverage --exclude {{ quote(shares) }}
 
-# Each drawing's files of the shares of its scene vectors, which ci-test leaves to ci-vectors: a
-# glob for the one, and for the other the part of a file's path that the glob never matches without.
+# Each drawing's files of the shares of its scene vectors, which each engine's check of the other
+# tests leaves to a check of its own: a glob for the one, and for the other the part of a file's
+# path that the glob never matches without.
 shares := "drawing/*/vectors-*.engines.test.ts"
 shares_named := "/vectors-"
 
+# The shares by their numbers, odd and even: a drawing deals its vectors among its shares by
+# weight, so each half holds about half of Chromium's plays, whatever the kinds and their shares.
+shares_odd := "drawing/*/vectors-*[13579].engines.test.ts"
+shares_even := "drawing/*/vectors-*[02468].engines.test.ts"
+
 # Play every scene vector of every kind in Chromium — the files of the shares — without coverage:
-# the larger part of Chromium's time, which ci-test leaves out, a job of its own in
-# .github/workflows/ci.yml, the check "TypeScript / vectors". What the shares run of the modules
-# the coverage counts, the other tests in the browsers run too, so the report of ci-test loses no
-# line by it.
+# the larger part of Chromium's time, which ci-test leaves out, in two jobs of their own in
+# .github/workflows/ci.yml, since one passes three quarters of the shared checks' limit of time:
+# the shares numbered odd here, the check "TypeScript / vectors". What the shares run of the
+# modules the coverage counts, the other tests in the browsers run too, so the report of ci-test
+# loses no line by it.
 ci-vectors: (_engine "chromium") _install
-    ENGINES=chromium {{ bin }}/vitest run {{ quote(shares_named) }}
+    ENGINES=chromium {{ bin }}/vitest run {{ quote(shares_named) }} --exclude {{ quote(shares_even) }}
+
+# The shares numbered even in Chromium, the check "TypeScript / vectors-even".
+ci-vectors-even: (_engine "chromium") _install
+    ENGINES=chromium {{ bin }}/vitest run {{ quote(shares_named) }} --exclude {{ quote(shares_odd) }}
 
 # Run the tests in the browsers — each file whose name ends in engines.test.ts, the test host's and
-# each drawing's — in WebKit, without coverage: the wrapper runs it as the check
-# "TypeScript / engines", beside ci-test. They build each kind's bundle from the sources themselves
-# and play it on the drawing's sample of scene vectors, where Chromium plays every one; Vitest's
-# workers run the files at once, a drawing's vectors split among files of their own.
+# each drawing's — in WebKit, without coverage, but for the shares of the scene vectors, which
+# ci-webkit-vectors plays: the wrapper runs it as the check "TypeScript / engines", beside ci-test.
+# They build each kind's bundle from the sources themselves and play it on the drawing's sample of
+# scene vectors, where Chromium plays every one; Vitest's workers run the files at once, a
+# drawing's vectors split among files of their own.
 ci-engines: (_engine "webkit") _install
-    ENGINES=webkit {{ bin }}/vitest run engines.test
+    ENGINES=webkit {{ bin }}/vitest run engines.test --exclude {{ quote(shares) }}
 
-# The same tests in Firefox: a job of its own in .github/workflows/ci.yml, the check
-# "TypeScript / firefox", since the two engines in one job pass the limit of time the shared
-# checks give a job.
+# The shares in WebKit, each drawing's sample of scene vectors played: a job of its own in
+# .github/workflows/ci.yml, the check "TypeScript / webkit-vectors", since with the other tests
+# in WebKit they near the limit of time the shared checks give a job.
+ci-webkit-vectors: (_engine "webkit") _install
+    ENGINES=webkit {{ bin }}/vitest run {{ quote(shares_named) }}
+
+# The tests of ci-engines in Firefox: a job of its own in .github/workflows/ci.yml, the check
+# "TypeScript / firefox", since two engines in one job pass the limit of time the shared checks
+# give a job.
 ci-firefox: (_engine "firefox") _install
-    ENGINES=firefox {{ bin }}/vitest run engines.test
+    ENGINES=firefox {{ bin }}/vitest run engines.test --exclude {{ quote(shares) }}
+
+# The shares in Firefox, as ci-webkit-vectors plays them in WebKit: the check
+# "TypeScript / firefox-vectors" of the same job.
+ci-firefox-vectors: (_engine "firefox") _install
+    ENGINES=firefox {{ bin }}/vitest run {{ quote(shares_named) }}
 
 # Fail on a published advisory, high or above, for a package the package ships with: it ships with
 # none, so the check holds the line for the first one. Of the tools of development, Dependabot's

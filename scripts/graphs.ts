@@ -171,9 +171,9 @@ function dotsScenes(): Measured[] {
 }
 
 /**
- * The scenes of cards measured: the lesson's riddle, one choice of five creatures or an option;
- * its fork, taps that choose many of six; within the limit of states, eleven cards a tap chooses
- * many of, every set of them a state; past it, twelve.
+ * The scenes of cards measured: the lesson's riddle with an option beside its cards, one choice of
+ * five creatures or the option; its fork, taps that choose many of six; within the limit of
+ * states, eleven cards a tap chooses many of, every set of them a state; past it, twelve.
  */
 function cardsScenes(): Measured[] {
   const twelve = vectorScene("limit.json", "cards") as {
@@ -182,7 +182,13 @@ function cardsScenes(): Measured[] {
   const [group] = twelve.groups;
   const eleven = { ...twelve, groups: [{ ...group, cards: group?.cards.slice(0, 11) }] };
   return [
-    { name: "the riddle, one of five or an option", scene: vectorScene("riddle.json", "cards") },
+    {
+      name: "the riddle, one of five or an option",
+      scene: {
+        ...(vectorScene("riddle.json", "cards") as object),
+        options: [{ id: "unsure", label: "Not sure yet" }],
+      },
+    },
     { name: "the fork, many of six", scene: vectorScene("fork-taps.json", "cards") },
     { name: "many of eleven", scene: eleven },
     { name: "many of twelve", scene: twelve },

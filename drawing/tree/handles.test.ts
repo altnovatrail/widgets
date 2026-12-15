@@ -229,15 +229,25 @@ describe("the handles of tree through the shell", () => {
 
   test("lay the brief's hints as highlights of parts the panel lays, and refuse one it does not lay", async () => {
     for (const [name, parts, grown] of [
-      ["tree-lesson-key", ["level-1"], []],
+      ["tree-lesson-riddle", ["level-2"], []],
+      ["tree-lesson-key", ["bus", "ship", "car"], []],
       ["tree-lesson-key", ["bus"], []],
       ["tree-lesson-key", ["bus.kite", "bus.drum"], ["bus", "ship", "car"]],
       ["tree-lesson-key-rule", ["car"], []],
       ["tree-lesson-fork", ["ada"], []],
-      ["tree-lesson-box", ["level-1.frog"], []],
+      ["tree-lesson-fork", ["ada.bo", "ada.cy", "ada.di"], [{ order: "after" }]],
+      ["tree-lesson-box", ["root"], []],
+      [
+        "tree-lesson-box",
+        ["frog.kite", "frog.drum", "frog.balloon", "frog.bell"],
+        ["root", "frog", "duck"],
+      ],
     ] as const) {
       const w = await opened({ scene: scene(name) });
-      for (const [i, node] of grown.entries()) await w.call("grow", { node }, i);
+      for (const [i, move] of grown.entries()) {
+        if (typeof move === "string") await w.call("grow", { node: move }, i);
+        else await w.call("grow_all", move, i);
+      }
       expect(await w.call("highlight", { parts: [...parts] }, grown.length), name).toMatchObject({
         outcome: "done",
       });

@@ -15,7 +15,7 @@ import { type Supposition, supposition } from "../../kinds/cipher/suppose.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
-import { markRound, panelMarks, type Target, tapOn, tapSaid, targets } from "./gesture.js";
+import { markRound, panelMarks, type Target, tapBar, tapOn, tapSaid, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
 import { covers, joined, laidLines, type Showing, shownLaid, shownSaid } from "./showings.js";
 import { partsOf, shownFigures, underName } from "./shown.js";
@@ -61,19 +61,36 @@ export class CipherDrawing extends ShowingPanelDrawing<
     if (scene) this.unshown();
   }
 
-  // The parts' labels are the interface's; the boxes stay where they were.
+  // The parts' labels are the interface's, and so are the words under the panel, said in the
+  // language before; the boxes stay where they were.
   protected override spoken(): void {
     this.owed = true;
+    this.unsay();
+  }
+
+  // A child who taps a line of the key, or a thing of a box that takes no tap, before a slot sees
+  // why nothing came: the line under the panel keeps its room on a scene of slots, beside which
+  // alone a box takes no tap, so nothing jumps.
+  protected override refuses(scene: Scene): boolean {
+    return scene.read || scene.write;
+  }
+
+  // A touch off every target takes the words under the panel away, as every tap does, and keeps
+  // the slot chosen and what a screen reader heard.
+  protected override missed(): void {
+    this.unsay();
   }
 
   // A tap on a target: its move played, or the slot it chooses or lets go, and what the panel says
-  // of it. No target's move is one the rules refuse; a tap the shell refuses, as on a widget
-  // failed, says nothing of a move and keeps the slot chosen.
+  // of it, to a screen reader and, where nothing came of it, on the line under the panel. No
+  // target's move is one the rules refuse; a tap the shell refuses, as on a widget failed, says
+  // nothing of a move and keeps the slot chosen.
   protected entered(view: Seen, l: Layout, target: Target): void {
     const tap = tapOn(target, this.chosen ?? null);
     const played = tap.move === undefined ? true : this.surface.play(tap.move).ok;
     if (played) this.chosen = tap.slot ?? undefined;
     const now = this.view ?? view;
+    this.refuse(tapBar(tap, this.lang));
     this.say(tapSaid(tap, target, this.shown(now, this.layout ?? l), played, this.lang));
     this.lay();
   }

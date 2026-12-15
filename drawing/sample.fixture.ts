@@ -50,7 +50,9 @@ export function sampleOfEngines<V extends { readonly start?: unknown }>(
       expect(missed(sample)).toEqual([]);
     });
 
-    test("holds no vector whose things the others draw", () => {
+    // It reads the sample again for each vector left out, its time growing as the square of the
+    // sample's size, and passes the default limit on a busy host.
+    test("holds no vector whose things the others draw", { timeout: 60_000 }, () => {
       for (const file of sample) {
         expect(missed(sample.filter((f) => f !== file)), file).not.toEqual([]);
       }

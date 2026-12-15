@@ -1,0 +1,9 @@
+# error: type at #/params/learner_moves
+# Whether the moves are the learner's, as a word.
+{
+  "jsonrpc": "2.0",
+  "method": "settings",
+  "params": {
+    "learner_moves": "no"
+  }
+}

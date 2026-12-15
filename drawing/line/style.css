@@ -89,6 +89,12 @@ body {
   min-height: 36px;
   cursor: pointer;
 }
+/* Where the host takes every touch, the buttons of the learner's moves are not theirs: hidden,
+   their room kept, so that no part moves under the host's marks. */
+.bar[data-host-moves] :is(.undo, .reset),
+.line[data-host-moves] :is(.jumps, .changes) button {
+  visibility: hidden;
+}
 .bar .status {
   margin: 0;
   font-size: 0.9rem;

@@ -195,13 +195,15 @@ describe("the scene", () => {
     expect(scene.box).toEqual(strips);
     expect(scene.goal).toBeNull();
     const bare = read({ signs, key: lines });
-    expect([bare.note, bare.word, bare.read, bare.write, bare.box]).toEqual([
+    expect([bare.note, bare.word, bare.read, bare.write, bare.box, bare.choose]).toEqual([
       null,
       null,
       false,
       false,
       null,
+      true,
     ]);
+    expect(read({ ...key, choose: false }).choose).toBe(false);
   });
 
   test("refuses with a path for each error", () => {
@@ -244,6 +246,20 @@ describe("the scene", () => {
       { path: "/box/2/strip", message: "an array of 1 to 4 items" },
       { path: "/box/3", message: "an object" },
     ]);
+    expect(errorsOf({ ...key, choose: true })).toEqual([
+      { path: "/choose", message: "false, its one value: a thing takes no choice" },
+    ]);
+    expect(errorsOf({ ...keyRead, choose: false })).toEqual([
+      { path: "/choose", message: "false only beside Pip's box" },
+    ]);
+    expect(errorsOf({ ...countAll, box: words("WEB"), choose: false })).toEqual([
+      { path: "/choose", message: "false only beside slots under the note or the word" },
+    ]);
+    for (const goal of [{ ...riddle, read: true }, encodeGoal]) {
+      expect(errorsOf({ ...goal, choose: false })).toEqual([
+        { path: "/choose", message: "left out beside a goal a thing of the box answers" },
+      ]);
+    }
     expect(errorsOf({ ...key, box: [strips[0], strips[0]] })).toEqual([
       { path: "/box/1/id", message: "an ID no thing before has" },
     ]);
@@ -308,6 +324,24 @@ describe("the moves", () => {
     expect(play(scene, filled, { choose: "a" })).toEqual({ ...filled, chosen: "a" });
     expect(play(scene, filled, { choose: "a" }, { choose: "b" }).chosen).toBe("b");
     expect(play(scene, filled, { choose: "a" }, { choose: "a" })).toEqual(filled);
+  });
+
+  test("refuse a thing of a box that takes no tap, keeping nothing chosen, and list no choice there", () => {
+    const still = read({ ...keyWrite, choose: false });
+    const begun = cipher.start(still);
+    expect(begun).toEqual({ read: {}, written: {}, chosen: null });
+    expect(refusal(still, begun, { choose: "a" })).toBe("op-not-in-scene");
+    expect(refusal(still, begun, { choose: "c" })).toBe("no-thing");
+    expect(play(still, begun, fill("write-1", "key-3"))).toEqual({
+      read: {},
+      written: { 1: "key-3" },
+      chosen: null,
+    });
+    expect(cipher.moves(still, begun).some((move) => "choose" in move)).toBe(false);
+    // A state from outside that names a thing chosen counts as none, and a fill keeps none.
+    const held = { ...begun, chosen: "a" };
+    expect(chosenOf(still, held)).toBeNull();
+    expect(play(still, held, fill("write-1", "key-3")).chosen).toBeNull();
   });
 
   test("refuse a slot the scene does not lay, a line the key lacks, a thing the box lacks and what is no move", () => {
@@ -902,6 +936,18 @@ describe("the schema", () => {
     ["the riddle", riddle, true, true],
     ["step 2", keyRead, true, true],
     ["step 4", keyWrite, true, true],
+    ["step 4, its box taking no tap", { ...keyWrite, choose: false }, true, true],
+    ["choose true", { ...riddle, choose: true }, false, false],
+    ["choose beside no box", { ...keyRead, choose: false }, false, false],
+    ["choose beside no slots", { ...countAll, box: words("WEB"), choose: false }, false, false],
+    ["choose not true or false", { ...keyWrite, choose: 0 }, false, false],
+    [
+      "a box that takes no tap beside decode",
+      { ...riddle, read: true, choose: false },
+      false,
+      false,
+    ],
+    ["a box that takes no tap beside encode", { ...encodeGoal, choose: false }, false, false],
     ["a key alone", { signs, key: lines }, true, true],
     [
       "arrows, digits and marks",

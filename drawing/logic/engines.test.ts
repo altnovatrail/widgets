@@ -128,8 +128,8 @@ bundleInEngines("logic", (on) => {
       expect(await bar.textContent()).toBe("Slot chosen: tap a name in Pip's box.");
       expect(await status()).toBe("Slot: drum. Slot chosen: tap a name in Pip's box.");
       expect((await bar.boundingBox())?.height).toBe(kept);
-      // The panel the click focused shows its own cursor.
-      expect(await frame.locator("rect.mark.cursor").count()).toBe(1);
+      // The panel the click focused shows no keys' cursor beside the slot chosen.
+      expect(await frame.locator("rect.mark.cursor").count()).toBe(0);
       await tapOn("box-kit");
       expect(await stateAt(1)).toEqual({ pairs: { kit: "drum" }, chosen: null });
       await frame.locator("rect.mark.picked").waitFor({ state: "detached" });

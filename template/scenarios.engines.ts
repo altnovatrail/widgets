@@ -215,9 +215,16 @@ export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" =
       }
       await quiet(tab());
     },
+    /** The learner's reset, by the button of the widget's bar. */
+    reset: async () => {
+      await (await widgetFrame(tab())).locator("button.reset").click();
+      await quiet(tab());
+    },
     /** Lays a step's view of the lesson's segment, as `app` opens a step. */
     view: (params: { readonly step: number; readonly option?: number }) => notify("view", params),
     /** Brings the mode, as `app` does when grown-up mode opens or closes. */
     mode: (mode: "child" | "grown_up") => notify("mode", { mode }),
+    /** Says whether the learner makes moves on the widget, as `app` does as a step opens. */
+    learnerMoves: (learner: boolean) => notify("settings", { learner_moves: learner }),
   };
 }
