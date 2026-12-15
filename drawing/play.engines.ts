@@ -24,6 +24,7 @@ import {
   pointIn,
   quiet,
   messages as sentBy,
+  settled,
   type TestHost,
   widgetFrame,
 } from "../template/harness.ts";
@@ -341,6 +342,43 @@ export async function laysSettings(
   );
   await shown(frame).waitFor();
   return { light, dark: await background() };
+}
+
+/**
+ * Opens a scene whose moves are the host's, then makes them the learner's by the settings: the
+ * bar's undo and reset are out of sight and out of the keys' reach, kept in the bar, then back, and
+ * no part lies elsewhere than where it lies with the moves the learner's from the start.
+ */
+export async function laysHostMoves(on: OnHost, scene: unknown): Promise<void> {
+  await on.open(scene);
+  const learner = await on.parts();
+  await on.open(scene, { learner_moves: false });
+  const frame = await widgetFrame(on.tab);
+  const undo = frame.getByRole("button", { name: "Undo" });
+  const reset = frame.getByRole("button", { name: "Start again" });
+  expect(await undo.count()).toBe(0);
+  expect(await reset.count()).toBe(0);
+  expect(await frame.locator(".bar .undo, .bar .reset").count()).toBe(2);
+  expect(await on.parts()).toEqual(learner);
+  const partsSent = () =>
+    on.tab.evaluate(
+      () =>
+        (globalThis as unknown as Page).host.messages.filter((m) => m.method === "parts").length,
+    );
+  const before = await partsSent();
+  await on.tab.evaluate(() =>
+    (globalThis as unknown as Page).host.notify("settings", { learner_moves: true }),
+  );
+  await undo.waitFor();
+  await reset.waitFor();
+  await on.tab.waitForFunction(
+    (count) =>
+      (globalThis as unknown as Page).host.messages.filter((m) => m.method === "parts").length >
+      count,
+    before,
+  );
+  await settled(on.tab);
+  expect(await on.parts()).toEqual(learner);
 }
 
 /**

@@ -276,13 +276,13 @@ describe("init", () => {
     ]);
     expect(h.drawing().view).toEqual({ scene: { most: 5 }, state: { count: 0 }, version: 0 });
     expect(h.drawing().settingsLaid).toEqual([
-      { language: "en", theme: "light", reducedMotion: false },
+      { language: "en", theme: "light", reducedMotion: false, learnerMoves: true },
     ]);
     expect(h.shell.mode).toBe("child");
   });
 
   test("of another version is answered by an error that names the widget's own", async () => {
-    for (const protocol of ["2.0", "1.0", "1.2", "1.4", "0.3", "0.0"]) {
+    for (const protocol of ["2.0", "1.0", "1.3", "1.5", "0.3", "0.0"]) {
       const h = harness(counterKind, counterParts);
       // A host of another version may send what this widget's schema refuses: its version decides.
       expect(await h.send(init({ protocol, seed: "x" } as Partial<InitParams>))).toEqual([
@@ -393,12 +393,12 @@ describe("init", () => {
 
 describe("a protocol version", () => {
   test("is taken where it is the widget's own alone", () => {
-    expect(protocolVersion).toBe("1.3");
-    expect(takes("1.3", "1.3")).toBe(true);
-    expect(takes("1.3", "1.2")).toBe(false);
-    expect(takes("1.2", "1.3")).toBe(false);
-    expect(takes("1.3", "2.1")).toBe(false);
-    expect(takes("1.3", "0.3")).toBe(false);
+    expect(protocolVersion).toBe("1.4");
+    expect(takes("1.4", "1.4")).toBe(true);
+    expect(takes("1.4", "1.3")).toBe(false);
+    expect(takes("1.3", "1.4")).toBe(false);
+    expect(takes("1.4", "2.1")).toBe(false);
+    expect(takes("1.4", "0.3")).toBe(false);
   });
 });
 
@@ -859,11 +859,43 @@ describe("the notifications", () => {
       "parts",
     ]);
     expect(h.drawing().settingsLaid.slice(1)).toEqual([
-      { language: "en", theme: "dark", reducedMotion: false },
-      { language: "ru", theme: "dark", reducedMotion: true },
+      { language: "en", theme: "dark", reducedMotion: false, learnerMoves: true },
+      { language: "ru", theme: "dark", reducedMotion: true, learnerMoves: true },
     ]);
     h.drawing().surface.play({ add: 1 });
     expect(h.drawing().shown.at(-1)?.animate).toBe(false);
+  });
+
+  test("learner_moves of init and of settings is laid, and while false no undo or reset of the learner's is taken", async () => {
+    const h = await started({ learner_moves: false });
+    expect(h.drawing().settingsLaid).toEqual([
+      { language: "en", theme: "light", reducedMotion: false, learnerMoves: false },
+    ]);
+    const surface = h.drawing().surface;
+    // A move still plays: the host gives the widget no pointer then, and a move it gets is the
+    // learner's all the same.
+    expect(surface.play({ add: 1 })).toEqual({ ok: true, version: 1 });
+    expect(surface.undo()).toBe(false);
+    expect(surface.reset()).toBe(false);
+    expect(h.sent.filter((m) => "method" in m && m.method === "state")).toHaveLength(1);
+    // One that is no boolean is dropped, as a notification that fails.
+    await h.send({ jsonrpc: "2.0", method: "settings", params: { learner_moves: "yes" } });
+    expect(h.drawing().settingsLaid).toHaveLength(1);
+    await h.send({ jsonrpc: "2.0", method: "settings", params: { learner_moves: true } });
+    expect(h.drawing().settingsLaid.at(-1)).toEqual({
+      language: "en",
+      theme: "light",
+      reducedMotion: false,
+      learnerMoves: true,
+    });
+    expect(surface.reset()).toBe(true);
+    expect(surface.undo()).toBe(true);
+    expect(h.sent.filter((m) => "method" in m && m.method === "state")).toHaveLength(3);
+    // A setting of another kind keeps it.
+    await h.send({ jsonrpc: "2.0", method: "settings", params: { learner_moves: false } });
+    await h.send({ jsonrpc: "2.0", method: "settings", params: { theme: "dark" } });
+    expect(h.drawing().settingsLaid.at(-1)?.learnerMoves).toBe(false);
+    expect(surface.undo()).toBe(false);
   });
 });
 

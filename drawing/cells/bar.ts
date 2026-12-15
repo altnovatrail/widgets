@@ -1,6 +1,6 @@
-// The bar over the sheet: the learner's undo and reset, the switch of the view, what the drawing
-// says of a move refused or a cell reached by keys, and what the solver says. Ctrl or Cmd with Z
-// undoes anywhere in the widget, in any layout of the keyboard.
+// The bar over the sheet: the learner's undo and reset, hidden where the moves are the host's, the
+// switch of the view, what the drawing says of a move refused or a cell reached by keys, and what
+// the solver says. Ctrl or Cmd with Z undoes anywhere in the widget, in any layout of the keyboard.
 import { keyLetter } from "../keys.js";
 import type { Language } from "./text.js";
 import { text } from "./text.js";
@@ -21,6 +21,12 @@ export interface Bar {
   solver(lines: readonly string[]): void;
   /** Names the view the switch goes to. */
   view(label: string): void;
+  /**
+   * Shows the buttons of undo and reset where the learner makes moves on the widget, and hides them
+   * where the host takes every touch, their room kept so that nothing under the bar moves; the
+   * undo's chord is the page's then.
+   */
+  moves(learner: boolean): void;
 }
 
 /** What the bar's buttons do. */
@@ -69,6 +75,8 @@ export function bar(doc: Document, acts: Acts, until: AbortSignal): Bar {
     if (status.textContent !== words) status.textContent = words;
   };
   const keys = (event: KeyboardEvent) => {
+    // While the host takes every touch the key is the page's, not the widget's.
+    if (element.hasAttribute("data-host-moves")) return;
     const chord = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
     if (chord && keyLetter(event.key, event.code) === "z") {
       event.preventDefault();
@@ -107,6 +115,9 @@ export function bar(doc: Document, acts: Acts, until: AbortSignal): Bar {
     },
     view(label) {
       view.textContent = label;
+    },
+    moves(learner) {
+      element.toggleAttribute("data-host-moves", !learner);
     },
   };
 }

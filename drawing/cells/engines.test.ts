@@ -26,6 +26,7 @@ import {
   click,
   deal,
   drag,
+  laysHostMoves,
   laysSettings,
   type Message,
   POLL,
@@ -875,6 +876,14 @@ bundleInEngines("cells", (on) => {
       expect(await frame.locator(".status").textContent()).toBe(still);
       expect(await laid("B2")).toEqual(before);
       expect((await messages()).filter((m) => m.method === "state")).toHaveLength(0);
+    },
+  );
+
+  test(
+    "hides its undo and reset where the moves are the host's, and moves no part",
+    slow,
+    async () => {
+      await laysHostMoves(on, named("fold-4x4-a1.json").scene);
     },
   );
 

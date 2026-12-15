@@ -21,6 +21,7 @@ import {
   click,
   drag,
   focusOutline,
+  laysHostMoves,
   laysSettings,
   type Message,
   POLL,
@@ -431,6 +432,23 @@ bundleInEngines("line", (on) => {
       // Undo takes the last change back.
       await frame.getByRole("button", { name: "Undo" }).click();
       expect(await stateAt(5)).toEqual({ posts: [], queue: ["cy", "bo", "dee"] });
+    },
+  );
+
+  test(
+    "hides its undo and reset where the moves are the host's, and moves no part",
+    slow,
+    async () => {
+      await laysHostMoves(on, named("gaps-12-d1-1.json").scene);
+      // The jumps' buttons too, their row kept.
+      const jumps = named("ring-jump.json").scene;
+      await open(jumps);
+      const learner = await parts();
+      await open(jumps, { learner_moves: false });
+      const frame = await widgetFrame(tab);
+      expect(await frame.getByRole("button", { name: "Jump forward" }).count()).toBe(0);
+      expect(await frame.locator(".jumps button").count()).toBeGreaterThan(0);
+      expect(await parts()).toEqual(learner);
     },
   );
 

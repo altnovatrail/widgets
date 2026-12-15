@@ -222,6 +222,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
     play.reduced = settings.reducedMotion;
     this.#tones.clear();
     this.#bar?.words(this.#lang);
+    this.#bar?.moves(settings.learnerMoves);
     this.#lay();
   }
 

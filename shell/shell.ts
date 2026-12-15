@@ -139,7 +139,12 @@ export class Shell<
   #seed = "0";
   #mode: Mode = "child";
   #place: Place = "task";
-  #settings: Settings = { language: "en", theme: "light", reducedMotion: false };
+  #settings: Settings = {
+    language: "en",
+    theme: "light",
+    reducedMotion: false,
+    learnerMoves: true,
+  };
   // The states before each change, the last on top: what an undo brings back.
   #history: State[] = [];
   #batch: Batch<State> | undefined;
@@ -233,6 +238,7 @@ export class Shell<
         language: changed.language ?? this.#settings.language,
         theme: changed.theme ?? this.#settings.theme,
         reducedMotion: changed.reduced_motion ?? this.#settings.reducedMotion,
+        learnerMoves: changed.learner_moves ?? this.#settings.learnerMoves,
       };
       // The labels of the parts are in the interface language, and the layout may change with it.
       this.#drawing?.settings(this.#settings);
@@ -309,6 +315,7 @@ export class Shell<
         language: params.language,
         theme: params.theme,
         reducedMotion: params.reduced_motion,
+        learnerMoves: params.learner_moves ?? true,
       };
       const drawing = this.#kind.drawing(this.#surface());
       if (this.#kind.camera === true && typeof drawing.camera !== "function") {
@@ -693,8 +700,10 @@ export class Shell<
   #surface(): Surface<Move> {
     return {
       play: (move) => this.#play(move, "learner"),
-      undo: () => this.#rewind("undo", "learner"),
-      reset: () => this.#rewind("reset", "learner"),
+      // While the host takes every touch, its undo is the learner's: a key the widget still holds
+      // the focus for undoes nothing here.
+      undo: () => this.#settings.learnerMoves && this.#rewind("undo", "learner"),
+      reset: () => this.#settings.learnerMoves && this.#rewind("reset", "learner"),
       settled: () => {
         if (this.#phase === "ready") this.#guard(() => this.#sendParts());
       },

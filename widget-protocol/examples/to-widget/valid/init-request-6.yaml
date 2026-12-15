@@ -1,0 +1,36 @@
+# A task's scene whose sheet takes the learner's touch: the moves are not the learner's.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "init",
+  "params": {
+    "protocol": "1.4",
+    "mode": "child",
+    "seed": "7",
+    "language": "ru",
+    "theme": "light",
+    "reduced_motion": false,
+    "learner_moves": false,
+    "scene": {
+      "sheet": {
+        "rows": 1,
+        "cols": 4,
+        "marks": {
+          "A1": {
+            "color": "red"
+          }
+        }
+      },
+      "operations": {
+        "fold": {
+          "color": "red"
+        }
+      },
+      "goal": {
+        "all_painted": {
+          "color": "red"
+        }
+      }
+    }
+  }
+}

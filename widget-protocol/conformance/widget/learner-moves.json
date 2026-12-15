@@ -1,0 +1,66 @@
+{
+  "side": "widget",
+  "title": "A widget takes whether the learner makes moves on it from init and from settings, and drops settings that say it otherwise than as a boolean.",
+  "steps": [
+    {
+      "over": "window",
+      "from": "parent",
+      "ports": 1,
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "scene": true,
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "params": {
+          "protocol": "1.4",
+          "mode": "child",
+          "seed": "42",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false,
+          "learner_moves": false
+        }
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "settings",
+        "params": {
+          "learner_moves": "yes"
+        }
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "settings",
+        "params": {
+          "learner_moves": true
+        }
+      }
+    }
+  ],
+  "answers": [
+    {
+      "id": 1,
+      "outcome": "ready"
+    }
+  ],
+  "must": [
+    "Shows none of its own buttons of the learner's moves, its undo and reset among them, while the moves are not the learner's, and shows them once settings says they are, moving no part.",
+    "Answers no notification, changes no state for either, and sends its parts again after the settings it takes."
+  ]
+}

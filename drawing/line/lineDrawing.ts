@@ -298,6 +298,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     html.dataset.theme = settings.theme;
     html.lang = settings.language;
     this.#bar?.words(this.#lang);
+    this.#bar?.moves(settings.learnerMoves);
+    this.#root?.toggleAttribute("data-host-moves", !settings.learnerMoves);
     this.#lay();
   }
 

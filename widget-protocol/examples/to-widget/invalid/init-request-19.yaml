@@ -1,0 +1,37 @@
+# error: type at #/params/learner_moves
+# Whether the moves are the learner's, as a number.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "init",
+  "params": {
+    "protocol": "1.4",
+    "mode": "child",
+    "seed": "7",
+    "language": "en",
+    "theme": "light",
+    "reduced_motion": false,
+    "learner_moves": 0,
+    "scene": {
+      "sheet": {
+        "rows": 1,
+        "cols": 4,
+        "marks": {
+          "A1": {
+            "color": "red"
+          }
+        }
+      },
+      "operations": {
+        "fold": {
+          "color": "red"
+        }
+      },
+      "goal": {
+        "all_painted": {
+          "color": "red"
+        }
+      }
+    }
+  }
+}

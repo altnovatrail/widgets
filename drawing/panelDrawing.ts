@@ -181,6 +181,8 @@ export abstract class PanelDrawing<
   #frame?: { readonly request: number; readonly timer: ReturnType<typeof setTimeout> };
   /** Ends what the drawing listens to on its document, once it is taken away. */
   readonly #left = new AbortController();
+  /** Whether the learner makes moves on the widget: the undo's chord is the page's while not. */
+  #learnerMoves = true;
   #resized?: ResizeObserver;
 
   /** A drawing in a document, its panel's element of the class the kind's look names. */
@@ -299,7 +301,7 @@ export abstract class PanelDrawing<
       "keydown",
       (event) => {
         const chord = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
-        if (chord && keyLetter(event.key, event.code) === "z") {
+        if (chord && this.#learnerMoves && keyLetter(event.key, event.code) === "z") {
           event.preventDefault();
           this.say("");
           this.surface.undo();
@@ -386,6 +388,7 @@ export abstract class PanelDrawing<
   }
 
   settings(settings: Settings): void {
+    this.#learnerMoves = settings.learnerMoves;
     const html = this.doc.documentElement;
     html.dataset.theme = settings.theme;
     html.lang = settings.language;

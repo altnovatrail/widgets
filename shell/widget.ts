@@ -11,6 +11,12 @@ export interface Settings {
   readonly theme: Theme;
   /** The widget lays each change without its animation. */
   readonly reducedMotion: boolean;
+  /**
+   * Whether the learner makes moves on the widget: false where the host takes every touch over it.
+   * A drawing then shows none of its own buttons of undo and reset, keeping their room so that no
+   * part moves, and the shell takes no undo or reset of the learner's.
+   */
+  readonly learnerMoves: boolean;
 }
 
 /** A part as the drawing lays it: the shell adds the version at which it last changed. */
