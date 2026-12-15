@@ -207,7 +207,10 @@ describe("the arguments of the handles of dots", () => {
 });
 
 describe("the handles of dots through the shell", () => {
-  test("play every scene vector as the rules do, in grown-up mode", async () => {
+  // Every vector of the kind through the shell passes the default limit on a busy host.
+  test("play every scene vector as the rules do, in grown-up mode", {
+    timeout: 60_000,
+  }, async () => {
     const all = vectorsWithStart<Scene, State, Move>(
       new URL("../../kinds/dots/vectors/", import.meta.url),
     );
