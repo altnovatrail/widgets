@@ -1,7 +1,8 @@
 // What a tap means on the panel of cipher: the targets in the keys' order, a slot chosen, let go
 // and moved, a line that fills the slot chosen or with none asks for a slot first, a thing chosen,
-// every move of every vector a tap a lesson's next tap marks, the words after a tap in both
-// languages; and the marks over the panel, each drawn round its part.
+// a thing of a box that takes no tap, every move of every vector a tap a lesson's next tap marks,
+// the words after a tap in both languages, to a screen reader and on the line under the panel; and
+// the marks over the panel, each drawn round its part.
 import { describe, expect, test } from "vitest";
 import { cipher } from "../../kinds/cipher/index.ts";
 import type { Move, State } from "../../kinds/cipher/kind.ts";
@@ -12,6 +13,7 @@ import {
   movedParts,
   panelMarks,
   type Target,
+  tapBar,
   tapOn,
   tapSaid,
   targets,
@@ -22,6 +24,8 @@ import { named, PANEL, WIDTHS } from "./vectors.fixture.ts";
 
 const cases = named("cipher-cases");
 const strips = named("ciphers-card-cake-colours");
+// Step 4 of the lesson's key: the strips of step 3 stand in Pip's box, which takes no tap.
+const written = named("cipher-key-write");
 const folder = new URL("../../kinds/cipher/vectors/", import.meta.url);
 
 const targetOf = (reach: readonly Target[], id: string): Target => {
@@ -49,6 +53,9 @@ describe("the targets", () => {
     expect(targetOf(reach, "key-1")).toMatchObject({ line: true });
     expect(targetOf(reach, "write-2")).toMatchObject({ slot: true });
     expect(targetOf(reach, "box-tan")).toMatchObject({ thing: "tan" });
+    expect(targetOf(reach, "box-tan")).not.toHaveProperty("still");
+    const still = targets(layout(written, PANEL), written);
+    expect(targetOf(still, "box-a")).toMatchObject({ thing: "a", still: true });
   });
 
   test("a scene with no slot and no box takes no tap", () => {
@@ -83,6 +90,12 @@ describe("a tap", () => {
     const thing = targetOf(reach, "box-ant");
     expect(tapOn(thing, null)).toEqual({ move: { choose: "ant" }, slot: null });
     expect(tapOn(thing, "read-2")).toEqual({ move: { choose: "ant" }, slot: null });
+  });
+
+  test("on a thing of a box that takes no tap plays nothing: a slot comes first, or a line once one is chosen", () => {
+    const thing = targetOf(targets(layout(written, PANEL), written), "box-b");
+    expect(tapOn(thing, null)).toEqual({ slot: null, first: true });
+    expect(tapOn(thing, "write-2")).toEqual({ slot: "write-2", next: true });
   });
 
   test("marks for a lesson's next tap the slot a fill fills and its line, the thing a choice chooses, nothing else", () => {
@@ -167,11 +180,48 @@ describe("what the panel says after a tap", () => {
     );
   });
 
+  test("a thing of a box that takes no tap: a slot comes first, or the slot kept chosen", () => {
+    const lw = layout(written, PANEL);
+    const begun = cipher.start(written);
+    const thing = targetOf(targets(lw, written), "box-a");
+    expect(tapSaid(tapOn(thing, null), thing, partsOf(lw, written, begun, "en"), true, "en")).toBe(
+      "Pip's box: strip 1: orange moon; blue circle; green triangle; yellow star: tap a slot first, then a line of the key.",
+    );
+    expect(
+      tapSaid(tapOn(thing, "write-1"), thing, partsOf(lw, written, begun, "ru"), true, "ru"),
+    ).toBe("Место под буквой 1: коснитесь строки ключа, чтобы заполнить его.");
+  });
+
   test("nothing of a move the shell did not play", () => {
     const thing = targetOf(reach, "box-tan");
     expect(tapSaid(tapOn(thing, null), thing, partsOf(l, cases, start, "en"), false, "en")).toBe(
       "",
     );
+  });
+});
+
+describe("the line under the panel after a tap", () => {
+  const reach = targets(layout(cases, PANEL), cases);
+  const still = targets(layout(written, PANEL), written);
+
+  test("says, in a child's words, that a slot comes first at a line or a thing that takes no tap", () => {
+    const line = targetOf(reach, "key-3");
+    expect(tapBar(tapOn(line, null), "en")).toBe("Tap a slot first.");
+    expect(tapBar(tapOn(line, null), "ru")).toBe("Сначала коснись места.");
+    const thing = targetOf(still, "box-c");
+    expect(tapBar(tapOn(thing, null), "ru")).toBe("Сначала коснись места.");
+  });
+
+  test("says a line comes next at a thing that takes no tap with a slot chosen", () => {
+    const thing = targetOf(still, "box-c");
+    expect(tapBar(tapOn(thing, "write-1"), "en")).toBe("Now tap a line of the key.");
+    expect(tapBar(tapOn(thing, "write-1"), "ru")).toBe("Теперь коснись строки ключа.");
+  });
+
+  test("says nothing after any other tap", () => {
+    expect(tapBar(tapOn(targetOf(reach, "read-1"), null), "ru")).toBe("");
+    expect(tapBar(tapOn(targetOf(reach, "key-1"), "read-1"), "ru")).toBe("");
+    expect(tapBar(tapOn(targetOf(reach, "box-ant"), null), "ru")).toBe("");
   });
 });
 

@@ -2,8 +2,9 @@
 // codes and a word, with Pip's box of words or strips under them. A tap on a slot under a code or
 // a letter, then on a line of the key, fills it — under a code the line's value, under a letter its
 // code —, fill, in place of the line there. A tap on a thing of the box with no slot chosen chooses
-// it, choose, another moving the choice and the one chosen letting it go. A fork's option supposes
-// a word of the box under the note, suppose, which the next move takes away. Undo is the shell's.
+// it, choose, another moving the choice and the one chosen letting it go, unless the scene's box
+// takes no tap. A fork's option supposes a word of the box under the note, suppose, which the next
+// move takes away. Undo is the shell's.
 // The goal decode asks the word of the box the note says, could-be the one a note with a smudged
 // sign could say, mend the one it says once its one wrong code is mended, encode the strip that
 // writes the word; read and write every slot filled; length how many signs the word's code takes.
@@ -72,8 +73,9 @@ export function filledOf(
   return filled;
 }
 
-/** The thing a state holds chosen; an ID the box lacks counts as none. */
+/** The thing a state holds chosen; an ID the box lacks, or any on a box that takes no tap, as none. */
 export function chosenOf(scene: Scene, state: State): string | null {
+  if (!scene.choose) return null;
   const value: unknown = isObject(state) ? state.chosen : undefined;
   return scene.box?.some((thing) => thing.id === value) === true ? (value as string) : null;
 }
@@ -134,6 +136,7 @@ function fill(scene: Scene, state: State, value: unknown): Played<State> {
 function choose(scene: Scene, state: State, value: unknown): Played<State> {
   if (typeof value !== "string") return refuse("not-a-move");
   if (scene.box?.some((thing) => thing.id === value) !== true) return refuse("no-thing");
+  if (!scene.choose) return refuse("op-not-in-scene");
   const chosen = chosenOf(scene, state) === value ? null : value;
   const read = filledOf(scene, state, "read");
   return { ok: true, state: stateOf(scene, read, filledOf(scene, state, "written"), chosen) };
@@ -174,8 +177,9 @@ function meets(scene: Scene, state: State): boolean {
 /**
  * The kind cipher with its limits of states and of work. It refuses what is no move, not-a-move;
  * a fill of a slot the scene does not lay, no-slot, or of a line the key lacks, no-line; the
- * choice or the supposition of a thing the box lacks, or on a scene with no box, no-thing; and the
- * supposition of a strip, not-a-word, or on a scene with no note, no-note.
+ * choice or the supposition of a thing the box lacks, or on a scene with no box, no-thing; the
+ * choice of a thing of a box that takes no tap, op-not-in-scene; and the supposition of a strip,
+ * not-a-word, or on a scene with no note, no-note.
  */
 export function cipherKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -226,7 +230,7 @@ export function cipherKind(limit: number, workLimit: number): Kind<Scene, State,
       return [
         ...read,
         ...written,
-        ...(scene.box ?? []).map((thing): Move => ({ choose: thing.id })),
+        ...(scene.choose ? (scene.box ?? []) : []).map((thing): Move => ({ choose: thing.id })),
         ...supposing.map((thing): Move => ({ suppose: thing.id })),
       ];
     },

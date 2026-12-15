@@ -195,7 +195,7 @@ describe("the measuring", () => {
         ["the lesson's `cipher-riddle`", 7],
         ["the lesson's `cipher-key-read`", 16],
         ["the lesson's `cipher-key-encode`", 64],
-        ["the lesson's `cipher-key-write`", 1024],
+        ["the lesson's `cipher-key-write`", 256],
         ["the lesson's `cipher-fork-pot`", 7],
         ["the task `ciphers-note-hen`", 11],
         ["the task `ciphers-six-line-moon`", 11],

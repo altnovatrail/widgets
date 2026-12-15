@@ -60,9 +60,16 @@ describe("what a state lays", () => {
   });
 
   test("a strip chosen is ringed round its cell's corners", () => {
-    const l = layout(keyWrite, PANEL);
-    const ring = shownFigures(l, keyWrite, { read: {}, written: {}, chosen: "b" }).figures[0];
+    const encode = named("cipher-key-encode");
+    const l = layout(encode, PANEL);
+    const ring = shownFigures(l, encode, { read: {}, chosen: "b" }).figures[0];
     expect(ring).toMatchObject({ look: "option-chosen", rx: 4 + 3 });
+  });
+
+  test("a strip a state names chosen on a box that takes no tap is ringed none", () => {
+    const l = layout(keyWrite, PANEL);
+    const { figures } = shownFigures(l, keyWrite, { read: {}, written: {}, chosen: "b" });
+    expect(figures.filter((f) => f.look === "option-chosen")).toEqual([]);
   });
 });
 

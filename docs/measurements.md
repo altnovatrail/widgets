@@ -960,6 +960,8 @@ The graphs:
 | four codes of three signs, one to mend, a box of six words | 902 | 1,219,928 | 38.6 | 19.6 | 38.0 | 42.0 | 116.1 |
 | a word of four to write, six strips of four codes of three signs | 1,792 | 2,596,480 | 78.6 | 39.0 | 81.0 | 90.0 | 234.4 |
 
+The row of the lesson's `cipher-key-write` is an upper bound: its box takes no tap, `"choose": false`, so its graph holds 256 states, a quarter of the row's, as `scripts/graphs.test.ts` holds.
+
 The showings:
 
 | Scene | Showing | Laid | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |

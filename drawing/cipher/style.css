@@ -7,9 +7,9 @@
    a fork's supposition faded with its ring in red; the solver's showings in green, its pairs'
    badges and rings, its answer faded and its thing framed; the marks over them — the slot chosen
    in violet on a tint, a lesson's parts and its next tap, the tutor's highlights and the keys'
-   cursor —; and the skeleton the document shows before its first frame. The light theme and the
-   dark one are chosen by data-theme on the root, which init and settings set. No font is fetched:
-   the system's own faces serve. */
+   cursor —; the line under the panel that says why a tap came to nothing; and the skeleton the
+   document shows before its first frame. The light theme and the dark one are chosen by data-theme
+   on the root, which init and settings set. No font is fetched: the system's own faces serve. */
 @import "../things.css";
 :root {
   --stage: #f8f7f1;
@@ -200,6 +200,27 @@ body {
   margin: -1px;
   white-space: nowrap;
   clip-path: inset(50%);
+}
+/* What a tap that came to nothing said — a line of the key, or a thing of a box that takes no tap,
+   before a slot —, under the panel on the marks' violet, in one line: its room kept while nothing
+   is said, 28 high at a phone's 298 and 32 at an iPad's 630, growing with the width between, as
+   spec's mockup of the lesson on secret codes lays it. */
+.bar-said {
+  box-sizing: border-box;
+  min-height: clamp(28px, calc(24.41px + 1.205vw), 32px);
+  margin: 0;
+  padding: clamp(4px, calc(7.8px - 0.602vw), 6px) 12px 0;
+  overflow: hidden;
+  color: var(--violet);
+  font-size: clamp(13px, calc(10.31px + 0.904vw), 16px);
+  font-weight: 600;
+  line-height: clamp(22px, calc(16.61px + 1.807vw), 28px);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar-said[hidden] {
+  display: none;
 }
 /* What the document shows before the first frame is laid: shapes that suit either theme. */
 .skeleton {

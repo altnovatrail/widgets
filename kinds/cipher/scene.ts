@@ -1,8 +1,8 @@
 // A scene of the kind cipher, the code key: the signs it draws; the key, lines each a value — a
 // letter or a digit of the lesson's language — and its code of signs; a note of codes to read, a
 // sign of a code smudged where rain hid it, and a word to write by it, each with slots under it
-// where the scene lays them; Pip's box of words or strips; and at most one goal, answered on the
-// core of constraints as the scene is read.
+// where the scene lays them; Pip's box of words or strips, which a tap chooses from or which only
+// stands to be seen; and at most one goal, answered on the core of constraints as the scene is read.
 import { array, isObject, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
@@ -52,6 +52,11 @@ export interface Scene {
   readonly write: boolean;
   /** Pip's box, its things in the order it shows them, all words or all strips; null where none. */
   readonly box: readonly Thing[] | null;
+  /**
+   * Whether a tap on a thing of the box chooses it; false where the box only stands to be seen, as
+   * a lesson's step that writes in slots lays the strips a step before it rang. True with no box.
+   */
+  readonly choose: boolean;
   readonly goal: Goal | null;
 }
 
@@ -239,6 +244,28 @@ function readBox(
 }
 
 /**
+ * Whether a tap on a thing of the box chooses it: `false`, its one value, as sums has it, only
+ * beside the box and a row of slots, which the taps on the panel then fill; or undefined with its
+ * error added.
+ */
+function readChoose(input: Record<string, unknown>, errors: SceneError[]): boolean | undefined {
+  if (input.choose === undefined) return true;
+  if (input.choose !== false) {
+    errors.push({ path: "/choose", message: "false, its one value: a thing takes no choice" });
+    return undefined;
+  }
+  if (input.box === undefined) {
+    errors.push({ path: "/choose", message: "false only beside Pip's box" });
+    return undefined;
+  }
+  if (input.read !== true && input.write !== true) {
+    errors.push({ path: "/choose", message: "false only beside slots under the note or the word" });
+    return undefined;
+  }
+  return false;
+}
+
+/**
  * A scene of cipher as its schema has it, or every error it names. Beyond the schema it refuses a
  * sign named by no ID of the scene's signs, two signs alike, two lines of one value or one code, a
  * word with a letter the key has no line for, two things of the box of one ID or alike, a box of
@@ -246,12 +273,12 @@ function readBox(
  * more than one, a box that holds no word or two the note says, or could say where a sign of it is
  * smudged, or says once its one code no line has is mended, a note with no such code or two, a
  * code no line is one sign from, or no strip or two that write the word, a sign to count the
- * scene's signs lack.
+ * scene's signs lack, and a box that takes no tap beside a goal a thing of it answers.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   if (!isObject(input)) return { ok: false, errors: [{ path: "", message: "an object" }] };
-  const members = ["note", "word", "read", "write", "box", "goal"];
+  const members = ["note", "word", "read", "write", "box", "choose", "goal"];
   if (object(input, "", errors, ["signs", "key"], members) === undefined) {
     return { ok: false, errors };
   }
@@ -264,6 +291,7 @@ export function readScene(input: unknown): Read<Scene> {
   const read = readSlots(input, "read", errors);
   const write = readSlots(input, "write", errors);
   const box = input.box === undefined ? null : readBox(input.box, signs, errors);
+  const choose = readChoose(input, errors);
   if (
     key === undefined ||
     note === undefined ||
@@ -271,12 +299,18 @@ export function readScene(input: unknown): Read<Scene> {
     read === undefined ||
     write === undefined ||
     box === undefined ||
+    choose === undefined ||
     errors.length > 0
   ) {
     return { ok: false, errors };
   }
-  const scene = { signs, key, note, word, read, write, box };
+  const scene = { signs, key, note, word, read, write, box, choose };
   const goal = input.goal === undefined ? null : readGoal(input.goal, scene, errors);
   if (goal === undefined) return { ok: false, errors };
+  // A goal a thing of the box answers is met where it is chosen, which no tap could do here.
+  if (!choose && goal !== null && "thing" in goal) {
+    errors.push({ path: "/choose", message: "left out beside a goal a thing of the box answers" });
+    return { ok: false, errors };
+  }
   return { ok: true, scene: { ...scene, goal } };
 }

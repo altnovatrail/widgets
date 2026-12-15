@@ -469,6 +469,14 @@ export abstract class PanelDrawing<
   }
 
   /**
+   * Takes the words under the panel away and leaves what a screen reader heard last, as a touch
+   * that tapped no part does on a kind whose words there last until the next tap.
+   */
+  protected unsay(): void {
+    if (this.#bar !== undefined) this.#bar.textContent = "";
+  }
+
+  /**
    * Says what a tap did: why it was refused on the line under the panel, until the next state,
    * step or tap; any other words to a screen reader alone, taking the refusal before them away.
    */
