@@ -514,6 +514,26 @@ As the script prints it — the frames in flight below upright, past upright, at
 - Each of the four is past three quarters of its limit, 15 minutes, and the three with the most tests within two minutes of it: a runner a fifth slower, as measurements 5.3 found one, cancels them.
 - The runs of `main` before it, at `6bb81b7` and `48ad3e0`, took 15 to 18 and a half minutes the same.
 
+### 5.5. The shares apart in each engine, after epic E50's lessons
+
+**The measurement.** On `main` after epic E49, the run of the workflow CI at the merge of its pull request, the commit `7cc31bd` (run 49457405461), each job from its `startedAt` to its `completedAt` and each file's time from its log, by `gh run view`, read 2026-12-15. Then here, on the code of epic E50 at `744b835` with the tests in the browsers dealt among seven checks, each engine's shares apart and Chromium's by their numbers, each recipe once with `VITEST_MAX_WORKERS=3`, the three files at once that Vitest runs on the runner's four processors, in the container of the stage `toolchain` of 20 processors, two or three recipes at a time, the load average 4 to 5: Vitest's `Duration`, which is all but a second of a recipe. A job adds about a minute to its recipe — the checkout and the toolchain image from the cache (measurements 5.3).
+
+| Check | E49, `main`: the job | E50, here: Vitest's `Duration` |
+|---|---|---|
+| "TypeScript / engines", WebKit | 18 min 3 s, the shares too | 660 s, but the shares |
+| "TypeScript / webkit-vectors", WebKit | — | 370 s |
+| "TypeScript / firefox", Firefox | 20 min 5 s, the shares too | 703 s, but the shares |
+| "TypeScript / firefox-vectors", Firefox | — | 384 s |
+| "TypeScript / vectors", Chromium | 17 min 23 s, every share | 519 s, the shares numbered odd; 994 s, every share |
+| "TypeScript / vectors-even", Chromium | — | 493 s |
+| "TypeScript / test", Chromium and Node | 15 min 19 s | 787 s |
+
+- Here is the runner, file for file: the 30 files of Chromium's shares took 2,886 s together here against 2,829 s in E49's job, each within a tenth of it but one of `cells`, 12% longer, a kind whose vectors E50 changed.
+- In E49's jobs the shares were 38% of WebKit's files' time together, 1,143 s of 3,010, and 36% of Firefox's, 1,194 s of 3,297.
+- Apart, WebKit's tests but the shares take 11 minutes and Firefox's 12, their shares 6 and 6 and a half: each check about half the shared limit of 20 minutes, where the two together would take 17 and 18 and stand past three quarters of it, as they did in E49.
+- Chromium's shares, 16 and a half minutes in one check, past three quarters of the shared limit, take 8 and a half and 8 by their numbers, odd and even: a drawing deals its vectors among its shares by weight, so the 15 files of each half took 1,455 s and 1,431 s together in the run of all of them. `ci-test`, 13 minutes, nears three quarters.
+- One test of `ci-test` failed in that run, beside two other recipes with the browsers: `drawing/cells/pieces.engines.test.ts` read a piece's box before its turn was laid, 96 by 144 where 144 by 96 was asked; alone it passed three times in a row.
+
 ## 6. State graphs of the kind `line`
 
 ### 6.1. The open line and the ring at the limits of `cells`
