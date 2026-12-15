@@ -14,12 +14,13 @@ import {
   type FillOptions,
   filledOf,
   leftAt,
+  linesOf,
   toFill,
 } from "../../kinds/cells/fill.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { boxPart as boxThingPart } from "../../kinds/cells/parts.js";
 import type { Sheet, State } from "../../kinds/cells/sheet.js";
-import { type Frame, framePart } from "../../kinds/cells/square.js";
+import { framePart } from "../../kinds/cells/square.js";
 import type { CellThing } from "../../kinds/cells/things.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
@@ -29,7 +30,7 @@ import type { StagePart } from "../panel.js";
 import { cornerPill, pillFigures } from "./flatCount.js";
 import { BOX_PART } from "./flatStrip.js";
 import { cellThingFigures, inMiddle, type Stamp } from "./flatThings.js";
-import { flatThingName, flatWords, type Language } from "./text.js";
+import { colorName, flatThingName, flatWords, type Language, text } from "./text.js";
 
 /** Pip's box of things, where the scene fills its cells; none where it does not. */
 export const fillOf = (scene: Scene): FillOptions | undefined =>
@@ -71,9 +72,9 @@ export function fillBoxLayout(scene: Scene, width: number, top: number): BoxLaid
   return options === undefined ? null : boxLayout(options.box.length, width, top);
 }
 
-/** The box round a frame's cells, a run in one row or one column. */
-function frameBox(frame: Frame, cells: readonly Box[]): Box | undefined {
-  const boxes = frame.cells.flatMap((cell) => (cells[cell] === undefined ? [] : [cells[cell]]));
+/** The box round a run of cells in one row or one column: a frame's, a row's or a column's. */
+function runBox(run: readonly number[], cells: readonly Box[]): Box | undefined {
+  const boxes = run.flatMap((cell) => (cells[cell] === undefined ? [] : [cells[cell]]));
   const [first, last] = [boxes[0], boxes[boxes.length - 1]];
   if (first === undefined || last === undefined) return undefined;
   return {
@@ -95,7 +96,7 @@ export function squareFigures(
   size: number,
 ): readonly Drawn[] {
   const frames = (sheet.frames ?? []).flatMap((frame) => {
-    const round = frameBox(frame, cells);
+    const round = runBox(frame.cells, cells);
     const first = cells[frame.cells[0] ?? -1];
     if (round === undefined || first === undefined) return [];
     const sum = String(frame.sum);
@@ -360,8 +361,38 @@ export function candidatesLook(
 }
 
 /**
- * The parts of a square in their order: each frame, Pip's box and each of its things, the one the
- * tutor rings as the answer saying so.
+ * What a row or a column of a square holds, cell by cell, as its label says it: a thing given or
+ * put by its name, the "?" bare as "?" and filled as the thing on it, any other cell as its own
+ * label says it — a hole, a tile of its colour, "empty".
+ */
+function lineSaid(
+  sheet: Sheet,
+  at: SquareAt | undefined,
+  line: readonly number[],
+  lang: Language,
+): string {
+  const w = flatWords(lang);
+  const named = (id: string | undefined): string | undefined => {
+    const look = id === undefined ? undefined : sheet.things?.get(id);
+    return look === undefined ? undefined : flatThingName(look, lang);
+  };
+  return line
+    .map((cell) => {
+      const thing = named(sheet.holds?.get(cell)) ?? named(at?.filled.get(cell));
+      if (cell === sheet.asked) return thing === undefined ? w.asked : w.onAsked(thing);
+      if (thing !== undefined) return thing;
+      if (sheet.holes.has(cell)) return text(lang).hole;
+      const color = sheet.marks.get(cell)?.color;
+      return color === undefined ? w.empty : w.tile(colorName(color, lang));
+    })
+    .join(", ");
+}
+
+/**
+ * The parts of a square in their order: each frame; each row from the top and each column from
+ * the left, round its run of cells, its label what it holds in order, "row B: empty, ?, owl", as
+ * the state fills it; Pip's box and each of its things, the one the tutor rings as the answer
+ * saying so. The rows and the columns are a square to fill's alone, as Pip's box is.
  */
 export function squareParts(
   scene: Scene,
@@ -369,16 +400,31 @@ export function squareParts(
   box: BoxLaid | null,
   lang: Language,
   boxed?: string,
+  at?: SquareAt,
 ): readonly StagePart[] {
   const { sheet } = scene;
   const w = flatWords(lang);
   const frames = (sheet.frames ?? []).flatMap((frame): StagePart[] => {
-    const round = frameBox(frame, cells);
+    const round = runBox(frame.cells, cells);
     return round === undefined
       ? []
       : [{ id: framePart(frame.id), label: w.frame(frame.sum), look: "", box: round }];
   });
   if (box === null) return frames;
+  const lines = linesOf(sheet).flatMap(({ id, of, name, cells: run }): StagePart[] => {
+    const round = runBox(run, cells);
+    const said = lineSaid(sheet, at, run, lang);
+    return round === undefined
+      ? []
+      : [
+          {
+            id,
+            label: of === "row" ? w.row(name, said) : w.column(name, said),
+            look: "",
+            box: round,
+          },
+        ];
+  });
   const things = (fillOf(scene)?.box ?? []).flatMap((id, i): StagePart[] => {
     const look = sheet.things?.get(id);
     const cell = box.cells[i];
@@ -393,5 +439,5 @@ export function squareParts(
           },
         ];
   });
-  return [...frames, { id: BOX_PART, label: w.box, look: "", box: box.box }, ...things];
+  return [...frames, ...lines, { id: BOX_PART, label: w.box, look: "", box: box.box }, ...things];
 }

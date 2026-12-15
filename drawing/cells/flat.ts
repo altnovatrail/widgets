@@ -449,10 +449,10 @@ export function flatShown(
  * that covers it or that the tutor shows over it, the part the tutor tints it in, and what the
  * tutor shows of a square in it — the lines of the "?", the things left, the filling —; each thing by
  * the part a key names, its box its cell's, its look what its part is laid over; each side a tap
- * cuts, by its name, its look that it is cut; then the strip's parts, the options' rows or copies —
- * a copy's look that the tutor shows it the answer —, the card the tutor shows faded as the goal
- * lays it, the walkers and the pieces, as the panel
- * holds them.
+ * cuts, by its name, its look that it is cut; a square's frames, its rows and its columns, a row's
+ * and a column's label what it holds as the state fills it, and Pip's box of things; then the strip's parts, the
+ * options' rows or copies — a copy's look that the tutor shows it the answer —, the card the tutor
+ * shows faded as the goal lays it, the walkers and the pieces, as the panel holds them.
  */
 export function flatParts(
   scene: Scene,
@@ -539,7 +539,7 @@ export function flatParts(
     ...things,
     ...linesParts(paper, l.cells, lang),
     ...sidesParts(scene, state, l.cells, lang),
-    ...squareParts(scene, l.cells, l.fillBox, lang, told?.boxed),
+    ...squareParts(scene, l.cells, l.fillBox, lang, told?.boxed, square),
     ...(strip === undefined ? [] : stripParts(strip.options, strip.at, strip.laid, lang)),
     ...(offered === undefined || l.options === null
       ? []

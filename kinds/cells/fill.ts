@@ -38,6 +38,31 @@ export const columnCells = (sheet: Sheet, column: number): number[] =>
   Array.from({ length: sheet.rows }, (_, row) => row * sheet.cols + column);
 
 /**
+ * A row or a column of the square: its ID, which a step, a hint and a clue of the derivation name
+ * it by, which of the two it is, and its cells, from the left or from the top.
+ */
+export interface Line {
+  readonly id: string;
+  readonly of: "row" | "column";
+  /** Its letter or its number, as a cell's name gives it: "B", "2". */
+  readonly name: string;
+  readonly cells: readonly number[];
+}
+
+/** The rows from the top, "row-A", then the columns from the left, "column-1". */
+export function linesOf(sheet: Sheet): Line[] {
+  const rows = Array.from({ length: sheet.rows }, (_, row) => {
+    const name = cellName(sheet, row * sheet.cols).charAt(0);
+    return { id: `row-${name}`, of: "row" as const, name, cells: rowCells(sheet, row) };
+  });
+  const columns = Array.from({ length: sheet.cols }, (_, column) => {
+    const name = String(column + 1);
+    return { id: `column-${name}`, of: "column" as const, name, cells: columnCells(sheet, column) };
+  });
+  return [...rows, ...columns];
+}
+
+/**
  * The things put on cells in a state, by the cells' indexes. A state reported from outside the
  * kind may hold anything under "filled": a member that names no cell to fill or no thing of the
  * box counts as none.

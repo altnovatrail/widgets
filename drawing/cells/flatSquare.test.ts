@@ -10,7 +10,7 @@ import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
-import { middle, named, PANEL, read, stateAfter, within } from "./flat.fixture.ts";
+import { middle, named, PANEL, read, stateAfter, within, written } from "./flat.fixture.ts";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.ts";
 import { flatMarks, markBox, type Tap, tap, targets } from "./flatGesture.ts";
 import {
@@ -107,6 +107,85 @@ describe("the frames of a sum", () => {
     expect(partsOf(scene, kind.start(scene), l, "ru").get("frame-f1")?.label).toBe(
       "рамка, сумма 5",
     );
+  });
+});
+
+describe("the rows and the columns of a square", () => {
+  const lines = (scene: Scene) =>
+    flatParts(scene, kind.start(scene), flatLayout(scene, PANEL), "en")
+      .map((p) => p.id)
+      .filter((id) => /^(row|column)-/.test(id));
+
+  test("are parts round their runs of cells, rows from the top and columns from the left, at a phone's panel and at the test host's width", () => {
+    const scene = key();
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      const l = flatLayout(scene, width);
+      const ids = flatParts(scene, kind.start(scene), l, "en").map((p) => p.id);
+      const at = (id: string) => ids.indexOf(id);
+      expect(ids.slice(at("row-A"), at("box"))).toEqual([
+        "row-A",
+        "row-B",
+        "row-C",
+        "column-1",
+        "column-2",
+        "column-3",
+      ]);
+      expect(at("row-A")).toBeGreaterThan(at("C3"));
+      const parts = partsOf(scene, kind.start(scene), l);
+      const [b1, b3, a2, c2] = [3, 5, 1, 7].map((i) => l.cells[i] as Box) as [Box, Box, Box, Box];
+      expect(parts.get("row-B")?.box).toEqual({
+        x: b1.x,
+        y: b1.y,
+        width: b3.x + b3.width - b1.x,
+        height: b1.height,
+      });
+      expect(parts.get("column-2")?.box).toEqual({
+        x: a2.x,
+        y: a2.y,
+        width: a2.width,
+        height: c2.y + c2.height - a2.y,
+      });
+    }
+    expect(lines(fork())).toEqual([
+      ...["row-A", "row-B", "row-C", "row-D"],
+      ...["column-1", "column-2", "column-3", "column-4"],
+    ]);
+    expect(lines(named("positions-key"))).toEqual([]);
+  });
+
+  test("say what they hold in order, as the state fills them, in English and Russian", () => {
+    const scene = key();
+    const l = flatLayout(scene, PANEL);
+    const start = partsOf(scene, kind.start(scene), l);
+    expect(["row-B", "column-2", "row-C"].map((id) => start.get(id)?.label)).toEqual([
+      "row B: empty, ?, owl",
+      "column 2: fox, ?, empty",
+      "row C: rabbit, empty, empty",
+    ]);
+    expect(start.get("row-B")?.look).toBe("");
+    const filled = stateAfter(
+      scene,
+      { fill: { at: "B1", thing: "fox" } },
+      { fill: { at: "B2", thing: "rabbit" } },
+    );
+    expect(partsOf(scene, filled, l).get("row-B")?.label).toBe("row B: fox, rabbit on ?, owl");
+    const ru = partsOf(scene, filled, l, "ru");
+    expect([ru.get("row-B")?.label, ru.get("column-2")?.label]).toEqual([
+      "ряд B: лиса, кролик на ?, сова",
+      "столбец 2: лиса, кролик на ?, пусто",
+    ]);
+  });
+
+  test("say a hole and a tile as the cell's own label does", () => {
+    const { goal: _, ...given } = written("rows-and-columns-key") as {
+      goal: unknown;
+      sheet: Record<string, unknown>;
+    };
+    const sheet = { ...given.sheet, holes: ["C3"], marks: { C2: { color: "red" } } };
+    const scene = read({ ...given, sheet });
+    const l = flatLayout(scene, PANEL);
+    const row = partsOf(scene, kind.start(scene), l).get("row-C");
+    expect(row?.label).toBe("row C: rabbit, red tile, hole");
   });
 });
 

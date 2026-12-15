@@ -1,7 +1,7 @@
 // A square to fill on the flat panel of cells in Chromium, WebKit and Firefox, opened by the test
 // host as the platform's host opens it, played by touch on the parts the widget reports: the key's
-// square with its "?" and Pip's box of things under it, a part for each cell, thing, the box and
-// each thing of the box; step 4 of the key filled by taps to the brief's state — a cell chosen and
+// square with its "?" and Pip's box of things under it, a part for each cell, thing, row, column,
+// the box and each thing of the box; step 4 of the key filled by taps to the brief's state — a cell chosen and
 // ringed, a thing of the box with no cell chosen answered in words, the undo's chord, no box and no
 // height changed —; the fork's candidates by their handle, faded or small in their cell and
 // ringed; a frame of a sum dashed round its cells with its sum; and the brief's sizes on a phone's
@@ -52,18 +52,22 @@ bundleInEngines("cells", (on) => {
   const laid = async (selector: string) => (await widgetFrame(tab)).locator(selector).count();
 
   test(
-    "lays the key's square with its \"?\" and Pip's box of things under it, a part for each cell, thing and thing of the box",
+    "lays the key's square with its \"?\" and Pip's box of things under it, a part for each cell, thing, row, column and thing of the box",
     slow,
     async () => {
       await open(key());
       expect([...(await parts()).keys()]).toEqual([
         ...["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"],
         ...["thing-owl", "thing-fox", "thing-rabbit"],
+        ...["row-A", "row-B", "row-C", "column-1", "column-2", "column-3"],
         ...["box", "box-owl", "box-fox", "box-rabbit"],
       ]);
       const at = await parts();
       const [a1, box] = [at.get("A1") as Box, at.get("box") as Box];
       expect(a1.width).toBeCloseTo(96);
+      // A row and a column lie round their cells' run.
+      expect(at.get("row-A")?.width).toBeCloseTo(3 * a1.width);
+      expect(at.get("column-1")?.height).toBeCloseTo(3 * a1.height);
       expect(box.y).toBeGreaterThan(a1.y + 3 * 96);
       expect(await laid("g.flat-asked")).toBe(1);
       // Four things on the sheet and three in the box.

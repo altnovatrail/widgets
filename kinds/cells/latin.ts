@@ -15,31 +15,12 @@ import {
 import { object } from "../../cores/json.js";
 import { canonicalKey } from "../../cores/key.js";
 import type { Json } from "../../cores/kind.js";
-import { columnCells, FILL, type FillOptions, filledOf, heldAt, rowCells, toFill } from "./fill.js";
+import { FILL, type FillOptions, filledOf, heldAt, linesOf, toFill } from "./fill.js";
 import type { Goal } from "./operation.js";
 import { thingKey } from "./position.js";
 import { cellName, type Sheet } from "./sheet.js";
 import { cardOf, framePart } from "./square.js";
 import { thingIn, thingPart } from "./things.js";
-
-/** A row or a column of the square: its ID, which a step names it by, and its cells. */
-interface Line {
-  readonly id: string;
-  readonly cells: readonly number[];
-}
-
-/** The rows from the top, "row-A", then the columns from the left, "column-1". */
-function linesOf(sheet: Sheet): Line[] {
-  const rows = Array.from({ length: sheet.rows }, (_, row) => ({
-    id: `row-${cellName(sheet, row * sheet.cols).charAt(0)}`,
-    cells: rowCells(sheet, row),
-  }));
-  const columns = Array.from({ length: sheet.cols }, (_, column) => ({
-    id: `column-${column + 1}`,
-    cells: columnCells(sheet, column),
-  }));
-  return [...rows, ...columns];
-}
 
 /** A square as the goal reads it: the box, its things as the core's numbers, and the "?". */
 export interface Square {

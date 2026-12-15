@@ -4,11 +4,12 @@
 // strips the way of the one named, tried off the goal's witness and never played, and the row of
 // the one that is the answer —, the parts a move acts on, by which the solver's best
 // path is numbered and each move's outcome marked, the tutor's highlights and a lesson's parts,
-// outlined, a run of cells in a row or a column as one, a piece round its slot, the cells' names,
-// the pieces of the answer ringed and a piece laid faded over the hole, and the solver's lines
-// under the panel. Every mark lies inside its part or on its sides, and none changes a box.
+// outlined, a run of cells in a row or a column as one, a square's row or column round its run, a
+// piece round its slot, the cells' names, the pieces of the answer ringed and a piece laid faded
+// over the hole, and the solver's lines under the panel. Every mark lies inside its part or on its sides, and none changes a box.
 import { isObject } from "../../cores/json.js";
 import { CARD, type Lie } from "../../kinds/cells/card.js";
+import { linesOf } from "../../kinds/cells/fill.js";
 import { graphState, type Move, type Scene } from "../../kinds/cells/kind.js";
 import { OPTION, type Options, optionPart } from "../../kinds/cells/options.js";
 import { MIRROR_PART, TURN_PART } from "../../kinds/cells/parts.js";
@@ -29,7 +30,7 @@ import { type CutsTold, optionCuts, tintFigures } from "./flatCuts.js";
 import { optionStrips, ROW_PAD } from "./flatOptions.js";
 import { optionPictures, type SheetDrawn } from "./flatPictures.js";
 import { type PiecesTold, piecesOf } from "./flatPieces.js";
-import { boxThingPart, type SquareTold } from "./flatSquare.js";
+import { boxThingPart, fillOf, type SquareTold } from "./flatSquare.js";
 import { arrowPart, BOX_PART, boxArrowPart, PLAY_PART } from "./flatStrip.js";
 import { type Language, text } from "./text.js";
 
@@ -339,7 +340,8 @@ function cellsOf(scene: Scene, id: string): readonly number[] {
  * what the state lays — Pip's finger, a count's number, the ring of the cell chosen, none of which
  * a mark may hide —, all that lies on the sheet: each cell's name in its bottom left corner, where
  * the names are asked; a lesson's parts, dashed, and the tutor's highlights, a cell an outline on
- * its sides, a run of cells in a row or a column one outline; a lesson's next move and the solver's
+ * its sides, a run of cells in a row or a column one outline, a square's row or column one round
+ * its own run, whatever else is marked; a lesson's next move and the solver's
  * outcomes and best path, each a ring inside its cell, the path's with the places of its moves on a
  * pill, under the way's number where the cell carries one; the way of a goal, a ring inside each
  * cell with the numbers of the steps that reach it, the cell an option's strip ends on off the
@@ -391,6 +393,9 @@ export function shownFigures(
   const outlines: Drawn[] = [];
   const rings: Drawn[] = [];
   const over: Drawn[] = [];
+  // A square's row or column is outlined round its own run, so that a row and a column marked
+  // together cross on their common cell, each whole, as the cells they share would not be.
+  const lines = new Set(fillOf(scene) === undefined ? [] : linesOf(sheet).map(({ id }) => id));
   for (const kind of OUTLINED) {
     const ids = marks.filter((mark) => mark.kind === kind).map((mark) => mark.id);
     const cells = new Set(ids.flatMap((id) => cellsOf(scene, id)));
@@ -406,6 +411,10 @@ export function shownFigures(
       // A piece is marked round its slot and its letter, which a turn does not move.
       const box = slotBox(l, id) ?? boxes.get(id);
       if (box === undefined || cellsOf(scene, id).length > 0) continue;
+      if (lines.has(id)) {
+        outlines.push(outline(`mark ${kind}`, box, OUTLINE.r));
+        continue;
+      }
       over.push(
         outline(`mark ${kind}`, grown(box, id === BOX_PART ? OUTLINE.box : 0, l), OUTLINE.r),
       );

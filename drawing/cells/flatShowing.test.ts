@@ -366,6 +366,25 @@ describe("what the flat panel lays for the tutor and a lesson's step", () => {
     });
   });
 
+  test('outlines a square\'s row and column each round its own run, crossing on the "?", under what the state lays', () => {
+    const square = named("rows-and-columns-key");
+    const at = flatLayout(square, PANEL);
+    const own = (i: number): Box => at.cells[i] as Box;
+    const asked = { highlights: ["row-B", "column-2"], lesson: lesson(["row-B"], square) };
+    const { under, over } = layers(square, asked);
+    const row = { x: own(3).x, y: own(3).y, width: 3 * own(3).width, height: own(3).height };
+    const column = { x: own(1).x, y: own(1).y, width: own(1).width, height: 3 * own(1).height };
+    expect(boxes(under, "mark highlight")).toEqual([
+      expect.objectContaining({ ...row, rx: OUTLINE.r }),
+      expect.objectContaining({ ...column, rx: OUTLINE.r }),
+    ]);
+    expect(boxes(under, "mark lesson")).toEqual([expect.objectContaining(row)]);
+    expect(over).toEqual([]);
+    // A cell of the row highlighted beside it keeps an outline of its own.
+    const both = boxes(figures(square, { highlights: ["row-B", "B2"] }), "mark highlight");
+    expect(both).toEqual([expect.objectContaining({ ...own(4) }), expect.objectContaining(row)]);
+  });
+
   test("takes a thing highlighted for its cell, and outlines an arrow, ▶ and Pip's box a little out", () => {
     expect(boxes(figures(key, { highlights: ["thing-boat"] }), "mark highlight")).toEqual([
       expect.objectContaining({ ...cell(6) }),
