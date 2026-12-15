@@ -5,7 +5,8 @@
 // against — a digit's bands as a lattice's, their corners cut where two meet, a sign's sharing its
 // square or its line —; the step the largest whole four the panel's room holds, and the device's
 // most. Which places hold a stick at a state, which stick is lifted and which empty places are then
-// drawn dashed, and what a tap means are worked out here too. Nothing here names the DOM.
+// drawn dashed, what a tap means and over which texts the learner's undo and reset stand are
+// worked out here too. Nothing here names the DOM.
 
 import {
   given,
@@ -265,6 +266,14 @@ export function layText(
 /** Whether a tap moves a stick of a text: the scene plays move, and every band holds a finger. */
 export const movesOn = (scene: Pick<Scene, "plays">, t: LaidText | null): boolean =>
   t !== null && scene.plays.has("move") && tapsAt(t.step);
+
+/**
+ * Whether the panel lays the learner's undo and reset over a scene: a text whose sticks the
+ * learner moves, by the scene alone, so that the bar neither comes nor goes with the width. A text
+ * whose sticks only the tutor lays takes none: its undo would take back the tutor's stick.
+ */
+export const undoes = (scene: Pick<Scene, "digits" | "plays">): boolean =>
+  scene.digits !== null && scene.plays.has("move");
 
 /** Whether a stick lies on a place at a state. */
 const lies = (lying: Lying, spot: LaidSpot): boolean =>

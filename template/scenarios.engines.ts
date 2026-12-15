@@ -219,5 +219,7 @@ export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" =
     view: (params: { readonly step: number; readonly option?: number }) => notify("view", params),
     /** Brings the mode, as `app` does when grown-up mode opens or closes. */
     mode: (mode: "child" | "grown_up") => notify("mode", { mode }),
+    /** Says whether the learner makes moves on the widget, as `app` does as a step opens. */
+    learnerMoves: (learner: boolean) => notify("settings", { learner_moves: learner }),
   };
 }

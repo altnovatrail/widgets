@@ -244,6 +244,11 @@ export abstract class PanelDrawing<
     // Nothing, for a kind whose part chosen outlives a touch that is no tap.
   }
 
+  /** What a kind lays over the panel, before its drawing. */
+  protected above(): readonly HTMLElement[] {
+    return [];
+  }
+
   /** What a kind lays under the panel, after the line a screen reader hears. */
   protected below(): readonly HTMLElement[] {
     return [];
@@ -281,7 +286,7 @@ export abstract class PanelDrawing<
     const status = doc.createElement("p");
     status.className = "status";
     status.setAttribute("aria-live", "polite");
-    root.append(svg, status, ...this.below());
+    root.append(...this.above(), svg, status, ...this.below());
     doc.body.replaceChildren(root);
     this.#root = root;
     this.#svg = svg;
