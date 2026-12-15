@@ -1,0 +1,6 @@
+{
+  "spec": {
+    "recipe": "pin-spec",
+    "paths": ["widget-protocol", "format", "shell/messages.ts"]
+  }
+}

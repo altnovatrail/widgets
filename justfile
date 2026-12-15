@@ -237,6 +237,22 @@ random-vectors:
     mv "$work/out/format" format
     echo "random-vectors: format/ holds the generator's vectors of spec $tag"
 
+# spec's xrepo ship runs this by .github/pins.json once it has moved spec/ to the release <tag>.
+# The recipes it runs download and verify spec's files themselves, so the folder of the release's
+# files, of which the pins name none, is not read; a tag spec/ is not on is refused.
+# Write anew what a move of spec/ to <tag> changes: widget-protocol/, format/ and shell/messages.ts.
+pin-spec tag folder:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    at="$(git -C spec describe --tags --exact-match --match 'v*')"
+    if [[ "$at" != {{ quote(tag) }} ]]; then
+        echo "pin-spec: spec/ is at $at, not "{{ quote(tag) }} >&2
+        exit 1
+    fi
+    {{ quote(just_executable()) }} widget-protocol
+    {{ quote(just_executable()) }} random-vectors
+    {{ quote(just_executable()) }} protocol-types
+
 # Format and fix the code in place, the way ci-lint checks it.
 fmt: _install
     {{ bin }}/biome check --write
