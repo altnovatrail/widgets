@@ -171,13 +171,18 @@ describe("the handles of boxes through the shell", () => {
   });
 
   test("lay the brief's hints as highlights of parts the panel lays, and refuse one it does not lay", async () => {
+    // The riddle, Ключ's four steps, Развилка and the box after it, Шкатулка.
     for (const [name, parts] of [
-      ["boxes-sure-lucky", ["box-blue"]],
-      ["boxes-sure-lucky", ["in-red"]],
-      ["boxes-sure-lucky", ["in-blue"]],
-      ["boxes-sure-key", ["draw"]],
-      ["boxes-sure-fork", ["in-red"]],
       ["boxes-sure-riddle", ["in-green"]],
+      ["boxes-sure-lucky", ["in-blue"]],
+      ["boxes-sure-lucky", ["in-red"]],
+      ["boxes-sure-lucky", ["bag"]],
+      ["boxes-sure-lucky", ["box-red"]],
+      ["boxes-lesson-sure-to-get-fork", ["bag"]],
+      ["boxes-lesson-sure-to-get-fork", ["box-green"]],
+      ["boxes-lesson-sure-to-get-box", ["in-green"]],
+      // The button, which no hint of the brief shows.
+      ["boxes-lesson-sure-to-get-fork", ["draw"]],
     ] as const) {
       const w = await opened({ scene: scene(name) });
       expect(await w.call("highlight", { parts: [...parts] }, 0), name).toMatchObject({

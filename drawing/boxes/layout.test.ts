@@ -2,7 +2,8 @@
 // host's 640, a row of twelve within the phone's bag, six options in one line, the bag and the
 // table centred, the button's own width whatever its words; and every vector at every width:
 // every part within the panel, none overlapping another, each ball within its row and the bag,
-// each slot within its box, and every target at least 24 across and a row's height down.
+// each slot within its box, and every target at least 24 across and a row's height down; and every
+// part the lesson «Sure to get» taps or hints, among the kind's parts of its scene.
 import { describe, expect, test } from "vitest";
 import { parts } from "../../kinds/boxes/parts.ts";
 import type { Box } from "../frame.ts";
@@ -248,4 +249,37 @@ describe("every vector", () => {
       }
     }
   }, 30_000);
+});
+
+describe("the parts of the lesson «Sure to get»", () => {
+  const ids = (file: string) => parts(named(file)).map((p) => p.id);
+
+  test("are the kind's parts of each scene its steps tap and its hints show", () => {
+    // The riddle's hint; Ключ's rows crossed, boxes ringed, numbers and hints; Развилка's hint and
+    // the box of the two alike after it, with its hint; Шкатулка's hint.
+    for (const [file, tapped] of [
+      ["boxes-sure-riddle", ["in-green", "option-1", "option-2", "option-5", "option-6"]],
+      [
+        "boxes-sure-lucky",
+        ["bag", "in-red", "in-blue", "in-yellow", "box-red", "box-blue", "box-yellow"],
+      ],
+      ["boxes-sure-lucky", ["option-1", "option-6", "option-7", "option-9"]],
+      ["boxes-lesson-sure-to-get-fork", ["bag", "draw", "box-red", "box-green", "box-white"]],
+      ["boxes-lesson-sure-to-get-box", ["in-green"]],
+    ] as const) {
+      expect(ids(file), file).toEqual(expect.arrayContaining([...tapped]));
+    }
+    // A box on the table holds its slots, parts of their own, which step 3 does not name.
+    expect(ids("boxes-sure-lucky")).toEqual(expect.arrayContaining(["box-blue.1", "box-blue.3"]));
+    // Step 2 lays the key's own panel: its goal is the step's, the parts the same.
+    expect(ids("boxes-unlucky-key")).toEqual(ids("boxes-sure-lucky"));
+    // Развилка's options are the fork's, Шкатулка's step a state: neither scene lays a number.
+    for (const file of ["boxes-lesson-sure-to-get-fork", "boxes-lesson-sure-to-get-box"]) {
+      expect(
+        ids(file).filter((id) => id.startsWith("option-")),
+        file,
+      ).toEqual([]);
+    }
+    expect(ids("boxes-lesson-sure-to-get-box")).not.toContain("draw");
+  });
 });
