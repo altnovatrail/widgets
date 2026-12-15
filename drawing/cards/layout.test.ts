@@ -41,6 +41,13 @@ const vectors = readdirSync(folder)
     return r.ok ? [{ file, scene: r.scene }] : [];
   });
 const named = (file: string) => vectors.find((v) => v.file === file)?.scene as Scene;
+/** The riddle with an option a tap chooses beside its cards. */
+const withOption = (): Scene => {
+  const vector = JSON.parse(readFileSync(new URL("riddle.json", folder), "utf8")) as {
+    scene: object;
+  };
+  return read({ ...vector.scene, options: [{ id: "unsure", label: "Not sure yet" }] });
+};
 
 /** The box round a polygon. */
 const bounds = (polygon: readonly Point[]): Box => {
@@ -68,7 +75,7 @@ const creature = (id: string, colour = "blue") => ({ id, signs: { colour } });
 
 describe("the panel's sections", () => {
   test("lay the groups that only show side by side in a band, a hairline between", () => {
-    const scene = named("riddle.json");
+    const scene = withOption();
     expect([...examples(scene)]).toEqual(["bips", "not-bips"]);
     // The box ranges its goal over every group but the Bips, and the not-Bips still only show.
     expect([...examples(named("box.json"))]).toEqual(["bips", "not-bips"]);
@@ -436,7 +443,7 @@ describe("a touch", () => {
   const hit = (scene: Scene, l: Layout, p: { x: number; y: number }) => tapOn(scene, l, p, p);
 
   test("chooses the card or the option a tap chooses, and nothing else", () => {
-    const scene = named("riddle.json");
+    const scene = withOption();
     const l = layout(scene, PAGE_WIDTH);
     const boxes = partBoxes(l);
     expect(hit(scene, l, centre(boxes.get("C") as Box))).toBe("C");

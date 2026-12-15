@@ -28,16 +28,18 @@ import {
 } from "./showing.ts";
 import { language, refusal, text } from "./text.ts";
 
-const named = (file: string): Scene => {
+const named = (file: string, more: object = {}): Scene => {
   const vector = JSON.parse(
     readFileSync(new URL(`../../kinds/cards/vectors/${file}`, import.meta.url), "utf8"),
-  ) as { scene: unknown };
-  const r = cards.read(vector.scene);
+  ) as { scene: object };
+  const r = cards.read({ ...vector.scene, ...more });
   if (!r.ok) throw new Error(`${file} is no scene`);
   return r.scene;
 };
 
 const riddle = named("riddle.json");
+/** The riddle with an option a tap chooses beside its cards. */
+const withOption = named("riddle.json", { options: [{ id: "unsure", label: "Not sure yet" }] });
 const key = named("key.json");
 
 const answers = (more: Partial<Answers<State, Move>>): Answers<State, Move> => ({
@@ -59,8 +61,8 @@ describe("what is chosen", () => {
 
 describe("the parts", () => {
   test("are the scene's in its order, each with its label, a card's and an option's chosen", () => {
-    const shown = panelParts(riddle, { chosen: ["C"] }, layout(riddle, PAGE_WIDTH), "en");
-    expect(shown.map((p) => p.id)).toEqual(parts(riddle).map((p) => p.id));
+    const shown = panelParts(withOption, { chosen: ["C"] }, layout(withOption, PAGE_WIDTH), "en");
+    expect(shown.map((p) => p.id)).toEqual(parts(withOption).map((p) => p.id));
     const by = new Map(shown.map((p) => [p.id, p]));
     expect(by.get("bips")).toMatchObject({ label: "Bips", look: "" });
     expect(by.get("C")).toMatchObject({
@@ -183,10 +185,12 @@ describe("the marks", () => {
   });
 
   test("«Pip shows» tags each card the tutor highlights, but the one chosen and every other part", () => {
-    const l = layout(riddle, PAGE_WIDTH);
+    const l = layout(withOption, PAGE_WIDTH);
     // b1 is a small card of the band of examples, which a tag would cover.
-    expect(pipTagged(riddle, l, ["bips", "B", "C", "unsure", "b1"], new Set(["C"]))).toEqual(["B"]);
-    expect(pipTagged(riddle, l, [], new Set())).toEqual([]);
+    expect(pipTagged(withOption, l, ["bips", "B", "C", "unsure", "b1"], new Set(["C"]))).toEqual([
+      "B",
+    ]);
+    expect(pipTagged(withOption, l, [], new Set())).toEqual([]);
     expect(pipTagged(key, layout(key, PAGE_WIDTH), ["A", "row:A"], new Set())).toEqual(["A"]);
   });
 

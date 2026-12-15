@@ -110,7 +110,7 @@
           "type": "boolean"
         },
         "learner_moves": {
-          "description": "Whether the learner makes moves on the widget: false where the host takes every touch over the widget itself — a lesson's step that waits on the learner's marks, a task whose sheet takes the touch —, and the widget then shows none of its own buttons of the learner's moves, its undo and reset among them, and takes no undo or reset of the learner's; true where missing. A host sends it to a bundle of 1.4 or later alone.",
+          "description": "Whether the learner makes moves on the widget: false where the host takes every touch over the widget itself — a lesson's step that waits on the learner's marks or on a pick beside the widget, a task whose sheet takes the touch —, and the widget then shows none of its own buttons of the learner's moves, its undo and reset among them, and takes no undo or reset of the learner's; true where missing. A host sends it to a bundle of 1.4 or later alone.",
           "type": "boolean"
         },
         "resume": {

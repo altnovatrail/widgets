@@ -28,6 +28,7 @@ export const SAMPLE: readonly string[] = [
   "lesson-dominoes-key.json",
   "lesson-count-fork.json",
   "lesson-count-key.json",
+  "lesson-count-riddle.json",
   "limit.json",
   "recog.json",
   "riddle.json",

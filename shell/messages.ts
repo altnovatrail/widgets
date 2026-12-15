@@ -204,7 +204,7 @@ export type InitParams = {
   theme: Theme;
   /** Whether the learner asked for reduced motion: the widget then lays each change without its animation. */
   reduced_motion: boolean;
-  /** Whether the learner makes moves on the widget: false where the host takes every touch over the widget itself — a lesson's step that waits on the learner's marks, a task whose sheet takes the touch —, and the widget then shows none of its own buttons of the learner's moves, its undo and reset among them, and takes no undo or reset of the learner's; true where missing. A host sends it to a bundle of 1.4 or later alone. */
+  /** Whether the learner makes moves on the widget: false where the host takes every touch over the widget itself — a lesson's step that waits on the learner's marks or on a pick beside the widget, a task whose sheet takes the touch —, and the widget then shows none of its own buttons of the learner's moves, its undo and reset among them, and takes no undo or reset of the learner's; true where missing. A host sends it to a bundle of 1.4 or later alone. */
   learner_moves?: boolean;
   /** To go on with an attempt or a segment: the state the widget last reported and its version, and in a segment the step's view it stands on. */
   resume?: Resume;

@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson on signs: three Bips and two not-Bips teach the rule by example, and a tap chooses one of five creatures or an option; C, green with stripes and two eyes, gives every value the Bips share.",
+  "description": "The riddle of the lesson on signs: three Bips and two not-Bips teach the rule by example, and a tap chooses one of five creatures; C, green with stripes and two eyes, gives every value the Bips share.",
   "scene": {
     "signs": [
       {
@@ -241,12 +241,6 @@
         ]
       }
     ],
-    "options": [
-      {
-        "id": "unsure",
-        "label": "Not sure yet"
-      }
-    ],
     "choose": {
       "from": ["choices"]
     },
@@ -288,15 +282,6 @@
         },
         "state": {
           "chosen": []
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "unsure"
-        },
-        "state": {
-          "chosen": ["unsure"]
         },
         "goal": false
       },

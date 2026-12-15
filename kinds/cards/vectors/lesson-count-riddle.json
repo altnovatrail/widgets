@@ -150,10 +150,6 @@
         "id": "same",
         "label": "The same",
         "groups": ["A", "B"]
-      },
-      {
-        "id": "unsure",
-        "label": "Not sure yet"
       }
     ],
     "choose": {

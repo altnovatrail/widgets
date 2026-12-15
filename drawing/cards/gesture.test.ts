@@ -10,15 +10,17 @@ import type { Box } from "../frame.ts";
 import { type Acted, act, tapOn, targets } from "./gesture.ts";
 import { layout, partBoxes } from "./layout.ts";
 
-const scene = (file: string): Scene => {
+const scene = (file: string, more: object = {}): Scene => {
   const vector = JSON.parse(
     readFileSync(new URL(`../../kinds/cards/vectors/${file}`, import.meta.url), "utf8"),
-  ) as { scene: unknown };
-  const r = cards.read(vector.scene);
+  ) as { scene: object };
+  const r = cards.read({ ...vector.scene, ...more });
   if (!r.ok) throw new Error(`${file} is no scene`);
   return r.scene;
 };
 const riddle = scene("riddle.json");
+/** The riddle with an option a tap chooses beside its cards. */
+const withOption = scene("riddle.json", { options: [{ id: "unsure", label: "Not sure yet" }] });
 const fork = scene("lesson-count-fork.json");
 const key = scene("lesson-count-key.json");
 
@@ -58,7 +60,7 @@ describe("a tap", () => {
     expect(tap(riddle, l, centre(boxes.get("C")), centre(boxes.get("C")))).toEqual({
       choose: "C",
     });
-    expect(on(riddle, "unsure")).toEqual({ choose: "unsure" });
+    expect(on(withOption, "unsure")).toEqual({ choose: "unsure" });
     expect(on(key, "A-banana-1")).toEqual({ choose: "A-banana-1" });
   });
 
@@ -78,9 +80,10 @@ describe("a tap", () => {
 
 describe("the keys", () => {
   test("tap at the cursor with Enter or Space, in the scene's order of what a tap acts on", () => {
-    expect(targets(riddle)).toEqual(["A", "B", "C", "D", "E", "unsure"]);
+    expect(targets(riddle)).toEqual(["A", "B", "C", "D", "E"]);
     expect(keyMove(riddle, 2)).toEqual({ choose: "C" });
-    expect(keyMove(riddle, 5)).toEqual({ choose: "unsure" });
+    expect(targets(withOption)).toEqual(["A", "B", "C", "D", "E", "unsure"]);
+    expect(keyMove(withOption, 5)).toEqual({ choose: "unsure" });
     expect(keyMove({ ...riddle, choosable: [] } as Scene, 0)).toBeUndefined();
     expect(targets(fork)).toEqual(["every", "strawberries", "kinds"]);
     expect(keyMove(fork, 1)).toEqual({
