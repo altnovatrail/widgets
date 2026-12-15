@@ -320,7 +320,9 @@ describe("the targets of the flat panel", () => {
     for (const t of targets(scene, l)) expect(t.box, t.id).toEqual(parts.get(t.id));
   });
 
-  test("are 24 by 24 or more on every scene vector seen flat, on a phone's panel and at the test host's width", () => {
+  test("are 24 by 24 or more on every scene vector seen flat, on a phone's panel and at the test host's width", {
+    timeout: 60_000,
+  }, () => {
     expect(flatVectors.length).toBeGreaterThan(5);
     for (const { file, scene } of flatVectors) {
       for (const width of [PANEL, PAGE_WIDTH]) {

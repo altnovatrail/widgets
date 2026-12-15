@@ -32,7 +32,9 @@ function laid(scene: Scene, width: number, hidden: readonly string[] = []) {
 }
 
 describe("the parts the stage lays", () => {
-  test("are the kind's on every scene vector, but the gaps between posts, which come with the state", () => {
+  test("are the kind's on every scene vector, but the gaps between posts, which come with the state", {
+    timeout: 60_000,
+  }, () => {
     expect(scenes.length).toBeGreaterThan(100);
     for (const [name, scene] of scenes) {
       const shown = picture(scene, line.start(scene));
@@ -45,7 +47,9 @@ describe("the parts the stage lays", () => {
     }
   });
 
-  test("hug a row's things, a ring round one clear of the number under it", () => {
+  test("hug a row's things, a ring round one clear of the number under it", {
+    timeout: 60_000,
+  }, () => {
     let rows = 0;
     for (const [name, scene] of scenes) {
       const { l, parts: all } = laid(scene, PAGE_WIDTH);

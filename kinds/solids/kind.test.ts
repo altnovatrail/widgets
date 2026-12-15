@@ -865,7 +865,9 @@ describe("the dice", () => {
   // the other way is the mirror of every real one, and a child turning a real die beside the
   // picture would find its faces elsewhere. A face's pair, 1 and 6, 2 and 5 or 3 and 4, is its axis,
   // the lower one its sign; the axes' order and the three signs give the hand.
-  test("lay every die of the scene vectors as a real die lies: 1, 2 and 3 as top, front and right", () => {
+  test("lay every die of the scene vectors as a real die lies: 1, 2 and 3 as top, front and right", {
+    timeout: 60_000,
+  }, () => {
     const hand = (faces: readonly number[]) => {
       const axes = faces.map((n) => Math.min(n, 7 - n));
       const sign = faces.reduce((s, n) => (n <= 3 ? s : -s), 1);

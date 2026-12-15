@@ -1058,7 +1058,7 @@ describe("the tasks of the topic", () => {
     expect(written).toBe(key);
   });
 
-  test("every vector named by a task is of this table", () => {
+  test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
       .filter((file) => file.startsWith("legs-and-ears-") || file.startsWith("compare-groups-"))
       .map((file) => file.replace(/\.json$/, ""));

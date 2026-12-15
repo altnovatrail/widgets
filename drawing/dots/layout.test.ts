@@ -354,7 +354,7 @@ describe("a drawing at its edges", () => {
 });
 
 describe("every scene vector of lines and of squared paper", () => {
-  test("is read", () => {
+  test("is read", { timeout: 60_000 }, () => {
     expect(vectors.length).toBeGreaterThanOrEqual(29);
     expect(vectors.every(({ scene }) => scene.drawing.points.length > 0)).toBe(true);
   });

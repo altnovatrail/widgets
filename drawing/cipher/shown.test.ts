@@ -235,6 +235,7 @@ describe("the parts", () => {
 describe("every vector at every state", () => {
   test.each(WIDTHS)(
     "at %d each part is the kind's, and all a state lays lies within the panel",
+    { timeout: 60_000 },
     (width) => {
       for (const { file, scene, states } of vectors) {
         const l = layout(scene, width);

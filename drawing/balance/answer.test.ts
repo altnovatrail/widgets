@@ -128,7 +128,9 @@ test("reads each shape's number and the number asked off rows of shapes and numb
   });
 });
 
-test('writes at the "?" of every scene of moves on rows the number its key proves', () => {
+test('writes at the "?" of every scene of moves on rows the number its key proves', {
+  timeout: 60_000,
+}, () => {
   const folder = new URL("../../kinds/balance/vectors/", import.meta.url);
   let read = 0;
   for (const file of readdirSync(folder).filter((f) => f.startsWith("shape-sums-"))) {

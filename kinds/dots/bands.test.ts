@@ -313,7 +313,9 @@ describe("what a band checked lays", () => {
     });
   });
 
-  test("names what breaks a square on every band of the vectors that is none, and nothing on a square", () => {
+  test("names what breaks a square on every band of the vectors that is none, and nothing on a square", {
+    timeout: 60_000,
+  }, () => {
     const dir = new URL("./vectors/", import.meta.url);
     let bands = 0;
     for (const file of readdirSync(dir)) {

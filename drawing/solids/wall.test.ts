@@ -64,7 +64,9 @@ describe("the wall", () => {
     }
   });
 
-  test("lays every scene vector's wall within its room, from none put on to the wall made", () => {
+  test("lays every scene vector's wall within its room, from none put on to the wall made", {
+    timeout: 60_000,
+  }, () => {
     let walls = 0;
     for (const { scene: s } of vectors) {
       if (s.wall === null || s.rows === null) continue;

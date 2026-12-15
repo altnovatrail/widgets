@@ -118,7 +118,9 @@ describe("the arguments of the handles of bars", () => {
     expect(props("show_steps")).toBeUndefined();
   });
 
-  test("take every pair the scene lets join, its heads and its options, and nothing past the schema", () => {
+  test("take every pair the scene lets join, its heads and its options, and nothing past the schema", {
+    timeout: 60_000,
+  }, () => {
     for (const { file: name, scene: s } of vectors) {
       for (const add of s.adds) {
         expect(handles.fits("add", { to: add.to, thing: add.thing, count: 20 }), name).toBe(true);

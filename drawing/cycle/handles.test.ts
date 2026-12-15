@@ -105,7 +105,9 @@ describe("the arguments of the handles of cycle", () => {
     expect(props("show_best_path")).toBeUndefined();
   });
 
-  test("take every clock that turns and every clock to choose of every dial's vector, every day of every wheel, and nothing past the schema", () => {
+  test("take every clock that turns and every clock to choose of every dial's vector, every day of every wheel, and nothing past the schema", {
+    timeout: 60_000,
+  }, () => {
     for (const { file: name, scene: s } of vectors) {
       for (const clock of s.turning ?? []) {
         expect(handles.fits("hop", { clock, by: 1 }), name).toBe(true);

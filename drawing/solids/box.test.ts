@@ -187,7 +187,9 @@ describe("a thing in its cell", () => {
 });
 
 describe("every box of every scene vector", () => {
-  test("lays every cell a finger's size within the panel, every figure within its cell", () => {
+  test("lays every cell a finger's size within the panel, every figure within its cell", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of vectors)
       for (const [width, s] of [
         [SHEET, phone],

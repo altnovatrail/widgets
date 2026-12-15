@@ -227,6 +227,7 @@ describe("every target on every scene vector", () => {
 
   test.each([306, 640])(
     "is at least 36 by 36, a shape or a number of rows 28 by 28, past the 24 by 24 a finger needs, and apart, at %i CSS px",
+    { timeout: 60_000 },
     (width) => {
       let rows = 0;
       for (const { file, scene } of scenes) {

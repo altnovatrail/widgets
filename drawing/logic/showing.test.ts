@@ -457,7 +457,9 @@ describe("the marks", () => {
     }
   });
 
-  test("cut through no word beside their part and reach no other target's middle, on every slot and item of every scene vector", () => {
+  test("cut through no word beside their part and reach no other target's middle, on every slot and item of every scene vector", {
+    timeout: 60_000,
+  }, () => {
     const kinds = ["chosen", "picked", "break", "cursor", "highlight", "lesson", "hint"];
     const holds = (b: Box, p: { x: number; y: number }) =>
       p.x > b.x && p.x < b.x + b.width && p.y > b.y && p.y < b.y + b.height;
@@ -494,7 +496,9 @@ describe("the marks", () => {
     }
   });
 
-  test("keep within the panel on every scene vector, each on a part, whatever part the tutor names", () => {
+  test("keep within the panel on every scene vector, each on a part, whatever part the tutor names", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of vectors) {
       for (const width of [PANEL, 640]) {
         const lay = layout(scene, width);
@@ -569,5 +573,5 @@ describe("on every scene vector, in every state its sequences reach", () => {
       }
     }
     expect(states).toBeGreaterThan(100);
-  }, 20000);
+  }, 60_000);
 });

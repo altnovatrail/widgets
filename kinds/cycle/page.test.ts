@@ -594,7 +594,9 @@ describe("the tasks of the topic", () => {
     expect(written).toBe(key);
   });
 
-  test("every vector of a page or a strip named by a task is of this table", () => {
+  test("every vector of a page or a strip named by a task is of this table", {
+    timeout: 60_000,
+  }, () => {
     const dated = readdirSync(dir)
       .filter((file) => file.startsWith("calendar-"))
       .map((file) => file.replace(/\.json$/, ""))

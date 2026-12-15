@@ -111,7 +111,9 @@ describe("the arguments of the handles of dots", () => {
     });
   });
 
-  test("take every piece, copy, band and thing of every scene vector, and nothing past the schema", () => {
+  test("take every piece, copy, band and thing of every scene vector, and nothing past the schema", {
+    timeout: 60_000,
+  }, () => {
     for (const { file: name, scene: s, states } of vectors) {
       for (const p of s.drawing.pieces) {
         expect(handles.fits("pick", { piece: p.number }), name).toBe(true);

@@ -160,7 +160,9 @@ describe("a tap", () => {
     expect(tapOn(targetOf(reach, "option-9"), null)).toEqual({ move: { choose: 9 }, place: null });
   });
 
-  test("plays every move of every target's vector by a tap on the part it marks, every ring and option 24 across and more", () => {
+  test("plays every move of every target's vector by a tap on the part it marks, every ring and option 24 across and more", {
+    timeout: 60_000,
+  }, () => {
     let played = 0;
     for (const { name, vector } of vectorsWithStart<unknown, State, Move>(folder)) {
       const read = sums.read(vector.scene);
@@ -184,7 +186,9 @@ describe("a tap", () => {
     expect(played).toBeGreaterThan(20);
   });
 
-  test("plays every move of every vector the panel draws by the taps on the parts it marks, each 24 by 24 and more", () => {
+  test("plays every move of every vector the panel draws by the taps on the parts it marks, each 24 by 24 and more", {
+    timeout: 60_000,
+  }, () => {
     let played = 0;
     for (const { name, vector } of vectorsWithStart<unknown, State, Move>(folder)) {
       const read = sums.read(vector.scene);

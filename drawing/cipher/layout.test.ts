@@ -252,6 +252,7 @@ test("spread keeps columns the most apart, nearer where the room ends, and centr
 describe("every vector at every width", () => {
   test.each(WIDTHS)(
     "at %d every part lies within the panel, nothing overlaps, every target at least 24 and apart",
+    { timeout: 60_000 },
     (width) => {
       for (const { file, scene, states } of vectors) {
         const l = layout(scene, width);

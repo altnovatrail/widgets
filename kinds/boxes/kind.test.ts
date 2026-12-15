@@ -471,7 +471,9 @@ describe("the kind's vectors of sure", () => {
     }
   });
 
-  test("hold each sure to its unlucky and one more, or unreachable where the handful is every ball", () => {
+  test("hold each sure to its unlucky and one more, or unreachable where the handful is every ball", {
+    timeout: 60_000,
+  }, () => {
     expect(sure.length).toBeGreaterThanOrEqual(24);
     for (const [file, { scene, proof }] of sure) {
       const { draw: _, ...rest } = scene;

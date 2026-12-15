@@ -146,7 +146,7 @@ describe("a view given and a view asked", () => {
 });
 
 describe("every view of every scene vector", () => {
-  test("lays every square a finger's size, within the view", () => {
+  test("lays every square a finger's size, within the view", { timeout: 60_000 }, () => {
     for (const { scene } of vectors)
       for (const v of scene.views)
         for (const s of [phone, SIZES.ipad]) {

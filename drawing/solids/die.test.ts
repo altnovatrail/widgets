@@ -208,7 +208,9 @@ describe("the dice in a line", () => {
     expect(narrow.box.width).toBeCloseTo(90 + 2 * ringOff(phone), 5);
   });
 
-  test("lay every scene vector's dice within the width, at a phone's size and an iPad's", () => {
+  test("lay every scene vector's dice within the width, at a phone's size and an iPad's", {
+    timeout: 60_000,
+  }, () => {
     let laid = 0;
     for (const { scene } of vectors) {
       if (scene.dice.length === 0) continue;

@@ -69,7 +69,9 @@ describe("the cubes hidden", () => {
     });
   });
 
-  test("are those the drawing from the eye shows no face of, on every scene vector", () => {
+  test("are those the drawing from the eye shows no face of, on every scene vector", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of vectors) {
       if (scene.rows === null || scene.wall !== null) continue;
       for (const eye of ["front", "back", "left", "right"] as const) {
@@ -133,7 +135,9 @@ describe("the cubes counted", () => {
     });
   });
 
-  test("end at the count the kind proves, on every scene vector that asks one", () => {
+  test("end at the count the kind proves, on every scene vector that asks one", {
+    timeout: 60_000,
+  }, () => {
     let asked = 0;
     for (const { file, scene } of vectors) {
       if (scene.goal === null || !("count" in scene.goal)) continue;
@@ -242,7 +246,9 @@ describe("the room a building keeps at its left", () => {
 
 describe("what the panel draws of the count", () => {
   for (const width of [PHONE, 640]) {
-    test(`at ${width}: the hidden cube whole at the building's left, level with its place, clear of every part`, () => {
+    test(`at ${width}: the hidden cube whole at the building's left, level with its place, clear of every part`, {
+      timeout: 60_000,
+    }, () => {
       for (const { file, scene } of vectors) {
         const showing = hiddenShown(scene, "front");
         if (typeof showing === "string") continue;

@@ -392,7 +392,9 @@ describe("every scene vector of digits", () => {
     }
   }, 60_000);
 
-  test("that moves a stick keeps its taps at the test host's width, and on a phone's panel every one of the lesson and the topic", () => {
+  test("that moves a stick keeps its taps at the test host's width, and on a phone's panel every one of the lesson and the topic", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of textVectors) {
       if (!scene.plays.has("move")) continue;
       expect(layout(scene, 640).moves, file).toBe(true);

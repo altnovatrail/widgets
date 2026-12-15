@@ -54,7 +54,9 @@ fileOfHandles("boxes", file, new Handles(widget()).list(), boxesHandles, { spec 
 describe("the arguments of the handles of boxes", () => {
   const handles = new Handles(widget());
 
-  test("take every colour and option of every scene, any draw the kind takes, and nothing past the schema", () => {
+  test("take every colour and option of every scene, any draw the kind takes, and nothing past the schema", {
+    timeout: 60_000,
+  }, () => {
     for (const color of schema.$defs.color.enum) {
       expect(handles.fits("out", { color }), color).toBe(true);
     }

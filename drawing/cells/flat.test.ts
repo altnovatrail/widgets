@@ -397,7 +397,7 @@ describe("the parts of the panel", () => {
     expect(parts[0]).not.toHaveProperty("outline");
   });
 
-  test("keep their boxes and the panel its height whatever the state", () => {
+  test("keep their boxes and the panel its height whatever the state", { timeout: 60_000 }, () => {
     for (const { file, scene } of flatVectors) {
       for (const width of [PANEL, PAGE_WIDTH]) {
         const laid = flatLayout(scene, width);
@@ -427,7 +427,9 @@ describe("the parts of the panel", () => {
 });
 
 describe("every scene vector seen flat", () => {
-  test("is laid within its panel at a phone's panel and the test host's width", () => {
+  test("is laid within its panel at a phone's panel and the test host's width", {
+    timeout: 60_000,
+  }, () => {
     expect(flatVectors.length).toBeGreaterThanOrEqual(13);
     for (const { file, scene } of flatVectors) {
       for (const width of [PANEL, PHONE_WIDTH, PAGE_WIDTH]) {

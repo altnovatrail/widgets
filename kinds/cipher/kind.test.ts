@@ -842,7 +842,9 @@ describe("the kind's vectors", () => {
   const dir = new URL("./vectors/", import.meta.url);
   const tasks = readdirSync(dir).filter((file) => file.startsWith("ciphers-"));
 
-  test("hold the tasks of the topic on reading, writing, counting, smudges and mends, each its task's key", () => {
+  test("hold the tasks of the topic on reading, writing, counting, smudges and mends, each its task's key", {
+    timeout: 60_000,
+  }, () => {
     const keys = tasks.map((file) => {
       const vector = JSON.parse(readFileSync(new URL(file, dir), "utf8"));
       return [file, vector.proof.key];

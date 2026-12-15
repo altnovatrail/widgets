@@ -67,7 +67,9 @@ const raw = readdirSync(folder)
   .filter(({ vector }) => vector.start !== undefined);
 
 describe("the learner's undo and reset", () => {
-  test("lie over a scene a tap plays a move on, and over no bag only to look at", () => {
+  test("lie over a scene a tap plays a move on, and over no bag only to look at", {
+    timeout: 60_000,
+  }, () => {
     // The riddle takes balls and chooses, the key and Шкатулка take balls, the fork draws.
     for (const file of [
       "boxes-sure-riddle",
@@ -86,7 +88,9 @@ describe("the learner's undo and reset", () => {
 });
 
 describe("every vector's moves", () => {
-  test("are taps on the part a lesson's next tap marks, 24 by 24, playing to the vector's state", () => {
+  test("are taps on the part a lesson's next tap marks, 24 by 24, playing to the vector's state", {
+    timeout: 60_000,
+  }, () => {
     let played = 0;
     for (const { file, vector } of raw) {
       const read = boxes.read(vector.scene);

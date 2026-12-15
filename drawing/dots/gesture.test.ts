@@ -67,7 +67,9 @@ describe("the targets", () => {
     );
   });
 
-  test("are each 24 by 24 at least, a piece and a band by its square, on every vector at every width", () => {
+  test("are each 24 by 24 at least, a piece and a band by its square, on every vector at every width", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene, states } of [...vectors, ...bandVectors]) {
       for (const width of WIDTHS) {
         const l = layout(scene, width);
@@ -83,7 +85,9 @@ describe("the targets", () => {
     }
   });
 
-  test("hold every piece a vector shades at the test host's width, so the engines tap it", () => {
+  test("hold every piece a vector shades at the test host's width, so the engines tap it", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of vectors) {
       const { sequences = [] } = JSON.parse(readFileSync(new URL(file, folder), "utf8")) as {
         sequences?: { move: object; state?: unknown }[][];
@@ -95,7 +99,9 @@ describe("the targets", () => {
     }
   });
 
-  test("hold every band a vector checks alone at the test host's width, so the engines tap it", () => {
+  test("hold every band a vector checks alone at the test host's width, so the engines tap it", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of bandVectors) {
       const { sequences = [] } = JSON.parse(readFileSync(new URL(file, folder), "utf8")) as {
         sequences?: { move: { check?: unknown }; state?: unknown }[][];

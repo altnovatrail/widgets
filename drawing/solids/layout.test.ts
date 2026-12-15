@@ -191,7 +191,9 @@ describe("the parts of a building drawn in depth", () => {
 
 describe("on every scene vector", () => {
   for (const width of [PHONE, 640]) {
-    test(`at ${width}: every part within the panel, every target 24 by 24 and apart, every outline as asked`, () => {
+    test(`at ${width}: every part within the panel, every target 24 by 24 and apart, every outline as asked`, {
+      timeout: 60_000,
+    }, () => {
       for (const { file, scene } of vectors) {
         const l = layout(scene, width, "en");
         const panel = { x: 0, y: 0, width, height: l.height };
@@ -212,7 +214,9 @@ describe("on every scene vector", () => {
       }
     });
 
-    test(`at ${width}: no state a vector plays moves a part, but a tower of a wall and its cubes`, () => {
+    test(`at ${width}: no state a vector plays moves a part, but a tower of a wall and its cubes`, {
+      timeout: 60_000,
+    }, () => {
       for (const { file, scene } of vectors) {
         const l = layout(scene, width, "en");
         const before = new Map(

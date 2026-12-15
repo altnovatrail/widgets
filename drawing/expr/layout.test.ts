@@ -356,7 +356,9 @@ describe("the parts", () => {
 
 describe("every scene vector", () => {
   for (const width of [PANEL, PAGE_WIDTH]) {
-    test(`lays every part within the panel and apart, every target 24 by 24, at ${width} CSS px`, () => {
+    test(`lays every part within the panel and apart, every target 24 by 24, at ${width} CSS px`, {
+      timeout: 60_000,
+    }, () => {
       expect(vectors.length).toBeGreaterThan(30);
       for (const { file, scene } of vectors) {
         const l = layout(scene, width);

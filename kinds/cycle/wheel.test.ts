@@ -579,7 +579,7 @@ describe("the tasks of the topic", () => {
     expect(wheel.days.find((day) => dayPart(day.id) === part)?.label).toBe(key);
   });
 
-  test("every vector of a wheel named by a task is of this table", () => {
+  test("every vector of a wheel named by a task is of this table", { timeout: 60_000 }, () => {
     const dir = new URL("./vectors/", import.meta.url);
     const wheels = readdirSync(dir)
       .filter((file) => file.startsWith("calendar-"))

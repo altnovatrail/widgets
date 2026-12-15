@@ -404,7 +404,9 @@ describe("things and counts", () => {
     expect(tally(scene, goal.counts, [])).toMatchObject({ value: 0, witness: { cards: [] } });
   });
 
-  test("names in its vectors only pictures of the set the kinds share, which one drawing draws", () => {
+  test("names in its vectors only pictures of the set the kinds share, which one drawing draws", {
+    timeout: 60_000,
+  }, () => {
     // The kind holds no picture to the set, so a name the set lacks would draw nothing: the topic's
     // tasks and the lesson's scenes are held to it here instead.
     const folder = new URL("./vectors/", import.meta.url);

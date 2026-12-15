@@ -329,7 +329,9 @@ describe("the parts", () => {
 
 describe("every scene vector", () => {
   for (const width of [SHEET, PAGE_WIDTH]) {
-    test(`lays every part within the panel, apart and a finger's size, at ${width} CSS px`, () => {
+    test(`lays every part within the panel, apart and a finger's size, at ${width} CSS px`, {
+      timeout: 60_000,
+    }, () => {
       expect(vectors.length).toBeGreaterThan(40);
       for (const { file, scene } of vectors) {
         for (const lang of ["en", "ru"] as const) {

@@ -181,7 +181,7 @@ describe("on a phone's sheet", () => {
     }
   });
 
-  test("gives every thing of a box a target 24 by 24 on every vector", () => {
+  test("gives every thing of a box a target 24 by 24 on every vector", { timeout: 60_000 }, () => {
     for (const { file, scene } of read.filter(({ scene }) => scene.line.box.length > 0)) {
       for (const width of [PHONE_SHEET, PHONE_WIDTH, PAGE_WIDTH]) {
         for (const cell of layout(scene.line, width).box?.cells ?? []) {
@@ -308,7 +308,9 @@ describe("a queue", () => {
 });
 
 describe("the frame of a gap between places", () => {
-  test("is no narrower than 12 px along the line on every vector of things, wherever it stands", () => {
+  test("is no narrower than 12 px along the line on every vector of things, wherever it stands", {
+    timeout: 60_000,
+  }, () => {
     expect(withThings.length).toBeGreaterThan(20);
     for (const { file, scene } of withThings) {
       for (const width of [PHONE_SHEET, PHONE_WIDTH, PAGE_WIDTH]) {

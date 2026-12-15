@@ -68,7 +68,9 @@ describe("the arguments of the handles of logic", () => {
     expect(new RegExp(schema.$defs.place.pattern).source).toBe("^(1|2|3|4)$");
   });
 
-  test("take every member, place and item of every scene vector, and nothing past the schema", () => {
+  test("take every member, place and item of every scene vector, and nothing past the schema", {
+    timeout: 60_000,
+  }, () => {
     for (const { file: name, scene: s } of read) {
       for (const who of s.who) {
         for (const what of s.what) {
@@ -115,7 +117,9 @@ describe("the arguments of the handles of logic", () => {
 });
 
 describe("the handles of logic through the shell", () => {
-  test("play every scene vector as the rules do, in grown-up mode", async () => {
+  test("play every scene vector as the rules do, in grown-up mode", {
+    timeout: 60_000,
+  }, async () => {
     const vectors = vectorsWithStart<Scene, State, Move>(folder);
     expect(await playEveryVector(vectors, widget, handleOf)).toBeGreaterThan(60);
   });

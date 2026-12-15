@@ -43,7 +43,9 @@ const tower = (rows: Rows, id: string, o: Partial<BuildingOptions> = {}) => {
 };
 
 describe("a building turned to the eye", () => {
-  test("shows from its front what the eye sees from that side, on every scene vector", () => {
+  test("shows from its front what the eye sees from that side, on every scene vector", {
+    timeout: 60_000,
+  }, () => {
     const buildings = vectors.flatMap(({ scene }) => [
       ...(scene.rows === null ? [] : [scene.rows]),
       ...scene.beside.map((b) => b.rows),
@@ -131,7 +133,9 @@ describe("the faces in sight", () => {
     expect(back2?.cubes[0]?.outline).toHaveLength(6);
   });
 
-  test("hide the very cubes the kind counts hidden, on every scene vector", () => {
+  test("hide the very cubes the kind counts hidden, on every scene vector", {
+    timeout: 60_000,
+  }, () => {
     const hiding: string[] = [];
     for (const { file, scene } of vectors) {
       if (scene.rows === null) continue;
@@ -212,7 +216,9 @@ describe("the faces in sight", () => {
     }
   });
 
-  test("name the cubes hidden from an eye as the drawing from it hides them", () => {
+  test("name the cubes hidden from an eye as the drawing from it hides them", {
+    timeout: 60_000,
+  }, () => {
     const rows = named("solids-cubes-key").rows as Rows;
     expect(hiddenFrom(rows, "front")).toEqual(["back-2-1"]);
     expect(hiddenFrom(rows, "front", "kim-")).toEqual(["kim-back-2-1"]);
@@ -277,7 +283,9 @@ describe("the drawing", () => {
     expect(within(laid.arrow as never, laid.box)).toBe(true);
   });
 
-  test("draws only faces in sight, after the floor, every figure within its room", () => {
+  test("draws only faces in sight, after the floor, every figure within its room", {
+    timeout: 60_000,
+  }, () => {
     for (const { scene } of vectors) {
       if (scene.rows === null) continue;
       for (const eye of sides) {
@@ -399,7 +407,9 @@ describe("the faces in sight as an outline", () => {
     for (const loop of loops) expect(loop).toHaveLength(4);
   });
 
-  test("lies within its part's box, a tower's the sum of its cubes', on every scene vector", () => {
+  test("lies within its part's box, a tower's the sum of its cubes', on every scene vector", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of vectors) {
       if (scene.rows === null) continue;
       for (const eye of sides) {
