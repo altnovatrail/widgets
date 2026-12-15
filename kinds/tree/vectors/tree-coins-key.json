@@ -1,5 +1,5 @@
 {
-  "description": "The lesson's Ключ: a boat of 8 and a purse of 5, 5, 2, 1, 1, 1, the tray of six; step 2 taps 5, 2 and 1 in any order, the state one JSON; the trays 5, 5 and 5, 1, 1, 1 the lesson names as mistakes; the numbers 2, 3, 4, 6 for the pen; the fewest coins 3.",
+  "description": "The lesson's Ключ: a boat of 8 and a purse of 5, 5, 2, 1, 1, 1, the tray of six; step 2 taps 5, 2 and 1 in any order, the state one JSON; the trays 5, 5 and 5, 1, 1, 1 the lesson names as mistakes; the numbers 2, 3, 4 and 6, which a step's tap marks and no tap of the widget chooses; the fewest coins 3.",
   "scene": {
     "coins": {
       "holders": [

@@ -65,8 +65,6 @@ const words = {
     noSign: "no sign",
     lifted: "lifted",
     digitsPanel: "Digits laid with sticks.",
-    undo: "Undo",
-    reset: "Start again",
   },
   ru: {
     piece: "Кусок",
@@ -117,8 +115,6 @@ const words = {
     noSign: "не знак",
     lifted: "поднята",
     digitsPanel: "Цифры из палочек.",
-    undo: "Отменить",
-    reset: "Заново",
   },
 } as const;
 

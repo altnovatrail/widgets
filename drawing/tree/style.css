@@ -4,12 +4,15 @@
    white with a hairline edge —; of coins, the shelf, the goods' tags, the holders' labels and Pip's
    tray with its slots; the options as pills, the one chosen ringed; the solver's showings in
    green; the marks over them — a lesson's parts and its next tap, the tutor's highlights and the
-   keys' cursor —; and the skeleton the document shows before its first frame. A thing, a name
-   tag and a coin take the shared look of a thing, a holder's frame the shared look of holders.
+   keys' cursor —; over a scene of coins the learner moves on, the undo and reset; and the skeleton
+   the document shows before its first frame. A thing, a name tag and a coin take the shared look of
+   a thing, a holder's frame the shared look of holders, the undo and reset the shared look of the
+   bar.
    The light theme and the dark one are chosen by data-theme on the root, which init and settings
    set. No font is fetched: the system's own faces serve. */
 @import "../things.css";
 @import "../holders.css";
+@import "../undo.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;

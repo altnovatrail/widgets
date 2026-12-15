@@ -1,0 +1,34 @@
+/* The look of the learner's undo and reset over a panel, shared by every kind whose panel lays
+   them, `PanelDrawing` of `drawing/panelDrawing.ts`: line's two buttons, pills on the surface with
+   a hairline edge, in a bar at the panel's top. Where the host takes every touch they are not the
+   learner's: hidden, their room kept, so that no part moves. A kind's look imports it from
+   `../undo.css` on a line of its own, and defines the ink and the surface it paints with; the
+   buttons' edge is line's, a token of its own here, in the light theme and the dark one. */
+:root {
+  --undo-edge: #dadfd6;
+}
+:root[data-theme="dark"] {
+  --undo-edge: #2d3531;
+}
+.bar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px 0;
+}
+.bar[hidden] {
+  display: none;
+}
+.bar button {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--undo-edge);
+  border-radius: 999px;
+  padding: 6px 14px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.bar[data-host-moves] button {
+  visibility: hidden;
+}

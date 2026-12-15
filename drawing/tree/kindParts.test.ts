@@ -1,7 +1,7 @@
 // The parts of a scene of tree as the kind gives them from the scene and a state, which a module's
 // gate holds a step's names to, against those the panel reports on a phone's sheet, the test host
 // and an iPad, at the start and at every state the vector's sequences reach: the same IDs in the
-// same order on every scene vector of both modes.
+// same order on every scene vector of both modes; and every part the lesson of coins taps or hints.
 import { describe, expect, test } from "vitest";
 import type { State } from "../../kinds/tree/kind.ts";
 import { parts } from "../../kinds/tree/parts.ts";
@@ -151,5 +151,31 @@ describe("the parts of the kind", () => {
     const strip = coinVectors.find(({ scene }) => (scene.coins?.strip ?? []).length > 0);
     const value = strip?.scene.coins?.strip?.[0];
     expect(ids(parts(strip?.scene ?? key))).toContain(`strip-${value}`);
+  });
+
+  test("name every part the lesson of coins taps or hints: the tags, the coins, the hand, the tray and the numbers", () => {
+    const lesson = (file: string, state: State = {}) => ids(parts(namedCoins(file), [], state));
+    expect(lesson("tree-coins-riddle")).toEqual([
+      "good-car",
+      "tag-car",
+      "holder-hand",
+      "hand.1",
+      "hand.2",
+      "hand.3",
+      "hand.4",
+      "option-2",
+      "option-3",
+      "option-4",
+    ]);
+    expect(lesson("tree-coins-box")).toEqual(lesson("tree-coins-riddle"));
+    // The fork's number, its coin of 2 in the tray by the view: a scene of coins keeps its parts
+    // at every state, the tray and the numbers among them.
+    const fork = lesson("tree-coins-fork", { taken: { hand: [2] } });
+    for (const id of ["hand.1", "tray", "option-2", "option-3", "option-4"]) {
+      expect(fork, id).toContain(id);
+    }
+    expect(lesson("tree-coins-key")).toEqual(
+      expect.arrayContaining(["tag-boat", "tray", "purse.1", "purse.6", "option-6"]),
+    );
   });
 });

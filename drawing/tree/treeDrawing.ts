@@ -9,7 +9,8 @@
 // solver's showings, the counting on in badges, a payment faded in the tray, the hidden coins'
 // value and the ways to pay in rows under the options, for which the panel grows at its foot. In
 // both, the marks over them — a lesson's parts and its next tap, the tutor's highlights, a run of
-// neighbouring nodes one outline, and the keys' cursor —; and the learner's taps and keys as moves.
+// neighbouring nodes one outline, and the keys' cursor —; and the learner's taps and keys as moves;
+// over a scene of coins the learner moves on, the learner's undo and reset, PanelDrawing's.
 // A fork's option lays the tree anew in its order, every node where it stays in it. What lies
 // where, what a state and a showing lay and what a touch means are worked out in modes.ts and the
 // modules it names, showings.ts, gesture.ts and marks.ts; the document, its touch, keys, camera,
@@ -22,7 +23,7 @@ import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { coinsShownLaid, coinsShownSaid } from "./coinsShowings.js";
 import { reachOf, type Target, tapSaid } from "./gesture.js";
 import { outlined, panelMarks } from "./marks.js";
-import { figuresAt, isCoins, laidFor, partsAt, type TreeLayout } from "./modes.js";
+import { figuresAt, isCoins, laidFor, partsAt, type TreeLayout, undoes } from "./modes.js";
 import { joined, markBoxes, type Showing, shownLaid, shownSaid } from "./showings.js";
 import { said } from "./text.js";
 
@@ -39,6 +40,10 @@ export class TreeDrawing extends ShowingPanelDrawing<
 > {
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "tree", joined);
+  }
+
+  protected override undoes(scene: Scene): boolean {
+    return undoes(scene);
   }
 
   // The tree is laid in the order the state holds: a fork's grow-all may lay it in the other. Coins

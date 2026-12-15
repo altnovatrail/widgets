@@ -4,12 +4,13 @@
 // once the keys lead, with Enter, Escape and the undo's chord, the part the learner chose for the
 // next tap and what lets it go, the camera framing the parts named, the parts on the screen, the
 // size asked of the host and the word owed to the shell once the parts stand, the line under the
-// panel that says why the rules refused a tap, and a motion's frames. A kind extends it with what
-// is its own — its layout, its parts, what a tap on a part means, what it lays — and copies none of
-// this. A change is laid at once, but where a kind times a motion for it: the panel then lays a
-// frame at a time, the parts reported where they stand once it ends, and tells the shell at its
-// end. A kind whose handles lay showings it reads off its scene extends the panel that keeps them
-// by the version they were made at.
+// panel that says why the rules refused a tap, the learner's undo and reset over a scene the kind
+// lays them over, and a motion's frames. A kind extends it with what is its own — its layout, its
+// parts, what a tap on a part means, what it lays — and copies none of this. A change is laid at
+// once, but where a kind times a motion for it: the panel then lays a frame at a time, the parts
+// reported where they stand once it ends, and tells the shell at its end. A kind whose handles lay
+// showings it reads off its scene extends the panel that keeps them by the version they were made
+// at.
 import type { Json } from "../cores/kind.js";
 import type { Size as Wanted } from "../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../shell/widget.js";
@@ -28,7 +29,7 @@ import type { SceneShowings } from "./handles.js";
 import { keyLetter } from "./keys.js";
 import { LABEL } from "./line/layout.js";
 import { attributes, type Drawn } from "./line/shapes.js";
-import { type Language, language } from "./line/text.js";
+import { type Language, language, text } from "./line/text.js";
 import { placed } from "./line/thing.js";
 import {
   type Aimed,
@@ -175,6 +176,12 @@ export abstract class PanelDrawing<
   #asked = -1;
   /** The line under the panel that says why the rules refused a tap, where the scene may refuse one. */
   #bar?: HTMLElement;
+  /** The learner's undo and reset over the panel, once a scene the kind lays them over came. */
+  #undo?: {
+    readonly element: HTMLElement;
+    readonly undo: HTMLButtonElement;
+    readonly reset: HTMLButtonElement;
+  };
   /** The motion the panel plays: when it began on the page's clock, and how long it lasts. */
   #motion?: { readonly began: number; readonly ms: number };
   /** The frame asked for next, by the engine's frames and by a timer, whichever comes first. */
@@ -244,9 +251,12 @@ export abstract class PanelDrawing<
     // Nothing, for a kind whose part chosen outlives a touch that is no tap.
   }
 
-  /** What a kind lays over the panel, before its drawing. */
-  protected above(): readonly HTMLElement[] {
-    return [];
+  /**
+   * Whether the panel lays the learner's undo and reset over a scene, by the scene alone, so that
+   * the bar neither comes nor goes with the width; none, for a kind that lays none.
+   */
+  protected undoes(_scene: Scene): boolean {
+    return false;
   }
 
   /** What a kind lays under the panel, after the line a screen reader hears. */
@@ -286,7 +296,7 @@ export abstract class PanelDrawing<
     const status = doc.createElement("p");
     status.className = "status";
     status.setAttribute("aria-live", "polite");
-    root.append(...this.above(), svg, status, ...this.below());
+    root.append(svg, status, ...this.below());
     doc.body.replaceChildren(root);
     this.#root = root;
     this.#svg = svg;
@@ -558,6 +568,7 @@ export abstract class PanelDrawing<
       this.#root?.append(this.#bar);
     }
     if (this.#bar !== undefined) this.#bar.hidden = !refuses;
+    this.#layUndo(view.scene, svg);
     svg.setAttribute("role", taps ? "application" : "img");
     svg.setAttribute("aria-label", taps ? `${laid.label} ${laid.keys}` : laid.label);
     svg.setAttribute("width", String(l.width));
@@ -570,6 +581,42 @@ export abstract class PanelDrawing<
       this.owed = false;
       this.surface.settled();
     }
+  }
+
+  /**
+   * The learner's undo and reset over a scene the kind lays them over, line's buttons and words,
+   * made the first time one comes and hidden over any other. Where the host takes every touch they
+   * are hidden, their room kept, so that the panel stands where it stood when the moves become the
+   * learner's.
+   */
+  #layUndo(scene: Scene, svg: SVGSVGElement): void {
+    const undoes = this.undoes(scene);
+    if (undoes && this.#undo === undefined) {
+      const element = this.doc.createElement("div");
+      element.className = "bar";
+      const button = (name: string, act: () => void) => {
+        const b = this.doc.createElement("button");
+        b.type = "button";
+        b.className = name;
+        b.addEventListener("click", () => {
+          this.refuse("");
+          act();
+        });
+        return b;
+      };
+      const undo = button("undo", () => this.surface.undo());
+      const reset = button("reset", () => this.surface.reset());
+      element.append(undo, reset);
+      svg.before(element);
+      this.#undo = { element, undo, reset };
+    }
+    const bar = this.#undo;
+    if (bar === undefined) return;
+    bar.element.hidden = !undoes;
+    bar.element.toggleAttribute("data-host-moves", !this.#learnerMoves);
+    const words = text(this.lang);
+    if (bar.undo.textContent !== words.undo) bar.undo.textContent = words.undo;
+    if (bar.reset.textContent !== words.reset) bar.reset.textContent = words.reset;
   }
 
   /** An SVG element of a class, none where the class is empty, with its attributes. */

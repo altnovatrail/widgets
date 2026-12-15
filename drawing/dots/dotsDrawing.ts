@@ -7,7 +7,7 @@
 // and their ghosts, and the answer framed or ringed; the marks over them — the number
 // chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
 // learner's taps and keys as moves; over a text whose sticks move, the learner's undo and reset,
-// bar.ts; and, under the panel, the line that says why the rules refused a tap. The stick lifted
+// PanelDrawing's; and, under the panel, the line that says why the rules refused a tap. The stick lifted
 // is the part the learner chose for the next tap, which PanelDrawing keeps and lets go. What lies
 // where and what a touch means is worked out in layout.ts, lattice.ts, sticks.ts, symbols.ts, copies.ts,
 // checked.ts, showing.ts, shown.ts, gesture.ts and marks.ts; the document, its touch, keys, camera
@@ -16,17 +16,17 @@
 // line starts another under it, the figures shown lie under all, and the panel asks the height it
 // then takes.
 import type { Move, Scene, State } from "../../kinds/dots/kind.js";
-import type { Settings, Surface, View } from "../../shell/widget.js";
+import type { Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
-import { type Bar, bar } from "./bar.js";
 import { copiesLaid } from "./copies.js";
 import { holds, type Target, tapSaid, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
 import { markFigures, panelMarks } from "./marks.js";
 import { heldOf, shownParts, sized, stateLaid } from "./showing.js";
 import { joined, type Showing, type ShownLaid, shownLaid } from "./shown.js";
+import { undoes } from "./symbols.js";
 import { refusal, said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
@@ -46,31 +46,12 @@ export class DotsDrawing extends ShowingPanelDrawing<
   string,
   Showing
 > {
-  /** The learner's undo and reset over a text whose sticks move. */
-  #bar?: Bar;
-
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "dots", joined);
   }
 
-  protected override above(): readonly HTMLElement[] {
-    this.#bar = bar(this.doc, {
-      undo: () => {
-        this.refuse("");
-        this.surface.undo();
-      },
-      reset: () => {
-        this.refuse("");
-        this.surface.reset();
-      },
-    });
-    return [this.#bar.element];
-  }
-
-  override settings(settings: Settings): void {
-    super.settings(settings);
-    this.#bar?.words(this.lang);
-    this.#bar?.moves(settings.learnerMoves);
+  protected override undoes(scene: Scene): boolean {
+    return undoes(scene);
   }
 
   // The copies refuse a tap, and so does a place a stick is laid on already, where a tap lays one:
@@ -123,7 +104,6 @@ export class DotsDrawing extends ShowingPanelDrawing<
     if (view !== undefined && this.layout !== undefined) {
       this.layout = sized(this.layout, view.scene, view.state, this.showing(view));
     }
-    if (view !== undefined) this.#bar?.over(view.scene);
     super.lay();
   }
 

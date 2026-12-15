@@ -1,6 +1,7 @@
 // The panel of tree in either of its modes, with no DOM: a scene of ways is laid by layout.ts and
 // what a state lays over it by shown.ts, a scene of coins by coinsLayout.ts and coinsShown.ts. The
-// panel's document asks this module alone which, so the two modes never meet in one layout.
+// panel's document asks this module alone which, so the two modes never meet in one layout, and
+// over which scenes it lays the learner's undo and reset.
 
 import { orderOf, type Scene, type State } from "../../kinds/tree/kind.js";
 import type { Stamp } from "../cells/flatThings.js";
@@ -41,3 +42,12 @@ export const figuresAt = (
   state: State,
 ): { figures: Drawn[]; stamps: Stamp[] } =>
   isCoins(l) ? coinsShownFigures(l, scene, state) : shownFigures(l, scene, state);
+
+/**
+ * Whether the panel lays the learner's undo and reset over a scene: one of coins on which the
+ * learner moves — takes, guesses or chooses —, by the scene alone, so that the bar neither comes
+ * nor goes with the width. A coin taken comes back by no move, and a finger has no key chord. A
+ * scene of ways, and one of coins that plays nothing, takes none.
+ */
+export const undoes = (scene: Pick<Scene, "coins" | "take" | "guess" | "choose">): boolean =>
+  scene.coins !== null && (scene.take || scene.guess || scene.choose);
