@@ -120,6 +120,24 @@ bundleInEngines("line", (on) => {
     },
   );
 
+  test("lays the keys' cursor once a key moves it, and takes it away at a tap", slow, async () => {
+    await open(named("patterns-key-notebook.json").scene);
+    const frame = await widgetFrame(tab);
+    const stage = frame.locator(".stage svg");
+    const cursor = stage.locator(".cursor");
+    await stage.focus();
+    await tab.keyboard.press("ArrowRight");
+    await expect.poll(() => cursor.count()).toBe(1);
+    // The stage keeps the keys' focus through a press, and the tap takes the cursor away.
+    await click(tab, (await parts()).get("9"));
+    expect(await status()).toBe("Place 9: ?. Now tap a thing of Pip's box.");
+    await expect.poll(() => cursor.count()).toBe(0);
+    await stage.focus();
+    await tab.keyboard.press("ArrowRight");
+    expect(await status()).toBe("Place 10: empty");
+    await expect.poll(() => cursor.count()).toBe(1);
+  });
+
   test(
     "fills by touch and keys: a place, then a thing of Pip's box; the box alone says to tap a place first",
     slow,

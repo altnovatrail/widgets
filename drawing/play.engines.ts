@@ -439,11 +439,36 @@ export function choosing(on: OnHost, c: Chooses): void {
 }
 
 /**
- * The test of a panel of one SVG, in each engine of `bundleInEngines`: a press taps the part only
+ * The tests of a panel of one SVG, in each engine of `bundleInEngines`: a press taps the part only
  * where it is the main button's, and not once its own pointer's cancel or its leaving the panel
- * ended it; another finger's cancel keeps it.
+ * ended it; another finger's cancel keeps it; the keys' cursor shows once a key moves it, never
+ * after a tap.
  */
 export function pressing(on: OnHost, c: Presses): void {
+  test("lays the keys' cursor once a key moves it, and takes it away at a tap", {
+    timeout: 60_000,
+  }, async () => {
+    await on.open(c.scene);
+    const frame = await widgetFrame(on.tab);
+    const panel = frame.locator(`main.${c.panel} > svg`);
+    const cursor = panel.locator(".mark.cursor");
+    const focused = () => panel.evaluate((svg) => svg === svg.ownerDocument.activeElement);
+    // A tap focuses the panel in an engine that focuses at a click, and lays no cursor.
+    await click(on.tab, (await on.parts()).get(c.part));
+    await quiet(on.tab);
+    if (on.engine === "chromium") expect(await focused()).toBe(true);
+    expect(await cursor.count()).toBe(0);
+    await panel.focus();
+    await on.tab.keyboard.press("Home");
+    await expect.poll(() => cursor.count()).toBe(1);
+    // A tap where the cursor shows takes it away; the next key brings it back.
+    await click(on.tab, (await on.parts()).get(c.part));
+    await expect.poll(() => cursor.count()).toBe(0);
+    await panel.focus();
+    await on.tab.keyboard.press("End");
+    await expect.poll(() => cursor.count()).toBe(1);
+  });
+
   test("takes a press of the main button alone, ends it at its own pointer's cancel and as it leaves the panel, and keeps it at another finger's cancel", {
     timeout: 60_000,
   }, async () => {

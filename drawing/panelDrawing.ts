@@ -1,15 +1,15 @@
 // The drawing every kind that lays its panel as one SVG shares, in the widget's document: the
 // panel's element and the line a screen reader hears, a press of the main button as a tap on the
-// part it began and ended on, which stands the keys' cursor there, the keys' cursor with Enter,
-// Escape and the undo's chord, the part the learner chose for the next tap and what lets it go,
-// the camera framing the parts named, the parts on the screen, the size asked of the host and the
-// word owed to the shell once the parts stand, the line under the panel that says why the rules
-// refused a tap, and a motion's frames. A kind extends it with what is its own — its layout, its
-// parts, what a tap on a part means, what it lays — and copies none of this. A change is laid at
-// once, but where a kind times a motion for it: the panel then lays a frame at a time, the parts
-// reported where they stand once it ends, and tells the shell at its end. A kind whose handles lay
-// showings it reads off its scene extends the panel that keeps them by the version they were made
-// at.
+// part it began and ended on, which moves the keys' cursor there unseen, the keys' cursor, shown
+// once the keys lead, with Enter, Escape and the undo's chord, the part the learner chose for the
+// next tap and what lets it go, the camera framing the parts named, the parts on the screen, the
+// size asked of the host and the word owed to the shell once the parts stand, the line under the
+// panel that says why the rules refused a tap, and a motion's frames. A kind extends it with what
+// is its own — its layout, its parts, what a tap on a part means, what it lays — and copies none of
+// this. A change is laid at once, but where a kind times a motion for it: the panel then lays a
+// frame at a time, the parts reported where they stand once it ends, and tells the shell at its
+// end. A kind whose handles lay showings it reads off its scene extends the panel that keeps them
+// by the version they were made at.
 import type { Json } from "../cores/kind.js";
 import type { Size as Wanted } from "../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../shell/widget.js";
@@ -80,6 +80,56 @@ export function squeeze(svg: SVGSVGElement): void {
   }
 }
 
+// An engine with no `:focus-visible` throws at the selector: its focus counts as a press's.
+function focusVisible(element: Element): boolean {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether a panel's keys' cursor shows: while the panel holds the keys' focus, once the keys
+ * brought the focus there, moved the cursor or acted at it, never after a press. A tap already
+ * shows what it did, and the cursor's frame left on the part tapped would be taken for a mark a
+ * lesson lays there; the cursor still goes where a tap landed, so the next key starts from it.
+ * Made before the element's own listeners of its focus, so that they lay what it says; a press
+ * lays anew by `lay` where the cursor showed, as a touch that is no tap may lay nothing. A press
+ * that taps nothing by any rule — another button's, another finger's — leaves it.
+ */
+export class KeysCursor {
+  readonly #element: Element;
+  #keyed = false;
+
+  constructor(element: Element, lay: () => void) {
+    this.#element = element;
+    element.addEventListener("pointerdown", (event) => {
+      if (!(event instanceof PointerEvent) || !event.isPrimary || event.button !== 0) return;
+      const shown = this.shown;
+      this.#keyed = false;
+      if (shown) lay();
+    });
+    // A press focuses after it went down, a finger's only after it lifted: the engine tells the
+    // focus the keys brought from one a press or a script after a press brought.
+    element.addEventListener("focus", () => {
+      this.#keyed = focusVisible(element);
+    });
+  }
+
+  /** Whether the cursor shows now. */
+  get shown(): boolean {
+    return this.#keyed && this.#element.ownerDocument.activeElement === this.#element;
+  }
+
+  /** A key moved the cursor or acted at it: says whether the cursor was hidden until now. */
+  keyed(): boolean {
+    const was = this.#keyed;
+    this.#keyed = true;
+    return !was;
+  }
+}
+
 export abstract class PanelDrawing<
   Scene,
   State extends Json,
@@ -106,6 +156,7 @@ export abstract class PanelDrawing<
   /** The parts the camera frames, so a new width frames them again on its layout. */
   #cameraParts: readonly string[] = [];
   #focus = 0;
+  #cursor?: KeysCursor;
   /**
    * What the learner chose for the next tap to act on, the kind's own; none while undefined. A tap,
    * Escape, a new scene or state and a lesson's step let it go.
@@ -224,6 +275,7 @@ export abstract class PanelDrawing<
     const svg = doc.createElementNS(SVG, "svg");
     svg.setAttribute("tabindex", "0");
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    this.#cursor = new KeysCursor(svg, () => this.lay());
     const status = doc.createElement("p");
     status.className = "status";
     status.setAttribute("aria-live", "polite");
@@ -481,7 +533,7 @@ export abstract class PanelDrawing<
     const taps = reach.length > 0;
     // A move may take a target away, as a copy let go does: the cursor stays on the last one left.
     this.#focus = Math.max(0, Math.min(this.#focus, reach.length - 1));
-    const cursor = this.doc.activeElement === svg && taps ? reach[this.#focus]?.id : undefined;
+    const cursor = this.#cursor?.shown === true && taps ? reach[this.#focus]?.id : undefined;
     const laid = this.draw(view, l, cursor);
     const refuses = this.refuses(view.scene);
     if (refuses && this.#bar === undefined) {
@@ -650,7 +702,7 @@ export abstract class PanelDrawing<
     this.#press = { id: event.pointerId, at: this.#point(event, l), on: l };
   }
 
-  // The keys' cursor goes where a tap landed, and stays where a touch was none.
+  // The keys' cursor goes where a tap landed, unseen until a key, and stays where a touch was none.
   #up(event: PointerEvent): void {
     const press = this.#press;
     const l = this.layout;
@@ -684,12 +736,15 @@ export abstract class PanelDrawing<
     const to = cursorStep(reach.length, this.#focus, event.key);
     if (to !== undefined) {
       event.preventDefault();
+      this.#cursor?.keyed();
       this.#focus = to;
       const id = reach[to]?.id;
       this.say(cursorSaid(this.shown(view, l).find((p) => p.id === id)));
       this.lay();
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
+      // Enter after a tap shows the cursor where it acts, whether or not the kind lays anew.
+      if (this.#cursor?.keyed() === true) this.lay();
       const target = reach[this.#focus];
       if (!event.repeat && target !== undefined) this.entered(view, l, target);
     } else if (event.key === "Escape" && this.letGo()) {

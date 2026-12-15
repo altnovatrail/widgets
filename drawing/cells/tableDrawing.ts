@@ -17,6 +17,7 @@ import type {
   View,
 } from "../../shell/widget.js";
 import { keyLetter } from "../keys.js";
+import { KeysCursor } from "../panelDrawing.js";
 import { type Bar, bar } from "./bar.js";
 import {
   arrow,
@@ -83,6 +84,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
   #tutor?: Tutor & { readonly version: number; readonly shows: Set<Shown> };
   #names = false;
   #focus = 0;
+  #cursor?: KeysCursor;
   /** Shift was held with the key that last pressed a tab's button. */
   #shift = false;
   readonly #layer = layerKeeper();
@@ -125,6 +127,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
     const canvas = doc.createElement("canvas");
     canvas.setAttribute("role", "application");
     canvas.tabIndex = 0;
+    this.#cursor = new KeysCursor(canvas, () => this.#draw());
     const tabs = doc.createElement("div");
     tabs.className = "tabs";
     stage.append(canvas, tabs);
@@ -429,9 +432,9 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
     if (play === undefined || canvas === undefined) return;
     const view = this.#view as View<Scene, State, Move>;
     const shown = play.picture;
-    const focused = this.#doc.activeElement === canvas;
-    const cursor = focused ? shown.places[this.#focus]?.name : undefined;
-    play.cursor = focused ? this.#focus : undefined;
+    const keyed = this.#cursor?.shown === true;
+    const cursor = keyed ? shown.places[this.#focus]?.name : undefined;
+    play.cursor = keyed ? this.#focus : undefined;
     const marks = sheetMarks(shown, view.lesson, this.#tutor, this.#highlights, cursor);
     play.lighting = lightingOf((token) => this.#tone(token));
     const frame = play.draw(performance.now(), marks, this.#names);
@@ -597,6 +600,11 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
     const turned = bare
       ? figureKey(shown, this.#focus, keyLetter(event.key, event.code))
       : undefined;
+    // A key that moves the cursor or acts at its cell shows it in the frame each draws anew.
+    const enter = event.key === "Enter" || event.key === " ";
+    if (turned !== undefined || cut !== undefined || to !== undefined || enter) {
+      this.#cursor?.keyed();
+    }
     if (turned !== undefined) {
       event.preventDefault();
       // The cursor goes with its cell, which stays under the figure.
@@ -620,7 +628,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
       this.#focus = to;
       this.#say(placeLabel(shown.places[this.#focus] as Place, shown, this.#lang), true);
       this.#draw();
-    } else if (event.key === "Enter" || event.key === " ") {
+    } else if (enter) {
       event.preventDefault();
       // Shift alone makes it the tap that only figures take, where the scene lays them, else the
       // one only the rectangle takes, where it draws one; held down, it would lay the one cell it

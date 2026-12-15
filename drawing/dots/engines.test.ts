@@ -140,9 +140,9 @@ bundleInEngines("dots", (on) => {
       await tapOn("piece-2");
       expect(await stateAt(1)).toEqual({ picked: [2], kept: [] });
       await frame.locator("path.shaded").waitFor();
-      // The panel the click focused shows its own cursor, and no outline of the engine's.
+      // The panel the click focused shows no outline of the engine's, and no keys' cursor.
       expect(await focusOutline(tab)).toBe("none");
-      expect(await frame.locator(".mark.cursor").count()).toBe(1);
+      expect(await frame.locator(".mark.cursor").count()).toBe(0);
       await tapOn("copy-new");
       expect(await stateAt(2)).toEqual({ picked: [], kept: [[2]] });
       expect(await status()).toBe("Copies, kept: 1");
