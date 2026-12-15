@@ -15,7 +15,7 @@ import {
   takeName,
 } from "../../cores/registry.js";
 import { maxIdLength } from "../line/things.js";
-import type { Beside, Goal, Operation, Registry } from "./operation.js";
+import type { Beside, Goal, Operation, Registry, ShownOption } from "./operation.js";
 import {
   chosenOption,
   isOptionId,
@@ -49,6 +49,33 @@ export interface Scene {
   readonly goal: { readonly goal: Goal; readonly options: unknown } | null;
   /** The task's options, where the scene has them. */
   readonly options?: Options;
+}
+
+/** The ID of the option a goal as read names, or undefined where it names none. */
+const namedOption = (goal: NonNullable<Scene["goal"]>): string | undefined =>
+  goal.goal.names?.(goal.options);
+
+/** Why a goal that reads pictures cannot compare an option's sheet, where it cannot. */
+function refusedSheet(
+  sheet: Sheet,
+  goal: NonNullable<Scene["goal"]>,
+  shown: Sheet | undefined,
+): { readonly refused: string } | undefined {
+  const seen = shown === undefined ? undefined : goal.goal.fitsSheet?.(sheet, goal.options, shown);
+  return seen !== undefined && "refused" in seen ? seen : undefined;
+}
+
+/** Whether a goal that reads pictures, as read, fits an option's sheet. */
+function showsAs(
+  sheet: Sheet | undefined,
+  goal: NonNullable<Scene["goal"]>,
+  shown: Sheet | undefined,
+): boolean {
+  const seen =
+    sheet === undefined || shown === undefined
+      ? undefined
+      : goal.goal.fitsSheet?.(sheet, goal.options, shown);
+  return seen !== undefined && "fits" in seen && seen.fits;
 }
 
 /** The operations a map of a scene names, read: see readOperations. */
@@ -382,7 +409,11 @@ export function cellsKind(
   const answer = (
     goalValue: unknown,
     read: readonly ReadOption[],
-    readWith: (allows: ReadonlyMap<string, unknown>, errors: SceneError[]) => Scene["goal"],
+    readWith: (
+      allows: ReadonlyMap<string, unknown>,
+      errors: SceneError[],
+      shown?: ShownOption,
+    ) => Scene["goal"],
     sheet: Sheet | undefined,
     errors: SceneError[],
   ): { goal: Scene["goal"]; options?: Options } => {
@@ -446,7 +477,11 @@ export function cellsKind(
         return {
           id: option.id,
           at: option.at,
-          goal: readWith(option.allows, errs),
+          goal: readWith(
+            option.allows,
+            errs,
+            option.sheet === undefined ? undefined : { id: option.id, sheet: option.sheet },
+          ),
           errs,
           shown: option.sheet,
         };
@@ -480,8 +515,9 @@ export function cellsKind(
       const fits =
         sheet === undefined || goal === null
           ? undefined
-          : goal.goal.names !== undefined
-            ? { fits: goal.goal.names(goal.options) === id, witness: {} }
+          : namedOption(goal) !== undefined
+            ? // A goal that names an option still refuses a picture it cannot compare.
+              (refusedSheet(sheet, goal, shown) ?? { fits: namedOption(goal) === id, witness: {} })
             : among !== undefined
               ? among[i]
               : shown === undefined
@@ -494,12 +530,17 @@ export function cellsKind(
       return goal === null || fits === undefined ? [] : [{ id, goal, ...fits }];
     });
     if (told.length < read.length) return { goal: null };
-    const fitting = told.filter((option) => option.fits);
+    // A goal that names an option whose picture another option shows too has no one answer.
+    const [byName] = told.filter((option) => option.fits);
+    const fitting =
+      byName !== undefined && namedOption(byName.goal) !== undefined
+        ? told.filter((option) => option.fits || showsAs(sheet, byName.goal, sheets.get(option.id)))
+        : told.filter((option) => option.fits);
     const [first] = fitting;
-    const naming = told[0]?.goal.goal;
-    if (first === undefined && naming?.names !== undefined) {
+    const naming = told[0]?.goal;
+    if (first === undefined && naming !== undefined && namedOption(naming) !== undefined) {
       errors.push({
-        path: pointer(pointer("/goal", naming.name), "option"),
+        path: pointer(pointer("/goal", naming.goal.name), "option"),
         message: "no option of the scene has this ID",
       });
       return { goal: null };
@@ -562,14 +603,18 @@ export function cellsKind(
         });
       }
       const own = readOperations(o.operations, "/operations", sheet, errors, flat);
-      const readGoalWith = (allows: ReadonlyMap<string, unknown>, errs: SceneError[]) =>
+      const readGoalWith = (
+        allows: ReadonlyMap<string, unknown>,
+        errs: SceneError[],
+        shown?: ShownOption,
+      ) =>
         readGoal(
           o.goal,
           goals,
           errs,
           sheet === undefined
             ? undefined
-            : (found: Goal, v, p, e) => found.read(v, sheet, p, e, allows),
+            : (found: Goal, v, p, e) => found.read(v, sheet, p, e, allows, shown),
         );
 
       let goal: Scene["goal"] = null;
@@ -595,7 +640,7 @@ export function cellsKind(
         }
         // A goal that names an option is met by the scene's own state, which holds the scene's own
         // operations alone: read with them too, it refuses a scene that only its options let read.
-        if (goal?.goal.names !== undefined) {
+        if (goal != null && namedOption(goal) !== undefined) {
           const ownErrors: SceneError[] = [];
           readGoalWith(own.allows, ownErrors);
           errors.push(
@@ -721,7 +766,7 @@ export function cellsKind(
     // Beside options, a state meets the goal where the option that leads to it is chosen; a goal
     // that names an option is met by the state itself, as the option's operations leave the sheet.
     meets: (scene: Scene, state: State) =>
-      scene.options === undefined || scene.goal?.goal.names !== undefined
+      scene.options === undefined || (scene.goal != null && namedOption(scene.goal) !== undefined)
         ? (scene.goal?.goal.meets(scene.sheet, scene.goal.options, state) ?? false)
         : scene.options.answer !== undefined &&
           chosenOption(scene.options, state) === scene.options.answer.id,

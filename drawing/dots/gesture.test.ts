@@ -10,11 +10,19 @@ import { hit, movedParts, type Target, tap, tapSaid, targets } from "./gesture.t
 import { layout } from "./layout.ts";
 import { heldOf, shownParts, stateLaid } from "./showing.ts";
 import { refusal } from "./text.ts";
-import { bandsNamed, bandVectors, named, PANEL, vectors, WIDTHS } from "./vectors.fixture.ts";
+import {
+  bandsNamed,
+  bandVectors,
+  keyChoosing,
+  named,
+  PANEL,
+  vectors,
+  WIDTHS,
+} from "./vectors.fixture.ts";
 
 const folder = new URL("../../kinds/dots/vectors/", import.meta.url);
 
-const key = named("dots-lesson-key-copies");
+const key = keyChoosing;
 const targetsAt = (state: State, width = PANEL) => {
   const l = layout(key, width);
   return targets(key, l, stateLaid(l, heldOf(key, state)).copies);

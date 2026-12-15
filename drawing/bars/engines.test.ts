@@ -1,13 +1,14 @@
-// The bundle of bars in Chromium, WebKit and Firefox, opened by the test host as the platform's host
-// opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
+// The bundle of bars in Chromium, WebKit and Firefox, opened by the test host as the platform's
+// host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
 // run —, played by touch on the parts the widget reports: every target a finger's size; step 4 of
-// the lesson's key by taps to the brief's state, the bar filled in the groups' tints with its counts
-// in steps and nothing of the key's moved, a duck too many past the end; a refusal said under the
-// panel; an option chosen and let go; the presses the panel takes, the keys, the tutor's camera and
-// highlights, the settings, the brief's sizes on a phone's panel; in rows, step 4 of the key of
-// compare-groups by taps, the fork's tries by taps and keys — a thing chosen, let go and moved —,
-// and the brief's sizes on a phone; and the bar filling a cell at a time by Playwright's clock. The
-// scene vectors themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every
+// the lesson's key by taps to the brief's state, the bar filled in the groups' tints with its
+// counts in steps and nothing of the key's moved, a duck too many past the end and taken back by a
+// tap, the button's most; a refusal said under the panel; an option chosen and let go; the presses
+// the panel takes, the keys, the tutor's camera and highlights, the settings, the brief's sizes on
+// a phone's panel; in rows, step 4 of the key of compare-groups by taps, the fork's tries by taps
+// and keys — a thing chosen, let go and moved —, and the brief's sizes on a phone; and the bar
+// filling a cell at a time by Playwright's clock. The scene vectors themselves are played by the
+// files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every
 // message the widget sends is held to the protocol by the test host. The engines are those the
 // environment's ENGINES names, all three without it.
 
@@ -128,36 +129,42 @@ bundleInEngines("bars", (on) => {
       const laid = (id: string) => /^([0-9]+|option-.*|yard|fence|whole|[0-9]+-[0-9]+)$/.test(id);
       const before = boxesOf(await parts(), laid);
       await open(notebook());
-      for (let i = 1; i <= 5; i++) await tapOn("add-fence-duck");
-      expect(await stateAt(5)).toEqual({
-        counts: { yard: { dog: 1 }, fence: { duck: 5 } },
+      const ducks = (duck: number) => ({
+        counts: { yard: { dog: 1 }, fence: { duck } },
         chosen: null,
       });
+      for (let i = 1; i <= 3; i++) await tapOn("add-fence-duck");
+      expect(await stateAt(3)).toEqual(ducks(3));
       await settled(tab);
       const f = await frame();
-      expect(await f.locator("text.step").allTextContents()).toEqual(["2", "4", "6", "8", "10"]);
+      expect(await f.locator("text.step").allTextContents()).toEqual(["2", "4", "6"]);
       expect(await f.locator("rect.tint-1").count()).toBe(4);
-      expect(await f.locator("rect.tint-2").count()).toBe(10);
-      expect(await status()).toBe("Fence, things: 5. Filled: 14 of 14.");
+      expect(await f.locator("rect.tint-2").count()).toBe(6);
+      expect(await status()).toBe("Fence, things: 3. Filled: 10 of 10.");
       expect(boxesOf(await parts(), laid)).toEqual(before);
-      // A sixth duck runs past the bar's end, dashed, and moves nothing; the undo takes it back.
+      // A fourth duck runs past the bar's end, dashed, and moves nothing; a tap on a duck takes
+      // the last added back.
       await tapOn("add-fence-duck");
-      expect(await stateAt(6)).toEqual({
-        counts: { yard: { dog: 1 }, fence: { duck: 6 } },
-        chosen: null,
-      });
+      expect(await stateAt(4)).toEqual(ducks(4));
       await settled(tab);
       expect(await f.locator("rect.cell.over").count()).toBe(2);
-      expect(await f.locator("text.step").last().textContent()).toBe("12");
-      expect((await parts()).get("16")).toBeDefined();
+      expect(await f.locator("text.step").last().textContent()).toBe("8");
+      expect((await parts()).get("12")).toBeDefined();
       expect(
-        boxesOf(await parts(), laid).filter(([id]) => !["15", "16"].includes(String(id))),
+        boxesOf(await parts(), laid).filter(([id]) => !["11", "12"].includes(String(id))),
       ).toEqual(before);
-      await undoKeys(tab);
-      expect(await stateAt(7)).toEqual({
-        counts: { yard: { dog: 1 }, fence: { duck: 5 } },
-        chosen: null,
-      });
+      await tapOn("fence-1");
+      expect(await stateAt(5)).toEqual(ducks(3));
+      expect(await status()).toBe("Fence, things: 3. Filled: 10 of 10.");
+      // The button puts five at most, which keep the bar's line: a sixth tap is refused.
+      await tapOn("add-fence-duck");
+      await tapOn("add-fence-duck");
+      expect(await stateAt(7)).toEqual(ducks(5));
+      await tapOn("add-fence-duck");
+      await expect.poll(said).toBe("This button puts no more than 5.");
+      expect(await states()).toHaveLength(7);
+      const past = ["11", "12", "13", "14"];
+      expect(boxesOf(await parts(), (id) => laid(id) && !past.includes(id))).toEqual(before);
     },
   );
 
@@ -190,11 +197,11 @@ bundleInEngines("bars", (on) => {
       const f = await frame();
       await tapOn("option-5");
       expect(await stateAt(1)).toEqual({ chosen: "5" });
-      await tapOn("option-7");
-      expect(await stateAt(2)).toEqual({ chosen: "7" });
-      expect(await status()).toBe("7, chosen");
+      await tapOn("option-6");
+      expect(await stateAt(2)).toEqual({ chosen: "6" });
+      expect(await status()).toBe("6, chosen");
       await f.locator("rect.option-chosen").waitFor();
-      await tapOn("option-7");
+      await tapOn("option-6");
       expect(await stateAt(3)).toEqual({ chosen: null });
       await f.locator("rect.option-chosen").waitFor({ state: "detached" });
     },
@@ -215,13 +222,24 @@ bundleInEngines("bars", (on) => {
         counts: { yard: { dog: 1 }, fence: { duck: 1 } },
         chosen: null,
       });
-      expect(await status()).toBe("Fence, things: 1. Filled: 6 of 14.");
+      expect(await status()).toBe("Fence, things: 1. Filled: 6 of 10.");
+      // The duck added stands first in the keys' order; the cursor stays on «+», Enter adds again.
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(2)).toMatchObject({ counts: { fence: { duck: 2 } } });
+      await tab.keyboard.press("ArrowLeft");
+      expect(await status()).toBe("duck, 2 legs");
+      // Enter on the last duck takes it back, and the cursor goes to the duck now last.
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(3)).toMatchObject({ counts: { fence: { duck: 1 } } });
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(4)).toMatchObject({ counts: { fence: { duck: 0 } } });
+      expect(await status()).toBe("Fence, things: 0. Filled: 4 of 10.");
       await tab.keyboard.press("ArrowRight");
-      expect(await status()).toBe("5");
+      expect(await status()).toBe("3");
       await tab.keyboard.press(" ");
-      expect(await stateAt(2)).toMatchObject({ chosen: "5" });
+      expect(await stateAt(5)).toMatchObject({ chosen: "3" });
       await undoKeys(tab);
-      expect(await stateAt(3)).toMatchObject({ chosen: null });
+      expect(await stateAt(6)).toMatchObject({ chosen: null });
     },
   );
 

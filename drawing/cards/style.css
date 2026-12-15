@@ -337,6 +337,26 @@ body {
   color: var(--violet);
   font-weight: 600;
 }
+/* What a tap on tiles said — a tile before the gap, a move the rules refused —, under the panel on
+   the marks' violet: its room kept while nothing is said, 22 high at a phone's 298 and 30 at an
+   iPad's 630, growing with the width between, as spec's mockup of the lesson on dominoes lays it. */
+.bar-said {
+  box-sizing: border-box;
+  min-height: clamp(22px, calc(14.82px + 2.41vw), 30px);
+  margin: 0;
+  padding: clamp(6px, calc(2.41px + 1.205vw), 10px) 12px 0;
+  overflow: hidden;
+  color: var(--violet);
+  font-size: clamp(12px, calc(10.2px + 0.602vw), 14px);
+  font-weight: 600;
+  line-height: clamp(16px, calc(12.41px + 1.205vw), 20px);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar-said[hidden] {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .skeleton .shine {
     animation: none;

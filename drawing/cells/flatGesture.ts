@@ -23,13 +23,14 @@
 import { toFill } from "../../kinds/cells/fill.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import { OPTION, optionPart } from "../../kinds/cells/options.js";
+import { MIRROR_PART, TURN_PART } from "../../kinds/cells/parts.js";
 import type { Direction } from "../../kinds/cells/path.js";
 import { cellName, type State } from "../../kinds/cells/sheet.js";
 import type { Box, Point } from "../frame.js";
 import { hitIn, tapIn } from "../panel.js";
 import type { Mark } from "../solver.js";
 import { type FlatLayout, RING } from "./flat.js";
-import { MIRROR_PART, mirrorMove, TURN_PART, turnMove } from "./flatCard.js";
+import { mirrorMove, turnMove } from "./flatCard.js";
 import { sidesAt } from "./flatCuts.js";
 import { pathOptionsOf, stepOf } from "./flatFigure.js";
 import { foldTapped, linesAt, paperAt, punchable, punchTapped } from "./flatPaper.js";

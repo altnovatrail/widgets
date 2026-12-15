@@ -28,7 +28,6 @@ import {
   letterRoom,
   loop,
   midway,
-  POST,
   type Point,
   roundedBox,
   type Spot,
@@ -377,7 +376,7 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
       });
       continue;
     }
-    const first = shown.held === null ? -1 : gapBetween(shown, l, mark.id);
+    const first = shown.gapped ? gapBetween(shown, l, mark.id) : -1;
     if (first >= 0) {
       laid.push({ kind: mark.kind, outline: gapFrame(l, first).outline });
       continue;
@@ -460,8 +459,8 @@ export interface Counted {
   readonly at: Point;
 }
 
-/** How far a post's count lies out beyond its top, and a gap's out from its rail. */
-export const POST_COUNT = POST + 10;
+/** How far a post's count lies out beyond its top or its picture's, and a gap's from its rail. */
+export const POST_COUNT = 10;
 export const GAP_COUNT = 13;
 
 /**
@@ -481,7 +480,7 @@ export function counts(shown: Picture, l: Layout, what: ReadonlySet<Counting>): 
   if (what.has("posts")) {
     shown.posts.forEach((place, i) => {
       const spot = l.spots[indexOf(line, place)];
-      if (spot !== undefined) add("posts", beside(spot, POST_COUNT + l.out), i);
+      if (spot !== undefined) add("posts", beside(spot, l.post + POST_COUNT + l.out), i);
     });
   }
   if (what.has("gaps")) {

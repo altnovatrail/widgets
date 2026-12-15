@@ -49,7 +49,7 @@ describe("what a vector draws", () => {
         sequences: [
           [
             add(1, 1),
-            add(5, 6),
+            add(3, 4),
             { move: { choose: "5" }, state: { chosen: "5" } },
             { move: { choose: "7" }, state: { chosen: "7" } },
             { move: { choose: "7" }, state: { chosen: null } },

@@ -1,0 +1,223 @@
+{
+  "description": "Шкатулка of the lesson compare-groups: the riddle's six cups spread over the width and seven saucers close together under them, a line joining a cup to a saucer by a tap on each, and no option: the step after the pairing taps the saucers, and Pip asks the riddle's question again in words. The key is the group with the most, the saucers, read off the scene.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cup": {
+          "picture": "cup"
+        },
+        "saucer": {
+          "picture": "saucer"
+        }
+      },
+      "groups": [
+        {
+          "id": "cups",
+          "items": {
+            "cup": 6
+          }
+        },
+        {
+          "id": "saucers",
+          "items": {
+            "saucer": 7
+          },
+          "span": "2/5"
+        }
+      ],
+      "rows": "spread"
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "most": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-1", "saucers-1"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-2", "saucers-2"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-3", "saucers-3"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-3": "cups-3"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-4", "saucers-4"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-3": "cups-3",
+            "saucers-4": "cups-4"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-5", "saucers-5"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-3": "cups-3",
+            "saucers-4": "cups-4",
+            "saucers-5": "cups-5"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-6", "saucers-6"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-3": "cups-3",
+            "saucers-4": "cups-4",
+            "saucers-5": "cups-5",
+            "saucers-6": "cups-6"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-6", "saucers-7"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-7": "cups-6"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-1", "saucers-1"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-7": "cups-6"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-5", "saucers-6"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-6": "cups-5",
+            "saucers-7": "cups-6"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-5", "saucers-7"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-7": "cups-5"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["saucers-1", "saucers-2"]
+          }
+        },
+        "refused": "same-row"
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-7", "saucers-1"]
+          }
+        },
+        "refused": "not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["saucers"],
+    "asks": "parts",
+    "witness": {
+      "groups": ["cups", "saucers"],
+      "counts": [6, 7]
+    }
+  }
+}

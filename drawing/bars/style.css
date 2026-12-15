@@ -159,7 +159,7 @@ body {
   font-weight: 700;
 }
 /* Rows: a thing added or moved on its tint, the places things left, a group's run in a row by
-   kind, the thing a tap has chosen to move. */
+   kind, the thing a tap has chosen to move or to pair, the line of a pair. */
 .came.added {
   fill: var(--added);
 }
@@ -183,6 +183,12 @@ body {
 .picked {
   fill: var(--violet);
   opacity: 0.35;
+}
+.pair {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
 }
 /* The options, pills of the scene's labels. */
 .option {

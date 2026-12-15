@@ -1,12 +1,14 @@
 // A card on the table: the whole sheet, square, turned by quarters the way clock hands go or seen
 // in a mirror at one of its edges, where the scene may stand one, and the goal of the card as a
-// turn or a mirror shows it. The state keeps how the card lies, one of its eight ways, so the cells
-// keep the names written on the card and its marks, quarters, holes, nodes and sides move with it.
-// Beside a task's options, each a picture of the card, an option fits where its sheet shows what
-// the card shows so laid.
+// turn or a mirror shows it, or as an option's picture does. The state keeps how the card lies, one
+// of its eight ways, so the cells keep the names written on the card and its marks, quarters,
+// holes, nodes and sides move with it. Beside a task's options, each a picture of the card, an
+// option fits where its sheet shows what the card shows so laid.
 import { isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played } from "../../cores/kind.js";
+import { idPattern, maxIdLength } from "../line/things.js";
 import type { Goal, Operation, Schema } from "./operation.js";
+import { isOptionId } from "./options.js";
 import { isQuarterHole, quarterColor, quarterName } from "./quarter.js";
 import { cellName, type PlaceMark, type Sheet, type State, signShown } from "./sheet.js";
 import { gridSides, sideName } from "./side.js";
@@ -360,16 +362,25 @@ export const card: Operation<CardOptions> = {
   moves: (_sheet, options, state) => (lieOf(state) === undefined ? [] : tried(options)),
 };
 
-/** The card as the goal asks it to lie. */
-export interface CardAs {
-  readonly lie: Lie;
-}
+/**
+ * The card as the goal asks it to lie: as a turn or a mirror lays it; or as the option it names
+ * shows it, in each way that shows that picture — none where the goal was read with another
+ * option's picture or with none.
+ */
+export type CardAs =
+  | { readonly lie: Lie }
+  | { readonly option: string; readonly lies: readonly Lie[] };
+
+/** The eight ways the card may lie. */
+const lies: readonly Lie[] = [false, true].flatMap((mirrored) =>
+  [0, 1, 2, 3].map((turn) => ({ turn, mirrored })),
+);
 
 export const cardAs: Goal<CardAs> = {
   name: "card_as",
   schema: {
     description:
-      "The card lies as a turn the way clock hands go, or a mirror at an edge, shows it; one of the two. Beside a task's options, each a picture of the card by the sheet it shows, the option that shows the card so laid is the key. The scene allows the operation card.",
+      "The card lies as a turn the way clock hands go, or a mirror at an edge, shows it, or as the picture of a task's option it names shows it; one of the three. Beside a task's options, each a picture of the card by the sheet it shows, the option that shows the card so laid is the key; a named option is the key, and a state meets the goal where the card lies as its picture shows, whichever option is chosen. The scene allows the operation card.",
     type: "object",
     properties: {
       turn: {
@@ -379,17 +390,27 @@ export const cardAs: Goal<CardAs> = {
         maximum: 3,
       },
       mirror: edgeSchema("The edge of the card a mirror stands at."),
+      option: {
+        description:
+          "The ID of the option whose picture shows the card as it is to lie, an option of the scene; beside options alone.",
+        type: "string",
+        pattern: idPattern.source,
+        maxLength: maxIdLength,
+      },
     },
     minProperties: 1,
     maxProperties: 1,
     unevaluatedProperties: false,
   },
 
-  read(value, _sheet, path, errors, operations) {
+  read(value, sheet, path, errors, operations, shown) {
     const before = errors.length;
-    const o = object(value, path, errors, [], ["turn", "mirror"]);
+    const o = object(value, path, errors, [], ["turn", "mirror", "option"]);
     if (o !== undefined && Object.keys(o).length !== 1) {
-      errors.push({ path, message: "a turn or a mirror, one of the two" });
+      errors.push({ path, message: "a turn, a mirror or an option, one of the three" });
+    }
+    if (o?.option !== undefined && !(typeof o.option === "string" && isOptionId(o.option))) {
+      errors.push({ path: pointer(path, "option"), message: "an option's ID" });
     }
     if (o?.turn !== undefined && ![1, 2, 3].includes(o.turn as number)) {
       errors.push({ path: pointer(path, "turn"), message: "1, 2 or 3 quarter turns" });
@@ -409,6 +430,26 @@ export const cardAs: Goal<CardAs> = {
       });
     }
     if (errors.length > before || o === undefined) return undefined;
+    if (typeof o.option === "string") {
+      // Read with the option it names, it keeps each way the card lies as that picture shows it; a
+      // sheet no card shows is refused at the option, by fitsSheet.
+      if (shown?.id !== o.option || notOnCard(shown.sheet) !== undefined) {
+        return { option: o.option, lies: [] };
+      }
+      const asShown = picture(shown.sheet, upright);
+      const showing = lies.filter(
+        (lie) => differences(sheet, picture(sheet, lie), asShown).length === 0,
+      );
+      if (showing.length === 0) {
+        errors.push({
+          path: pointer(path, "option"),
+          message:
+            "the option's picture shows the card in none of the ways it lies, so no state meets the goal",
+        });
+        return undefined;
+      }
+      return { option: o.option, lies: showing };
+    }
     return {
       lie:
         mirror === undefined
@@ -419,13 +460,24 @@ export const cardAs: Goal<CardAs> = {
 
   meets(_sheet, goal, state) {
     const lie = lieOf(state);
-    return lie !== undefined && lie.turn === goal.lie.turn && lie.mirrored === goal.lie.mirrored;
+    const same = (asked: Lie) =>
+      lie !== undefined && lie.turn === asked.turn && lie.mirrored === asked.mirrored;
+    return "lie" in goal ? same(goal.lie) : goal.lies.some(same);
   },
 
+  alone: (goal) =>
+    "option" in goal ? "the goal names a task's option, and the scene gives none" : undefined,
+
+  names: (goal) => ("option" in goal ? goal.option : undefined),
+
+  // A goal that names its option is told by the ID; its picture still tells another option that
+  // shows the card as it does, which leaves the scene no one answer.
   fitsSheet(sheet, goal, shown) {
     const not = notOnCard(shown);
     if (not !== undefined) return { refused: not };
-    const differs = differences(sheet, picture(sheet, goal.lie), picture(shown, upright));
+    const lie = "lie" in goal ? goal.lie : goal.lies[0];
+    if (lie === undefined) return { fits: false, witness: { differs: [] } };
+    const differs = differences(sheet, picture(sheet, lie), picture(shown, upright));
     return { fits: differs.length === 0, witness: { differs } };
   },
 };

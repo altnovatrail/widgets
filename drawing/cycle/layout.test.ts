@@ -1,6 +1,7 @@
 // Where the panel of cycle lays a dial: the key of the lesson at the brief's sizes on a phone's
-// panel and at the test host's width; rows too long for a phone in two lines; the buttons' room
-// kept from the key's first steps and under the clock a goal counts from; the three faces, a "?"
+// panel, an iPad's and the test host's width, stepping nowhere as the width grows; rows too long
+// for a phone in two lines; the buttons' room kept under the clock a goal counts from as under a
+// clock that turns; the three faces, a "?"
 // and hands swapped; a clock to choose as one part; and, on every scene vector of a dial at every
 // width, every part within the panel, the frames of no two gaps overlapping, no clock's parts
 // overlapping another's, the buttons and the clocks to choose a finger's targets, and every
@@ -23,7 +24,9 @@ import {
   layout,
   linesOf,
   onDial,
+  SIZED,
   SIZES,
+  sizesAt,
   TARGET,
   unlaid,
 } from "./layout.ts";
@@ -126,11 +129,30 @@ describe("the key of the lesson", () => {
     expect(l.figures.filter((f) => f.el === "text" && f.look === "button-face")).toHaveLength(2);
   });
 
-  test("is laid at the test host's width at the brief's iPad sizes: A 280 across, three of 150", () => {
-    const l = layout(scene, 640);
-    expect(l.device).toBe("ipad");
-    expect(clockIn(l, "A").size).toBe(280);
-    expect(["x", "y", "z"].map((id) => clockIn(l, id).size)).toEqual([150, 150, 150]);
+  test("is laid on an iPad's sheet and the test host at the brief's iPad sizes: A 220 across, three of 150, 513 high", () => {
+    for (const width of [SIZED.wide, 640]) {
+      const l = layout(scene, width);
+      expect(l.device).toBe("ipad");
+      expect(clockIn(l, "A").size).toBe(220);
+      expect(["x", "y", "z"].map((id) => clockIn(l, id).size)).toEqual([150, 150, 150]);
+      expect(Math.round(l.height)).toBe(513);
+    }
+    expect(Math.round(layout(scene, PANEL).height)).toBe(414);
+  });
+
+  test("steps nowhere as the width grows from a phone's panel past an iPad's: no clock, room or height jumps", () => {
+    for (const file of ["cycle-lesson-key", "cycle-lesson-riddle", "cycle-lesson-fork"]) {
+      let before = layout(named(file), PANEL);
+      for (let width = PANEL + 1; width <= 1200; width++) {
+        const l = layout(named(file), width);
+        const sizes = l.clocks.map((c, i) => c.size - (before.clocks[i] as LaidClock).size);
+        expect(Math.max(...sizes.map(Math.abs)), `${file} at ${width}`).toBeLessThan(0.5);
+        expect(Math.abs(l.height - before.height), `${file} at ${width}`).toBeLessThan(0.5);
+        before = l;
+      }
+    }
+    expect(sizesAt(PANEL)).toEqual({ ...SIZES.phone, across: [200, 140, 92, 130, 110] });
+    expect(sizesAt(2000)).toEqual(SIZES.ipad);
   });
 
   test("names its parts as the kind does, a clock to choose by its whole face alone", () => {
@@ -154,7 +176,7 @@ describe("the key of the lesson", () => {
     ]);
   });
 
-  test("keeps every hour where it stands from the first steps, drawn with no buttons, to the taps", () => {
+  test("keeps every hour where it stands whether A turns or only the goal counts from it", () => {
     const json = jsonIn(folder, "cycle-lesson-key");
     const operations = json.operations as Record<string, unknown>;
     const first = dialOf({ ...json, operations: { choose: operations.choose } });

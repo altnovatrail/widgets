@@ -4,19 +4,23 @@
 // one chosen again lets it go, `choose`. In rows a thing moves by two taps: a tap on a thing of a
 // row things may leave chooses it — no move —, a tap on another thing of its row chooses that one
 // and on itself lets it go; while it is chosen, a tap anywhere on a row a way leads to from its own
-// moves one thing of its kind there, `move`. A group's holder, a head, a cell, a gap and the bar
-// take no tap: they are the pen's, and so are the things of a row none leaves. The arrows move a
-// cursor along the targets — the things or the rows top down, the buttons, then the options —, and
-// Enter or Space taps there. What the panel says after a tap is what the groups it changed now hold
-// and how far the bar is filled, or the thing or the option as it stands, or, where the rules refuse
-// the move, why.
+// moves one thing of its kind there, `move`. Where the rows pair, a tap on a thing of either row
+// chooses it the same way, and a tap on a thing of the other row joins the two, or parts them where
+// they are a pair, `pair`. Where nothing moves, a tap on a thing added — of a row, in the added
+// tint, or past what the scene gives its group in the mode of parts — takes the last added of its
+// kind back, `take`. A group's holder, a head, a cell, a gap and the bar take no tap: they are the
+// pen's, and so are the things none leaves, pairs or takes back. The arrows move a cursor along the
+// targets — the things or the rows top down, the buttons, then the options —, and Enter or Space
+// taps there. What the panel says after a tap is what the groups it changed now hold and how far
+// the bar is filled, the two things it joined or parted, or the thing or the option as it stands,
+// or, where the rules refuse the move, why.
 
 import type { Move } from "../../kinds/bars/kind.js";
 import type { Scene } from "../../kinds/bars/scene.js";
 import type { Box } from "../frame.js";
 import { cursorSaid, type StagePart } from "../panel.js";
-import { addPart, growPart, type Layout, optionPart } from "./layout.js";
-import { groupName, heldSaid, type Language, refusal } from "./text.js";
+import { addPart, growPart, type LaidThing, type Layout, optionPart } from "./layout.js";
+import { groupName, heldSaid, type Language, mostSaid, pairSaid, refusal } from "./text.js";
 
 /**
  * What a tap lands on: its part, its box, and the move it plays — or, a thing of a row things may
@@ -34,15 +38,40 @@ const leaves = (scene: Scene, group: string): boolean =>
   scene.ways.some((way) => way.from === group);
 
 /**
- * The targets of the rows, top down: while a thing is chosen, each row a way leads to from its own
- * as a whole, a tap there moving one thing of its kind; and the things of every other row things
- * may leave, but those a fence hides, a tap choosing one.
+ * A thing of a row as a target where the rows pair: while a thing of the other row is chosen, a tap
+ * on it joins the two, or parts them; else it chooses it.
+ */
+function pairTarget(t: LaidThing, chosen: LaidThing | undefined): Target {
+  const part = t.standing.part;
+  if (chosen === undefined || chosen.standing.group === t.standing.group) {
+    return { id: part, box: t.box, pick: part };
+  }
+  return { id: part, box: t.box, move: { pair: { things: [chosen.standing.part, part] } } };
+}
+
+/**
+ * The targets of the rows, or of the groups in the mode of parts, top down: where the rows pair,
+ * every thing of both, but those a fence hides; where nothing moves, each thing added, a tap taking
+ * the last added of its kind back; while a thing is chosen to move, each row a way leads to from
+ * its own as a whole, a tap there moving one thing of its kind; and the things of every other row
+ * things may leave, but those a fence hides, a tap choosing one.
  */
 function rowTargets(l: Layout, scene: Scene, picked: string | null): Target[] {
   const chosen = l.things.find((t) => t.standing.part === picked);
   const from = chosen?.standing.group;
   return l.groups.flatMap((g): Target[] => {
     const id = g.group.id;
+    const own = l.things.filter((t) => t.standing.group === id && !t.standing.hidden);
+    if (scene.pair) return own.map((t) => pairTarget(t, chosen));
+    if (scene.ways.length === 0) {
+      return own
+        .filter((t) => t.came === "added")
+        .map((t) => ({
+          id: t.standing.part,
+          box: t.box,
+          move: { take: { from: id, thing: t.standing.thing, count: 1 } },
+        }));
+    }
     if (chosen !== undefined && scene.ways.some((way) => way.from === from && way.to === id)) {
       const thing = chosen.standing.thing;
       return [
@@ -50,9 +79,7 @@ function rowTargets(l: Layout, scene: Scene, picked: string | null): Target[] {
       ];
     }
     if (!leaves(scene, id)) return [];
-    return l.things
-      .filter((t) => t.standing.group === id && !t.standing.hidden)
-      .map((t) => ({ id: t.standing.part, box: t.box, pick: t.standing.part }));
+    return own.map((t) => ({ id: t.standing.part, box: t.box, pick: t.standing.part }));
   });
 }
 
@@ -88,13 +115,17 @@ export function targets(l: Layout, scene: Scene, picked: string | null = null): 
 
 /**
  * The parts a move's taps land on, by their IDs, which a lesson's next tap marks: the button that
- * adds the thing or grows the heads, the option chosen, or the two rows a thing moves between.
+ * adds the thing or grows the heads, the option chosen, the two rows a thing moves between, the two
+ * things paired, or the row a thing added is taken back from, whose last thing is no part the move
+ * names.
  */
 export function movedParts(stage: { readonly move: Move }): readonly string[] {
   const { move } = stage;
   if ("choose" in move) return [optionPart(move.choose)];
   if ("add" in move) return [addPart(move.add.to, move.add.thing)];
   if ("grow" in move) return [growPart(move.grow.in)];
+  if ("take" in move) return [move.take.from];
+  if ("pair" in move) return [...move.pair.things];
   return [move.move.from, move.move.to];
 }
 
@@ -115,11 +146,28 @@ function heldIn(
 }
 
 /**
+ * The most things an add's pair puts where the group already holds as many added past what the
+ * scene gives it, so that its refusal is that most and not the panel's twenty; else null.
+ */
+function mostOf(
+  scene: Scene,
+  l: Layout,
+  add: { readonly to: string; readonly thing: string },
+): number | null {
+  const most = scene.adds.find((one) => one.to === add.to && one.thing === add.thing)?.most ?? null;
+  const added = l.things.filter(
+    (t) => t.standing.group === add.to && t.standing.thing === add.thing && t.came === "added",
+  ).length;
+  return most !== null && added >= most ? most : null;
+}
+
+/**
  * What the panel says after a tap, on the layout of the state it played to: why, where the rules
- * refused its move; after a choice, or a thing chosen to move or let go, the part as it stands;
- * after a thing added or a head grown, what the group holds — its things, or its heads grown — and
- * how far the bar is filled where the scene fills it; after a thing moved, what the row it left and
- * the row it joined hold.
+ * refused its move — a button that has put the most its scene lets it saying that most —; after a
+ * choice, or a thing chosen to move or let go, the part as it stands; after a thing added or taken
+ * back or a head grown, what the group holds — its things, or its heads grown — and how far the bar
+ * is filled where the scene fills it; after a thing moved, what the row it left and the row it
+ * joined hold; after a pair, the two things it joined or parted.
  */
 export function tapSaid(
   target: Target,
@@ -129,13 +177,27 @@ export function tapSaid(
   refused: string | undefined,
   lang: Language,
 ): string {
-  if (refused !== undefined) return refusal(refused, lang);
   const { move } = target;
+  if (refused !== undefined) {
+    const most =
+      refused === "too-many" && move !== undefined && "add" in move
+        ? mostOf(scene, l, move.add)
+        : null;
+    return most === null ? refusal(refused, lang) : mostSaid(most, lang);
+  }
   if (move === undefined || "choose" in move) {
     return cursorSaid(parts.find((part) => part.id === target.id));
   }
+  if ("pair" in move) {
+    const [x, y] = move.pair.things;
+    const [a, b] = [x, y].map((id) => l.things.find((t) => t.standing.part === id));
+    const joined = l.pairs.some((p) => p.includes(x) && p.includes(y));
+    return a === undefined || b === undefined ? "" : pairSaid(a, b, joined, lang);
+  }
   const ids =
-    "move" in move ? [move.move.from, move.move.to] : ["add" in move ? move.add.to : move.grow.in];
+    "move" in move
+      ? [move.move.from, move.move.to]
+      : ["add" in move ? move.add.to : "take" in move ? move.take.from : move.grow.in];
   const groups = scene.groups.filter((g) => ids.includes(g.id));
   if (groups.length === 0) return "";
   const bar =

@@ -88,10 +88,11 @@ describe("the panel's words", () => {
       "Back row, place 2: none: tap a card of Pip's box to write its number there.",
     );
     expect(tapSaid({ said: "height" }, "", null, "ru")).toBe(
-      "Такой высокой башни нет: коснитесь карточки от 1 до 4.",
+      "Башен выше 4 кубиков нет: выберите меньше.",
     );
+    expect(tapSaid({ said: "card" }, "", null, "ru")).toBe("Коснитесь карточки от 1 до 4.");
     expect(tapSaid({ said: "first" }, "", null, "en")).toBe(
-      "Tap a square of the plan first, then a card.",
+      "A square of the plan first, then a card.",
     );
     expect(tapSaid({}, "", "full", "en")).toBe("That tower is as high as the wall already.");
     expect(tapSaid({}, "", "not-a-move", "ru")).toBe("Так коснуться нельзя.");

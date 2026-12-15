@@ -144,7 +144,9 @@ export interface Goal<Options = unknown> {
    * as read: undefined where they do not read, and for every operation the kind has where the
    * scene's operations are no map, the scene refused either way. So a goal which reads an
    * operation's member of the state refuses a scene without that operation, and one that needs
-   * the operation's parameters reads them; a goal that reads the marks alone ignores them.
+   * the operation's parameters reads them; a goal that reads the marks alone ignores them. Beside
+   * options that are pictures, the goal is read once with each option, `shown` its ID and the
+   * sheet it shows, so a goal that names an option may take the picture of the one it names.
    */
   read(
     value: unknown,
@@ -152,6 +154,7 @@ export interface Goal<Options = unknown> {
     path: string,
     errors: SceneError[],
     operations: ReadonlyMap<string, unknown>,
+    shown?: ShownOption,
   ): Options | undefined;
   meets(sheet: Sheet, options: Options, state: State): boolean;
   /**
@@ -196,12 +199,19 @@ export interface Goal<Options = unknown> {
     each: readonly Options[],
   ): readonly { readonly fits: boolean; readonly witness: Witness }[];
   /**
-   * The ID of the option the goal names, as read with that option's operations: a goal that gives
-   * it stands beside options, in place of fits, the option it names the key, and a state meets it
-   * by the goal's own meets, as the option's operations would leave the sheet, whichever option is
-   * chosen. The kind refuses at the goal an ID no option has.
+   * The ID of the option the goal names, as read with that option's operations or its picture: a
+   * goal that gives it stands beside options, in place of fits, the option it names the key, and a
+   * state meets it by the goal's own meets, as the option's operations would leave the sheet or as
+   * its picture shows it, whichever option is chosen. The kind refuses at the goal an ID no option
+   * has. Undefined where the goal, as read, names none and tells the options apart otherwise.
    */
-  names?(options: Options): string;
+  names?(options: Options): string | undefined;
+}
+
+/** An option a goal is read with, where the option shows a picture: its ID and its sheet. */
+export interface ShownOption {
+  readonly id: string;
+  readonly sheet: Sheet;
 }
 
 /** What shows a key read off the scene, in the kind's own form. */

@@ -77,23 +77,25 @@ describe("the key of the lesson", () => {
     );
     const duck = laid(named("bars-lesson-notebook"), PANEL, ducks(1)).things[1];
     expect(duck?.strip.map((c) => c.width)).toEqual([8, 8]);
-    // The bar of 14 in one line at a pitch of 21, each cell 19 by 24.
+    // The bar of 10 in one line at a pitch of 21, each cell 19 by 24.
     const bar = l.bar;
     expect(bar?.cells.map((c) => c.box.x)).toEqual(
-      Array.from({ length: 14 }, (_, i) => 3 + 21 * i),
+      Array.from({ length: 10 }, (_, i) => 3 + 21 * i),
     );
     expect(cellIn(l, 1).box).toEqual({ x: 3, y: 121, width: 19, height: 24 });
-    expect(bar?.box).toEqual({ x: 3, y: 121, width: 292, height: 24 });
+    expect(bar?.box).toEqual({ x: 3, y: 121, width: 208, height: 24 });
     // A gap's frame 12 wide, centred between its cells, over their edges by 5.
     const four = bar?.gaps.find((g) => g.from === 4);
     expect(four?.box).toEqual({ x: 66 + 19 + 1 - 6, y: 121, width: 12, height: 24 });
-    expect(bar?.gaps.map((g) => g.from)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
-    // The options 5, 7 and 10 as pills of 44 by 36, under the bar.
+    expect(bar?.gaps.map((g) => g.from)).toEqual(Array.from({ length: 9 }, (_, i) => i + 1));
+    // The options 3, 5 and 6 as pills of 44 by 36, under the bar; the panel 224 high, as the
+    // brief has it, so that the sheet keeps it under the statement.
     expect(l.options.map((o) => [o.option.id, o.box.width >= 44, o.box.height])).toEqual([
+      ["3", true, 36],
       ["5", true, 36],
-      ["7", true, 36],
-      ["10", true, 36],
+      ["6", true, 36],
     ]);
+    expect(Math.round(l.height)).toBe(224);
   });
 
   test("is laid on an iPad at the test host's width, the things 40 and the bar at a pitch of 30", () => {
@@ -117,10 +119,11 @@ describe("the key of the lesson", () => {
   test("keeps the room of the fence's button that step 4 taps, drawn there alone", () => {
     const notebook = named("bars-lesson-notebook");
     const k = laid(key, PANEL);
-    for (const count of [0, 1, 5, 6]) {
+    // Up to the five ducks the button puts: the three of the answer and two too many.
+    for (const count of [0, 1, 3, 5]) {
       const l = laid(notebook, PANEL, ducks(count));
       expect(l.groups.map((g) => g.box)).toEqual(k.groups.map((g) => g.box));
-      expect(l.bar?.cells.slice(0, 14).map((c) => c.box)).toEqual(k.bar?.cells.map((c) => c.box));
+      expect(l.bar?.cells.slice(0, 10).map((c) => c.box)).toEqual(k.bar?.cells.map((c) => c.box));
       expect(l.bar?.gaps).toEqual(k.bar?.gaps);
       expect(l.options.map((o) => o.box)).toEqual(k.options.map((o) => o.box));
       expect(l.height).toBe(k.height);
@@ -150,25 +153,27 @@ describe("the notebook's drawing", () => {
     );
   });
 
-  test("lays a duck too many past the bar's end, dashed, in the room kept for it", () => {
-    const l = laid(notebook, PANEL, ducks(6));
+  test("lays the ducks too many past the bar's end, dashed, on its line up to the button's most", () => {
+    const l = laid(notebook, PANEL, ducks(5));
     expect(l.bar?.cells.map((c) => c.over)).toEqual([
-      ...Array.from({ length: 14 }, () => false),
-      true,
-      true,
+      ...Array.from({ length: 10 }, () => false),
+      ...Array.from({ length: 4 }, () => true),
     ]);
-    // On a second line from the bar's left, under its first cells.
-    expect(cellIn(l, 15).box.x).toBe(cellIn(l, 1).box.x);
-    expect(cellIn(l, 15).box.y).toBeGreaterThan(cellIn(l, 14).box.y);
-    expect(looks(l.figures).filter((look) => look === "cell over")).toHaveLength(2);
+    // On the bar's line, past its tenth cell: the line of 14 a phone keeps.
+    expect(cellIn(l, 14).box.y).toBe(cellIn(l, 1).box.y);
+    expect(cellIn(l, 11).box.x).toBe(cellIn(l, 10).box.x + 21);
+    expect(looks(l.figures).filter((look) => look === "cell over")).toHaveLength(4);
     // No gap past the bar's end, and the part of the whole its own cells alone.
-    expect(l.bar?.gaps.at(-1)?.from).toBe(13);
+    expect(l.bar?.gaps.at(-1)?.from).toBe(9);
     expect(l.bar?.box).toEqual(laid(notebook, PANEL).bar?.box);
   });
 
   test("moves what lies under a group grown past its room", () => {
-    const at = laid(notebook, PANEL, ducks(5));
-    const past = laid(notebook, PANEL, ducks(9));
+    // The notebook with no most to its button, so that a fence may take nine ducks.
+    const json = jsonIn(folder, "bars-lesson-notebook");
+    const free = sceneOf({ ...json, operations: { add: [{ to: "fence", thing: "duck" }] } });
+    const at = laid(free, PANEL, ducks(5));
+    const past = laid(free, PANEL, ducks(9));
     // Nine ducks and the dog are ten things: the fence goes to a line of its own.
     expect(groupIn(past, "fence").box.y).toBeGreaterThan(groupIn(at, "fence").box.y);
     expect(cellIn(past, 1).box.y).toBeGreaterThan(cellIn(at, 1).box.y);
@@ -207,12 +212,12 @@ describe("the bar", () => {
     expect(oneMore(named("bars-lesson-fork"))).toBe(2);
     expect(oneMore(named("legs-and-ears-cows-behind-fence"))).toBe(4);
     expect(oneMore(named("legs-and-ears-cows-in-field"))).toBe(0);
-    // The riddle's bar of 12 and a hen's two socks past it in one line on a phone, no line under
-    // it kept empty; the key's 14 and a duck's two need the line under it.
+    // The riddle's bar of 12 and a hen's two socks past it in one line on a phone, and the
+    // key's 10 and a duck's two alike, no line under either kept empty.
     const riddle = laid(named("bars-lesson-riddle"), PANEL);
     const key = laid(named("bars-lesson-key"), PANEL);
     const under = (l: Layout) => (l.options[0]?.box.y ?? 0) - (l.bar?.box.y ?? 0);
-    expect(under(key) - under(riddle)).toBeGreaterThan(SIZES.phone.bar.cell);
+    expect(under(key)).toBe(under(riddle));
   });
 
   test("of 16 on an iPad is one line", () => {
@@ -224,7 +229,7 @@ describe("the bar", () => {
     const l = laid(named("bars-lesson-key"), 240);
     const pitch = cellIn(l, 2).box.x - cellIn(l, 1).box.x;
     expect(pitch).toBeLessThan(21);
-    expect(cellIn(l, 14).box.x + cellIn(l, 14).box.width).toBeLessThanOrEqual(240);
+    expect(cellIn(l, 10).box.x + cellIn(l, 10).box.width).toBeLessThanOrEqual(240);
   });
 });
 

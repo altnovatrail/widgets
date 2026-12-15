@@ -1,8 +1,9 @@
 {
-  "description": "The lesson's key, step 4: the goal fill true, the wall's one filling, 3, 5 and 10. Step 4's fill meets it, step 2's try does not; the card chosen changes nothing.",
+  "description": "The lesson's key, step 4: the goal fill true, the wall's one filling, 3, 5 and 10. Step 4's fill meets it, step 2's try does not; the key's scene takes no choice of a card, which is refused.",
   "scene": {
     "wall": [[15], [null, null], [2, "?", 7]],
     "box": [2, 3, 4, 5, 6, 7, 9, 10, 12],
+    "choose": false,
     "goal": {
       "fill": true
     }
@@ -119,15 +120,7 @@
         "move": {
           "choose": 3
         },
-        "state": {
-          "filled": {
-            "brick-1-2": 3,
-            "brick-2-1": 5,
-            "brick-2-2": 10
-          },
-          "chosen": 3
-        },
-        "goal": true
+        "refused": "op-not-in-scene"
       }
     ]
   ],

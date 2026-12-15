@@ -29,6 +29,10 @@ import type { Page } from "./host.ts";
 // checks at once beside other work, which doubles that, so its limit holds four times it.
 export const slow = { timeout: 120_000 };
 
+// A lesson whose whole walk lays the most steps and views takes up to a minute on a free host, and
+// its limit holds four times it, by the same reckoning.
+export const longest = { timeout: 240_000 };
+
 /** The scene of a kind's scene vector, by the vector's file name without `.json`. */
 export function vectorScene(kind: string, name: string): unknown {
   return (

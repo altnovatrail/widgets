@@ -7,7 +7,8 @@
 // lifts a stick of a digit and puts it on another place of its number, move; and taps a thing of
 // Pip's box, choose, the guess of a riddle or the answer of a task. On a scene of bands, check lays
 // the sides and the square corners of the bands it names, as a fork's option plays it. The goal
-// asks how many triangles or squares the drawing holds, the big ones made of several pieces too:
+// asks how many triangles or squares the drawing holds, the big ones made of several pieces too,
+// or only those made of so many pieces, as a lesson's step asks the small ones or the halves:
 // its answer is the count of count.ts, read as the scene is read, on a graph of picks alone, so
 // that the key is the same whatever the scene plays, with every figure in the order a child counts
 // them as its witness; or how many of the bands are the shape, read off their corners; or, of
@@ -15,7 +16,7 @@
 // the sticks the scene gives, whatever is laid since; or, of digits, which thing of the box one
 // stick moved makes, read off the text; or the fewest moves to another text, which the search
 // finds. A state meets a goal where the thing chosen is the answer, where the copies kept are
-// every figure of the shape asked and nothing else, where the sticks laid have grown the row
+// every figure the goal counts and nothing else, where the sticks laid have grown the row
 // asked, or where the sticks read as the text to reach.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
@@ -569,7 +570,18 @@ function countedOf(
     errors.push(pastLimits);
     return undefined;
   }
-  return { ...nothing, figures };
+  const sizes = "sizes" in goal ? goal.sizes : undefined;
+  if (sizes === undefined) return { ...nothing, figures };
+  // A size no figure has is a slip of the author's: the goal would count none of it.
+  const lacking = sizes.findIndex((size) => !figures.some(({ pieces }) => pieces.length === size));
+  if (lacking !== -1) {
+    errors.push({
+      path: `/goal/count/sizes/${lacking}`,
+      message: `a size of which the drawing holds a figure: none is made of ${sizes[lacking]} pieces`,
+    });
+    return undefined;
+  }
+  return { ...nothing, figures: figures.filter(({ pieces }) => sizes.includes(pieces.length)) };
 }
 
 /**

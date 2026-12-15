@@ -1,0 +1,119 @@
+// The parts of a scene of cycle, each with its ID, which the widget's parts carry and a handle, a
+// mark and a lesson's step name, in the scene's mode. On a dial: each clock by its ID, "A"; on a
+// clock that is no clock to choose its hours, "A-9", its gaps, "A-9-10", round past 12 "A-12-1",
+// and, where it shows a time, its hands, "A-short" and "A-long"; under a clock that turns its
+// buttons, "A-back" and "A-on". On a wheel of days: each day by its ID, each gap to the next day,
+// "mon-tue", round past the last, each sheet, "sheet-mon" or "sheet-asked", the peg, and the
+// buttons "back", "on" and "week" where the scene plays the hop. On a month's page or a strip of
+// dates: each date by its number, "12", a page's headings, "head-mon", and rows of weeks,
+// "week-2", the peg where the page gives a start, and the buttons. They follow the scene alone,
+// never the layout, so a part keeps its ID on an iPad and on a phone. The cells of a wheel's strip
+// of the days counted come with the state and are the panel's alone; a step hides no part of cycle.
+import { type Button, buttonPart, clockPart, gapPart, handPart, hourPart } from "./dial.js";
+import { type DialScene, onPage, onWheel, type Scene } from "./kind.js";
+import { datePart, headPart, weekPart, weeksOf } from "./page.js";
+import type { PageScene } from "./pageScene.js";
+import {
+  buttonParts as dayButtons,
+  gapPart as dayGapPart,
+  dayPart,
+  pegPart,
+  sheetPart,
+} from "./wheel.js";
+import type { WheelScene } from "./wheelScene.js";
+
+export type Part =
+  | { readonly id: string; readonly of: "clock"; readonly clock: string }
+  | { readonly id: string; readonly of: "hour"; readonly clock: string; readonly hour: number }
+  | {
+      readonly id: string;
+      readonly of: "gap";
+      readonly clock?: string;
+      readonly hours?: readonly [number, number];
+    }
+  | {
+      readonly id: string;
+      readonly of: "hand";
+      readonly clock: string;
+      readonly hand: "short" | "long";
+    }
+  | { readonly id: string; readonly of: "button"; readonly clock?: string; readonly button: string }
+  | { readonly id: string; readonly of: "day" | "sheet" | "peg" | "date" | "head" | "week" };
+
+const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
+
+/** A clock's parts, as the panel reports them: the clock, its hours, gaps and hands, its buttons. */
+function clockParts(scene: DialScene, clock: string): Part[] {
+  const out: Part[] = [{ id: clockPart(clock), of: "clock", clock }];
+  // A clock to choose is answered whole: its hours, gaps and hands are no parts.
+  if (scene.among?.includes(clock) !== true) {
+    for (const hour of HOURS) out.push({ id: hourPart(clock, hour), of: "hour", clock, hour });
+    for (const hour of HOURS) {
+      const hours = [hour, (hour % 12) + 1] as const;
+      out.push({ id: gapPart(clock, hour), of: "gap", clock, hours });
+    }
+    const time = scene.dial.clocks.find((c) => c.id === clock)?.time ?? null;
+    if (time !== null) {
+      for (const hand of ["short", "long"] as const) {
+        out.push({ id: handPart(clock, hand), of: "hand", clock, hand });
+      }
+    }
+  }
+  if (scene.turning?.includes(clock) === true) {
+    for (const button of ["back", "on"] as const satisfies readonly Button[]) {
+      out.push({ id: buttonPart(clock, button), of: "button", clock, button });
+    }
+  }
+  return out;
+}
+
+/** The buttons a scene's hop plays on a wheel, a page or a strip: a day back and on, and a week. */
+const hopButtons = (hop: { readonly week: boolean } | null): Part[] =>
+  (hop === null
+    ? []
+    : hop.week
+      ? (["back", "on", "week"] as const)
+      : (["back", "on"] as const)
+  ).map((button) => ({ id: dayButtons[button], of: "button", button }));
+
+/** A wheel's parts: its days, its gaps, its sheets beside a day and then the sheet asked, the peg. */
+function wheelParts(scene: WheelScene): Part[] {
+  const { wheel } = scene;
+  const asked = wheel.sheets.find((sheet) => sheet.at === null);
+  return [
+    ...wheel.days.map((day): Part => ({ id: dayPart(day.id), of: "day" })),
+    ...wheel.days.map((day): Part => ({ id: dayGapPart(wheel, day.id), of: "gap" })),
+    ...wheel.sheets.flatMap((sheet): Part[] =>
+      sheet.at === null ? [] : [{ id: sheetPart(sheet.at), of: "sheet" }],
+    ),
+    ...(asked === undefined ? [] : [{ id: sheetPart(null), of: "sheet" } as const]),
+    { id: pegPart, of: "peg" },
+    ...hopButtons(scene.hop),
+  ];
+}
+
+/** A page's or a strip's parts: its dates, a page's headings and rows of weeks, the peg. */
+function pageParts(scene: PageScene): Part[] {
+  const { page } = scene;
+  const out: Part[] = [];
+  for (let date = page.first; date <= page.last; date++)
+    out.push({ id: datePart(date), of: "date" });
+  if (scene.mode === "page") {
+    for (const day of page.days ?? []) out.push({ id: headPart(day.id), of: "head" });
+    for (let week = 1; week <= weeksOf(page); week++) out.push({ id: weekPart(week), of: "week" });
+  }
+  if (page.start !== null) out.push({ id: pegPart, of: "peg" });
+  return [...out, ...hopButtons(scene.hop)];
+}
+
+/**
+ * Every part of the scene, in the order the panel reports them: on a dial clock by clock in the
+ * order of the rows, top down, each from the left; on a wheel the days, the gaps, the sheets, the
+ * peg and the buttons; on a page or a strip the dates, the headings, the rows of weeks, the peg
+ * and the buttons. No step hides any of them, whatever it names.
+ */
+export function parts(scene: Scene, _hidden: readonly string[] = []): Part[] {
+  if (onWheel(scene)) return wheelParts(scene);
+  if (onPage(scene)) return pageParts(scene);
+  return scene.dial.rows.flat().flatMap((clock) => clockParts(scene, clock));
+}

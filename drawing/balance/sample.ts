@@ -115,9 +115,9 @@ export function things(vector: Sampled): ReadonlySet<string> {
 /**
  * What a vector of rows draws and plays: the rows and Pip's box, copies of a shape on a row, a
  * number on a row and beside the things asked, the "?" row and the goal; and each tap it plays to
- * a state — a number chosen, another in its place and one let go, a number written in a shape and
- * another written in its place, a shape taken off both sides of a row, and a shape or a number
- * supposed off one side.
+ * a state — a number chosen, another in its place and one let go, a number written in a shape,
+ * another written in its place and one taken back, a shape taken off both sides of a row, and a
+ * shape or a number supposed off one side.
  */
 function rowThings(
   vector: Sampled,
@@ -148,7 +148,10 @@ function rowThings(
       }
       if (isObject(move.swap)) {
         const shape = String(move.swap.shape);
-        found.add(values[shape] === undefined ? "write a number" : "write in place of another");
+        const now = isObject(step.state.values) ? step.state.values : undefined;
+        if (now !== undefined && now[shape] === undefined) found.add("a number taken back");
+        else
+          found.add(values[shape] === undefined ? "write a number" : "write in place of another");
       }
       if (isObject(move.take)) found.add("take off both sides");
       if (isObject(move.suppose)) {

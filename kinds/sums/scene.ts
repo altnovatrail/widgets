@@ -73,6 +73,11 @@ export interface Scene {
   readonly box: readonly number[] | null;
   /** Whether the box is a pool of cards, each to go into one place. */
   readonly once: boolean;
+  /**
+   * Whether a tap on a card with no place chosen chooses it: false where the scene says
+   * `"choose": false`, so that a state holds no card chosen, only fills.
+   */
+  readonly chooses: boolean;
   readonly goal: Goal | TargetGoal | null;
 }
 
@@ -240,6 +245,23 @@ function readOnce(input: Record<string, unknown>, errors: SceneError[]): boolean
   return input.once;
 }
 
+/**
+ * Whether a card may be chosen: `false`, its one value, only beside the box; or undefined with its
+ * error added.
+ */
+function readChoose(input: Record<string, unknown>, errors: SceneError[]): boolean | undefined {
+  if (input.choose === undefined) return true;
+  if (input.choose !== false) {
+    errors.push({ path: "/choose", message: "false, its one value: a card takes no choice" });
+    return undefined;
+  }
+  if (input.box === undefined) {
+    errors.push({ path: "/choose", message: "false only beside Pip's box" });
+    return undefined;
+  }
+  return false;
+}
+
 /** The figure the scene gives, its places and rules, or undefined with its errors added. */
 function readFigure(
   input: Record<string, unknown>,
@@ -308,14 +330,20 @@ export const figureOf = (scene: Scene): Figure => ({
  * cannot fill the wall from, and a box that lacks a number a goal's state needs; on a target, two
  * boards of one ID, a score of a board with no darts, darts thrown beside more than one board or
  * with no options, options that leave the darts not exactly one total they cannot make or that
- * lack the answer, and a tie for the most or the fewest; as the schema does, a goal or a pool with
- * no box beside a wall or a magic figure, a box beside a target and options beside a wall or a
- * magic figure.
+ * lack the answer, and a tie for the most or the fewest; as the schema does, a goal, a pool or no
+ * choice of a card with no box beside a wall or a magic figure, a box beside a target and options
+ * beside a wall or a magic figure.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   if (!isObject(input)) return { ok: false, errors: [{ path: "", message: "an object" }] };
-  object(input, "", errors, [], ["wall", "magic", "targets", "box", "once", "options", "goal"]);
+  object(
+    input,
+    "",
+    errors,
+    [],
+    ["wall", "magic", "targets", "box", "once", "choose", "options", "goal"],
+  );
   const figure = readFigure(input, errors);
   // Beside no one figure, the box and the options are read as they stand, with no figure to refuse.
   const targets = figure === undefined ? null : figure.targets !== null;
@@ -328,16 +356,18 @@ export function readScene(input: unknown): Read<Scene> {
       ? null
       : readOptions(input.options, errors);
   const once = readOnce(input, errors);
+  const chooses = readChoose(input, errors);
   if (
     figure === undefined ||
     box === undefined ||
     options === undefined ||
     once === undefined ||
+    chooses === undefined ||
     errors.length > 0
   ) {
     return { ok: false, errors };
   }
-  const read = { ...figure, box, once, options };
+  const read = { ...figure, box, once, chooses, options };
   const goal =
     input.goal === undefined
       ? null

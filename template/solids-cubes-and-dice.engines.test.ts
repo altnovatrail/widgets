@@ -11,7 +11,15 @@ import { describe, expect, test } from "vitest";
 import { solids } from "../kinds/solids/index.ts";
 import type { Move } from "../kinds/solids/kind.ts";
 import { engines, parts, played } from "./harness.ts";
-import { at, scenarios, sceneOf, slow, statesOf, vectorScene } from "./scenarios.engines.ts";
+import {
+  at,
+  longest,
+  scenarios,
+  sceneOf,
+  slow,
+  statesOf,
+  vectorScene,
+} from "./scenarios.engines.ts";
 
 // The lesson's scenes, as its brief lays them: the riddle, played again as Шкатулка; the key's
 // building with room kept for the plan, steps 1 to 3; the same with the plan laid, step 4; the
@@ -36,9 +44,6 @@ const call = (move: Move) => {
   if (handle === "add") return { handle, arguments: { tower: value } };
   return { handle, arguments: value as Record<string, unknown> };
 };
-
-// The lesson's longest walk: half a minute alone, past a minute beside the other files' browsers.
-const longest = { timeout: 180_000 };
 
 describe.each(engines())("the lesson of cubes and dice on solids in %s", (engine) => {
   const { tab, open, reply, states, undo, view, mode, hint, drawn, tapOn } = scenarios(

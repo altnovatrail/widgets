@@ -1,0 +1,272 @@
+{
+  "description": "Step 1 of the key of the lesson compare-groups, by its own goal: the rows of steps 1 to 3, each of the four cupcakes joined to the guest over it, column by column; the guests left with no cupcake are the key. The pairs met with an option chosen meet nothing, nor do pairs of other columns; the same two tapped again part.",
+  "scene": {
+    "bars": {
+      "things": {
+        "rabbit": {
+          "picture": "rabbit"
+        },
+        "cupcake": {
+          "picture": "cupcake"
+        }
+      },
+      "groups": [
+        {
+          "id": "guests",
+          "items": {
+            "rabbit": 7
+          }
+        },
+        {
+          "id": "cupcakes",
+          "holder": "plate",
+          "items": {
+            "cupcake": 4
+          },
+          "room": 7
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "11",
+          "label": "11"
+        }
+      ]
+    },
+    "goal": {
+      "paired": {
+        "a": "guests",
+        "b": "cupcakes"
+      }
+    },
+    "operations": {
+      "pair": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-1", "cupcakes-1"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-2", "cupcakes-2"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1",
+            "cupcakes-2": "guests-2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-3", "cupcakes-3"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1",
+            "cupcakes-2": "guests-2",
+            "cupcakes-3": "guests-3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-4", "cupcakes-4"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1",
+            "cupcakes-2": "guests-2",
+            "cupcakes-3": "guests-3",
+            "cupcakes-4": "guests-4"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1",
+            "cupcakes-2": "guests-2",
+            "cupcakes-3": "guests-3",
+            "cupcakes-4": "guests-4"
+          },
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1",
+            "cupcakes-2": "guests-2",
+            "cupcakes-3": "guests-3",
+            "cupcakes-4": "guests-4"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-5", "cupcakes-4"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1",
+            "cupcakes-2": "guests-2",
+            "cupcakes-3": "guests-3",
+            "cupcakes-4": "guests-5"
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-4", "cupcakes-1"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-4"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-5", "cupcakes-2"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-4",
+            "cupcakes-2": "guests-5"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-6", "cupcakes-3"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-4",
+            "cupcakes-2": "guests-5",
+            "cupcakes-3": "guests-6"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-7", "cupcakes-4"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-4",
+            "cupcakes-2": "guests-5",
+            "cupcakes-3": "guests-6",
+            "cupcakes-4": "guests-7"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-7", "cupcakes-4"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-4",
+            "cupcakes-2": "guests-5",
+            "cupcakes-3": "guests-6"
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["guests-5", "guests-6", "guests-7"],
+    "asks": "parts",
+    "witness": {
+      "pairs": {
+        "cupcakes-1": "guests-1",
+        "cupcakes-2": "guests-2",
+        "cupcakes-3": "guests-3",
+        "cupcakes-4": "guests-4"
+      }
+    }
+  }
+}

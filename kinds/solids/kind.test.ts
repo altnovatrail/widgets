@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
@@ -828,7 +829,7 @@ const dieFork = {
 
 // The task cubes-and-dice-die-bottom: the bottom across from a top of 4.
 const dieBottom = {
-  dice: [{ id: "die", top: 4, front: 1, right: 2 }],
+  dice: [{ id: "die", top: 4, front: 2, right: 1 }],
   faces: [{ id: "bottom", of: "die", face: "bottom", label: "bottom" }],
   box: [{ number: 3 }, { number: 4 }],
   goal: { opposite: "bottom" },
@@ -858,6 +859,37 @@ describe("the dice", () => {
     expect(breaksOf(die, "bottom", 4)).toEqual(["die-top", "die-front"]);
     expect(breaksOf(die, "bottom", 1)).toEqual([]);
     expect(breaksOf(die, "left", 5)).toEqual([]);
+  });
+
+  // The rules read no hand, so this holds the scenes: a die whose 1, 2 and 3 meet round a corner
+  // the other way is the mirror of every real one, and a child turning a real die beside the
+  // picture would find its faces elsewhere. A face's pair, 1 and 6, 2 and 5 or 3 and 4, is its axis,
+  // the lower one its sign; the axes' order and the three signs give the hand.
+  test("lay every die of the scene vectors as a real die lies: 1, 2 and 3 as top, front and right", () => {
+    const hand = (faces: readonly number[]) => {
+      const axes = faces.map((n) => Math.min(n, 7 - n));
+      const sign = faces.reduce((s, n) => (n <= 3 ? s : -s), 1);
+      const turns = axes.join() === "1,2,3" || axes.join() === "2,3,1" || axes.join() === "3,1,2";
+      return turns ? sign : -sign;
+    };
+    expect(hand([1, 2, 3])).toBe(1);
+    expect(hand([4, 1, 2])).toBe(-1);
+    const dir = new URL("./vectors/", import.meta.url);
+    let dice = 0;
+    for (const file of readdirSync(dir)) {
+      const vector = JSON.parse(readFileSync(new URL(file, dir), "utf8")) as {
+        scene: { dice?: { top: number; front?: number; right?: number }[] };
+      };
+      for (const d of vector.scene.dice ?? []) {
+        if (d.front === undefined || d.right === undefined) continue;
+        const faces = [d.top, d.front, d.right];
+        // A refusal vector's die past 1 to 6, or of two faces alike or across, is no die.
+        if (!faces.every((n) => n >= 1 && n <= 6) || !isDie(d.top, d.front, d.right)) continue;
+        expect(hand(faces), `${file} ${JSON.stringify(d)}`).toBe(1);
+        dice += 1;
+      }
+    }
+    expect(dice).toBeGreaterThanOrEqual(12);
   });
 
   test("lay each option of the fork on the bottom, the next move clearing it", () => {

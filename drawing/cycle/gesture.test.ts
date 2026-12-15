@@ -70,8 +70,8 @@ describe("the key of the lesson", () => {
   });
 });
 
-describe("the key of the wheel", () => {
-  const scene = namedWheel("cycle-wheel-key");
+describe("a wheel that hops the peg and chooses a day, the key's scene with a tap on a day", () => {
+  const scene = namedWheel("cycle-wheel-hop-and-choose");
   const l = wheelLayout(scene, PANEL);
 
   test("taps the days from the top, clockwise, then «−1», «+1» and «+7»", () => {
@@ -128,6 +128,13 @@ describe("the key of the wheel", () => {
   test("gives no day to tap where the scene plays no choose, and no button where it plays no hop", () => {
     const fork = namedWheel("cycle-wheel-fork");
     expect(wheelTargets(fork, wheelLayout(fork, PANEL)).map((t) => t.id)).toEqual(["back", "on"]);
+    // The lesson's key: a tap on a day there would choose it beside step 4's hops.
+    const key = namedWheel("cycle-wheel-key");
+    expect(wheelTargets(key, wheelLayout(key, PANEL)).map((t) => t.id)).toEqual([
+      "back",
+      "on",
+      "week",
+    ]);
     const riddle = namedWheel("cycle-wheel-riddle");
     expect(wheelTargets(riddle, wheelLayout(riddle, PANEL)).map((t) => t.id)).toEqual([
       "mon",

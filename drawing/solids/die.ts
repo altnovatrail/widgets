@@ -19,7 +19,7 @@ import {
 } from "../../kinds/solids/dice.js";
 import { type State, supposition } from "../../kinds/solids/kind.js";
 import type { Scene } from "../../kinds/solids/scene.js";
-import type { Box, Point } from "../frame.js";
+import { type Box, boxAround, type Point } from "../frame.js";
 import { type Drawn, path, rect, VIEW, words } from "../line/shapes.js";
 import { dotsOf as dotsAt } from "../line/thing.js";
 import { corners, DEPTH, projector } from "./building.js";
@@ -79,13 +79,7 @@ export const dotsOn = (look: string, map: FaceMap, count: number): Drawn[] =>
 const polygon = (look: string, points: readonly Point[]): Drawn =>
   path(look, `M${points.map(xy).join(" L")} Z`);
 
-function boxOf(points: readonly Point[]): Box {
-  const xs = points.map((p) => p.x);
-  const ys = points.map((p) => p.y);
-  const x = Math.min(...xs);
-  const y = Math.min(...ys);
-  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
-}
+const boxOf = (points: readonly Point[]): Box => boxAround(points, 0);
 
 const middleOf = (points: readonly Point[]): Point => ({
   x: points.reduce((sum, p) => sum + p.x, 0) / points.length,

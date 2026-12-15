@@ -1,8 +1,9 @@
 {
-  "description": "The lesson's key, step 2: the goal fill with 5 tried in the \"?\", every other brick to fill the sum of the two under it — the middle row 7 and 12 — and the top 15 left as given, though 7 and 12 make 19. The state the step expects meets it, step 4's fill does not; the trap 11, which the box lacks, is refused.",
+  "description": "The lesson's key, step 2, on the key's scene, which takes no choice of a card: the goal fill with 5 tried in the \"?\", every other brick to fill the sum of the two under it — the middle row 7 and 12 — and the top 15 left as given, though 7 and 12 make 19. The state the step expects meets it, step 4's fill does not; the trap 11, which the box lacks, is refused.",
   "scene": {
     "wall": [[15], [null, null], [2, "?", 7]],
     "box": [2, 3, 4, 5, 6, 7, 9, 10, 12],
+    "choose": false,
     "goal": {
       "fill": {
         "brick-1-2": 5

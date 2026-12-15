@@ -151,7 +151,7 @@ describe("the measuring", () => {
     const timings = await measure({ measured: scenes("sums"), runs: 1, kind: "sums" });
     expect(timings.map((t) => [t.name, t.states])).toEqual([
       ["the riddle — `sums-riddle`", 19],
-      ["the key — `sums-key`", 109],
+      ["the key — `sums-key`", 19],
       ["the fork — `sums-fork`", 16],
       ["the task `number-puzzles-priya-wall`", 55],
       ["the task `number-puzzles-cross-cards`", 16],

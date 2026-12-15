@@ -185,15 +185,15 @@ test('writes a shape\'s number in every copy that does not hold it, struck as th
   const laid = layout(fork, 640, "en").rows as LaidRows;
   const state = {
     chosen: null,
-    values: { square: 6 },
+    values: { square: 7 },
     taken: { "1": { square: 1 } },
     supposed: null,
   };
-  const shown = { pans: [], options: [], row: [], values: { square: 6 }, asked: 6 };
-  // Each square holds its 6 already: only the "?" is written.
+  const shown = { pans: [], options: [], row: [], values: { square: 7 }, asked: 7 };
+  // Each square holds its 7 already: only the "?" is written.
   expect(
     shownItems(fork, laid, rowsHeldOf(fork, state), shown).map((i) => [i.id, i.shown]),
-  ).toEqual([["row-2-right-1", { number: 6 }]]);
+  ).toEqual([["row-2-right-1", { number: 7 }]]);
   const wrong = rowsHeldOf(fork, { ...state, values: { square: 3 } });
   const written = shownItems(fork, laid, wrong, shown);
   expect(written.map((i) => [i.id, i.look])).toEqual([
@@ -203,7 +203,7 @@ test('writes a shape\'s number in every copy that does not hold it, struck as th
     ["row-2-left-1", ""],
     ["row-2-right-1", ""],
   ]);
-  expect(written[0]?.shown).toEqual({ look: fork.things.get("square"), written: 6 });
+  expect(written[0]?.shown).toEqual({ look: fork.things.get("square"), written: 7 });
   expect(shownItems(fork, laid, wrong, { pans: [], options: [], row: [] })).toEqual([]);
 });
 

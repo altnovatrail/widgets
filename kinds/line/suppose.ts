@@ -1,18 +1,20 @@
 // A supposition, the move of a fork whose options are guesses rather than acts on the scene: one
 // operation, `suppose`, whose form the scene decides — `{part}`, which part a row repeats, on a line
 // that gives things on its places; `{queue}`, which names stand on the "?", on a line whose names
-// make a queue with names hidden; `{ways}`, which way each gear turns, on a line of gears. It keeps
+// make a queue with names hidden; `{ways}`, which way each gear turns, on a line of gears; `{gaps}`,
+// how many rails join the posts, on a line that gives posts and no things on its places. It keeps
 // the supposition under "supposed" and changes nothing else, and the panel lays what it gives: the
 // part along the line from its first place, against each thing the scene gives, up to the first
-// that differs; the names on the "?" and the first clue they break; or each gear's way and the
-// first gear that breaks the rule, which ways.ts finds. A learner makes no supposition by a tap:
-// the lesson's fork plays it by its option, and the tutor by its handle.
+// that differs; the names on the "?" and the first clue they break; each gear's way and the
+// first gear that breaks the rule, which ways.ts finds; or the rails from the first post forward,
+// the first gap left bare or laid twice, or the last post a rail goes past. A learner makes no
+// supposition by a tap: the lesson's fork plays it by its option, and the tutor by its handle.
 import { isObject } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { givenAt } from "./box.js";
 import { clueHeld, namesOf, queueFault } from "./clues.js";
 import { ways } from "./gears.js";
-import { type Line, maxPlaces, type State } from "./line.js";
+import { type Line, maxPlaces, placesOf, type State } from "./line.js";
 import { allows, type Operation } from "./operation.js";
 import { maxPart } from "./pattern.js";
 import { noOptions, readNone } from "./posts.js";
@@ -20,7 +22,7 @@ import { ASKED, idPattern, maxBox } from "./things.js";
 import { supposedWaysOf, waysOf } from "./ways.js";
 
 /** The forms of a supposition, each by the member its move and its state name it by. */
-export type Form = "part" | "queue" | "ways";
+export type Form = "part" | "queue" | "ways" | "gaps";
 
 function refuse(reason: string): Played<State> {
   return { ok: false, reason };
@@ -28,15 +30,76 @@ function refuse(reason: string): Played<State> {
 
 /**
  * The form of a supposition the line takes: the ways where it has gears; a queue where clues place
- * its names, which make one with names hidden on its "?"; else a part where it gives a thing on a
- * place; none where it does none of these. A row of named pictures with no clues is a row whose
- * part repeats.
+ * its names, which make one with names hidden on its "?"; a part where it gives a thing on a
+ * place; else the rails where it gives posts; none where it does none of these. A row of named
+ * pictures with no clues is a row whose part repeats.
  */
 export function formOf(line: Line): Form | undefined {
   if (line.gears !== null) return "ways";
   if (line.clues.length > 0 && queueFault(line) === undefined) return "queue";
   const given = (line.holds ?? []).some((held) => held !== null && held !== ASKED);
-  return given ? "part" : undefined;
+  if (given) return "part";
+  return line.posts.length > 0 ? "gaps" : undefined;
+}
+
+/** The most rails a supposition lays. */
+export const maxRails = maxPlaces;
+
+const railsSchema = (description: string) => ({
+  description,
+  type: "integer",
+  minimum: 1,
+  maximum: maxRails,
+});
+
+/** The rails a move or a state names, 1 to the most, or why it names none. */
+function railsOf(value: unknown): number | "no-rails" {
+  if (!only(value, "gaps")) return "no-rails";
+  const gaps = value.gaps;
+  return Number.isInteger(gaps) && (gaps as number) >= 1 && (gaps as number) <= maxRails
+    ? (gaps as number)
+    : "no-rails";
+}
+
+/**
+ * The rails supposed in a state, or null: what names no count of rails, or a count on a line of
+ * another form, counts as none.
+ */
+export function supposedRailsOf(line: Line, state: State): number | null {
+  const rails = formOf(line) === "gaps" ? railsOf(state.supposed) : "no-rails";
+  return typeof rails === "string" ? null : rails;
+}
+
+/** What supposed rails give along the posts. */
+export interface RailsSupposition {
+  /** The gaps the rails lie on, each by its two posts, forward from the first post, each once. */
+  readonly laid: readonly (readonly [number, number])[];
+  /** The first gap a rail is missing from, where the rails are fewer than the gaps. */
+  readonly bare: readonly [number, number] | null;
+  /** The first gap a rail lies on again, round a ring, where they are more than its gaps. */
+  readonly twice: readonly [number, number] | null;
+  /** The last post of an open line, past which a rail more has no post to go to. */
+  readonly past: number | null;
+}
+
+/**
+ * Rails laid on the posts of a state from the first forward, one on each gap between neighbouring
+ * posts — round a ring past the last post to the first —: up to the first gap left bare where they
+ * are fewer than the gaps; where more, round a ring the first gap again, on an open line the last
+ * post, which a rail more goes past. A lone post round a ring has its one gap, to itself.
+ */
+export function railsSupposition(line: Line, state: State, rails: number): RailsSupposition {
+  const on = placesOf(line, state, "posts");
+  const gaps: (readonly [number, number])[] = [];
+  for (let i = 0; i + 1 < on.length; i++) gaps.push([on[i] as number, on[i + 1] as number]);
+  if (line.closed && on.length > 0) gaps.push([on.at(-1) as number, on[0] as number]);
+  const more = rails > gaps.length;
+  return {
+    laid: gaps.slice(0, rails),
+    bare: rails < gaps.length ? (gaps[rails] as readonly [number, number]) : null,
+    twice: more && line.closed ? (gaps[0] ?? null) : null,
+    past: more && !line.closed ? (on.at(-1) ?? null) : null,
+  };
 }
 
 const partSchema = (description: string) => ({
@@ -193,11 +256,11 @@ export const suppose: Operation<Form> = {
   name: "suppose",
   schema: {
     options: noOptions(
-      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; no parameters.',
+      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.',
     ),
     move: {
       description:
-        'Suppose a part that repeats, the names on the "?" of a queue, or the ways of the gears.',
+        'Suppose a part that repeats, the names on the "?" of a queue, the ways of the gears, or the rails that join the posts.',
       oneOf: [
         {
           description: "A part that repeats, where the line gives things on its places.",
@@ -229,6 +292,17 @@ export const suppose: Operation<Form> = {
           },
           required: ["ways"],
         },
+        {
+          description:
+            "How many rails join the posts, where the line gives posts and no thing on its places.",
+          type: "object",
+          properties: {
+            gaps: railsSchema(
+              `The rails supposed, 1 to ${maxRails}, laid from the first post forward, one on each gap between neighbouring posts.`,
+            ),
+          },
+          required: ["gaps"],
+        },
       ],
       unevaluatedProperties: false,
     },
@@ -255,6 +329,12 @@ export const suppose: Operation<Form> = {
             properties: { ways: waysSchema("A way for each gear, from the line's first place.") },
             required: ["ways"],
           },
+          {
+            description: "The rails supposed.",
+            type: "object",
+            properties: { gaps: railsSchema("The count of rails.") },
+            required: ["gaps"],
+          },
           { description: "No supposition.", type: "null" },
         ],
         unevaluatedProperties: false,
@@ -269,7 +349,7 @@ export const suppose: Operation<Form> = {
       errors.push({
         path,
         message:
-          'things the line gives on its places, against which a part is supposed, names hidden on its "?", whose queue is supposed, or gears, whose ways are supposed',
+          'things the line gives on its places, against which a part is supposed, names hidden on its "?", whose queue is supposed, gears, whose ways are supposed, or posts, whose rails are supposed',
       });
     }
     return form;
@@ -279,12 +359,13 @@ export const suppose: Operation<Form> = {
   scene: [
     {
       description:
-        'A supposition only where the line gives a thing on a place to hold a part against, a "?" for a name of a queue, or gears.',
+        'A supposition only where the line gives a thing on a place to hold a part against, a "?" for a name of a queue, gears, or posts for rails.',
       not: {
         properties: {
           operations: allows("suppose"),
           line: {
-            description: 'A line that gives no thing and no "?" on its places, and has no gears.',
+            description:
+              'A line that gives no thing and no "?" on its places, and has no gears and no posts.',
             not: {
               anyOf: [
                 {
@@ -306,6 +387,13 @@ export const suppose: Operation<Form> = {
                   properties: { gears: { description: "Gears given." } },
                   required: ["gears"],
                 },
+                {
+                  description: "A line that gives posts.",
+                  properties: {
+                    posts: { description: "A post or more given.", type: "array", minItems: 1 },
+                  },
+                  required: ["posts"],
+                },
               ],
             },
           },
@@ -316,6 +404,12 @@ export const suppose: Operation<Form> = {
   ],
 
   play(line: Line, form: Form, state: State, move: Json): Played<State> {
+    if (form === "gaps") {
+      const rails = railsOf(move);
+      if (typeof rails === "string") return refuse(rails);
+      if (supposedRailsOf(line, state) === rails) return { ok: true, state };
+      return { ok: true, state: { ...state, supposed: { gaps: rails } } };
+    }
     const read =
       form === "part"
         ? partOf(line, move)
@@ -334,7 +428,7 @@ export const suppose: Operation<Form> = {
   },
 
   // A supposition brings no goal closer and changes no state a goal reads, so the search tries
-  // none: every part of the line's things, every queue of its names, or every way of each gear,
-  // would multiply a scene's graph for nothing.
+  // none: every part of the line's things, every queue of its names, every way of each gear, or
+  // every count of rails, would multiply a scene's graph for nothing.
   moves: () => [],
 };

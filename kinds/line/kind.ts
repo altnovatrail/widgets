@@ -121,6 +121,17 @@ export function lineKind(
         }
       }
 
+      // The counters the bar shows are the scene's own: one an operation brings only where the
+      // scene allows it, and of a scene whose operations are no map, any the kind has.
+      line?.shown?.forEach((name, i) => {
+        if (!counters.has(name)) {
+          errors.push({
+            path: pointer(pointer("/line", "shown"), i),
+            message: "no counter of the scene has this name",
+          });
+        }
+      });
+
       const goal: Scene["goal"] = readGoal(
         o.goal,
         goals,

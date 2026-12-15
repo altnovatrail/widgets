@@ -23,11 +23,11 @@ const both = '{"chosen":null,"values":{"circle":4,"star":7},"taken":{}}';
 
 const choose = (n: number): Move => ({ choose: n });
 const swap = (shape: string, number: number): Move => ({ swap: { shape, number } });
-// The fork's options: a square off the left side, a square off each side, the 9 off the right.
+// The fork's options: a square off the left side, a square off each side, the 10 off the right.
 const options: readonly Move[] = [
   { suppose: { take: "square", from: "left", row: 1 } },
   { take: { thing: "square", row: 1 } },
-  { suppose: { take: 9, from: "right", row: 1 } },
+  { suppose: { take: 10, from: "right", row: 1 } },
 ];
 
 describe.each(engines())("the lesson of shape sums on balance in %s", (engine) => {
@@ -101,8 +101,8 @@ describe.each(engines())("the lesson of shape sums on balance in %s", (engine) =
       expect(JSON.stringify(filled?.state)).toBe(both);
 
       // Развилка: the hint rings the "="; a square off the left tips the beam, the "=" ringed; a
-      // square off each side strikes one on each, the row level; the 9 off the right tips it again.
-      // The tutor writes the square's 6 at the "?".
+      // square off each side strikes one on each, the row level; the 10 off the right tips it again.
+      // The tutor writes the square's 7 at the "?".
       await view({ step: 5 });
       expect(await hint(["row-1-eq"], 5, 6)).toEqual({ outcome: "done", version: 5 });
       for (const [option, breaks, struck, off] of [
@@ -115,8 +115,8 @@ describe.each(engines())("the lesson of shape sums on balance in %s", (engine) =
         expect(await drawn("g.thing.struck"), String(option)).toBe(struck);
         expect(await drawn("g.thing.off"), String(option)).toBe(off);
       }
-      const [six] = await reply({ version: 8, batch: 7 }, [{ handle: "show_answer" }]);
-      expect(six?.result).toEqual({ outcome: "done", version: 8 });
+      const [seven] = await reply({ version: 8, batch: 7 }, [{ handle: "show_answer" }]);
+      expect(seven?.result).toEqual({ outcome: "done", version: 8 });
       expect(await drawn("g.thing.value")).toBe(1);
       expect(await drawn("rect.mark.answer")).toBe(1);
 

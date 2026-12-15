@@ -8,6 +8,7 @@
 
 import { afterAll, afterEach, beforeAll, expect } from "vitest";
 import { isObject } from "../../cores/json.ts";
+import { buttonPart } from "../../kinds/cycle/dial.ts";
 import {
   conformance,
   parts as partsOf,
@@ -29,7 +30,6 @@ import {
   stood,
   type Tab,
 } from "../play.engines.ts";
-import { buttonPart } from "./layout.ts";
 import { SAMPLE } from "./sample.ts";
 
 type Said = { readonly id: string; readonly label: string };

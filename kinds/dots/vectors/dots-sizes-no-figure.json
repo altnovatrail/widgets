@@ -1,0 +1,35 @@
+{
+  "description": "A count of the key's triangles by their sizes that asks a size no figure has: the key's triangles are of one, two and three pieces, and none of four, so the goal would count none of that size, a slip of its author's, refused at the size.",
+  "scene": {
+    "points": {
+      "T": [6, 0],
+      "A": [0, 9],
+      "P": [4, 9],
+      "Q": [8, 9],
+      "B": [12, 9]
+    },
+    "lines": [["T", "A"], ["T", "P"], ["T", "Q"], ["T", "B"], ["A", "P", "Q", "B"]],
+    "box": [3, 5, 6, 7],
+    "operations": {
+      "pick": {},
+      "keep": {}
+    },
+    "goal": {
+      "count": {
+        "of": "triangle",
+        "sizes": [1, 4]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/count/sizes/1",
+        "message": "a size of which the drawing holds a figure: none is made of 4 pieces"
+      }
+    ]
+  }
+}

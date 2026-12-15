@@ -79,7 +79,7 @@
     },
     {
       "name": "post",
-      "description": "Put a post on a place of the line, as the learner would by a tap: a tree in a row, a lamp, a stop. Only where the scene allows posts; refused where a post stands there already, or where the line has no such place. The learner can undo it.",
+      "description": "Put a post on a place of the line, as the learner would by a tap: a tree in a row, a lamp, a stop. Only where the scene allows posts; on a post a move put, where the scene lets posts come down, it takes the post down, as the learner's second tap; else refused where a post stands there already, or where the line has no such place. The learner can undo it.",
       "inputSchema": {
         "description": "The place to put a post on.",
         "type": "object",
@@ -179,9 +179,9 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose, as a lesson's fork does by its option, the form the line takes. On gears, each gear's way, the driver's too: laid faded on the gears, the first gear out from the driver whose way breaks the rule ringed — touching gears turn opposite ways, a gear nothing turns stands still —; refused unless it names a way for each gear. On a queue with names hidden on its \"?\", the names there: laid faded on the \"?\", the places of the first clue they break ringed; refused unless each hidden name stands once on a \"?\". Else the part the row repeats: laid small at the corner of each thing the line gives, from its first place, the first place whose thing differs ringed, or where none does, round to the place to fill, left empty; refused on a part of no things or over four, or a thing the line lacks. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose. The learner can undo it.",
+      "description": "Suppose, as a lesson's fork does by its option. On gears, each gear's way, the driver's too: laid faded, the first gear out from the driver that breaks the rule ringed — touching gears turn opposite ways, a gear nothing turns stands still. On a queue with names hidden on its \"?\", the names there, each once: laid faded on the \"?\", the first clue they break ringed. On things the row gives, the part it repeats, 1 to 4 of its things: laid small at the corner of each thing given, the first that differs ringed, or where none does, round to the place to fill, left empty. On posts and no things, how many rails join them, 1 to 101: laid faded from the first post forward, the first gap left bare ringed where they are fewer than the gaps; where more, round a ring the first gap, laid twice, on an open line the last post, past which a rail goes. Refused otherwise. It changes nothing else; the next supposition takes its place. Only where the scene allows it. The learner can undo it.",
       "inputSchema": {
-        "description": "The part supposed, the queue, or the gears' ways.",
+        "description": "The part supposed, the queue, the gears' ways, or the rails.",
         "type": "object",
         "properties": {
           "part": {
@@ -219,6 +219,12 @@
             },
             "minItems": 1,
             "maxItems": 101
+          },
+          "gaps": {
+            "description": "How many rails join the posts, laid from the first post forward, one on each gap between neighbouring posts.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 101
           }
         },
         "oneOf": [
@@ -245,6 +251,14 @@
               }
             },
             "required": ["ways"]
+          },
+          {
+            "properties": {
+              "gaps": {
+                "description": "Rails supposed."
+              }
+            },
+            "required": ["gaps"]
           }
         ],
         "unevaluatedProperties": false

@@ -5,16 +5,16 @@
 // line of a point the scene lacks, not straight in its order, passing a point it does not name,
 // drawing a stretch twice or crossing another where no point of both is, a part of the drawing
 // inside a piece of another, a piece whose outline passes a point twice, more pieces than a drawing
-// may cut or than the count reads within the kind's limits, a place left out that a sheet of
-// paper lacks or a sheet with every place left out, copies kept on a drawing of more pieces than
-// a copy's part names, a corner of a band that its lattice lacks or that lies on a straight side, a
-// band that touches or crosses itself or another or lies inside one, an ID or a colour of two
-// bands, a place of a stick that its lattice lacks or whose points are no neighbours or stand the
-// farther first, an empty place that holds a stick, a row asked of sticks that are no row of
-// squares or a longer one, sticks whose pieces the count of squares does not read, a text to
-// reach that is the scene's own or of other symbols, an ID or a sum that two sums of a box have, a
-// box of which one stick moved makes no thing or two, a box that lacks the count or stands beside a
-// count past its greatest number — may still match it.
+// may cut or than the count reads within the kind's limits, a place left out that a sheet of paper
+// lacks or a sheet with every place left out, a size of which the drawing holds no figure, copies
+// kept on a drawing of more pieces than a copy's part names, a corner of a band that its lattice
+// lacks or that lies on a straight side, a band that touches or crosses itself or another or lies
+// inside one, an ID or a colour of two bands, a place of a stick that its lattice lacks or whose
+// points are no neighbours or stand the farther first, an empty place that holds a stick, a row
+// asked of sticks that are no row of squares or a longer one, sticks whose pieces the count of
+// squares does not read, a text to reach that is the scene's own or of other symbols, an ID or a
+// sum that two sums of a box have, a box of which one stick moved makes no thing or two, a box that
+// lacks the count or stands beside a count past its greatest number — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength } from "../line/things.js";
@@ -42,7 +42,7 @@ import { counts, maxBox, maxNumber, minBox, minNumber, operationNames } from "./
 import { maxPlaces, maxRow, minRow, placePattern } from "./sticks.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.5";
+export const version = "1.6";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -109,7 +109,10 @@ const playing = (operation: string, form: Schema = {}): Schema => ({
 });
 
 /** The members of a count named in a condition, with what it counts in the form given. */
-const counted = (of: Schema = {}): Schema => ({ ...named("member", "of", "in", "row"), ...of });
+const counted = (of: Schema = {}): Schema => ({
+  ...named("member", "of", "in", "row", "sizes"),
+  ...of,
+});
 
 /** A lattice as a member named in a condition, in the form given. */
 const latticed = (description: string, form: Schema): Schema => ({
@@ -412,7 +415,7 @@ export function dotsSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure of the shape and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved or a text to reach.",
+          "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved or a text to reach.",
         type: "object",
         properties: {
           count: {
@@ -435,6 +438,20 @@ export function dotsSchema(): Schema {
                 type: "integer",
                 minimum: minRow,
                 maximum: maxRow,
+              },
+              sizes: {
+                description:
+                  "With a count of figures of a drawing of lines or of a sheet of paper: the figures counted are only those made of so many pieces, each number once, as a lesson's step asks the small pieces alone, or the figures of one piece and of two. The key is how many such figures there are, and a state meets the goal where the copies kept are those figures and nothing else. The drawing holds a figure of each size given.",
+                type: "array",
+                items: {
+                  description: "How many pieces a figure counted is made of.",
+                  type: "integer",
+                  minimum: 1,
+                  maximum: maxPieces,
+                },
+                minItems: 1,
+                maxItems: maxPieces,
+                uniqueItems: true,
               },
             },
             required: ["of"],
@@ -666,6 +683,22 @@ export function dotsSchema(): Schema {
           ...counting("A count of triangles.", {
             properties: counted({ of: { description: "Triangles.", const: "triangle" } }),
           }),
+        },
+      ),
+      never(
+        "Sizes are of a count of figures, made of pieces.",
+        "Sizes beside a count of sticks.",
+        counting("A count of sticks with sizes.", {
+          properties: counted({ of: { description: "Sticks.", const: "sticks" } }),
+          required: ["sizes"],
+        }),
+      ),
+      never(
+        "Sizes count the figures of a drawing or of a sheet: a lattice has no piece.",
+        "Sizes beside a lattice.",
+        {
+          ...named("member", "lattice"),
+          ...counting("A count with sizes.", { required: ["sizes"] }),
         },
       ),
       never(

@@ -66,8 +66,8 @@ function countIn(kinds: unknown, id: string, most: number): number | undefined {
 
 /**
  * The counts a state holds. A scene that plays none of add, grow and move holds the counts it
- * gives; from outside, a count that is no whole number from 0 to maxItems counts as the scene gives
- * it. A group's heads are read by the grown kind's count, from 0 to the heads, the rest plain, on a
+ * gives; from outside, a count that is no whole number from 0 to maxItems, or past what the scene
+ * gives and the most of a pair of add that names one, counts as the scene gives it. A group's heads are read by the grown kind's count, from 0 to the heads, the rest plain, on a
  * scene that plays grow; none grown on another.
  */
 export function countsOf(scene: Scene, state: unknown): Counts {
@@ -83,10 +83,11 @@ export function countsOf(scene: Scene, state: unknown): Counts {
       given.set(heads.plain, heads.count - grown);
       return [group.id, kindsOf(scene, group).map((id) => [id, given.get(id) ?? 0] as const)];
     }
-    const counts = kindsOf(scene, group).map((id): readonly [string, number] => [
-      id,
-      countIn(kinds, id, maxItems) ?? given.get(id) ?? 0,
-    ]);
+    const counts = kindsOf(scene, group).map((id): readonly [string, number] => {
+      const most = scene.adds.find((add) => add.to === group.id && add.thing === id)?.most;
+      const cap = most == null ? maxItems : (given.get(id) ?? 0) + most;
+      return [id, countIn(kinds, id, cap) ?? given.get(id) ?? 0];
+    });
     return [group.id, counts];
   });
 }

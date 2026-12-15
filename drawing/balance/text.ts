@@ -9,6 +9,7 @@
 import type { Tilt, Word } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import { type Language, thingName } from "../line/text.js";
+import type { Tap } from "./gesture.js";
 
 export { type Language, language } from "../line/text.js";
 
@@ -50,6 +51,7 @@ const words = {
     off: "supposed taken off",
     tips: { left: "tips, its left side lower", right: "tips, its right side lower" },
     shape: "Shape chosen: tap a number to write it in every copy.",
+    shapeFirst: "Tap a shape first, then its number.",
   },
   ru: {
     balance: "Весы",
@@ -82,6 +84,7 @@ const words = {
     off: "предположено снятым",
     tips: { left: "наклонён, левая сторона ниже", right: "наклонён, правая сторона ниже" },
     shape: "Фигура выбрана: коснитесь числа, чтобы вписать его в каждую такую фигуру.",
+    shapeFirst: "Сначала коснитесь фигуры, потом числа.",
   },
 } as const;
 
@@ -127,19 +130,16 @@ export const optionWords = (word: Word, lang: Language): string => words[lang].o
 /**
  * What the panel says after a tap: the place it chose and that a thing's option tapped goes there,
  * that a word goes on no place, that a place comes first, that a shape is chosen and a number goes
- * in it, that the rules refused its move, or nothing.
+ * in it, that a shape comes first, that the rules refused its move, or nothing.
  */
-export function tapSaid(
-  tap: { readonly place: number | null; readonly said?: "picked" | "word" | "shape" | "place" },
-  taken: boolean,
-  lang: Language,
-): string {
+export function tapSaid(tap: Pick<Tap, "place" | "said">, taken: boolean, lang: Language): string {
   const w = words[lang];
   if (!taken) return w.refused;
   if (tap.said === "picked" && tap.place !== null)
     return `${placeLabel(tap.place, lang)}: ${w.picked}`;
   if (tap.said === "shape") return w.shape;
   if (tap.said === "place") return w.placeFirst;
+  if (tap.said === "shapeFirst") return w.shapeFirst;
   return tap.said === "word" ? w.word : "";
 }
 

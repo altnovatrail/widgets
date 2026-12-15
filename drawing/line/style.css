@@ -234,6 +234,16 @@ body {
   stroke-width: 8;
   stroke-linecap: round;
 }
+/* The rails a fork supposes, faded, as a part supposed is: the first gap they leave bare or lay
+   twice is ringed in the break's red. */
+.gap.supposed {
+  opacity: 0.45;
+}
+/* The spacing with its unit, over the first gap, as a statement's picture marks it. */
+.unit {
+  fill: var(--ink);
+  font-weight: 600;
+}
 .notch {
   stroke: var(--stage);
   stroke-width: 12;

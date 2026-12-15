@@ -24,7 +24,7 @@ import {
 } from "../../kinds/solids/sight.js";
 import { type Rows, towerPart } from "../../kinds/solids/views.js";
 import { reckon } from "../cards/picture.js";
-import type { Box, Point } from "../frame.js";
+import { type Box, boxAround, type Point } from "../frame.js";
 import { type Drawn, path, words } from "../line/shapes.js";
 import type { Arrow } from "./sizes.js";
 import { type InSight, middleOf, spotsOf } from "./spots.js";
@@ -220,13 +220,7 @@ const r = (value: number): number => Math.round(value * 10) / 10;
 export const polygon = (look: string, points: readonly Point[]): Drawn =>
   path(look, `M${points.map((p) => `${r(p.x)} ${r(p.y)}`).join(" L")} Z`);
 
-function boxOf(points: readonly Point[]): Box {
-  const xs = points.map((p) => p.x);
-  const ys = points.map((p) => p.y);
-  const x = Math.min(...xs);
-  const y = Math.min(...ys);
-  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
-}
+const boxOf = (points: readonly Point[]): Box => boxAround(points, 0);
 
 /** A cube of a tower as laid: its part, its level from the table, its faces in sight and their middle. */
 export interface LaidCube {

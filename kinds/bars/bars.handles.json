@@ -113,6 +113,41 @@
       "class": "solve"
     },
     {
+      "name": "take",
+      "description": "Take back things of a kind added to a group, as the learner does by a tap on a thing in the added tint, one at a tap: the last added leave the end of the row, and where the bar fills, it empties back from its end. Never a thing the scene gave. Refused for a group or a kind the scene does not let join, for more things than were added, on a scene that does not play add, and on one that also plays move, where a thing moved in is told from one added by no count. The learner can undo it.",
+      "inputSchema": {
+        "description": "The group, the kind and how many.",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "The group the things leave, by its ID, which is its part, as \"cupcakes\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$",
+            "maxLength": 12,
+            "not": {
+              "description": "A word other parts begin with.",
+              "enum": ["whole", "option", "add", "grow"]
+            }
+          },
+          "thing": {
+            "description": "The kind of thing, by its ID among the scene's things, as \"cupcake\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "count": {
+            "description": "How many things.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": ["from", "thing", "count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "grow",
       "description": "Grow plain heads over a fence, as the learner does by the button «+2» under it, one at a tap, or several at once as a fork's option does: each head grown takes the grown kind's parts, more of the same part, the heads grown standing first from the left, and where the bar fills, it fills on by the parts they take. Refused for a group that shows no heads, for more heads than are still plain, and on a scene that does not play grow. The learner can undo it.",
       "inputSchema": {
@@ -182,6 +217,32 @@
           }
         },
         "required": ["from", "to", "count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "pair",
+      "description": "Join a thing of one row to a thing of the other with a line, as the learner does by a tap on one and a tap on the other: a thing already paired leaves its pair for the new one, and the same two again are parted. Refused for a thing the scene does not lay, for two things of one row, for a pair whose line would cross another's, and on a scene that does not play pair. The learner can undo it.",
+      "inputSchema": {
+        "description": "The two things.",
+        "type": "object",
+        "properties": {
+          "things": {
+            "description": "The two things, one of each row, in either order.",
+            "type": "array",
+            "items": {
+              "description": "A thing, by its part: its group's ID and its place in the row from 1, as \"guests-1\".",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*-[1-9][0-9]?$",
+              "maxLength": 15
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "required": ["things"],
         "unevaluatedProperties": false
       },
       "class": "solve"

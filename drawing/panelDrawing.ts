@@ -19,7 +19,6 @@ import {
   type Fit,
   fitOf,
   framing,
-  onScreen,
   onStage,
   type Point,
   type Size,
@@ -41,6 +40,7 @@ import {
   keptAt,
   keptWith,
   lessonStep,
+  partsOnScreen,
   type StagePart,
   tappedOn,
 } from "./panel.js";
@@ -314,15 +314,13 @@ export abstract class PanelDrawing<
     if ((state || stepped) && this.#chosen !== undefined) {
       this.#chosen = undefined;
       this.owed = true;
-      this.say("");
+      this.refuse("");
     }
-    // A new state takes a refusal's words away; the motion of the state before ends where it
-    // would have, and the new one starts from there. A step that lays the state that stood lets it
-    // run on.
-    if (state) {
-      if (this.#bar !== undefined) this.#bar.textContent = "";
-      this.#still();
-    }
+    // A new state and a lesson's step take a refusal's words away: they answered a tap of the
+    // view before. The motion of the state before ends where it would have, and the new one starts
+    // from there; a step that lays the state that stood lets it run on.
+    if ((state || stepped) && this.#bar !== undefined) this.#bar.textContent = "";
+    if (state) this.#still();
     const ms =
       !scene && state && change.animate && before !== undefined
         ? this.motion(before, view, change)
@@ -356,19 +354,8 @@ export abstract class PanelDrawing<
     const dx = scroller?.scrollLeft ?? 0;
     const dy = scroller?.scrollTop ?? 0;
     const r = svg.getBoundingClientRect();
-    const fit = this.#fit(l);
-    const point = (p: Point): Point => ({
-      x: p.x * fit.scale + fit.x + r.left + dx,
-      y: p.y * fit.scale + fit.y + r.top + dy,
-    });
-    return this.shown(view, l).map((p) => {
-      const b = onScreen(fit, p.box);
-      const box = { x: b.x + r.left + dx, y: b.y + r.top + dy, width: b.width, height: b.height };
-      const part = { id: p.id, label: p.label, look: p.look, box };
-      return p.outline === undefined
-        ? part
-        : { ...part, outline: p.outline.map((polygon) => polygon.map(point)) };
-    });
+    const origin = { x: r.left + dx, y: r.top + dy };
+    return partsOnScreen(this.shown(view, l), this.#fit(l), origin);
   }
 
   size(): Wanted {
@@ -419,11 +406,23 @@ export abstract class PanelDrawing<
 
   /**
    * Says why the rules refused a tap, on the line under the panel and to a screen reader, until
-   * the next state.
+   * the next state or a lesson's step.
    */
   protected refuse(words: string): void {
     if (this.#bar !== undefined) this.#bar.textContent = words;
     this.say(words);
+  }
+
+  /**
+   * Says what a tap did: why it was refused on the line under the panel, until the next state,
+   * step or tap; any other words to a screen reader alone, taking the refusal before them away.
+   */
+  protected tell(words: string, refused: boolean): void {
+    if (refused) this.refuse(words);
+    else {
+      this.refuse("");
+      this.say(words);
+    }
   }
 
   /** The share of its time the motion has run, 0 to 1, as the frame now is laid; none while still. */
@@ -456,14 +455,14 @@ export abstract class PanelDrawing<
   }
 
   /**
-   * Lets the part chosen go, and the words that named it, the shell owed the parts' looks; says
-   * whether one was chosen.
+   * Lets the part chosen go, and the words that named it or said why a tap on it was refused, the
+   * shell owed the parts' looks; says whether one was chosen.
    */
   protected letGo(): boolean {
     if (this.#chosen === undefined) return false;
     this.#chosen = undefined;
     this.owed = true;
-    this.say("");
+    this.refuse("");
     this.lay();
     return true;
   }

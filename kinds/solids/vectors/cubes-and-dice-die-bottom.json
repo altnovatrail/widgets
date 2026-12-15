@@ -1,12 +1,12 @@
 {
-  "description": "The task cubes-and-dice-die-bottom: a die in view, 4 dots on top, 1 on the front and 2 on the right, and its bottom beside it, flat, with \"?\". The bottom is across from the top: 7 less 4, 3 dots. 4, the top itself, meets nothing; 3 meets the goal. The scene names no supposition, so a supposition is refused.",
+  "description": "The task cubes-and-dice-die-bottom: a die in view, 4 dots on top, 2 on the front and 1 on the right, as a real die lies, and its bottom beside it, flat, with \"?\". The bottom is across from the top: 7 less 4, 3 dots. 4, the top itself, meets nothing; 3 meets the goal. The scene names no supposition, so a supposition is refused.",
   "scene": {
     "dice": [
       {
         "id": "die",
         "top": 4,
-        "front": 1,
-        "right": 2
+        "front": 2,
+        "right": 1
       }
     ],
     "faces": [

@@ -124,8 +124,8 @@ describe("a tap", () => {
     expect(targets(chain, hidden).some((t) => "place" in t)).toBe(false);
   });
 
-  test("on rows: a shape chooses it, again lets it go; a number writes in the shape chosen, else is chosen", () => {
-    const key = read({
+  test("on rows: a shape chooses it, again lets it go; a number writes in the shape chosen, else is chosen but where the goal asks the shapes' numbers", () => {
+    const given = {
       things: {
         circle: { shape: "circle", color: "blue" },
         star: { shape: "star", color: "yellow" },
@@ -135,8 +135,8 @@ describe("a tap", () => {
         { left: [{ thing: "circle", count: 2 }], right: [{ number: 8 }], tilt: "level" },
       ],
       box: [3, 4, 7, 8, 11, 15],
-      goal: { values: [{ thing: "star" }] },
-    });
+    };
+    const key = read({ ...given, goal: { values: [{ thing: "star" }] } });
     const l = layout(key, 306, "en");
     expect(targets(key, l).map((t) => t.id)).toEqual([
       "row-1-left-1",
@@ -160,7 +160,14 @@ describe("a tap", () => {
       place: null,
       shape: null,
     });
+    // The goal asks the shapes' numbers, which no number chosen answers: a shape comes first.
     expect(tapOn(key, target(key, "number-8"), null)).toEqual({
+      place: null,
+      shape: null,
+      said: "shapeFirst",
+    });
+    const guess = read({ ...given, goal: { weight: [{ thing: "star" }] } });
+    expect(tapOn(guess, target(guess, "number-8"), null)).toEqual({
       move: { choose: 8 },
       place: null,
       shape: null,

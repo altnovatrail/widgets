@@ -10,6 +10,7 @@ import { searchKeySchema } from "../../cores/search.js";
 import { cluesSchema } from "./clues.js";
 import { gearsSchema } from "./gears.js";
 import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
+import { lookSchema } from "./look.js";
 import { allows, type Registry, type Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
 import { storySchema } from "./story.js";
@@ -114,7 +115,7 @@ export function lineSchema(registry: Registry): Schema {
       },
       line: {
         description:
-          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with Pip's box of things to put on them.",
+          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with Pip's box of things to put on them; and how it looks — the counters shown, the unit, the posts' picture and their rails —, which no rule reads.",
         type: "object",
         properties: {
           places: {
@@ -165,6 +166,7 @@ export function lineSchema(registry: Registry): Schema {
           clues: clues.member,
           story: story.member,
           gears: gears.member,
+          ...lookSchema(),
         },
         required: ["places"],
         dependentRequired: { sides: ["closed"] },

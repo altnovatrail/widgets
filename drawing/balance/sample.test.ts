@@ -132,7 +132,7 @@ describe("what a vector of rows draws", () => {
     ]);
   });
 
-  test("names the taps played to a state: a number chosen, in place of another and let go, written and rewritten", () => {
+  test("names the taps played to a state: a number chosen, in place of another and let go, written, rewritten and taken back", () => {
     const read = things({
       scene: rows,
       start: {},
@@ -143,6 +143,8 @@ describe("what a vector of rows draws", () => {
           { move: { choose: 9 }, state: st(null, {}) },
           { move: { swap: { shape: "c", number: 8 } }, state: st(null, { c: 8 }) },
           { move: { swap: { shape: "c", number: 4 } }, state: st(null, { c: 4 }) },
+          { move: { swap: { shape: "c", number: 4 } }, state: st(null, {}) },
+          { move: { swap: { shape: "c", number: 4 } }, state: { chosen: null } },
           { move: { choose: 5 } },
         ],
       ],
@@ -153,6 +155,7 @@ describe("what a vector of rows draws", () => {
       "a number let go",
       "write a number",
       "write in place of another",
+      "a number taken back",
     ]) {
       expect(read.has(tap), tap).toBe(true);
     }

@@ -913,38 +913,46 @@ bundleInEngines("cells", (on) => {
     const stood = () => stoodOn(page);
     const waitState = (version: number) => stateAtOn(page, version, "", POLL);
 
-    test("lays a fold by the prototype's spring: it settles in the spring's time, not before", async () => {
-      await openPaused(named("fold-4x4-a1.json").scene);
-      const at = await partsOf(page);
-      const v2 = at.get("v2") as Box;
-      await page.mouse.click(v2.x + v2.width / 2, v2.y + v2.height / 2);
-      await waitState(1);
-      expect((await lastParts())?.params?.moving).toBe(true);
-      const time = foldTime();
-      await page.clock.runFor(Math.round(time - 150));
-      expect((await lastParts())?.params?.moving).toBe(true);
-      await page.clock.runFor(400);
-      await stood();
-    });
+    test(
+      "lays a fold by the prototype's spring: it settles in the spring's time, not before",
+      slow,
+      async () => {
+        await openPaused(named("fold-4x4-a1.json").scene);
+        const at = await partsOf(page);
+        const v2 = at.get("v2") as Box;
+        await page.mouse.click(v2.x + v2.width / 2, v2.y + v2.height / 2);
+        await waitState(1);
+        expect((await lastParts())?.params?.moving).toBe(true);
+        const time = foldTime();
+        await page.clock.runFor(Math.round(time - 150));
+        expect((await lastParts())?.params?.moving).toBe(true);
+        await page.clock.runFor(400);
+        await stood();
+      },
+    );
 
-    test("moves the eye to the other place in half a second, and reports the parts once it stands", async () => {
-      await openPaused(named("fold-4x4-a1.json").scene);
-      const before = (await partsOf(page)).get("A1") as Box;
-      const count = (await sent()).length;
-      await (await widgetFrame(page)).locator("button.view").click();
-      await page.clock.runFor(400);
-      expect((await sent()).length).toBe(count);
-      await page.clock.runFor(1500);
-      await page.waitForFunction(
-        (n) => (globalThis as unknown as Page).host.messages.length > n,
-        count,
-        POLL,
-      );
-      const after = (await partsOf(page)).get("A1") as Box;
-      expect(Math.abs(after.y - before.y)).toBeGreaterThan(5);
-    });
+    test(
+      "moves the eye to the other place in half a second, and reports the parts once it stands",
+      slow,
+      async () => {
+        await openPaused(named("fold-4x4-a1.json").scene);
+        const before = (await partsOf(page)).get("A1") as Box;
+        const count = (await sent()).length;
+        await (await widgetFrame(page)).locator("button.view").click();
+        await page.clock.runFor(400);
+        expect((await sent()).length).toBe(count);
+        await page.clock.runFor(1500);
+        await page.waitForFunction(
+          (n) => (globalThis as unknown as Page).host.messages.length > n,
+          count,
+          POLL,
+        );
+        const after = (await partsOf(page)).get("A1") as Box;
+        expect(Math.abs(after.y - before.y)).toBeGreaterThan(5);
+      },
+    );
 
-    test("folds by a drag past half, and lets a drag short of half spring back", async () => {
+    test("folds by a drag past half, and lets a drag short of half spring back", slow, async () => {
       await openPaused(named("fold-4x4-a1.json").scene);
       const at = await partsOf(page);
       const a1 = at.get("A1") as Box;

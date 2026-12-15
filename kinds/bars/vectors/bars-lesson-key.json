@@ -1,5 +1,5 @@
 {
-  "description": "Steps 1 to 3 of the key of the lesson legs-and-ears: a dog in the yard, ducks behind the fence, which keeps room for 8 things so that step 4 lays the bar and the options at the same place, the bar of 14 socks plain for the pen, the numbers 5, 7 and 10. The goal reach asks how many ducks, 5: step 3 circles it, and a tap on it meets the goal.",
+  "description": "Steps 1 to 3 of the key of the lesson legs-and-ears: a dog in the yard, ducks behind the fence, which keeps room for 8 things so that step 4 lays the bar and the options at the same place, the bar of 10 socks plain for the pen, the numbers 3, 5 and 6. The goal reach asks how many ducks, 3: step 3 circles it, and a tap on it meets the goal.",
   "scene": {
     "bars": {
       "things": {
@@ -29,20 +29,20 @@
           "room": 8
         }
       ],
-      "whole": 14,
+      "whole": 10,
       "fill": false,
       "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
         {
           "id": "5",
           "label": "5"
         },
         {
-          "id": "7",
-          "label": "7"
-        },
-        {
-          "id": "10",
-          "label": "10"
+          "id": "6",
+          "label": "6"
         }
       ]
     },
@@ -65,19 +65,10 @@
     [
       {
         "move": {
-          "choose": "10"
+          "choose": "6"
         },
         "state": {
-          "chosen": "10"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "7"
-        },
-        "state": {
-          "chosen": "7"
+          "chosen": "6"
         },
         "goal": false
       },
@@ -88,18 +79,27 @@
         "state": {
           "chosen": "5"
         },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
         "goal": true
       }
     ]
   ],
   "proof": {
-    "key": 5,
+    "key": 3,
     "asks": "value",
     "witness": {
       "things": ["yard-1"],
       "each": [4],
-      "left": 10,
-      "steps": [2, 4, 6, 8, 10]
+      "left": 6,
+      "steps": [2, 4, 6]
     }
   }
 }

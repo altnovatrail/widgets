@@ -1,10 +1,10 @@
 {
-  "description": "The task cubes-and-dice-walk-to-left-side: a die in view, 1 dot on top, 3 on the front and 2 on the right, and its left side beside it, flat, with \"?\". The left is across from the right: 7 less 2, 5 dots. 2, the right side, meets nothing; 5 meets the goal.",
+  "description": "The task cubes-and-dice-walk-to-left-side: a die in view, 6 dots on top, 3 on the front and 2 on the right, as a real die lies, and its left side beside it, flat, with \"?\". The left is across from the right: 7 less 2, 5 dots. 2, the right side, meets nothing; 5 meets the goal.",
   "scene": {
     "dice": [
       {
         "id": "die",
-        "top": 1,
+        "top": 6,
         "front": 3,
         "right": 2
       }

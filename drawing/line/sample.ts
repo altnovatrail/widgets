@@ -6,7 +6,7 @@
 // with no change.
 import { isObject } from "../../cores/json.js";
 import { line } from "../../kinds/line/index.js";
-import { holdsThings, layout, lettered } from "./layout.js";
+import { drawnAsPosts, holdsThings, layout, lettered } from "./layout.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -27,6 +27,8 @@ export const SAMPLE: readonly string[] = [
   "gaps-12-d2-1.json",
   "gaps-12-d4-4.json",
   "gears-untold.json",
+  "line-lesson-posts-fork.json",
+  "line-lesson-posts-key.json",
   "ordering-box.json",
   "ordering-brick-tower-both-ends.json",
   "ordering-drum-not-first.json",
@@ -80,8 +82,8 @@ const drawn = (name: string, value: unknown): boolean =>
 
 /**
  * What a vector draws and plays, each thing a few words: the line's shape and its members beyond
- * its size; things on its places, and their letters, by its shape; a queue's names, or else numbers
- * left out where the places lie close; the option "It cannot be told"; gears by their shape, a gear
+ * its size; things on its places, and their letters, or posts beside Pip's box, by its shape; a
+ * queue's names, or else numbers left out where the places lie close; the option "It cannot be told"; gears by their shape, a gear
  * apart, a driver's way untold and the gears' looks; each operation; the goal and
  * each of its parameters; and each move the vector plays to a state — a jump by its way, a cut
  * beside posts by a stroke across the line, a supposition and a change by their forms. A vector the
@@ -95,9 +97,15 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const scene = members(vector.scene);
   for (const [name, value] of Object.entries(members(scene.line)))
     if (drawn(name, value)) found.add(`line ${name}`);
-  const laid = layout(read.scene.line, PLAYED_AT);
+  const laid = layout(read.scene.line, PLAYED_AT, undefined, drawnAsPosts(read.scene));
   found.add(`shape ${laid.shape}`);
-  if (holdsThings(read.scene.line)) found.add(`things on a ${laid.shape}`);
+  if (holdsThings(read.scene.line)) {
+    found.add(
+      drawnAsPosts(read.scene)
+        ? `posts and Pip's box on a ${laid.shape}`
+        : `things on a ${laid.shape}`,
+    );
+  }
   if (lettered(read.scene.line)) found.add(`letters on a ${laid.shape}`);
   if (laid.names !== undefined) found.add("names under their pictures");
   else if (laid.labelled.includes(false)) found.add("numbers thinned");

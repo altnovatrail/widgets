@@ -45,11 +45,11 @@ const looks = (figures: readonly Figure[]) =>
   figures.map((f) => (f.el === "stamp" ? `stamp ${f.look ?? ""}` : f.look));
 
 describe("the count in steps", () => {
-  test("of the key: the dog's four at its corner, the ducks' 2 to 10 under cells 6 to 14", () => {
+  test("of the key: the dog's four at its corner, the ducks' 2 to 6 under cells 6 to 10", () => {
     expect(stepsShown(named("bars-lesson-key"))).toEqual({
       ...NOTHING,
       counts: [{ part: "yard-1", count: 4 }],
-      steps: [6, 8, 10, 12, 14].map((cell, i) => ({ cell, count: 2 * (i + 1) })),
+      steps: [6, 8, 10].map((cell, i) => ({ cell, count: 2 * (i + 1) })),
     });
   });
 
@@ -95,20 +95,20 @@ describe("the answer", () => {
   const key = named("bars-lesson-key");
   const notebook = named("bars-lesson-notebook");
 
-  test("of the key: five ducks faded behind the fence, the option 5 ringed", () => {
+  test("of the key: three ducks faded behind the fence, the option 3 ringed", () => {
     expect(answerShown(key, {})).toEqual({
       ...NOTHING,
-      faded: [{ group: "fence", thing: "duck", count: 5 }],
-      framed: ["option-5"],
+      faded: [{ group: "fence", thing: "duck", count: 3 }],
+      framed: ["option-3"],
     });
   });
 
-  test("of the notebook: only the ducks the fence still lacks, none once it holds five or more", () => {
-    expect(showing(answerShown(notebook, ducks(2))).faded).toEqual([
-      { group: "fence", thing: "duck", count: 3 },
+  test("of the notebook: only the ducks the fence still lacks, none once it holds three or more", () => {
+    expect(showing(answerShown(notebook, ducks(1))).faded).toEqual([
+      { group: "fence", thing: "duck", count: 2 },
     ]);
-    for (const count of [5, 6]) {
-      expect(answerShown(notebook, ducks(count))).toEqual({ ...NOTHING, framed: ["option-5"] });
+    for (const count of [3, 4]) {
+      expect(answerShown(notebook, ducks(count))).toEqual({ ...NOTHING, framed: ["option-3"] });
     }
   });
 
@@ -129,6 +129,19 @@ describe("the answer", () => {
     ]);
   });
 
+  test("of paired: the things left over ringed, whatever the state pairs", () => {
+    const key = sceneOf(jsonIn(folder, "bars-compare-key-paired"));
+    expect(showing(answerShown(key, { pairs: {}, chosen: null })).framed).toEqual([
+      "guests-5",
+      "guests-6",
+      "guests-7",
+    ]);
+    const box = sceneOf(jsonIn(folder, "bars-compare-box-paired"));
+    expect(showing(answerShown(box, { pairs: { "saucers-7": "cups-6" } })).framed).toEqual([
+      "saucers-7",
+    ]);
+  });
+
   test("is refused with no goal and where it lays nothing, a row's difference with no option", () => {
     expect(answerShown(named("bars-no-goal"), {})).toBe("no-goal");
     expect(answerShown(named("bars-read-off"), {})).toBe("no-answer");
@@ -141,17 +154,17 @@ test("two showings of one version lie together, each part once, the later's fade
   const both = joined(showing(stepsShown(key)), showing(answerShown(key, {})));
   expect(both).toEqual({
     ...showing(stepsShown(key)),
-    faded: [{ group: "fence", thing: "duck", count: 5 }],
-    framed: ["option-5"],
+    faded: [{ group: "fence", thing: "duck", count: 3 }],
+    framed: ["option-3"],
   });
   expect(joined(both, showing(answerShown(key, {})))).toEqual(both);
-  expect(joined(both, { ...NOTHING, framed: ["yard"] }).framed).toEqual(["option-5", "yard"]);
+  expect(joined(both, { ...NOTHING, framed: ["yard"] }).framed).toEqual(["option-3", "yard"]);
 });
 
 describe("what a showing lays", () => {
   const key = named("bars-lesson-key");
 
-  test("on the key: five ducks faded in the room the fence keeps, nothing else moved", () => {
+  test("on the key: three ducks faded in the room the fence keeps, nothing else moved", () => {
     const answer = showing(answerShown(key, {}));
     const bare = layout(key, PANEL, countsOf(key, {}));
     const l = laidWith(key, {}, answer);
@@ -159,11 +172,11 @@ describe("what a showing lays", () => {
     expect(l.bar).toEqual(bare.bar);
     expect(l.options).toEqual(bare.options);
     const { figures, marks } = shownLaid(l, key, answer, written(l, key));
-    expect(looks(figures).filter((look) => look === "stamp thing faded")).toHaveLength(5 + 10);
-    expect(looks(figures).filter((look) => look === "strip faded")).toHaveLength(10);
+    expect(looks(figures).filter((look) => look === "stamp thing faded")).toHaveLength(3 + 6);
+    expect(looks(figures).filter((look) => look === "strip faded")).toHaveLength(6);
     const fence = l.groups.find((g) => g.group.id === "fence")?.box;
     for (const figure of figures) expect(fence && within(boxOf(figure), fence)).toBe(true);
-    expect(marks).toEqual([{ id: "option-5", kind: "answer" }]);
+    expect(marks).toEqual([{ id: "option-3", kind: "answer" }]);
   });
 
   test("on the riddle: the fence widens for four hens, the bar and the options where they were", () => {
@@ -188,19 +201,19 @@ describe("what a showing lays", () => {
     const shownSteps = figures.flatMap((f) =>
       f.el === "text" && f.look === "shown-step" ? [f.text] : [],
     );
-    expect(shownSteps).toEqual(["2", "4", "6", "8", "10"]);
+    expect(shownSteps).toEqual(["2", "4", "6"]);
     expect(marks).toEqual([]);
   });
 
   test("no step under a cell where the state writes its own", () => {
     const notebook = named("bars-lesson-notebook");
     const steps = showing(stepsShown(notebook));
-    const filled = layout(notebook, PANEL, countsOf(notebook, ducks(5)));
+    const filled = layout(notebook, PANEL, countsOf(notebook, ducks(3)));
     const { figures } = shownLaid(filled, notebook, steps, written(filled, notebook));
     expect(figures.filter((f) => f.el !== "stamp" && f.look === "shown-step")).toEqual([]);
-    const two = layout(notebook, PANEL, countsOf(notebook, ducks(2)));
-    const laid = shownLaid(two, notebook, steps, written(two, notebook)).figures;
-    expect(laid.filter((f) => f.el !== "stamp" && f.look === "shown-step")).toHaveLength(3);
+    const one = layout(notebook, PANEL, countsOf(notebook, ducks(1)));
+    const laid = shownLaid(one, notebook, steps, written(one, notebook)).figures;
+    expect(laid.filter((f) => f.el !== "stamp" && f.look === "shown-step")).toHaveLength(2);
   });
 
   test("every figure within the panel, a badge within its picture, on every vector at every width and state", () => {
@@ -242,15 +255,15 @@ describe("what the parts say of a showing", () => {
     expect(look.get("yard-1")).toBe("counted 4");
     expect(look.get("6")).toBe("step 2");
     expect(look.get("5")).toBe("");
-    expect(look.get("option-5")).toBe("answer");
-    expect(look.get("fence")).toBe("answer, 5 more");
+    expect(look.get("option-3")).toBe("answer");
+    expect(look.get("fence")).toBe("answer, 3 more");
   });
 
   test("in Russian, after what the state says", () => {
     const look = said("ru");
     expect(look.get("yard-1")).toBe("счёт 4");
-    expect(look.get("14")).toBe("шаг 10");
-    expect(look.get("fence")).toBe("ответ, ещё 5");
+    expect(look.get("10")).toBe("шаг 6");
+    expect(look.get("fence")).toBe("ответ, ещё 3");
     const chosen = sceneOf({
       bars: {
         things: { dog: { picture: "dog", parts: 4, part: "leg" } },

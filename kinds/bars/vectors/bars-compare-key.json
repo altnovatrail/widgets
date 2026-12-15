@@ -1,5 +1,5 @@
 {
-  "description": "Steps 1 to 3 of the key of the lesson compare-groups: seven rabbit guests and four cupcakes on a plate under them, aligned, the plate keeping room for seven; how many more cupcakes Pip must bake is the guests with no cupcake, 3. The options are the brief's four numbers. No button: step 4 adds it.",
+  "description": "Steps 1 to 3 of the key of the lesson compare-groups: seven rabbit guests and four cupcakes on a plate under them, aligned, the plate keeping room for seven, a line joining a cupcake to a guest by a tap on each; how many more cupcakes Pip must bake is the guests with no cupcake, 3. The options are the brief's four numbers. No button: step 4 adds it. Two taps on the same two part them, a thing paired again leaves its pair, and a line that would cross another, or join two things of one row, is refused.",
   "scene": {
     "bars": {
       "things": {
@@ -55,11 +55,15 @@
           "in": "cupcakes"
         }
       }
+    },
+    "operations": {
+      "pair": {}
     }
   },
   "seed": "0",
   "start": {
     "state": {
+      "pairs": {},
       "chosen": null
     },
     "goal": false
@@ -68,9 +72,77 @@
     [
       {
         "move": {
+          "pair": {
+            "things": ["cupcakes-1", "guests-1"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-2", "cupcakes-2"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1",
+            "cupcakes-2": "guests-2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cupcakes-3", "guests-3"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1",
+            "cupcakes-2": "guests-2",
+            "cupcakes-3": "guests-3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-4", "cupcakes-4"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1",
+            "cupcakes-2": "guests-2",
+            "cupcakes-3": "guests-3",
+            "cupcakes-4": "guests-4"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
           "choose": "4"
         },
         "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1",
+            "cupcakes-2": "guests-2",
+            "cupcakes-3": "guests-3",
+            "cupcakes-4": "guests-4"
+          },
           "chosen": "4"
         },
         "goal": false
@@ -80,9 +152,103 @@
           "choose": "3"
         },
         "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1",
+            "cupcakes-2": "guests-2",
+            "cupcakes-3": "guests-3",
+            "cupcakes-4": "guests-4"
+          },
           "chosen": "3"
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-1", "cupcakes-2"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-2": "guests-1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-2", "cupcakes-1"]
+          }
+        },
+        "refused": "crossing"
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-1", "cupcakes-1"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-3", "cupcakes-1"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "cupcakes-1": "guests-3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-3", "cupcakes-1"]
+          }
+        },
+        "state": {
+          "pairs": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-1", "guests-2"]
+          }
+        },
+        "refused": "same-row"
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-1", "cupcakes-9"]
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["guests-1", "guests-1"]
+          }
+        },
+        "refused": "not-a-move"
       }
     ]
   ],

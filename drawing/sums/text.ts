@@ -47,6 +47,7 @@ const words = {
     targetKeys: "Arrows move among the rings and the options; Enter or Space taps there.",
     picked: "tap a card of Pip's box to put it there.",
     used: "That card is in a place already: choose a place first to move it there.",
+    placeFirst: "Tap a place first, then a card.",
     noDart: "Every dart is thrown: undo a throw to throw it again.",
     thrown: (left: number) =>
       left === 0
@@ -94,6 +95,7 @@ const words = {
     targetKeys: "Стрелки ведут по кольцам и вариантам; Enter или пробел касается там.",
     picked: "коснитесь карточки в коробке Пипа, чтобы поставить её сюда.",
     used: "Эта карточка уже стоит на месте: сначала выберите место, куда её переставить.",
+    placeFirst: "Сначала коснитесь места, потом карточки.",
     noDart: "Все дротики брошены: отмените бросок, чтобы бросить снова.",
     thrown: (left: number) =>
       left === 0 ? "дротик брошен, больше не осталось" : `дротик брошен, осталось ${left}`,

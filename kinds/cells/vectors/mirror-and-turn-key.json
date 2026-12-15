@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson of mirrors and turns, by spec's brief draft/lesson-mirror-and-turn/: Pip's card of 2 by 2 seen flat, A1 yellow, B1 blue, A2 and B2 white, a black dot, red here, at its top right corner, turned a quarter the way clock hands go; four pictures. A, blue at the top left, yellow at the top right and the dot at the bottom right, is the key; B is the card turned against the clock hands, C moves the colours and leaves the dot, D is the card in a mirror at its right. The fourth step taps the turn once: the card lies turned a quarter and no picture is chosen, the state the step compares, which meets no goal until A is tapped. Tapped twice the card lies turned half round, the trap of the step, as does the half turn of one move; four taps give the card back. A tap on C meets nothing.",
+  "description": "The key of the lesson of mirrors and turns, by spec's brief draft/lesson-mirror-and-turn/: Pip's card of 2 by 2 seen flat, A1 yellow, B1 blue, A2 and B2 white, a black dot, red here, at its top right corner, turned a quarter the way clock hands go; four pictures. A, blue at the top left, yellow at the top right and the dot at the bottom right, is the key; B is the card turned against the clock hands, C moves the colours and leaves the dot, D is the card in a mirror at its right. The pictures take no tap, \"options_tap\": false: the first three steps cross out and ring them with the program's marks, and on the fourth a tap on a picture must not choose one, so the goal is never met on the panel and its key is read off the scene. The first sequence is the fourth step, one tap on the turn, the card lying turned a quarter with no picture chosen, the state the step compares; a tap on A then is refused, no-tap. The second turns the card on round to its start, a quarter at a time, and the third turns it half round in one move. The step's own goal, the card as A shows it, is the vector mirror-and-turn-key-turn.",
   "scene": {
     "sheet": {
       "rows": 2,
@@ -104,6 +104,7 @@
         }
       }
     ],
+    "options_tap": false,
     "goal": {
       "card_as": {
         "turn": 1
@@ -158,22 +159,7 @@
         "move": {
           "option": "a"
         },
-        "state": {
-          "marks": {
-            "A1": {
-              "color": "yellow"
-            },
-            "B1": {
-              "color": "blue"
-            }
-          },
-          "card": {
-            "turn": 1,
-            "mirrored": false
-          },
-          "option": "a"
-        },
-        "goal": true
+        "refused": "no-tap"
       }
     ],
     [
@@ -292,27 +278,6 @@
             "mirrored": false
           },
           "option": null
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "option": "c"
-        },
-        "state": {
-          "marks": {
-            "A1": {
-              "color": "yellow"
-            },
-            "B1": {
-              "color": "blue"
-            }
-          },
-          "card": {
-            "turn": 2,
-            "mirrored": false
-          },
-          "option": "c"
         },
         "goal": false
       }

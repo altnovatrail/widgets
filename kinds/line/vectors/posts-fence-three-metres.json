@@ -1,0 +1,39 @@
+{
+  "description": "The task posts-and-gaps-line-fence-three-metres of the lesson of posts and gaps, on its own: a fence of four posts, 3 metres apart; how long is it from the first post to the last? Four posts on places 1 to 4 with their rails, \"3 m\" over the first gap and no counter on the bar, a line only to look at; the key is its length, 9.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "spacing": 3,
+      "posts": [1, 2, 3, 4],
+      "unit": "m",
+      "shown": []
+    },
+    "operations": {},
+    "goal": {
+      "counters": {
+        "max": "length"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2, 3, 4]
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 9,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4]
+      }
+    ]
+  }
+}

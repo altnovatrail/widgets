@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.33/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.34/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -48,7 +48,7 @@
       "maxItems": 10
     },
     "options_tap": {
-      "description": "false: the options are pictures beside the sheet that take no tap, so a finger that follows one on the sheet chooses none and the state keeps none chosen: a goal met by the option chosen is then met by no state, its key read off the scene, and one that names an option, cut_as, by the state alone; only beside options. Where left out, a tap chooses an option.",
+      "description": "false: the options are pictures beside the sheet that take no tap, so a finger that follows one on the sheet chooses none and the state keeps none chosen: a goal met by the option chosen is then met by no state, its key read off the scene, and one that names an option, cut_as or card_as with its option, by the state alone; only beside options. Where left out, a tap chooses an option.",
       "const": false
     },
     "goal": {
@@ -934,7 +934,7 @@
           "unevaluatedProperties": false
         },
         "card_as": {
-          "description": "The card lies as a turn the way clock hands go, or a mirror at an edge, shows it; one of the two. Beside a task's options, each a picture of the card by the sheet it shows, the option that shows the card so laid is the key. The scene allows the operation card.",
+          "description": "The card lies as a turn the way clock hands go, or a mirror at an edge, shows it, or as the picture of a task's option it names shows it; one of the three. Beside a task's options, each a picture of the card by the sheet it shows, the option that shows the card so laid is the key; a named option is the key, and a state meets the goal where the card lies as its picture shows, whichever option is chosen. The scene allows the operation card.",
           "type": "object",
           "properties": {
             "turn": {
@@ -951,6 +951,12 @@
                 "bottom",
                 "left"
               ]
+            },
+            "option": {
+              "description": "The ID of the option whose picture shows the card as it is to lie, an option of the scene; beside options alone.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
             }
           },
           "minProperties": 1,

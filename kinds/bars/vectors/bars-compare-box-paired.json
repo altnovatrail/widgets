@@ -1,0 +1,253 @@
+{
+  "description": "Step 1 of Шкатулка of the lesson compare-groups, by its own goal: each of the six cups joined to the saucer under it, column by column, whatever the look of the rows; the one saucer left with no cup is the key. The pairing by the look, the last cup to the last saucer, meets nothing.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cup": {
+          "picture": "cup"
+        },
+        "saucer": {
+          "picture": "saucer"
+        }
+      },
+      "groups": [
+        {
+          "id": "cups",
+          "items": {
+            "cup": 6
+          }
+        },
+        {
+          "id": "saucers",
+          "items": {
+            "saucer": 7
+          },
+          "span": "2/5"
+        }
+      ],
+      "rows": "spread"
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "paired": {
+        "a": "cups",
+        "b": "saucers"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-1", "saucers-1"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-2", "saucers-2"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-3", "saucers-3"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-3": "cups-3"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-4", "saucers-4"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-3": "cups-3",
+            "saucers-4": "cups-4"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-5", "saucers-5"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-3": "cups-3",
+            "saucers-4": "cups-4",
+            "saucers-5": "cups-5"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-6", "saucers-6"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-3": "cups-3",
+            "saucers-4": "cups-4",
+            "saucers-5": "cups-5",
+            "saucers-6": "cups-6"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-6", "saucers-7"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-7": "cups-6"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-1", "saucers-1"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-7": "cups-6"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-2", "saucers-2"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-7": "cups-6"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-3", "saucers-3"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-3": "cups-3",
+            "saucers-7": "cups-6"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-4", "saucers-4"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-3": "cups-3",
+            "saucers-4": "cups-4",
+            "saucers-7": "cups-6"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["cups-5", "saucers-5"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "saucers-1": "cups-1",
+            "saucers-2": "cups-2",
+            "saucers-3": "cups-3",
+            "saucers-4": "cups-4",
+            "saucers-5": "cups-5",
+            "saucers-7": "cups-6"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["saucers-7"],
+    "asks": "parts",
+    "witness": {
+      "pairs": {
+        "saucers-1": "cups-1",
+        "saucers-2": "cups-2",
+        "saucers-3": "cups-3",
+        "saucers-4": "cups-4",
+        "saucers-5": "cups-5",
+        "saucers-6": "cups-6"
+      }
+    }
+  }
+}

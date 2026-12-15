@@ -4,9 +4,9 @@
     "dice": [
       {
         "id": "a",
-        "top": 6,
+        "top": 4,
         "front": 5,
-        "right": 4
+        "right": 6
       },
       {
         "id": "b",

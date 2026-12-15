@@ -3,6 +3,7 @@
 // vectors, split into shares, as every kind's are in `drawing/play.engines.ts`. The panel has no
 // motion, so each vector is played once, at once.
 
+import { isObject } from "../../cores/json.ts";
 import { boxPart } from "../../kinds/logic/scene.ts";
 import { parts as partsOf } from "../../template/harness.ts";
 import {
@@ -30,13 +31,28 @@ export const vectors = playable<Vector>(new URL("../../kinds/logic/vectors/", im
 export const named = namedIn(vectors);
 
 /**
+ * Whether a tap chooses an item of a vector's scene: where it plays no fill, every item; where it
+ * does, the words of an option alone.
+ */
+function tapChooses(vector: Vector, item: string): boolean {
+  const scene: unknown = vector.scene;
+  if (!isObject(scene) || !isObject(scene.operations) || scene.operations.fill === undefined) {
+    return true;
+  }
+  return isObject(scene.words) && scene.words[item] !== undefined;
+}
+
+/**
  * A move as the learner makes it, on the parts the widget reports: an item chosen by a tap on it in
  * Pip's box, and a member put in a slot by a tap on the slot and then on the item. A supposition
- * has no gesture — a lesson's fork plays it by its option, the tutor by its handle —, so it is its
- * handle's call.
+ * has no gesture — a lesson's fork plays it by its option, the tutor by its handle —, and neither
+ * has the choice of a name or a thing on a scene that plays fill, so each is its handle's call.
  */
-export async function touch(page: Tab, _vector: Vector, move: Move): Promise<void> {
+export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("suppose" in move) return byHandle(page, "suppose", move.suppose);
+  if ("choose" in move && !tapChooses(vector, move.choose)) {
+    return byHandle(page, "choose", { thing: move.choose });
+  }
   if ("fill" in move) {
     await click(page, (await partsOf(page)).get(slotPart(move.fill.at)));
     await click(page, (await partsOf(page)).get(boxPart(move.fill.thing)));

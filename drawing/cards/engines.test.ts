@@ -17,6 +17,7 @@ import {
   settled,
   widgetFrame,
 } from "../../template/harness.ts";
+import type { Page } from "../../template/host.ts";
 import {
   bundleInEngines,
   choosing,
@@ -72,7 +73,8 @@ bundleInEngines("cards", (on) => {
     scene: named("lesson-dominoes-key.json").scene,
     part: "gap",
     mark: "g.tile.picked",
-    next: { part: "C", state: { chosen: ["C"] } },
+    // The key chooses no tile: a tap on C with no gap chosen plays nothing.
+    next: { part: "C", state: null },
   });
   const states = async () => (await sentBy(tab)).filter((m) => m.method === "state");
   const width = (to: string) =>
@@ -437,16 +439,59 @@ bundleInEngines("cards", (on) => {
           laid: { gap: { card: "C", turned: true } },
         });
         expect((await parts()).get("gap")).toEqual(gap);
-        // Escape lets the gap go, and a tap on a tile of the box then chooses it.
+        // Escape lets the gap go; the key chooses no tile, so a tap on one then plays nothing, and
+        // the line under the panel says to tap the gap first, its room kept, until the next tap.
         await frame.locator("main.cards > svg").press("Escape");
         await frame.locator("g.tile.picked").waitFor({ state: "detached" });
+        const bar = frame.locator("p.bar-said");
+        const kept = (await bar.boundingBox())?.height ?? 0;
+        expect(kept).toBeGreaterThan(20);
+        expect(await bar.textContent()).toBe("");
         await click(tab, (await parts()).get("A"));
-        expect(await stateAt(3)).toMatchObject({ chosen: ["A"] });
-        expect(await frame.locator("g.tile.chosen rect.ring").count()).toBe(1);
+        await expect.poll(() => bar.textContent()).toBe("Tap the gap first.");
+        expect(await status()).toBe("Tap the gap first.");
+        expect((await bar.boundingBox())?.height).toBeCloseTo(kept, 0);
+        expect(await states()).toHaveLength(2);
+        expect(await frame.locator("g.tile.chosen").count()).toBe(0);
+        await click(tab, (await parts()).get("gap"));
+        await frame.locator("g.tile.picked").waitFor();
+        expect(await bar.textContent()).toBe("");
       } finally {
         await width(wide);
         await settled(tab);
       }
+    },
+  );
+
+  test(
+    "takes the words under the panel away at a lesson's step that lays the state that stood",
+    slow,
+    async () => {
+      const step = { scene: "key", moves: [] };
+      await openSegment(tab, {
+        scenes: { key: named("lesson-dominoes-key.json").scene },
+        steps: [step, step],
+      });
+      const frame = await widgetFrame(tab);
+      const bar = frame.locator("p.bar-said");
+      await click(tab, (await parts()).get("C"));
+      await expect.poll(() => bar.textContent()).toBe("Tap the gap first.");
+      await viewStep(tab, 1);
+      await expect.poll(() => bar.textContent()).toBe("");
+      expect(await states()).toHaveLength(0);
+    },
+  );
+
+  test(
+    "chooses a tile of the box with no gap chosen where a tap chooses it, ringed in blue",
+    slow,
+    async () => {
+      await open(named("tiles-place-and-choose.json").scene);
+      const frame = await widgetFrame(tab);
+      await click(tab, (await parts()).get("A"));
+      expect(await stateAt(1)).toEqual({ chosen: ["A"] });
+      expect(await frame.locator("g.tile.chosen rect.ring").count()).toBe(1);
+      expect(await frame.locator("p.bar-said").textContent()).toBe("");
     },
   );
 
@@ -472,6 +517,37 @@ bundleInEngines("cards", (on) => {
     await tab.mouse.click(panel.x + 2, panel.y + 2);
     await frame.locator("g.tile.picked").waitFor({ state: "detached" });
   });
+
+  test(
+    "says to tap the gap first in the interface's language, on a line 22 high at a phone's 298 and 30 at an iPad's 630, until a tap off every target",
+    slow,
+    async () => {
+      await open(named("lesson-dominoes-key.json").scene);
+      const wide = await width("298px");
+      try {
+        await tab.evaluate(() =>
+          (globalThis as unknown as Page).host.notify("settings", { language: "ru" }),
+        );
+        await quiet(tab);
+        const frame = await widgetFrame(tab);
+        const bar = frame.locator("p.bar-said");
+        expect((await bar.boundingBox())?.height).toBeCloseTo(22, 0);
+        await click(tab, (await parts()).get("C"));
+        await expect.poll(() => bar.textContent()).toBe("Сначала коснись пропуска.");
+        expect(await status()).toBe("Сначала коснись пропуска.");
+        expect(await states()).toHaveLength(0);
+        await width("630px");
+        await quiet(tab);
+        expect((await bar.boundingBox())?.height).toBeCloseTo(30, 0);
+        const panel = (await tab.locator("#widget iframe").boundingBox()) as Box;
+        await tab.mouse.click(panel.x + 2, panel.y + 2);
+        await expect.poll(() => bar.textContent()).toBe("");
+      } finally {
+        await width(wide);
+        await settled(tab);
+      }
+    },
+  );
 
   test("tries the fork's tiles by their options, ringing the joint each breaks", slow, async () => {
     await open(named("lesson-dominoes-fork.json").scene);

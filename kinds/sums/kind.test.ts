@@ -325,6 +325,32 @@ describe("the moves", () => {
     expect(sums.moves(read({ wall }), {})).toEqual([]);
   });
 
+  test("take no choice of a card where the scene says so: refused, listed nowhere, read as none", () => {
+    const unchosen = read({ ...key, choose: false });
+    expect(unchosen.chooses).toBe(false);
+    expect(scene.chooses).toBe(true);
+    expect(sums.start(unchosen)).toEqual({ filled: {}, chosen: null });
+    for (const move of [{ choose: 5 }, { choose: 8 }, { choose: "3" }]) {
+      expect(refusal(unchosen, sums.start(unchosen), move)).toBe("op-not-in-scene");
+    }
+    expect(refusal(unchosen, sums.start(unchosen), { choose: 3, fill: fill("brick-1-2", 3) })).toBe(
+      "not-a-move",
+    );
+    expect(sums.moves(unchosen, sums.start(unchosen)).some((m) => "choose" in m)).toBe(false);
+    expect(chosenOf(unchosen, { filled: {}, chosen: 3 })).toBeNull();
+    // The goal value is met by a fill of the "?" alone, no card chosen from outside meeting it.
+    expect(sums.meets(unchosen, { filled: {}, chosen: 3 })).toBe(false);
+    expect(sums.meets(unchosen, play(unchosen, sums.start(unchosen), fill("brick-1-2", 3)))).toBe(
+      true,
+    );
+    expect(errorsOf({ ...key, choose: true })).toEqual([
+      { path: "/choose", message: "false, its one value: a card takes no choice" },
+    ]);
+    expect(errorsOf({ wall, choose: false })).toEqual([
+      { path: "/choose", message: "false only beside Pip's box" },
+    ]);
+  });
+
   test("read a state from outside: a brick no tap fills, or a number the box lacks, as none", () => {
     expect(
       filledOf(scene, {
@@ -707,6 +733,9 @@ describe("the schema", () => {
     ["fill true", { ...key, goal: { fill: true } }, true, true],
     ["fill tried", { ...key, goal: { fill: { "brick-1-2": 5 } } }, true, true],
     ["a box of one number twice", { wall, box: [5, 5] }, true, true],
+    ["the key with no choice of a card", { ...key, choose: false }, true, true],
+    ["a choice of a card said true", { ...key, choose: true }, false, false],
+    ["no choice of a card with no box", { wall, choose: false }, false, false],
     ["no wall", { box }, false, false],
     ["a wall of one row", { wall: [[5]] }, false, false],
     ["a wall of four rows", { wall: [[5], [2, 3], [1, 1, 2], [0, 1, 0, 2]] }, false, false],

@@ -54,7 +54,7 @@ bundleInEngines("balance", (on) => {
 
   choosing(on, {
     panel: "balance",
-    scene: named("shape-sums-lesson-key.json").scene,
+    scene: named("shape-sums-lesson-riddle.json").scene,
     part: "row-2-left-1",
     mark: "rect.mark.picked",
     next: { part: "number-4", state: { chosen: 4, values: {}, taken: {} } },
@@ -90,7 +90,7 @@ bundleInEngines("balance", (on) => {
   );
 
   test(
-    "writes the numbers of the rows' key by taps, a shape and then a number, to the brief's states of steps 2 and 4",
+    "writes the numbers of the rows' key by taps, a shape and then a number, to the brief's states of steps 2 and 4, a number written again taken back",
     slow,
     async () => {
       await open(named("shape-sums-lesson-key.json").scene);
@@ -104,9 +104,17 @@ bundleInEngines("balance", (on) => {
       expect(await stateAt(1)).toEqual({ chosen: null, values: { circle: 4 }, taken: {} });
       await frame.locator("rect.mark.picked").first().waitFor({ state: "detached" });
       expect(await frame.locator("text.written").count()).toBe(3);
+      // The star written by mistake, then the same number again: the star is empty once more.
+      await tapOn("row-1-left-2");
+      await tapOn("number-4");
+      expect(await stateAt(2)).toEqual({ chosen: null, values: { circle: 4, star: 4 }, taken: {} });
+      await tapOn("row-1-left-2");
+      await tapOn("number-4");
+      expect(await stateAt(3)).toEqual({ chosen: null, values: { circle: 4 }, taken: {} });
+      expect(await frame.locator("text.written").count()).toBe(3);
       await tapOn("row-1-left-2");
       await tapOn("number-7");
-      expect(await stateAt(2)).toEqual({
+      expect(await stateAt(4)).toEqual({
         chosen: null,
         values: { circle: 4, star: 7 },
         taken: {},
@@ -169,7 +177,7 @@ bundleInEngines("balance", (on) => {
   );
 
   test(
-    "plays rows by keys: the arrows move along the shapes and numbers, Enter taps, Escape lets a shape go",
+    "plays rows by keys: the arrows move along the shapes and numbers, Enter taps, Escape lets a shape go, and a number with no shape chosen says a shape comes first where the goal asks the shapes' numbers",
     slow,
     async () => {
       await open(named("shape-sums-lesson-key.json").scene);
@@ -184,7 +192,10 @@ bundleInEngines("balance", (on) => {
       await tab.keyboard.press("End");
       expect(await status()).toBe("15");
       await tab.keyboard.press(" ");
-      expect(await stateAt(1)).toEqual({ chosen: 15, values: {}, taken: {} });
+      await settled(tab);
+      expect(await status()).toBe("Tap a shape first, then its number.");
+      expect(await states()).toHaveLength(0);
+      expect(await frame.locator("rect.mark.chosen").count()).toBe(0);
     },
   );
 

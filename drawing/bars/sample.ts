@@ -21,6 +21,8 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "bars-cases.json",
   "bars-compare-fork.json",
+  "bars-compare-key-paired.json",
+  "bars-compare-notebook.json",
   "bars-compare-riddle.json",
   "bars-lesson-fork.json",
   "bars-lesson-key.json",
@@ -50,9 +52,18 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
     ["add", "a thing added", "things added at once"],
     ["grow", "a head grown", "heads grown at once"],
     ["move", "a thing moved", "things moved at once"],
+    ["take", "a thing taken back", "things taken back at once"],
   ] as const) {
     const made = move[name];
     if (isObject(made)) return made.count === 1 ? one : several;
+  }
+  if (isObject(move.pair)) {
+    const [x, y] = Array.isArray(move.pair.things) ? move.pair.things : [];
+    const pairs = isObject(now.pairs) ? Object.entries(now.pairs) : [];
+    const joined = pairs.some(
+      ([lower, upper]) => [lower, upper].includes(x) && [lower, upper].includes(y),
+    );
+    return joined ? "a pair joined" : "a pair parted";
   }
   if (now.chosen === null) return "a choice let go";
   return (before.chosen ?? null) === null ? "choose" : "choose in place of another";
@@ -60,12 +71,13 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
 
 /**
  * What a scene lays, each thing a few words: its rows, aligned or spread, by kind, their things a
- * tap chooses to move; its holders, the fence's way, the parts, the bar.
+ * tap chooses to move or to pair; its holders, the fence's way, the parts, the bar.
  */
 function laid(scene: Scene, found: Set<string>): void {
   if (scene.rows !== null) found.add(`rows ${scene.rows}`);
   if (scene.by === "kind") found.add("rows by kind");
   if (scene.ways.length > 0) found.add("things a tap chooses to move");
+  if (scene.pair) found.add("things a tap pairs");
   for (const group of scene.groups) {
     found.add(`holder ${group.holder ?? "none"}`);
     if (group.label !== null) found.add("a label");
@@ -87,8 +99,8 @@ function laid(scene: Scene, found: Set<string>): void {
 /**
  * What a vector draws and plays, each thing a few words: each holder, a label, a fence closed,
  * open or over heads, each part and a thing with none, the bar plain or filling, the buttons, the
- * options and the goal by what it asks; and each tap it plays to a state — a thing added or a head
- * grown or moved, one or several at once, a choice, one in place of another and one let go — and a
+ * options and the goal by what it asks; and each tap it plays to a state — a thing added, taken
+ * back, moved or a head grown, one or several at once, a pair joined or parted, a choice, one in place of another and one let go — and a
  * thing past the bar's end. A vector the kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {

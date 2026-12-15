@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson on the days of the week, its step 4: today is Saturday and Pip's kite party is 10 days after today. The peg hops a day or a week, and the step's state is ten hops on with no day chosen, which one tap of «+7» and three of «+1» reach and ten taps of «+1» reach alike. Nine hops and eleven meet nothing, nor does a hop back, nor three hops, which stand on Tuesday a week early. A tap on Tuesday meets the goal while the peg stands at its start, and a wrong day chosen meets nothing beside the peg rightly hopped. The key is Tuesday.",
+  "description": "The key of the lesson on the days of the week, one scene for its four steps: today is Saturday and Pip's kite party is 10 days after today. The peg hops a day or a week and no day is chosen, so a day is never chosen, its move refused, and step 4's state is ten hops on, which one tap of «+7» and three of «+1» reach and ten taps of «+1» reach alike. Nine hops and eleven meet nothing, nor does a hop back, nor three hops, which stand on Tuesday a week early. The key is Tuesday.",
   "scene": {
     "wheel": {
       "days": [
@@ -15,44 +15,38 @@
       "start": "sat",
       "sheets": [{ "at": "sat", "tag": "today" }]
     },
-    "operations": { "hop": { "week": true }, "choose": {} },
+    "operations": { "hop": { "week": true } },
     "goal": { "after": { "days": 10 } }
   },
   "seed": "0",
-  "start": { "state": { "hops": 0, "chosen": null }, "goal": false },
+  "start": { "state": { "hops": 0 }, "goal": false },
   "sequences": [
     [
-      { "move": { "hop": { "by": 7 } }, "state": { "hops": 7, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 8, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 9, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 10, "chosen": null }, "goal": true },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 11, "chosen": null }, "goal": false }
+      { "move": { "hop": { "by": 7 } }, "state": { "hops": 7 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 8 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 9 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 10 }, "goal": true },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 11 }, "goal": false }
     ],
     [
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 2, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 3, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 4, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 5, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 6, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 7, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 8, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 9, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 10, "chosen": null }, "goal": true }
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 2 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 3 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 4 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 5 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 6 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 7 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 8 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 9 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 10 }, "goal": true }
     ],
-    [{ "move": { "hop": { "by": -1 } }, "state": { "hops": -1, "chosen": null }, "goal": false }],
+    [{ "move": { "hop": { "by": -1 } }, "state": { "hops": -1 }, "goal": false }],
     [
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 2, "chosen": null }, "goal": false },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 3, "chosen": null }, "goal": false }
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 2 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 3 }, "goal": false }
     ],
-    [
-      { "move": { "choose": "tue" }, "state": { "hops": 0, "chosen": "tue" }, "goal": true },
-      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1, "chosen": "tue" }, "goal": false },
-      { "move": { "choose": "mon" }, "state": { "hops": 1, "chosen": "mon" }, "goal": false },
-      { "move": { "hop": { "by": 9 } }, "state": { "hops": 10, "chosen": "mon" }, "goal": false },
-      { "move": { "choose": "mon" }, "state": { "hops": 10, "chosen": null }, "goal": true }
-    ]
+    [{ "move": { "choose": "tue" }, "refused": "op-not-in-scene" }]
   ],
   "proof": {
     "key": ["tue"],

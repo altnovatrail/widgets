@@ -10,6 +10,7 @@
 // English.
 
 import type { InSight } from "../../kinds/solids/dice.js";
+import { maxTower } from "../../kinds/solids/scene.js";
 import type { Rows } from "../../kinds/solids/views.js";
 import type { Language } from "../line/text.js";
 
@@ -50,8 +51,9 @@ const words = {
     panel: "A building of cubes.",
     keys: "Arrows move among the squares, the places and the things of Pip's box; Enter or Space taps there, Escape lets a square of the plan go.",
     picked: "tap a card of Pip's box to write its number there.",
-    height: "No tower is that high: tap a card of 1 to 4.",
-    first: "Tap a square of the plan first, then a card.",
+    height: `No tower is over ${maxTower} cubes: pick a smaller card.`,
+    card: `Tap a card of 1 to ${maxTower}.`,
+    first: "A square of the plan first, then a card.",
     full: "That tower is as high as the wall already.",
     refused: "That tap is not allowed.",
   },
@@ -86,8 +88,9 @@ const words = {
     panel: "Постройка из кубиков.",
     keys: "Стрелки ведут по клеткам, местам и вещам коробки Пипа; Enter или пробел касается там, Escape снимает выбор клетки плана.",
     picked: "коснитесь карточки в коробке Пипа, чтобы написать её число здесь.",
-    height: "Такой высокой башни нет: коснитесь карточки от 1 до 4.",
-    first: "Сначала коснитесь клетки плана, потом карточки.",
+    height: `Башен выше ${maxTower} кубиков нет: выберите меньше.`,
+    card: `Коснитесь карточки от 1 до ${maxTower}.`,
+    first: "Сначала клетка плана, потом карточка.",
     full: "Эта башня уже высотой со стену.",
     refused: "Так коснуться нельзя.",
   },
@@ -125,11 +128,11 @@ export const supposedWords = (dots: number, lang: Language): string =>
 
 /**
  * What the panel says after a tap: the square of the plan it chose and that a card tapped writes
- * there, that no tower is as high as the card, that a square comes first, that the tower is as high
- * as the wall, that the rules refused its move, or nothing.
+ * there, that no tower is as high as the card, that the thing is no card of 1 to 4, that a square
+ * comes first, that the tower is as high as the wall, that the rules refused its move, or nothing.
  */
 export function tapSaid(
-  tap: { readonly said?: "picked" | "height" | "first" },
+  tap: { readonly said?: "picked" | "height" | "card" | "first" },
   label: string,
   refused: string | null,
   lang: Language,
@@ -137,7 +140,7 @@ export function tapSaid(
   const w = words[lang];
   if (refused !== null) return refused === "full" ? w.full : w.refused;
   if (tap.said === "picked") return `${label}: ${w.picked}`;
-  if (tap.said === "height" || tap.said === "first") return w[tap.said];
+  if (tap.said === "height" || tap.said === "card" || tap.said === "first") return w[tap.said];
   return "";
 }
 

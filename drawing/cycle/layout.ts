@@ -10,6 +10,8 @@
 // here names the DOM.
 
 import {
+  type Button,
+  buttonPart,
   type Clock,
   clockOf,
   clockPart,
@@ -30,10 +32,6 @@ import { bar, circle, type Drawn, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { buttonLabel, clockLabel, gapLabel, handLabel, hourLabel, type Language } from "./text.js";
 
-/** The parts of a clock's two buttons, which hop it an hour back and an hour on. */
-export type Button = "back" | "on";
-export const buttonPart = (clock: string, button: Button): string => `${clock}-${button}`;
-
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
 export interface Sizes {
   /** The room above the first row and under the last. */
@@ -51,11 +49,11 @@ export interface Sizes {
 }
 
 /**
- * The sizes of the lesson's brief: on a phone of 390 CSS px, whose panel is 298 wide, a clock alone
- * 200 across, two in a line 140 and three 92, a row of four two lines of two and a row of five a
- * line of three over one of two; on an iPad, at the test host's 640, a clock alone 280 across and
- * three in a line 150, every row in one line. A line the panel cannot hold at those sizes, with the
- * room its gaps take past the rims, lays its clocks smaller.
+ * The sizes of the lessons' briefs: on a phone of 390 CSS px, whose panel is 298 wide, a clock
+ * alone 200 across, two in a line 140 and three 92, a row of four two lines of two and a row of
+ * five a line of three over one of two; on an iPad, whose panel is 630 wide, a clock alone 220
+ * across, two in a line 200 and three 150, every row in one line. A line the panel cannot hold at
+ * those sizes, with the room its gaps take past the rims, lays its clocks smaller.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
   phone: { top: 8, between: 8, lines: 12, perLine: 3, across: [200, 140, 92], label: 14, under: 6 },
@@ -64,11 +62,36 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     between: 16,
     lines: 16,
     perLine: 5,
-    across: [280, 200, 150, 130, 110],
+    across: [220, 200, 150, 130, 110],
     label: 16,
     under: 8,
   },
 };
+
+/** The widths the sizes are the briefs' at: a phone's panel and an iPad's. */
+export const SIZED = { narrow: 298, wide: 630 } as const;
+
+/**
+ * The sizes at a width: each the phone's at a phone's panel and the iPad's at an iPad's, along
+ * a line between them and held beyond, so that no clock, room or label steps as the width changes;
+ * four and five in a line, which only an iPad lays, at the iPad's. How many clocks a line holds
+ * is the device's, as `cards` picks it: a row of four or five goes on in a second line on a
+ * phone alone, the one step a row of four or five takes as the width changes.
+ */
+export function sizesAt(width: number): Sizes {
+  const { phone, ipad } = SIZES;
+  const share = Math.min(1, Math.max(0, (width - SIZED.narrow) / (SIZED.wide - SIZED.narrow)));
+  const at = (narrow: number, wide: number): number => narrow + (wide - narrow) * share;
+  return {
+    top: at(phone.top, ipad.top),
+    between: at(phone.between, ipad.between),
+    lines: at(phone.lines, ipad.lines),
+    perLine: SIZES[device(width)].perLine,
+    across: ipad.across.map((wide, i) => at(phone.across[i] ?? wide, wide)),
+    label: at(phone.label, ipad.label),
+    under: at(phone.under, ipad.under),
+  };
+}
 
 /** A button under a clock, and the room between its two: the brief's on either device. */
 export const BUTTON = { width: 44, height: 36, gap: 16 } as const;
@@ -288,13 +311,13 @@ export const onDial = (scene: Scene): scene is DialScene => !onWheel(scene) && !
  */
 export function unlaid(width: number): Layout {
   const on = device(width);
-  return { device: on, width, height: 2 * SIZES[on].top, clocks: [], figures: [] };
+  return { device: on, width, height: 2 * sizesAt(width).top, clocks: [], figures: [] };
 }
 
 /** The panel laid for a dial's scene at a width. */
 export function layout(scene: DialScene, width: number): Layout {
   const on = device(width);
-  const s = SIZES[on];
+  const s = sizesAt(width);
   const clocks: LaidClock[] = [];
   let top = s.top;
   for (const row of scene.dial.rows) {

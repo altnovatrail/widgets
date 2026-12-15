@@ -40,7 +40,7 @@ import { layout } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
 import { SAMPLE } from "./sample.ts";
 import { heldOf, stateLaid } from "./showing.ts";
-import { jsonOf } from "./vectors.fixture.ts";
+import { jsonOf, keyChoosingJson } from "./vectors.fixture.ts";
 
 test("splits the plays of the scene vectors into shares, each file numbered in turn", () => {
   const files = shares();
@@ -138,20 +138,20 @@ bundleInEngines("dots", (on) => {
       const frame = await widgetFrame(tab);
       const before = await parts();
       await tapOn("piece-2");
-      expect(await stateAt(1)).toEqual({ picked: [2], kept: [], chosen: null });
+      expect(await stateAt(1)).toEqual({ picked: [2], kept: [] });
       await frame.locator("path.shaded").waitFor();
       // The panel the click focused shows its own cursor, and no outline of the engine's.
       expect(await focusOutline(tab)).toBe("none");
       expect(await frame.locator(".mark.cursor").count()).toBe(1);
       await tapOn("copy-new");
-      expect(await stateAt(2)).toEqual({ picked: [], kept: [[2]], chosen: null });
+      expect(await stateAt(2)).toEqual({ picked: [], kept: [[2]] });
       expect(await status()).toBe("Copies, kept: 1");
       let version = 2;
       for (const copy of [[1, 2, 3], [3], [1], [2, 3], [1, 2]]) {
         await keepBy(copy, version);
         version += copy.length + 1;
       }
-      expect(await stateAt(version)).toEqual({ picked: [], kept: SIX, chosen: null });
+      expect(await stateAt(version)).toEqual({ picked: [], kept: SIX });
       await settled(tab);
       const after = await parts();
       // The places read as the count in order, whatever order the copies were kept in.
@@ -189,7 +189,7 @@ bundleInEngines("dots", (on) => {
       expect(await states()).toHaveLength(3);
       // The tap on the copy lets it go, a new state: the line is taken away, the panel as high.
       await tapOn("copy:1");
-      expect(await stateAt(4)).toEqual({ picked: [1], kept: [], chosen: null });
+      expect(await stateAt(4)).toEqual({ picked: [1], kept: [] });
       await expect.poll(said).toBe("");
       expect(await high()).toBeCloseTo(bare, 0);
     },
@@ -221,7 +221,7 @@ bundleInEngines("dots", (on) => {
     "plays by keys: the arrows walk the pieces, the box and the copies, Enter and Space tap, Ctrl and Z undo",
     slow,
     async () => {
-      await open(named("dots-lesson-key-copies.json").scene);
+      await open(keyChoosingJson);
       const frame = await widgetFrame(tab);
       await frame.locator("main.dots > svg").focus();
       await tab.keyboard.press("Home");

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.20/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.21/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -15,8 +15,14 @@
       "type": "object",
       "properties": {
         "post": {
-          "description": "Put a post on any free place of the line; no parameters.",
+          "description": "Put a post on any free place of the line; with down, take a post a move put down again by the same move, never one the scene gives.",
           "type": "object",
+          "properties": {
+            "down": {
+              "description": "Whether a move on a post a move put takes it down, as a learner's second tap on a flag; false where left out.",
+              "type": "boolean"
+            }
+          },
           "unevaluatedProperties": false
         },
         "cut": {
@@ -60,7 +66,7 @@
           "unevaluatedProperties": false
         },
         "suppose": {
-          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; no parameters.",
+          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -325,7 +331,7 @@
   ],
   "allOf": [
     {
-      "description": "A supposition only where the line gives a thing on a place to hold a part against, a \"?\" for a name of a queue, or gears.",
+      "description": "A supposition only where the line gives a thing on a place to hold a part against, a \"?\" for a name of a queue, gears, or posts for rails.",
       "not": {
         "properties": {
           "operations": {
@@ -340,7 +346,7 @@
             }
           },
           "line": {
-            "description": "A line that gives no thing and no \"?\" on its places, and has no gears.",
+            "description": "A line that gives no thing and no \"?\" on its places, and has no gears and no posts.",
             "not": {
               "anyOf": [
                 {
@@ -368,6 +374,19 @@
                   },
                   "required": [
                     "gears"
+                  ]
+                },
+                {
+                  "description": "A line that gives posts.",
+                  "properties": {
+                    "posts": {
+                      "description": "A post or more given.",
+                      "type": "array",
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "posts"
                   ]
                 }
               ]
@@ -429,7 +448,7 @@
       ]
     },
     "line": {
-      "description": "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with Pip's box of things to put on them.",
+      "description": "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with Pip's box of things to put on them; and how it looks — the counters shown, the unit, the posts' picture and their rails —, which no rule reads.",
       "type": "object",
       "properties": {
         "places": {
@@ -673,6 +692,217 @@
             "driver"
           ],
           "unevaluatedProperties": false
+        },
+        "shown": {
+          "description": "The counters the bar shows, by their names, each a counter of the scene: none where it is empty, as where a counter would say the answer a lesson's step or a task asks; every counter of the scene where left out.",
+          "type": "array",
+          "items": {
+            "description": "A counter, by its name.",
+            "$ref": "#/$defs/counter"
+          },
+          "uniqueItems": true
+        },
+        "unit": {
+          "description": "The unit of the spacing in the lesson's language, as \"m\" or \"min\", 1 to 8 characters, not only spaces: the panel writes the spacing and the unit over the gap between the first two places, and nowhere else. Nothing written where left out.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "pattern": "\\S"
+        },
+        "post": {
+          "description": "How every post looks, the scene's and those a move puts: a picture of the line's set standing on its place, as a flag, a balloon, a boat or a rock. A bare post of a fence where left out. It changes no rule.",
+          "type": "object",
+          "properties": {
+            "picture": {
+              "description": "The picture.",
+              "enum": [
+                "balloon",
+                "bell",
+                "bicycle",
+                "boat",
+                "bus",
+                "car",
+                "drum",
+                "flag",
+                "gift",
+                "helicopter",
+                "kite",
+                "robot",
+                "ship",
+                "teddy-bear",
+                "tractor",
+                "trophy",
+                "trumpet",
+                "dress",
+                "t-shirt",
+                "lemon",
+                "pear",
+                "maple-leaf",
+                "rock",
+                "shell",
+                "house",
+                "tent",
+                "juice-box",
+                "girl",
+                "boy",
+                "bear",
+                "camel",
+                "chick",
+                "cow",
+                "crab",
+                "duck",
+                "elephant",
+                "fox",
+                "frog",
+                "giraffe",
+                "goat",
+                "grasshopper",
+                "hedgehog",
+                "kangaroo",
+                "koala",
+                "monkey",
+                "owl",
+                "panda",
+                "pig",
+                "rabbit",
+                "sheep",
+                "tiger",
+                "zebra",
+                "egg",
+                "cake",
+                "pie",
+                "apple",
+                "banana",
+                "peach",
+                "strawberry",
+                "hat",
+                "boot",
+                "scarf",
+                "rocket",
+                "nesting-doll",
+                "guitar",
+                "basketball",
+                "brick",
+                "cat",
+                "mouse",
+                "alarm-clock",
+                "paperclip",
+                "key",
+                "pencil",
+                "crayon",
+                "ruler",
+                "carrot",
+                "pineapple",
+                "teapot",
+                "cup",
+                "spoon",
+                "basket",
+                "melon",
+                "potato",
+                "cucumber",
+                "onion",
+                "book",
+                "notebook",
+                "green-apple",
+                "kiwi",
+                "mango",
+                "watermelon",
+                "tomato",
+                "croissant",
+                "doughnut",
+                "rose",
+                "football",
+                "volleyball",
+                "tennis-ball",
+                "scooter",
+                "bee",
+                "bird",
+                "butterfly",
+                "fish",
+                "hen",
+                "horse",
+                "parrot",
+                "swan",
+                "cupcake",
+                "lollipop",
+                "umbrella",
+                "cap",
+                "yo-yo",
+                "turtle",
+                "tulip",
+                "sunflower",
+                "castle",
+                "island",
+                "mountain",
+                "aubergine",
+                "broccoli",
+                "corn",
+                "garlic",
+                "mushroom",
+                "pepper",
+                "bread",
+                "clover",
+                "cactus",
+                "penguin",
+                "snail",
+                "blueberries",
+                "cherries",
+                "coconut",
+                "grapes",
+                "biscuit",
+                "cheese",
+                "honey",
+                "milk",
+                "pizza",
+                "cloud",
+                "fir-tree",
+                "rainbow",
+                "snowflake",
+                "sun",
+                "dog",
+                "dolphin",
+                "octopus",
+                "whale",
+                "gloves",
+                "socks",
+                "lion",
+                "bucket",
+                "candle",
+                "crown",
+                "lantern",
+                "lorry",
+                "ladybird",
+                "palm-tree",
+                "puzzle-piece",
+                "tree",
+                "snowman",
+                "moon",
+                "glasses",
+                "shoe",
+                "backpack",
+                "ring",
+                "button",
+                "aeroplane",
+                "cherry",
+                "nut",
+                "log",
+                "star",
+                "envelope",
+                "chestnut",
+                "flower",
+                "saucer",
+                "daisy"
+              ]
+            }
+          },
+          "required": [
+            "picture"
+          ],
+          "unevaluatedProperties": false
+        },
+        "rails": {
+          "description": "Whether the rails between neighbouring posts are drawn: false where the gaps are what the learner marks or the question asks. True where left out; it changes no rule.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -1403,7 +1633,7 @@
       "type": "object",
       "properties": {
         "post": {
-          "description": "Put a post on a place.",
+          "description": "Put a post on a place, or where the scene allows it, take down one put there.",
           "type": "object",
           "properties": {
             "at": {
@@ -1461,7 +1691,7 @@
           "$ref": "#/$defs/thing-id"
         },
         "suppose": {
-          "description": "Suppose a part that repeats, the names on the \"?\" of a queue, or the ways of the gears.",
+          "description": "Suppose a part that repeats, the names on the \"?\" of a queue, the ways of the gears, or the rails that join the posts.",
           "oneOf": [
             {
               "description": "A part that repeats, where the line gives things on its places.",
@@ -1524,6 +1754,21 @@
               },
               "required": [
                 "ways"
+              ]
+            },
+            {
+              "description": "How many rails join the posts, where the line gives posts and no thing on its places.",
+              "type": "object",
+              "properties": {
+                "gaps": {
+                  "description": "The rails supposed, 1 to 101, laid from the first post forward, one on each gap between neighbouring posts.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 101
+                }
+              },
+              "required": [
+                "gaps"
               ]
             }
           ],
@@ -1678,6 +1923,21 @@
               },
               "required": [
                 "ways"
+              ]
+            },
+            {
+              "description": "The rails supposed.",
+              "type": "object",
+              "properties": {
+                "gaps": {
+                  "description": "The count of rails.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 101
+                }
+              },
+              "required": [
+                "gaps"
               ]
             },
             {

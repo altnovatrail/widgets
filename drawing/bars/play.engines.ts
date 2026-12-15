@@ -1,6 +1,7 @@
 // What the engines' tests of bars share: the scene vectors with a start, a move made by touch on
 // the parts the widget reports — things added or heads grown a tap each, a thing moved between rows
-// by a tap on it and one on the row it goes to —,
+// by a tap on it and one on the row it goes to, two things paired by a tap on each, a thing taken
+// back by a tap on the last added —,
 // and the plays of the vectors, split into shares, as every kind's are in `drawing/play.engines.ts`:
 // each vector played at once with reduced motion, and the sample again with its motion.
 
@@ -31,11 +32,12 @@ export const vectors = playable<Vector>(new URL("../../kinds/bars/vectors/", imp
 export const named = namedIn(vectors);
 
 /**
- * How many states a move is made by: one for each thing added, head grown or thing moved — a thing
- * moved by two taps, the first no move —, a choice one.
+ * How many states a move is made by: one for each thing added, taken back, head grown or thing
+ * moved — a thing moved by two taps, the first no move —, a choice or a pair one.
  */
 export const taps = (move: Move): number => {
   if ("add" in move) return move.add.count;
+  if ("take" in move) return move.take.count;
   if ("grow" in move) return move.grow.count;
   if ("move" in move) return move.move.count;
   return 1;
@@ -70,15 +72,46 @@ async function moveBy(page: Tab, vector: Vector, move: Extract<Move, { move: unk
   const { from, to, count, thing } = move.move;
   for (let i = 0; i < count; i++) {
     const before = await partsVersion(page);
-    const sent = (await sentBy(page)).filter((m) => m.method === "state");
-    const state = sent.at(-1)?.params?.state ?? (vector.start as { state?: unknown }).state;
-    const last = standing(read.scene, countsOf(read.scene, state))
+    const last = standing(read.scene, countsOf(read.scene, await stateNow(page, vector)))
       .filter((st) => st.group === from && (thing === undefined || st.thing === thing))
       .at(-1);
     const parts = await partsOf(page);
     await click(page, parts.get(last?.part ?? ""));
     await (await widgetFrame(page)).locator(".picked").first().waitFor({ timeout: POLL.timeout });
     await click(page, parts.get(to));
+    if (i + 1 < count) await partsPast(page, before);
+  }
+}
+
+/** The state the widget sent last, or the vector's start. */
+async function stateNow(page: Tab, vector: Vector): Promise<unknown> {
+  const sent = (await sentBy(page)).filter((m) => m.method === "state");
+  return sent.at(-1)?.params?.state ?? (vector.start as { state?: unknown }).state;
+}
+
+/** Two things paired as the learner pairs them: a tap on the first, then one on the second. */
+async function pairBy(page: Tab, move: Extract<Move, { pair: unknown }>) {
+  const [x, y] = move.pair.things;
+  const parts = await partsOf(page);
+  await click(page, parts.get(x));
+  await (await widgetFrame(page)).locator(".picked").first().waitFor({ timeout: POLL.timeout });
+  await click(page, parts.get(y));
+}
+
+/**
+ * Things taken back as the learner takes them, one at a time: a tap on the last thing of the kind
+ * in the row, read off the state the widget sent last, each after the parts of the tap before.
+ */
+async function takeBy(page: Tab, vector: Vector, move: Extract<Move, { take: unknown }>) {
+  const read = bars.read(vector.scene);
+  if (!read.ok) throw new Error("a scene the kind does not take");
+  const { from, thing, count } = move.take;
+  for (let i = 0; i < count; i++) {
+    const before = await partsVersion(page);
+    const last = standing(read.scene, countsOf(read.scene, await stateNow(page, vector)))
+      .filter((st) => st.group === from && st.thing === thing)
+      .at(-1);
+    await click(page, (await partsOf(page)).get(last?.part ?? ""));
     if (i + 1 < count) await partsPast(page, before);
   }
 }
@@ -91,6 +124,8 @@ async function moveBy(page: Tab, vector: Vector, move: Extract<Move, { move: unk
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("move" in move) return moveBy(page, vector, move);
+  if ("pair" in move) return pairBy(page, move);
+  if ("take" in move) return takeBy(page, vector, move);
   const [id] = movedParts({ move });
   if (id === undefined) throw new Error(`no tap makes ${JSON.stringify(move)}`);
   for (let i = 0; i < taps(move); i++) {

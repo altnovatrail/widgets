@@ -10,7 +10,7 @@ import { jump } from "./jump.ts";
 import { lineKind, type Move, type Scene } from "./kind.ts";
 import { placeOn, placesOf, readLine, type State } from "./line.ts";
 import type { Operation, Registry } from "./operation.ts";
-import { lineCounters, post } from "./posts.ts";
+import { lineCounters, type PostOptions, post } from "./posts.ts";
 import { registry } from "./registry.ts";
 import { lineSchema, schemaId } from "./schema.ts";
 
@@ -62,6 +62,10 @@ describe("the line", () => {
       clues: [],
       story: [],
       gears: null,
+      shown: null,
+      unit: null,
+      post: null,
+      rails: true,
     });
     expect(readLine({ places: 3, posts: [2, 0] }, "/line", errors)?.posts).toEqual([0, 2]);
     expect(readLine({ places: 8, closed: true, sides: [2, 2, 2, 2] }, "/line", errors)).toEqual({
@@ -81,6 +85,10 @@ describe("the line", () => {
       clues: [],
       story: [],
       gears: null,
+      shown: null,
+      unit: null,
+      post: null,
+      rails: true,
     });
     expect(errors).toEqual([]);
   });
@@ -385,7 +393,7 @@ describe("the registry", () => {
     expect(() => lineKind({ ...base, operations: [unstarted] }, 10)).toThrow(
       /starts it, or neither/,
     );
-    const counted: Operation<true> = {
+    const counted: Operation<PostOptions> = {
       ...post,
       name: "stake",
       counters: { gaps: lineCounters.gaps as never },

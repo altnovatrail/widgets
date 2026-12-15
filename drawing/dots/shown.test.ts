@@ -9,9 +9,17 @@ import type { State } from "../../kinds/dots/kind.ts";
 import { layout } from "./layout.ts";
 import { heldOf, shownParts, sized, stateLaid } from "./showing.ts";
 import { answerShown, figuresShown, joined, NOTHING, type Showing, shownLaid } from "./shown.ts";
-import { bandsNamed, named, PANEL, vectors, WIDTHS, within } from "./vectors.fixture.ts";
+import {
+  bandsNamed,
+  keyChoosing,
+  named,
+  PANEL,
+  vectors,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
 
-const key = named("dots-lesson-key-copies");
+const key = keyChoosing;
 const SIX = [[1], [2], [3], [1, 2], [2, 3], [1, 2, 3]];
 const showing = (shown: Showing | string): Showing => {
   if (typeof shown === "string") throw new Error(`refused: ${shown}`);

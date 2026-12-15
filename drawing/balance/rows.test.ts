@@ -294,9 +294,9 @@ describe("the parts of rows", () => {
       "row-2-right",
       "row-2-right-1",
       "number-3",
-      "number-6",
-      "number-9",
-      "number-12",
+      "number-7",
+      "number-10",
+      "number-13",
     ]);
     const labels = (lang: "en" | "ru") =>
       Object.fromEntries(rowParts(fork, rows, lang).map((p) => [p.id, p.label]));
@@ -307,7 +307,7 @@ describe("the parts of rows", () => {
       "row-1-left-3": "3",
       "row-1-eq": "Row 1, equals sign",
       "row-2-right-1": "question mark",
-      "number-12": "12",
+      "number-13": "13",
     });
     expect(labels("ru")).toMatchObject({
       "row-1": "Ряд 1",

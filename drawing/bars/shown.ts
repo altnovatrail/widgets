@@ -12,6 +12,7 @@ import {
   cellPart,
   type Figure,
   gapPart,
+  inParts,
   type LaidThing,
   type Layout,
   optionPart,
@@ -27,6 +28,7 @@ import {
   type Language,
   overLabel,
   pictureName,
+  rowLabel,
   said,
   thingLabel,
   wholeLabel,
@@ -123,9 +125,9 @@ function countedPart(scene: Scene) {
 }
 
 /**
- * Every part the panel reports at a state, in the keys' order: the groups, their things — the one
- * a tap chose to move "chosen" —, the bar and its cells, those past its end, the gaps, the buttons
- * and the options.
+ * Every part the panel reports at a state, in the keys' order: the rows of kinds, the groups, their
+ * things — the one a tap chose to move or to pair "chosen", one a line joins "paired" —, the bar
+ * and its cells, those past its end, the gaps, the buttons and the options.
  */
 export function partsOf(
   l: Layout,
@@ -136,13 +138,21 @@ export function partsOf(
 ): StagePart[] {
   const filled = filling(l, scene);
   const part = countedPart(scene);
+  const ofParts = inParts(scene);
   const filler = (n: number): string => {
     const t = filled.get(n);
     if (t === undefined) return "";
     return t.standing.hidden ? said(lang).hidden : pictureName(t.thing.picture, lang);
   };
   const bar = l.bar;
+  const paired = new Set(l.pairs.flat());
   return [
+    ...l.rows.map((r) => ({
+      id: r.id,
+      label: rowLabel((scene.things.get(r.thing) as Thing).picture, lang),
+      look: "",
+      box: r.box,
+    })),
     ...l.groups.map((g) => ({
       id: g.group.id,
       label: groupName(g.group, lang),
@@ -151,7 +161,14 @@ export function partsOf(
     })),
     ...l.things.map((t) => ({
       id: t.standing.part,
-      label: thingLabel(t.thing, t.standing, lang, t.came),
+      // A thing added in the mode of parts keeps the words of its parts, which its strip shows.
+      label: thingLabel(
+        t.thing,
+        t.standing,
+        lang,
+        ofParts ? null : t.came,
+        paired.has(t.standing.part),
+      ),
       look: t.standing.part === picked ? said(lang).chosen : "",
       box: t.box,
     })),

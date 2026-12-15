@@ -24,7 +24,7 @@ import {
   sumPattern,
 } from "./digits.js";
 import { readPaper } from "./paper.js";
-import { type Drawing, readDrawing, type Shape, shapes } from "./pieces.js";
+import { type Drawing, maxPieces, readDrawing, type Shape, shapes } from "./pieces.js";
 import { growsTo, maxRow, minRow, readSticks, rowOf, type Sticks } from "./sticks.js";
 
 /**
@@ -52,11 +52,13 @@ export const counts = [...shapes, "sticks"] as const;
 export const goalNames = ["count", "move-one", "reach"] as const;
 
 /**
- * A count: how many figures of a shape the drawing holds, how many of the bands are one, or how
- * many squares the sticks make; or how many sticks lie, or with a row how many sticks a row of
- * that many squares side by side takes.
+ * A count: how many figures of a shape the drawing holds, or with sizes only those made of so many
+ * pieces, how many of the bands are one, or how many squares the sticks make; or how many sticks
+ * lie, or with a row how many sticks a row of that many squares side by side takes.
  */
-export type Count = { readonly of: Shape } | { readonly of: "sticks"; readonly row: number | null };
+export type Count =
+  | { readonly of: Shape; readonly sizes?: readonly number[] }
+  | { readonly of: "sticks"; readonly row: number | null };
 
 /**
  * The goal: a count; or, on a text, which thing of the box one stick moved makes; or the layout
@@ -202,14 +204,52 @@ const noPieces = {
 } as const;
 
 /**
+ * The sizes of a count of figures: how many pieces each figure counted is made of, one number or
+ * more, each once, in the order given. They count the figures of a drawing of lines or of a sheet
+ * of paper alone, whose figures are sets of pieces.
+ */
+function readSizes(
+  value: unknown,
+  of: string | undefined,
+  ground: Ground,
+  errors: SceneError[],
+): readonly number[] | undefined {
+  const path = "/goal/count/sizes";
+  if (of === "sticks") {
+    errors.push({ path, message: "a count of figures, whose pieces it counts" });
+    return undefined;
+  }
+  if (ground !== "drawing") {
+    errors.push({
+      path,
+      message: "a drawing of lines or a sheet of paper, whose figures are pieces",
+    });
+    return undefined;
+  }
+  const items = array(value, path, errors, 1, maxPieces);
+  if (items === undefined) return undefined;
+  const sizes: number[] = [];
+  for (const [i, item] of items.entries()) {
+    const size = integer(item, pointer(path, i), errors, 1, maxPieces);
+    if (size === undefined) return undefined;
+    if (sizes.includes(size)) {
+      errors.push({ path: pointer(path, i), message: "a size the list holds once" });
+      return undefined;
+    }
+    sizes.push(size);
+  }
+  return sizes;
+}
+
+/**
  * A count of a scene: on a scene of bands it names them, `"in": "bands"`, and on any other it
  * names nothing to count in; sticks are counted on a scene of sticks or of digits alone, the first
  * of which counts no triangle and the second no figure, and a row is of a count of sticks on a
- * lattice.
+ * lattice; sizes are of a count of the figures of a drawing.
  */
 function readCount(value: unknown, ground: Ground, errors: SceneError[]): Count | undefined {
   const before = errors.length;
-  const count = object(value, "/goal/count", errors, ["of"], ["in", "row"]);
+  const count = object(value, "/goal/count", errors, ["of"], ["in", "row", "sizes"]);
   if (count === undefined) return undefined;
   const of = string(count.of, "/goal/count/of", errors, counts, `one of ${counts.join(", ")}`);
   const named = Object.hasOwn(count, "in");
@@ -248,8 +288,12 @@ function readCount(value: unknown, ground: Ground, errors: SceneError[]): Count 
   } else if (Object.hasOwn(count, "row")) {
     row = integer(count.row, "/goal/count/row", errors, minRow, maxRow);
   }
-  if (of === undefined || row === undefined || errors.length > before) return undefined;
-  return of === "sticks" ? { of, row } : { of: of as Shape };
+  const sizes = Object.hasOwn(count, "sizes") ? readSizes(count.sizes, of, ground, errors) : null;
+  if (of === undefined || row === undefined || sizes === undefined || errors.length > before) {
+    return undefined;
+  }
+  if (of === "sticks") return { of, row };
+  return sizes === null ? { of: of as Shape } : { of: of as Shape, sizes };
 }
 
 /**

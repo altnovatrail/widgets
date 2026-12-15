@@ -6,19 +6,11 @@
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
+import { MIRROR_PART, TURN_PART } from "../../kinds/cells/parts.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
 import { flat, middle, named, PANEL, read, stateAfter, within, written } from "./flat.fixture.ts";
 import { flatLayout, flatParts, flatShown } from "./flat.ts";
-import {
-  CARD_MS,
-  CARD_SIZES,
-  cardMotion,
-  cardTransform,
-  lieIn,
-  MIRROR_PART,
-  MIRROR_REACH,
-  TURN_PART,
-} from "./flatCard.ts";
+import { CARD_MS, CARD_SIZES, cardMotion, cardTransform, lieIn, MIRROR_REACH } from "./flatCard.ts";
 import { tap, targets } from "./flatGesture.ts";
 import { SLIDE } from "./tablePieces.ts";
 

@@ -4,7 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
-import { named, PANEL, read, stateAfter } from "./flat.fixture.ts";
+import { named, PANEL, read, stateAfter, tapped } from "./flat.fixture.ts";
 import { flatLayout } from "./flat.ts";
 import {
   cellAt,
@@ -127,7 +127,8 @@ describe("what a picture says", () => {
   });
 
   test("is its part's label, its part chosen and named the answer", () => {
-    const key = named("mirror-and-turn-key");
+    // The key's pictures take no tap; where they take one, a tap chooses.
+    const key = tapped("mirror-and-turn-key");
     const laid = flatLayout(key, PANEL).pictures;
     if (laid === null) throw new Error("no pictures");
     const played = stateAfter(key, { option: "c" });

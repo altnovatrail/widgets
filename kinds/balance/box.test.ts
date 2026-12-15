@@ -21,11 +21,11 @@ const key = {
   goal: { values: [t("star")] },
 };
 
-// The lesson's Развилка: two squares + 3 = a square + 9, the "?" the square.
+// The lesson's Развилка: two squares + 3 = a square + 10, the "?" the square.
 const fork = {
   things: { square: shape("square", "green") },
-  balances: [row([t("square", 2), n(3)], [t("square"), n(9)])],
-  box: [3, 6, 9, 12],
+  balances: [row([t("square", 2), n(3)], [t("square"), n(10)])],
+  box: [3, 7, 10, 13],
   suppose: true,
   goal: { weight: [t("square")] },
 };
@@ -108,7 +108,7 @@ describe("the shapes' numbers", () => {
       { row: 2, thing: "circle", number: 4 },
       { row: 1, thing: "star", number: 7 },
     ]);
-    expect(foundOf(read(fork))).toEqual([{ row: 1, thing: "square", number: 6 }]);
+    expect(foundOf(read(fork))).toEqual([{ row: 1, thing: "square", number: 7 }]);
   });
 
   test("a row whose shape is told no whole weight is a fault of the kind", () => {
@@ -193,18 +193,18 @@ describe("a state of the box", () => {
     expect(takenOf(scene, { taken: { "1": "square" } })).toEqual({});
     const level = read({ ...fork, balances: [row([t("square")], [t("square")])], goal: undefined });
     expect(takenOf(level, { taken: { "1": { square: 1 } } })).toEqual({});
-    expect(supposedOf(scene, { supposed: { take: 9, from: "right", row: 1 } })).toEqual({
-      take: 9,
+    expect(supposedOf(scene, { supposed: { take: 10, from: "right", row: 1 } })).toEqual({
+      take: 10,
       from: "right",
       row: 1,
     });
     for (const supposed of [
-      { take: 9, from: "left", row: 1 },
-      { take: 9, from: "up", row: 1 },
-      { take: 9, from: "right", row: 2 },
-      { take: 9, from: "right", row: 0.5 },
+      { take: 10, from: "left", row: 1 },
+      { take: 10, from: "up", row: 1 },
+      { take: 10, from: "right", row: 2 },
+      { take: 10, from: "right", row: 0.5 },
       { take: true, from: "right", row: 1 },
-      { take: 9, from: "right" },
+      { take: 10, from: "right" },
     ]) {
       expect(supposedOf(scene, { supposed })).toBeNull();
     }
@@ -234,31 +234,73 @@ describe("a state of the box", () => {
 
   test("a supposition tips its row, the side taken from higher", () => {
     expect(tipOf({ take: "square", from: "left", row: 1 })).toEqual({ row: 1, lower: "right" });
-    expect(tipOf({ take: 9, from: "right", row: 1 })).toEqual({ row: 1, lower: "left" });
+    expect(tipOf({ take: 10, from: "right", row: 1 })).toEqual({ row: 1, lower: "left" });
   });
 
   test("lists every number, every number written, each take and each supposition", () => {
     expect(boxMoves(scene, balance.start(scene))).toEqual([
-      ...[3, 6, 9, 12].map((choose) => ({ choose })),
-      ...[3, 6, 9, 12].map((number) => ({ swap: { shape: "square", number } })),
+      ...[3, 7, 10, 13].map((choose) => ({ choose })),
+      ...[3, 7, 10, 13].map((number) => ({ swap: { shape: "square", number } })),
       { take: { thing: "square", row: 1 } },
       { suppose: { take: "square", from: "left", row: 1 } },
       { suppose: { take: 3, from: "left", row: 1 } },
       { suppose: { take: "square", from: "right", row: 1 } },
-      { suppose: { take: 9, from: "right", row: 1 } },
+      { suppose: { take: 10, from: "right", row: 1 } },
     ]);
     const after = {
       chosen: null,
-      values: { square: 6 },
+      values: { square: 7 },
       taken: { "1": { square: 1 } },
       supposed: { take: 3, from: "left", row: 1 },
     };
     expect(boxMoves(scene, after)).toEqual([
-      ...[3, 6, 9, 12].map((choose) => ({ choose })),
-      ...[3, 9, 12].map((number) => ({ swap: { shape: "square", number } })),
+      ...[3, 7, 10, 13].map((choose) => ({ choose })),
+      ...[3, 10, 13, 7].map((number) => ({ swap: { shape: "square", number } })),
       { suppose: { take: "square", from: "left", row: 1 } },
-      { suppose: { take: 9, from: "right", row: 1 } },
+      { suppose: { take: 10, from: "right", row: 1 } },
     ]);
+  });
+
+  test("chooses no number where the goal asks the shapes' numbers, and takes a number back", () => {
+    const k = read(key);
+    const start = balance.start(k);
+    for (const choose of [4, 5]) {
+      expect(balance.play(k, start, { choose }, at)).toEqual({
+        ok: false,
+        reason: "op-not-in-scene",
+      });
+    }
+    expect(boxMoves(k, start).some((m) => "choose" in m)).toBe(false);
+    const written = { chosen: null, values: { circle: 4, star: 4 }, taken: {} };
+    // Each shape's own number taken back comes after every number written, so a path from a wrong
+    // star leads to the 7 before it empties the star.
+    const swaps = boxMoves(k, written).map((m) => ("swap" in m ? m.swap : undefined));
+    expect(swaps.slice(-2)).toEqual([
+      { shape: "circle", number: 4 },
+      { shape: "star", number: 4 },
+    ]);
+    expect(swaps.findIndex((w) => w?.shape === "star" && w.number === 7)).toBeLessThan(
+      swaps.length - 2,
+    );
+    // A number chosen from outside the kind counts as none there, so the step's state can be met.
+    expect(
+      balance.play(k, { ...written, chosen: 15 }, { swap: { shape: "star", number: 7 } }, at),
+    ).toEqual({ ok: true, state: { chosen: null, values: { circle: 4, star: 7 }, taken: {} } });
+    expect(balance.play(k, written, { swap: { shape: "star", number: 4 } }, at)).toEqual({
+      ok: true,
+      state: { chosen: null, values: { circle: 4 }, taken: {} },
+    });
+    expect(balance.play(k, written, { swap: { shape: "star", number: 7 } }, at)).toEqual({
+      ok: true,
+      state: { chosen: null, values: { circle: 4, star: 7 }, taken: {} },
+    });
+    // Elsewhere a number is chosen, and the one chosen again let go.
+    const chosen = balance.play(scene, balance.start(scene), { choose: 7 }, at);
+    expect(chosen).toMatchObject({ ok: true, state: { chosen: 7 } });
+    expect(chosen.ok && balance.play(scene, chosen.state, { choose: 7 }, at)).toMatchObject({
+      ok: true,
+      state: { chosen: null },
+    });
   });
 
   test("meets the values where one shape at least holds its number and none another", () => {
@@ -269,7 +311,7 @@ describe("a state of the box", () => {
       false,
     );
     const { goal: _, ...noGoal } = fork;
-    expect(balance.meets(read(noGoal), { chosen: 6, values: {}, taken: {} })).toBe(false);
+    expect(balance.meets(read(noGoal), { chosen: 7, values: {}, taken: {} })).toBe(false);
   });
 
   test("refuses a move of the options or of the balances, and a take of a number", () => {
@@ -278,7 +320,7 @@ describe("a state of the box", () => {
       { choose: "square" },
       { off: "square", balance: 1 },
       { take: { thing: 3, row: 1 } },
-      { swap: { shape: "square", number: "6" } },
+      { swap: { shape: "square", number: "7" } },
       { suppose: { thing: "square" } },
       { take: { thing: "square" } },
     ]) {
@@ -293,9 +335,9 @@ describe("the graphs of the box", () => {
       const g = stateGraph(balance, s, "0");
       return g.ok ? g.graph.nodes.length : -1;
     });
-    // A box of six and two shapes; of four, one shape, one take, five suppositions before it and
-    // four after; of four.
-    expect(sizes).toEqual([7 * 7 ** 2, 5 * 5 * (5 + 4), 5 * 5 ** 2]);
+    // A box of six and two shapes, no number chosen where the goal asks the shapes' numbers; of
+    // four, one shape, one take, five suppositions before it and four after; of four.
+    expect(sizes).toEqual([7 ** 2, 5 * 5 * (5 + 4), 5 * 5 ** 2]);
   });
 
   test("three shapes beside a box of five keep within the limit of work, of six pass it", () => {
@@ -365,7 +407,7 @@ describe("the schema", () => {
       false,
       false,
     ],
-    ["a box that lacks the answer", { ...fork, box: [3, 9] }, true, false],
+    ["a box that lacks the answer", { ...fork, box: [3, 10] }, true, false],
   ];
 
   test.each(samples)("takes %s as the kind reads it", (_name, scene, schema, kind) => {

@@ -51,6 +51,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("add" in move) return { name: "add", args: move.add as unknown as Json };
   if ("grow" in move) return { name: "grow", args: move.grow as unknown as Json };
   if ("move" in move) return { name: "move", args: move.move as unknown as Json };
+  if ("take" in move) return { name: "take", args: move.take as unknown as Json };
+  if ("pair" in move) return { name: "pair", args: move.pair as unknown as Json };
   if ("choose" in move) return { name: "choose", args: { option: move.choose } };
   return { name: "", args: {} };
 }
@@ -171,11 +173,13 @@ describe("the arguments of the handles of bars", () => {
     }
   });
 
-  test("are four moves and three showings of the class solve, and a row numbered of the class show", () => {
+  test("are six moves and three showings of the class solve, and a row numbered of the class show", () => {
     expect(barsHandles.map((h) => [h.name, h.class])).toEqual([
       ["add", "solve"],
+      ["take", "solve"],
       ["grow", "solve"],
       ["move", "solve"],
+      ["pair", "solve"],
       ["choose", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
@@ -212,20 +216,30 @@ describe("the handles of bars through the shell", () => {
         version: 0,
       },
     ]);
-    expect(await notebook.call("add", { to: "fence", thing: "duck", count: 5 }, 0)).toMatchObject({
+    expect(await notebook.call("add", { to: "fence", thing: "duck", count: 3 }, 0)).toMatchObject({
       outcome: "done",
       version: 1,
-      state: { counts: { yard: { dog: 1 }, fence: { duck: 5 } }, chosen: null },
+      state: { counts: { yard: { dog: 1 }, fence: { duck: 3 } }, chosen: null },
     });
-    expect(await notebook.call("choose", { option: "5" }, 1)).toMatchObject({
+    expect(await notebook.call("choose", { option: "3" }, 1)).toMatchObject({
       outcome: "done",
       version: 2,
-      state: { counts: { yard: { dog: 1 }, fence: { duck: 5 } }, chosen: "5" },
+      state: { counts: { yard: { dog: 1 }, fence: { duck: 3 } }, chosen: "3" },
     });
     expect(await notebook.call("show_answer", {}, 2)).toMatchObject({ outcome: "done" });
     expect(notebook.stand().shown.at(-1)?.showing).toMatchObject({
       faded: [],
-      framed: ["option-5"],
+      framed: ["option-3"],
+    });
+    // The button's most: two ducks more past the three, and no third.
+    expect(await notebook.call("add", { to: "fence", thing: "duck", count: 3 }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "too-many",
+    });
+    expect(await notebook.call("add", { to: "fence", thing: "duck", count: 2 }, 2)).toMatchObject({
+      outcome: "done",
+      version: 3,
+      state: { counts: { yard: { dog: 1 }, fence: { duck: 5 } }, chosen: "3" },
     });
   });
 
@@ -292,7 +306,7 @@ describe("the handles of bars through the shell", () => {
     await refused("bars-lesson-fork", "grow", "not-in-scene", { in: "yard", count: 1 });
     await refused("bars-lesson-notebook", "grow", "op-not-in-scene", { in: "fence", count: 1 });
     await refused("bars-lesson-fork", "choose", "op-not-in-scene", { option: "2" });
-    await refused("bars-lesson-key", "choose", "no-option", { option: "6" });
+    await refused("bars-lesson-key", "choose", "no-option", { option: "7" });
     await refused("bars-lesson-key", "choose", "bad-arguments", { option: "Six" });
   });
 
@@ -341,6 +355,8 @@ describe("the handles of bars through the shell", () => {
       add: { to: "fence", thing: "cow", count: 1 },
       grow: { in: "fence", count: 1 },
       move: { from: "fence", to: "pond", count: 1 },
+      take: { from: "fence", thing: "cow", count: 1 },
+      pair: { things: ["fence-1", "pond-1"] },
       choose: { option: "3" },
     };
     for (const handle of barsHandles.filter((h) => h.class === "solve")) {

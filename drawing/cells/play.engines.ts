@@ -5,6 +5,7 @@
 import { expect } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import { OPTION, optionPart } from "../../kinds/cells/options.ts";
+import { MIRROR_PART, TURN_PART } from "../../kinds/cells/parts.ts";
 import type { Direction } from "../../kinds/cells/path.ts";
 import {
   type Box,
@@ -31,7 +32,6 @@ import {
   stood,
   type Tab,
 } from "../play.engines.ts";
-import { MIRROR_PART, TURN_PART } from "./flatCard.ts";
 import { layTaps, piecesOf, turnSaid } from "./flatPieces.ts";
 import { boxThingPart } from "./flatSquare.ts";
 import { arrowPart, boxArrowPart, PLAY_PART } from "./flatStrip.ts";

@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson on dominoes: the snake 3|5, ?|?, 2|6, 6|1 and Pip's tiles A 3|2, B 5|4, C 2|5, D 1|2, E 5|6; step 4 lays C in the gap as it lies, 2|5, and turns it, 5|2, which meets the goal; while a tile lies in the gap, the gap shows the answer whatever is chosen; a tile laid in its place lies as it lies; a tap where no gap is or no tile of the box is refused.",
+  "description": "The key of the lesson on dominoes: the snake 3|5, ?|?, 2|6, 6|1 and Pip's tiles A 3|2, B 5|4, C 2|5, D 1|2, E 5|6, with no choice of a tile, so the state step 4 expects holds none; step 4 lays C in the gap as it lies, 2|5, and turns it, 5|2, which meets the goal; a turn again, B laid in its place as it lies and C laid back as it lies meet it no more; a choice, a tap where no gap is or no tile of the box is refused.",
   "scene": {
     "groups": [
       {
@@ -50,9 +50,6 @@
         ]
       }
     ],
-    "choose": {
-      "from": ["pip"]
-    },
     "place": {
       "box": "pip"
     },
@@ -106,27 +103,12 @@
       },
       {
         "move": {
-          "choose": "C"
-        },
-        "state": {
-          "chosen": ["C"],
-          "laid": {
-            "gap": {
-              "card": "C",
-              "turned": true
-            }
-          }
-        },
-        "goal": true
-      },
-      {
-        "move": {
           "turn": {
             "at": "gap"
           }
         },
         "state": {
-          "chosen": ["C"],
+          "chosen": [],
           "laid": {
             "gap": {
               "card": "C",
@@ -144,7 +126,7 @@
           }
         },
         "state": {
-          "chosen": ["C"],
+          "chosen": [],
           "laid": {
             "gap": {
               "card": "B",
@@ -156,13 +138,16 @@
       },
       {
         "move": {
-          "choose": "C"
+          "place": {
+            "at": "gap",
+            "card": "C"
+          }
         },
         "state": {
           "chosen": [],
           "laid": {
             "gap": {
-              "card": "B",
+              "card": "C",
               "turned": false
             }
           }
@@ -171,6 +156,12 @@
       }
     ],
     [
+      {
+        "move": {
+          "choose": "C"
+        },
+        "refused": "not-choosable"
+      },
       {
         "move": {
           "turn": {

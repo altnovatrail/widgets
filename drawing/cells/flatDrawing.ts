@@ -194,13 +194,7 @@ export class FlatDrawing
       this.lang,
       (piece?.ways.length ?? 0) > 1,
     );
-    // A refusal stands on the line under the panel until the next state or tap; any other words
-    // are the screen reader's alone, and take the refusal before them away.
-    if (flatTapRefused(next, refused)) this.refuse(words);
-    else {
-      this.refuse("");
-      this.say(words);
-    }
+    this.tell(words, flatTapRefused(next, refused));
     this.lay();
   }
 

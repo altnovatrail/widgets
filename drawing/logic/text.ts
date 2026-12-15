@@ -2,12 +2,13 @@
 // calls — a place of the row by its number, a name and a thing at the head of its row or column, a
 // row, a column and a cell of the table, a slot by the member it stands for, Pip's box and its
 // items —, what a part shows of the state, the bar's line of a supposition that leaves a name
-// with nothing, the line of a step of the derivation, and what the panel says to a screen reader
-// of its keys, of a slot chosen and of a tap that puts nothing. The scene's own words — a name, a
+// with nothing, the line of a step of the derivation, what the panel says to a screen reader of
+// its keys, and what it says after a tap that plays nothing — a slot chosen, an item that goes in
+// no slot, a slot first —, on the line under the panel and to a screen reader. The scene's own words — a name, a
 // card's name, the words of an option — are said as the scene gives them. A language it lacks
 // falls back to English.
 
-import type { Scene, Thing, WordId } from "../../kinds/logic/scene.js";
+import type { Group, Scene, Thing, WordId } from "../../kinds/logic/scene.js";
 import type { Told } from "../line/showing.js";
 import { type Language, type StepWords, stepLine, thingName } from "../line/text.js";
 
@@ -32,8 +33,10 @@ const words = {
     keys: "Arrows move along Pip's box; Enter or Space chooses there.",
     fillKeys:
       "Arrows move among the slots and Pip's box; Enter or Space taps there, Escape lets a slot go.",
-    picked: "tap a name or a thing of Pip's box to put it there.",
+    pickedName: "Slot chosen: tap a name in Pip's box.",
+    pickedThing: "Slot chosen: tap a thing in Pip's box.",
     words: "A slot takes a name or a thing, not these words.",
+    first: "Tap a slot first, then a name or a thing.",
     taken: "That one is given already: it goes in no slot.",
     refused: "That tap is not allowed.",
   },
@@ -55,8 +58,10 @@ const words = {
     keys: "Стрелки ведут по коробке Пипа; Enter или пробел выбирает.",
     fillKeys:
       "Стрелки ведут по ячейкам и коробке Пипа; Enter или пробел касается там, Escape снимает выбор ячейки.",
-    picked: "коснитесь имени или вещи в коробке Пипа, чтобы поставить сюда.",
+    pickedName: "Ячейка выбрана: коснитесь имени в коробке Пипа.",
+    pickedThing: "Ячейка выбрана: коснитесь вещи в коробке Пипа.",
     words: "В ячейку ставят имя или вещь, а не эти слова.",
+    first: "Сначала коснитесь ячейки, потом имени или вещи.",
     taken: "Это уже дано: в ячейку оно не ставится.",
     refused: "Так коснуться нельзя.",
   },
@@ -171,19 +176,24 @@ export function stepSaid(scene: Pick<Scene, "row">, step: StepSaid, lang: Langua
   return stepLine(step, lang, scene.row === null ? tableSteps[lang] : undefined);
 }
 
+/** What a screen reader hears of a slot chosen: its label, then what the line under the panel says. */
+export const pickedHeard = (label: string, line: string): string => `${label}. ${line}`;
+
 /**
- * What the panel says after a tap: the slot it chose and that an item tapped goes there, why the
- * item tapped goes in no slot, that the rules refused its move, or nothing.
+ * What the panel says after a tap, on the line under it: that a slot is chosen and which group's
+ * member of Pip's box goes there, why the item tapped goes in no slot, that a slot comes first,
+ * that the rules refused its move, or nothing.
  */
 export function tapSaid(
-  tap: { readonly said?: "picked" | "words" | "given" },
-  label: string,
+  tap: { readonly said?: "picked" | "words" | "given" | "first" },
+  box: Group | "card",
   taken: boolean,
   lang: Language,
 ): string {
   const w = words[lang];
   if (!taken) return w.refused;
-  if (tap.said === "picked") return `${label}: ${w.picked}`;
+  if (tap.said === "picked") return box === "what" ? w.pickedThing : w.pickedName;
   if (tap.said === "words") return w.words;
+  if (tap.said === "first") return w.first;
   return tap.said === "given" ? w.taken : "";
 }

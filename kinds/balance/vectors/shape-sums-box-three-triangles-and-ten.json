@@ -1,0 +1,134 @@
+{
+  "description": "The task shape-sums-balance-three-triangles-and-ten of Сам with Pip's box: row 1, three purple triangles = a triangle + 10; the \"?\" the triangle; the box 2, 5, 10, 15 and 20, the answer and the task's traps. The key is 5, the module's, its witness the triangle 5 by row 1, read by what is left once the triangle on both sides counts for nothing, so no take is needed. A triangle taken off each side leaves two triangles = 10, struck; a second, where the right side holds none, is not-level; a tap on 10 meets nothing, and on 5 meets the goal.",
+  "scene": {
+    "things": {
+      "triangle": {
+        "shape": "triangle",
+        "color": "purple"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "triangle",
+            "count": 3
+          }
+        ],
+        "right": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "number": 10
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [2, 5, 10, 15, 20],
+    "goal": {
+      "weight": [
+        {
+          "thing": "triangle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "thing": "triangle",
+            "row": 1
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {
+            "1": {
+              "triangle": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "thing": "triangle",
+            "row": 1
+          }
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "chosen": 10,
+          "values": {},
+          "taken": {
+            "1": {
+              "triangle": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5,
+          "values": {},
+          "taken": {
+            "1": {
+              "triangle": 1
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "row": 1,
+          "thing": "triangle",
+          "number": 5
+        }
+      ]
+    }
+  }
+}

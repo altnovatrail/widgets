@@ -1,9 +1,10 @@
 // The words of the panel of bars in the interface language: the parts' labels for a screen reader
-// and the log of calls — a group by its label or its holder, a thing with its parts, one behind a
-// fence, a head over it, a thing of a row added or moved there, the bar of the whole and each of
-// its cells by the part it counts, a cell past its end, the gap between two cells, the buttons that
-// add a thing or grow a head —, the panel's name and its keys, what it says after a tap that adds
-// or grows, why the rules refused one, and what the solver's showings say of a part. A group's
+// and the log of calls — a group by its label or its holder, a row of a kind, a thing with its
+// parts, one behind a fence, a head over it, a thing of a row added or moved there or paired, the
+// bar of the whole and each of its cells by the part it counts, a cell past its end, the gap between
+// two cells, the buttons that add a thing or grow a head —, the panel's name and its keys, what it
+// says after a tap that adds, grows or pairs, why the rules refused one, and what the solver's
+// showings say of a part. A group's
 // label and an option's are said as the scene gives them. A language it lacks falls back to English.
 
 import type { Holder, PartName } from "../../kinds/bars/scene.js";
@@ -23,7 +24,14 @@ const words = {
     keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
     refused: "That tap is not allowed.",
     "too-many": "Twenty things are as many as the panel holds.",
+    most: "This button puts no more than {n}.",
     "no-heads": "Every head has grown already.",
+    "none-added": "Only a thing added can be taken back.",
+    "same-row": "Join a thing to one of the other row.",
+    crossing: "Lines may not cross: join them in order from the left.",
+    joined: "Joined",
+    parted: "Parted",
+    row: "Row",
     inGroup: "things",
     grown: "grown",
     filled: "Filled",
@@ -71,7 +79,14 @@ const words = {
     keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
     refused: "Так коснуться нельзя.",
     "too-many": "Больше двадцати вещей не поместится.",
+    most: "Эта кнопка добавляет не больше {n}.",
     "no-heads": "Все головы уже выросли.",
+    "none-added": "Убрать можно только добавленную вещь.",
+    "same-row": "Соедините вещь с вещью другого ряда.",
+    crossing: "Линии не должны пересекаться: соединяйте по порядку слева.",
+    joined: "Соединены",
+    parted: "Разъединены",
+    row: "Ряд",
     inGroup: "вещей",
     grown: "выросло",
     filled: "Заполнено",
@@ -140,7 +155,8 @@ export function groupName(
 /**
  * A thing as it stands: "dog, 4 legs"; "head, 2 legs" over a fence, its kind told by its parts
  * alone; "behind the fence" where a fence hides it, so its kind is not told; "cupcake, added" or
- * "duck, moved" in a row, where it came past what the scene gives its group.
+ * "duck, moved" in a row, where it came past what the scene gives its group; "rabbit, paired" where
+ * a line joins it to a thing of the other row.
  */
 export function thingLabel(
   thing: {
@@ -151,9 +167,11 @@ export function thingLabel(
   as: { readonly hidden: boolean; readonly head: boolean },
   lang: Language,
   came: Came | null = null,
+  paired = false,
 ): string {
   if (as.hidden) return words[lang].hidden;
   const name = as.head ? words[lang].head : pictureName(thing.picture, lang);
+  if (paired) return `${name}, ${words[lang].paired}`;
   if (came !== null) return `${name}, ${words[lang].came[came]}`;
   return thing.parts === null || thing.part === null
     ? name
@@ -186,10 +204,45 @@ export const addLabel = (picture: Picture, lang: Language): string =>
 export const growLabel = (more: number, part: PartName, lang: Language): string =>
   `${words[lang].grow}: +${partsSaid(more, part, lang)}`;
 
-/** Why the rules refused a tap, by their short code: past twenty things, every head grown. */
+/** Why the rules refused a tap on a button that has put the most its scene lets it: "… than 5." */
+export const mostSaid = (most: number, lang: Language): string =>
+  words[lang].most.replace("{n}", String(most));
+
+/**
+ * Why the rules refused a tap, by their short code: past twenty things, every head grown, a thing
+ * the scene gave taken back, two things of one row paired, a pair's line across another's.
+ */
 export function refusal(reason: string, lang: Language): string {
-  if (reason === "too-many" || reason === "no-heads") return words[lang][reason];
+  for (const code of ["too-many", "no-heads", "none-added", "same-row", "crossing"] as const) {
+    if (reason === code) return words[lang][code];
+  }
   return words[lang].refused;
+}
+
+/** A row of a kind, in rows by kind: "Row: duck". */
+export const rowLabel = (picture: Picture, lang: Language): string =>
+  `${words[lang].row}: ${pictureName(picture, lang)}`;
+
+/**
+ * What a tap that pairs says: the two things it joined, or parted, each by its name and its place
+ * in its row — "Joined: cupcake 1 and rabbit 1.".
+ */
+export function pairSaid(
+  a: {
+    readonly thing: { readonly picture: Picture };
+    readonly standing: { readonly part: string };
+  },
+  b: {
+    readonly thing: { readonly picture: Picture };
+    readonly standing: { readonly part: string };
+  },
+  joined: boolean,
+  lang: Language,
+): string {
+  const named = (t: typeof a) =>
+    `${pictureName(t.thing.picture, lang)} ${t.standing.part.slice(t.standing.part.lastIndexOf("-") + 1)}`;
+  const w = words[lang];
+  return `${joined ? w.joined : w.parted}: ${named(a)} ${w.and} ${named(b)}.`;
 }
 
 /**

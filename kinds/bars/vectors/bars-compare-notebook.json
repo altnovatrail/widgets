@@ -1,5 +1,5 @@
 {
-  "description": "Step 4 of the key of the lesson compare-groups: the rows of steps 1 to 3 with the button that bakes a cupcake. The goal same is met with none chosen where the guests and the cupcakes are as many, three baked: the state the brief's step expects. Two baked meet nothing, nor do four.",
+  "description": "Step 4 of the key of the lesson compare-groups: the rows of steps 1 to 3 with the button that bakes a cupcake. The goal same is met with none chosen where the guests and the cupcakes are as many, three baked: the state the brief's step expects. Two baked meet nothing, nor do four. A tap on a cupcake baked takes the last one back; none of the four on the plate from the start, none-added.",
   "scene": {
     "bars": {
       "things": {
@@ -180,6 +180,185 @@
           "chosen": "3"
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "add": {
+            "to": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 5
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 6
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 7
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "add": {
+            "to": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 8
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "from": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 7
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": {
+            "from": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 6
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "from": "cupcakes",
+            "thing": "cupcake",
+            "count": 2
+          }
+        },
+        "state": {
+          "counts": {
+            "guests": {
+              "rabbit": 7
+            },
+            "cupcakes": {
+              "cupcake": 4
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "from": "cupcakes",
+            "thing": "cupcake",
+            "count": 1
+          }
+        },
+        "refused": "none-added"
+      },
+      {
+        "move": {
+          "take": {
+            "from": "guests",
+            "thing": "rabbit",
+            "count": 1
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "take": {
+            "from": "cupcakes",
+            "thing": "cupcake",
+            "count": 0
+          }
+        },
+        "refused": "not-a-move"
       }
     ]
   ],

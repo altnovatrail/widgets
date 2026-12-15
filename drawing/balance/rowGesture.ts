@@ -1,9 +1,12 @@
 // What the learner's touch means on rows of shapes and numbers beside Pip's box: a tap on a shape
 // chooses that shape, every copy of it, and on the shape chosen lets it go; a tap on a number of the
-// box then writes it in place of the shape, the move swap, and with no shape chosen chooses the
-// number, the move choose. A number or the "?" on a row, a side, a row and its "=" take no tap: they
+// box then writes it in place of the shape, the move swap — the number the shape holds taking it
+// back —, and with no shape chosen chooses the number, the move choose, but where the goal asks the
+// shapes' numbers, which no number chosen answers: there it plays nothing and says a shape comes
+// first. A number or the "?" on a row, a side, a row and its "=" take no tap: they
 // are the pen's to mark. A take and a supposition are no tap either: a lesson's fork plays them by
 // its option, the tutor by its handle. Nothing here names the DOM.
+import { asksValues } from "../../kinds/balance/box.js";
 import type { Move, Scene } from "../../kinds/balance/kind.js";
 import type { Box } from "../frame.js";
 import type { LaidRows } from "./rows.js";
@@ -35,11 +38,11 @@ export interface RowTap {
   readonly move?: Move;
   readonly place: null;
   readonly shape: string | null;
-  readonly said?: "shape";
+  readonly said?: "shape" | "shapeFirst";
 }
 
 /** What a tap on a target of the rows does, with a shape chosen or none. */
-export function rowTapOn(target: RowTarget, shape: string | null): RowTap {
+export function rowTapOn(scene: Scene, target: RowTarget, shape: string | null): RowTap {
   if ("shape" in target) {
     return target.shape === shape
       ? { place: null, shape: null }
@@ -48,5 +51,6 @@ export function rowTapOn(target: RowTarget, shape: string | null): RowTap {
   if (shape !== null) {
     return { move: { swap: { shape, number: target.number } }, place: null, shape: null };
   }
+  if (asksValues(scene)) return { place: null, shape: null, said: "shapeFirst" };
   return { move: { choose: target.number }, place: null, shape: null };
 }

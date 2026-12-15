@@ -9,14 +9,14 @@
 // What the panel says after a tap is the part it acted on as it stands — the clock, the day or the
 // peg —, or, where the rules refuse the move, why.
 
-import { clockPart } from "../../kinds/cycle/dial.js";
+import { buttonPart, clockPart } from "../../kinds/cycle/dial.js";
 import type { DialMove, Move } from "../../kinds/cycle/kind.js";
 import { dayPart, pegPart, buttonParts as wheelButton } from "../../kinds/cycle/wheel.js";
 import type { WheelMove } from "../../kinds/cycle/wheelPlay.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
 import type { Box } from "../frame.js";
 import { cursorSaid, type StagePart } from "../panel.js";
-import { buttonPart, type Layout } from "./layout.js";
+import type { Layout } from "./layout.js";
 import { type Language, refusal } from "./text.js";
 import type { WheelButton, WheelLayout } from "./wheel.js";
 

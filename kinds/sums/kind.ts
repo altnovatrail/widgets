@@ -2,7 +2,8 @@
 // circles — with Pip's box of number cards under it. A tap on a place to fill, then on a card, puts
 // the card's number there, fill; where the box is a pool of cards each to use once, a card put into
 // a second place leaves the first. A tap on a card with no place chosen chooses it, choose, the
-// guess of a riddle, another card moving the choice and the one chosen letting it go. A fork's
+// guess of a riddle, another card moving the choice and the one chosen letting it go, but on a
+// scene that takes no choice, where a state holds fills alone. A fork's
 // option supposes a number in a place, suppose, which the next move takes away. Undo is the
 // shell's. The goal value asks the number on the "?", the goal fill the figure filled. On a
 // target, a dart is thrown into a ring, throw, and an option chosen, choose; its goals ask a
@@ -74,10 +75,11 @@ export function filledOf(scene: Scene, state: State): ReadonlyMap<number, number
 }
 
 /**
- * The card a state holds chosen; a number the box lacks, or in a pool one whose every card is in a
- * place, counts as none.
+ * The card a state holds chosen; a number the box lacks, in a pool one whose every card is in a
+ * place, or any on a scene that takes no choice, counts as none.
  */
 export function chosenOf(scene: Scene, state: State): number | null {
+  if (!scene.chooses) return null;
   const value: unknown = isObject(state) ? state.chosen : undefined;
   if (typeof value !== "number" || scene.box?.includes(value) !== true) return null;
   return spent(scene, filledOf(scene, state), value) ? null : value;
@@ -187,6 +189,7 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
   if (scene.box === null || named === "throw") return refuse("op-not-in-scene");
   if (named === "fill") return fill(scene, state, m.fill);
   if (named === "suppose") return suppose(scene, state, m.suppose);
+  if (!scene.chooses) return refuse("op-not-in-scene");
   if (typeof m.choose !== "number") return refuse("not-a-move");
   if (!scene.box.includes(m.choose)) return refuse("not-in-box");
   const filled = filledOf(scene, state);
@@ -215,8 +218,8 @@ function meets(scene: Scene, state: State): boolean {
 
 /**
  * The kind sums with its limits of states and of work. It refuses what is no move, not-a-move; a
- * move on a scene with no box, op-not-in-scene; a place the figure lacks, no-place, or one it gives
- * a number, given; a number the box lacks, not-in-box; and, in a pool, a choice or a supposition of
+ * move on a scene with no box, and a choice on a scene that takes none, op-not-in-scene; a place
+ * the figure lacks, no-place, or one it gives a number, given; a number the box lacks, not-in-box; and, in a pool, a choice or a supposition of
  * a number whose every card is in another place, used. On a target, what `playTarget` refuses.
  */
 export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
@@ -242,8 +245,8 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (scene.targets !== null) return targetMoves(scene, state);
       const numbers = [...new Set(scene.box ?? [])];
       const filled = filledOf(scene, state);
-      // In a pool a card in a place is chosen nowhere else.
-      const choices = numbers
+      // In a pool a card in a place is chosen nowhere else; a scene that takes no choice lists none.
+      const choices = (scene.chooses ? numbers : [])
         .filter((number) => !spent(scene, filled, number))
         .map((number): Move => ({ choose: number }));
       const asked = scene.asked;

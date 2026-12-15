@@ -2,14 +2,15 @@
 // of the card as a turn or a mirror shows it, by the kind as the registry assembles it: how the
 // card lies after each move, what it shows so laid against an option's sheet — its quarters,
 // numbers, holes, the marks of its nodes and sides and a sign's own turn and mirror —, a turn of
-// quarters in one move, the scene's mirror, the refusals, the options told by their sheets, and
-// the schema held to the reading by Ajv.
+// quarters in one move, the scene's mirror, the refusals, the options told by their sheets, the
+// goal that names an option and is met by the card laid as its picture shows, and the schema held
+// to the reading by Ajv.
 import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove } from "../../cores/search.ts";
-import { afterMove, cardAs, type Lie, laidCell, laidPlace, upright } from "./card.ts";
+import { afterMove, type CardAs, cardAs, type Lie, laidCell, laidPlace, upright } from "./card.ts";
 import { cells } from "./index.ts";
 import { readSheet, type Sheet } from "./sheet.ts";
 
@@ -325,6 +326,164 @@ describe("the options of a card", () => {
         ),
       ),
     ).toEqual([{ path: "/options/1/sheet/rows", message: "a whole number from 1 to 26" }]);
+  });
+});
+
+describe("the card as an option's picture shows it", () => {
+  const option = (id: string, sheet: unknown) => ({ id, sheet });
+  const once = sun({ A2: "yellow", B1: "blue" }, "v2:h1", { turned: 1 }, "v0:h0");
+  const thrice = sun({ B1: "yellow", A2: "blue" }, "v0:h1", { turned: 3 }, "v2:h2");
+  const options = [option("a", sunCard), option("b", once), option("c", thrice)];
+  const named = (id: string, extra: object = {}) =>
+    scene(sunCard, { option: id }, { view: "flat", options, options_tap: false, ...extra });
+  const read = (input: unknown) => {
+    const r = cells.read(input);
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    return r.scene;
+  };
+  const lying = (turn: number, option: string | null = null) => ({
+    marks: { A1: { color: "yellow" }, B2: { color: "blue" } },
+    card: { turn, mirrored: false },
+    option,
+  });
+
+  test("is met where the card lies as the picture shows, its key the option, whichever is chosen", () => {
+    expect(proof(named("b"))).toMatchObject({ key: ["option-b"], asks: "parts" });
+    const b = read(named("b"));
+    expect([0, 1, 2, 3].map((turn) => cells.meets(b, lying(turn)))).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
+    expect(cells.meets(read(named("c")), lying(3))).toBe(true);
+    // The card as it is, picture A, meets it upright; where a tap chooses, the choice is not read.
+    expect(cells.meets(read(named("a")), lying(0))).toBe(true);
+    const tapped = read(named("b", { options_tap: undefined }));
+    expect(cells.meets(tapped, lying(1, "c"))).toBe(true);
+    expect(cells.meets(tapped, lying(2, "b"))).toBe(false);
+  });
+
+  test("keeps each way the card lies as a picture that more than one shows", () => {
+    // A card all of one colour with no mark shows the same picture in all eight ways.
+    const blank = {
+      rows: 2,
+      cols: 2,
+      marks: {
+        A1: { color: "red" },
+        A2: { color: "red" },
+        B1: { color: "red" },
+        B2: { color: "red" },
+      },
+    };
+    const r = cells.read(
+      scene(
+        blank,
+        { option: "a" },
+        {
+          options: [
+            option("a", blank),
+            option("b", { ...blank, marks: { ...blank.marks, A1: { color: "blue" } } }),
+          ],
+        },
+      ),
+    );
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    const asked = r.scene.goal?.options as CardAs;
+    expect(cardAs.names?.(asked)).toBe("a");
+    expect("lies" in asked && asked.lies).toHaveLength(8);
+  });
+
+  test("refuses an ID no option has, a picture no lie shows, a sheet no card is, and no options", () => {
+    expect(errors(named("e"))).toEqual([
+      { path: "/goal/card_as/option", message: "no option of the scene has this ID" },
+    ]);
+    expect(errors(named("B"))).toEqual([
+      { path: "/goal/card_as/option", message: "an option's ID" },
+    ]);
+    expect(errors(scene(sunCard, { option: "b", turn: 1 }, { options }))).toContainEqual({
+      path: "/goal/card_as",
+      message: "a turn, a mirror or an option, one of the three",
+    });
+    // The colours turned and the dot left: no way the card lies shows it.
+    const half = sun({ A2: "yellow", B1: "blue" }, "v1:h0", {}, "v0:h2");
+    expect(
+      errors(scene(sunCard, { option: "h" }, { options: [...options, option("h", half)] })),
+    ).toEqual([
+      {
+        path: "/goal/card_as/option",
+        message:
+          "with the option h, the option's picture shows the card in none of the ways it lies, so no state meets the goal",
+      },
+    ]);
+    // Another option that shows the card as the named one does leaves two answers.
+    expect(
+      errors(scene(sunCard, { option: "b" }, { options: [...options, option("d", once)] })),
+    ).toEqual([
+      { path: "/options", message: "the options b, d lead to the goal: the key is one option" },
+    ]);
+    // A sheet no card shows is refused at the option, though no way the card lies shows it.
+    const walledAway = { ...half, walls: [["A1", "A2"]] };
+    expect(
+      errors(
+        scene(
+          sunCard,
+          { option: "b" },
+          { options: [option("a", sunCard), option("b", walledAway)] },
+        ),
+      ),
+    ).toEqual([
+      {
+        path: "/options/1/sheet",
+        message: "walls on the sheet: a card shows colours, numbers, signs and holes",
+      },
+    ]);
+    const walled = { ...once, walls: [["A1", "A2"]] };
+    expect(
+      errors(
+        scene(sunCard, { option: "b" }, { options: [option("a", sunCard), option("b", walled)] }),
+      ),
+    ).toEqual([
+      {
+        path: "/options/1/sheet",
+        message: "walls on the sheet: a card shows colours, numbers, signs and holes",
+      },
+    ]);
+    expect(errors(scene(sunCard, { option: "b" }))).toEqual([
+      {
+        path: "/goal/card_as",
+        message: "the goal names a task's option, and the scene gives none",
+      },
+    ]);
+    expect(
+      errors(
+        scene(
+          sunCard,
+          { option: "b" },
+          {
+            options: [
+              { id: "a", operations: { card: {} } },
+              { id: "b", operations: { card: {} } },
+            ],
+          },
+        ),
+      ),
+    ).toContainEqual({
+      path: "/options/0",
+      message: "the goal card_as tells an option by the sheet it shows, and this one shows none",
+    });
+  });
+
+  test("is in the schema, one of the three", () => {
+    const schema = JSON.parse(
+      readFileSync(new URL("./cells.schema.json", import.meta.url), "utf8"),
+    );
+    const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
+    ajv.addSchema(schema);
+    const valid = ajv.compile({ $ref: schema.$id });
+    expect(valid(named("b"))).toBe(true);
+    expect(valid(scene(sunCard, { option: "B" }, { options }))).toBe(false);
+    expect(valid(scene(sunCard, { option: "b", mirror: "left" }, { options }))).toBe(false);
   });
 });
 

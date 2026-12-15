@@ -21,11 +21,11 @@ describe("the bar filled", () => {
   const notebook = named("bars-lesson-notebook");
 
   test("by the dog's four cells in the yard's tint and each duck's two in the fence's", () => {
-    const l = laid(notebook, ducks(5));
+    const l = laid(notebook, ducks(3));
     const tints = drawn(shownFigures(l, notebook, null)).filter((f) => f.look.startsWith("tint"));
     expect(tints.map((f) => f.look)).toEqual([
       ...Array.from({ length: 4 }, () => "tint tint-1"),
-      ...Array.from({ length: 10 }, () => "tint tint-2"),
+      ...Array.from({ length: 6 }, () => "tint tint-2"),
     ]);
     // Each tint inside its cell, so the cell's edge stays seen.
     const first = tints[0];
@@ -47,11 +47,11 @@ describe("the bar filled", () => {
     expect(steps.at(-1)).toMatchObject({ x: fourteen?.step.x, y: fourteen?.step.y, text: "10" });
   });
 
-  test("runs a duck too many past the end, its cells tinted and dashed, its count 12", () => {
-    const l = laid(notebook, ducks(6));
+  test("runs a duck too many past the end, its cells tinted and dashed, its count 8", () => {
+    const l = laid(notebook, ducks(4));
     const looks = drawn(shownFigures(l, notebook, null)).map((f) => f.look);
     expect(looks.filter((look) => look === "tint tint-2 over")).toHaveLength(2);
-    expect(stepsOf(l, notebook).get(16)).toBe(12);
+    expect(stepsOf(l, notebook).get(12)).toBe(8);
   });
 
   test("but for the cells still to fill while the bar fills, and their counts in steps", () => {
@@ -131,41 +131,41 @@ describe("a closed fence", () => {
 describe("the option chosen", () => {
   test("is ringed out from its pill and says so", () => {
     const key = named("bars-lesson-key");
-    const l = laid(key, { chosen: "5" });
-    const ring = drawn(shownFigures(l, key, "5")).find((f) => f.look === "option-chosen");
+    const l = laid(key, { chosen: "3" });
+    const ring = drawn(shownFigures(l, key, "3")).find((f) => f.look === "option-chosen");
     const pill = l.options[0]?.box;
     expect(ring).toMatchObject({
       x: (pill?.x ?? 0) - 3,
       y: (pill?.y ?? 0) - 3,
       width: (pill?.width ?? 0) + 6,
     });
-    const looks = partsOf(l, key, "5", "en").filter((p) => p.id.startsWith("option-"));
+    const looks = partsOf(l, key, "3", "en").filter((p) => p.id.startsWith("option-"));
     expect(looks.map((p) => [p.id, p.label, p.look])).toEqual([
-      ["option-5", "5", "chosen"],
-      ["option-7", "7", ""],
-      ["option-10", "10", ""],
+      ["option-3", "3", "chosen"],
+      ["option-5", "5", ""],
+      ["option-6", "6", ""],
     ]);
-    expect(partsOf(l, key, "5", "ru").find((p) => p.id === "option-5")?.look).toBe("выбран");
+    expect(partsOf(l, key, "3", "ru").find((p) => p.id === "option-3")?.look).toBe("выбран");
   });
 });
 
 describe("the parts", () => {
   test("of the notebook, in the keys' order, with their labels and looks", () => {
     const notebook = named("bars-lesson-notebook");
-    const l = laid(notebook, ducks(6));
+    const l = laid(notebook, ducks(4));
     const parts = partsOf(l, notebook, null, "en");
     expect(parts.map((p) => p.id)).toEqual([
       "yard",
       "fence",
       "yard-1",
-      ...[1, 2, 3, 4, 5, 6].map((n) => `fence-${n}`),
+      ...[1, 2, 3, 4].map((n) => `fence-${n}`),
       "whole",
-      ...Array.from({ length: 16 }, (_, i) => String(i + 1)),
-      ...Array.from({ length: 13 }, (_, i) => `${i + 1}-${i + 2}`),
+      ...Array.from({ length: 12 }, (_, i) => String(i + 1)),
+      ...Array.from({ length: 9 }, (_, i) => `${i + 1}-${i + 2}`),
       "add-fence-duck",
+      "option-3",
       "option-5",
-      "option-7",
-      "option-10",
+      "option-6",
     ]);
     const said = (id: string) => {
       const p = parts.find((one) => one.id === id);
@@ -173,16 +173,18 @@ describe("the parts", () => {
     };
     expect(said("yard")).toEqual(["Yard", ""]);
     expect(said("yard-1")).toEqual(["dog, 4 legs", ""]);
-    expect(said("whole")).toEqual(["bar, 14", ""]);
+    // A duck added keeps the words of its legs, as its strip shows them.
+    expect(said("fence-4")).toEqual(["duck, 2 legs", ""]);
+    expect(said("whole")).toEqual(["bar, 10", ""]);
     expect(said("3")).toEqual(["sock 3", "dog"]);
-    expect(said("15")).toEqual(["over", "duck"]);
+    expect(said("11")).toEqual(["over", "duck"]);
     expect(said("4-5")).toEqual(["between 4 and 5", ""]);
     expect(said("add-fence-duck")).toEqual(["add: duck", ""]);
     const ru = partsOf(l, notebook, null, "ru");
     expect(ru.find((p) => p.id === "fence")?.label).toBe("Забор");
     expect(ru.find((p) => p.id === "fence-1")?.label).toBe("утка, 2 ноги");
     expect(ru.find((p) => p.id === "3")?.label).toBe("носок 3");
-    expect(ru.find((p) => p.id === "15")?.label).toBe("лишняя");
+    expect(ru.find((p) => p.id === "11")?.label).toBe("лишняя");
     expect(ru.find((p) => p.id === "4-5")?.label).toBe("между 4 и 5");
     expect(ru.find((p) => p.id === "add-fence-duck")?.label).toBe("добавить: утка");
   });

@@ -12,6 +12,7 @@
 
 import { bandPart, sidePart } from "../../kinds/dots/bands.js";
 import type { Scene } from "../../kinds/dots/kind.js";
+import { BOX_PART, pointPart, stretchPart } from "../../kinds/dots/parts.js";
 import { cornersOf, type Point as Named } from "../../kinds/dots/pieces.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { type Device, device } from "../cards/picture.js";
@@ -47,11 +48,6 @@ import {
   stretchLabel,
   symbolLabel,
 } from "./text.js";
-
-/** The parts of the panel beside a piece, a number of the box and the copies, which the kind names. */
-export const pointPart = (name: string): string => `point:${name}`;
-export const stretchPart = (from: string, to: string): string => `seg:${from}-${to}`;
-export const BOX_PART = "box";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
 export interface Sizes {

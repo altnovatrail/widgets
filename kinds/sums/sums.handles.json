@@ -103,7 +103,7 @@
     },
     {
       "name": "choose",
-      "description": "Choose a card of Pip's box by its number, as the learner would by a tap on it with no place chosen: the card chosen before is let go, and the same card again lets it go. While nothing is put into the \"?\", the card chosen is the answer the learner gives. On a target, the option of that number is chosen. Refused on a number the box or the options lack, and, in a pool, on a card whose every copy is in a place. The learner can undo it.",
+      "description": "Choose a card of Pip's box by its number, as the learner would by a tap on it with no place chosen: the card chosen before is let go, and the same card again lets it go. While nothing is put into the \"?\", the card chosen is the answer the learner gives. On a target, the option of that number is chosen. Refused on a number the box or the options lack, in a pool on a card whose every copy is in a place, and on a scene that takes no choice of a card, \"choose\": false, where a card goes only into a place chosen. The learner can undo it.",
       "inputSchema": {
         "description": "The card or the option to choose.",
         "type": "object",
