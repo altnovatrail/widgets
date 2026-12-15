@@ -228,7 +228,10 @@ describe("the arguments of the handles of line", () => {
   });
 
   test("takes the gears' ways supposed and a gear's way marked, the rules refusing their own", async () => {
-    const widget = await opened({ scene: sceneOf("alternation-fork"), mode: "grown_up" });
+    const widget = await opened({
+      scene: sceneOf("line-lesson-alternation-fork"),
+      mode: "grown_up",
+    });
     const ways: Json = {
       ways: ["clockwise", "anticlockwise", "clockwise", "still", "still", "still"],
     };
@@ -431,8 +434,8 @@ describe("the handles of line through the shell", () => {
 
   test("show the answer of a goal of gears, and refuse it on the fork's gears with no goal", async () => {
     for (const [name, goal] of [
-      ["alternation-key", { like: 1, count: false }],
-      ["alternation-riddle", { way: 7 }],
+      ["line-lesson-alternation-key", { like: 1, count: false }],
+      ["line-lesson-alternation-riddle", { way: 7 }],
       ["alternation-gears-like-green", { like: 4, count: true }],
     ] as const) {
       const widget = await opened({ scene: sceneOf(name) });
@@ -444,7 +447,7 @@ describe("the handles of line through the shell", () => {
       expect(widget.stand().answered, name).toEqual([]);
       expect(widget.stand().shownTold, name).toEqual([]);
     }
-    const fork = await opened({ scene: sceneOf("alternation-fork") });
+    const fork = await opened({ scene: sceneOf("line-lesson-alternation-fork") });
     expect(await fork.call("show_answer", {}, 0)).toMatchObject({
       outcome: "refused",
       reason: "no-goal",

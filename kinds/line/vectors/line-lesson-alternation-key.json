@@ -1,0 +1,345 @@
+{
+  "description": "The key of the lesson of alternation: six gears in a row, gear 1 turning clockwise, gear 6 standing apart from gear 5. Which other gears turn the same way as gear 1? The key is the parts of places 3 and 5. Step 4 marks every gear's way by taps, gear 2 marked clockwise put right by a second mark and the driver's refused as given, and its state, the one the step expects, meets the goal. The wrong states step 4 names meet none: gear 6 anticlockwise, the trap of the gap, put right by still, and every gear clockwise, the trap of gears that touch.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "gears": {
+        "driver": 1,
+        "way": "clockwise",
+        "apart": [5]
+      }
+    },
+    "operations": {
+      "turn": {}
+    },
+    "goal": {
+      "gears": {
+        "like": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "turns": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "at": 1,
+            "way": "anticlockwise"
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 2,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 2,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 3,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 4,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 5,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 6,
+            "way": "still"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise",
+            "6": "still"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": {
+            "at": 2,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 3,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 4,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 5,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 6,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise",
+            "6": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 6,
+            "way": "still"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise",
+            "6": "still"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": {
+            "at": 2,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 3,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "clockwise",
+            "3": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 4,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "clockwise",
+            "3": "clockwise",
+            "4": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 5,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "clockwise",
+            "3": "clockwise",
+            "4": "clockwise",
+            "5": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 6,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "clockwise",
+            "3": "clockwise",
+            "4": "clockwise",
+            "5": "clockwise",
+            "6": "clockwise"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["3", "5"],
+    "asks": "parts",
+    "witness": {
+      "with": [1, 3, 5],
+      "against": [2, 4],
+      "still": [6]
+    }
+  }
+}

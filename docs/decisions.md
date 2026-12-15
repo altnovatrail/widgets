@@ -2136,7 +2136,7 @@
 - the gears checked forward from the driver and then back — on a driver in the middle a far gear on one side would break before a near one on the other;
 - an operation of its own, `suppose_ways` — a member of the state and a handle more for one act, which the queue and the part share.
 
-— *Consequence:* `kinds/line/gears.ts`; `kinds/line/ways.ts`; `kinds/line/ways.test.ts`; `kinds/line/suppose.ts`; `kinds/line/suppose.test.ts`; `kinds/line/gears.test.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/vectors/alternation-*.json`; `kinds/line/vectors/gears-looks-invalid.json`; `kinds/line/vectors/suppose-no-things.json`; `docs/architecture.md`.
+— *Consequence:* `kinds/line/gears.ts`; `kinds/line/ways.ts`; `kinds/line/ways.test.ts`; `kinds/line/suppose.ts`; `kinds/line/suppose.test.ts`; `kinds/line/gears.test.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/vectors/alternation-*.json`; `kinds/line/vectors/line-lesson-alternation-*.json`; `kinds/line/vectors/gears-looks-invalid.json`; `kinds/line/vectors/suppose-no-things.json`; `docs/architecture.md`.
 
 ## The pictures of `balance` in the line's set
 

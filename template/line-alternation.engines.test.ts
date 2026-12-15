@@ -15,12 +15,13 @@ import { at, scenarios, sceneOf, slow, vectorScene } from "./scenarios.engines.t
 const read = (given: unknown): Scene => sceneOf(line, given);
 
 // The lesson of alternation, as its brief lays it: the riddle's seven gears, the key's four steps
-// on one chain of six, the fork's ways supposed and its answer circled on a second scene of the
-// same gears, and the riddle's gears again as Шкатулка; and a task of the stage solved alone.
-const riddle = vectorScene("line", "alternation-riddle");
-const key = vectorScene("line", "alternation-key");
-const fork = vectorScene("line", "alternation-fork");
-const answer = vectorScene("line", "alternation-fork-answer");
+// on one chain of six, the fork's ways supposed and its answer ringed on a second scene of the
+// same gears, and the riddle's gears again as Шкатулка's two steps; and a task of the stage solved
+// alone.
+const riddle = vectorScene("line", "line-lesson-alternation-riddle");
+const key = vectorScene("line", "line-lesson-alternation-key");
+const fork = vectorScene("line", "line-lesson-alternation-fork");
+const answer = vectorScene("line", "line-lesson-alternation-fork-answer");
 const apart = vectorScene("line", "alternation-gear-stands-apart");
 // The state the key's fourth step expects, as the lesson writes it.
 const marked =
@@ -65,25 +66,30 @@ describe.each(engines())("the lesson of alternation on line in %s", (engine) => 
             },
             { scene: "answer", moves: [] },
             { scene: "riddle", moves: [] },
+            { scene: "riddle", moves: [] },
           ],
         },
       });
       expect(ready.result).toMatchObject({ kind: "line", version: 0 });
 
-      // Загадка: the learner guesses by a tap on gear 7 and then on a way.
+      // Загадка: the hint gears 1 and 2, one outline; the learner guesses by a tap on gear 7 and
+      // then on a way.
+      expect(await hint(["1", "2"], 0, 1)).toEqual({ outcome: "done", version: 0 });
+      expect(await drawn("path.mark-outline.highlight")).toBe(1);
+      expect(await drawn("circle.mark.highlight")).toBe(0);
       await tapOn("7", "way-clockwise");
 
       // Ключ, steps 1 to 3: gear 2 ringed; gears 4 to 6 split where gear 6 stands apart, gears 4
       // and 5 one outline and gear 6 ringed; gears 1 to 5 one outline.
       await view({ step: 1 });
-      expect(await hint(["2"], 2, 1)).toEqual({ outcome: "done", version: 2 });
+      expect(await hint(["2"], 2, 2)).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("circle.mark.highlight")).toBe(1);
       await view({ step: 2 });
-      expect(await hint(["4", "5", "6"], 2, 2)).toEqual({ outcome: "done", version: 2 });
+      expect(await hint(["4", "5", "6"], 2, 3)).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("path.mark-outline.highlight")).toBe(1);
       expect(await drawn("circle.mark.highlight")).toBe(1);
       await view({ step: 3 });
-      expect(await hint(["1", "2", "3", "4", "5"], 2, 3)).toEqual({
+      expect(await hint(["1", "2", "3", "4", "5"], 2, 4)).toEqual({
         outcome: "done",
         version: 2,
       });
@@ -91,21 +97,18 @@ describe.each(engines())("the lesson of alternation on line in %s", (engine) => 
       expect(await drawn("circle.mark.highlight")).toBe(0);
       // In the lesson's segment the tutor may show the answer: a way on every gear, gear 6 still,
       // and gears 3 and 5 ringed as turning like gear 1.
-      const [shown] = await reply({ version: 2, batch: 4 }, [{ handle: "show_answer" }]);
+      const [shown] = await reply({ version: 2, batch: 5 }, [{ handle: "show_answer" }]);
       expect(shown?.result).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("path.turn-answer")).toBe(5);
       expect(await drawn("rect.turn-answer-head")).toBe(2);
       expect(await drawn("circle.answer")).toBe(2);
 
-      // Ключ, step 4: gears 2 to 6, the run split at gear 6; the next reply takes the answer away.
-      // The driver's way is given, which the bar says; the learner marks the five gears by taps,
-      // gear 2 put right by a second mark, gear 6 before gear 5.
+      // Ключ, step 4: gear 2 ringed, where the learner starts; the next reply takes the answer
+      // away. The driver's way is given, which the bar says; the learner marks the five gears by
+      // taps, gear 2 put right by a second mark, gear 6 before gear 5.
       await view({ step: 4 });
-      expect(await hint(["2", "3", "4", "5", "6"], 2, 5)).toEqual({
-        outcome: "done",
-        version: 2,
-      });
-      expect(await drawn("path.mark-outline.highlight")).toBe(1);
+      expect(await hint(["2"], 2, 6)).toEqual({ outcome: "done", version: 2 });
+      expect(await drawn("path.mark-outline.highlight")).toBe(0);
       expect(await drawn("circle.mark.highlight")).toBe(1);
       expect(await drawn("circle.answer")).toBe(0);
       await tapOn("1", "way-anticlockwise");
@@ -119,7 +122,7 @@ describe.each(engines())("the lesson of alternation on line in %s", (engine) => 
       // Развилка: the hint rings gear 1; each option lays its ways faded on the hubs, the first
       // gear that breaks the rule ringed — gear 2, gear 4, none.
       await view({ step: 5 });
-      expect(await hint(["1"], 9, 6)).toEqual({ outcome: "done", version: 9 });
+      expect(await hint(["1"], 9, 7)).toEqual({ outcome: "done", version: 9 });
       for (const [option, arrows, breaks] of [
         [0, 6, 1],
         [1, 6, 1],
@@ -129,22 +132,36 @@ describe.each(engines())("the lesson of alternation on line in %s", (engine) => 
         expect(await drawn("path.turn-supposed"), String(option)).toBe(arrows);
         expect(await drawn("circle.break"), String(option)).toBe(breaks);
       }
-      // The circle on the same gears with their goal: gear 3 alone turns like gear 1.
+      // The rings on the same gears with their goal: the hint gears 3 and 4, a ring each, since
+      // gear 3 does not touch gear 4; the answer gear 3 alone, turning like gear 1.
       await view({ step: 6 });
-      const [circled] = await reply({ version: 13, batch: 7 }, [{ handle: "show_answer" }]);
+      expect(await hint(["3", "4"], 13, 8)).toEqual({ outcome: "done", version: 13 });
+      expect(await drawn("path.mark-outline.highlight")).toBe(0);
+      expect(await drawn("circle.mark.highlight")).toBe(2);
+      const [circled] = await reply({ version: 13, batch: 9 }, [{ handle: "show_answer" }]);
       expect(circled?.result).toEqual({ outcome: "done", version: 13 });
       expect(await drawn("circle.answer")).toBe(1);
       expect(await drawn("path.turn-answer")).toBe(3);
 
-      // Шкатулка: the riddle's gears again, the hint gear 1, the tutor's answer the way clockwise
-      // framed in the panel, a way on each of the seven gears.
+      // Шкатулка: the riddle's gears again. Its rings: the hint gears 1 to 3, one outline, the
+      // tutor's answer the way clockwise framed in the panel, a way on each of the seven gears.
       await view({ step: 7 });
-      expect(await hint(["1"], 14, 8)).toEqual({ outcome: "done", version: 14 });
-      const [box] = await reply({ version: 14, batch: 9 }, [{ handle: "show_answer" }]);
+      expect(await hint(["1", "2", "3"], 14, 10)).toEqual({ outcome: "done", version: 14 });
+      expect(await drawn("path.mark-outline.highlight")).toBe(1);
+      expect(await drawn("circle.mark.highlight")).toBe(0);
+      const [box] = await reply({ version: 14, batch: 11 }, [{ handle: "show_answer" }]);
       expect(box?.result).toEqual({ outcome: "done", version: 14 });
       expect(await drawn("path.answer.right")).toBe(1);
       expect(await drawn("circle.answer")).toBe(0);
       expect(await drawn("path.turn-answer")).toBe(7);
+      // Its way of gear 7, on the same scene, so its view changes no version: the hint gear 7
+      // ringed, and the next reply takes the answer away.
+      await view({ step: 8 });
+      expect(await hint(["7"], 14, 12)).toEqual({ outcome: "done", version: 14 });
+      expect(await drawn("path.mark-outline.highlight")).toBe(0);
+      expect(await drawn("circle.mark.highlight")).toBe(1);
+      expect(await drawn("path.answer.right")).toBe(0);
+      expect(await drawn("path.turn-answer")).toBe(0);
 
       const walk = (step: number) => ({ by: "walkthrough", step });
       const seven = read(riddle);

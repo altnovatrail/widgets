@@ -1,5 +1,5 @@
 {
-  "description": "The answer of the fork of the lesson of alternation, the circle laid on a second scene of the fork's line with the goal: six gears, gear 1 turning clockwise, gear 4 not touching gear 3. Which other gears turn the same way as gear 1? The key is the part of place 3; gears 4 to 6 stand still, so gear 5, the trap, is no part of it.",
+  "description": "The answer of the fork of the lesson of alternation, a step of its own whose rings the child lays on a second scene of the fork's line with the goal: six gears, gear 1 turning clockwise, gear 4 not touching gear 3. Which other gears turn the same way as gear 1? The key is the part of place 3; gears 4 to 6 stand still, so gear 5, the trap, is no part of it.",
   "scene": {
     "line": {
       "places": 6,

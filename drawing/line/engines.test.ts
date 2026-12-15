@@ -325,7 +325,7 @@ bundleInEngines("line", (on) => {
     "marks gears by touch and keys: a gear, then its way; a refusal said; ways supposed faded and ringed",
     slow,
     async () => {
-      await open(named("alternation-key.json").scene);
+      await open(named("line-lesson-alternation-key.json").scene);
       const frame = await widgetFrame(tab);
       const stage = frame.locator("svg");
       // A way with no gear chosen says to tap a gear first.
@@ -364,7 +364,7 @@ bundleInEngines("line", (on) => {
       await frame.getByRole("button", { name: "Undo" }).click();
       expect(await stateAt(3)).toEqual({ posts: [], turns: { "2": "anticlockwise" } });
       // The fork's ways supposed by the handle: faded on every gear, the first that breaks ringed.
-      await open(named("alternation-fork.json").scene);
+      await open(named("line-lesson-alternation-fork.json").scene);
       const ways = ["clockwise", "clockwise", "clockwise", "clockwise", "clockwise", "clockwise"];
       expect(await call("suppose", { ways }, 0, 1)).toMatchObject({ result: { outcome: "done" } });
       await stateAt(1);
