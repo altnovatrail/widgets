@@ -7,7 +7,7 @@
 // laid and not grown, top to bottom, then the options.
 
 import { chosenOf, grownOf, type Scene, type State } from "../../kinds/tree/kind.js";
-import { optionPart, ROOT, type Thing } from "../../kinds/tree/scene.js";
+import { optionPart, ROOT, type Thing, tickPart } from "../../kinds/tree/scene.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
@@ -23,9 +23,6 @@ import {
   tickLabel,
   treeThingName,
 } from "./text.js";
-
-/** A tick cell's tick part, by its leaf. */
-export const tickPart = (leaf: string): string => `tick:${leaf}`;
 
 /** The nodes a state holds grown that the layout's tree has. */
 export const grownIn = (l: Layout, scene: Scene, state: State): ReadonlySet<string> =>

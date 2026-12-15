@@ -1,14 +1,16 @@
 // The handles and the lesson of ways on the panel of tree, in the engines, as the platform's host
 // plays them: the lesson's stages laid by view — the riddle's root alone and its numbers, the key's
 // rides with none grown for its first two steps and grown whole for the third, step 4's tree with
-// the drum apart from the car, the fork's four friends, the riddle again as Шкатулка —, each hint of
-// its data a call of highlight on its step's part, the leaves of the bus one outline; the solver's
-// showings — the ways numbered, the leaf a rule takes away struck out, the option of the count
-// ringed, the tree laid whole and faded where not grown —, each gone at the next view or the next
-// state; step 2 by three taps to the very state the lesson expects; the fork's two options that are
-// moves, played by view; the tasks of Сам as tasks' scenes, the kind's handles refused in child mode
-// and laid once grown-up mode opens, child mode brought back taking the showing away; and Узнай,
-// the lesson's one stage of another kind, on the panel of cards. Every state is held to what the
+// the drum apart from the car, the fork's four friends and its number on the tree in the order
+// after, Шкатулка's root alone and its number on the tree grown —, each hint of its data a call of
+// highlight on its step's parts, by spec's brief: the toys of the riddle, the rides of step 1, the
+// bus's leaves, Ada's and the frog's each one outline; the solver's showings — the ways numbered,
+// the leaf a rule takes away struck out, the option of the count ringed, the tree laid whole and
+// faded where not grown —, each gone at the next view or the next state; step 2 and Шкатулка's tree
+// by taps to the very states the lesson expects; the fork's two options that are moves, played by
+// view; the tasks of Сам as tasks' scenes, the kind's handles refused in child mode and laid once
+// grown-up mode opens, child mode brought back taking the showing away; and Узнай, the lesson's one
+// stage of another kind, on the panel of cards. Every state is held to what the
 // kind's rules give in Node, and every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
 import { cards } from "../kinds/cards/index.ts";
@@ -17,8 +19,8 @@ import type { Move, Scene } from "../kinds/tree/kind.ts";
 import { engines, parts, played } from "./harness.ts";
 import { at, reports, scenarios, sceneOf, slow, vectorScene } from "./scenarios.engines.ts";
 
-// The lesson's scenes, as its brief lays them, and two tasks of Сам: the one it names and the order
-// of three under a rule.
+// The lesson's scenes, as its brief lays them, and two tasks the twins of Сам stand on: two of five
+// stickers and the order of three under a rule.
 const given = {
   riddle: vectorScene("tree", "tree-lesson-riddle"),
   key: vectorScene("tree", "tree-lesson-key"),
@@ -32,7 +34,8 @@ const tasks = {
 };
 const read = (name: keyof typeof given): Scene => sceneOf(tree, given[name]);
 
-// Узнай: three cards of tasks, the first of today's class — one thing of each kind, "how many ways".
+// Узнай: three cards of tasks, the first of today's class — one thing of each kind, "how many ways";
+// the classes by the titles of the module's lessons.
 const recog = {
   signs: [
     {
@@ -40,8 +43,8 @@ const recog = {
       label: "class",
       values: [
         { id: "enumeration", label: "How many ways" },
-        { id: "patterns", label: "Patterns" },
-        { id: "coins", label: "Coins" },
+        { id: "patterns", label: "What comes next" },
+        { id: "balances", label: "Follow the balances" },
       ],
     },
   ],
@@ -61,8 +64,8 @@ const recog = {
         },
         {
           id: "en2",
-          text: "Which hand holds more money?",
-          signs: { class: "coins" },
+          text: "The apple is heavier than the pear, and the pear is heavier than the plum. Which is the heaviest?",
+          signs: { class: "balances" },
         },
       ],
     },
@@ -73,6 +76,7 @@ const recog = {
 
 const grow = (node: string): Move => ({ grow: node });
 const rides: readonly Move[] = ["bus", "ship", "car"].map(grow);
+const animals: readonly Move[] = ["root", "frog", "duck"].map(grow);
 const choose = (option: string): Move => ({ choose: option });
 // The fork's options that are moves: each friend with every other, each with those after them;
 // the third, each friend with one friend, is a text.
@@ -100,7 +104,7 @@ describe.each(engines())("the lesson of ways on tree in %s", (engine) => {
   };
 
   test(
-    "lays the stages by view, its hints as highlights, the solver's ways and answer, step 2 by taps to the lesson's state and the fork's options",
+    "lays the stages by view, its hints as highlights, the solver's ways and answer, step 2 and Шкатулка's tree by taps to the lesson's states and the fork's options",
     slow,
     async () => {
       const ready = await open({
@@ -114,23 +118,27 @@ describe.each(engines())("the lesson of ways on tree in %s", (engine) => {
             { scene: "key", moves: rides },
             { scene: "rule", moves: [] },
             { scene: "fork", moves: [], fork: options.map((move, option) => ({ option, move })) },
+            { scene: "fork", moves: [options[1] as Move] },
             { scene: "box", moves: [] },
+            { scene: "box", moves: animals },
           ],
         },
       });
       expect(ready.result).toMatchObject({ kind: "tree", version: 0 });
 
-      // Загадка: the learner guesses a number by a tap.
+      // Загадка: the hint the toys; the learner guesses a number by a tap.
+      expect(await hint(["level-2"], 0, 1)).toEqual(done(0));
+      expect(await drawn("rect.mark.highlight")).toBe(1);
       await tapOn("option-6");
       expect(await drawn("rect.option-chosen")).toBe(1);
 
-      // Ключ, step 1: the hint the group «Go by»; step 2: the hint the bus, then the three rides
-      // grown by taps to the tree the step expects.
+      // Ключ, step 1: the hint the rides on the tree, each ringed, rows apart; step 2: the hint the
+      // bus, then the three rides grown by taps to the tree the step expects.
       await view({ step: 1 });
-      expect(await hint(["level-1"], 2, 1)).toEqual(done(2));
-      expect(await drawn("rect.mark.highlight")).toBe(1);
+      expect(await hint(["bus", "ship", "car"], 2, 2)).toEqual(done(2));
+      expect(await drawn("rect.mark.highlight")).toBe(3);
       await view({ step: 2 });
-      expect(await hint(["bus"], 2, 2)).toEqual(done(2));
+      expect(await hint(["bus"], 2, 3)).toEqual(done(2));
       await tapOn("bus", "ship", "car");
       const grown = (await states()).at(-1)?.params as { state?: unknown } | undefined;
       expect(grown?.state).toEqual({ grown: ["bus", "car", "root", "ship"] });
@@ -140,12 +148,12 @@ describe.each(engines())("the lesson of ways on tree in %s", (engine) => {
       // Step 3: the hint the bus's two leaves, one outline round both; the tutor's ways and answer,
       // six ways numbered, nothing faded, the option 6 ringed.
       await view({ step: 3 });
-      expect(await hint(["bus.kite", "bus.drum"], 5, 3)).toEqual(done(5));
+      expect(await hint(["bus.kite", "bus.drum"], 5, 4)).toEqual(done(5));
       expect(await drawn("rect.mark.highlight")).toBe(1);
       expect(
         await shows(
           5,
-          4,
+          5,
           [{ handle: "show_ways" }, { handle: "show_answer" }],
           [way, answer, faded],
         ),
@@ -158,33 +166,41 @@ describe.each(engines())("the lesson of ways on tree in %s", (engine) => {
       await view({ step: 4 });
       expect(await drawn(`${way}, ${answer}`)).toBe(0);
       expect(await boxesOf(leaves)).toEqual(laid);
-      expect(await hint(["car"], 6, 5)).toEqual(done(6));
-      expect(await shows(6, 6, [{ handle: "show_answer" }], [way, strike, answer])).toEqual([
+      expect(await hint(["car"], 6, 6)).toEqual(done(6));
+      expect(await shows(6, 7, [{ handle: "show_answer" }], [way, strike, answer])).toEqual([
         5, 1, 1,
       ]);
 
       // Развилка: the hint Ada; each option by view, the options where they stood; then the six
       // handshakes numbered and the option 6 ringed.
       await view({ step: 5 });
-      expect(await hint(["ada"], 7, 7)).toEqual(done(7));
+      expect(await hint(["ada"], 7, 8)).toEqual(done(7));
       const pills = await boxesOf(["option-3", "option-12"]);
       for (const option of [0, 1]) await view({ step: 5, option });
       expect(await boxesOf(["option-3", "option-12"])).toEqual(pills);
-      expect(await shows(9, 8, [{ handle: "show_answer" }], [way, answer, faded])).toEqual([
+      expect(await shows(9, 9, [{ handle: "show_answer" }], [way, answer, faded])).toEqual([
         6, 1, 0,
       ]);
 
-      // Шкатулка: the riddle's root alone, the hint the frog among the choices; the tree laid whole
-      // and faded, eight ways numbered, the option 8 ringed, nothing moved; all gone at the
-      // learner's tap on the root.
+      // Its number, a step of its own on the tree the right option laid, no new version: the
+      // showings gone with the step's view, the hint Ada's three leaves, one outline.
       await view({ step: 6 });
-      expect(await hint(["level-1.frog"], 10, 9)).toEqual(done(10));
+      expect(await drawn(`${way}, ${answer}`)).toBe(0);
+      expect(await boxesOf(["option-3", "option-12"])).toEqual(pills);
+      expect(await hint(["ada.bo", "ada.cy", "ada.di"], 9, 10)).toEqual(done(9));
+      expect(await drawn("rect.mark.highlight")).toBe(1);
+
+      // Шкатулка: the riddle's root alone, the hint the root; the tree laid whole and faded, eight
+      // ways numbered, the option 8 ringed, nothing moved; all gone at the learner's tap on the root,
+      // then the frog and the duck grown to the tree its step expects.
+      await view({ step: 7 });
+      expect(await hint(["root"], 10, 11)).toEqual(done(10));
       const kept = ["root", "option-8", "level-1.frog"];
       const before = await boxesOf(kept);
       expect(
         await shows(
           10,
-          10,
+          12,
           [{ handle: "show_ways" }, { handle: "show_answer" }],
           [way, answer, faded],
         ),
@@ -192,6 +208,19 @@ describe.each(engines())("the lesson of ways on tree in %s", (engine) => {
       expect(await boxesOf(kept)).toEqual(before);
       await tapOn("root");
       expect(await drawn(`${way}, ${answer}, ${faded}`)).toBe(0);
+      await tapOn("frog", "duck");
+      const boxGrown = (await states()).at(-1)?.params as { state?: unknown } | undefined;
+      expect(boxGrown?.state).toEqual({ grown: ["duck", "frog", "root"] });
+      const step1 = sceneOf(tree, vectorScene("tree", "tree-lesson-box-grown"));
+      expect(tree.meets(step1, boxGrown?.state as never)).toBe(true);
+
+      // Its number on the tree grown by the step's view, no new version: the hint the frog's four
+      // leaves, one outline.
+      await view({ step: 8 });
+      expect(await boxesOf(kept)).toEqual(before);
+      const frog = ["frog.kite", "frog.drum", "frog.balloon", "frog.bell"];
+      expect(await hint(frog, 13, 13)).toEqual(done(13));
+      expect(await drawn("rect.mark.highlight")).toBe(1);
 
       const [riddle, key, rule, fork, box] = [
         read("riddle"),
@@ -217,8 +246,8 @@ describe.each(engines())("the lesson of ways on tree in %s", (engine) => {
           state,
           event: { ...walk(5), option },
         })),
-        { version: 10, state: tree.start(box), event: walk(6) },
-        ...reports(tree, box, tree.start(box), 10, [grow("root")]),
+        { version: 10, state: tree.start(box), event: walk(7) },
+        ...reports(tree, box, tree.start(box), 10, animals),
       ]);
     },
   );

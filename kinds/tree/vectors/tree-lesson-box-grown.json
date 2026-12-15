@@ -1,0 +1,160 @@
+{
+  "description": "The lesson's Шкатулка, step 1: the box's scene with the goal of the tree grown whole, which the step expects: three taps, the root, then the frog and the duck in either order.",
+  "scene": {
+    "things": {
+      "frog": {
+        "picture": "frog"
+      },
+      "duck": {
+        "picture": "duck"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      },
+      "balloon": {
+        "picture": "balloon"
+      },
+      "bell": {
+        "picture": "bell"
+      }
+    },
+    "levels": [
+      {
+        "label": "Animal",
+        "things": ["frog", "duck"]
+      },
+      {
+        "label": "Toy",
+        "things": ["kite", "drum", "balloon", "bell"]
+      }
+    ],
+    "grown": [],
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "grown"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "root"
+        },
+        "state": {
+          "grown": ["root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "frog"
+        },
+        "state": {
+          "grown": ["frog", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "duck"
+        },
+        "state": {
+          "grown": ["duck", "frog", "root"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "duck"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": "root"
+        },
+        "state": {
+          "grown": ["root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "duck"
+        },
+        "state": {
+          "grown": ["duck", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "frog"
+        },
+        "state": {
+          "grown": ["duck", "frog", "root"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "grow": "frog"
+        },
+        "refused": "grown"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "grow": "root"
+        },
+        {
+          "grow": "frog"
+        },
+        {
+          "grow": "duck"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "grown": ["duck", "frog", "root"]
+      }
+    ]
+  }
+}

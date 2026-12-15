@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { orderOf, type State } from "../../kinds/tree/kind.ts";
-import { ROOT } from "../../kinds/tree/scene.ts";
+import { ROOT, tickPart } from "../../kinds/tree/scene.ts";
 import { layout } from "./layout.ts";
-import { laidAt, partsOf, shownFigures, targetsOf, tickPart } from "./shown.ts";
+import { laidAt, partsOf, shownFigures, targetsOf } from "./shown.ts";
 import { named, overlap, PANEL, vectors, WIDTHS, within } from "./vectors.fixture.ts";
 
 const key = named("tree-lesson-key");

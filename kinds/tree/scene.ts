@@ -189,6 +189,27 @@ export const nodeId = (branch: readonly string[]): string =>
 /** An option's part. */
 export const optionPart = (id: string): string => `option-${id}`;
 
+/** A leaf's tick cell's part, by its leaf. */
+export const tickPart = (leaf: string): string => `tick:${leaf}`;
+
+/** A thing of a group of the choices, its part, by its group's: "level-1.bus", "group.ada". */
+export const choicePart = (group: string, thing: string): string => `${group}.${thing}`;
+
+/**
+ * The groups of the choices, each by its part — a level's, "level-1", from 1, or the one group's,
+ * "group" —, with its label and its things in their order; none where the scene has roads.
+ */
+export function choicesOf(
+  scene: Pick<Scene, "group" | "levels">,
+): { id: string; label: string | null; things: readonly string[] }[] {
+  if (scene.group !== null) return [{ id: "group", label: null, things: scene.group.things }];
+  return scene.levels.map((level, i) => ({
+    id: `level-${i + 1}`,
+    label: level.label,
+    things: level.things,
+  }));
+}
+
 /**
  * The leaves of the tree grown whole, top to bottom, in the scene's order or of the tree given:
  * under "after" a node of one group with no thing after its own is a leaf short of a way.

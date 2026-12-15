@@ -11,6 +11,8 @@
 
 import type { Scene } from "../../kinds/tree/kind.js";
 import {
+  choicePart,
+  choicesOf,
   leaves,
   type Node,
   type Option,
@@ -250,18 +252,6 @@ function thingIn(
 
 const thingOf = (scene: Scene, id: string): Thing => scene.things.get(id) as Thing;
 
-/** The groups of the choices with their things, by their parts; none where the scene has roads. */
-function choicesOf(
-  scene: Scene,
-): { id: string; label: string | null; things: readonly string[] }[] {
-  if (scene.group !== null) return [{ id: "group", label: null, things: scene.group.things }];
-  return scene.levels.map((level, i) => ({
-    id: `level-${i + 1}`,
-    label: level.label,
-    things: level.things,
-  }));
-}
-
 /**
  * The choices from a top, in centred lines of groups: each group's label over its things in a row,
  * a picture at the device's pitch and a name tag as wide as the tag, a friend's name under its
@@ -339,7 +329,7 @@ function layChoices(
             ),
           );
         }
-        return { id: `${p.id}.${id}`, thing: id, box: cell };
+        return { id: choicePart(p.id, id), thing: id, box: cell };
       });
       if (p.label !== null) {
         figures.push(words("group-label", x + p.width / 2, y + 0.75 * c.label, p.size, p.label));
