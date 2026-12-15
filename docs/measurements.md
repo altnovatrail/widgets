@@ -500,6 +500,20 @@ As the script prints it — the frames in flight below upright, past upright, at
 - The coverage without the shares: the report of `ci-test` holds as run every line that the report of `12574e8` holds so, 17,601 lines in each and none lost.
 - `just ci` here, the four checks in two rows side by side, with a load of 30 on the machine's 20 processors from the other sessions: 303 s the whole — `ci-engines` 132 s then `ci-firefox` 140 s by Vitest's `Duration`, beside `ci-test` 135 s then `ci-vectors` 166 s.
 
+### 5.4. The four checks with the browsers on `main` after epic E38
+
+**The measurement.** The jobs of the run of the workflow CI on `main` at the merge of epic E38, the commit `b2af1c6` (run 49271138015), each from its `startedAt` to its `completedAt` by `gh run view --json jobs`, read 2026-12-15. Fourteen kinds have a drawing then, with 86 files of the tests in the browsers; the tests are dealt among the four checks as measurements 5.3 has it, on GitHub's `ubuntu-24.04`.
+
+| Check | The job | Its limit |
+|---|---|---|
+| "TypeScript / firefox" | 18 min 28 s | 20 min, `.github/workflows/ci.yml` |
+| "TypeScript / vectors" | 18 min 27 s | 20 min, `.github/workflows/ci.yml` |
+| "TypeScript / engines" | 18 min 2 s | 20 min, the shared `typescript.yml` |
+| "TypeScript / test" | 15 min 15 s | 20 min, the shared `typescript.yml` |
+
+- Each of the four is past three quarters of its limit, 15 minutes, and the three with the most tests within two minutes of it: a runner a fifth slower, as measurements 5.3 found one, cancels them.
+- The runs of `main` before it, at `6bb81b7` and `48ad3e0`, took 15 to 18 and a half minutes the same.
+
 ## 6. State graphs of the kind `line`
 
 ### 6.1. The open line and the ring at the limits of `cells`

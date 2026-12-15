@@ -61,13 +61,15 @@ jobs:
   # runner's user, with its home in /tmp, with --init and --ipc=host, which Playwright asks for a
   # container with browsers, and with CI alone of the step's environment. Without the spec
   # submodule, as there: a test that reads spec/ fails here too. The cache's path and key, the
-  # image's name, the limit of time and the pins of the actions are the shared workflow's at the
-  # release pinned above, written again here: a move of that pin reads them against its
-  # typescript.yml, since a key that differs finds no entry and builds the image on every run.
+  # image's name and the pins of the actions are the shared workflow's at the release pinned
+  # above, written again here: a move of that pin reads them against its typescript.yml, since a
+  # key that differs finds no entry and builds the image on every run. The limit of time is the
+  # job's own, ten minutes above the shared one, a margin for a slow runner alone: a check is
+  # still cut by its files once it takes three quarters of the shared limit.
   browsers:
     name: TypeScript / ${{ matrix.check }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       # Each check reports on its own, rather than the first one to fail cancelling the other.
       fail-fast: false
