@@ -5,8 +5,13 @@
 // of the group the scene fills, by the member it stands for, "slot:drum", that of a member the
 // scene gives among them, where the scene plays fill; Pip's box, "box", and each item,
 // "box-remy", "box-untold". They follow the scene alone, never the layout, so a part keeps its ID
-// on an iPad and on a phone. No state changes them, and a step hides no part of logic.
+// on an iPad and on a phone. No state changes them.
+//
+// A lesson's step may hide Pip's box whole, by "box", or an item of it by its own name, so that the
+// box comes on one scene from a later step with every other part where it stood; a box whose every
+// item is hidden goes whole. No other part of logic hides.
 import { cellId, columnId, rowId } from "../cards/parts.js";
+import { hiddenSection } from "../hidden.js";
 import { boxPart, type Scene } from "./scene.js";
 
 export type Part = {
@@ -27,11 +32,12 @@ export const BOX_PART = "box";
  * Every part of the scene, in the order the panel reports them: the places of the row; the
  * table's heads — the names, then the things —, its rows, its columns and its cells, row by row;
  * the slots, where the scene plays fill, in the order of the group it fills; Pip's box and its
- * items in the box's order. No step hides any of them, whatever it names.
+ * items in the box's order. The box or an item of it that the step's hidden parts name is left
+ * out; any other name hides nothing.
  */
 export function parts(
   scene: Pick<Scene, "who" | "what" | "row" | "table" | "fill" | "box">,
-  _hidden: readonly string[] = [],
+  hidden: readonly string[] = [],
 ): Part[] {
   const out: Part[] = [];
   if (scene.row !== null) out.push(...scene.what.map((p): Part => ({ id: p.id, of: "place" })));
@@ -46,7 +52,15 @@ export function parts(
   if (scene.fill !== null) {
     for (const member of scene[scene.fill]) out.push({ id: slotPart(member.id), of: "slot" });
   }
+  const box = boxHidden(scene, hidden);
+  if (box.whole) return out;
   out.push({ id: BOX_PART, of: "box" });
-  for (const item of scene.box) out.push({ id: boxPart(item), of: "item" });
+  for (const item of scene.box) {
+    if (!box.members.has(boxPart(item))) out.push({ id: boxPart(item), of: "item" });
+  }
   return out;
 }
+
+/** What a lesson's step hides of Pip's box: the box whole, or which of its items by their parts. */
+export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]) =>
+  hiddenSection(BOX_PART, scene.box.map(boxPart), hidden);

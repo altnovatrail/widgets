@@ -3,7 +3,8 @@
 // the room's places under the boxes of a chain that turns no machine; the turned boxes under their
 // boxes; Pip's box as line's, its numbers on a line and its operations under them; what a lesson's
 // step hides, every other part where it lies with nothing hidden, so the key's steps 1 to 3 and its
-// step 4 lay every part shown alike; the arrows; the parts' IDs and labels; a scene of rule cards
+// step 4 lay every part shown alike, a hidden card with no hairline of its own, and Pip's box hidden
+// whole taking no room; the arrows; the parts' IDs and labels; a scene of rule cards
 // or a walk laid as its room alone; and every part within the panel, apart, on every scene vector
 // the kind reads at a phone's panel and the test host's width.
 import { readdirSync, readFileSync } from "node:fs";
@@ -269,15 +270,49 @@ describe("what a lesson's step hides", () => {
     ]);
     for (const c of one.cards) expect(c.box, c.id).toEqual(boxOf(scene, all, c.id));
     expect(one.height).toBe(all.height);
-    // A hidden card's cell stays empty between its hairlines.
-    const hairs = (l: Layout) => l.figures.filter((f) => f.look === "hair").length;
-    expect(hairs(one)).toBe(hairs(all));
+    // A hidden card's cell stays empty, with no hairline beside it: the numbers' line keeps the one
+    // between 15 and 20, the operations' none; every hairline left lies where it lay.
+    const hairs = (l: Layout) => l.figures.filter((f) => f.look === "hair");
+    expect(hairs(one)).toHaveLength(hairs(all).length - 4);
+    for (const hair of hairs(one)) expect(hairs(all)).toContainEqual(hair);
+    const x = (id: string) => boxOf(scene, all, id).x - 0.5;
+    const beside = ["box-10", "box-15", "box-take-3", "box-take-5"].map(x);
+    for (const hair of hairs(one)) {
+      if (hair.el === "rect") expect(beside).not.toContain(hair.x);
+    }
     // Only the operations hidden: the turned boxes stay, the box loses its bottom line.
     const turned = layout(scene, PANEL, ops);
     expect(turned.turned).toEqual(all.turned);
     expect(turned.height).toBe(all.height - 40);
     // A name of a part that never hides, or of none, hides nothing.
-    expect(layout(scene, PANEL, ["tile-1", "op-2", "box", "box-12"])).toEqual(all);
+    expect(layout(scene, PANEL, ["tile-1", "op-2", "box-12"])).toEqual(all);
+  });
+
+  test("hides Pip's box whole by its name or by every card of it, taking no room at the panel's bottom", () => {
+    const all = layout(scene, PANEL);
+    const none = layout({ ...(scene as ChainScene), box: [] }, PANEL);
+    const cards = panelParts(scene, all, "en")
+      .map((p) => p.id)
+      .filter((id) => id.startsWith("box-"));
+    for (const hidden of [["box"], cards, ["box", "box-9"]]) {
+      const l = layout(scene, PANEL, hidden);
+      expect(l.box, hidden.join(" ")).toBeNull();
+      expect(l.cards).toEqual([]);
+      expect(captionOf(l)).toBeNull();
+      // No rule, no hairline, no card: the panel ends where a scene with no box ends.
+      expect(l.figures.filter((f) => f.look === "hair" || f.look === "card")).toEqual([]);
+      expect(l.figures).toEqual(none.figures);
+      expect(l.height).toBe(none.height);
+      expect(l.height).toBeLessThan(all.height);
+      expect(panelParts(scene, l, "en").map((p) => p.id)).toEqual(
+        panelParts(scene, all, "en")
+          .map((p) => p.id)
+          .filter((id) => id !== "box" && !cards.includes(id)),
+      );
+      expect(targets(scene, l)).toEqual([]);
+      for (const p of panelParts(scene, l, "en"))
+        expect(p.box, p.id).toEqual(boxOf(scene, all, p.id));
+    }
   });
 
   test("is not laid where the scene has none", () => {

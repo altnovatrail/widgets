@@ -61,9 +61,10 @@ export class DotsDrawing extends ShowingPanelDrawing<
   }
 
   // The panel laid for the view's state and the tutor's showing where the scene is the view's: its
-  // copies may take more than one line, and the figures shown a line of their own.
-  protected laidOut(scene: Scene, width: number): Layout {
-    const l = layout(scene, width);
+  // copies may take more than one line, and the figures shown a line of their own. A lesson's step
+  // may hide Pip's box or its things.
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
+    const l = layout(scene, width, hidden);
     const view = this.view;
     return view?.scene === scene ? sized(l, scene, view.state, this.showing(view)) : l;
   }

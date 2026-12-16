@@ -122,8 +122,9 @@ export class FlatDrawing
     return this.#turning === undefined ? 0 : CARD_MS;
   }
 
-  protected laidOut(scene: Scene, width: number): FlatLayout {
-    return flatLayout(scene, width);
+  // A lesson's step may hide Pip's box or its things, an option and a piece.
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): FlatLayout {
+    return flatLayout(scene, width, hidden);
   }
 
   protected shown(view: Seen, l: FlatLayout): readonly StagePart[] {

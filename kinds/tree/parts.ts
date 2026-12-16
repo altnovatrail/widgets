@@ -7,7 +7,9 @@
 // tag, "good-kite" and "tag-kite"; each holder, "holder-purse", and its coins, "purse.3"; each kind
 // of the strip, "strip-5"; Pip's tray and its slots, "tray.1"; and each option. A node not laid has
 // no part, so the parts of ways follow the state as well as the scene; never the layout, so a part
-// keeps its ID on an iPad and on a phone. No step hides a part of tree.
+// keeps its ID on an iPad and on a phone. A lesson's step may hide an option, by its ID, and every
+// option once each is named; nothing else of the kind hides.
+import { hiddenSection } from "../hidden.js";
 import {
   type Coins,
   coinPart,
@@ -85,16 +87,31 @@ function coinsParts(coins: Coins): Part[] {
   return out;
 }
 
+/** The options a lesson's step hides, by their parts: each one named, every one where all are. */
+export const hiddenOptions = (
+  scene: Pick<Scene, "options">,
+  hidden: readonly string[],
+): ReadonlySet<string> =>
+  hiddenSection(
+    null,
+    (scene.options ?? []).map((o) => optionPart(o.id)),
+    hidden,
+  ).members;
+
 /**
  * Every part of the scene at a state, the scene's start where none is given, in the order the
  * panel reports them: of ways the groups and their things, the root, the nodes laid and their
- * tick cells; of coins the goods, the holders, the strip and the tray; then the options. No step
- * hides any of them, whatever it names. A module's gate passes the state a step's view lays: without
- * it the parts are the start's, which lack the nodes the view grows.
+ * tick cells; of coins the goods, the holders, the strip and the tray; then the options but those
+ * the step's hidden parts hide. Any other ID hides nothing. A module's gate passes the state a
+ * step's view lays: without it the parts are the start's, which lack the nodes the view grows.
  */
-export function parts(scene: Scene, _hidden: readonly string[] = [], state: State = {}): Part[] {
+export function parts(scene: Scene, hidden: readonly string[] = [], state: State = {}): Part[] {
+  const gone = hiddenOptions(scene, hidden);
   return [
     ...(scene.coins === null ? waysParts(scene, state) : coinsParts(scene.coins)),
-    ...(scene.options ?? []).map((option): Part => ({ id: optionPart(option.id), of: "option" })),
+    ...(scene.options ?? []).flatMap((option): Part[] => {
+      const id = optionPart(option.id);
+      return gone.has(id) ? [] : [{ id, of: "option" }];
+    }),
   ];
 }

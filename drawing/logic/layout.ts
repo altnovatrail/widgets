@@ -4,13 +4,15 @@
 // its left side in words, the things along its top as pictures, its cells empty for the pen; the
 // line of pairs where the scene plays fill, a slot under what it stands for — a column of the
 // table, else its member's own tag —; the room of the bar's line where a supposition may leave a
-// name with nothing; and, past a hairline, Pip's box, laid as line's box is. A pair the scene gives
+// name with nothing; and, past a hairline, Pip's box, laid as line's box is: an item a lesson's step
+// hides leaves its cell empty, and the box hidden whole, or its lines hidden whole at the bottom,
+// take no room, as nothing lies under the box. A pair the scene gives
 // is laid: the member in its slot, a tick in its cell. The state changes nothing here, so no tap
 // moves a part and a mark of the pen keeps its place; what a state lays is showing.ts's. Nothing
 // here names the DOM.
 
 import { cellId, columnId, rowId } from "../../kinds/cards/parts.js";
-import { BOX_PART, headPart, slotPart } from "../../kinds/logic/parts.js";
+import { BOX_PART, boxHidden, headPart, slotPart } from "../../kinds/logic/parts.js";
 import { boxPart, type Group, type Scene, type Thing } from "../../kinds/logic/scene.js";
 import { CARD_MARGIN, cardBox, type Device, device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
@@ -20,9 +22,11 @@ import {
   boxHairs,
   boxLayout,
   CELL,
+  BOX_BOTTOM,
   cellCentre,
   nameCentre,
   nameRoom,
+  shownBox,
   thingCentre,
   untoldLines,
   type Wide,
@@ -194,8 +198,11 @@ export interface Layout {
    * answer lay alike, and under a table where the scene plays a supposition.
    */
   readonly bar: Bar | null;
-  /** Pip's box laid as line's is, and its items. */
-  readonly box: BoxLaid;
+  /**
+   * Pip's box laid as line's is, down to its last line with an item shown, and its items shown;
+   * null where a lesson's step hides every item.
+   */
+  readonly box: BoxLaid | null;
   readonly items: readonly LaidItem[];
   /**
    * What the panel draws that no state changes, in the order it is laid: the places' numbers, the
@@ -612,25 +619,34 @@ function wideOf(item: Item, index: number): Wide[] {
 /**
  * Pip's box from a height down, laid as line's: an option in words in a cell as wide as them, a
  * name in words in its cell, a thing or a card of a number as its picture, and a name under each
- * picture that has one, the lines of cells then as high as a line's box of names.
+ * picture that has one, the lines of cells then as high as a line's box of names. An item a
+ * lesson's step hides keeps its cell, empty, and its lines hidden whole at the bottom go; the box
+ * hidden whole is null.
  */
 function layBox(
   scene: Scene,
   width: number,
   top: number,
   sheet: Sheet,
-): { box: BoxLaid; items: LaidItem[] } {
+  hidden: readonly string[],
+): { box: BoxLaid | null; items: LaidItem[] } {
+  const veiled = boxHidden(scene, hidden);
+  const shows = (i: number) =>
+    !veiled.whole && !veiled.members.has(boxPart(scene.box[i] as string));
   const items = scene.box.map((id) => itemOf(scene, id));
   const named = items.some((item) => item.pictured !== undefined && item.name !== undefined);
-  const box = boxLayout(
+  const laid = boxLayout(
     items.length,
     width,
     top,
     items.flatMap((item, i) => wideOf(item, i)),
     named,
   );
-  sheet.figures.push(...boxHairs(box, "hair"));
+  const box = shownBox(laid, shows);
+  if (box === null) return { box, items: [] };
+  sheet.figures.push(...boxHairs(box, "hair", shows));
   items.forEach((item, i) => {
+    if (!shows(i)) return;
     const cell = box.cells[i] as Box;
     if (item.option !== undefined) {
       for (const line of untoldLines(cell, item.option)) {
@@ -651,11 +667,19 @@ function layBox(
       room,
     });
   });
-  return { box, items: items.map((item, i) => ({ id: item.id, box: box.cells[i] as Box })) };
+  return {
+    box,
+    items: items.flatMap((item, i) =>
+      shows(i) ? [{ id: item.id, box: box.cells[i] as Box }] : [],
+    ),
+  };
 }
 
-/** The panel laid for the scene at a width. */
-export function layout(scene: Scene, width: number): Layout {
+/**
+ * The panel laid for the scene at a width, without the box or the items of it that a lesson's step
+ * hides by their parts: each part shown lies where it would with nothing hidden.
+ */
+export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const s = SIZES[on];
   const sheet: Sheet = { figures: [], stamps: [], written: [] };
@@ -696,11 +720,12 @@ export function layout(scene: Scene, width: number): Layout {
   } else if (above) {
     top += s.gap;
   }
-  const { box, items } = layBox(scene, width, top, sheet);
+  const { box, items } = layBox(scene, width, top, sheet, hidden);
   return {
     device: on,
     width,
-    height: box.bottom,
+    // With the box hidden whole the panel ends under the bar with the box's own room under it.
+    height: box?.bottom ?? (bar === null ? top : top + BOX_BOTTOM),
     places,
     table,
     slots,
@@ -712,8 +737,12 @@ export function layout(scene: Scene, width: number): Layout {
   };
 }
 
-/** Where the caption of Pip's box stands, and whether its words end there or start there. */
-export const captionOf = (l: Layout): Point & { readonly anchor: "end" | "start" } => l.box.caption;
+/**
+ * Where the caption of Pip's box stands, and whether its words end there or start there; null
+ * where a lesson's step hides the box.
+ */
+export const captionOf = (l: Layout): (Point & { readonly anchor: "end" | "start" }) | null =>
+  l.box?.caption ?? null;
 
 /** The parts of the table: the heads, then the rows, the columns and the cells, row by row. */
 function tableParts(scene: Scene, table: LaidTable, lang: Language): PanelPart[] {
@@ -754,7 +783,7 @@ export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[]
       label: slotLabel(memberWords(scene, slot.of, lang), lang),
       box: slot.box,
     })),
-    { id: BOX_PART, label: said(lang).pip, box: l.box.box },
+    ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).pip, box: l.box.box }]),
     ...l.items.map((item) => ({
       id: boxPart(item.id),
       label: itemLabel(itemWords(scene, item.id, lang), lang),

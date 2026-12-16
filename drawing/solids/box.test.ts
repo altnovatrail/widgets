@@ -63,6 +63,35 @@ describe("the cells", () => {
   });
 });
 
+describe("a thing a lesson's step hides", () => {
+  const riddle = named("solids-lesson-riddle");
+  const hairs = (box: ReturnType<typeof layBox>) =>
+    (box?.figures ?? []).filter((f) => f.look === "hair");
+
+  test("is not laid, its cell left empty with no hairline of its own, every thing shown in its place", () => {
+    const all = layBox(riddle, SHEET, 100, phone, "en");
+    const some = layBox(riddle, SHEET, 100, phone, "en", ["box-b"]);
+    expect(some?.things.map((t) => t.id)).toEqual(["box-a", "box-c"]);
+    for (const t of some?.things ?? []) {
+      expect(t).toEqual(all?.things.find((a) => a.id === t.id));
+    }
+    expect(some?.box).toEqual(all?.box);
+    expect(some?.bottom).toBe(all?.bottom);
+    // The rule above the box alone: the hairlines beside the hidden middle cell go.
+    expect(hairs(some)).toEqual(hairs(all).slice(0, 1));
+    const first = layBox(riddle, SHEET, 100, phone, "en", ["box-a"]);
+    expect(hairs(first)).toEqual([hairs(all)[0], hairs(all)[2]]);
+  });
+
+  test("goes whole with the box, or with every thing hidden: nothing laid, no room", () => {
+    expect(layBox(riddle, SHEET, 100, phone, "en", ["box"])).toBeNull();
+    expect(layBox(riddle, SHEET, 100, phone, "en", ["box-a", "box-b", "box-c"])).toBeNull();
+    expect(layBox(riddle, SHEET, 100, phone, "en", ["box-z", "arrow"])).toEqual(
+      layBox(riddle, SHEET, 100, phone, "en"),
+    );
+  });
+});
+
 describe("a thing in its cell", () => {
   test("is a picture from a side or from above at squares of 12, a view's ground under a side's", () => {
     const a = thing("solids-lesson-riddle", "a");

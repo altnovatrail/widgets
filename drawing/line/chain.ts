@@ -9,7 +9,7 @@ import type { Scene } from "../../kinds/line/kind.js";
 import type { Line, State } from "../../kinds/line/line.js";
 import { type GearsOptions, marksOf } from "../../kinds/line/turn.js";
 import { cellCentre } from "./box.js";
-import { PANEL, WAY } from "./gears.js";
+import { WAY } from "./gears.js";
 import { beside, type Layout, type Point, roundedBox } from "./layout.js";
 import { indexOf } from "./picture.js";
 import { ANSWER_OUT } from "./rule.js";
@@ -118,7 +118,8 @@ export function chainLaid(
     const spot = l.spots[indexOf(line, place)];
     return spot === undefined ? [] : [{ at: spot.at, r: gear.outer + CHAIN_OUT, right }];
   });
-  const cell = answer.panel === undefined ? undefined : l.ways?.cells[PANEL.indexOf(answer.panel)];
+  const cell =
+    answer.panel === undefined ? undefined : l.ways?.cells[l.ways.ways.indexOf(answer.panel)];
   const numbers: { at: Point; text: string }[] = [];
   answer.counted.forEach((place, i) => {
     const spot = l.spots[indexOf(line, place)];

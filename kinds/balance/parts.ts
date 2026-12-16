@@ -9,8 +9,11 @@
 // an iPad and on a phone.
 //
 // A lesson's step may hide the row of the chain, whole, by naming any of its places or gaps, so that
-// the row comes on one scene from a later step with every part above it where it stood; nothing
-// else of the kind hides.
+// the row comes on one scene from a later step with every part above it where it stood; an option,
+// by its ID, and every option once each is named; and on rows a number of Pip's box, by its ID, and
+// the box whole once each is named — the box has no part of its own to name. Nothing else of the
+// kind hides.
+import { hiddenSection } from "../hidden.js";
 import type { Scene } from "./kind.js";
 import { askedNumbersOf, askedOf, type Item, numberPart, optionPart } from "./scene.js";
 
@@ -145,8 +148,24 @@ export function rowHidden(
   );
 }
 
-/** The parts of rows of shapes and numbers, in order: each row, its sides, items and "=", then the box. */
-function rowsParts(scene: Scene): Part[] {
+/** The options a lesson's step hides, by their parts: each one named, every one where all are. */
+export const hiddenOptions = (
+  scene: Pick<Scene, "options">,
+  hidden: readonly string[],
+): ReadonlySet<string> => hiddenSection(null, scene.options.map(optionPart), hidden).members;
+
+/** The numbers of Pip's box a lesson's step hides, by their parts: each one named, every one where all are. */
+export const hiddenNumbers = (
+  scene: Pick<Scene, "box">,
+  hidden: readonly string[],
+): ReadonlySet<string> => hiddenSection(null, scene.box.map(numberPart), hidden).members;
+
+/**
+ * The parts of rows of shapes and numbers, in order: each row, its sides, items and "=", then the
+ * numbers of the box but those the step hides.
+ */
+function rowsParts(scene: Scene, hidden: readonly string[]): Part[] {
+  const gone = hiddenNumbers(scene, hidden);
   const items = (items: readonly RowItem[]): Part[] =>
     items.map((it) => ({ id: it.id, of: "item", n: it.row, side: it.side }));
   return [
@@ -158,18 +177,21 @@ function rowsParts(scene: Scene): Part[] {
       { id: `row-${r.n}-right`, of: "side", n: r.n, side: "right" },
       ...items(r.right),
     ]),
-    ...scene.box.map((number): Part => ({ id: numberPart(number), of: "number", number })),
+    ...scene.box.flatMap((number): Part[] => {
+      const id = numberPart(number);
+      return gone.has(id) ? [] : [{ id, of: "number", number }];
+    }),
   ];
 }
 
 /**
  * Every part of the scene, in the order the panel reports them: each balance, then its left pan
- * and its things, its right pan and its things; the options; each place of the row followed by the
- * gap after it, none of them where the step's hidden parts hide the row. Rows of shapes and numbers
- * give their own.
+ * and its things, its right pan and its things; the options but those the step's hidden parts hide;
+ * each place of the row followed by the gap after it, none of them where the step's hidden parts
+ * hide the row. Rows of shapes and numbers give their own. Any other ID hides nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
-  if (isRows(scene)) return rowsParts(scene);
+  if (isRows(scene)) return rowsParts(scene, hidden);
   const balances = scene.balances.flatMap((balance, i): Part[] => {
     const n = i + 1;
     const pan = (side: Side): Part[] => [
@@ -180,9 +202,11 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
     ];
     return [{ id: `b${n}`, of: "balance", n }, ...pan("left"), ...pan("right")];
   });
-  const options = scene.options.map(
-    (option): Part => ({ id: optionPart(option), of: "option", option }),
-  );
+  const gone = hiddenOptions(scene, hidden);
+  const options = scene.options.flatMap((option): Part[] => {
+    const id = optionPart(option);
+    return gone.has(id) ? [] : [{ id, of: "option", option }];
+  });
   const row = rowHidden(scene, hidden)
     ? []
     : Array.from({ length: scene.places }, (_, i): Part[] => {

@@ -59,12 +59,13 @@ export class SumsDrawing extends ShowingPanelDrawing<
     super(doc, surface, "sums", joined);
   }
 
-  // The rows of the totals the tutor shows take room under all the panel lays.
-  protected laidOut(scene: Scene, width: number): Layout {
+  // The rows of the totals the tutor shows take room under all the panel lays. A lesson's step may
+  // hide Pip's box, its cards or a target's options.
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
     const view = this.view;
     const showing = view === undefined ? undefined : this.showing(view);
     this.#rows = showing?.totals?.rows.length ?? 0;
-    return totalsLaid(panelLayout(scene, width), showing);
+    return totalsLaid(panelLayout(scene, width, hidden), showing);
   }
 
   // A new scene takes the tutor's showings away whatever its version, before it is laid out, so

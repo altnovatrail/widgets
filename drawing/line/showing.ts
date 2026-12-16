@@ -17,7 +17,7 @@ import type { Lesson, Stage } from "../../shell/widget.js";
 import type { SolverShowing } from "../handles.js";
 import { allMarks, type Mark, type Tutor } from "../solver.js";
 import { cellCentre } from "./box.js";
-import { PANEL, panelPart, WAY, WAYS } from "./gears.js";
+import { WAY, WAYS } from "./gears.js";
 import {
   type Box,
   beside,
@@ -413,7 +413,7 @@ function waysMark(l: Layout, kind: string, id: string): Laid | undefined {
   const ways = l.ways;
   if (ways === undefined) return undefined;
   if (id === WAYS) return { kind, outline: roundedBox(grown(ways.box, BOX_OUT), 6) };
-  const cell = ways.cells[PANEL.findIndex((_, i) => panelPart(i) === id)];
+  const cell = ways.cells[ways.ways.findIndex((way) => wayPart(way) === id)];
   return cell === undefined
     ? undefined
     : { kind, ring: { at: cellCentre(cell), r: ringOf(kind, WAY.sign) } };

@@ -67,7 +67,10 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   parts(): readonly DrawnPart[] {
     const view = this.view as View<Scene, State, Move>;
     const shown = picture(view.scene, view.state, hiddenOf(view));
-    const laid = firstPlaces(layout(view.scene.line, 640), shown.line.places);
+    const laid = firstPlaces(
+      layout(view.scene.line, 640, undefined, false, false, hiddenOf(view)),
+      shown.line.places,
+    );
     return stageParts(shown, laid, "en").map((part) => ({
       id: part.id,
       label: part.label,
@@ -570,6 +573,88 @@ describe("the handles of line through the shell", () => {
     expect(await widget.call("fill", { at: 13, thing: "blue" }, 1)).toMatchObject({
       outcome: "refused",
       reason: "no-place",
+    });
+  });
+
+  test("refuses a call that names a thing of Pip's box the step hides, and plays one shown", async () => {
+    const key = sceneOf("patterns-key-notebook");
+    const step = (hidden: readonly string[]) =>
+      opened({
+        mode: "child",
+        segment: { scenes: { key }, steps: [{ scene: "key", moves: [], hidden }] },
+      });
+    const some = await step(["box-blue"]);
+    for (const [handle, args] of [
+      ["fill", { at: 9, thing: "blue" }],
+      ["highlight", { parts: ["box-blue"] }],
+    ] as const) {
+      expect(await some.call(handle, args, 0), handle).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
+    expect(await some.call("fill", { at: 9, thing: "red" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { filled: { "9": "red" } },
+    });
+    const whole = await step(["box"]);
+    expect(await whole.call("fill", { at: 9, thing: "red" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    const garland = sceneOf("patterns-party-garland");
+    const choosing = await opened({
+      mode: "child",
+      segment: {
+        scenes: { garland },
+        steps: [{ scene: "garland", moves: [], hidden: ["box-bell"] }],
+      },
+    });
+    expect(await choosing.call("choose", { thing: "bell" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await choosing.call("choose", { thing: "kite" }, 0)).toMatchObject({
+      outcome: "done",
+    });
+  });
+
+  test("refuses a thing joining a queue that the step hides in Pip's box", async () => {
+    const queue = sceneOf("ordering-balloon-queue-joins");
+    // The one name of the box that joins the queue; the others are its cards of numbers.
+    const joins = "kai";
+    const widget = await opened({
+      mode: "child",
+      segment: {
+        scenes: { queue },
+        steps: [{ scene: "queue", moves: [], hidden: [`box-${joins}`] }],
+      },
+    });
+    expect(await widget.call("change", { joins }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+  });
+
+  test("refuses marking a way of the panel the step hides, and marks one shown", async () => {
+    const gears = sceneOf("alternation-six-gears-row");
+    const step = (hidden: readonly string[]) =>
+      opened({
+        mode: "child",
+        segment: { scenes: { gears }, steps: [{ scene: "gears", moves: [], hidden }] },
+      });
+    const some = await step(["way-still"]);
+    expect(await some.call("turn", { at: 2, way: "still" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await some.call("turn", { at: 2, way: "anticlockwise" }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    const none = await step(["ways"]);
+    expect(await none.call("turn", { at: 2, way: "clockwise" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
     });
   });
 

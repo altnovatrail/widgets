@@ -229,6 +229,27 @@ describe("the handles of expr through the shell", () => {
     expect(widget.stand().shown.at(-1)?.showing.turned).toEqual([-5, 3]);
   });
 
+  test("on a step that hides Pip's box, refuse a move that names any card of it", async () => {
+    const widget = await opened({
+      mode: "child",
+      segment: { ...keyHidden, steps: [{ scene: "key", moves: [], hidden: ["box"] }] },
+    });
+    const ids = widget
+      .stand()
+      .parts()
+      .map((part) => part.id);
+    expect(ids.filter((id) => id === "box" || id.startsWith("box-"))).toEqual([]);
+    for (const [handle, args] of [
+      ["fill", { at: "tile-2", card: 15 }],
+      ["choose", { card: 9 }],
+      ["choose", { card: "+3" }],
+    ] as const) {
+      expect(await widget.call(handle, args, 0), `${handle} ${JSON.stringify(args)}`).toMatchObject(
+        { outcome: "refused", reason: "bad-arguments" },
+      );
+    }
+  });
+
   test("play, show and take back in a lesson's segment in child mode", async () => {
     const lesson = await opened({
       mode: "child",

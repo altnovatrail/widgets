@@ -45,6 +45,18 @@ describe("the key of the lesson", () => {
     expect(tapIn(list, nine, nine)).toBeUndefined();
   });
 
+  test("takes no tap nor cursor on a clock to choose the step hides", () => {
+    const hiding = layout(scene, PANEL, ["y"]);
+    expect(targets(hiding).map((t) => t.id)).toEqual(["A-back", "A-on", "x", "z"]);
+    const y = l.clocks.find((c) => c.clock.id === "y");
+    const middle = { x: y?.centre.x ?? 0, y: y?.centre.y ?? 0 };
+    expect(tapIn(targets(hiding), middle, middle)).toBeUndefined();
+    expect(targets(layout(scene, PANEL, ["x", "y", "z"])).map((t) => t.id)).toEqual([
+      "A-back",
+      "A-on",
+    ]);
+  });
+
   test("says the clock a tap acted on as it stands, or why the rules refused it", () => {
     const on = targets(l).find((t) => t.id === "A-on");
     if (on === undefined) throw new Error("A-on");

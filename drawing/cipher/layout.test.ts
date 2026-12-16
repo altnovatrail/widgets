@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import type { Scene } from "../../kinds/cipher/scene.ts";
 import type { Box } from "../frame.ts";
 import { around, COLUMN, layout, SIZES, spread, stripSign, TARGET } from "./layout.ts";
 import { partsOf, targetsOf } from "./shown.ts";
@@ -238,6 +239,67 @@ describe("Pip's box", () => {
     expect(wide).toEqual({ side: 12, cell: 12 * 12 + 3 * 6 + 2 * 4 });
     const l = layout(most, PANEL);
     for (const t of l.things) expect(t.box.width).toBe(wide.cell);
+  });
+});
+
+describe("Pip's box on a step that hides it", () => {
+  const hen = named("ciphers-note-hen");
+  const bus = named("ciphers-label-bus");
+  const parts = (scene: Scene, hidden: readonly string[] = []) =>
+    partsOf(layout(scene, PANEL, hidden), scene, {}, "en");
+  const boxes = (scene: Scene) => new Map(parts(scene).map((p) => [p.id, p.box]));
+
+  test("leaves every part shown where it lies with nothing hidden, a thing hidden not laid", () => {
+    const cases: readonly (readonly [Scene, readonly string[]])[] = [
+      [hen, ["box-neh"]],
+      [hen, ["box-hen", "box-pen"]],
+      [bus, ["box-b"]],
+      [bus, ["box-d", "box-e"]],
+    ];
+    for (const [scene, hidden] of cases) {
+      const all = boxes(scene);
+      const shown = parts(scene, hidden);
+      expect(shown.map((p) => p.id)).toEqual([...all.keys()].filter((id) => !hidden.includes(id)));
+      // The box keeps its lines down to the last that holds a thing shown.
+      for (const p of shown.filter((q) => q.id !== "box"))
+        expect(p.box, p.id).toEqual(all.get(p.id));
+    }
+  });
+
+  test("draws nothing of a thing hidden: no pill, no words, no strip, no code", () => {
+    const all = layout(hen, PANEL);
+    const some = layout(hen, PANEL, ["box-neh"]);
+    expect(some.figures.length).toBe(all.figures.length - 2);
+    expect(some.figures.some((f) => f.el === "text" && f.text === "NEH")).toBe(false);
+    const strips = layout(bus, PANEL);
+    const fewer = layout(bus, PANEL, ["box-a"]);
+    const a = strips.things[0]?.box as Box;
+    expect(fewer.figures.length).toBe(strips.figures.length - 1);
+    expect(fewer.stamps.length).toBeLessThan(strips.stamps.length);
+    expect(fewer.stamps.some((s) => within(s.box, a))).toBe(false);
+    expect(fewer.stamps).toEqual(strips.stamps.filter((s) => !within(s.box, a)));
+  });
+
+  test("takes no room for its last line hidden whole, nor for the box hidden, nor its hairline", () => {
+    const all = layout(hen, PANEL);
+    const first = layout(hen, PANEL, ["box-pen", "box-he"]);
+    expect(first.height).toBeLessThan(all.height);
+    expect(first.box?.y).toBe(all.box?.y);
+    expect(bottom(first.box as Box)).toBeLessThan(bottom(all.box as Box));
+    // A first line hidden whole keeps its room: the second does not move.
+    expect(layout(hen, PANEL, ["box-hen", "box-neh", "box-ten"]).height).toBe(all.height);
+    for (const hidden of [["box"], ["box-hen", "box-neh", "box-ten", "box-pen", "box-he"]]) {
+      const none = layout(hen, PANEL, hidden);
+      expect(none.box).toBeNull();
+      expect(none.things).toEqual([]);
+      expect(none.height).toBeLessThan(all.box?.y ?? 0);
+      expect(none.figures.filter((f) => f.look === "rule")).toHaveLength(
+        all.figures.filter((f) => f.look === "rule").length - 1,
+      );
+      expect(parts(hen, hidden).map((p) => p.id)).toEqual(
+        [...boxes(hen).keys()].filter((id) => id !== "box" && !id.startsWith("box-")),
+      );
+    }
   });
 });
 

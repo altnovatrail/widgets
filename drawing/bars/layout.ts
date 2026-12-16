@@ -6,11 +6,13 @@
 // neighbouring cells and the room of one thing's parts past its end; and the options as pills. A
 // group keeps the room the scene gives it and the bar the room past its end, so that a scene whose
 // next step adds things lays every group, cell and option where the step before laid it; only a
-// group grown past its room, or things past the bar's kept room, move what lies under them. What a
+// group grown past its room, or things past the bar's kept room, move what lies under them. An
+// option a lesson's step hides is not laid, its room left empty, and the options' last lines hidden
+// whole take none, as nothing lies under them, so the panel grows at its bottom alone. What a
 // state fills, counts and chooses is shown.ts's. Nothing here names the DOM.
 
 import { type Counts, type Standing, standing } from "../../kinds/bars/counts.js";
-import { addPart, growPart, optionPart } from "../../kinds/bars/parts.js";
+import { addPart, growPart, hiddenOptions, optionPart } from "../../kinds/bars/parts.js";
 import {
   type Group,
   headsGroup,
@@ -526,13 +528,15 @@ function barFigures(bar: LaidBar, s: Sizes): Drawn[] {
 /**
  * The panel laid for a scene of the mode of parts at a width and the counts of a state; with spare
  * slots kept past a group's things where the solver lays things faded there, which moves what lies
- * beside and under the group only where its room holds fewer.
+ * beside and under the group only where its room holds fewer; without the options a lesson's step
+ * hides, by `hidden`.
  */
 export function layout(
   scene: Scene,
   width: number,
   counts: Counts,
   spares: readonly Spare[] = [],
+  hidden: readonly string[] = [],
 ): Layout {
   const on = device(width);
   const s = SIZES[on];
@@ -685,7 +689,7 @@ export function layout(
     barFigs.push(...barFigures(bar, s));
     top = rule + 1 + s.bar.above + laid.height;
   }
-  const options = optionsUnder(scene, width, top, s);
+  const options = optionsUnder(scene, width, top, s, hidden);
   return {
     device: on,
     width,
@@ -704,15 +708,26 @@ export function layout(
 
 /**
  * The scene's options as pills under a top, their figures, and the foot of what they take; none,
- * the top itself, where the scene lays none.
+ * the top itself, where the scene lays none. An option `hidden` names, by its part, is not laid,
+ * and its room stays empty: every option shown lies where it lies with none hidden, and the foot
+ * is that of the last line with an option shown — the top itself where every one is hidden.
  */
 export function optionsUnder(
   scene: Scene,
   width: number,
   top: number,
   s: Sizes,
+  hidden: readonly string[] = [],
 ): { laid: LaidOption[]; figures: Figure[]; bottom: number } {
-  return pillsUnder(scene.options, width, s.edge, top, s.option);
+  const gone = hiddenOptions(scene, hidden);
+  return pillsUnder(
+    scene.options,
+    width,
+    s.edge,
+    top,
+    s.option,
+    (o) => !gone.has(optionPart(o.id)),
+  );
 }
 
 /** What a tap acts on, in the keys' order: the groups' buttons, then the options. */

@@ -132,8 +132,9 @@ function thingName(scene: Scene, thing: Thing, lang: Language): string {
 /**
  * Every part the panel reports at a state, in the kind's order: the key and its lines; the note,
  * each code and its signs, the slots under them; the word, its letters and the slots under them;
- * Pip's box and its things. A slot shows its line's value or code, or that it is empty; a code what
- * a supposition lays under it, and whether it is rung; a thing whether it is chosen.
+ * Pip's box and its things, but those the lesson's step hides. A slot shows its line's value or
+ * code, or that it is empty; a code what a supposition lays under it, and whether it is rung; a
+ * thing whether it is chosen.
  */
 export function partsOf(
   l: Layout,
@@ -153,7 +154,7 @@ export function partsOf(
   const lineOf = (index: number) => scene.key[index] as { value: string; code: readonly string[] };
   const note = scene.note ?? [];
   const word = scene.word ?? [];
-  return parts(scene).map((part): StagePart => {
+  return parts(scene, l.hidden).map((part): StagePart => {
     switch (part.of) {
       case "key":
         return { id: part.id, label: w.key, look: "", box: l.key };

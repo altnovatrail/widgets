@@ -20,6 +20,7 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import { barsHandles } from "./handles.ts";
 import { panelLayout } from "./rows.ts";
 import * as show from "./show.ts";
@@ -30,11 +31,17 @@ import { barsWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
 
-// A panel that lays nothing: its parts are those of the state at the test host's width.
-const partsOf = (scene: Scene, state: State) =>
-  shownParts(panelLayout(scene, 640, countsOf(scene, state)), scene, chosenOf(scene, state), "en");
+// A panel that lays nothing: its parts are those of the state at the test host's width, without
+// those the lesson's step hides.
+const partsOf = (scene: Scene, state: State, hidden: readonly string[] = []) =>
+  shownParts(
+    panelLayout(scene, 640, countsOf(scene, state), [], [], hidden),
+    scene,
+    chosenOf(scene, state),
+    "en",
+  );
 const stand = () =>
-  new Stand<Scene, State, Move, Showing>((view) => partsOf(view.scene, view.state));
+  new Stand<Scene, State, Move, Showing>((view) => partsOf(view.scene, view.state, hiddenOf(view)));
 const widget = () => barsWidget(stand);
 const opened = (params: Record<string, unknown>) => openStand(barsWidget, stand, params);
 const folder = new URL("../../kinds/bars/vectors/", import.meta.url);
@@ -422,6 +429,29 @@ describe("the handles of bars through the shell", () => {
     expect(notebook.stand().shown.at(-1)?.showing).toMatchObject({
       faded: [{ group: "cupcakes", thing: "cupcake", count: 3 }],
       framed: ["option-3"],
+    });
+  });
+
+  test("on a step that hides options, refuse a choice of one and take a choice of one shown", async () => {
+    const step = (name: string, hidden: readonly string[]) =>
+      opened({
+        mode: "child",
+        segment: { scenes: { s: scene(name) }, steps: [{ scene: "s", moves: [], hidden }] },
+      });
+    const refusal = { outcome: "refused", reason: "bad-arguments" };
+    const key = await step("bars-lesson-key", ["option-3", "option-5", "option-6"]);
+    expect(
+      key
+        .stand()
+        .parts()
+        .some((p) => p.id.startsWith("option-")),
+    ).toBe(false);
+    expect(await key.call("choose", { option: "3" }, 0)).toMatchObject(refusal);
+    const rows = await step("bars-compare-key", ["option-4"]);
+    expect(await rows.call("choose", { option: "4" }, 0)).toMatchObject(refusal);
+    expect(await rows.call("choose", { option: "3" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { chosen: "3" },
     });
   });
 

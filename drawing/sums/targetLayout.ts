@@ -3,13 +3,16 @@
 // label over its rings, the rings from the centre out with each one's score at its top, the darts
 // given in their rings, on the board the darts are thrown at the darts still to throw in a row
 // under it, and under every board its total, an open box the child writes in —; then the options
-// as pills; and, where the tutor shows them, the totals the darts can score in rows under all. What
+// as pills, an option a lesson's step hides leaving its room empty, the last lines hidden whole
+// taking none; and, where the tutor shows them, the totals the darts can score in rows under all
+// that is shown. What
 // a state lays — the darts thrown, the option chosen — is targetShown.ts's. Nothing here names the
 // DOM.
 
 import type { Scene } from "../../kinds/sums/kind.js";
+import { optionsHidden } from "../../kinds/sums/parts.js";
 import type { DartTotal } from "../../kinds/sums/showings.js";
-import { type Board, boardPart, dartPart, ringPart } from "../../kinds/sums/targets.js";
+import { type Board, boardPart, dartPart, optionPart, ringPart } from "../../kinds/sums/targets.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import { type Box, boxAround, boxRound, type Point } from "../frame.js";
 import { circle, type Drawn, rect, words } from "../line/shapes.js";
@@ -318,8 +321,15 @@ function boardFigures(b: LaidBoard, s: TargetSizes): Drawn[] {
   return figures;
 }
 
-/** The panel laid for a scene of a target at a width; a scene of no target lays nothing. */
-export function targetLayout(scene: Scene, width: number): TargetLayout {
+/**
+ * The panel laid for a scene of a target at a width, without the options a lesson's step hides by
+ * their parts; a scene of no target lays nothing.
+ */
+export function targetLayout(
+  scene: Scene,
+  width: number,
+  hidden: readonly string[] = [],
+): TargetLayout {
   const on = device(width);
   const s = TARGET_SIZES[on];
   const all = scene.targets ?? [];
@@ -343,6 +353,7 @@ export function targetLayout(scene: Scene, width: number): TargetLayout {
     y = bottom + s.lines;
   }
   const figures = boards.flatMap((b) => boardFigures(b, s));
+  const veiled = optionsHidden(scene, hidden);
   const options = pillsUnder(
     scene.options === null
       ? null
@@ -351,6 +362,9 @@ export function targetLayout(scene: Scene, width: number): TargetLayout {
     s.edge,
     bottom,
     s.option,
+    // An option hidden keeps its room; the panel ends under the last option shown, or under the
+    // boards where the step shows none.
+    (option) => !veiled.members.has(optionPart(option.number)),
   );
   figures.push(...options.figures);
   return {

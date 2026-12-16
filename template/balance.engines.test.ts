@@ -93,10 +93,10 @@ describe.each(engines())("the handles and the lesson of balance in %s", (engine)
       expect(await drawn("g.thing.told")).toBe(0);
       expect(await drawn("rect.mark.highlight")).toBe(0);
 
-      // Ключ, step 4: the row comes in its room under the options, a view that changes no state,
-      // and every part above it stays where the pen marked it; a tap on an option with no place
-      // chosen plays nothing. The hint rings place 1; the tutor lays the chain faded on the row,
-      // which goes once the learner fills a place.
+      // Ключ, step 4: the row comes under the options, the panel grown at its bottom, a view that
+      // changes no state, and every part above it stays where the pen marked it; a tap on an option
+      // with no place chosen plays nothing. The hint rings place 1; the tutor lays the chain faded
+      // on the row, which goes once the learner fills a place.
       const before = await parts(tab());
       await view({ step: 4 });
       const after = await parts(tab());

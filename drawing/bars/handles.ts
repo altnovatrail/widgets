@@ -5,9 +5,30 @@
 // pairs of two rows, read off the scene with no search, of the class solve too; and a row's things
 // numbered, of the class show, from the module of show handles. The shell's highlight shows a part.
 import type { Move, Scene, State } from "../../kinds/bars/kind.js";
+import { optionPart } from "../../kinds/bars/parts.js";
 import { moveHandle, sceneHandle } from "../handles.js";
 import { type BarsHandle, showCount, spec } from "./show.js";
 import { answerShown, pairsShown, stepsShown } from "./showings.js";
+
+/**
+ * Chooses an option as the learner's tap does; refused as `bad-arguments` on an option the lesson's
+ * step hides, which is none of the widget's parts while it stands. Before the panel lays its parts
+ * the rules alone judge the call.
+ */
+const choose: BarsHandle = {
+  ...spec("choose"),
+  run(args, hand) {
+    // Its schema holds the argument to a string.
+    const option = args.option as string;
+    const hidden =
+      hand.parts.length > 0 &&
+      !hand.parts.includes(optionPart(option)) &&
+      (hand.scene.options ?? []).some((o) => o.id === option);
+    if (hidden) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play({ choose: option });
+    return taken.ok ? { ok: true } : taken;
+  },
+};
 
 /** The handles of bars beside the shell's, in the order of their file. */
 export const barsHandles: readonly BarsHandle[] = [
@@ -46,7 +67,7 @@ export const barsHandles: readonly BarsHandle[] = [
     spec("pair"),
     (args): Move => ({ pair: { things: args.things as readonly [string, string] } }),
   ),
-  moveHandle(spec("choose"), (args): Move => ({ choose: args.option as string })),
+  choose,
   sceneHandle(spec("show_steps"), (scene: Scene) => stepsShown(scene)),
   sceneHandle(spec("show_answer"), (scene: Scene, _args, state: State) =>
     answerShown(scene, state),

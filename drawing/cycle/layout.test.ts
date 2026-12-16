@@ -5,7 +5,9 @@
 // and hands swapped; a clock to choose as one part; and, on every scene vector of a dial at every
 // width, every part within the panel, the frames of no two gaps overlapping, no clock's parts
 // overlapping another's, the buttons and the clocks to choose a finger's targets, and every
-// outline one the protocol takes; and the bare panel of a scene the dial does not lay.
+// outline one the protocol takes; the bare panel of a scene the dial does not lay; and the clocks
+// to choose a lesson's step hides, unlaid, their room kept among the clocks shown and gone at the
+// panel's bottom.
 import { describe, expect, test } from "vitest";
 import { hourAfter } from "../../kinds/cycle/dial.ts";
 import { overlap as polygonsOverlap } from "../../template/outline.ts";
@@ -209,6 +211,54 @@ describe("the riddle", () => {
     expect(
       layout(named("clocks-lamb-feeds-row"), PANEL).clocks.every((c) => c.buttons === null),
     ).toBe(true);
+  });
+});
+
+describe("the clocks to choose a lesson's step hides", () => {
+  const key = named("cycle-lesson-key");
+
+  test("are not laid nor drawn, and every clock shown lies where it lies with nothing hidden", () => {
+    for (const width of [PANEL, 640]) {
+      const all = layout(key, width);
+      const some = layout(key, width, ["y"]);
+      expect(some.clocks.map((c) => c.clock.id)).toEqual(["A", "x", "z"]);
+      for (const c of some.clocks) expect(c, c.clock.id).toEqual(clockIn(all, c.clock.id));
+      // y's room stays empty between x and z: the line keeps its height.
+      expect(some.height).toBe(all.height);
+      const y = clockIn(all, "y");
+      const inY = (f: Layout["figures"][number]) =>
+        "cx" in f
+          ? f.cx === y.centre.x && f.cy === y.centre.y
+          : "x" in f &&
+            Math.abs(f.x - y.centre.x) < y.size / 2 &&
+            Math.abs(f.y - y.centre.y) < y.size / 2;
+      expect(some.figures.filter(inY)).toEqual([]);
+      expect(all.figures.filter(inY).length).toBeGreaterThan(0);
+      for (const f of some.figures) expect(all.figures).toContainEqual(f);
+    }
+  });
+
+  test("hidden whole on the bottom line take no room: the panel ends under the clock above", () => {
+    for (const width of [PANEL, 640]) {
+      const all = layout(key, width);
+      const none = layout(key, width, ["x", "y", "z"]);
+      const a = clockIn(all, "A");
+      expect(none.clocks).toEqual([a]);
+      const buttons = a.buttons as NonNullable<LaidClock["buttons"]>;
+      expect(none.height).toBe(buttons.back.y + buttons.back.height + sizesAt(width).top);
+      expect(none.height).toBeLessThan(all.height);
+      // A clock that is no clock to choose never hides.
+      expect(layout(key, width, ["A", "A-9", "w"])).toEqual(all);
+    }
+    // Above a clock shown, a line hidden whole keeps its room.
+    const json = jsonIn(folder, "cycle-lesson-riddle");
+    const turned = dialOf({
+      ...json,
+      dial: { ...(json.dial as object), rows: [["p", "q", "s"], ["R"]] },
+    });
+    const over = layout(turned, PANEL, ["p", "q", "s"]);
+    expect(over.clocks).toEqual([clockIn(layout(turned, PANEL), "R")]);
+    expect(over.height).toBe(layout(turned, PANEL).height);
   });
 });
 

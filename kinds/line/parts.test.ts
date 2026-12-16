@@ -91,7 +91,7 @@ describe("the parts a lesson's step hides", () => {
 
   test("leave every other part, and any ID of no part, where it is", () => {
     const all = ids(key);
-    for (const id of ["1", "0", "13", "09", "+9", "9-11", "10-9", "box", "box-red", "x"]) {
+    for (const id of ["1", "0", "13", "09", "+9", "9-11", "10-9", "box-green", "ways", "x"]) {
       expect(ids(key, [id]), id).toEqual(all);
     }
     expect(hiddenFrom(key, [])).toBeNull();
@@ -130,6 +130,35 @@ describe("the parts a lesson's step hides", () => {
     expect(lettersHidden(row({}), ["letters"])).toBe(false);
     expect(lettersHidden(key, ["letters"])).toBe(true);
     expect(lettersHidden(key, ["10"])).toBe(false);
+  });
+});
+
+describe("Pip's box and the panel of ways a lesson's step hides", () => {
+  const without = (all: readonly string[], ...gone: string[]) =>
+    all.filter((id) => !gone.includes(id));
+
+  test("are the box with its things, a thing alone, and the box with every thing hidden", () => {
+    const all = ids(key);
+    expect(ids(key, ["box"])).toEqual(without(all, ...box));
+    expect(ids(key, ["box-blue"])).toEqual(without(all, "box-blue"));
+    expect(ids(key, ["box-red", "box-yellow"])).toEqual(without(all, "box-red", "box-yellow"));
+    expect(ids(key, ["box-red", "box-blue", "box-yellow"])).toEqual(without(all, ...box));
+    // Beside the end of the row and its letters.
+    expect(ids(key, ["10", "letters", "box-blue"])).toEqual(
+      without([...run(1, 9), ...gaps(1, 9), ...box], "box-blue"),
+    );
+    for (const id of box) expect(ids(key, [id]), id).not.toContain(id);
+  });
+
+  test("are the panel of ways with its ways, a way alone, and the panel with every way hidden", () => {
+    const gears = vector("alternation-six-gears-row");
+    const all = ids(gears);
+    const panel = ["ways", "way-clockwise", "way-anticlockwise", "way-still"];
+    expect(ids(gears, ["ways"])).toEqual(run(1, 6));
+    expect(ids(gears, ["way-still"])).toEqual(without(all, "way-still"));
+    expect(ids(gears, panel.slice(1))).toEqual(run(1, 6));
+    for (const id of panel) expect(ids(gears, [id]), id).not.toContain(id);
+    expect(ids(gears, ["box", "box-red", "way-left", "1"])).toEqual(all);
   });
 });
 

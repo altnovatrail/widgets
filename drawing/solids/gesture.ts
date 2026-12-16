@@ -25,7 +25,7 @@ export type Target = { readonly id: string; readonly box: Box } & (
 
 /**
  * What a tap may land on, in the keys' order: the squares of each grid to paint, in its view's
- * order; the squares of the plan's ground; the places of a wall; the things of Pip's box.
+ * order; the squares of the plan's ground; the places of a wall; the things of Pip's box shown.
  */
 export function targets(scene: Scene, l: Layout): readonly Target[] {
   const out: Target[] = [];
@@ -39,8 +39,9 @@ export function targets(scene: Scene, l: Layout): readonly Target[] {
   for (const place of l.wall?.laid.places ?? []) {
     out.push({ id: place.id, box: place.box, tower: place.id });
   }
-  for (const [i, t] of (l.box?.things ?? []).entries()) {
-    const thing = scene.box[i];
+  // A thing a lesson's step hides is not laid, and takes no tap.
+  for (const t of l.box?.things ?? []) {
+    const thing = scene.box.find((b) => b.id === t.thing);
     const number = thing !== undefined && "number" in thing ? thing.number : null;
     out.push({ id: t.id, box: t.box, thing: t.thing, number });
   }

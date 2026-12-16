@@ -87,13 +87,15 @@ function runBox(run: readonly number[], cells: readonly Box[]): Box | undefined 
 
 /**
  * What a square draws that no state changes, back to front: each frame dashed round its cells, the
- * sum on a pill in its first cell's top left corner, of a type's size; the hairlines of Pip's box.
+ * sum on a pill in its first cell's top left corner, of a type's size; the hairlines of Pip's box,
+ * none beside a thing a lesson's step hides, by `shown` of its place.
  */
 export function squareFigures(
   sheet: Sheet,
   cells: readonly Box[],
   box: BoxLaid | null,
   size: number,
+  shown: (index: number) => boolean = () => true,
 ): readonly Drawn[] {
   const frames = (sheet.frames ?? []).flatMap((frame) => {
     const round = runBox(frame.cells, cells);
@@ -112,7 +114,7 @@ export function squareFigures(
       ...pillFigures("sum", cornerPill(first, sum, size, "left"), sum, size),
     ];
   });
-  return [...frames, ...(box === null ? [] : boxHairs(box, "flat-hair"))];
+  return [...frames, ...(box === null ? [] : boxHairs(box, "flat-hair", shown))];
 }
 
 const thingStamp = (thing: CellThing, box: Box, look = "thing"): Stamp => ({
@@ -121,13 +123,21 @@ const thingStamp = (thing: CellThing, box: Box, look = "thing"): Stamp => ({
   figures: cellThingFigures(thing),
 });
 
-/** The things of Pip's box, each in the middle of its cell at the box's side. */
-export function boxStamps(sheet: Sheet, scene: Scene, box: BoxLaid | null): readonly Stamp[] {
+/**
+ * The things of Pip's box, each in the middle of its cell at the box's side, but those a lesson's
+ * step hides, by `shown` of their places.
+ */
+export function boxStamps(
+  sheet: Sheet,
+  scene: Scene,
+  box: BoxLaid | null,
+  shown: (index: number) => boolean = () => true,
+): readonly Stamp[] {
   const ids = fillOf(scene)?.box ?? [];
   return ids.flatMap((id, i) => {
     const thing = sheet.things?.get(id);
     const cell = box?.cells[i];
-    return thing === undefined || cell === undefined || box === null
+    return thing === undefined || cell === undefined || box === null || !shown(i)
       ? []
       : [thingStamp(thing, inMiddle(cell, box.size))];
   });
@@ -392,7 +402,8 @@ function lineSaid(
  * The parts of a square in their order: each frame; each row from the top and each column from
  * the left, round its run of cells, its label what it holds in order, "row B: empty, ?, owl", as
  * the state fills it; Pip's box and each of its things, the one the tutor rings as the answer
- * saying so. The rows and the columns are a square to fill's alone, as Pip's box is.
+ * saying so. The rows and the columns are a square to fill's alone, as Pip's box is: they stand
+ * where a lesson's step hides the box, `box` then null.
  */
 export function squareParts(
   scene: Scene,
@@ -410,7 +421,7 @@ export function squareParts(
       ? []
       : [{ id: framePart(frame.id), label: w.frame(frame.sum), look: "", box: round }];
   });
-  if (box === null) return frames;
+  if ((fillOf(scene)?.box.length ?? 0) === 0) return frames;
   const lines = linesOf(sheet).flatMap(({ id, of, name, cells: run }): StagePart[] => {
     const round = runBox(run, cells);
     const said = lineSaid(sheet, at, run, lang);
@@ -425,6 +436,7 @@ export function squareParts(
           },
         ];
   });
+  if (box === null) return [...frames, ...lines];
   const things = (fillOf(scene)?.box ?? []).flatMap((id, i): StagePart[] => {
     const look = sheet.things?.get(id);
     const cell = box.cells[i];

@@ -2,7 +2,7 @@
 // card of the box fits, then the cards —; a tap on a place that chooses it and lets it go, a card
 // that fills the place chosen or says what it takes, a card chosen with no place; a touch that
 // starts and ends on the same target; the cursor's steps; and what the panel says after a tap. A
-// turned box or a card a lesson's step hides is no target.
+// turned box or a card a lesson's step hides is no target, nor any card of Pip's box hidden whole.
 import { describe, expect, test } from "vitest";
 import { expr } from "../../kinds/expr/index.ts";
 import type { Scene } from "../../kinds/expr/kind.ts";
@@ -67,6 +67,19 @@ describe("the targets", () => {
       "box-20",
     ]);
     expect(targets(k, layout(k, 298, ["box-take-3"])).map((t) => t.id)).not.toContain("box-take-3");
+  });
+
+  test("are none where the step hides Pip's box: a tap at a card's place does nothing", () => {
+    const k = read(key.scene);
+    const at = centre(target(k, "box-15").box);
+    const hidden = layout(k, 298, ["box"]);
+    expect(targets(k, hidden)).toEqual([]);
+    expect(hit(k, hidden, at)).toBeUndefined();
+    expect(tap(k, hidden, at, at, null)).toBeUndefined();
+    // With only that card hidden, its cell takes no tap either.
+    const one = layout(k, 298, ["box-15"]);
+    expect(tap(k, one, at, at, null)).toBeUndefined();
+    expect(tap(k, layout(k, 298), at, at, null)?.move).toEqual({ choose: 15 });
   });
 
   test("are none on a fork with no box: its supposition is no tap", () => {

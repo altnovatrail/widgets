@@ -7,7 +7,7 @@
 // highlight shows a part.
 
 import type { Move, Scene, State } from "../../kinds/tree/kind.js";
-import type { Order } from "../../kinds/tree/scene.js";
+import { type Order, optionPart } from "../../kinds/tree/scene.js";
 import file from "../../kinds/tree/tree.handles.json" with { type: "json" };
 import type { Handle } from "../../shell/widget.js";
 import { moveHandle, type SceneShowings, sceneHandle, specIn } from "../handles.js";
@@ -20,6 +20,26 @@ export type TreeHandle = Handle<Scene, State, Move, SceneShowings<Showing>>;
 /** The handle of a name, as the file of tree's handles lists it. */
 export const spec = specIn("tree", file);
 
+/**
+ * Chooses an option as the learner's tap does; refused as `bad-arguments` on an option the lesson's
+ * step hides, which is none of the widget's parts while it stands. Before the panel lays its parts
+ * the rules alone judge the call.
+ */
+const choose: TreeHandle = {
+  ...spec("choose"),
+  run(args, hand) {
+    // Its schema holds the argument to a string.
+    const option = args.option as string;
+    const hidden =
+      hand.parts.length > 0 &&
+      !hand.parts.includes(optionPart(option)) &&
+      (hand.scene.options ?? []).some((o) => o.id === option);
+    if (hidden) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play({ choose: option });
+    return taken.ok ? { ok: true } : taken;
+  },
+};
+
 /** The handles of tree beside the shell's, in the order of their file. */
 export const treeHandles: readonly TreeHandle[] = [
   // Their schemas hold each argument to its type: a node, an option, a coin and a holder by the
@@ -31,7 +51,7 @@ export const treeHandles: readonly TreeHandle[] = [
       "grow-all": typeof args.order === "string" ? { order: args.order as Order } : {},
     }),
   ),
-  moveHandle(spec("choose"), (args): Move => ({ choose: args.option as string })),
+  choose,
   moveHandle(spec("take"), (args): Move => ({ take: args.part as string })),
   moveHandle(spec("guess"), (args): Move => ({ guess: args.value as number })),
   sceneHandle(spec("show_count"), (scene: Scene, args) =>

@@ -11,7 +11,6 @@ import type { Move } from "../../kinds/line/kind.js";
 import { lastPlace, placeOn } from "../../kinds/line/line.js";
 import { cellAt } from "./box.js";
 import { changeOnBox, changeOnPlace } from "./change.js";
-import { PANEL } from "./gears.js";
 import { crossed, type Layout, nearest, type Point, type Shape } from "./layout.js";
 import type { Picture } from "./picture.js";
 import { turnOnGear, turnOnWay } from "./turn.js";
@@ -140,7 +139,7 @@ export function tapItem(shown: Picture, index: number, picked: number | undefine
   const places = shown.line.places;
   if (shown.gears !== null) {
     if (index < places) return turnOnGear(shown, shown.line.first + index, picked);
-    const way = PANEL[index - places];
+    const way = shown.panel[index - places];
     return way === undefined ? {} : turnOnWay(shown, way, picked);
   }
   const changing = shown.queue !== null;

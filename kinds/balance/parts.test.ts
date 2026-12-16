@@ -32,7 +32,7 @@ describe("the parts of the kind", () => {
       ).toEqual(all.filter((part) => !part.startsWith("order-")));
     }
     // A name the row lacks hides nothing, as does any other part of the kind.
-    expect(parts(key, ["order-4", "order-3-4", "b1", "option-bell"])).toEqual(parts(key));
+    expect(parts(key, ["order-4", "order-3-4", "b1"])).toEqual(parts(key));
   });
 
   test("name each part by what it is", () => {
@@ -54,5 +54,31 @@ describe("the parts of the kind", () => {
     expect(rowHidden(named("shape-sums-lesson-key"), ["order-1"])).toBe(false);
     expect(rowHidden(named("balance-lesson-key"), [])).toBe(false);
     expect(rowHidden(named("balance-lesson-key"), ["order-2"])).toBe(true);
+  });
+});
+
+describe("the parts a step hides of the options and of Pip's box", () => {
+  const ids = (scene: Scene, hidden: readonly string[] = []) =>
+    parts(scene, hidden).map((p) => p.id);
+
+  test("lose an option named, every option once each is, the rest in their order", () => {
+    const own = named("balance-lesson-own");
+    const all = ids(own);
+    expect(ids(own, ["option-basketball"])).toEqual(all.filter((id) => id !== "option-basketball"));
+    const options = all.filter((id) => id.startsWith("option-"));
+    expect(options).toHaveLength(5);
+    expect(ids(own, options)).toEqual(all.filter((id) => !id.startsWith("option-")));
+    // An ID of no option, or Pip's box on balances, hides nothing.
+    expect(ids(own, ["option-kite", "box", "number-3"])).toEqual(all);
+  });
+
+  test("lose a number of the box named, and the box whole once each is; the box has no part of its own", () => {
+    const sums = named("shape-sums-lesson-key");
+    const all = ids(sums);
+    expect(ids(sums, ["number-7"])).toEqual(all.filter((id) => id !== "number-7"));
+    const numbers = all.filter((id) => id.startsWith("number-"));
+    expect(numbers).toHaveLength(6);
+    expect(ids(sums, numbers)).toEqual(all.filter((id) => !id.startsWith("number-")));
+    expect(ids(sums, ["box", "number-5", "option-same"])).toEqual(all);
   });
 });

@@ -7,7 +7,10 @@
 // the scene paints is a tile, and under a board of pieces the pieces lie apart, each in its slot. A
 // card lies in larger cells, its mirror along its edge and ⟳ beside it. A cell's side follows the
 // sheet and the width; no state moves a part but a walker and the card's squares and marks, so a
-// mark keeps its place and the panel its height.
+// mark keeps its place and the panel its height. A lesson's step may hide Pip's box or a thing of
+// it, an option and a piece: each part shown lies where it lies with nothing hidden, a part hidden
+// leaves its room empty, and a section hidden at the panel's bottom, the box, the options or the
+// pieces, takes none, nor its last lines hidden whole, where nothing shown lies under it.
 // What a state lays over it — the arrows put, the walkers, the figures laid, the slits of the sides
 // cut, a part laid over another, the card as it lies, the paper as it is folded or opened, a
 // count's numbers, the ring of the cell or of the option chosen — and every part with its box and
@@ -19,10 +22,12 @@
 import type { Lie } from "../../kinds/cells/card.js";
 import { chosenOf } from "../../kinds/cells/choose.js";
 import type { Scene } from "../../kinds/cells/kind.js";
+import { optionPart } from "../../kinds/cells/options.js";
+import { boxPart, type Hidden, hiddenParts } from "../../kinds/cells/parts.js";
 import { cellName, type State } from "../../kinds/cells/sheet.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
-import type { BoxLaid } from "../line/box.js";
+import { BOX_GAP, type BoxLaid, shownBox } from "../line/box.js";
 import { type Drawn, rect } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import {
@@ -96,6 +101,7 @@ import {
   boxStamps,
   candidatesLook,
   fillBoxLayout,
+  fillOf,
   type SquareTold,
   squareAt,
   squareFigures,
@@ -224,8 +230,18 @@ export interface FlatLayout {
   readonly pictures: PicturesLaid | null;
   /** The card's mirror and ⟳ about the sheet, where the scene allows the card. */
   readonly card: CardLaid | null;
-  /** The pieces under them all, where the scene has pieces. */
+  /**
+   * The pieces under them all, where the scene has pieces, each in its slot by its place, those a
+   * lesson's step hides too, which the panel draws and reports none of.
+   */
   readonly pieces: PiecesLaid | null;
+  /**
+   * The parts a lesson's step hides of Pip's box, the options and the pieces, by their IDs, which
+   * the panel neither draws nor reports, nor takes a tap on: the strip's box and Pip's box of
+   * things above are as the step shows them, the box's lines down to its last with a thing shown,
+   * and the options' rows, copies and pictures only those shown.
+   */
+  readonly veiled: ReadonlySet<string>;
   /**
    * How many of the figures, at their head, are the cells' squares: a showing tints the parts of
    * the sheet over them and under the tiles, the walls and all else.
@@ -246,8 +262,44 @@ export interface FlatLayout {
   readonly stamps: readonly Stamp[];
 }
 
-/** The panel laid for a scene at a width. */
-export function flatLayout(scene: Scene, width: number): FlatLayout {
+/**
+ * Where a section's room ends with only some of its members shown: its bottom less the room under
+ * the last one shown; its own bottom where it has none; null where it shows none.
+ */
+function shownEnd(bottom: number, all: readonly Box[], shown: readonly Box[]): number | null {
+  if (all.length === 0) return bottom;
+  if (shown.length === 0) return null;
+  const end = (boxes: readonly Box[]) => Math.max(...boxes.map((b) => b.y + b.height));
+  return bottom - (end(all) - end(shown));
+}
+
+/**
+ * Pip's box as the step shows it: whole where something shown lies under it, so that it moves
+ * nothing, but null where the step hides every thing; else cut to its lines with a thing shown, or
+ * null where none is.
+ */
+function boxAsShown(
+  laid: BoxLaid | null,
+  items: readonly string[],
+  veiled: Hidden,
+  under: boolean,
+): BoxLaid | null {
+  if (laid === null) return null;
+  if (under) return veiled.box.whole ? null : laid;
+  return shownBox(laid, (i) => !veiled.ids.has(boxPart(items[i] ?? "")));
+}
+
+/**
+ * The panel laid for a scene at a width, without the parts a lesson's step hides, by their IDs, of
+ * Pip's box, the options and the pieces: each part shown lies where it would with nothing hidden.
+ */
+export function flatLayout(
+  scene: Scene,
+  width: number,
+  hidden: readonly string[] = [],
+): FlatLayout {
+  const veiled = hiddenParts(scene, hidden);
+  const shows = (id: string) => !veiled.ids.has(id);
   const on = device(width);
   const s = FLAT_SIZES[on];
   const { holes } = scene.sheet;
@@ -305,8 +357,6 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
     shown === undefined
       ? null
       : picturesLayout(shown, scene.sheet, width, above + s.gap, width - 2 * s.edge, on);
-  const drawn: SheetDrawn =
-    pictures === null ? { figures: [], stamps: [] } : picturesDrawn(pictures);
   // What the nodes and sides carry, where no card lays them as it lies.
   const marked: SheetDrawn =
     card === undefined ? marksFigures(scene.sheet, cells) : { figures: [], stamps: [] };
@@ -319,43 +369,103 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
     set === undefined
       ? null
       : piecesLayout(set, width, board ? rowed - s.bottom + s.gap : s.top, side, on);
+  // What the step shows, each where it lies with nothing hidden; the panel ends under the lowest
+  // section that shows something.
+  const optionRows = (told?.laid.rows ?? []).filter((row) => shows(optionPart(row.id)));
+  const cuts = (copies?.copies ?? []).filter(({ cut: option }) => shows(optionPart(option.id)));
+  const pictured = (pictures?.copies ?? []).filter(({ of }) => shows(optionPart(of.id)));
+  const piecesEnd =
+    laid === null
+      ? null
+      : shownEnd(
+          laid.bottom,
+          laid.slots.map((slot) => slot.box),
+          laid.slots.filter(({ piece }) => shows(piece.part)).map((slot) => slot.box),
+        );
+  const optionsEnd =
+    below === undefined
+      ? null
+      : shownEnd(
+          below,
+          [
+            ...(told?.laid.rows ?? []).map((row) => row.box),
+            ...(copies?.copies ?? []).map((copy) => copy.box),
+            ...(pictures?.copies ?? []).map((copy) => copy.box),
+          ],
+          [...optionRows.map((row) => row.box), ...[...cuts, ...pictured].map((copy) => copy.box)],
+        );
+  const beneath = piecesEnd !== null || optionsEnd !== null;
+  const boxItems = stripOf(scene)?.box ?? fillOf(scene)?.box ?? [];
+  const boxShown = boxAsShown(strip?.box ?? fillBox, boxItems, veiled, beneath);
+  const boxShows = (i: number) => shows(boxPart(boxItems[i] ?? ""));
+  // A box hidden whole, with nothing shown under it, ends the panel as no box would: under the
+  // strip's arrows, or under the sheet.
+  const boxed = strip?.box ?? fillBox;
+  const bare =
+    boxed === null ? plain : (strip === null ? under : boxed.rule.y - BOX_GAP) + s.bottom;
+  const height =
+    piecesEnd !== null
+      ? piecesEnd + s.bottom
+      : optionsEnd !== null
+        ? optionsEnd + s.bottom
+        : (boxShown?.bottom ?? bare);
+  const stripShown = strip === null ? null : { ...strip, box: boxShown };
+  const fillShown = strip === null ? boxShown : null;
+  const toldShown =
+    told === undefined
+      ? undefined
+      : {
+          offered: told.offered.filter(({ id }) => shows(optionPart(id))),
+          laid: { ...told.laid, rows: optionRows },
+        };
+  const copiesShown = copies === null ? null : { ...copies, copies: cuts };
+  const picturesShown = pictures === null ? null : { ...pictures, copies: pictured };
+  const pictureDrawn: SheetDrawn =
+    picturesShown === null ? { figures: [], stamps: [] } : picturesDrawn(picturesShown);
+  const playedShown =
+    played === undefined || stripShown === null ? undefined : { ...played, strip: stripShown };
   return {
     device: on,
     width,
-    height: laid === null ? rowed : laid.bottom + s.bottom,
+    height,
     side,
     thing,
     sheet,
     cells,
-    strip,
-    fillBox,
-    options: told?.laid ?? null,
-    copies,
-    pictures,
+    strip: stripShown,
+    fillBox: fillShown,
+    options: toldShown?.laid ?? null,
+    copies: copiesShown,
+    pictures: picturesShown,
     card: laidCard,
     pieces: laid,
+    veiled: veiled.ids,
     ground: ground.length,
     figures: [
       ...ground,
       ...(card === undefined ? tileFigures(scene, cells) : []),
       ...wallFigures(scene.sheet, cells, sheet),
       ...marked.figures,
-      ...squareFigures(scene.sheet, cells, fillBox, s.number),
-      ...(played === undefined ? [] : stripFigures(played.options, played.strip)),
-      ...(told === undefined ? [] : optionsFigures(told.offered, told.laid)),
-      ...(copies === null ? [] : copiesFigures(scene.sheet, copies)),
-      ...drawn.figures,
+      ...squareFigures(scene.sheet, cells, fillShown, s.number, boxShows),
+      ...(playedShown === undefined
+        ? []
+        : stripFigures(playedShown.options, playedShown.strip, boxShows)),
+      ...(toldShown === undefined ? [] : optionsFigures(toldShown.offered, toldShown.laid)),
+      ...(copiesShown === null ? [] : copiesFigures(scene.sheet, copiesShown)),
+      ...pictureDrawn.figures,
       ...(laidCard === null ? [] : cardFigures(laidCard)),
-      ...(laid === null ? [] : piecesFigures(laid)),
+      ...(laid === null ? [] : piecesFigures(laid, shows)),
     ],
     stamps: [
       ...thingStamps(scene.sheet, cells, thing),
-      ...boxStamps(scene.sheet, scene, fillBox),
+      ...boxStamps(scene.sheet, scene, fillShown, boxShows),
       ...marked.stamps,
-      ...(played === undefined ? [] : stripStamps(played.options, played.strip)),
-      ...(told === undefined ? [] : optionsStamps(told.offered, told.laid)),
-      ...(copies === null ? [] : copiesStamps(scene.sheet, copies)),
-      ...drawn.stamps,
+      ...(playedShown === undefined
+        ? []
+        : stripStamps(playedShown.options, playedShown.strip, boxShows)),
+      ...(toldShown === undefined ? [] : optionsStamps(toldShown.offered, toldShown.laid)),
+      ...(copiesShown === null ? [] : copiesStamps(scene.sheet, copiesShown)),
+      ...pictureDrawn.stamps,
     ],
   };
 }
@@ -422,7 +532,9 @@ export function flatShown(
       ...(l.options === null ? [] : optionsShown(chosenRow(scene, state), l.options)),
       ...(l.copies === null ? [] : copiesShown(scene, state, l.copies)),
       ...optionRing(scene, state, pictures),
-      ...(l.pieces === null ? [] : piecesShown(scene, state, l.pieces, l.cells, held)),
+      ...(l.pieces === null
+        ? []
+        : piecesShown(scene, state, l.pieces, l.cells, held, (part) => !l.veiled.has(part))),
       ...partOverFigures(scene, state, l.cells),
       ...square.figures,
       ...countFigures(countedAt(sheet, state), l.cells, FLAT_SIZES[l.device].number),
@@ -534,21 +646,28 @@ export function flatParts(
   );
   const strip = stripOn(scene, state, l);
   const offered = optionStrips(scene);
+  // A section's parts the step hides, which the layout lays none of or keeps by their place.
+  const unveiled = (section: readonly StagePart[]) => section.filter((p) => !l.veiled.has(p.id));
   return [
     ...cells,
     ...things,
     ...linesParts(paper, l.cells, lang),
     ...sidesParts(scene, state, l.cells, lang),
-    ...squareParts(scene, l.cells, l.fillBox, lang, told?.boxed, square),
-    ...(strip === undefined ? [] : stripParts(strip.options, strip.at, strip.laid, lang)),
+    ...unveiled(squareParts(scene, l.cells, l.fillBox, lang, told?.boxed, square)),
+    ...(strip === undefined ? [] : unveiled(stripParts(strip.options, strip.at, strip.laid, lang))),
     ...(offered === undefined || l.options === null
       ? []
-      : optionsParts(offered, l.options, chosenRow(scene, state), lang)),
+      : optionsParts(
+          offered.filter(({ id }) => !l.veiled.has(optionPart(id))),
+          l.options,
+          chosenRow(scene, state),
+          lang,
+        )),
     ...(l.copies === null ? [] : copiesParts(scene, state, l.copies, lang, told?.key)),
     ...(l.pictures === null ? [] : picturesParts(scene, state, l.pictures, lang, told?.key)),
     ...(result === undefined || lie === undefined ? [] : [resultPart(result, lie, lang)]),
     ...walkerParts(sheet, walkersOf(scene, state), l.cells, l.thing, lang),
-    ...(l.pieces === null ? [] : piecesParts(scene, state, l.pieces, lang, held, told)),
+    ...(l.pieces === null ? [] : unveiled(piecesParts(scene, state, l.pieces, lang, held, told))),
   ];
 }
 

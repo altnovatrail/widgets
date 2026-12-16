@@ -179,16 +179,41 @@ export function cellAt(laid: { readonly cells: readonly Box[] }, p: Point): numb
 
 /**
  * The hairlines of the box as rectangles a pixel wide, of the look given: the rule above it, and
- * one before each cell that follows another on its line.
+ * one before each cell that follows another on its line, where both are shown. A cell a lesson's
+ * step hides, by `shown` of its index, has no hairline of its own: its room stays empty.
  */
-export function boxHairs(laid: BoxLaid, look: string): Drawn[] {
+export function boxHairs(
+  laid: BoxLaid,
+  look: string,
+  shown: (index: number) => boolean = () => true,
+): Drawn[] {
   const { rule } = laid;
   return [
     rect(look, rule.from, rule.y - 0.5, rule.to - rule.from, 1),
     ...laid.cells.flatMap((cell, i) =>
-      laid.cells[i - 1]?.y === cell.y
+      laid.cells[i - 1]?.y === cell.y && shown(i - 1) && shown(i)
         ? [rect(look, cell.x - 0.5, cell.y + 4, 1, cell.height - 8)]
         : [],
     ),
   ];
+}
+
+/**
+ * Pip's box as the cells a lesson's step shows lay it, by `shown` of each cell's index: its lines
+ * down to the last that holds a cell shown, each with every cell of it — a hidden cell keeps its
+ * room, so no cell shown moves —, and its bottom under them; or null where the step shows no cell,
+ * so the box, its rule and its caption go and take no room. A line of cells hidden whole at the
+ * bottom goes, so the panel grows at its bottom alone once the step shows them.
+ */
+export function shownBox(laid: BoxLaid, shown: (index: number) => boolean): BoxLaid | null {
+  const kept = laid.cells.filter((_, i) => shown(i));
+  if (kept.length === 0) return null;
+  const end = Math.max(...kept.map((cell) => cell.y + cell.height));
+  const cut = laid.box.y + laid.box.height - end;
+  return {
+    ...laid,
+    cells: laid.cells.filter((cell) => cell.y + cell.height <= end),
+    box: { ...laid.box, height: laid.box.height - cut },
+    bottom: laid.bottom - cut,
+  };
 }

@@ -7,7 +7,9 @@
 // its ID beside each group; the things by place, counting what the scene's ways of move may bring a
 // group; the buttons; the options. They follow the scene alone, never the layout, so a part keeps
 // its ID on an iPad and on a phone. The cells past the bar's end, the places things have left and
-// the lines of pairs come with the state and are the panel's alone; no step hides a part of bars.
+// the lines of pairs come with the state and are the panel's alone. A lesson's step may hide an
+// option, by its ID, and every option once each is named; nothing else of the kind hides.
+import { hiddenSection } from "../hidden.js";
 import type { Scene } from "./kind.js";
 import { type Group, maxItems, thingPart } from "./scene.js";
 
@@ -31,6 +33,17 @@ export const cellPart = (n: number): string => String(n);
 export const gapPart = (from: number): string => `${from}-${from + 1}`;
 /** The part of the bar of the whole. */
 export const WHOLE_PART = "whole";
+
+/** The options a lesson's step hides, by their parts: each one named, every one where all are. */
+export const hiddenOptions = (
+  scene: Pick<Scene, "options">,
+  hidden: readonly string[],
+): ReadonlySet<string> =>
+  hiddenSection(
+    null,
+    (scene.options ?? []).map((o) => optionPart(o.id)),
+    hidden,
+  ).members;
 
 /** How many things a group is given, heads included. */
 const givenIn = (group: Group): number =>
@@ -92,10 +105,10 @@ function rowKinds(scene: Scene): string[] {
  * Every part of the scene, in the order the panel reports them: in the mode of parts the groups,
  * their things, the bar, its cells and its gaps, the buttons and the options; in the mode of rows
  * the rows of kinds where the rows are by kind, the groups, which are the rows of groups, their
- * things, the buttons and the options. No step hides any of them: a hidden ID changes nothing, so
- * a module's gate refuses a step whose view names one.
+ * things, the buttons and the options but those the step's hidden parts hide. Any other ID hides
+ * nothing.
  */
-export function parts(scene: Scene, _hidden: readonly string[] = []): Part[] {
+export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const rows = scene.rows !== null;
   const out: Part[] = [];
   if (rows && scene.by === "kind") {
@@ -117,8 +130,10 @@ export function parts(scene: Scene, _hidden: readonly string[] = []): Part[] {
     }
   }
   out.push(...buttonsOf(scene));
+  const gone = hiddenOptions(scene, hidden);
   for (const option of scene.options ?? []) {
-    out.push({ id: optionPart(option.id), of: "option", option: option.id });
+    const id = optionPart(option.id);
+    if (!gone.has(id)) out.push({ id, of: "option", option: option.id });
   }
   return out;
 }

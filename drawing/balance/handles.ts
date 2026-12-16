@@ -7,7 +7,8 @@
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
 import { isRows, placePart } from "../../kinds/balance/parts.js";
-import type { Hand, Handle } from "../../shell/widget.js";
+import { numberPart, optionPart } from "../../kinds/balance/scene.js";
+import type { Arguments, Hand, Handle } from "../../shell/widget.js";
 import { moveHandle, specIn } from "../handles.js";
 import { answerShown, type Showing, type Showings, stepsShown, valuesShown } from "./answer.js";
 
@@ -26,6 +27,40 @@ const rowHidden = (hand: Hand<Scene, State, Move, Showings>): boolean =>
   !isRows(hand.scene) &&
   hand.parts.length > 0 &&
   !hand.parts.includes(placePart(1));
+
+/**
+ * Whether a move names an option or a number of Pip's box the lesson's step hides, which is none of
+ * the widget's parts while it stands: one of the scene the panel laid no part of. Before the panel
+ * lays its parts the rules alone judge the call.
+ */
+function namesHidden(hand: Hand<Scene, State, Move, Showings>, move: Move): boolean {
+  if (hand.parts.length === 0) return false;
+  const { scene } = hand;
+  const hides = (id: string) => !hand.parts.includes(id);
+  const option = (thing: unknown) =>
+    typeof thing === "string" && scene.options.includes(thing) && hides(optionPart(thing));
+  const number = (n: unknown) =>
+    typeof n === "number" && scene.box.includes(n) && hides(numberPart(n));
+  if ("choose" in move) return option(move.choose) || number(move.choose);
+  if ("order" in move) return option(move.order.thing);
+  if ("swap" in move && typeof move.swap !== "string") return number(move.swap.number);
+  if ("suppose" in move && "thing" in move.suppose) return option(move.suppose.thing);
+  return false;
+}
+
+/**
+ * A move of the panel's taps as its handle plays it, refused as `bad-arguments` where it names an
+ * option or a number the lesson's step hides.
+ */
+const tapHandle = (name: string, made: (args: Arguments) => Move): BalanceHandle => ({
+  ...spec(name),
+  run(args, hand) {
+    const move = made(args);
+    if (namesHidden(hand, move)) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play(move);
+    return taken.ok ? { ok: true } : taken;
+  },
+});
 
 /**
  * A showing's handle: what it lays, read off the scene, or why it is refused. While the step hides
@@ -51,13 +86,15 @@ const showing = (name: string, of: (scene: Scene) => Showing | string): BalanceH
 
 /**
  * Puts a thing on a place of the row, as the learner's two taps do; refused as `bad-arguments`
- * while the lesson's step hides the row, whose places are none of the widget's parts.
+ * while the lesson's step hides the row, whose places are none of the widget's parts, or the
+ * thing's option.
  */
 const order: BalanceHandle = {
   ...spec("order"),
   run(args, hand) {
-    if (rowHidden(hand)) return { ok: false, reason: "bad-arguments" };
-    const taken = hand.play({ order: { at: args.at as number, thing: args.thing as string } });
+    const move: Move = { order: { at: args.at as number, thing: args.thing as string } };
+    if (rowHidden(hand) || namesHidden(hand, move)) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play(move);
     return taken.ok ? { ok: true } : taken;
   },
 };
@@ -65,20 +102,20 @@ const order: BalanceHandle = {
 /** The handles of balance beside the shell's, in the order of their file. */
 export const balanceHandles: readonly BalanceHandle[] = [
   // Their schemas hold each argument to its type, and each of two forms to its members.
-  moveHandle(spec("choose"), (args) =>
+  tapHandle("choose", (args) =>
     args.number === undefined
       ? { choose: args.option as string }
       : { choose: args.number as number },
   ),
   order,
-  moveHandle(spec("swap"), (args) => ({
+  tapHandle("swap", (args) => ({
     swap: { shape: args.shape as string, number: args.number as number },
   })),
   moveHandle(spec("take"), (args) => ({
     take: { thing: args.thing as string, row: args.row as number },
   })),
-  moveHandle(
-    spec("suppose"),
+  tapHandle(
+    "suppose",
     (args): Move =>
       args.thing === undefined
         ? {

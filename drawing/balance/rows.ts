@@ -6,9 +6,17 @@
 // level balance, so it is laid as the balances' panel lays one only where the scene lays numbers on
 // its pans or a box. The state changes nothing here: a number is written inside its shape and what
 // is taken off keeps its box, so no item moves under a mark; the beam alone tips, drawn from the
-// state. Nothing here names the DOM.
+// state. A number of the box a lesson's step hides leaves its room empty among those shown, and
+// the box's last lines hidden whole, the whole box with its hairline once every number is, take
+// none, so the panel grows at its bottom alone. Nothing here names the DOM.
 
-import { type RowItem, type Token, type Written, writtenRows } from "../../kinds/balance/parts.js";
+import {
+  hiddenNumbers,
+  type RowItem,
+  type Token,
+  type Written,
+  writtenRows,
+} from "../../kinds/balance/parts.js";
 import { numberPart, type Scene } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import type { Device } from "../cards/picture.js";
@@ -185,9 +193,15 @@ const around = (boxes: readonly Box[]): Box => {
  * The rows and the box laid at a width on a device, from the panel's top. A row too wide for the
  * width shrinks, items and signs alike, but never an item below a target's least side: a row still
  * too wide goes on in further lines under its first, each line led by its sign, and its beam runs
- * under its last line across the room, its pivot at the middle.
+ * under its last line across the room, its pivot at the middle. `hidden` is a lesson's step's
+ * hidden parts, by their IDs: a number of the box hidden is not laid, and no part shown moves.
  */
-export function layRows(scene: Scene, width: number, on: Device): LaidRows {
+export function layRows(
+  scene: Scene,
+  width: number,
+  on: Device,
+  hidden: readonly string[] = [],
+): LaidRows {
   const s = ROW_SIZES[on];
   const written = writtenRows(scene);
   const inner = width - 2 * s.side;
@@ -256,7 +270,8 @@ export function layRows(scene: Scene, width: number, on: Device): LaidRows {
   });
   let bottom = top - s.between;
   const numbers: { id: string; n: number; box: Box }[] = [];
-  if (scene.box.length > 0) {
+  const gone = hiddenNumbers(scene, hidden);
+  if (scene.box.length > gone.size) {
     const hair = bottom + s.section;
     figures.push(rect("hair", s.side, hair, inner, 1));
     const p = s.pill;
@@ -266,6 +281,8 @@ export function layRows(scene: Scene, width: number, on: Device): LaidRows {
       const line = scene.box.slice(start, start + perLine);
       const total = line.length * p.width + (line.length - 1) * p.gap;
       line.forEach((n, j) => {
+        if (gone.has(numberPart(n))) return;
+        bottom = y + p.height;
         const box = {
           x: (width - total) / 2 + j * (p.width + p.gap),
           y,
@@ -280,7 +297,6 @@ export function layRows(scene: Scene, width: number, on: Device): LaidRows {
       });
       y += p.height + p.line;
     }
-    bottom = y - p.line;
   }
   return { sizes: s, scale, rows, numbers, figures, height: bottom + s.bottom };
 }

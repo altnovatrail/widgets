@@ -58,6 +58,22 @@ describe("the targets", () => {
   });
 });
 
+describe("a thing a lesson's step hides", () => {
+  test("is no target, and a tap at its place taps nothing; the others keep theirs", () => {
+    const scene = named("solids-cases");
+    const all = targets(scene, layout(scene, 640, "en"));
+    const l = layout(scene, 640, "en", ["box-a"]);
+    const some = targets(scene, l);
+    expect(some.map((t) => t.id)).toEqual(all.map((t) => t.id).filter((id) => id !== "box-a"));
+    for (const t of some) expect(t).toEqual(target(all, t.id));
+    const a = middle(target(all, "box-a"));
+    expect(tap(scene, l, a, a, null)).toBeUndefined();
+    const none = layout(scene, 640, "en", ["box"]);
+    expect(targets(scene, none).filter((t) => "thing" in t)).toEqual([]);
+    expect(tap(scene, none, a, a, null)).toBeUndefined();
+  });
+});
+
 describe("a tap", () => {
   test("paints a square, puts a cube on a place, chooses a thing", () => {
     const views = at("solids-cases");

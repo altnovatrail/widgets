@@ -2,8 +2,8 @@
 // the schema of handles and leads with the shell's own, its arguments the kind's schema's; choose,
 // fill and suppose play every scene vector as the rules do; show_step and show_answer give the
 // panel what they read off the scene, or are refused; a hint is a highlight of a part the panel
-// lays; and on a task's scene in child mode the shell's handles pass while the kind's, of the class
-// solve, are refused.
+// lays; on a task's scene in child mode the shell's handles pass while the kind's, of the class
+// solve, are refused; and an item of Pip's box a lesson's step hides is refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import type { Move, Scene, State } from "../../kinds/logic/kind.ts";
@@ -18,6 +18,7 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import { logicHandles, spec } from "./handles.ts";
 import { layout, panelParts } from "./layout.ts";
 import { answerShown, type Showing, stepShown } from "./told.ts";
@@ -27,10 +28,11 @@ import { logicWidget } from "./widget.ts";
 type Node = { readonly [keyword: string]: unknown };
 const folder = new URL("../../kinds/logic/vectors/", import.meta.url);
 
-// A panel that lays nothing: its parts are the layout's at the test host's width.
+// A panel that lays nothing: its parts are the layout's at the test host's width, without those
+// the lesson's step hides.
 const stand = () =>
   new Stand<Scene, State, Move, Showing>((view) =>
-    panelParts(view.scene, layout(view.scene, 640), "en"),
+    panelParts(view.scene, layout(view.scene, 640, hiddenOf(view)), "en"),
   );
 
 const widget = () => logicWidget(stand);
@@ -245,5 +247,30 @@ describe("the handles of logic through the shell", () => {
       version: 3,
       state: { pairs: {}, chosen: null, supposed: null },
     });
+  });
+
+  test("refuse a choice or a fill of an item of Pip's box that the lesson's step hides", async () => {
+    const step = async (name: string, hidden: readonly string[]) =>
+      opened({
+        mode: "child",
+        segment: { scenes: { s: scene(name) }, steps: [{ scene: "s", moves: [], hidden }] },
+      });
+    const refused = { outcome: "refused", reason: "bad-arguments" };
+    // The fork's step hides the box: a supposition still plays, and no fill of a member does.
+    const fork = await step("logic-lesson-fork", ["box"]);
+    expect(await fork.call("fill", { at: "1", thing: "mae" }, 0)).toMatchObject(refused);
+    expect(await fork.call("suppose", { pairs: { mae: "2" } }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    const one = await step("logic-lesson-fork", ["box-mae"]);
+    expect(await one.call("fill", { at: "1", thing: "mae" }, 0)).toMatchObject(refused);
+    expect(await one.call("fill", { at: "1", thing: "lio" }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    // A member the box lacks is the rules' to refuse, as with nothing hidden.
+    expect(await one.call("fill", { at: "2", thing: "zed" }, 1)).not.toMatchObject(refused);
+    const riddle = await step("logic-lesson-riddle", ["box-otto"]);
+    expect(await riddle.call("choose", { thing: "otto" }, 0)).toMatchObject(refused);
+    expect(await riddle.call("choose", { thing: "nia" }, 0)).toMatchObject({ outcome: "done" });
   });
 });

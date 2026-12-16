@@ -5,10 +5,13 @@
 // derivation; and the answer of gears; all of the class solve. And the count of the posts
 // or the gaps, of the class show, from the module of show handles. A new operation of the registry
 // comes with its handle here and in the file of handles, once the drawing plays it: until then it
-// stands in `UNDRAWN` of sample.ts.
+// stands in `UNDRAWN` of sample.ts. A tap's handle that names a place, a thing of Pip's box or a
+// way of the panel a lesson's step hides is refused, as no tap reaches it.
 import type { Json } from "../../cores/kind.js";
+import { type Way, wayPart } from "../../kinds/line/gears.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { isPlace } from "../../kinds/line/line.js";
+import { boxPart, parts } from "../../kinds/line/parts.js";
 import { moveHandle, solverHandle } from "../handles.js";
 import type { Shown } from "../solver.js";
 import { gearsGoal } from "./chain.js";
@@ -21,20 +24,33 @@ const move = (name: string, made: (args: { readonly [name: string]: Json }) => M
 const showing = (name: string, shown: Shown): LineHandle => solverHandle(spec(name), shown);
 
 /**
+ * Whether a part, by its ID, is one the lesson's step hides, which is none of the widget's parts
+ * while it stands: a part of the scene the drawing laid none of. Before the drawing lays its parts,
+ * and for an ID of no part, the rules alone judge the call.
+ */
+const hides = (hand: Parameters<LineHandle["run"]>[1], id: string): boolean =>
+  hand.parts.length > 0 &&
+  !hand.parts.includes(id) &&
+  parts(hand.scene).some((part) => part.id === id);
+
+/** The part of a thing of the box an argument names, or none where it names no thing. */
+const thingOf = (thing: Json | undefined): string =>
+  typeof thing === "string" ? boxPart(thing) : "";
+
+/**
  * Puts a thing of the box on a place, as the learner's two taps do; refused as `bad-arguments` on a
- * place the step hides, which is none of the widget's parts while it stands.
+ * place or a thing the step hides.
  */
 const fill: LineHandle = {
   ...spec("fill"),
   run(args, hand) {
     const at = args.at;
-    // Parts not laid yet, or a scene that plays no fill, leave the move to the kind's own refusals.
+    // A scene that plays no fill leaves the move to the kind's own refusals.
     const fills = hand.scene.operations.some(({ op }) => op.name === "fill");
     if (
       fills &&
-      hand.parts.length > 0 &&
-      isPlace(hand.scene.line, at) &&
-      !hand.parts.includes(String(at))
+      ((isPlace(hand.scene.line, at) && hides(hand, String(at))) ||
+        hides(hand, thingOf(args.thing)))
     ) {
       return { ok: false, reason: "bad-arguments" };
     }
@@ -42,6 +58,24 @@ const fill: LineHandle = {
     return taken.ok ? { ok: true } : taken;
   },
 };
+
+/**
+ * A move of a tap as its handle plays it, refused as `bad-arguments` where it names a part the
+ * lesson's step hides, by `named`: a thing of the box chosen or joining a queue, a way of the panel
+ * marked on a gear. A lesson's own moves on it still play.
+ */
+const tapped = (
+  name: string,
+  made: (args: { readonly [name: string]: Json }) => Move,
+  named: (args: { readonly [name: string]: Json }) => string,
+): LineHandle => ({
+  ...spec(name),
+  run(args, hand) {
+    if (hides(hand, named(args))) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play(made(args));
+    return taken.ok ? { ok: true } : taken;
+  },
+});
 
 /** Outlines each copy of the part the row repeats; refused where the row repeats none. */
 const showPeriod: LineHandle = {
@@ -100,10 +134,23 @@ export const lineHandles: readonly LineHandle[] = [
   move("cut", (args) => ({ cut: args })),
   move("jump", (args) => ({ jump: args.direction as Json })),
   fill,
-  move("choose", (args) => ({ choose: args.thing as Json })),
+  tapped(
+    "choose",
+    (args) => ({ choose: args.thing as Json }),
+    (args) => thingOf(args.thing),
+  ),
   move("suppose", (args) => ({ suppose: args })),
-  move("change", (args) => ({ change: args })),
-  move("turn", (args) => ({ turn: args })),
+  tapped(
+    "change",
+    (args) => ({ change: args }),
+    (args) => thingOf(args.joins),
+  ),
+  // Its schema holds the way to one of the three.
+  tapped(
+    "turn",
+    (args) => ({ turn: args }),
+    (args) => wayPart(args.way as Way),
+  ),
   showing("show_best_path", "best_path"),
   showing("show_outcomes", "outcomes"),
   showing("show_distance", "distance"),

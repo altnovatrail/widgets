@@ -5,9 +5,12 @@
 // A picture and a building whose ID is one letter have the letter upper-cased in their cell's top
 // left corner, as the answers and Pip name them, and are drawn clear of it, smaller where they
 // would reach it. The cells are the brief's: up to three things at the larger size, four or more
-// at the smaller, number cards lower; narrower where the line would pass the panel. Nothing here
-// names the DOM.
+// at the smaller, number cards lower; narrower where the line would pass the panel. A thing a
+// lesson's step hides is not laid and its cell stays empty, with no hairline of its own, so no
+// thing shown moves; the box hidden whole, or every thing of it, is not laid and takes no room.
+// Nothing here names the DOM.
 
+import { boxHidden } from "../../kinds/solids/parts.js";
 import type { Scene, Thing } from "../../kinds/solids/scene.js";
 import { boxPart } from "../../kinds/solids/scene.js";
 import { LEADING, reckon, wrap } from "../cards/picture.js";
@@ -233,7 +236,8 @@ function building(
 
 /**
  * Pip's box laid at a width from a top: a hairline across the panel, then its cells in one centred
- * line, each as the brief's cell or narrower where the line would pass the width.
+ * line, each as the brief's cell or narrower where the line would pass the width. A thing the
+ * step's hidden parts name keeps its cell empty; none where the box or every thing is hidden.
  */
 export function layBox(
   scene: Scene,
@@ -241,29 +245,35 @@ export function layBox(
   top: number,
   s: Sizes,
   lang: Language,
+  hidden: readonly string[] = [],
 ): LaidBox | null {
   const n = scene.box.length;
-  if (n === 0) return null;
+  const off = boxHidden(scene, hidden);
+  if (n === 0 || off.whole) return null;
+  const shown = (i: number) => !off.members.has(boxPart(scene.box[i]?.id ?? ""));
   const cell = cellOf(scene.box, s);
   const cellWidth = Math.min(cell.width, (width - (n - 1) * HAIR) / n);
   const total = n * cellWidth + (n - 1) * HAIR;
   const x0 = (width - total) / 2;
   const y = top + HAIR + s.boxGap;
   const figures: Drawn[] = [rect("hair", 0, top, width, HAIR)];
-  const things = scene.box.map((thing, i): LaidThing => {
+  const things = scene.box.flatMap((thing, i): LaidThing[] => {
     const box = { x: x0 + i * (cellWidth + HAIR), y, width: cellWidth, height: cell.height };
-    if (i > 0) {
+    if (i > 0 && shown(i - 1) && shown(i)) {
       figures.push(rect("hair", box.x - HAIR, y + HAIR_INSET, HAIR, cell.height - 2 * HAIR_INSET));
     }
+    if (!shown(i)) return [];
     const drawn = thingIn(scene, thing, box, s, lang);
-    return {
-      id: boxPart(thing.id),
-      thing: thing.id,
-      label: drawn.label,
-      box,
-      figures: drawn.figures,
-      letter: drawn.letter,
-    };
+    return [
+      {
+        id: boxPart(thing.id),
+        thing: thing.id,
+        label: drawn.label,
+        box,
+        figures: drawn.figures,
+        letter: drawn.letter,
+      },
+    ];
   });
   return {
     id: "box",

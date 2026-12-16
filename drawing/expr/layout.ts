@@ -5,8 +5,9 @@
 // left, laid where the scene turns it; under them, past a hairline, Pip's box, its cards in cells
 // split by hairlines, laid as line's box is, its numbers on a line and its operations on a line of
 // their own under them. A turned box or a card that a lesson's step hides is not laid, its room
-// kept, and a line of cards it leaves empty at the box's bottom goes, so no part shown moves and the
-// panel grows at its bottom alone once the step shows them. The state changes nothing here, so no
+// kept and no hairline of its own drawn, and a line of cards it leaves empty at the box's bottom
+// goes, and the box whole, its rule and caption with it, where the step hides it or every card of
+// it, so no part shown moves and the panel grows at its bottom alone once the step shows them. The state changes nothing here, so no
 // tap moves a part and a mark keeps its place; what a state writes on the places is showing.ts's.
 // Nothing here names the DOM.
 
@@ -18,11 +19,11 @@ import {
   tilePart,
   turnedPart,
 } from "../../kinds/expr/chain.js";
-import { boxCards } from "../../kinds/expr/parts.js";
+import { boxCards, hiddenBox } from "../../kinds/expr/parts.js";
 import type { ChainScene, Scene } from "../../kinds/expr/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
-import { type BoxLaid, boxHairs, boxLayout } from "../line/box.js";
+import { type BoxLaid, boxHairs, boxLayout, shownBox } from "../line/box.js";
 import { bar, type Drawn, path, rect, words } from "../line/shapes.js";
 import {
   boxLabel,
@@ -112,7 +113,7 @@ export interface Layout {
   readonly room: readonly LaidPlace[];
   /**
    * Pip's box laid as line's is, and its cards but those the lesson's step hides; none where the
-   * scene has no box.
+   * scene has no box, or where the step hides it or every card of it.
    */
   readonly box: BoxLaid | null;
   readonly cards: readonly LaidCard[];
@@ -266,27 +267,28 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     if (op !== null) given(box, opWritten(op));
   });
   let bottom = turnTop + c.tile;
-  let box: BoxLaid | null = null;
+  const all = boxCards(scene.box);
+  const gone = hiddenBox(scene.box, hidden);
+  const shown = (i: number) => !gone.members.has(cardPart(all[i] as Card));
+  const laid =
+    all.length === 0
+      ? null
+      : boxLayout(all.length, width, bottom, undefined, false, [
+          all.filter((card) => typeof card === "number").length,
+        ]);
+  const box = laid === null ? null : shownBox(laid, shown);
   const cards: LaidCard[] = [];
-  if (scene.box.length > 0) {
-    const all = boxCards(scene.box);
-    const numbers = all.filter((card) => typeof card === "number").length;
-    const laid = boxLayout(all.length, width, bottom, undefined, false, [numbers]);
-    // The hairlines go under the cards' words, once the cards shown tell which lines stay.
-    const hairs = figures.length;
+  if (box === null) bottom += s.bottom;
+  else {
+    figures.push(...boxHairs(box, "hair", shown));
     all.forEach((card, i) => {
-      const id = cardPart(card);
-      if (named.has(id)) return;
-      const cell = laid.cells[i] as Box;
-      cards.push({ id, card, box: cell });
+      const cell = box.cells[i];
+      if (cell === undefined || !shown(i)) return;
+      cards.push({ id: cardPart(card), card, box: cell });
       const text = typeof card === "number" ? String(card) : opWritten(Number(card));
       figures.push(words("card", cell.x + cell.width / 2, cell.y + cell.height / 2, s.card, text));
     });
-    box = shownBox(laid, cards);
-    figures.splice(hairs, 0, ...boxHairs(box, "hair"));
     bottom = box.bottom;
-  } else {
-    bottom += s.bottom;
   }
   return {
     device: on,
@@ -300,23 +302,6 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     box,
     cards,
     figures,
-  };
-}
-
-/**
- * Pip's box as its cards shown lay it: its lines down to the last that holds one, the first at
- * least where every card is hidden, each with every cell of it, a hidden card's left empty between
- * its hairlines, and its bottom under them.
- */
-function shownBox(laid: BoxLaid, cards: readonly LaidCard[]): BoxLaid {
-  const first = laid.cells[0] as Box;
-  const end = Math.max(first.y + first.height, ...cards.map((c) => c.box.y + c.box.height));
-  const cut = laid.box.y + laid.box.height - end;
-  return {
-    ...laid,
-    cells: laid.cells.filter((cell) => cell.y + cell.height <= end),
-    box: { ...laid.box, height: laid.box.height - cut },
-    bottom: laid.bottom - cut,
   };
 }
 

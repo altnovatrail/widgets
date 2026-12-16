@@ -4,13 +4,14 @@
 // a side and dots supposed on a flat face, which a lesson's fork plays by its options and no tap
 // makes; and the solver's showings read off the scene: the answer, what makes a view, the cubes
 // hidden and every cube counted. The kind has no handle of the class show of its own: the shell's
-// highlight shows a part.
+// highlight shows a part. A tap's handle that names a thing of Pip's box a lesson's step hides, or
+// writes the number of a card it hides, is refused, as no tap reaches it.
 
 import type { Move, Scene, State } from "../../kinds/solids/kind.js";
-import type { Side } from "../../kinds/solids/scene.js";
+import { boxPart, type Side } from "../../kinds/solids/scene.js";
 import file from "../../kinds/solids/solids.handles.json" with { type: "json" };
 import type { From } from "../../kinds/solids/views.js";
-import type { Arguments, Handle } from "../../shell/widget.js";
+import type { Arguments, Hand, Handle } from "../../shell/widget.js";
 import { moveHandle, sceneHandle, specIn } from "../handles.js";
 import { answerShown, makersShown, type Showing, type Showings } from "./answer.js";
 import { countShown, hiddenShown } from "./counting.js";
@@ -31,15 +32,50 @@ const showing = (
 ): SolidsHandle =>
   sceneHandle(spec(name), (scene, args, state) => of(scene, args, state.eye ?? "front"));
 
+/**
+ * Whether a thing of Pip's box, by its ID, is one the lesson's step hides, which is none of the
+ * widget's parts while it stands: a thing of the scene's box the panel laid no part of. Before the
+ * panel lays its parts, and for anything else, the rules alone judge the call.
+ */
+function hiddenThing(hand: Hand<Scene, State, Move, Showings>, thing: string): boolean {
+  return (
+    hand.parts.length > 0 &&
+    hand.scene.box.some((t) => t.id === thing) &&
+    !hand.parts.includes(boxPart(thing))
+  );
+}
+
+/**
+ * A move of the panel's taps on Pip's box as its handle plays it, refused as `bad-arguments` where
+ * it names a thing the lesson's step hides.
+ */
+const tapHandle = (
+  name: string,
+  made: (args: Arguments) => { thing: string; move: Move },
+): SolidsHandle => ({
+  ...spec(name),
+  run(args, hand) {
+    const { thing, move } = made(args);
+    if (hiddenThing(hand, thing)) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play(move);
+    return taken.ok ? { ok: true } : taken;
+  },
+});
+
 /** The handles of solids beside the shell's, in the order of their file. */
 export const solidsHandles: readonly SolidsHandle[] = [
   // Their schemas hold each argument to its type: a square's part, a thing's ID, a side, a
   // tower's part, a number, a face's ID.
   moveHandle(spec("paint"), (args) => ({ paint: args.at as string })),
-  moveHandle(spec("choose"), (args) => ({ choose: args.thing as string })),
+  tapHandle("choose", (args) => ({
+    thing: args.thing as string,
+    move: { choose: args.thing as string },
+  })),
   moveHandle(spec("look"), (args) => ({ look: args.from as Side })),
-  moveHandle(spec("fill"), (args) => ({
-    fill: { at: args.at as string, number: args.number as number },
+  // A card's ID is its number in figures.
+  tapHandle("fill", (args) => ({
+    thing: String(args.number),
+    move: { fill: { at: args.at as string, number: args.number as number } },
   })),
   moveHandle(spec("add"), (args) => ({ add: args.tower as string })),
   moveHandle(spec("suppose"), (args) => ({

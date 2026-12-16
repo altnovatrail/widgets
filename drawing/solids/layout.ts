@@ -274,8 +274,17 @@ function inLines(figures: readonly Figure[], width: number, top: number, p: Pane
   return lines.length === 0 ? top : y - p.gap;
 }
 
-/** The panel laid for the scene at a width, its words in the interface language. */
-export function layout(scene: Scene, width: number, lang: Language): Layout {
+/**
+ * The panel laid for the scene at a width, its words in the interface language, with Pip's box or
+ * its things that a lesson's step hides, by their parts, left out: where the box goes whole the
+ * panel ends above it.
+ */
+export function layout(
+  scene: Scene,
+  width: number,
+  lang: Language,
+  hidden: readonly string[] = [],
+): Layout {
   const on = device(width);
   const s = SIZES[on];
   const p = PANEL[on];
@@ -336,7 +345,7 @@ export function layout(scene: Scene, width: number, lang: Language): Layout {
     const laid = layDice(scene, { painted: {}, chosen: null, eye: null }, s, width, dice, lang);
     bottom = laid.box.y + laid.box.height;
   }
-  const box = layBox(scene, width, bottom + p.row, s, lang);
+  const box = layBox(scene, width, bottom + p.row, s, lang, hidden);
   return {
     device: on,
     width,

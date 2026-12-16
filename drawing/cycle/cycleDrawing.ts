@@ -90,10 +90,11 @@ export class CycleDrawing extends ShowingPanelDrawing<
     super(doc, surface, "cycle", joined);
   }
 
-  protected laidOut(scene: Scene, width: number): PanelLayout {
+  // A clock to choose a lesson's step hides keeps its room.
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): PanelLayout {
     if (onWheel(scene)) return wheelLayout(scene, width);
     if (onPage(scene)) return pageLayout(scene, width);
-    return onDial(scene) ? layout(scene, width) : unlaid(width);
+    return onDial(scene) ? layout(scene, width, hidden) : unlaid(width);
   }
 
   protected shown(view: Seen, l: PanelLayout): readonly StagePart[] {

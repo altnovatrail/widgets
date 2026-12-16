@@ -8,7 +8,14 @@
 // dates: each date by its number, "12", a page's headings, "head-mon", and rows of weeks,
 // "week-2", the peg where the page gives a start, and the buttons. They follow the scene alone,
 // never the layout, so a part keeps its ID on an iPad and on a phone. The cells of a wheel's strip
-// of the days counted come with the state and are the panel's alone; a step hides no part of cycle.
+// of the days counted come with the state and are the panel's alone.
+//
+// A lesson's step may hide a clock to choose of a dial by its ID — the options a tap chooses
+// among —, so that a later step shows them on the same scene with every other part where it stood:
+// a hidden clock keeps its room among the clocks shown, and a line of clocks hidden whole at the
+// panel's bottom takes none. Nothing else of cycle hides: a clock that turns or only shows, the
+// days, the dates and the buttons stay whatever a step names.
+import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { type Button, buttonPart, clockPart, gapPart, handPart, hourPart } from "./dial.js";
 import { type DialScene, onPage, onWheel, type Scene } from "./kind.js";
 import { datePart, headPart, weekPart, weeksOf } from "./page.js";
@@ -107,13 +114,25 @@ function pageParts(scene: PageScene): Part[] {
 }
 
 /**
- * Every part of the scene, in the order the panel reports them: on a dial clock by clock in the
- * order of the rows, top down, each from the left; on a wheel the days, the gaps, the sheets, the
- * peg and the buttons; on a page or a strip the dates, the headings, the rows of weeks, the peg
- * and the buttons. No step hides any of them, whatever it names.
+ * What a step's hidden parts hide of a dial's clocks to choose, by their IDs: each clock to choose
+ * named, every one where each is. A clock that is no clock to choose never hides.
  */
-export function parts(scene: Scene, _hidden: readonly string[] = []): Part[] {
+export const hiddenClocks = (scene: DialScene, hidden: readonly string[]): HiddenSection =>
+  hiddenSection(null, (scene.among ?? []).map(clockPart), hidden);
+
+/**
+ * Every part of the scene, in the order the panel reports them: on a dial clock by clock in the
+ * order of the rows, top down, each from the left, but a clock to choose the step's hidden parts
+ * name; on a wheel the days, the gaps, the sheets, the peg and the buttons; on a page or a strip
+ * the dates, the headings, the rows of weeks, the peg and the buttons. Any other name hides
+ * nothing.
+ */
+export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   if (onWheel(scene)) return wheelParts(scene);
   if (onPage(scene)) return pageParts(scene);
-  return scene.dial.rows.flat().flatMap((clock) => clockParts(scene, clock));
+  const gone = hiddenClocks(scene, hidden).members;
+  return scene.dial.rows
+    .flat()
+    .filter((clock) => !gone.has(clockPart(clock)))
+    .flatMap((clock) => clockParts(scene, clock));
 }

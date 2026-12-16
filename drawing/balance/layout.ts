@@ -5,9 +5,19 @@
 // thing's by its picture and its word, a word's by its words; and under the options the row of the
 // chain, its places with a ">" between each two. A scene of rows of shapes and numbers is laid by
 // rows.ts in their place. The state changes nothing here, so no tap moves a part and a mark keeps
-// its place; no part has a frame of its own. Nothing here names the DOM.
+// its place; no part has a frame of its own. What a lesson's step hides moves no part shown either:
+// an option hidden leaves its room empty, and what is hidden at the bottom with nothing shown under
+// it — the row, the last lines of options, every option and the row — takes none, so the panel
+// grows at its bottom alone. Nothing here names the DOM.
 
-import { gapPart, isRows, panThings, placePart, rowHidden } from "../../kinds/balance/parts.js";
+import {
+  gapPart,
+  hiddenOptions,
+  isRows,
+  panThings,
+  placePart,
+  rowHidden,
+} from "../../kinds/balance/parts.js";
 import type { Balance, Item, Scene, Word } from "../../kinds/balance/scene.js";
 import { optionPart, words as wordIds } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
@@ -443,8 +453,21 @@ function pill(scene: Scene, option: string, s: Sizes, inner: number, lang: Langu
   return { option, width, height, look, lines };
 }
 
-/** The options as pills in centred lines, the things' first, the words' from a line of their own. */
-function layOptions(scene: Scene, s: Sizes, width: number, top: number, lang: Language) {
+/**
+ * The options as pills in centred lines, the things' first, the words' from a line of their own.
+ * An option in `gone` is not laid, its room left empty; its bottom is that of the last line with
+ * an option laid, or of every line where `kept`, as something shown lies under them, or null where
+ * none is laid and nothing is kept.
+ */
+function layOptions(
+  scene: Scene,
+  s: Sizes,
+  width: number,
+  top: number,
+  lang: Language,
+  gone: ReadonlySet<string>,
+  kept: boolean,
+) {
   const o = s.option;
   const inner = width - 2 * s.side;
   const pills = scene.options.map((option) => pill(scene, option, s, inner, lang));
@@ -463,6 +486,7 @@ function layOptions(scene: Scene, s: Sizes, width: number, top: number, lang: La
   const laid: LaidOption[] = [];
   const figures: Drawn[] = [];
   let y = top;
+  let bottom: number | null = null;
   for (const line of lines) {
     const total = line.reduce((sum, p) => sum + p.width, 0) + (line.length - 1) * o.gap;
     const height = Math.max(...line.map((p) => p.height));
@@ -470,6 +494,11 @@ function layOptions(scene: Scene, s: Sizes, width: number, top: number, lang: La
     for (const p of line) {
       const box = { x, y: y + (height - p.height) / 2, width: p.width, height: p.height };
       const id = optionPart(p.option);
+      if (gone.has(id)) {
+        x += p.width + o.gap;
+        continue;
+      }
+      bottom = y + height;
       const middle = box.y + box.height / 2;
       const pictured = p.look !== null && p.lines.length > 0;
       const picture: Placed | null =
@@ -503,7 +532,7 @@ function layOptions(scene: Scene, s: Sizes, width: number, top: number, lang: La
     }
     y += height + o.line;
   }
-  return { options: laid, figures, bottom: y - o.line };
+  return { options: laid, figures, bottom: kept ? y - o.line : bottom };
 }
 
 /** The row of the chain, its places centred, a ">" in each gap. */
@@ -533,9 +562,11 @@ function layRow(places: number, s: Sizes, width: number, top: number) {
 }
 
 /**
- * The panel laid for the scene at a width, its words in the interface language. A row of the chain
- * that a lesson's step hides keeps its room, so the panel is as high and every part above it lies
- * where it does with the row shown.
+ * The panel laid for the scene at a width, its words in the interface language. `hidden` is a
+ * lesson's step's hidden parts, by their IDs, as `parts` of the kind reads them: every part shown
+ * lies where it lies with nothing hidden. A row of the chain the step hides takes no room, nor do
+ * options hidden with no row shown under them; under a row shown they keep theirs, the hairline
+ * above them too, so the row lies where it does with every option shown.
  */
 export function layout(
   scene: Scene,
@@ -545,7 +576,7 @@ export function layout(
 ): Layout {
   const on = device(width);
   if (isRows(scene)) {
-    const rows = layRows(scene, width, on);
+    const rows = layRows(scene, width, on, hidden);
     return {
       device: on,
       width,
@@ -563,22 +594,25 @@ export function layout(
   const figures: Drawn[] = balances.flatMap((b) => b.figures);
   let bottom = Math.max(...balances.map((b) => b.box.y + b.box.height));
   let options: LaidOption[] = [];
+  const rowShown = scene.places > 0 && !rowHidden(scene, hidden);
   if (scene.options.length > 0) {
     const hair = bottom + s.section;
-    figures.push(rect("hair", s.side, hair, width - 2 * s.side, 1));
-    const laid = layOptions(scene, s, width, hair + 1 + s.section, lang);
-    figures.push(...laid.figures);
-    options = laid.options;
-    bottom = laid.bottom;
+    const gone = hiddenOptions(scene, hidden);
+    const laid = layOptions(scene, s, width, hair + 1 + s.section, lang, gone, rowShown);
+    if (laid.bottom !== null) {
+      // Options hidden whole over the row shown keep their room with no hairline of their own.
+      if (laid.options.length > 0) figures.push(rect("hair", s.side, hair, width - 2 * s.side, 1));
+      figures.push(...laid.figures);
+      options = laid.options;
+      bottom = laid.bottom;
+    }
   }
   let row: LaidRow | null = null;
-  if (scene.places > 0) {
+  if (rowShown) {
     const laid = layRow(scene.places, s, width, bottom + s.section);
     bottom = laid.row.box.y + laid.row.box.height;
-    if (!rowHidden(scene, hidden)) {
-      figures.push(...laid.figures);
-      row = laid.row;
-    }
+    figures.push(...laid.figures);
+    row = laid.row;
   }
   return {
     device: on,

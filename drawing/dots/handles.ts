@@ -8,11 +8,14 @@
 // solver's best path at the state now. No handle shows a state's distance or a move's outcome: the
 // solver keeps copies in the count's order alone, so a distance would read a figure kept out of
 // that order as a step back. The kind has no handle of the class show of its own: the shell's
-// highlight shows a part.
+// highlight shows a part. A thing of Pip's box that a lesson's step hides is refused as
+// `bad-arguments`, as the panel lays no tap on it.
 
 import type { Copy } from "../../kinds/dots/copies.js";
 import file from "../../kinds/dots/dots.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/dots/kind.js";
+import { boxThings } from "../../kinds/dots/parts.js";
+import { boxPart } from "../../kinds/dots/scene.js";
 import type { Handle } from "../../shell/widget.js";
 import { moveHandle, type SceneShowings, sceneHandle, specIn } from "../handles.js";
 import { figuresShown, type Showing } from "./shown.js";
@@ -23,6 +26,26 @@ export type DotsHandle = Handle<Scene, State, Move, SceneShowings<Showing>>;
 
 /** The handle of a name, as the file of dots' handles lists it. */
 export const spec = specIn("dots", file);
+
+/**
+ * Chooses a thing of Pip's box as the learner's tap does; refused as `bad-arguments` on a thing
+ * the lesson's step hides, which is none of the widget's parts while it stands. Before the panel
+ * lays its parts the rules alone judge the call.
+ */
+const choose: DotsHandle = {
+  ...spec("choose"),
+  run(args, hand) {
+    // Its schema holds the argument to a number or a sum's ID.
+    const thing = args.thing as number | string;
+    const hidden =
+      hand.parts.length > 0 &&
+      boxThings(hand.scene).includes(thing) &&
+      !hand.parts.includes(boxPart(thing));
+    if (hidden) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play({ choose: thing });
+    return taken.ok ? { ok: true } : taken;
+  },
+};
 
 /** The handles of dots beside the shell's, in the order of their file. */
 export const dotsHandles: readonly DotsHandle[] = [
@@ -35,7 +58,7 @@ export const dotsHandles: readonly DotsHandle[] = [
   moveHandle(spec("move"), (args) => ({
     move: { from: args.from as string, to: args.to as string },
   })),
-  moveHandle(spec("choose"), (args) => ({ choose: args.thing as number | string })),
+  choose,
   sceneHandle(spec("show_figures"), (scene: Scene, args) => figuresShown(scene, args.size)),
   sceneHandle(spec("show_shared"), (scene: Scene, _args, state: State) =>
     sharedShown(scene, state),

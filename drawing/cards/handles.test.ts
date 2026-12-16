@@ -385,6 +385,41 @@ describe("the handles of cards through the shell", () => {
     expect(await hiding.call("try", { card: "B" }, 0)).toMatchObject({ outcome: "done" });
   });
 
+  test("on a step that hides Pip's box, or a tile of it, refuse a move that names a tile hidden", async () => {
+    const dominoes = scene("lesson-dominoes-key.json");
+    const hiding = async (hidden: readonly string[]) =>
+      opened({
+        mode: "child",
+        segment: { scenes: { dominoes }, steps: [{ scene: "dominoes", moves: [], hidden }] },
+      });
+    const whole = await hiding(["pip"]);
+    const ids = whole
+      .stand()
+      .parts()
+      .map((part) => part.id);
+    expect(ids.filter((id) => ["pip", "A", "B", "C", "D", "E"].includes(id))).toEqual([]);
+    for (const [name, args] of [
+      ["place", { at: "gap", card: "C" }],
+      ["choose", { part: "A" }],
+      ["count", { part: "E" }],
+    ] as const) {
+      expect(await whole.call(name, args, 0), `${name} ${JSON.stringify(args)}`).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
+    // A gap shown still turns by the rules; a tile shown beside a hidden one still lies in the gap.
+    expect(await whole.call("turn", { at: "gap" }, 0)).toMatchObject({ reason: "not-laid" });
+    const one = await hiding(["C"]);
+    expect(await one.call("place", { at: "gap", card: "C" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await one.call("place", { at: "gap", card: "D" }, 0)).toMatchObject({
+      outcome: "done",
+    });
+  });
+
   test("show the answer of tiles: the tile that fills the gap laid the right way round, the dots of a hidden half", async () => {
     const widget = await opened({ scene: scene("lesson-dominoes-key.json") });
     expect(await widget.call("show_answer", {}, 0)).toMatchObject({ outcome: "done", version: 0 });

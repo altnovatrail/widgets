@@ -55,6 +55,9 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
 const scene = (name: string): Json =>
   (JSON.parse(readFileSync(new URL(`${name}.json`, folder), "utf8")) as { scene: Json }).scene;
 
+const sceneNumbers = (name: string): string[] =>
+  ((scene(name) as { box: number[] }).box ?? []).map((n) => `number-${n}`);
+
 fileOfHandles("balance", file, new Handles(balanceWidget(stand)).list(), balanceHandles, { spec });
 
 describe("the arguments of the handles of balance", () => {
@@ -294,6 +297,41 @@ describe("the handles of balance through the shell", () => {
       options: ["option-robot"],
       row: [],
     });
+  });
+
+  test("on a step that hides options or numbers of the box, refuse a call that names one", async () => {
+    const step = (name: string, hidden: readonly string[]) => ({
+      mode: "child",
+      segment: { scenes: { s: scene(name) }, steps: [{ scene: "s", moves: [], hidden }] },
+    });
+    const refusal = { outcome: "refused", reason: "bad-arguments" };
+    const own = await opened(step("balance-lesson-riddle", ["option-bus", "option-same"]));
+    expect(await own.call("choose", { option: "bus" }, 0)).toMatchObject(refusal);
+    expect(await own.call("choose", { option: "same" }, 0)).toMatchObject(refusal);
+    expect(await own.call("choose", { option: "kite" }, 0)).toMatchObject({ outcome: "done" });
+    const fork = await opened(step("balance-lesson-fork", ["option-car"]));
+    expect(await fork.call("suppose", { thing: "car" }, 0)).toMatchObject(refusal);
+    expect(await fork.call("suppose", { thing: "tractor" }, 0)).toMatchObject({ outcome: "done" });
+    const chain = await opened(step("balance-lesson-key", ["option-drum"]));
+    expect(await chain.call("order", { at: 1, thing: "drum" }, 0)).toMatchObject(refusal);
+    expect(await chain.call("order", { at: 1, thing: "bell" }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    const sums = await opened(step("shape-sums-lesson-key", ["number-7"]));
+    expect(await sums.call("swap", { shape: "circle", number: 7 }, 0)).toMatchObject(refusal);
+    expect(await sums.call("swap", { shape: "circle", number: 4 }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    const guess = await opened(
+      step("shape-sums-lesson-key", sceneNumbers("shape-sums-lesson-key")),
+    );
+    expect(
+      guess
+        .stand()
+        .parts()
+        .some((p) => p.id.startsWith("number-")),
+    ).toBe(false);
+    expect(await guess.call("swap", { shape: "circle", number: 3 }, 0)).toMatchObject(refusal);
   });
 
   test("play, show and take back in a lesson's segment in child mode", async () => {

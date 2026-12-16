@@ -1,13 +1,13 @@
 // What a touch and the keys mean on the panel: a tap begun and ended on one card or option a tap
 // acts on — the choice of it, or the count an option names —, the cursor's steps along what a tap
-// acts on, and Enter or Space at the cursor.
+// acts on, and Enter or Space at the cursor; a tile of Pip's box a lesson's step hides takes none.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { cards } from "../../kinds/cards/index.ts";
 import type { Scene, State } from "../../kinds/cards/kind.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
-import { type Acted, act, tapOn, targets } from "./gesture.ts";
+import { type Acted, act, aimed, tapOn, targets } from "./gesture.ts";
 import { layout, partBoxes } from "./layout.ts";
 
 const scene = (file: string, more: object = {}): Scene => {
@@ -142,5 +142,17 @@ describe("a tap on tiles", () => {
       gap: "gap",
     });
     expect(keyAct(dominoes, undefined, 9)).toBeUndefined();
+  });
+
+  test("takes no tap or cursor on a tile of Pip's box a step hides, the box whole or the tile", () => {
+    const all = layout(dominoes, PAGE_WIDTH);
+    const at = centre(partBoxes(all).get("C"));
+    expect(tapOn(dominoes, all, at, at)).toBe("C");
+    const whole = layout(dominoes, PAGE_WIDTH, ["pip"]);
+    expect(tapOn(dominoes, whole, at, at)).toBeUndefined();
+    expect(aimed(dominoes, whole).map((a) => a.id)).toEqual(["gap"]);
+    const one = layout(dominoes, PAGE_WIDTH, ["C"]);
+    expect(tapOn(dominoes, one, at, at)).toBeUndefined();
+    expect(aimed(dominoes, one).map((a) => a.id)).toEqual(["gap", "A", "B", "D", "E"]);
   });
 });

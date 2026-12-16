@@ -42,8 +42,9 @@ export class BoxesDrawing extends ShowingPanelDrawing<
     return undoes(scene);
   }
 
-  protected laidOut(scene: Scene, width: number): Layout {
-    return layout(scene, width);
+  // The options a lesson's step hides are not laid.
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
+    return layout(scene, width, hidden);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {

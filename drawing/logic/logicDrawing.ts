@@ -45,8 +45,9 @@ export class LogicDrawing
     return [this.#line];
   }
 
-  protected laidOut(scene: Scene, width: number): Layout {
-    return layout(scene, width);
+  // A lesson's step may hide Pip's box or its items.
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
+    return layout(scene, width, hidden);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -97,6 +98,7 @@ export class LogicDrawing
 
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
     const w = said(this.lang);
+    const caption = captionOf(l);
     const scene = view.scene;
     const held = heldOf(scene, view.state);
     const told = toldLaid(scene, held, l, this.showing(view), this.lang);
@@ -114,7 +116,7 @@ export class LogicDrawing
         ...l.figures.map((drawn) => this.figure(drawn)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         ...l.written.map((written) => this.#written(written)),
-        this.caption("caption", captionOf(l), w.pip),
+        ...(caption === null ? [] : [this.caption("caption", caption, w.pip)]),
         ...over.figures.map((drawn) => this.figure(drawn)),
         ...over.stamps.map((stamp) => this.stamp(stamp)),
         ...over.written.map((written) => this.#written(written)),

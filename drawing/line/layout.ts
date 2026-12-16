@@ -8,14 +8,16 @@
 // along the line from one place to another, and the outline round a run of places; a jumper's hop;
 // and the camera's framing of parts, with its scale between the stage and the screen. A row whose end
 // a lesson's step hides is laid whole and shows its first places alone, so no place moves when the
-// next step shows the rest. Nothing here names the DOM.
+// next step shows the rest; a thing of Pip's box or a way of the panel it hides leaves its cell
+// empty, and the box or the panel hidden whole, or a line of the box at its bottom, takes no room,
+// so the stage grows at its bottom alone. Nothing here names the DOM.
 import type { Line } from "../../kinds/line/line.js";
-import { holdsThings, lettered } from "../../kinds/line/parts.js";
+import { boxHidden, boxPart, holdsThings, lettered, waysShown } from "../../kinds/line/parts.js";
 import { type Thing, UNTOLD } from "../../kinds/line/things.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { eased } from "../panel.js";
-import { type BoxLaid, boxLayout } from "./box.js";
-import { type GearSize, gearsLayout, type WaysLaid } from "./gears.js";
+import { type BoxLaid, boxLayout, shownBox } from "./box.js";
+import { type GearSize, gearsLayout, shownWays, type WaysLaid } from "./gears.js";
 import { labelOff, thingSize } from "./thing.js";
 import { NAME, NAME_AFTER, NAME_GAP, untoldCell } from "./words.js";
 
@@ -81,11 +83,15 @@ export interface Layout {
    * front, and a number would give away every answer of "in which place?".
    */
   readonly names?: { readonly off: number; readonly room: number };
-  /** Pip's box under the line, where the line has one. */
+  /**
+   * Pip's box under the line, where the line has one and a lesson's step shows a thing of it: its
+   * cells those of the things shown alone, in the box's order, each where it lies with nothing
+   * hidden, its lines down to the last that holds one.
+   */
   readonly box?: BoxLaid;
   /** A line of gears: their size, every gear's the same. */
   readonly gear?: GearSize;
-  /** The panel of ways under a line of gears. */
+  /** The panel of ways under a line of gears, where a lesson's step shows a way of it. */
   readonly ways?: WaysLaid;
 }
 
@@ -276,6 +282,8 @@ export const named = (line: Line): boolean =>
  * ring of things for posts, a cut's stroke and the jumper, where the scene plays them or has posts;
  * `posts` lays a line of things as posts, where its scene is drawn so, `drawnAsPosts`; `still` lays
  * such a line round a ring at `POSTS_RING`'s size, where the scene plays no post, cut or jump.
+ * `hidden` is a lesson's step's hidden parts, of which the layout reads Pip's box and its things,
+ * and the panel of ways and its ways.
  */
 export function layout(
   line: Line,
@@ -283,8 +291,9 @@ export function layout(
   raised = line.posts.length > 0,
   posts = false,
   still = false,
+  hidden: readonly string[] = [],
 ): Layout {
-  if (line.gears !== null && !line.closed) return gearLine(line, width);
+  if (line.gears !== null && !line.closed) return gearLine(line, width, hidden);
   const shape = shapeOf(line);
   const n = line.places;
   const number = (i: number) => line.first + i;
@@ -414,7 +423,7 @@ export function layout(
     under > 0 ? under + 4 + LABEL / 2 : holds ? labelOff(side, LABEL_OFF) : LABEL_OFF;
   // The numbers of a ring lie inside it, where the room between them is less.
   const inner = shape === "round" && radius > 0 ? (pitch * (radius - numberOff)) / radius : pitch;
-  const box = line.box.length > 0 ? boxOf(line, width, height) : undefined;
+  const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, height), hidden) : undefined;
   const picture = line.post === null ? 0 : postPicture(pitch, radius);
   return {
     shape,
@@ -445,8 +454,9 @@ export function layout(
  * — up from a row, right of a column —, its number on the other where no gear has a letter, and the
  * panel of ways under the gears. A gear is a thing as wide as its teeth reach.
  */
-function gearLine(line: Line, width: number): Layout {
+function gearLine(line: Line, width: number, hidden: readonly string[]): Layout {
   const laid = gearsLayout(line, width);
+  const ways = shownWays(laid.ways, waysShown(hidden));
   const { size, centres } = laid;
   const upright = line.vertical;
   const normal = upright ? { x: 1, y: 0 } : { x: 0, y: -1 };
@@ -454,7 +464,7 @@ function gearLine(line: Line, width: number): Layout {
   return {
     shape: upright ? "upright" : "row",
     width,
-    height: laid.height,
+    height: ways?.bottom ?? laid.above,
     spots: centres.map((at, i) => ({ number: line.first + i, at, normal })),
     centre: { x: width / 2, y: laid.height / 2 },
     radius: 0,
@@ -467,7 +477,7 @@ function gearLine(line: Line, width: number): Layout {
     post: POST,
     under: 0,
     gear: size,
-    ways: laid.ways,
+    ...(ways === undefined ? {} : { ways }),
   };
 }
 
@@ -528,6 +538,25 @@ function boxOf(line: Line, width: number, top: number): BoxLaid {
   const names = line.box.some((id) => nameOf(line.things.get(id)) !== undefined);
   return boxLayout(line.box.length, width, top, wide, names);
 }
+
+/**
+ * Pip's box with only the things a lesson's step shows: their cells alone, in the box's order, each
+ * where it lies with nothing hidden, the box down to its last line that holds one; none where the
+ * step shows none, so it takes no room.
+ */
+function boxLaid(line: Line, laid: BoxLaid, hidden: readonly string[]): BoxLaid | undefined {
+  const off = boxHidden(line, hidden);
+  const shown = (i: number) => !off.members.has(boxPart(line.box[i] ?? ""));
+  const cut = off.whole ? null : shownBox(laid, shown);
+  return cut === null ? undefined : { ...cut, cells: cut.cells.filter((_, i) => shown(i)) };
+}
+
+/**
+ * Whether two cells of a box or of the panel of ways touch on one line, as two neighbours do with no
+ * cell hidden between them: a hairline parts them.
+ */
+export const adjoining = (a: Box | undefined, b: Box): boolean =>
+  a !== undefined && a.y === b.y && Math.abs(a.x + a.width - b.x) < 1e-6;
 
 /**
  * The layout of a whole line with only its first places shown, where a lesson's step hides the end

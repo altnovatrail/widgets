@@ -18,6 +18,7 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import { none, type Showing } from "./answer.ts";
 import { hiddenShown } from "./counting.ts";
 import { solidsHandles, spec } from "./handles.ts";
@@ -30,10 +31,13 @@ type Node = { readonly [keyword: string]: unknown };
 const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
 const folder = new URL("../../kinds/solids/vectors/", import.meta.url);
 
-// A panel that lays nothing: its parts are the panel's at the test host's width.
+// A panel that lays nothing: its parts are the panel's at the test host's width, with what the
+// lesson's step hides left out.
 const stand = () =>
   new Stand<Scene, State, Move, Showing>(
-    (view) => shown(view.scene, view.state, layout(view.scene, 640, "en"), "en", null).parts,
+    (view) =>
+      shown(view.scene, view.state, layout(view.scene, 640, "en", hiddenOf(view)), "en", null)
+        .parts,
   );
 
 const opened = (params: Record<string, unknown>) => openStand(solidsWidget, stand, params);
@@ -271,6 +275,60 @@ describe("the handles of solids through the shell", () => {
       outcome: "done",
       version: 1,
       state: { supposed: { face: "bottom", dots: 3 } },
+    });
+  });
+
+  test("on a step that hides a thing of Pip's box, or the box, refuse a tap's handle that names it", async () => {
+    const step = (hidden: string[]) => ({
+      mode: "child",
+      segment: {
+        scenes: { riddle: scene("solids-lesson-riddle"), plan: scene("solids-cubes-plan") },
+        steps: [
+          { scene: "riddle", moves: [], hidden },
+          { scene: "plan", moves: [], hidden },
+        ],
+      },
+    });
+    const some = await opened(step(["box-b", "box-3"]));
+    const ids = some
+      .stand()
+      .parts()
+      .map((p) => p.id);
+    expect(ids).toContain("box-a");
+    expect(ids).not.toContain("box-b");
+    expect(await some.call("choose", { thing: "b" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    // A thing the box lacks is the rules' to refuse.
+    expect(await some.call("choose", { thing: "z" }, 0)).not.toMatchObject({
+      reason: "bad-arguments",
+    });
+    expect(await some.call("choose", { thing: "a" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { chosen: "a" },
+    });
+    const whole = await opened(step(["box"]));
+    expect(await whole.call("choose", { thing: "a" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+  });
+
+  test("on a step of the plan that hides a card, refuse writing its number", async () => {
+    const plan = await opened({
+      mode: "child",
+      segment: {
+        scenes: { plan: scene("solids-cubes-plan") },
+        steps: [{ scene: "plan", moves: [], hidden: ["box-3"] }],
+      },
+    });
+    expect(await plan.call("fill", { at: "back-1", number: 3 }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await plan.call("fill", { at: "back-1", number: 2 }, 0)).toMatchObject({
+      outcome: "done",
     });
   });
 
