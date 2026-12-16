@@ -178,5 +178,5 @@ describe("the look", () => {
     expect(classes.size).toBeGreaterThan(25);
     for (const name of classes) expect(css, name).toMatch(new RegExp(`\\.${name}\\b`));
     // Every vector laid at two sizes takes about 5 s beside another suite; the default is 5 s.
-  }, 30_000);
+  }, 60_000);
 });

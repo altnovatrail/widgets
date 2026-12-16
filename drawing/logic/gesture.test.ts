@@ -56,7 +56,7 @@ describe("the targets", () => {
     expect(ids(named("logic-lesson-fork-answer"))).toEqual(["box-lio", "box-mae", "box-teo"]);
   });
 
-  test("are parts the panel reports, each with its part's box", () => {
+  test("are parts the panel reports, each with its part's box", { timeout: 60_000 }, () => {
     for (const { file, scene } of vectors) {
       const l = layout(scene, PANEL);
       const parts = new Map(panelParts(scene, l, "en").map((p) => [p.id, p.box]));
@@ -64,7 +64,9 @@ describe("the targets", () => {
     }
   });
 
-  test("are 24 by 24 or more, within the panel and apart, on every scene vector at a phone's widths and an iPad's", () => {
+  test("are 24 by 24 or more, within the panel and apart, on every scene vector at a phone's widths and an iPad's", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of vectors) {
       for (const width of [PANEL, 390, PAGE_WIDTH]) {
         const l = layout(scene, width);

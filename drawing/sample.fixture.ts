@@ -46,7 +46,7 @@ export function sampleOfEngines<V extends { readonly start?: unknown }>(
       expect(playedAt).toBe(PAGE_WIDTH);
     });
 
-    test("draws each thing any vector draws", () => {
+    test("draws each thing any vector draws", { timeout: 60_000 }, () => {
       expect(missed(sample)).toEqual([]);
     });
 

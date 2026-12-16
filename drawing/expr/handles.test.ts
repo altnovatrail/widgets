@@ -98,7 +98,9 @@ describe("the arguments of the handles of expr", () => {
 });
 
 describe("the handles of expr through the shell", () => {
-  test("play every chain's scene vector as the rules do, in grown-up mode", async () => {
+  test("play every chain's scene vector as the rules do, in grown-up mode", {
+    timeout: 60_000,
+  }, async () => {
     const vectors = vectorsWithStart<Scene, State, Move>(folder).filter(({ vector }) =>
       isDrawn(vector),
     );

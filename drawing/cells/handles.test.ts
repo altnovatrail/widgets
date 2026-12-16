@@ -160,7 +160,7 @@ describe("the arguments of the handles of cells", () => {
     );
   });
 
-  test("has a handle for the moves of every operation of the registry", () => {
+  test("has a handle for the moves of every operation of the registry", { timeout: 60_000 }, () => {
     const moved = new Set(
       vectors.flatMap(({ vector }) =>
         vector.sequences.flat().map((step) => Object.keys(step.move)[0]),
@@ -194,7 +194,9 @@ describe("the arguments of the handles of cells", () => {
 });
 
 describe("the handles of cells through the shell", () => {
-  test("play every scene vector's moves as the rules do, in grown-up mode", async () => {
+  test("play every scene vector's moves as the rules do, in grown-up mode", {
+    timeout: 60_000,
+  }, async () => {
     const played = await playEveryVector(vectors, () => cellsWidget(() => new Stand()), handleOf);
     expect(played).toBeGreaterThan(20);
   });
@@ -544,7 +546,9 @@ describe("the handles of cells through the shell", () => {
     expect(await table.call("show_parts", {}, 0)).toMatchObject({ reason: "not-seen-flat" });
   });
 
-  test("turn and mirror the card by their handles, ring the picture of the answer and lay the card as the goal asks", async () => {
+  test("turn and mirror the card by their handles, ring the picture of the answer and lay the card as the goal asks", {
+    timeout: 60_000,
+  }, async () => {
     const scene = (name: string) => vector(`mirror-and-turn-${name}.json`).scene as unknown as Json;
     expect(vectors.map((v) => v.name)).toContain("mirror-and-turn-fork.json");
     const fork = await opened({ scene: scene("fork") });

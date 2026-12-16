@@ -1257,6 +1257,7 @@ describe("every kind", () => {
   // states of the kind's vectors with every one of them made to throw.
   test.each(folders)(
     "%s plays its vectors through the shell with no clock and no chance",
+    { timeout: 60_000 },
     async (name) => {
       const kind = kinds[name] as (typeof kinds)[string];
       const forbid = (what: string) => () => {

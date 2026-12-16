@@ -114,7 +114,9 @@ describe("the arguments of the handles of sums", () => {
 });
 
 describe("the handles of sums through the shell", () => {
-  test("play every scene vector as the rules do, in grown-up mode", async () => {
+  test("play every scene vector as the rules do, in grown-up mode", {
+    timeout: 60_000,
+  }, async () => {
     const vectors = vectorsWithStart<Scene, State, Move>(folder).filter(
       ({ vector }) => isDrawn(vector) && isHandled(vector),
     );

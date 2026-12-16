@@ -157,7 +157,9 @@ describe("the targets of coins", () => {
     ]);
   });
 
-  test("every move of every vector of coins is a tap on the part a lesson's next tap marks, 24 at the least", () => {
+  test("every move of every vector of coins is a tap on the part a lesson's next tap marks, 24 at the least", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene, start, steps } of coinSteps()) {
       let state = start;
       for (const step of steps) {

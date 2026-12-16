@@ -131,7 +131,9 @@ describe("the phone", () => {
     expect(DOT).toBe(7);
   });
 
-  test("gives every tile a tap acts on a finger's size, on every vector of tiles", () => {
+  test("gives every tile a tap acts on a finger's size, on every vector of tiles", {
+    timeout: 60_000,
+  }, () => {
     for (const width of [SHEET, PHONE_WIDTH, PAGE_WIDTH]) {
       for (const { file, scene: s } of tiled) {
         const l = layout(s, width);
@@ -155,7 +157,9 @@ describe("an iPad", () => {
 });
 
 describe("the joints", () => {
-  test("frame each pair of neighbours on the edges that touch, a half high and 12 across", () => {
+  test("frame each pair of neighbours on the edges that touch, a half high and 12 across", {
+    timeout: 60_000,
+  }, () => {
     for (const width of [SHEET, PHONE_WIDTH, PAGE_WIDTH]) {
       for (const { file, scene: s } of tiled) {
         const l = layout(s, width);

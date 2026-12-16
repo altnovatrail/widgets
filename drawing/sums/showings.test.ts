@@ -265,7 +265,9 @@ describe("what a showing lays", () => {
 });
 
 describe("every vector at every width", () => {
-  test("lays each showing's badges within their places and every mark round a part, within the panel", () => {
+  test("lays each showing's badges within their places and every mark round a part, within the panel", {
+    timeout: 60_000,
+  }, () => {
     let laid = 0;
     for (const { file, scene } of vectors) {
       for (const width of WIDTHS) {

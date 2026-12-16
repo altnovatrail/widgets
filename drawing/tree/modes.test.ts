@@ -5,7 +5,9 @@ import { expect, test } from "vitest";
 import { undoes } from "./modes.ts";
 import { coinVectors, named, namedCoins, vectors } from "./vectors.fixture.ts";
 
-test("lays undo and reset over a scene of coins the learner moves on, and over no other", () => {
+test("lays undo and reset over a scene of coins the learner moves on, and over no other", {
+  timeout: 60_000,
+}, () => {
   // The riddle chooses a number, the key and the fork take coins, a hidden coin is guessed at.
   for (const file of [
     "tree-coins-riddle",

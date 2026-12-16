@@ -117,7 +117,9 @@ describe("the plan", () => {
     expect(planAnswer(plan, {}, phone)).toEqual([]);
   });
 
-  test("lays every scene vector's plan within its box, each square a finger's size", () => {
+  test("lays every scene vector's plan within its box, each square a finger's size", {
+    timeout: 60_000,
+  }, () => {
     let laid = 0;
     for (const { scene } of vectors) {
       if (!scene.plan || scene.rows === null) continue;

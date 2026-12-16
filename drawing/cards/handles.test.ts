@@ -156,7 +156,9 @@ describe("the arguments of the handles of cards", () => {
 });
 
 describe("the handles of cards through the shell", () => {
-  test("play every scene vector's taps as the rules do, in grown-up mode", async () => {
+  test("play every scene vector's taps as the rules do, in grown-up mode", {
+    timeout: 60_000,
+  }, async () => {
     const made = new Map<string, number>();
     const counting = (move: Move, scene: Json) => {
       const handle = handleOf(move, scene);

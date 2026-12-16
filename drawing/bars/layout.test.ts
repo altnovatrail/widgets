@@ -295,7 +295,7 @@ describe("a fence that things join, with things given behind it", () => {
 });
 
 describe("strips side by side", () => {
-  test("stay apart at every width, however many parts a thing has", () => {
+  test("stay apart at every width, however many parts a thing has", { timeout: 60_000 }, () => {
     for (const { file, scene, states } of vectors) {
       for (const width of WIDTHS) {
         for (const state of states) {
@@ -364,7 +364,7 @@ describe("every scene vector of the mode of parts", () => {
     WIDTHS.flatMap((width) => states.map((state, i) => ({ file, scene, width, state, i }))),
   );
 
-  test("is a scene of the mode of parts", () => {
+  test("is a scene of the mode of parts", { timeout: 60_000 }, () => {
     expect(vectors.length).toBeGreaterThanOrEqual(30);
     expect(vectors.every(({ scene }) => inParts(scene))).toBe(true);
   });

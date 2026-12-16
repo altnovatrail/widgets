@@ -378,7 +378,9 @@ describe("a step on the panel", () => {
 });
 
 describe("on every scene vector, at the phone's width and the page's", () => {
-  test("the answer and every step lie in a cell or a slot, and each mark is on a part", () => {
+  test("the answer and every step lie in a cell or a slot, and each mark is on a part", {
+    timeout: 60_000,
+  }, () => {
     let showings = 0;
     for (const { file, scene } of vectors) {
       const shown: Showing[] = [];

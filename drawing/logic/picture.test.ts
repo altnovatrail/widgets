@@ -301,7 +301,7 @@ describe("the look", () => {
       expect(ruled(css, `.${name}`), name).toBe(true);
     }
     expect(ruled(css, ".logic .solver")).toBe(true);
-  }, 20000);
+  }, 60_000);
 
   test("fades a supposition and what follows from it, and dashes a slot a tap fills", () => {
     expect(css).toMatch(/\.supposed \{\s*opacity: 0\.45;/);

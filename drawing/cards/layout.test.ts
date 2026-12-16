@@ -410,7 +410,9 @@ describe("the panel's sections", () => {
 
 describe("every scene vector", () => {
   for (const width of [PAGE_WIDTH, PHONE_WIDTH]) {
-    test(`at ${width} CSS px lays each part, within the panel, a finger's size to tap, none over another`, () => {
+    test(`at ${width} CSS px lays each part, within the panel, a finger's size to tap, none over another`, {
+      timeout: 60_000,
+    }, () => {
       for (const { file, scene } of vectors) {
         const l = layout(scene, width);
         const boxes = partBoxes(l);

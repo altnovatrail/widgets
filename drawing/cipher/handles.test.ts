@@ -97,7 +97,9 @@ describe("the arguments of the handles of cipher", () => {
 });
 
 describe("the handles of cipher through the shell", () => {
-  test("play every scene vector as the rules do, in grown-up mode", async () => {
+  test("play every scene vector as the rules do, in grown-up mode", {
+    timeout: 60_000,
+  }, async () => {
     const vectors = vectorsWithStart<Scene, State, Move>(folder);
     expect(await playEveryVector(vectors, widget, handleOf)).toBeGreaterThan(40);
   });

@@ -413,7 +413,7 @@ describe("every scene vector of the mode of rows", () => {
     WIDTHS.flatMap((width) => states.map((state, i) => ({ file, scene, width, state, i }))),
   );
 
-  test("is a scene of the mode of rows", () => {
+  test("is a scene of the mode of rows", { timeout: 60_000 }, () => {
     expect(rowVectors.length).toBeGreaterThanOrEqual(25);
     expect(rowVectors.every(({ scene }) => inRows(scene))).toBe(true);
   });

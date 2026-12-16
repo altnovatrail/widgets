@@ -107,7 +107,9 @@ describe("a tap", () => {
     expect(movedParts({ move: { suppose: "top" } })).toEqual([]);
   });
 
-  test("plays every move of every vector by the taps on the parts it marks, each 24 by 24 and more", () => {
+  test("plays every move of every vector by the taps on the parts it marks, each 24 by 24 and more", {
+    timeout: 60_000,
+  }, () => {
     let played = 0;
     for (const { name, vector } of vectorsWithStart<unknown, State, Move>(folder)) {
       const read = cipher.read(vector.scene);

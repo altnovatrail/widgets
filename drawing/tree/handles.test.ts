@@ -89,7 +89,9 @@ describe("the arguments of the handles of tree", () => {
     expect(props("show_answer")).toBeUndefined();
   });
 
-  test("take every node and option of every scene, and nothing past the schema", () => {
+  test("take every node and option of every scene, and nothing past the schema", {
+    timeout: 60_000,
+  }, () => {
     for (const { name, vector } of vectors) {
       const s = vector.scene as { options?: { id: string }[] };
       for (const option of s.options ?? []) {

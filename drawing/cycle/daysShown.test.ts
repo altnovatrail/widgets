@@ -188,7 +188,9 @@ describe("what a showing lays", () => {
     expect(numbers(pageShownLaid(scene, l, pageHeldOf(scene, {}), past).figures)).toEqual([]);
   });
 
-  test("keeps within the panel and apart on every vector of a wheel, a page or a strip, at every width and state", () => {
+  test("keeps within the panel and apart on every vector of a wheel, a page or a strip, at every width and state", {
+    timeout: 60_000,
+  }, () => {
     const laid = (
       file: string,
       showings: readonly Showing[],

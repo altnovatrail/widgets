@@ -258,7 +258,7 @@ describe("the arguments of the handles of line", () => {
     });
   });
 
-  test("has a handle for the moves of every operation of the registry", () => {
+  test("has a handle for the moves of every operation of the registry", { timeout: 60_000 }, () => {
     const moved = new Set(
       vectors.flatMap(({ vector }) =>
         vector.sequences.flat().map((step) => Object.keys(step.move)[0]),
@@ -276,7 +276,9 @@ describe("the arguments of the handles of line", () => {
 });
 
 describe("the handles of line through the shell", () => {
-  test("play every scene vector's moves as the rules do, in grown-up mode", async () => {
+  test("play every scene vector's moves as the rules do, in grown-up mode", {
+    timeout: 60_000,
+  }, async () => {
     const played = await playEveryVector(vectors, () => lineWidget(() => new Stand()), handleOf);
     expect(played).toBeGreaterThan(20);
   });

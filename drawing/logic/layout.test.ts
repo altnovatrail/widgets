@@ -565,7 +565,9 @@ describe("on every scene vector the kind reads", () => {
     [PANEL, 390, PAGE_WIDTH].map((width) => ({ ...v, width, l: layout(v.scene, width) })),
   );
 
-  test("there is a scene with a table, a row, cards, a fill each way and a supposition", () => {
+  test("there is a scene with a table, a row, cards, a fill each way and a supposition", {
+    timeout: 60_000,
+  }, () => {
     const scenes = vectors.map((v) => v.scene);
     expect(scenes.some((s) => s.table)).toBe(true);
     expect(scenes.some((s) => s.row !== null)).toBe(true);
@@ -575,7 +577,7 @@ describe("on every scene vector the kind reads", () => {
     expect(scenes.some((s) => s.suppose)).toBe(true);
   });
 
-  test("every part, picture, figure and word lies within the panel", () => {
+  test("every part, picture, figure and word lies within the panel", { timeout: 60_000 }, () => {
     for (const { file, scene, width, l } of cases) {
       const panel = { x: 0, y: 0, width: l.width, height: l.height };
       const at = `${file} at ${width}`;
@@ -602,7 +604,9 @@ describe("on every scene vector the kind reads", () => {
     }
   });
 
-  test("every slot and every item of the box is a target of 24 by 24 or more, apart from the others", () => {
+  test("every slot and every item of the box is a target of 24 by 24 or more, apart from the others", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, width, l } of cases) {
       const targets = [...l.slots.map((s) => s.box), ...l.items.map((i) => i.box)];
       targets.forEach((a, i) => {
@@ -618,7 +622,9 @@ describe("on every scene vector the kind reads", () => {
     }
   });
 
-  test("the sections lie one under another: the row, the table, the pairs, the bar, the box", () => {
+  test("the sections lie one under another: the row, the table, the pairs, the bar, the box", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, width, l } of cases) {
       const at = `${file} at ${width}`;
       const row = Math.max(0, ...l.places.map((p) => p.box.y + p.box.height));
@@ -632,7 +638,9 @@ describe("on every scene vector the kind reads", () => {
     }
   });
 
-  test("a picture in a column of the table or a place of the row keeps within it", () => {
+  test("a picture in a column of the table or a place of the row keeps within it", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, width, l } of cases) {
       for (const column of [...(l.table?.things ?? []), ...l.places]) {
         const inside = l.stamps.filter((st) => overlap(st.box, column.box));

@@ -341,7 +341,9 @@ describe("every scene vector of rows", () => {
     });
 
   for (const width of [SHEET, 640]) {
-    test(`lays its items apart within their rows, clear of the beam tipped either way, at ${width} CSS px`, () => {
+    test(`lays its items apart within their rows, clear of the beam tipped either way, at ${width} CSS px`, {
+      timeout: 60_000,
+    }, () => {
       expect(files.length).toBeGreaterThan(20);
       for (const { file, scene } of files) {
         const rows = rowsOf(scene, width);

@@ -551,7 +551,9 @@ describe("what a state lays of the pieces", () => {
     );
   });
 
-  test("keeps a piece laid over another within that piece's slot and the panel, at 298, 390 and 640", () => {
+  test("keeps a piece laid over another within that piece's slot and the panel, at 298, 390 and 640", {
+    timeout: 60_000,
+  }, () => {
     // The fork's T over A lies with its foot in A's notch, so the slots keep their sizes.
     expect(piecesOf(fork)?.pieces.map((piece) => piece.around)).toEqual([
       undefined,

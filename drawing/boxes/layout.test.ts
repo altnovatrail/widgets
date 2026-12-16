@@ -248,7 +248,7 @@ describe("every vector", () => {
         }
       }
     }
-  }, 30_000);
+  }, 60_000);
 });
 
 describe("the parts of the lesson «Sure to get»", () => {

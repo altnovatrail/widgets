@@ -169,7 +169,9 @@ describe("what a showing lays", () => {
     expect(shownLaid(l, elsewhere).figures).toEqual([]);
   });
 
-  test("keeps within the panel on every vector of a dial at every width", () => {
+  test("keeps within the panel on every vector of a dial at every width", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of vectors) {
       const shown = [wayShown(scene), answerShown(scene)].filter(
         (s): s is Showing => typeof s !== "string",

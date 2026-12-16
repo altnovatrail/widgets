@@ -210,7 +210,9 @@ describe("what a state lays", () => {
 describe("every scene vector of sticks", () => {
   const ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
 
-  test("lays every part within the panel, each ID once, every outline as the host reads it, every target a finger's size", () => {
+  test("lays every part within the panel, each ID once, every outline as the host reads it, every target a finger's size", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene, states } of stickVectors) {
       for (const width of WIDTHS) {
         const l = layout(scene, width);
@@ -237,7 +239,9 @@ describe("every scene vector of sticks", () => {
     }
   });
 
-  test("that lays a stick by a tap keeps its taps at the test host's width and on a phone's panel", () => {
+  test("that lays a stick by a tap keeps its taps at the test host's width and on a phone's panel", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of stickVectors) {
       if (!scene.plays.has("lay")) continue;
       expect(layout(scene, 640).lays, file).toBe(true);

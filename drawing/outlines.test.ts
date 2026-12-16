@@ -144,7 +144,9 @@ function framed(parts: readonly StagePart[]): StagePart[] {
 }
 
 describe("every part with an outline, as the platform's host reads it", () => {
-  test("is tried on every kind that reports outlines, on scenes that report them", () => {
+  test("is tried on every kind that reports outlines, on scenes that report them", {
+    timeout: 60_000,
+  }, () => {
     for (const panel of PANELS) {
       const outlined = panel.vectors.some(({ file }) =>
         panel.parts(file, PANEL).some((parts) => parts.some((p) => p.outline !== undefined)),

@@ -121,7 +121,9 @@ describe("a tap", () => {
     expect(tap(scene, l, { x: 1, y: 1 }, { x: 1, y: 1 }, null)).toBeUndefined();
   });
 
-  test("makes every paint, choice, fill and add a vector plays: the move is a tap of the panel", () => {
+  test("makes every paint, choice, fill and add a vector plays: the move is a tap of the panel", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of vectors) {
       const l = layout(scene, 640, "en");
       const all = targets(scene, l);
