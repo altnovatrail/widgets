@@ -1,5 +1,5 @@
 {
-  "description": "The box of the lesson on dominoes: the riddle's snake and Pip's tiles again, for the pen; B, turned round.",
+  "description": "The box of the lesson on dominoes: the riddle's snake and Pip's tiles again, for the pen, the tiles Pip's box as on the key, so that a step hides them; B, turned round.",
   "scene": {
     "groups": [
       {
@@ -38,6 +38,9 @@
         ]
       }
     ],
+    "place": {
+      "box": "pip"
+    },
     "goal": {
       "domino": "fits"
     }
