@@ -106,8 +106,7 @@ const NUMBER = /[\w.]+/y;
 // The index past the run of the characters `run` matches from `start`, which holds one of them.
 function pastRun(source: string, start: number, run: RegExp): number {
   run.lastIndex = start;
-  run.test(source);
-  return run.lastIndex;
+  return run.exec(source) === null ? start : run.lastIndex;
 }
 
 /** A TypeScript source's tokens without its comments: names, strings, numbers and punctuation. */
@@ -246,11 +245,13 @@ class Module {
     const end = this.closing(open);
     const found: [number, number][] = [];
     let from = open + 1;
-    for (let i = open + 1; i <= end; i += 1) {
+    let i = open + 1;
+    while (i <= end) {
       if (i === end || this.text(i) === ",") {
         if (i > from) found.push([from, i]);
         from = i + 1;
-      } else i = this.past(i) - 1;
+        i += 1;
+      } else i = this.past(i);
     }
     return found;
   }
