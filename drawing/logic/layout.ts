@@ -18,11 +18,11 @@ import { CARD_MARGIN, cardBox, type Device, device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box, Point } from "../frame.js";
 import {
+  BOX_BOTTOM,
   type BoxLaid,
   boxHairs,
   boxLayout,
   CELL,
-  BOX_BOTTOM,
   cellCentre,
   nameCentre,
   nameRoom,
