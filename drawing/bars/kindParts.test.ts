@@ -53,7 +53,7 @@ describe("the parts of the kind", () => {
     expect(ids).not.toContain("fence-9");
   });
 
-  test("name in rows each row of groups, the places, the buttons and the options, and hide none a step names", () => {
+  test("name in rows each row of groups, the places, the buttons and the options, and hide no row or thing a step names", () => {
     const key = namedRows("bars-compare-key");
     expect(parts(key).map((p) => [p.id, p.of])).toEqual([
       ["guests", "row"],
@@ -65,7 +65,7 @@ describe("the parts of the kind", () => {
       ["option-7", "option"],
       ["option-11", "option"],
     ]);
-    expect(parts(key, ["guests-1", "option-3"])).toEqual(parts(key));
+    expect(parts(key, ["guests-1", "guests"])).toEqual(parts(key));
     const notebook = parts(namedRows("bars-compare-notebook")).map((p) => p.id);
     expect(notebook).toContain("add-cupcakes-cupcake");
     expect(notebook).toContain("cupcakes-13");

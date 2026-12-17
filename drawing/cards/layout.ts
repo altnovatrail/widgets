@@ -5,15 +5,17 @@
 // and a column for each condition; a group of tiles apart, end to end or round a ring, by tiles.ts.
 // Sections are split by hairlines, and no part has a frame of its own. The state changes nothing
 // here, so a tap moves no part, and a new width lays the same parts again. A lesson's step that
-// hides options or columns of the table moves no part either: an option or a column hidden leaves
-// its room empty, and the table hidden whole takes none, nor do the last lines of options hidden
-// whole where nothing is laid under them, the panel ending under what is shown. Nothing here names
-// the DOM.
+// hides options, columns of the table or Pip's box moves no part either: an option, a column or a
+// tile of the box hidden leaves its room empty, and the table hidden whole takes none, nor do the
+// last lines of options hidden whole, nor the box hidden whole, where nothing is laid under them,
+// the panel ending under what is shown; a box hidden whole with something under it leaves its room
+// empty, with no hairline of its own. Nothing here names the DOM.
 import { answer } from "../../kinds/cards/goal.js";
 import type { Scene } from "../../kinds/cards/kind.js";
 import {
   cellId,
   columnId,
+  hiddenBox,
   hiddenColumns,
   hiddenOptions,
   laidOptions,
@@ -289,19 +291,29 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   const choosable = acted(scene);
   const half = halfSide(scene, inner, on);
   const learnt = scene.goal !== null && "like" in scene.goal ? scene.goal.like : null;
+  const gone = hiddenColumns(scene, hidden);
+  const tableShown = scene.table !== null && gone.size < scene.table.columns.length;
+  const hiddenOption = hiddenOptions(scene, hidden);
+  const box = hiddenBox(scene, hidden);
   let y = room.top;
   let sections = 0;
-  const section = (height: number, lay: (top: number) => void, ruled = true) => {
+  // The sections drawn so far: a hairline goes only under one, so none is left above a section
+  // with nothing shown over it.
+  let drawn = 0;
+  // A section hidden whole, not `shown`, keeps its room and lays nothing, its hairline too.
+  const section = (height: number, lay: (top: number) => void, ruled = true, shown = true) => {
     if (sections > 0) {
       if (ruled) {
         y += room.section;
-        rules.push({ from: { x: room.side, y }, to: { x: width - room.side, y } });
+        if (shown && drawn > 0)
+          rules.push({ from: { x: room.side, y }, to: { x: width - room.side, y } });
       }
       y += room.section;
     }
-    lay(y);
+    if (shown) lay(y);
     y += height;
     sections += 1;
+    if (shown) drawn += 1;
   };
 
   // A group: its heading wrapped within the room it has, then its cards in lines.
@@ -481,6 +493,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
       lay(at) {
         const by = { x: at.x + (blockWidth - body.width) / 2, y: at.y + headH };
         body.tiles.forEach((tile, i) => {
+          if (box.members.has(tile.id)) return;
           const placed = moved(tile, by);
           const id = body.ids[i];
           cards.push({
@@ -536,10 +549,22 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
       last.groups.push(group);
     else runs.push({ sort, groups: [group] });
   }
-  for (const run of runs) {
+  // Whether anything is shown under the runs from an index on: a group, an option or the table.
+  const under = (from: number) =>
+    from < runs.length || hiddenOption.size < scene.options.length || tableShown;
+  for (const [i, run] of runs.entries()) {
     if (run.sort === "tiles") {
-      const b = tileBlock(run.groups[0] as Group);
-      section(b.height, (top) => b.lay({ x: room.side + (inner - b.width) / 2, y: top }));
+      const group = run.groups[0] as Group;
+      const b = tileBlock(group);
+      const whole = box.whole && group.id === scene.place?.box;
+      // Pip's box hidden whole at the bottom takes no room; with something under it, its room stays.
+      if (whole && !under(i + 1)) continue;
+      section(
+        b.height,
+        (top) => b.lay({ x: room.side + (inner - b.width) / 2, y: top }),
+        true,
+        !whole,
+      );
       continue;
     }
     if (run.sort === "things") {
@@ -614,9 +639,6 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   // The options as pills in centred lines, each as wide as its label, a long label in lines; those
   // that lay a count start a line of their own after the others. A pill hidden leaves its room
   // empty, and the last lines hidden whole take none where nothing is laid under them.
-  const gone = hiddenColumns(scene, hidden);
-  const tableShown = scene.table !== null && gone.size < scene.table.columns.length;
-  const hiddenOption = hiddenOptions(scene, hidden);
   if (scene.options.length > 0) {
     const o = room.option;
     const pills = laidOptions(scene).map((option) => {

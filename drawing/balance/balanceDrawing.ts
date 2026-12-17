@@ -46,7 +46,7 @@ export class BalanceDrawing
   }
 
   // The options' words where the scene gives none are the interface's, so the panel is laid in
-  // the language; a row of the chain a lesson's step hides keeps its room.
+  // the language; what a lesson's step hides moves no part shown.
   protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
     return layout(scene, width, this.lang, hidden);
   }

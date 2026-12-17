@@ -21,15 +21,19 @@ export const isCoins = (l: TreeLayout): l is CoinsLayout => "holders" in l;
 
 /**
  * The panel laid for a scene at a width: a tree of ways in the order the state holds, or coins,
- * with room for the rows of coins a showing lays, each of so many coins.
+ * with room for the rows of coins a showing lays, each of so many coins; without the options a
+ * lesson's step hides.
  */
 export const laidFor = (
   scene: Scene,
   width: number,
   state: State,
   rows: readonly number[] = [],
+  hidden: readonly string[] = [],
 ): TreeLayout =>
-  inWays(scene) ? layout(scene, width, orderOf(scene, state)) : coinsLayout(scene, width, rows);
+  inWays(scene)
+    ? layout(scene, width, orderOf(scene, state), hidden)
+    : coinsLayout(scene, width, rows, hidden);
 
 /** Every part the panel reports at a state, in the keys' order, in the layout's mode. */
 export const partsAt = (l: TreeLayout, scene: Scene, state: State, lang: Language): StagePart[] =>

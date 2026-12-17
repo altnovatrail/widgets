@@ -18,7 +18,7 @@ import { countsOf } from "../../kinds/bars/counts.js";
 import { chosenOf, type Move, type Scene, type State } from "../../kinds/bars/kind.js";
 import { pairsJson, pairsOf } from "../../kinds/bars/pairing.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
-import { markBox, type StagePart } from "../panel.js";
+import { hiddenOf, markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type Target, tapSaid, targets } from "./gesture.js";
 import { addPart, type Figure, inParts, type Layout, layout } from "./layout.js";
@@ -53,15 +53,16 @@ export class BarsDrawing extends ShowingPanelDrawing<
 
   // The panel is laid at the counts and the pairs of the state now, so a group grown past its
   // room, or things past the bar's kept room, move what lies under them; and with the slots a group
-  // keeps for the answer's faded things while they stand.
-  protected laidOut(scene: Scene, width: number): Layout {
+  // keeps for the answer's faded things while they stand; the options a lesson's step hides are
+  // not laid.
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
     const view = this.view;
     const state = view?.state ?? {};
     const spares = view === undefined ? [] : spareOf(this.showing(view));
     const pairs = Object.entries(pairsJson(scene, pairsOf(scene, state))).map(
       ([lower, upper]) => [upper, lower] as const,
     );
-    return panelLayout(scene, width, countsOf(scene, state), spares, pairs);
+    return panelLayout(scene, width, countsOf(scene, state), spares, pairs, hidden);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -88,7 +89,8 @@ export class BarsDrawing extends ShowingPanelDrawing<
     const { scene } = view;
     const was = this.layout;
     if (!inParts(scene) || was === undefined) return 0;
-    this.#fill = fillOf(was, layout(scene, was.width, countsOf(scene, view.state)), scene);
+    const next = layout(scene, was.width, countsOf(scene, view.state), [], hiddenOf(view));
+    this.#fill = fillOf(was, next, scene);
     return fillMs(this.#fill);
   }
 

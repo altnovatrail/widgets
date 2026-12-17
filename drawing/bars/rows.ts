@@ -407,9 +407,9 @@ function pairLine(upper: Box, lower: Box): Drawn {
 
 /**
  * The panel laid for a scene of the mode of rows at a width and the counts and the pairs of a
- * state: the rows top down, a line of buttons under them where kept, and the options; a row of a
- * group keeps slots past its things and the places they left for the solver's faded things, its
- * spares.
+ * state: the rows top down, a line of buttons under them where kept, and the options but those a
+ * lesson's step hides, by `hidden`; a row of a group keeps slots past its things and the places
+ * they left for the solver's faded things, its spares.
  */
 export function rowsLayout(
   scene: Scene,
@@ -417,6 +417,7 @@ export function rowsLayout(
   counts: Counts,
   spares: readonly Spare[] = [],
   pairs: readonly (readonly [upper: string, lower: string])[] = [],
+  hidden: readonly string[] = [],
 ): Layout {
   const g = gridOf(width);
   const { s, on } = g;
@@ -552,7 +553,7 @@ export function rowsLayout(
       slots: laid?.slots ?? [],
     };
   });
-  const options = optionsUnder(scene, width, y, SIZES[on]);
+  const options = optionsUnder(scene, width, y, SIZES[on], hidden);
   const pictured = new Map(things.map((t) => [t.standing.part, t.picture] as const));
   for (const [upper, lower] of pairs) {
     const a = pictured.get(upper);
@@ -577,7 +578,8 @@ export function rowsLayout(
 
 /**
  * The panel laid for a scene at a width and the counts of a state, in its mode, rows or parts, with
- * the slots a group keeps for the solver's faded things and, in rows, the pairs the state joins.
+ * the slots a group keeps for the solver's faded things, in rows the pairs the state joins, and
+ * without the options a lesson's step hides.
  */
 export const panelLayout = (
   scene: Scene,
@@ -585,10 +587,11 @@ export const panelLayout = (
   counts: Counts,
   spares: readonly Spare[] = [],
   pairs: readonly (readonly [upper: string, lower: string])[] = [],
+  hidden: readonly string[] = [],
 ): Layout =>
   inRows(scene)
-    ? rowsLayout(scene, width, counts, spares, pairs)
-    : layout(scene, width, counts, spares);
+    ? rowsLayout(scene, width, counts, spares, pairs, hidden)
+    : layout(scene, width, counts, spares, hidden);
 
 /**
  * A thing a tap has chosen to move, on a disc of the marks' violet under its picture, laid again

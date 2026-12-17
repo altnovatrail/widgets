@@ -8,6 +8,7 @@ import { cipher } from "../../kinds/cipher/index.ts";
 import type { Move, State } from "../../kinds/cipher/kind.ts";
 import type { Lesson } from "../../shell/widget.ts";
 import { vectorsWithStart } from "../handles.fixture.ts";
+import { tapIn } from "../panel.ts";
 import {
   markRound,
   movedParts,
@@ -61,6 +62,21 @@ describe("the targets", () => {
   test("a scene with no slot and no box takes no tap", () => {
     const look = named("cipher-look");
     expect(targets(layout(look, PANEL), look)).toEqual([]);
+  });
+});
+
+describe("a thing a lesson's step hides", () => {
+  test("is no target, and a tap at its place taps nothing; the others keep theirs", () => {
+    const all = targets(layout(cases, PANEL), cases);
+    const some = targets(layout(cases, PANEL, ["box-ant"]), cases);
+    expect(some.map((t) => t.id)).toEqual(all.map((t) => t.id).filter((id) => id !== "box-ant"));
+    for (const t of some) expect(t).toEqual(targetOf(all, t.id));
+    const ant = targetOf(all, "box-ant").box;
+    const at = { x: ant.x + ant.width / 2, y: ant.y + ant.height / 2 };
+    expect(tapIn(some, at, at)).toBeUndefined();
+    const none = targets(layout(cases, PANEL, ["box"]), cases);
+    expect(none.filter((t) => "thing" in t)).toEqual([]);
+    expect(tapIn(none, at, at)).toBeUndefined();
   });
 });
 

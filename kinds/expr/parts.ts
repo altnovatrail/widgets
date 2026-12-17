@@ -9,8 +9,10 @@
 //
 // A lesson's step may hide each turned box and each card of Pip's box by its own name, so that the
 // turned machine and the operations come on one scene from a later step with every other part where
-// it stood: a hidden turned box keeps its room, and a card its cell. Tiles, boxes of the chain and
-// the box itself never hide.
+// it stood: a hidden turned box keeps its room, and a card its cell. "box" hides Pip's box whole,
+// with its cards, and so does a step that hides every card of it: the box then takes no room, as it
+// lies at the panel's bottom. Tiles and boxes of the chain never hide.
+import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { type Card, cardPart, opPart, tilePart, turnedPart } from "./chain.js";
 import type { Scene } from "./scene.js";
 
@@ -28,10 +30,15 @@ export const boxCards = (box: readonly Card[]): readonly Card[] => [
   ...box.filter((card) => typeof card === "string"),
 ];
 
+/** What a step's hidden parts hide of Pip's box: the box whole, or which of its cards. */
+export const hiddenBox = (box: readonly Card[], hidden: readonly string[]): HiddenSection =>
+  hiddenSection(BOX, boxCards(box).map(cardPart), hidden);
+
 /**
  * Every part of the scene, in the order the panel reports them: each tile and the box after it,
  * along the chain; the turned boxes, where the scene turns the machine; Pip's box and its cards.
- * A turned box or a card the step's hidden parts name is left out; any other name hides nothing.
+ * A turned box or a card the step's hidden parts name is left out, and the box with every card of
+ * it where it names "box" or every card; any other name hides nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   if (scene.mode !== "chain") return [];
@@ -43,13 +50,14 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const turned = (scene.turned ?? []).flatMap((_, i): Part[] =>
     named.has(turnedPart(i + 1)) ? [] : [{ id: turnedPart(i + 1), of: "turned", n: i + 1 }],
   );
+  const gone = hiddenBox(scene.box, hidden);
   const box: Part[] =
-    scene.box.length === 0
+    scene.box.length === 0 || gone.whole
       ? []
       : [
           { id: BOX, of: "box" },
           ...boxCards(scene.box).flatMap((card): Part[] =>
-            named.has(cardPart(card)) ? [] : [{ id: cardPart(card), of: "card", card }],
+            gone.members.has(cardPart(card)) ? [] : [{ id: cardPart(card), of: "card", card }],
           ),
         ];
   return [...chain, ...turned, ...box];

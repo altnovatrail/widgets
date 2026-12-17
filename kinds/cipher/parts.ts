@@ -3,6 +3,12 @@
 // sign of a code; the slot under each code; the word, its letters and the slot under each; Pip's
 // box and its things. They follow the scene alone, never the layout, so a part keeps its ID on an
 // iPad and on a phone.
+//
+// A lesson's step may hide Pip's box, "box", with its things, or a thing by its own name, so that
+// the things come on one scene from a later step with every other part where it stood: a hidden
+// thing keeps its room, and the box goes whole, its own part with it, where every thing is hidden.
+// No other part hides.
+import { hiddenSection } from "../hidden.js";
 import { codePart, letterPart, linePart, thingPart } from "./goals.js";
 import type { Scene } from "./scene.js";
 
@@ -28,12 +34,25 @@ export const readPart = (index: number): string => `read-${index + 1}`;
 /** The slot under a letter, from 1. */
 export const writePart = (index: number): string => `write-${index + 1}`;
 
+/** What a lesson's step hides of Pip's box: the box whole, or which of its things by their parts. */
+export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]) =>
+  hiddenSection(
+    BOX,
+    (scene.box ?? []).map((thing) => thingPart(thing.id)),
+    hidden,
+  );
+
 /**
  * Every part of the scene, in its order: the key and its lines; the note, each code followed by
  * its signs, then the slots under the codes where the scene lays them; the word, its letters, then
  * the slots under them; Pip's box and its things in the order it shows them. Each counts from 1.
+ * Pip's box or a thing the step's hidden parts name is left out, the box where every thing is
+ * hidden too; any other name hides nothing.
  */
-export function parts(scene: Pick<Scene, "key" | "note" | "word" | "read" | "write" | "box">) {
+export function parts(
+  scene: Pick<Scene, "key" | "note" | "word" | "read" | "write" | "box">,
+  hidden: readonly string[] = [],
+) {
   const all: Part[] = [{ id: KEY, of: "key" }];
   scene.key.forEach((_, line) => {
     all.push({ id: linePart(line), of: "line", line: line + 1 });
@@ -64,9 +83,12 @@ export function parts(scene: Pick<Scene, "key" | "note" | "word" | "read" | "wri
       });
     }
   }
-  if (scene.box !== null) {
+  const off = boxHidden(scene, hidden);
+  if (scene.box !== null && !off.whole) {
     all.push({ id: BOX, of: "box" });
-    for (const { id } of scene.box) all.push({ id: thingPart(id), of: "thing", thing: id });
+    for (const { id } of scene.box) {
+      if (!off.members.has(thingPart(id))) all.push({ id: thingPart(id), of: "thing", thing: id });
+    }
   }
   return all;
 }

@@ -3,7 +3,9 @@
 // under it; the holders, side by side and in lines where they pass the width, each its frame — an
 // open hand, a purse, a piggy bank, or none — with its label above where the scene gives one, its
 // coins in balanced lines inside; the strip of coin kinds, one coin of each value; a hairline; Pip's
-// tray, a row of dashed slots in its frame; and the options, pills as the mode of ways lays them.
+// tray, a row of dashed slots in its frame; and the options, pills as the mode of ways lays them,
+// without those a lesson's step hides, whose room stays empty above the rows of the ways to pay a
+// showing lays under them, and goes where those rows are none.
 // No state moves anything: the tray has its slots from the start and a coin taken leaves its ring
 // where it lay, so no coin moves under a mark. What a state lays — the rings, the coins in the
 // tray, a guess, the choice — is coinsShown.ts's. Nothing here names the DOM.
@@ -587,12 +589,13 @@ const NONE: Coins = { holders: [], goods: [], strip: null, tray: null };
 /**
  * The panel laid for a scene of the mode of coins at a width, with room under the options for the
  * rows of the ways to pay a showing lays, each of so many coins: the panel grows at its foot alone,
- * so no part moves.
+ * so no part moves. The options a lesson's step hides, by `hidden`, are not laid.
  */
 export function coinsLayout(
   scene: Scene,
   width: number,
   rows: readonly number[] = [],
+  hidden: readonly string[] = [],
 ): CoinsLayout {
   const on = device(width);
   const s = COIN_SIZES[on];
@@ -627,7 +630,7 @@ export function coinsLayout(
   } else if (y > s.top) {
     y -= s.between;
   }
-  const options = layOptions(scene, width, y, SIZES[on]);
+  const options = layOptions(scene, width, y, SIZES[on], hidden, rows.length > 0);
   figures.push(...options.figures);
   const ways = layWays(rows, width, options.bottom, s);
   return {

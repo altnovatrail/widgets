@@ -47,8 +47,9 @@ export class TreeDrawing extends ShowingPanelDrawing<
   }
 
   // The tree is laid in the order the state holds: a fork's grow-all may lay it in the other. Coins
-  // keep room under the options for the rows of the ways to pay a showing lays.
-  protected laidOut(scene: Scene, width: number): TreeLayout {
+  // keep room under the options for the rows of the ways to pay a showing lays. The options a
+  // lesson's step hides are not laid.
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): TreeLayout {
     const view = this.view;
     const rows = view === undefined ? [] : (this.showing(view)?.rows ?? []);
     return laidFor(
@@ -56,6 +57,7 @@ export class TreeDrawing extends ShowingPanelDrawing<
       width,
       view?.state ?? {},
       rows.map((row) => row.length),
+      hidden,
     );
   }
 

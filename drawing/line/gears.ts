@@ -3,7 +3,8 @@
 // of its own —, the size of its teeth and hub, the teeth by its pitch, meshing with the next; what
 // each gear shows — its colour, its letter or the "?" a goal asks, the way marked on its hub, the
 // driver's arrow round its rim or its knob —; and the panel of ways under the gears, its cells and
-// their signs. Figures are given in the stage's pixels, each naming the class of the look that
+// their signs, a way a lesson's step hides left out of its cell, the panel hidden whole taking no
+// room. Figures are given in the stage's pixels, each naming the class of the look that
 // paints it.
 import { type Driven, type Way, wayPart } from "../../kinds/line/gears.js";
 import type { Line } from "../../kinds/line/line.js";
@@ -66,9 +67,14 @@ export function gearSize(pitch: number): GearSize {
   };
 }
 
-/** The panel of ways under the gears: the hairline above it, its three cells and the box round them. */
+/**
+ * The panel of ways under the gears: the hairline above it, the ways it lays and their cells, each
+ * where it lies with all three laid, and the box round the three.
+ */
 export interface WaysLaid {
   readonly rule: { readonly y: number; readonly from: number; readonly to: number };
+  /** The ways laid, in the panel's order, each in the cell of the same index. */
+  readonly ways: readonly Way[];
   readonly cells: readonly Box[];
   readonly box: Box;
   readonly bottom: number;
@@ -88,10 +94,23 @@ export function waysLayout(width: number, top: number): WaysLaid {
   }));
   return {
     rule: { y: ruleY, from: WAY.edge + 7, to: width - WAY.edge - 7 },
+    ways: PANEL,
     cells,
     box: { x, y, width: whole, height: WAY.height },
     bottom: y + WAY.height + WAY.bottom,
   };
+}
+
+/**
+ * The panel of ways with only the ways a lesson's step shows: each in its own cell, the others'
+ * left empty; none where it shows no way.
+ */
+export function shownWays(laid: WaysLaid, shown: readonly Way[]): WaysLaid | undefined {
+  const kept = laid.ways.flatMap((way, i) =>
+    shown.includes(way) ? [{ way, cell: laid.cells[i] as Box }] : [],
+  );
+  if (kept.length === 0) return undefined;
+  return { ...laid, ways: kept.map((k) => k.way), cells: kept.map((k) => k.cell) };
 }
 
 /** The panel of ways as a part. */
@@ -100,11 +119,15 @@ export const WAYS = "ways";
 /** The part of a way of the panel, by the way's index in it. */
 export const panelPart = (index: number): string => wayPart(PANEL[index] as Way);
 
-/** The gears of a line where they stand: each gear's centre, their size, the stage's height and the panel. */
+/**
+ * The gears of a line where they stand: each gear's centre, their size, the stage's height, where
+ * the gears' room ends above the panel, and the panel.
+ */
 export interface GearsLaid {
   readonly centres: readonly Point[];
   readonly size: GearSize;
   readonly height: number;
+  readonly above: number;
   readonly ways: WaysLaid;
 }
 
@@ -144,7 +167,7 @@ export function gearsLayout(line: Line, width: number): GearsLaid {
     bottom = y + size.outer + GEAR.under;
   }
   const ways = waysLayout(width, bottom);
-  return { centres, size, height: ways.bottom, ways };
+  return { centres, size, height: ways.bottom, above: bottom, ways };
 }
 
 const round = (v: number): number => Math.round(v * 100) / 100;

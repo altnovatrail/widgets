@@ -19,6 +19,7 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import { spec, sumsHandles } from "./handles.ts";
 import { panelLayout } from "./layout.ts";
 import { isDrawn, isHandled } from "./sample.ts";
@@ -31,10 +32,10 @@ type Node = { readonly [keyword: string]: unknown };
 const folder = new URL("../../kinds/sums/vectors/", import.meta.url);
 
 // A panel that lays nothing: its parts are the panel's at the test host's width, a figure's or a
-// target's.
+// target's, without those the lesson's step hides.
 const stand = () =>
   new Stand<Scene, State, Move, Showing>((view) => {
-    const l = panelLayout(view.scene, 640);
+    const l = panelLayout(view.scene, 640, hiddenOf(view));
     return l.target === null
       ? partsOf(l, view.scene, view.state, "en")
       : targetParts(l.target, view.scene, view.state, "en");
@@ -275,5 +276,39 @@ describe("the handles of sums through the shell", () => {
       version: 2,
       state: { filled: {}, chosen: null },
     });
+  });
+
+  test("refuse a number of Pip's box whose every card the lesson's step hides, or an option it hides", async () => {
+    const step = (json: Json, hidden: readonly string[]) =>
+      opened({
+        mode: "child",
+        segment: { scenes: { s: json }, steps: [{ scene: "s", moves: [], hidden }] },
+      });
+    const refused = { outcome: "refused", reason: "bad-arguments" };
+    const key = await step(scene("sums-key"), ["box-5"]);
+    expect(await key.call("choose", { number: 5 }, 0)).toMatchObject(refused);
+    expect(await key.call("fill", { at: "brick-1-2", number: 5 }, 0)).toMatchObject(refused);
+    expect(await key.call("fill", { at: "brick-1-2", number: 2 }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    // A number the box lacks is the rules' to refuse, as with nothing hidden.
+    expect(await key.call("fill", { at: "brick-2-1", number: 8 }, 1)).not.toMatchObject(refused);
+    // Of two cards of one number, one shown is enough.
+    const twice = { ...(scene("sums-key") as object), box: [2, 2, 3, 4, 5, 7, 9] } as Json;
+    const one = await step(twice, ["box-2"]);
+    expect(await one.call("fill", { at: "brick-1-2", number: 2 }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    const both = await step(twice, ["box-2", "box-2-2"]);
+    expect(await both.call("fill", { at: "brick-1-2", number: 2 }, 0)).toMatchObject(refused);
+    // A fork's step hides the box, and its suppositions play on the figure.
+    const fork = await step(scene("sums-fork"), ["box"]);
+    expect(await fork.call("suppose", { at: "slot-2", number: 4 }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    expect(await fork.call("fill", { at: "slot-3", number: 4 }, 1)).toMatchObject(refused);
+    const darts = await step(scene("number-puzzles-darts-score"), ["option-4"]);
+    expect(await darts.call("choose", { number: 4 }, 0)).toMatchObject(refused);
+    expect(await darts.call("choose", { number: 7 }, 0)).toMatchObject({ outcome: "done" });
   });
 });

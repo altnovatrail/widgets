@@ -17,6 +17,7 @@ import {
   NAMED_ROW,
   nameCentre,
   nameRoom,
+  shownBox,
   thingCentre,
   untoldLines,
 } from "./box.ts";
@@ -105,6 +106,29 @@ describe("Pip's box", () => {
     const lines = new Set(ten.cells.map((c) => c.y)).size;
     expect(boxHairs(ten, "hair")).toHaveLength(1 + 10 - lines);
     expect(boxHairs(boxLayout(0, PHONE_SHEET, 0), "hair")).toHaveLength(1);
+  });
+
+  test("draws no hairline beside a hidden cell, its room left empty", () => {
+    const four = boxLayout(4, PHONE_SHEET, 100);
+    // The second hidden: the hairlines before it and after it go, the one before the fourth stays.
+    const [, ...between] = boxHairs(four, "hair", (i) => i !== 1);
+    expect(between).toHaveLength(1);
+    expect(between[0]).toMatchObject({ x: (four.cells[3] as { x: number }).x - 0.5 });
+    expect(boxHairs(four, "hair", () => false)).toHaveLength(1);
+  });
+
+  test("cuts the lines hidden whole at its bottom, and goes whole where no cell is shown", () => {
+    const ten = boxLayout(10, PHONE_SHEET, 100);
+    expect(shownBox(ten, () => true)).toEqual(ten);
+    expect(shownBox(ten, () => false)).toBeNull();
+    // The second line hidden: the box ends under the first, every cell of it where it was.
+    const firstLine = ten.cells.filter((c) => c.y === ten.cells[0]?.y).length;
+    const cut = shownBox(ten, (i) => i < firstLine) as BoxLaid;
+    expect(cut.cells).toEqual(ten.cells.slice(0, firstLine));
+    expect(cut.box.height).toBe(ten.box.height - 40);
+    expect(cut.bottom).toBe(ten.bottom - 40);
+    // A cell of the last line shown keeps every line, those hidden between too.
+    expect(shownBox(ten, (i) => i === 9)).toEqual(ten);
   });
 
   test("stands under the line, its things parts of their own, the one chosen so", () => {

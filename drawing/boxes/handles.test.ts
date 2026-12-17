@@ -17,6 +17,7 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import { boxesHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
 import { answerShown, type Showing, unluckyShown } from "./showings.ts";
@@ -26,10 +27,11 @@ import { boxesWidget } from "./widget.ts";
 
 const folder = new URL("../../kinds/boxes/vectors/", import.meta.url);
 
-// A panel that lays nothing: its parts are those of the state at the test host's width.
+// A panel that lays nothing: its parts are those of the state at the test host's width, without
+// those the lesson's step hides.
 const stand = () =>
-  new Stand<Scene, State, Move, Showing>(({ scene, state }) =>
-    partsOf(layout(scene, 640), scene, state, "en"),
+  new Stand<Scene, State, Move, Showing>((view) =>
+    partsOf(layout(view.scene, 640, hiddenOf(view)), view.scene, view.state, "en"),
   );
 const widget = () => boxesWidget(stand);
 const opened = (params: Record<string, unknown>) => openStand(boxesWidget, stand, params);
@@ -219,6 +221,28 @@ describe("the handles of boxes through the shell", () => {
       version: 0,
     });
     expect(task.stand().shown).toEqual([]);
+  });
+
+  test("on a step that hides options, refuse a choice of one and take a choice of one shown", async () => {
+    const step = (hidden: readonly string[]) =>
+      opened({
+        mode: "child",
+        segment: {
+          scenes: { s: scene("boxes-sure-riddle") },
+          steps: [{ scene: "s", moves: [], hidden }],
+        },
+      });
+    const refusal = { outcome: "refused", reason: "bad-arguments" };
+    const one = await step(["option-5"]);
+    const ids = one
+      .stand()
+      .parts()
+      .map((p) => p.id);
+    expect(ids).not.toContain("option-5");
+    expect(await one.call("choose", { option: "5" }, 0)).toMatchObject(refusal);
+    expect(await one.call("choose", { option: "6" }, 0)).toMatchObject({ outcome: "done" });
+    const all = await step(["option-1", "option-2", "option-5", "option-6"]);
+    expect(await all.call("choose", { option: "1" }, 0)).toMatchObject(refusal);
   });
 
   test("play and show in a lesson's segment in child mode", async () => {

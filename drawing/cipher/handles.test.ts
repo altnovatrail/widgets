@@ -19,6 +19,7 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import { cipherHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
 import type { Showing } from "./showings.ts";
@@ -28,10 +29,11 @@ import { cipherWidget } from "./widget.ts";
 type Node = { readonly [keyword: string]: unknown };
 const folder = new URL("../../kinds/cipher/vectors/", import.meta.url);
 
-// A panel that lays nothing: its parts are the panel's at the test host's width.
+// A panel that lays nothing: its parts are the panel's at the test host's width, with what the
+// lesson's step hides left out.
 const stand = () =>
   new Stand<Scene, State, Move, Showing>((view) =>
-    partsOf(layout(view.scene, 640), view.scene, view.state, "en"),
+    partsOf(layout(view.scene, 640, hiddenOf(view)), view.scene, view.state, "en"),
   );
 
 const widget = () => cipherWidget(stand);
@@ -189,6 +191,69 @@ describe("the handles of cipher through the shell", () => {
       });
       expect(w.stand().highlighted.at(-1)).toEqual(ids);
     }
+  });
+
+  test("on a step that hides a thing of Pip's box, or the box, refuse choosing it and play a supposition", async () => {
+    const step = (hidden: readonly string[]) =>
+      opened({
+        mode: "child",
+        segment: {
+          scenes: { fork: scene("cipher-fork-top") },
+          steps: [{ scene: "fork", moves: [], hidden }],
+        },
+      });
+    const some = await step(["box-not"]);
+    const ids = some
+      .stand()
+      .parts()
+      .map((p) => p.id);
+    expect(ids).toContain("box-top");
+    expect(ids).not.toContain("box-not");
+    expect(await some.call("choose", { thing: "not" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await some.call("suppose", { thing: "not" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { supposed: "not" },
+    });
+    expect(await some.call("suppose", { thing: "pot" }, 1)).toMatchObject({
+      outcome: "done",
+      state: { supposed: "pot" },
+    });
+    const whole = await step(["box"]);
+    expect(
+      whole
+        .stand()
+        .parts()
+        .some((p) => p.id.startsWith("box")),
+    ).toBe(false);
+    expect(await whole.call("choose", { thing: "top" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    // The fork's supposition lays the word under the note, which the step shows.
+    expect(await whole.call("suppose", { thing: "top" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { supposed: "top" },
+    });
+  });
+
+  test("play a step's own move on a thing it hides: the state keeps it, nothing refused", async () => {
+    const lesson = await opened({
+      mode: "child",
+      segment: {
+        scenes: { fork: scene("cipher-fork-top") },
+        steps: [{ scene: "fork", moves: [{ suppose: "not" }], hidden: ["box"] }],
+      },
+    });
+    expect(lesson.stand().view?.state).toMatchObject({ supposed: "not" });
+    expect(
+      lesson
+        .stand()
+        .parts()
+        .some((p) => p.id.startsWith("box")),
+    ).toBe(false);
   });
 
   test("suppose, show and take back in a lesson's segment in child mode", async () => {

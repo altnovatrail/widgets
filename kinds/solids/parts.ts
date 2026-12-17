@@ -8,7 +8,13 @@
 // ID, each face in sight, "<die>-top", and a flat face, "face-<id>"; Pip's box, "box", and each
 // thing, "box-<id>". They follow the scene alone, never the layout: which cubes are in sight is the
 // small triangles of the drawing in depth that sight.ts works out. The eye's view, "eye", comes
-// with a look's state and is the drawing's alone. A step hides no part of solids.
+// with a look's state and is the drawing's alone.
+//
+// A lesson's step may hide Pip's box, "box", with its things, or a thing by its own name, so that
+// the things come on one scene from a later step with every other part where it stood: a hidden
+// thing keeps its cell, and the box goes whole, its own part with it, where every thing is hidden.
+// No other part hides.
+import { hiddenSection } from "../hidden.js";
 import { cubePart, floorOf, wallPart } from "./count.js";
 import { facePart, inSight, inView, sidePart } from "./dice.js";
 import { boxPart, type Scene, type View } from "./scene.js";
@@ -36,6 +42,14 @@ export type Part = {
 export const viewPart = (view: string): string => `view-${view}`;
 export const squarePart = (view: string, column: number, level: number): string =>
   `${viewPart(view)}-${squareName(column, level)}`;
+
+/** What a lesson's step hides of Pip's box: the box whole, or which of its things by their parts. */
+export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]) =>
+  hiddenSection(
+    "box",
+    scene.box.map((thing) => boxPart(thing.id)),
+    hidden,
+  );
 
 /** The part of a square of the plan: "plan-" and its tower's part, "plan-back-2". */
 export const planPart = (square: string): string => `plan-${square}`;
@@ -113,9 +127,10 @@ function viewParts(scene: Scene, view: View): Part[] {
  * Every part of the scene at its start, in the order the panel reports them: the building's towers
  * each followed by its cubes in sight, or the wall's places, and the arrow; each building beside's
  * towers; each view and its squares; the plan and its squares; each die and its faces in sight,
- * then the flat faces; Pip's box and its things. No step hides any of them, whatever it names.
+ * then the flat faces; Pip's box and its things. Pip's box or a thing the step's hidden parts name
+ * is left out, the box where every thing is hidden too; any other name hides nothing.
  */
-export function parts(scene: Scene, _hidden: readonly string[] = []): Part[] {
+export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const out: Part[] = [];
   const rows = scene.rows;
   const arrow: Part[] = scene.words.arrow === undefined ? [] : [{ id: "arrow", of: "arrow" }];
@@ -145,9 +160,13 @@ export function parts(scene: Scene, _hidden: readonly string[] = []): Part[] {
     for (const face of scene.faces.filter((f) => f.of === die.id))
       out.push({ id: facePart(face.id), of: "flat" });
   }
-  if (scene.box.length > 0) {
+  const box = boxHidden(scene, hidden);
+  if (scene.box.length > 0 && !box.whole) {
     out.push({ id: "box", of: "box" });
-    out.push(...scene.box.map((thing): Part => ({ id: boxPart(thing.id), of: "thing" })));
+    for (const thing of scene.box) {
+      const id = boxPart(thing.id);
+      if (!box.members.has(id)) out.push({ id, of: "thing" });
+    }
   }
   return out;
 }

@@ -2,9 +2,9 @@
 // holds a step's names to, against those the panel reports on a phone's sheet, the test host and
 // an iPad, at the start and at every state the vector's sequences reach: the same IDs in the same
 // order on every scene vector of a dial, a wheel, a page and a strip, a wheel's cells of the days
-// counted after them.
+// counted after them; and the clocks to choose a lesson's step hides, gone from both alike.
 import { describe, expect, test } from "vitest";
-import { parts } from "../../kinds/cycle/parts.ts";
+import { hiddenClocks, parts } from "../../kinds/cycle/parts.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { layout } from "./layout.ts";
 import { pageLayout } from "./page.ts";
@@ -61,7 +61,7 @@ describe("the parts of the kind", () => {
     },
   );
 
-  test("name the key's clock A whole, its hours, gaps, hands and buttons, Pip's clocks whole, and hide none a step names", () => {
+  test("name the key's clock A whole, its hours, gaps, hands and buttons, and Pip's clocks whole", () => {
     const key = named("cycle-lesson-key");
     const all = parts(key);
     const hours = Array.from({ length: 12 }, (_, i) => `A-${i + 1}`);
@@ -92,7 +92,36 @@ describe("the parts of the kind", () => {
       button: "on",
     });
     expect(all.filter((p) => p.of === "clock").map((p) => p.id)).toEqual(["A", "x", "y", "z"]);
-    expect(idsOf(parts(key, ["A-9", "x"]))).toEqual(idsOf(all));
+  });
+
+  test("leave out each clock to choose a step names, every one where each is, and nothing else", () => {
+    const key = named("cycle-lesson-key");
+    const all = idsOf(parts(key));
+    expect(idsOf(parts(key, ["y"]))).toEqual(all.filter((id) => id !== "y"));
+    expect(idsOf(parts(key, ["x", "y", "z"]))).toEqual(all.filter((id) => !"xyz".includes(id)));
+    expect(hiddenClocks(key, ["x", "y", "z"]).whole).toBe(true);
+    expect(hiddenClocks(key, ["x", "A"])).toEqual({ whole: false, members: new Set(["x"]) });
+    // The clock that turns, its hours, hands and buttons, and a name of no part hide nothing.
+    expect(idsOf(parts(key, ["A", "A-9", "A-9-10", "A-short", "A-on", "w"]))).toEqual(all);
+    const riddle = named("cycle-lesson-riddle");
+    expect(idsOf(parts(riddle, ["p", "q", "s"]))).toEqual(
+      idsOf(parts(riddle)).filter((id) => !["p", "q", "s"].includes(id)),
+    );
+    // A wheel's day and a page's date never hide.
+    const wheel = namedWheel("cycle-wheel-key");
+    expect(parts(wheel, ["mon", "peg", "back"])).toEqual(parts(wheel));
+    const page = namedPage("cycle-page-asked");
+    expect(parts(page, ["1", "head-sun", "peg"])).toEqual(parts(page));
+    // The panel reports the same parts with the same clocks hidden.
+    for (const hidden of [["x"], ["y"], ["x", "y", "z"]]) {
+      for (const width of WIDTHS) {
+        const l = layout(key, width, hidden);
+        const held = heldOf(key, { hops: { A: 0 }, chosen: null });
+        expect(idsOf(shownParts(l, held, "en")), hidden.join(" ")).toEqual(
+          idsOf(parts(key, hidden)),
+        );
+      }
+    }
   });
 
   test("name the riddle's R with no buttons, as it does not turn, and the fork's T with them", () => {

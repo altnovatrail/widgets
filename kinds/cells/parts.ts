@@ -10,7 +10,12 @@
 // strip's figure; and the pieces of a polyomino, "figure-<id>" of a set and "shape-<n>" of the shapes. They follow the scene
 // alone, never the layout: a card's parts lie where the card lies now, but which they are the
 // scene says. The lines paper folds along come and go with the state, and are the drawing's alone.
-// A step hides no part of cells.
+//
+// A lesson's step may hide Pip's box whole, of things or of arrows, by "box", or a thing of it by its
+// own name; an option by its own; and a piece by its own, so that they come on one scene from a
+// later step with every other part where it stood. A box whose every thing is hidden goes whole. No
+// other part of cells hides.
+import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { CARD, type CardOptions } from "./card.js";
 import { cut } from "./cut.js";
 import { linesOf } from "./fill.js";
@@ -236,9 +241,50 @@ function walkers(scene: Scene): readonly string[] {
  * card; the card's dots, bands and signs, its mirror and ⟳; the things; the sides a cut may part;
  * the frames of a square to fill, its rows and its columns, and Pip's box of things; the strip's
  * items, each item's arrow before its frame's arrows, ▶ and Pip's box of arrows; the options; the
- * walkers; the pieces. A step hides none of them, whatever `hidden` names.
+ * walkers; the pieces. Pip's box, a thing of it, an option or a piece the step's hidden parts name
+ * is left out, as `hiddenParts` says; any other name hides nothing.
  */
-export function parts(scene: Scene, _hidden: readonly string[] = []): Part[] {
+export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
+  const veiled = hiddenParts(scene, hidden);
+  return allParts(scene).filter((part) => !veiled.ids.has(part.id) || part.of === "walker");
+}
+
+/** What a lesson's step hides of a scene's sections: Pip's box and its things, the options, the pieces. */
+export interface Hidden {
+  readonly box: HiddenSection;
+  readonly options: HiddenSection;
+  readonly pieces: HiddenSection;
+  /** Every part they hide, by its ID: the box's own where it goes whole. */
+  readonly ids: ReadonlySet<string>;
+}
+
+/**
+ * What the hidden IDs hide of a scene: Pip's box whole, by "box" or by every thing of it, or a thing
+ * of it alone; an option of the options the panel lays as parts; a piece. The walkers are never
+ * hidden, though the figure of an option's strip shares its name with a set's piece.
+ */
+export function hiddenParts(scene: Scene, hidden: readonly string[]): Hidden {
+  const all = allParts(scene);
+  const of = (kind: Part["of"]) => all.filter((part) => part.of === kind).map((part) => part.id);
+  const things = of("box").filter((id) => id !== BOX_PART);
+  const box = hiddenSection(things.length === 0 ? null : BOX_PART, things, hidden);
+  const options = hiddenSection(null, of("option"), hidden);
+  const pieces = hiddenSection(null, of("piece"), hidden);
+  return {
+    box,
+    options,
+    pieces,
+    ids: new Set([
+      ...(box.whole ? [BOX_PART] : []),
+      ...box.members,
+      ...options.members,
+      ...pieces.members,
+    ]),
+  };
+}
+
+/** Every part of the scene with nothing hidden, in the order the panel reports them. */
+function allParts(scene: Scene): Part[] {
   const { sheet } = scene;
   const all: Part[] = [];
   const pieces = pieceParts(scene);

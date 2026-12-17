@@ -62,7 +62,7 @@ describe("the parts of the kind", () => {
       "car.kite",
       "car.drum",
     ]);
-    // Step 4's scene is grown whole from its start; no step hides a part.
+    // Step 4's scene is grown whole from its start; no step hides a node or a group.
     expect(ids(parts(named("tree-lesson-key-rule")))).toContain("car.drum");
     expect(parts(key, ["bus", "level-1"])).toEqual(start);
   });

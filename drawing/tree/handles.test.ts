@@ -19,6 +19,7 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import { spec, treeHandles } from "./handles.ts";
 import { laidFor, partsAt } from "./modes.ts";
 import { answerShown, type Showing, waysShown } from "./showings.ts";
@@ -27,10 +28,11 @@ import { treeWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
 
-// A panel that lays nothing: its parts are those of the state at the test host's width.
+// A panel that lays nothing: its parts are those of the state at the test host's width, without
+// those the lesson's step hides.
 const stand = () =>
-  new Stand<Scene, State, Move, Showing>(({ scene, state }) =>
-    partsAt(laidFor(scene, 640, state), scene, state, "en"),
+  new Stand<Scene, State, Move, Showing>((view) =>
+    partsAt(laidFor(view.scene, 640, view.state, [], hiddenOf(view)), view.scene, view.state, "en"),
   );
 const widget = () => treeWidget(stand);
 const opened = (params: Record<string, unknown>) => openStand(treeWidget, stand, params);
@@ -284,6 +286,25 @@ describe("the handles of tree through the shell", () => {
       version: 0,
     });
     expect(task.stand().shown).toEqual([]);
+  });
+
+  test("on a step that hides options, refuse a choice of one and take a choice of one shown", async () => {
+    const step = (name: string, hidden: readonly string[]) =>
+      opened({
+        mode: "child",
+        segment: { scenes: { s: scene(name) }, steps: [{ scene: "s", moves: [], hidden }] },
+      });
+    const refusal = { outcome: "refused", reason: "bad-arguments" };
+    const riddle = await step("tree-lesson-riddle", ["option-6"]);
+    const ids = riddle
+      .stand()
+      .parts()
+      .map((p) => p.id);
+    expect(ids).not.toContain("option-6");
+    expect(await riddle.call("choose", { option: "6" }, 0)).toMatchObject(refusal);
+    expect(await riddle.call("choose", { option: "4" }, 0)).toMatchObject({ outcome: "done" });
+    const coins = await step("tree-coins-key", ["option-2", "option-3", "option-4", "option-6"]);
+    expect(await coins.call("choose", { option: "4" }, 0)).toMatchObject(refusal);
   });
 
   test("play and show in a lesson's segment in child mode", async () => {

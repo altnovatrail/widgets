@@ -42,8 +42,8 @@ export class CipherDrawing extends ShowingPanelDrawing<
     super(doc, surface, "cipher", joined);
   }
 
-  protected laidOut(scene: Scene, width: number): Layout {
-    return layout(scene, width);
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
+    return layout(scene, width, hidden);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {

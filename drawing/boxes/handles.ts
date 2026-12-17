@@ -6,6 +6,7 @@
 
 import file from "../../kinds/boxes/boxes.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/boxes/kind.js";
+import { optionPart } from "../../kinds/boxes/scene.js";
 import type { Handle } from "../../shell/widget.js";
 import { moveHandle, type SceneShowings, sceneHandle, specIn } from "../handles.js";
 import { answerShown, type Showing, unluckyShown } from "./showings.js";
@@ -16,6 +17,26 @@ export type BoxesHandle = Handle<Scene, State, Move, SceneShowings<Showing>>;
 /** The handle of a name, as the file of boxes' handles lists it. */
 export const spec = specIn("boxes", file);
 
+/**
+ * Chooses an option as the learner's tap does; refused as `bad-arguments` on an option the lesson's
+ * step hides, which is none of the widget's parts while it stands. Before the panel lays its parts
+ * the rules alone judge the call.
+ */
+const choose: BoxesHandle = {
+  ...spec("choose"),
+  run(args, hand) {
+    // Its schema holds the argument to a string.
+    const option = args.option as string;
+    const hidden =
+      hand.parts.length > 0 &&
+      !hand.parts.includes(optionPart(option)) &&
+      (hand.scene.options ?? []).some((o) => o.id === option);
+    if (hidden) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play({ choose: option });
+    return taken.ok ? { ok: true } : taken;
+  },
+};
+
 /** The handles of boxes beside the shell's, in the order of their file. */
 export const boxesHandles: readonly BoxesHandle[] = [
   // Their schemas hold each argument to its type: a colour by the kind's colours, a count of balls
@@ -25,7 +46,7 @@ export const boxesHandles: readonly BoxesHandle[] = [
     spec("draw"),
     (args): Move => ({ draw: typeof args.count === "number" ? args.count : 1 }),
   ),
-  moveHandle(spec("choose"), (args): Move => ({ choose: args.option as string })),
+  choose,
   sceneHandle(spec("show_unlucky"), (scene: Scene, _args, state: State) =>
     unluckyShown(scene, state),
   ),

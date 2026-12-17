@@ -19,6 +19,7 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import { cycleHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
 import { pageLayout } from "./page.ts";
@@ -33,18 +34,18 @@ import { cycleWidget } from "./widget.ts";
 type Node = { readonly [keyword: string]: unknown };
 
 // A panel that lays nothing: its parts are those of the state at the test host's width, in the
-// scene's mode.
-const partsOf = (scene: Scene, state: State) => {
+// scene's mode, with what the lesson's step hides left out.
+const partsOf = (scene: Scene, state: State, hidden: readonly string[] = []) => {
   if (onWheel(scene)) {
     return wheelShownParts(scene, wheelLayout(scene, 640), wheelHeldOf(scene, state), "en");
   }
   if (onPage(scene)) {
     return pageShownParts(scene, pageLayout(scene, 640), pageHeldOf(scene, state), "en");
   }
-  return shownParts(layout(scene, 640), heldOf(scene, state), "en");
+  return shownParts(layout(scene, 640, hidden), heldOf(scene, state), "en");
 };
 const stand = () =>
-  new Stand<Scene, State, Move, Showing>((view) => partsOf(view.scene, view.state));
+  new Stand<Scene, State, Move, Showing>((view) => partsOf(view.scene, view.state, hiddenOf(view)));
 const widget = () => cycleWidget(stand);
 const opened = (params: Record<string, unknown>) => openStand(cycleWidget, stand, params);
 const folder = new URL("../../kinds/cycle/vectors/", import.meta.url);
@@ -321,6 +322,33 @@ describe("the handles of cycle through the shell", () => {
       expect(task.stand().shown).toEqual([]);
     },
   );
+
+  test("on a step that hides clocks to choose, refuse a choice of one and take the others", async () => {
+    const lesson = await opened({
+      mode: "child",
+      segment: {
+        scenes: { key: scene("cycle-lesson-key") },
+        steps: [{ scene: "key", moves: [], hidden: ["x", "z"] }],
+      },
+    });
+    const ids = lesson
+      .stand()
+      .parts()
+      .map((part) => part.id);
+    expect(ids.filter((id) => ["x", "y", "z"].includes(id))).toEqual(["y"]);
+    for (const clock of ["x", "z"]) {
+      expect(await lesson.call("choose", { clock }, 0), clock).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
+    expect(await lesson.call("choose", { clock: "y" }, 0)).toMatchObject({ outcome: "done" });
+    // A clock of no choice is the rules' to refuse, and the clock that turns still hops.
+    expect(await lesson.call("choose", { clock: "A" }, 1)).toMatchObject({
+      reason: "not-choosable",
+    });
+    expect(await lesson.call("hop", { clock: "A", by: 1 }, 1)).toMatchObject({ outcome: "done" });
+  });
 
   test("play, show and take back in a lesson's segment in child mode", async () => {
     const lesson = await opened({

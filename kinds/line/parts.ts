@@ -10,8 +10,12 @@
 // supposes on, so that the row grows on one scene: a place hides with every place after it and
 // the gaps between them, a gap with the place after it, never the first place; and the row of a
 // notebook's letters hides by itself, since the bars between its copies tell the part that repeats.
-// Nothing else of the kind hides.
-import { wayPart, ways } from "./gears.js";
+// It may hide Pip's box, "box", with its things, or a thing by its own name; and the panel of ways,
+// "ways", with its ways, or a way by its own name: a thing or a way hidden keeps its cell, and the
+// box or the panel goes whole, its own part with it, where every member of it is hidden. Nothing
+// else of the kind hides.
+import { type HiddenSection, hiddenSection } from "../hidden.js";
+import { type Way, wayPart, ways } from "./gears.js";
 import type { Scene } from "./kind.js";
 import type { Line } from "./line.js";
 
@@ -120,6 +124,22 @@ export function lettersHidden(scene: Scene, hidden: readonly string[]): boolean 
   return hasLetters(scene) && hidden.includes(LETTERS);
 }
 
+/** What a step's hidden parts hide of Pip's box: the box whole, or which of its things by their parts. */
+export const boxHidden = (line: Line, hidden: readonly string[]): HiddenSection =>
+  hiddenSection("box", line.box.map(boxPart), hidden);
+
+/** The things of a line's Pip's box a step shows, by their IDs, in the box's order. */
+export const boxShown = (line: Line, hidden: readonly string[]): readonly string[] => {
+  const off = boxHidden(line, hidden);
+  return line.box.filter((thing) => !off.members.has(boxPart(thing)));
+};
+
+/** The ways of the panel under a line of gears a step shows, in the panel's order. */
+export const waysShown = (hidden: readonly string[]): readonly Way[] => {
+  const off = hiddenSection("ways", ways.map(wayPart), hidden);
+  return ways.filter((way) => !off.members.has(wayPart(way)));
+};
+
 /**
  * The line a step shows: the scene's, or where the step hides the end of its row, the row up to
  * the first place hidden, laid for the room of the whole, so that each place shown stands where it
@@ -142,9 +162,9 @@ export function shownLine(scene: Scene, hidden: readonly string[]): Line {
  * Every part of the scene a step shows, in the order the drawing reports them: the places; the
  * panel of ways and its ways, under a line of gears; the gaps between neighbouring places of a line
  * of things, round a ring the last to the first; the row of letters; the jumper; Pip's box and its
- * things. `hidden` is the step's hidden parts, by their IDs, as `hiddenFrom` and `lettersHidden`
- * read them; an ID of any other part, or of none, is left out of the reckoning, and that part
- * stays. With nothing hidden it is every part of the scene.
+ * things. `hidden` is the step's hidden parts, by their IDs, as `hiddenFrom`, `lettersHidden`,
+ * `boxShown` and `waysShown` read them; an ID of any other part, or of none, is left out of the
+ * reckoning, and that part stays. With nothing hidden it is every part of the scene.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const line = scene.line;
@@ -155,9 +175,10 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
     all.push({ id: String(place), of: "place", place });
   }
   const gears = line.gears !== null && !line.closed;
-  if (gears) {
+  const panel = waysShown(hidden);
+  if (gears && panel.length > 0) {
     all.push({ id: "ways", of: "ways" });
-    for (const way of ways) all.push({ id: wayPart(way), of: "way", way });
+    for (const way of panel) all.push({ id: wayPart(way), of: "way", way });
   }
   if (holdsThings(line)) {
     const pairs = line.closed ? shown.places : shown.places - 1;
@@ -170,9 +191,10 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   if (hasLetters(scene) && !lettersHidden(scene, hidden)) all.push({ id: LETTERS, of: "letters" });
   if (scene.operations.some(({ op }) => op.name === "jump"))
     all.push({ id: "jumper", of: "jumper" });
-  if (line.box.length > 0 && !gears) {
+  const box = boxShown(line, hidden);
+  if (box.length > 0 && !gears) {
     all.push({ id: "box", of: "box" });
-    for (const thing of line.box) all.push({ id: boxPart(thing), of: "thing", thing });
+    for (const thing of box) all.push({ id: boxPart(thing), of: "thing", thing });
   }
   return all;
 }

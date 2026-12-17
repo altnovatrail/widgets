@@ -235,6 +235,8 @@ export interface LaidPill<O> {
  * A scene's options as pills under a top, in centred lines within the room a panel keeps from its
  * sides: each as wide as its label, at least the least, its type smaller where it would pass the
  * room; their figures, and the foot of what they take — the top itself where the scene lays none.
+ * An option a lesson's step hides, by `shown`, is laid for its room alone and left out: no pill
+ * shown moves for it, and the foot is that of the last pill shown, the top where none is.
  */
 export function pillsUnder<O extends { readonly label: string }>(
   options: readonly O[] | null,
@@ -242,6 +244,7 @@ export function pillsUnder<O extends { readonly label: string }>(
   edge: number,
   top: number,
   o: PillSizes,
+  shown: (option: O) => boolean = () => true,
 ): { laid: LaidPill<O>[]; figures: Drawn[]; bottom: number } {
   if (options === null) return { laid: [], figures: [], bottom: top };
   const room = width - 2 * edge;
@@ -280,11 +283,12 @@ export function pillsUnder<O extends { readonly label: string }>(
       x += pill.width + o.gap;
     }
   });
-  const figures = laid.flatMap(({ option, box, size }) => [
+  const kept = laid.filter((pill) => shown(pill.option));
+  const figures = kept.flatMap(({ option, box, size }) => [
     rect("option", box.x, box.y, box.width, box.height, box.height / 2),
     words("option-face", box.x + box.width / 2, box.y + box.height / 2, size, option.label),
   ]);
-  return { laid, figures, bottom: first + lines.length * (o.height + o.gap) - o.gap };
+  return { laid: kept, figures, bottom: Math.max(top, ...kept.map((p) => p.box.y + p.box.height)) };
 }
 
 /** How far the ring round a part chosen lies out from its box. */

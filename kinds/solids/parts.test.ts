@@ -1,6 +1,6 @@
 // The parts of a scene of solids as the kind gives them from the scene alone: each named by what it
-// is, a tower and a cube only where a face of it is in sight from the front, and none hidden by a
-// lesson's step, whatever it names.
+// is, a tower and a cube only where a face of it is in sight from the front; Pip's box and its things
+// left out where a lesson's step hides them, and nothing else hidden, whatever it names.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { hiddenOf } from "./count.ts";
@@ -77,8 +77,19 @@ describe("the parts of the kind", () => {
     expect([...dice.values()]).toEqual(expect.arrayContaining(["die", "die-face", "flat"]));
   });
 
-  test("hide nothing for a step", () => {
+  test("leave out Pip's box, or a thing of it, that a step hides, and hide nothing else", () => {
     const key = named("solids-lesson-key");
-    expect(parts(key, ["back-1", "view-front", "box-a"])).toEqual(parts(key));
+    const all = ids(key);
+    const without = (...gone: string[]) => all.filter((id) => !gone.includes(id));
+    const hiding = (hidden: string[]) => parts(key, hidden).map((p) => p.id);
+    expect(hiding(["box"])).toEqual(without("box", "box-a", "box-b", "box-c"));
+    expect(hiding(["box-b"])).toEqual(without("box-b"));
+    expect(hiding(["box-a", "box-c"])).toEqual(without("box-a", "box-c"));
+    // Every thing hidden takes the box with it.
+    expect(hiding(["box-a", "box-b", "box-c"])).toEqual(without("box", "box-a", "box-b", "box-c"));
+    expect(hiding(["back-1", "view-front", "arrow", "box-z", "boxes"])).toEqual(all);
+    const cards = named("solids-cubes-plan");
+    expect(parts(cards, ["box-3"]).map((p) => p.id)).not.toContain("box-3");
+    expect(parts(cards, ["box-3"]).map((p) => p.id)).toContain("box");
   });
 });

@@ -6,12 +6,13 @@
 // place, each gap and the jumper —, their IDs, labels, looks and boxes, a line of things its gaps between
 // neighbouring places and Pip's box with each of its things too, a line of gears its panel of ways
 // with each way, a row of a notebook's letters its row of them. A lesson's step that hides the end
-// of a row shows the row up to its first place hidden, as the kind's parts read it. Nothing here
-// names the DOM.
+// of a row shows the row up to its first place hidden, as the kind's parts read it; one that hides
+// things of Pip's box or ways of the panel shows the others alone, so that no tap, key or part
+// reaches what it hides. Nothing here names the DOM.
 
 import { chosenOf, filledOf, thingAt } from "../../kinds/line/box.js";
 import { queueIn } from "../../kinds/line/change.js";
-import type { Gears, Way } from "../../kinds/line/gears.js";
+import { type Gears, type Way, wayPart } from "../../kinds/line/gears.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
 import type { Jumper } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
@@ -19,12 +20,14 @@ import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.
 import { countersOf } from "../../kinds/line/operation.js";
 import {
   boxPart,
+  boxShown,
   drawnAsPosts,
   gapId,
   holdsThings,
   LETTERS,
   lettersHidden,
   shownLine,
+  waysShown,
 } from "../../kinds/line/parts.js";
 import { lineCounters } from "../../kinds/line/posts.js";
 import { type Run, rowOf, runOf } from "../../kinds/line/story.js";
@@ -44,7 +47,7 @@ import { type GearsOptions, marksOf } from "../../kinds/line/turn.js";
 import { supposedWaysOf, type WaysSupposition, waysSupposition } from "../../kinds/line/ways.js";
 import { boxRound } from "../frame.js";
 import { thingCentre } from "./box.js";
-import { PANEL, panelPart, WAYS } from "./gears.js";
+import { WAYS } from "./gears.js";
 import {
   type Box,
   boxAround,
@@ -110,8 +113,16 @@ export interface Picture {
   /** Whether the scene lets the learner put a thing of the box on a place, and choose one by a tap. */
   readonly fill: boolean;
   readonly choose: boolean;
-  /** The things of Pip's box by their IDs, in its order; none where the line has no box. */
+  /**
+   * The things of Pip's box a lesson's step shows, by their IDs, in its order; none where the line
+   * has no box. The layout's cells of the box are theirs, index for index.
+   */
   readonly box: readonly string[];
+  /**
+   * The ways of the panel under a line of gears a lesson's step shows, in the panel's order. The
+   * layout's cells of the panel are theirs, index for index.
+   */
+  readonly panel: readonly Way[];
   /** The thing of the box chosen, or null. */
   readonly chosen: string | null;
   /** The part supposed last, with what it gives along the line, or null where none is. */
@@ -257,7 +268,8 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
     posted: drawnAsPosts(scene),
     fill: named.has("fill"),
     choose: named.has("choose"),
-    box: line.box,
+    box: boxShown(line, hidden),
+    panel: waysShown(hidden),
     chosen: chosenOf(line, state),
     supposed: part === null ? null : { part, ...supposition(line, part) },
     tried: queue === null ? null : queueSupposition(line, queue),
@@ -290,7 +302,7 @@ export const raised = (shown: Picture): boolean =>
  */
 export const pastPlaces = (shown: Picture): number => {
   if (shown.gears === null) return shown.box.length;
-  return shown.turn ? PANEL.length : 0;
+  return shown.turn ? shown.panel.length : 0;
 };
 
 /**
@@ -302,14 +314,14 @@ export function itemId(shown: Picture, index: number): string {
   if (index < places) return String(shown.line.first + index);
   return shown.gears === null
     ? boxPart(shown.box[index - places] as string)
-    : panelPart(index - places);
+    : wayPart(shown.panel[index - places] as Way);
 }
 
 /** The label of an item of the keys' sequence, as its part has it. */
 export function itemLabel(shown: Picture, index: number, lang: Language): string {
   const places = shown.line.places;
   if (index < places) return placeLabel(shown, shown.line.first + index, lang);
-  if (shown.gears !== null) return wayName(PANEL[index - places] as Way, lang, true);
+  if (shown.gears !== null) return wayName(shown.panel[index - places] as Way, lang, true);
   const thing = shown.box[index - places] as string;
   const name = heldName(thing, shown.line.things, lang, shown.line.untold);
   return text(lang).boxThing(name, shown.chosen === thing);
@@ -451,9 +463,9 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
   }));
   if (l.ways !== undefined) {
     parts.push({ id: WAYS, label: said.ways, look: "", box: l.ways.box });
-    PANEL.forEach((way, i) => {
+    l.ways.ways.forEach((way, i) => {
       parts.push({
-        id: panelPart(i),
+        id: wayPart(way),
         label: wayName(way, lang, true),
         look: "",
         box: l.ways?.cells[i] as Box,

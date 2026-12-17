@@ -27,7 +27,9 @@ import {
   type Vector,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import { written } from "./flat.fixture.ts";
+import { flatLayout, flatParts } from "./flat.ts";
 import type { FlatShowing } from "./flatShowing.ts";
 import { cellsHandles } from "./handles.ts";
 import { picture } from "./picture.ts";
@@ -40,7 +42,8 @@ type Node = { readonly [keyword: string]: unknown };
 const read = (url: URL): Node => JSON.parse(readFileSync(url, "utf8")) as Node;
 const kindSchema = read(new URL("../../kinds/cells/cells.schema.json", import.meta.url));
 
-// A drawing that lays nothing: its parts are the sheet's places, and it records the showings.
+// A drawing that lays nothing: its parts are the flat panel's on a scene seen flat, without those
+// the lesson's step hides, and the sheet's places on the table; it records the showings.
 class Stand implements Drawing<Scene, State, Move>, Showings {
   view?: View<Scene, State, Move>;
   named = 0;
@@ -56,6 +59,15 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   settings(_settings: Settings): void {}
   parts(): readonly DrawnPart[] {
     const view = this.view as View<Scene, State, Move>;
+    if (view.scene.view === "flat") {
+      const l = flatLayout(view.scene, 640, hiddenOf(view));
+      return flatParts(view.scene, view.state, l, "en").map(({ id, label, box, look }) => ({
+        id,
+        label,
+        box,
+        look,
+      }));
+    }
     return picture(view.scene, view.state).places.map((place) => ({
       id: place.name,
       label: place.name,
@@ -751,5 +763,51 @@ describe("the handles of cells through the shell", () => {
     expect(await widget.call("fold", { line: "v1" }, 0)).toMatchObject({ outcome: "done" });
     expect(await widget.call("show_distance", {}, 1)).toMatchObject({ outcome: "done" });
     expect(widget.stand().solved[0]?.answers.distance).toBe(3);
+  });
+
+  test("refuse a thing of Pip's box, an option or a piece that the lesson's step hides", async () => {
+    const step = (file: string, hidden: readonly string[]) =>
+      opened({
+        mode: "child",
+        segment: {
+          scenes: { s: vector(file).scene as unknown as Json },
+          steps: [{ scene: "s", moves: [], hidden }],
+        },
+      });
+    const refused = { outcome: "refused", reason: "bad-arguments" };
+    const lay = { cells: ["B2", "C2", "C3", "C4"] };
+    const pieces = await step("pieces-key.json", ["figure-a", "figure-b", "figure-c", "figure-d"]);
+    expect(await pieces.call("polyomino_lay", lay, 0)).toMatchObject(refused);
+    const shown = await step("pieces-key.json", ["figure-d"]);
+    expect(await shown.call("polyomino_lay", lay, 0)).toMatchObject({ outcome: "done" });
+    // A shape of a polyomino with no set, found by the form its cells make, turned as it lies.
+    const corner = { cells: ["A1", "A2", "B1"] };
+    const shape = await step("pieces-corner-tiles-rug.json", ["shape-1"]);
+    expect(await shape.call("polyomino_lay", corner, 0)).toMatchObject(refused);
+    const shapeShown = await step("pieces-corner-tiles-rug.json", ["A1"]);
+    expect(await shapeShown.call("polyomino_lay", corner, 0)).toMatchObject({ outcome: "done" });
+    // A piece laid over the hole, or over another, is refused where either is hidden.
+    const over = await step("pieces-fork.json", ["option-a"]);
+    expect(await over.call("lay_on", { piece: "a" }, 0)).toMatchObject(refused);
+    expect(await over.call("lay_on", { piece: "b", on: "a" }, 0)).toMatchObject(refused);
+    expect(await over.call("lay_on", { piece: "b" }, 0)).toMatchObject({ outcome: "done" });
+    const strip = await step("positions-key.json", ["box-down"]);
+    expect(await strip.call("strip_fill", { at: 1, arrow: "down" }, 0)).toMatchObject(refused);
+    expect(await strip.call("strip_fill", { at: 1, arrow: "up" }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    const options = await step("cutting-key.json", ["option-b"]);
+    expect(await options.call("option", { id: "b" }, 0)).toMatchObject(refused);
+    // An option shown is the rules' to judge, as with nothing hidden.
+    expect(await options.call("option", { id: "a" }, 0)).not.toMatchObject(refused);
+    const square = await step("rows-and-columns-fork.json", ["box"]);
+    expect(await square.call("fill", { at: "C3", thing: "bell" }, 0)).toMatchObject(refused);
+    // The rows and the columns stand, and so does a cell's choice for the pen.
+    const said = square
+      .stand()
+      .parts()
+      .map((part) => part.id);
+    expect(said).toEqual(expect.arrayContaining(["row-A", "column-1"]));
+    expect(said.filter((id) => id.startsWith("box"))).toEqual([]);
   });
 });

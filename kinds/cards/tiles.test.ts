@@ -4,7 +4,7 @@ import type { Json } from "../../cores/kind.ts";
 import { stateGraph } from "../../cores/search.ts";
 import { cards } from "./index.ts";
 import { lying, type Move, type Scene, type State, shows, tried } from "./kind.ts";
-import { parts } from "./parts.ts";
+import { hiddenBox, parts } from "./parts.ts";
 import { cardsSchema, schemaId, version } from "./schema.ts";
 import { joints } from "./tiles.ts";
 
@@ -81,6 +81,26 @@ describe("tiles", () => {
       "join:c:a",
     ]);
     expect(joints({ ...(ring.groups[0] as Scene["groups"][number]), layout: "row" })).toEqual([]);
+  });
+
+  test("leaves out Pip's box a step hides, whole by its ID or every tile of it, or a tile of it with its halves", () => {
+    const unsure = [{ id: "unsure", label: "?" }];
+    const scene = read({ groups: [snake, pip], options: unsure, place: { box: "pip" } });
+    const ids = (hidden: readonly string[]) => parts(scene, hidden).map((p) => p.id);
+    const box = ["pip", "A", "half:A:1", "half:A:2", "B", "half:B:1", "half:B:2"];
+    const rest = ids([]).filter(
+      (id) => !box.includes(id) && !id.startsWith("half:C") && id !== "C",
+    );
+    expect(ids(["pip"])).toEqual(rest);
+    expect(ids(["A", "B", "C"])).toEqual(rest);
+    expect(ids(["pip", "unsure"])).toEqual(rest.filter((id) => id !== "unsure"));
+    // A tile alone goes with its halves; the box and the other tiles keep their order.
+    expect(ids(["B"])).toEqual(ids([]).filter((id) => id !== "B" && !id.startsWith("half:B")));
+    expect(hiddenBox(scene, ["B", "snake"])).toEqual({ whole: false, members: new Set(["B"]) });
+    // The chain, its tiles and an ID of no part hide nothing; a scene that lays no tile has no box.
+    expect(ids(["snake", "t1", "gap", "join:t1:gap", "none"])).toEqual(ids([]));
+    const unlaid = read({ groups: [snake, pip], options: tries });
+    expect(parts(unlaid, ["pip", "A"])).toEqual(parts(unlaid));
   });
 
   test("names what is wrong with a group of tiles, a box, a try and a goal of tiles", () => {

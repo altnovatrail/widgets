@@ -284,10 +284,16 @@ export function piecesLayout(
   return { lays, side, slots, letter, bottom: lines === 0 ? top : y - 2 * SLOT_PAD };
 }
 
-/** The letters under the slots, which no state changes. */
-export function piecesFigures(laid: PiecesLaid): readonly Drawn[] {
+/**
+ * The letters under the slots, which no state changes, but under a piece a lesson's step hides, by
+ * `shown` of its part.
+ */
+export function piecesFigures(
+  laid: PiecesLaid,
+  shown: (part: string) => boolean = () => true,
+): readonly Drawn[] {
   return laid.slots.flatMap(({ piece, slot }) =>
-    piece.letter === ""
+    piece.letter === "" || !shown(piece.part)
       ? []
       : [
           words(
@@ -586,7 +592,8 @@ export function chosenRing(box: Box): Box & { readonly r: number } {
  * What a state and what the panel holds lay of the pieces, back to front: each piece in its slot
  * as it lies there — a set's piece laid on the board leaves an outline, and a piece another is
  * laid over lies as the scene draws it —; the figures laid on the board, each with its piece's
- * letter; the piece laid over; and the ring of the option chosen.
+ * letter; the piece laid over; and the ring of the option chosen. A piece a lesson's step hides, by
+ * `shown` of its part, lays nothing, in its slot or on the board.
  */
 export function piecesShown(
   scene: Scene,
@@ -594,12 +601,14 @@ export function piecesShown(
   laid: PiecesLaid,
   cells: readonly Box[],
   held: Held = HELD_NONE,
+  shown: (part: string) => boolean = () => true,
 ): readonly Drawn[] {
   const pieces = piecesIn(laid);
   const figures = onBoard(scene, state, pieces);
   const under = laidOnOf(scene, state, pieces)?.on;
   const chosen = state[OPTION];
   const inSlots = laid.slots.flatMap((slotted, at) => {
+    if (!shown(slotted.piece.part)) return [];
     const kept = slotWay(pieces, at, figures, held, under);
     const way = slotted.piece.ways[kept] ?? [];
     const corner = cornerOf(slotted, kept, laid.side);
@@ -608,6 +617,7 @@ export function piecesShown(
       : squaresFigures("flat-piece", way, corner, laid.side);
   });
   const lying = figures.flatMap(({ piece, cells: covered }) => {
+    if (!shown(laid.slots[piece]?.piece.part ?? "")) return [];
     const boxes = covered.flatMap((cell) => cells[cell] ?? []);
     const first = boxes[0];
     if (first === undefined) return [];
@@ -635,7 +645,7 @@ export function piecesShown(
   const ring = laid.lays
     ? []
     : laid.slots.flatMap(({ piece, box }) => {
-        if (piece.id === undefined || piece.id !== chosen) return [];
+        if (piece.id === undefined || piece.id !== chosen || !shown(piece.part)) return [];
         const at = chosenRing(box);
         return [rect("flat-chosen", at.x, at.y, at.width, at.height, at.r)];
       });

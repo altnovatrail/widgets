@@ -3,8 +3,11 @@
 // it; a tile's half by its card and its place, a joint of a chain or a ring by the two cards that
 // meet there; a row of the table by its card, a column by its own ID, a cell by both. They follow the scene
 // alone, never the layout, so a part keeps its ID on an iPad and on a phone. A lesson's step may
-// hide an option, and a column of the table, with its cells, and the whole table once every column
-// is hidden; nothing else of the kind hides.
+// hide an option; a column of the table, with its cells, and the whole table once every column is
+// hidden; and Pip's box, the group of tiles a tap lays in a gap, by its group's ID or by every tile
+// of it, with its tiles and their halves, or a tile of it alone, with its halves. Nothing else of
+// the kind hides.
+import { type HiddenSection, hiddenSection } from "../hidden.js";
 import type { Option, Scene } from "./scene.js";
 import { halfId, joinId, joints } from "./tiles.js";
 
@@ -49,6 +52,26 @@ export function hiddenOptions(
 }
 
 /**
+ * What a step's hidden parts hide of Pip's box, the group of tiles a tap lays in a gap: the group
+ * whole, by its ID or by every tile of it, or which of its tiles. A scene that lays no tile has no
+ * box, and nothing of it hides.
+ */
+export function hiddenBox(
+  scene: Pick<Scene, "groups" | "place">,
+  hidden: readonly string[],
+): HiddenSection {
+  const box = scene.place?.box;
+  const group = scene.groups.find((g) => g.id === box);
+  return group === undefined
+    ? hiddenSection(null, [], hidden)
+    : hiddenSection(
+        group.id,
+        group.cards.map((card) => card.id),
+        hidden,
+      );
+}
+
+/**
  * The columns of the table a step's hidden parts hide, by their IDs in the scene: each column whose
  * part a hidden ID names. Any other ID hides nothing.
  */
@@ -65,14 +88,18 @@ export function hiddenColumns(scene: Scene, hidden: readonly string[]): Readonly
  * then the table's rows, columns and cells, row by row. The rows go in the order the table names
  * their groups, as the panel lays them. `hidden` is the step's hidden parts, by their IDs: an
  * option named goes; a column named goes with its cells, and once every column goes the table goes
- * whole, its rows too; an ID of any other part, or of none, is left out of the reckoning, and that
- * part stays. With nothing hidden it is every part of the scene.
+ * whole, its rows too; Pip's box named, or every tile of it, goes whole, its tiles and halves with
+ * it, and a tile of it named goes with its halves — the box is a row, with no joints —; an ID of any other part,
+ * or of none, is left out of the reckoning, and that part stays. With nothing hidden it is every part of the scene.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const all: Part[] = [];
+  const box = hiddenBox(scene, hidden);
   for (const group of scene.groups) {
+    if (box.whole && group.id === scene.place?.box) continue;
     all.push({ id: group.id, of: "group", group: group.id });
     for (const card of group.cards) {
+      if (box.members.has(card.id)) continue;
       all.push({ id: card.id, of: "card", card: card.id, group: group.id });
       if (card.tile === null) continue;
       for (const half of [1, 2] as const) {

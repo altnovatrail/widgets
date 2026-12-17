@@ -5,9 +5,11 @@
 // the clock a goal counts hours from, keep the buttons' room whatever the scene plays, so that the
 // key's first steps, drawn with no buttons, lay every hour where its step of taps lays it. Each
 // hour is laid with its box, each gap from an hour to the next with its frame turned with the ring,
-// and the gaps' room past the rim, where a hop is drawn and its number written. The state changes
-// nothing here: where the hands point, what is chosen and the hops made are showing.ts's. Nothing
-// here names the DOM.
+// and the gaps' room past the rim, where a hop is drawn and its number written. A clock to choose
+// that a lesson's step hides is not laid, its room kept among the clocks shown, and a line of
+// clocks it leaves empty at the panel's bottom takes none, so no part shown moves and the panel
+// grows at its bottom alone once the step shows them. The state changes nothing here: where the
+// hands point, what is chosen and the hops made are showing.ts's. Nothing here names the DOM.
 
 import {
   type Button,
@@ -24,6 +26,7 @@ import {
   type Time,
 } from "../../kinds/cycle/dial.js";
 import { type DialScene, onPage, onWheel, type Scene } from "../../kinds/cycle/kind.js";
+import { hiddenClocks } from "../../kinds/cycle/parts.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import { band } from "../dots/geometry.js";
 import { type Box, boxAround, type Point } from "../frame.js";
@@ -314,12 +317,18 @@ export function unlaid(width: number): Layout {
   return { device: on, width, height: 2 * sizesAt(width).top, clocks: [], figures: [] };
 }
 
-/** The panel laid for a dial's scene at a width. */
-export function layout(scene: DialScene, width: number): Layout {
+/**
+ * The panel laid for a dial's scene at a width, with the clocks to choose a lesson's step hides
+ * left out: every clock is sized and placed as with nothing hidden.
+ */
+export function layout(scene: DialScene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const s = sizesAt(width);
+  const gone = hiddenClocks(scene, hidden).members;
   const clocks: LaidClock[] = [];
   let top = s.top;
+  // Where the last line with a clock shown ends: the panel ends under it.
+  let end: number | null = null;
   for (const row of scene.dial.rows) {
     const lines = linesOf(row, s.perLine);
     const asked = s.across[Math.min(s.across.length, lines[0]?.length ?? 1) - 1] as number;
@@ -352,6 +361,7 @@ export function layout(scene: DialScene, width: number): Layout {
         const cell = cells[i] as number;
         const centre = { x: x + cell / 2, y: cy };
         x += cell + s.between;
+        if (gone.has(clockPart(id))) continue;
         const face = faceOf(scene.dial, clock);
         const isParted = parted(id);
         const hours = Array.from({ length: 12 }, (_, h) => hourOf(centre, size, face, h + 1));
@@ -398,6 +408,7 @@ export function layout(scene: DialScene, width: number): Layout {
         });
       }
       top += 2 * out + size + (labelled ? 1.5 * s.label : 0) + (kept ? s.under + BUTTON.height : 0);
+      if (line.some((id) => !gone.has(clockPart(id)))) end = top;
       top += s.lines;
     }
   }
@@ -408,7 +419,7 @@ export function layout(scene: DialScene, width: number): Layout {
       : [words("label", c.label.at.x, c.label.at.y, c.label.size, c.label.text)]),
     ...(c.turns && c.buttons !== null ? buttonFigures(c.buttons) : []),
   ]);
-  return { device: on, width, height: top - s.lines + s.top, clocks, figures };
+  return { device: on, width, height: (end ?? s.top) + s.top, clocks, figures };
 }
 
 /**

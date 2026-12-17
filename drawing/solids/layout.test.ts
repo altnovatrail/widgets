@@ -160,6 +160,26 @@ describe("the dice and the box", () => {
     expect(parts.get("die-top")?.outline).toHaveLength(1);
   });
 
+  test("leave every part shown where it lies with nothing hidden, the panel ending above a box hidden whole", () => {
+    for (const file of ["solids-lesson-riddle", "solids-cubes-plan", "solids-dice-fork"]) {
+      const scene = named(file);
+      const start = solids.start(scene);
+      const all = layout(scene, PHONE, "en");
+      const parts = (hidden: string[]) =>
+        shown(scene, start, layout(scene, PHONE, "en", hidden), "en", null).parts;
+      const boxes = new Map(parts([]).map((p) => [p.id, p.box]));
+      const first = scene.box[0]?.id ?? "";
+      for (const hidden of [["box"], [`box-${first}`]]) {
+        for (const p of parts(hidden)) expect(p.box, `${file} ${p.id}`).toEqual(boxes.get(p.id));
+      }
+      expect(layout(scene, PHONE, "en", [`box-${first}`]).height).toBe(all.height);
+      const none = layout(scene, PHONE, "en", ["box"]);
+      expect(none.box).toBeNull();
+      expect(none.height, file).toBeLessThan(all.height);
+      expect(none.height).toBeLessThan(all.box?.box.y ?? 0);
+    }
+  });
+
   test("end the panel under its figures where the scene has no box", () => {
     const scene = read({ building: { rows: [[1]] } });
     const l = layout(scene, PHONE, "en");

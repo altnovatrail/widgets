@@ -68,13 +68,13 @@ describe("the key of the lesson", () => {
     ]);
     expect(l.bar).toBeNull();
     // Pip's box as line's: three cells of 46 by 40 beside the caption.
-    expect(l.box.rule.y).toBe(222);
+    expect(l.box?.rule.y).toBe(222);
     expect(l.items.map((item) => [item.box.width, item.box.height])).toEqual([
       [CELL, 40],
       [CELL, 40],
       [CELL, 40],
     ]);
-    expect(captionOf(l).anchor).toBe("end");
+    expect(captionOf(l)?.anchor).toBe("end");
     expect(l.height).toBe(280);
   });
 
@@ -515,7 +515,7 @@ describe("Pip's box", () => {
   test("lays five options in one line under its caption, the words in cells as wide as them", () => {
     const scene = named("who-has-what-hat-scarf-umbrella");
     const l = layout(scene, PANEL);
-    expect(captionOf(l).anchor).toBe("start");
+    expect(captionOf(l)?.anchor).toBe("start");
     expect(new Set(l.items.map((item) => item.box.y)).size).toBe(1);
     const width = (id: string) => l.items.find((item) => item.id === id)?.box.width as number;
     expect(width("untold")).toBeGreaterThan(100);
@@ -550,7 +550,7 @@ describe("Pip's box", () => {
     const l = layout(scene, PANEL);
     expect(l.slots).toEqual([]);
     expect(l.bar).toBeNull();
-    expect(l.box.rule.y).toBe(SIZES.phone.top + 8);
+    expect(l.box?.rule.y).toBe(SIZES.phone.top + 8);
     expect(panelParts(scene, l, "ru").map((p) => p.label)).toEqual([
       "Коробка Пипа",
       "Коробка Пипа: Kit",
@@ -633,8 +633,8 @@ describe("on every scene vector the kind reads", () => {
       const slots = Math.max(tableBottom, ...l.slots.map((s) => s.box.y + s.box.height));
       expect(tableTop, at).toBeGreaterThanOrEqual(row);
       expect(l.bar?.at.y ?? slots, at).toBeGreaterThanOrEqual(slots);
-      expect(l.box.rule.y, at).toBeGreaterThan(l.bar?.at.y ?? slots);
-      expect(l.box.bottom, at).toBe(l.height);
+      expect(l.box?.rule.y, at).toBeGreaterThan(l.bar?.at.y ?? slots);
+      expect(l.box?.bottom, at).toBe(l.height);
     }
   });
 

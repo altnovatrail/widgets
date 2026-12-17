@@ -3,7 +3,8 @@
 // seven moves play every scene vector as the rules do; the showings give the panel what they read
 // off the scene or the solver gives, or are refused; no handle shows a state's distance or a move's
 // outcome; a hint is a highlight of a part the panel lays; and on a task's scene in child mode the
-// shell's handles pass while the kind's, of the class solve, are refused.
+// shell's handles pass while the kind's, of the class solve, are refused; a thing of Pip's box a
+// lesson's step hides is refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/dots/dots.handles.json" with { type: "json" };
@@ -19,6 +20,7 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
+import { hiddenOf } from "../panel.ts";
 import { dotsHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
 import { heldOf, shownParts, stateLaid } from "./showing.ts";
@@ -38,10 +40,10 @@ import { dotsWidget } from "./widget.ts";
 type Node = { readonly [keyword: string]: unknown };
 
 // A panel that lays nothing: its parts are those of the view's state at the test host's width,
-// the line of copies among them.
+// the line of copies among them, without those the lesson's step hides.
 const stand = () =>
   new Stand<Scene, State, Move, Showing>((view) => {
-    const l = layout(view.scene, 640);
+    const l = layout(view.scene, 640, hiddenOf(view));
     const held = heldOf(view.scene, view.state);
     return shownParts(l, held, stateLaid(l, held), "en");
   });
@@ -465,5 +467,34 @@ describe("the handles of dots through the shell", () => {
       version: 2,
       state: { picked: [], kept: [] },
     });
+  });
+
+  test("refuse a choice of a thing of Pip's box that the lesson's step hides, and play one shown", async () => {
+    for (const hidden of [["box-6"], ["box"]]) {
+      const lesson = await opened({
+        mode: "child",
+        segment: {
+          scenes: { riddle: scene("dots-lesson-riddle") },
+          steps: [{ scene: "riddle", moves: [], hidden }],
+        },
+      });
+      const said = lesson
+        .stand()
+        .parts()
+        .map((part) => part.id);
+      expect(said).not.toContain("box-6");
+      expect(await lesson.call("choose", { thing: 6 }, 0), hidden.join()).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+      // A thing shown plays, and a number the box lacks is the rules' to refuse.
+      const other = await lesson.call("choose", { thing: 4 }, 0);
+      expect(other).toMatchObject(
+        hidden[0] === "box" ? { reason: "bad-arguments" } : { outcome: "done" },
+      );
+      expect(await lesson.call("choose", { thing: 5 }, 0)).not.toMatchObject({
+        reason: "bad-arguments",
+      });
+    }
   });
 });

@@ -28,7 +28,7 @@ describe("the parts of the kind", () => {
     },
   );
 
-  test("name the key's pieces, points, stretches, box and copies, and hide none a step names", () => {
+  test("name the key's pieces, points, stretches, box and copies, and hide only Pip's box and its things", () => {
     const key = named("dots-lesson-key-copies");
     const all = parts(key);
     expect(all.map((p) => p.id)).toEqual([
@@ -58,7 +58,8 @@ describe("the parts of the kind", () => {
     expect(new Set(all.map((p) => p.of))).toEqual(
       new Set(["piece", "point", "stretch", "box", "item", "copies", "copy"]),
     );
-    expect(parts(key, ["piece-1", "box-6"])).toEqual(all);
+    expect(parts(key, ["piece-1", "copies"])).toEqual(all);
+    expect(parts(key, ["piece-1", "box-6"])).toEqual(all.filter((p) => p.id !== "box-6"));
     // The riddle keeps no copies; Шкатулка's flag does, and its line A–O–C is two stretches.
     expect(parts(named("dots-lesson-riddle")).map((p) => p.id)).not.toContain("copies");
     expect(parts(named("dots-lesson-flag-copies")).map((p) => p.id)).toEqual(

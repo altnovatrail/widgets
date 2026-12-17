@@ -31,8 +31,8 @@ export class SolidsDrawing
   }
 
   // The labels and the words of the box are the interface's: the panel is laid in the language.
-  protected laidOut(scene: Scene, width: number): Layout {
-    return layout(scene, width, this.lang);
+  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
+    return layout(scene, width, this.lang, hidden);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {

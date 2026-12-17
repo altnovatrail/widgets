@@ -7,9 +7,12 @@
 // leaf may be joined, the "=" in its place; and the options, pills in centred lines, each with the
 // things its picture shows. A map's roads lay no choices: the places stand in the tree's columns.
 // What a state lays — the nodes grown and laid, the branches, the option chosen — is shown.ts's.
+// An option a lesson's step hides is not laid, its room left empty, and the options' last lines
+// hidden whole take none where nothing lies under them, so the panel grows at its bottom alone.
 // Nothing here names the DOM.
 
 import type { Scene } from "../../kinds/tree/kind.js";
+import { hiddenOptions } from "../../kinds/tree/parts.js";
 import {
   choicePart,
   choicesOf,
@@ -17,6 +20,7 @@ import {
   type Node,
   type Option,
   type Order,
+  optionPart,
   orderNames,
   ROOT,
   type Thing,
@@ -456,13 +460,17 @@ const thingsWide = (scene: Scene, option: Option, side: number): number => {
 /**
  * The options as pills under a top, in centred lines: each as wide as its label and the things its
  * picture shows, at least the device's least, its type smaller where it would pass the panel. The
- * mode of coins lays its options so too.
+ * mode of coins lays its options so too. An option `hidden` names, by its part, is not laid, its
+ * room left empty; the foot is that of the last line with an option laid — the top itself where
+ * none is —, or of every line where `kept`, as something shown lies under them.
  */
 export function layOptions(
   scene: Scene,
   width: number,
   top: number,
   s: Sizes,
+  hidden: readonly string[] = [],
+  kept = false,
 ): { laid: LaidOption[]; figures: Drawn[]; stamps: Stamp[]; bottom: number } {
   if (scene.options === null) return { laid: [], figures: [], stamps: [], bottom: top };
   const o = s.option;
@@ -486,15 +494,22 @@ export function layOptions(
       used = pill.width;
     }
   }
+  const gone = hiddenOptions(scene, hidden);
   const laid: LaidOption[] = [];
   const figures: Drawn[] = [];
   const stamps: Stamp[] = [];
   const first = top + o.above;
+  let bottom = top;
   lines.forEach((line, i) => {
     const total = line.reduce((sum, pill) => sum + pill.width, 0) + (line.length - 1) * o.gap;
     let x = (width - total) / 2;
     const y = first + i * (o.height + o.gap);
     for (const pill of line) {
+      if (gone.has(optionPart(pill.option.id))) {
+        x += pill.width + o.gap;
+        continue;
+      }
+      bottom = y + o.height;
       const box: Box = { x, y, width: pill.width, height: o.height };
       const labelWidth = reckon(pill.option.label) * pill.size;
       const beside = pill.things > 0 ? PILL_LABEL + pill.things : 0;
@@ -517,14 +532,20 @@ export function layOptions(
       x += pill.width + o.gap;
     }
   });
-  return { laid, figures, stamps, bottom: first + lines.length * (o.height + o.gap) - o.gap };
+  const all = first + lines.length * (o.height + o.gap) - o.gap;
+  return { laid, figures, stamps, bottom: kept ? all : bottom };
 }
 
 /**
  * The panel laid for a scene of the mode of ways at a width, its tree in an order — the scene's
- * own where none is given.
+ * own where none is given —, without the options a lesson's step hides, by `hidden`.
  */
-export function layout(scene: Scene, width: number, order: Order = scene.order): Layout {
+export function layout(
+  scene: Scene,
+  width: number,
+  order: Order = scene.order,
+  hidden: readonly string[] = [],
+): Layout {
   const on = device(width);
   const s = SIZES[on];
   const choices = layChoices(scene, width, s.top, s);
@@ -546,7 +567,7 @@ export function layout(scene: Scene, width: number, order: Order = scene.order):
   const joined = new Map([...all].filter(([leaf]) => nodes.has(leaf)));
   const treeWidth = columns.root + scene.depth * (columns.gap + columns.cell) + tickRoom;
   const tree: Box = { x: s.edge, y: top, width: treeWidth, height: kept * row };
-  const options = layOptions(scene, width, top + kept * row, s);
+  const options = layOptions(scene, width, top + kept * row, s, hidden);
   figures.push(...options.figures);
   return {
     device: on,

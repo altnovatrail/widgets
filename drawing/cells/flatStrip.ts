@@ -265,20 +265,35 @@ export function itemStamps(
 
 /**
  * What the strip draws that no state changes, back to front: its items' figures and the hairlines
- * of Pip's box.
+ * of Pip's box, none beside an arrow a lesson's step hides, by `shown` of its place.
  */
-export function stripFigures(options: StripOptions, laid: StripLaid): readonly Drawn[] {
+export function stripFigures(
+  options: StripOptions,
+  laid: StripLaid,
+  shown: (index: number) => boolean = () => true,
+): readonly Drawn[] {
   return [
     ...itemFigures(options.items, laid.items),
-    ...(laid.box === null ? [] : boxHairs(laid.box, "flat-hair")),
+    ...(laid.box === null ? [] : boxHairs(laid.box, "flat-hair", shown)),
   ];
 }
 
-/** The arrows no state changes: those the scene gives on the strip, a frame's too, and Pip's box's. */
-export function stripStamps(options: StripOptions, laid: StripLaid): readonly Stamp[] {
-  const boxed = (options.box ?? []).map((arrow, i) =>
-    arrowStamp(arrow, laid.box?.cells[i] as Box, laid.box?.size ?? 0, "strip-arrow boxed"),
-  );
+/**
+ * The arrows no state changes: those the scene gives on the strip, a frame's too, and Pip's box's,
+ * but those a lesson's step hides, by `shown` of their places.
+ */
+export function stripStamps(
+  options: StripOptions,
+  laid: StripLaid,
+  shown: (index: number) => boolean = () => true,
+): readonly Stamp[] {
+  const box = laid.box;
+  const boxed = (options.box ?? []).flatMap((arrow, i) => {
+    const cell = box?.cells[i];
+    return box === null || cell === undefined || !shown(i)
+      ? []
+      : [arrowStamp(arrow, cell, box.size, "strip-arrow boxed")];
+  });
   return [...itemStamps(options.items, laid.items, "strip-arrow"), ...boxed];
 }
 
@@ -361,12 +376,13 @@ export function stripParts(
       ? []
       : [
           { id: BOX_PART, label: w.box, look: "", box: laid.box.box },
-          ...(options.box ?? []).map((arrow, i) => ({
-            id: boxArrowPart(arrow),
-            label: w.arrows[arrow],
-            look: "",
-            box: laid.box?.cells[i] as Box,
-          })),
+          // A box a lesson's step cuts to its lines with an arrow shown has no cell past them.
+          ...(options.box ?? []).flatMap((arrow, i) => {
+            const cell = laid.box?.cells[i];
+            return cell === undefined
+              ? []
+              : [{ id: boxArrowPart(arrow), label: w.arrows[arrow], look: "", box: cell }];
+          }),
         ];
   const play: StagePart[] = laid.plays
     ? [{ id: PLAY_PART, label: w.play, look: at.ready ? "" : w.idle, box: laid.play }]

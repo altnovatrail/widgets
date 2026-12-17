@@ -304,6 +304,63 @@ describe("the panel's sections", () => {
     expect(none.height).toBe(layout({ ...fork, options: [], counters: [] }, PHONE_WIDTH).height);
   });
 
+  test("leave Pip's box a step hides unlaid, every part shown where it lies, taking no room at the bottom and keeping it above a part shown", () => {
+    const raw = JSON.parse(readFileSync(new URL("lesson-dominoes-key.json", folder), "utf8"))
+      .scene as { groups: unknown[] };
+    const key = read(raw);
+    const asked = read({ ...raw, options: [{ id: "unsure", label: "?" }] });
+    const first = read({ ...raw, groups: [...raw.groups].reverse() });
+    const tiles = ["A", "B", "C", "D", "E"];
+    const halves = (id: string) => [`half:${id}:1`, `half:${id}:2`];
+    const same = (l: Layout, all: Layout, hidden: readonly string[], scene: Scene) => {
+      const boxes = partBoxes(all);
+      const shown = partBoxes(l);
+      expect([...shown.keys()].sort()).toEqual(
+        parts(scene, hidden)
+          .map((p) => p.id)
+          .sort(),
+      );
+      for (const [id, box] of shown) expect(box, id).toEqual(boxes.get(id));
+    };
+    for (const [width, on] of [
+      [PAGE_WIDTH, "ipad"],
+      [PHONE_WIDTH, "phone"],
+    ] as const) {
+      const all = layout(key, width);
+      // The box hidden whole at the bottom: no group, tile, ID or hairline of it, the panel ending
+      // under the chain.
+      const whole = layout(key, width, ["pip"]);
+      same(whole, all, ["pip"], key);
+      expect(whole.groups.map((g) => g.id)).toEqual(["snake"]);
+      expect(whole.cards.filter((c) => tiles.includes(c.id))).toEqual([]);
+      expect(whole.rules).toEqual(all.rules.slice(0, -1));
+      const snake = partBoxes(all).get("snake") as Box;
+      expect(whole.height).toBe(Math.ceil(snake.y + snake.height + ROOM[on].bottom));
+      expect(whole.height).toBeLessThan(all.height);
+      expect(layout(key, width, tiles)).toEqual(whole);
+      // A tile hidden alone leaves its room empty, its halves and ID with it.
+      const one = layout(key, width, ["C"]);
+      same(one, all, ["C"], key);
+      expect(partBoxes(one).has("C")).toBe(false);
+      for (const id of halves("C")) expect(partBoxes(one).has(id)).toBe(false);
+      expect(one.cards.flatMap((c) => c.lines.map((t) => t.text))).not.toContain("C");
+      expect(one.rules).toEqual(all.rules);
+      expect(one.height).toBe(all.height);
+      // An option under the box: the box's room stays, empty, with no hairline above it.
+      const under = layout(asked, width);
+      const kept = layout(asked, width, ["pip"]);
+      same(kept, under, ["pip"], asked);
+      expect(kept.height).toBe(under.height);
+      expect(kept.rules).toEqual([under.rules[1]]);
+      // The box above the chain: the chain stays where it lies, with no hairline over it.
+      const top = layout(first, width);
+      const over = layout(first, width, ["pip"]);
+      same(over, top, ["pip"], first);
+      expect(over.rules).toEqual([]);
+      expect(over.height).toBe(top.height);
+    }
+  });
+
   test("draw the table in runs of what is shown side by side, the IDs' column first", () => {
     expect(shownRuns(30, 76, [false, false])).toEqual([{ from: 0, to: 182 }]);
     expect(shownRuns(30, 76, [true, false])).toEqual([

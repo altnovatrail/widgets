@@ -292,6 +292,27 @@ describe("the parts", () => {
   });
 });
 
+describe("the parts a lesson's step hides", () => {
+  const ids = (hidden: readonly string[]) =>
+    parts(read({ ...key, box: [...strips, { id: "c", strip: [["heart-red"]] }] }), hidden).map(
+      (part) => part.id,
+    );
+  const all = ids([]);
+  const without = (...gone: string[]) => all.filter((id) => !gone.includes(id));
+
+  test("are Pip's box with its things, or a thing alone, the others in their order", () => {
+    expect(all.slice(-4)).toEqual(["box", "box-a", "box-b", "box-c"]);
+    expect(ids(["box"])).toEqual(without("box", "box-a", "box-b", "box-c"));
+    expect(ids(["box-b"])).toEqual(without("box-b"));
+    expect(ids(["box-a", "box-c"])).toEqual(without("box-a", "box-c"));
+  });
+
+  test("take the box with every thing hidden, and hide nothing else whatever they name", () => {
+    expect(ids(["box-a", "box-b", "box-c"])).toEqual(without("box", "box-a", "box-b", "box-c"));
+    expect(ids(["key", "key-1", "note", "word-1", "write-1", "box-z", "boxes"])).toEqual(all);
+  });
+});
+
 describe("the moves", () => {
   const scene = read(key);
   const start = cipher.start(scene);

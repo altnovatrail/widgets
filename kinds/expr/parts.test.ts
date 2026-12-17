@@ -1,6 +1,6 @@
 // The parts of a scene of expr as the kind gives them from the scene alone: each named by what it is,
 // Pip's numbers before its operations, and a turned box or a card hidden by a lesson's step that
-// names it, and nothing else.
+// names it, Pip's box whole by its own name or by every card of it, and nothing else.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { expr } from "./index.ts";
@@ -57,8 +57,18 @@ describe("the parts of the kind", () => {
     for (const id of hidden) {
       expect(ids(key, [id]), id).toEqual(ids(key).filter((part) => part !== id));
     }
-    // A tile, a box of the chain, Pip's box and a name of no part hide nothing.
-    expect(parts(key, ["tile-1", "op-2", "box", "box-12", "turn-op-3"])).toEqual(parts(key));
+    // A tile, a box of the chain and a name of no part hide nothing.
+    expect(parts(key, ["tile-1", "op-2", "box-12", "turn-op-3"])).toEqual(parts(key));
+  });
+
+  test("lose Pip's box whole, with its cards, by its name or by every card of it", () => {
+    const cards = ids(key).filter((id) => id.startsWith("box-"));
+    const chain = ids(key).filter((id) => id !== "box" && !cards.includes(id));
+    expect(ids(key, ["box"])).toEqual(chain);
+    expect(ids(key, cards)).toEqual(chain);
+    expect(ids(key, ["box", "turn-op-1"])).toEqual(chain.filter((id) => id !== "turn-op-1"));
+    // Every card but one hidden keeps the box and that card.
+    expect(ids(key, cards.slice(1))).toEqual([...chain, "box", cards[0]]);
   });
 
   test("are none on a scene of rule cards or a walk, none of the turned row where the scene turns no machine, and no box where it has none", () => {

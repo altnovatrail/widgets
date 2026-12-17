@@ -4,10 +4,13 @@
 // the table, a box for each colour in the same order, the boxes stacked and centred together; the
 // button where the scene plays draw, its width its own whatever its words; and the options, pills in
 // centred lines. Every ball keeps its place whatever the state: a ball taken leaves the ring of its
-// size where it stood and fills a slot laid already, so nothing moves under a mark. What a state
-// lays on it is shown.ts's. Nothing here names the DOM.
+// size where it stood and fills a slot laid already, so nothing moves under a mark. An option a
+// lesson's step hides is not laid, its room left empty, and the options' last lines hidden whole
+// take none, as nothing lies under them, so the panel grows at its bottom alone. What a state lays
+// on it is shown.ts's. Nothing here names the DOM.
 
-import type { Color, Option, Scene } from "../../kinds/boxes/scene.js";
+import { hiddenOptions } from "../../kinds/boxes/parts.js";
+import { type Color, type Option, optionPart, type Scene } from "../../kinds/boxes/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import { holderSizes } from "../cards/things.js";
 import type { Stamp } from "../cells/flatThings.js";
@@ -212,8 +215,31 @@ function layTable(
   return { boxes, bottom: at(scene.balls.length) - s.trays };
 }
 
-/** The panel laid for a scene at a width. */
-export function layout(scene: Scene, width: number): Layout {
+/**
+ * The options as pills under a top, their figures and the foot of what they take, without those a
+ * lesson's step hides: every option shown lies where it lies with none hidden, and the foot is that
+ * of the last line with an option shown — the top itself where every one is hidden.
+ */
+function optionsUnder(
+  scene: Scene,
+  width: number,
+  top: number,
+  s: Sizes,
+  hidden: readonly string[],
+): { laid: LaidPill<Option>[]; figures: Drawn[]; bottom: number } {
+  const gone = hiddenOptions(scene, hidden);
+  return pillsUnder(
+    scene.options,
+    width,
+    s.edge,
+    top,
+    s.option,
+    (o) => !gone.has(optionPart(o.id)),
+  );
+}
+
+/** The panel laid for a scene at a width, without the options a lesson's step hides, by `hidden`. */
+export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const s = SIZES[on];
   const { bag, rows } = layBag(scene, width, s.top, on, s);
@@ -241,7 +267,7 @@ export function layout(scene: Scene, width: number): Layout {
     stamps.push(button.icon);
     bottom = button.box.y + button.box.height;
   }
-  const options = pillsUnder(scene.options, width, s.edge, bottom, s.option);
+  const options = optionsUnder(scene, width, bottom, s, hidden);
   figures.push(...options.figures);
   return {
     device: on,

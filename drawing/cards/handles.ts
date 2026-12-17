@@ -15,24 +15,37 @@ export type CardsHandle = Handle<Scene, State, Move, Showings>;
 /** The handle of a name, as the file of cards' handles lists it. */
 export const spec = specIn("cards", file);
 
+type Hand = Parameters<CardsHandle["run"]>[1];
+
 /**
  * Whether an ID names an option the lesson's step hides, which is none of the widget's parts while
  * it stands: an option of the scene the panel laid no part of. Before the panel lays its parts the
  * rules alone judge the call.
  */
-const hiddenOption = (hand: Parameters<CardsHandle["run"]>[1], id: string): boolean =>
+const hiddenOption = (hand: Hand, id: string): boolean =>
   hand.parts.length > 0 && !hand.parts.includes(id) && hand.scene.options.some((o) => o.id === id);
 
 /**
+ * Whether an ID names a tile of Pip's box the lesson's step hides, the box whole or the tile
+ * alone: a tile of the group a tap lays in a gap that the panel laid no part of.
+ */
+const hiddenTile = (hand: Hand, id: string): boolean =>
+  hand.parts.length > 0 && !hand.parts.includes(id) && hand.scene.box.includes(id);
+
+/** Whether an ID names an option or a tile of Pip's box the lesson's step hides. */
+const hiddenPart = (hand: Hand, id: string): boolean =>
+  hiddenOption(hand, id) || hiddenTile(hand, id);
+
+/**
  * Chooses a card or an option as the learner's tap does; refused as `bad-arguments` on an option
- * the step hides.
+ * or a tile of Pip's box the step hides.
  */
 const choose: CardsHandle = {
   ...spec("choose"),
   run(args, hand) {
     // Its schema holds the argument to a string.
     const id = args.part as string;
-    if (hiddenOption(hand, id)) return { ok: false, reason: "bad-arguments" };
+    if (hiddenPart(hand, id)) return { ok: false, reason: "bad-arguments" };
     const taken = hand.play({ choose: id });
     return taken.ok ? { ok: true } : taken;
   },
@@ -41,15 +54,15 @@ const choose: CardsHandle = {
 /**
  * Lays the count an option names, as a tap on the option does: the tutor names the option, which
  * the parts show, never the count's condition, which they do not, and no other count is a move.
- * Refused as `bad-arguments` on an option the step hides, though its move stays the scene's, so a
- * fork of the lesson still plays it.
+ * Refused as `bad-arguments` on an option or a tile of Pip's box the step hides, though its move
+ * stays the scene's, so a fork of the lesson still plays it.
  */
 const count: CardsHandle = {
   ...spec("count"),
   run(args, hand) {
     // Its schema holds the argument to a string.
     const id = args.part as string;
-    if (hiddenOption(hand, id)) return { ok: false, reason: "bad-arguments" };
+    if (hiddenPart(hand, id)) return { ok: false, reason: "bad-arguments" };
     const scene = hand.scene;
     const counter = scene.counters.find((c) => c.id === id);
     if (counter === undefined) {
@@ -65,7 +78,8 @@ const count: CardsHandle = {
 
 /**
  * Tries in the gap the tile an option names, as a tap on that option does; refused as
- * `bad-arguments` where every option that names the tile is one the step hides.
+ * `bad-arguments` where every option that names the tile is one the step hides. A scene that tries
+ * tiles lays none from a box, so no tile of a box hidden is tried.
  */
 const tryTile: CardsHandle = {
   ...spec("try"),
@@ -96,14 +110,27 @@ const showAnswer: CardsHandle = {
   },
 };
 
+/**
+ * Lays a tile of Pip's box in a gap, as the learner's taps do; refused as `bad-arguments` on a tile
+ * the step hides. The rules refuse a gap or a tile amiss.
+ */
+const place: CardsHandle = {
+  ...spec("place"),
+  run(args, hand) {
+    // Its schema holds the arguments to strings.
+    const [at, card] = [args.at as string, args.card as string];
+    if (hiddenTile(hand, card)) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play({ place: { at, card } });
+    return taken.ok ? { ok: true } : taken;
+  },
+};
+
 /** The handles of cards beside the shell's, in the order of their file. */
 export const cardsHandles: readonly CardsHandle[] = [
   choose,
   count,
-  // Their schemas hold the arguments to strings; the rules refuse a gap, a tile or a try amiss.
-  moveHandle(spec("place"), (args) => ({
-    place: { at: args.at as string, card: args.card as string },
-  })),
+  place,
+  // Its schema holds the argument to a string; the rules refuse a gap amiss.
   moveHandle(spec("turn"), (args) => ({ turn: { at: args.at as string } })),
   tryTile,
   showAnswer,

@@ -24,7 +24,7 @@ describe("the parts of the kind", () => {
     },
   );
 
-  test("name the key's table, its slots under the things and the box, and hide none a step names", () => {
+  test("name the key's table, its slots under the things and the box, and hide only Pip's box and its items", () => {
     const key = named("logic-lesson-key");
     const ids = parts(key).map((p) => p.id);
     expect(ids.slice(0, 6)).toEqual([
@@ -45,7 +45,10 @@ describe("the parts of the kind", () => {
       "box-remy",
       "box-zuri",
     ]);
-    expect(parts(key, ["row:kit", "box-remy"]).map((p) => p.id)).toEqual(ids);
+    expect(parts(key, ["row:kit", "slot:drum"]).map((p) => p.id)).toEqual(ids);
+    expect(parts(key, ["row:kit", "box-remy"]).map((p) => p.id)).toEqual(
+      ids.filter((id) => id !== "box-remy"),
+    );
   });
 
   test("name the fork's places and the slot of every place, Una's given one too; its answer's places and no slot", () => {

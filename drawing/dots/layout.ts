@@ -3,8 +3,9 @@
 // gives it and centred, a sheet of squared paper the same drawing, a lattice of bands lattice.ts's
 // lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's; past a
 // hairline, Pip's box of numbers, laid as line's box is, or of sums, each in a cell as wide as its
-// words; and under it the room of the line of copies, where the scene
-// keeps them. Each piece the lines cut is laid with its shape, a polygon, the largest upright
+// words; and under it the room of the line of copies, where the scene keeps them. A lesson's step
+// may hide the box or its things: a thing hidden leaves its cell empty, and the box hidden whole,
+// or its lines hidden whole at the bottom, take no room unless the copies lie under them. Each piece the lines cut is laid with its shape, a polygon, the largest upright
 // square it holds, where a finger taps it, and its outline as the widget protocol takes one; each
 // stretch of a line with the band a mark is read against; each point with a square about it. The
 // state changes nothing here: what it shades and chooses is showing.ts's, and the copies it keeps
@@ -12,7 +13,7 @@
 
 import { bandPart, sidePart } from "../../kinds/dots/bands.js";
 import type { Scene } from "../../kinds/dots/kind.js";
-import { BOX_PART, pointPart, stretchPart } from "../../kinds/dots/parts.js";
+import { BOX_PART, boxHidden, pointPart, stretchPart } from "../../kinds/dots/parts.js";
 import { cornersOf, type Point as Named } from "../../kinds/dots/pieces.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { type Device, device } from "../cards/picture.js";
@@ -25,6 +26,7 @@ import {
   boxHairs,
   boxLayout,
   cellCentre,
+  shownBox,
   thingCentre,
 } from "../line/box.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
@@ -293,8 +295,11 @@ export function copiesRoom(s: Sizes, width: number, top: number): CopiesRoom {
   };
 }
 
-/** The panel laid for the scene at a width. */
-export function layout(scene: Scene, width: number): Layout {
+/**
+ * The panel laid for the scene at a width, without the box or the things of it that a lesson's
+ * step hides by their parts: each part shown lies where it would with nothing hidden.
+ */
+export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const s = SIZES[on];
   const drawing = layDrawing(scene, s, width, s.top);
@@ -342,54 +347,65 @@ export function layout(scene: Scene, width: number): Layout {
   const under = drawn === null && lattice === null && sticks === null && text === null ? 0 : s.gap;
   let after = s.top;
   let box: BoxLaid | null = null;
-  let items: LaidItem[] = [];
-  let sums: LaidSum[] = [];
-  if (scene.sums.length > 0) {
-    const cells = scene.sums.map(({ sum }) => shownSum(sum));
-    box = boxLayout(
-      cells.length,
+  const items: LaidItem[] = [];
+  const sums: LaidSum[] = [];
+  // Copies are of a drawing's pieces: the kind refuses keep on a scene that draws no point.
+  const keeps = drawn !== null && scene.plays.has("keep");
+  const things: readonly (number | string)[] =
+    scene.sums.length > 0 ? scene.sums.map(({ sum }) => shownSum(sum)) : scene.box;
+  const veiled = boxHidden(scene, hidden);
+  const shows = (i: number) => !veiled.whole && !veiled.members.has(boxPart(thingOf(scene, i)));
+  if (things.length > 0) {
+    const laid = boxLayout(
+      things.length,
       width,
       bottom + under,
-      cells.map((shown, index) => ({
-        index,
-        width: Math.ceil(wordsWidth(shown, SUM.size) + 2 * SUM.pad),
-      })),
+      scene.sums.length === 0
+        ? undefined
+        : things.map((shown, index) => ({
+            index,
+            width: Math.ceil(wordsWidth(String(shown), SUM.size) + 2 * SUM.pad),
+          })),
     );
-    figures.push(...boxHairs(box, "hair"));
-    const laid = box;
-    sums = cells.map((shown, i) => {
+    // The copies under the box keep their place, so the box keeps its room whole above them.
+    box = keeps ? (veiled.whole ? null : laid) : shownBox(laid, shows);
+    if (box !== null) {
+      figures.push(...boxHairs(box, "hair", shows));
+      bottom = box.bottom;
+      after = 0;
+    } else if (keeps) {
+      // The box hidden whole keeps its room above the copies, parted from the drawing by their
+      // own hairline where the box's would lie.
+      figures.push(copiesRule(laid.rule.y, width));
+      bottom = laid.bottom;
+      after = 0;
+    }
+    for (const [i, shown] of things.entries()) {
+      if (!shows(i)) continue;
       const cell = laid.cells[i] as Box;
-      const at = cellCentre(cell);
-      return { words: words("sum", at.x, at.y, SUM.size, shown), room: cell.width - 2 * SUM.pad };
-    });
-    items = scene.sums.map((sum, i) => ({ thing: sum.id, box: laid.cells[i] as Box }));
-    bottom = box.bottom;
-    after = 0;
-  }
-  if (scene.box.length > 0) {
-    box = boxLayout(scene.box.length, width, bottom + under);
-    figures.push(...boxHairs(box, "hair"));
-    const laid = box;
-    items = scene.box.map((number, i) => {
-      const middle = thingCentre(laid, i);
-      stamps.push({
-        look: "thing",
-        box: boxAround([middle], laid.size / 2),
-        figures: thingFigures({ card: number, dots: false }),
-      });
-      return { thing: number, box: laid.cells[i] as Box };
-    });
-    bottom = box.bottom;
-    after = 0;
+      items.push({ thing: thingOf(scene, i), box: cell });
+      if (scene.sums.length > 0) {
+        const at = cellCentre(cell);
+        sums.push({
+          words: words("sum", at.x, at.y, SUM.size, String(shown)),
+          room: cell.width - 2 * SUM.pad,
+        });
+      } else {
+        stamps.push({
+          look: "thing",
+          box: boxAround([thingCentre(laid, i)], laid.size / 2),
+          figures: thingFigures({ card: shown as number, dots: false }),
+        });
+      }
+    }
   }
   let copies: CopiesRoom | null = null;
-  // Copies are of a drawing's pieces: the kind refuses keep on a scene that draws no point.
-  if (drawn !== null && scene.plays.has("keep")) {
-    if (box === null) {
+  if (keeps) {
+    if (things.length === 0) {
       // No box parts the copies from the drawing, so a hairline of their own does, where the
       // box's would lie.
       const rule = bottom + under + BOX_GAP;
-      figures.push(rect("hair", BOX_EDGE + 7, rule - 0.5, width - 2 * (BOX_EDGE + 7), 1));
+      figures.push(copiesRule(rule, width));
       bottom = rule + BOX_GAP;
     }
     copies = copiesRoom(s, width, bottom);
@@ -420,6 +436,14 @@ export function layout(scene: Scene, width: number): Layout {
     stamps,
   };
 }
+
+/** The thing of Pip's box at an index: a sum by its ID, or a number. */
+const thingOf = (scene: Scene, i: number): number | string =>
+  scene.sums[i]?.id ?? (scene.box[i] as number);
+
+/** The hairline that parts the line of copies from the drawing where no box shown does. */
+const copiesRule = (y: number, width: number): Drawn =>
+  rect("hair", BOX_EDGE + 7, y - 0.5, width - 2 * (BOX_EDGE + 7), 1);
 
 /** How a thing of the box is said: a number as it is, a sum as its cell writes it. */
 function itemShown(l: Layout, thing: number | string): number | string {

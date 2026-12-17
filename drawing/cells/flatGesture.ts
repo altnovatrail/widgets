@@ -73,7 +73,8 @@ export type Target = { readonly id: string; readonly box: Box } & (
  * mirror and ⟳ of the card; the things of Pip's box; then, where it plays a strip, the arrows the learner
  * writes, ▶, and the arrows of Pip's box, ▶ never on a strip only shown; then the rows of the
  * options, the copies of their cuts or their pictures, where the options take a tap; then the pieces, each by its slot and its
- * letter. With no state the paper takes no tap.
+ * letter. With no state the paper takes no tap. A thing of Pip's box, an option or a piece a
+ * lesson's step hides takes none.
  */
 export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Target[] {
   const { sheet } = scene;
@@ -111,7 +112,8 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
         });
   const puts = (fills?.box ?? []).flatMap((put, i): Target[] => {
     const box = l.fillBox?.cells[i];
-    return box === undefined ? [] : [{ id: boxThingPart(put), box, put }];
+    const id = boxThingPart(put);
+    return box === undefined || l.veiled.has(id) ? [] : [{ id, box, put }];
   });
   // A cell's tap on a board of pieces lays the piece chosen or lifts a figure, where no other move
   // of the scene takes it.
@@ -164,8 +166,9 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
     ...(tapped ? (l.pictures?.copies ?? []) : []).map(
       ({ of, box }): Target => ({ id: optionPart(of.id), box, option: of.id }),
     ),
-    ...(tapped || l.pieces?.lays === true ? (l.pieces?.slots ?? []) : []).map(
-      ({ piece, box }, at): Target => ({ id: piece.part, box, piece: at }),
+    ...(tapped || l.pieces?.lays === true ? (l.pieces?.slots ?? []) : []).flatMap(
+      ({ piece, box }, at): Target[] =>
+        l.veiled.has(piece.part) ? [] : [{ id: piece.part, box, piece: at }],
     ),
   ];
   const cells = [
@@ -180,7 +183,8 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
   );
   const boxed = (options.box ?? []).flatMap((arrow, i): Target[] => {
     const box = laid.box?.cells[i];
-    return box === undefined ? [] : [{ id: boxArrowPart(arrow), box, boxed: arrow }];
+    const id = boxArrowPart(arrow);
+    return box === undefined || l.veiled.has(id) ? [] : [{ id, box, boxed: arrow }];
   });
   const play: Target[] = laid.plays ? [{ id: PLAY_PART, box: laid.play, play: true }] : [];
   return [...cells, ...written, ...play, ...boxed, ...rows];

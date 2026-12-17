@@ -5,12 +5,14 @@
 // letters and the row of a slot under each; past a hairline, Pip's box of words in pills or of
 // strips in cells. The row under the note and the row under the word are kept whether the scene
 // lays slots there or not, and nothing above a section depends on what lies under it, so the steps
-// of a lesson that add slots, the word or the box move no line, code or slot a mark stands on. What
-// a state lays — a slot filled, a supposition, a thing chosen — is shown.ts's. Nothing here names
-// the DOM.
+// of a lesson that add slots, the word or the box move no line, code or slot a mark stands on. A
+// thing of the box a lesson's step hides is not laid and leaves its room empty, and its lines at
+// the bottom with no thing shown take none; the box hidden whole, or every thing of it, is not
+// laid, nor its hairline, and the panel ends above it. What a state lays — a slot filled, a
+// supposition, a thing chosen — is shown.ts's. Nothing here names the DOM.
 
 import { codePart, letterPart, linePart, thingPart } from "../../kinds/cipher/goals.js";
-import { readPart, writePart } from "../../kinds/cipher/parts.js";
+import { boxHidden, readPart, writePart } from "../../kinds/cipher/parts.js";
 import type { Scene } from "../../kinds/cipher/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
@@ -157,9 +159,14 @@ export interface Layout {
   /** The box round the word's letters, null where the scene has no word; and its letters. */
   readonly word: Box | null;
   readonly letters: readonly LaidLetter[];
-  /** The box round Pip's things, null where it has none; and its things in its order. */
+  /**
+   * The box round Pip's things, down to the last line that holds one shown, null where it has none
+   * or the step hides every one; and its things shown in its order.
+   */
   readonly box: Box | null;
   readonly things: readonly LaidThing[];
+  /** The parts a lesson's step hides, as the panel was laid for it. */
+  readonly hidden: readonly string[];
   /** The side of a sign of the note, and of a sign of a code in a slot under the word. */
   readonly noteSign: number;
   readonly wordSign: number;
@@ -420,13 +427,43 @@ function cellLines(
   });
 }
 
-/** Pip's box from a top: words as pills, or strips in cells, each strip's codes centred with gaps between them. */
+/**
+ * Pip's box from a top: words as pills, or strips in cells, each strip's codes centred with gaps
+ * between them; every thing laid where it lies with nothing hidden, those `shown` leaves out
+ * neither laid nor drawn, the box and its bottom down to the last line that holds one shown.
+ */
 function boxThings(
   scene: Scene,
   width: number,
   top: number,
   s: Sizes,
-): { things: LaidThing[]; figures: Drawn[]; stamps: Stamp[]; bottom: number } {
+  shown: (part: string) => boolean,
+): { things: LaidThing[]; box: Box; figures: Drawn[]; stamps: Stamp[]; bottom: number } {
+  const all = allThings(scene, width, top, s);
+  const kept = all.filter(({ laid }) => shown(laid.id));
+  const bottom = Math.max(...kept.map(({ laid }) => laid.box.y + laid.box.height));
+  return {
+    things: kept.map(({ laid }) => laid),
+    box: around(all.filter(({ laid }) => laid.box.y < bottom).map(({ laid }) => laid.box)),
+    figures: kept.flatMap((thing) => thing.figures),
+    stamps: kept.flatMap((thing) => thing.stamps),
+    bottom,
+  };
+}
+
+/** A thing of Pip's box as laid, with what it draws of its own. */
+interface ThingDrawn {
+  readonly laid: LaidThing;
+  readonly figures: readonly Drawn[];
+  readonly stamps: readonly Stamp[];
+}
+
+/** Whether a point lies within a box, its edges too. */
+const within = (p: Point, b: Box): boolean =>
+  p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
+
+/** Every thing of Pip's box from a top: words as pills, or strips in cells, each strip's codes centred with gaps between them. */
+function allThings(scene: Scene, width: number, top: number, s: Sizes): ThingDrawn[] {
   const box = scene.box ?? [];
   const strips = box.flatMap((thing) => ("strip" in thing ? [thing.strip] : []));
   if (strips.length === 0) {
@@ -434,27 +471,20 @@ function boxThings(
       thing: thing.id,
       label: "text" in thing ? thing.text : "",
     }));
-    const { laid, figures, bottom } = pillsUnder(options, width, BOX_EDGE, top, s.pill);
-    return {
-      things: laid.map(({ option, box: pill }: LaidPill<(typeof options)[number]>) => ({
-        id: thingPart(option.thing),
-        thing: option.thing,
-        box: pill,
-        form: "word",
-      })),
-      figures,
+    const { laid, figures } = pillsUnder(options, width, BOX_EDGE, top, s.pill);
+    // A pill's frame starts at its corner and its words stand at its middle, both within it.
+    return laid.map(({ option, box: pill }: LaidPill<(typeof options)[number]>) => ({
+      laid: { id: thingPart(option.thing), thing: option.thing, box: pill, form: "word" },
+      figures: figures.filter((drawn) => "x" in drawn && within(drawn, pill)),
       stamps: [],
-      bottom,
-    };
+    }));
   }
   const st = s.strip;
   const { side, cell } = stripSign(strips, st);
   const cells = cellLines(box.length, cell, st.height, st.gap, width, top);
-  const figures: Drawn[] = [];
-  const stamps: Stamp[] = [];
-  const things = strips.map((strip, i): LaidThing => {
+  return strips.map((strip, i): ThingDrawn => {
     const at = cells[i] as Box;
-    figures.push(rect("strip", at.x, at.y, at.width, at.height, 4));
+    const stamps: Stamp[] = [];
     const widths = strip.map((code) => code.length * side);
     let x = at.x + (at.width - sum(widths) - (strip.length - 1) * st.codeGap) / 2;
     for (const [k, code] of strip.entries()) {
@@ -462,13 +492,19 @@ function boxThings(
       x += (widths[k] as number) + st.codeGap;
     }
     const id = (box[i] as { id: string }).id;
-    return { id: thingPart(id), thing: id, box: at, form: "strip" };
+    return {
+      laid: { id: thingPart(id), thing: id, box: at, form: "strip" },
+      figures: [rect("strip", at.x, at.y, at.width, at.height, 4)],
+      stamps,
+    };
   });
-  return { things, figures, stamps, bottom: around(cells).y + around(cells).height };
 }
 
-/** The panel laid for a scene at a width. */
-export function layout(scene: Scene, width: number): Layout {
+/**
+ * The panel laid for a scene at a width, with Pip's box or its things that a lesson's step hides,
+ * by their parts, left out.
+ */
+export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const s = SIZES[on];
   const key = keyLines(scene, width, s.top, s);
@@ -500,12 +536,15 @@ export function layout(scene: Scene, width: number): Layout {
     y = laid.bottom;
   }
   let things: LaidThing[] = [];
-  if (scene.box !== null) {
+  let box: Box | null = null;
+  const off = boxHidden(scene, hidden);
+  if (scene.box !== null && scene.box.length > 0 && !off.whole) {
     figures.push(hairline(width, y + s.rule));
-    const laid = boxThings(scene, width, y + 2 * s.rule, s);
+    const laid = boxThings(scene, width, y + 2 * s.rule, s, (part) => !off.members.has(part));
     figures.push(...laid.figures);
     stamps.push(...laid.stamps);
     things = laid.things;
+    box = laid.box;
     y = laid.bottom;
   }
   return {
@@ -518,8 +557,9 @@ export function layout(scene: Scene, width: number): Layout {
     codes,
     word: letters.length === 0 ? null : around(letters.map((letter) => letter.box)),
     letters,
-    box: things.length === 0 ? null : around(things.map((thing) => thing.box)),
+    box,
     things,
+    hidden,
     noteSign,
     wordSign,
     type: s.type,

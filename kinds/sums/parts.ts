@@ -5,6 +5,11 @@
 // cards, a second card of one number by its count; or each board of a target, its rings from the
 // centre, its darts and its total, and the options. They follow the scene alone, never the layout,
 // so a part keeps its ID on an iPad and on a phone.
+//
+// A lesson's step may hide Pip's box whole, by "box", or a card of it by its own name, and an option
+// of a target by its own, so that they come on one scene from a later step with every other part
+// where it stood; a box whose every card is hidden goes whole. No other part of sums hides.
+import { type HiddenSection, hiddenSection } from "../hidden.js";
 import type { Scene } from "./scene.js";
 import { boardPart, dartPart, optionPart, ringPart, totalPart } from "./targets.js";
 import type { Place } from "./wall.js";
@@ -34,12 +39,36 @@ export const BOX = "box";
 export const cardPart = (number: number, copy: number): string =>
   copy === 1 ? `box-${number}` : `box-${number}-${copy}`;
 
+/** The parts of the cards of Pip's box in the order it shows them; none where the scene has none. */
+export function cardParts(scene: Pick<Scene, "box">): string[] {
+  const seen = new Map<number, number>();
+  return (scene.box ?? []).map((number) => {
+    const copy = (seen.get(number) ?? 0) + 1;
+    seen.set(number, copy);
+    return cardPart(number, copy);
+  });
+}
+
+/** What a lesson's step hides of Pip's box: the box whole, or which of its cards by their parts. */
+export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]): HiddenSection =>
+  hiddenSection(BOX, cardParts(scene), hidden);
+
+/** What a lesson's step hides of a target's options, by their parts. */
+export const optionsHidden = (
+  scene: Pick<Scene, "options">,
+  hidden: readonly string[],
+): HiddenSection => hiddenSection(null, (scene.options ?? []).map(optionPart), hidden);
+
 /**
  * Each board of a target in its order — the board, its rings from the centre, its darts, those
  * given or, on the board the darts are thrown at, those the scene throws, in the order a state
- * holds them, and its total —; then the options in the order the scene shows them.
+ * holds them, and its total —; then the options in the order the scene shows them, but those the
+ * step hides.
  */
-function targetParts(scene: Pick<Scene, "targets" | "options" | "throws">): Part[] {
+function targetParts(
+  scene: Pick<Scene, "targets" | "options" | "throws">,
+  hidden: readonly string[],
+): Part[] {
   const all: Part[] = [];
   for (const { id: board, rings, hits } of scene.targets ?? []) {
     all.push({ id: boardPart(board), of: "board", board });
@@ -52,8 +81,10 @@ function targetParts(scene: Pick<Scene, "targets" | "options" | "throws">): Part
     }
     all.push({ id: totalPart(board), of: "total", board });
   }
+  const options = optionsHidden(scene, hidden);
   for (const number of scene.options ?? []) {
-    all.push({ id: optionPart(number), of: "option", number });
+    const id = optionPart(number);
+    if (!options.members.has(id)) all.push({ id, of: "option", number });
   }
   return all;
 }
@@ -61,12 +92,15 @@ function targetParts(scene: Pick<Scene, "targets" | "options" | "throws">): Part
 /**
  * Every part of the scene, in its order: the bricks from the bottom row up, each row from the left;
  * or the circles, then the lines in the shape's order and their tags; then, where it has one, Pip's
- * box and its cards in the order it shows them. A target's are its boards' and its options'.
+ * box and its cards in the order it shows them. A target's are its boards' and its options'. The
+ * box, a card or an option that the step's hidden parts name is left out; any other name hides
+ * nothing.
  */
 export function parts(
   scene: Pick<Scene, "places" | "magic" | "box" | "targets" | "options" | "throws">,
+  hidden: readonly string[] = [],
 ): Part[] {
-  if (scene.targets !== null) return targetParts(scene);
+  if (scene.targets !== null) return targetParts(scene, hidden);
   const all: Part[] = [];
   const magic = scene.magic;
   if (magic === null) {
@@ -83,13 +117,15 @@ export function parts(
       if (line.tag !== null) all.push({ id: line.tag, of: "tag", line: line.name });
     }
   }
-  if (scene.box === null) return all;
+  const box = boxHidden(scene, hidden);
+  if (scene.box === null || box.whole) return all;
   all.push({ id: BOX, of: "box" });
   const seen = new Map<number, number>();
   for (const number of scene.box) {
     const copy = (seen.get(number) ?? 0) + 1;
     seen.set(number, copy);
-    all.push({ id: cardPart(number, copy), of: "card", number, copy });
+    const id = cardPart(number, copy);
+    if (!box.members.has(id)) all.push({ id, of: "card", number, copy });
   }
   return all;
 }

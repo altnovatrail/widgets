@@ -7,6 +7,7 @@
 // class show of its own: the shell's highlight shows a part.
 
 import file from "../../kinds/cycle/cycle.handles.json" with { type: "json" };
+import { clockPart } from "../../kinds/cycle/dial.js";
 import { type Move, onPage, onWheel, type Scene, type State } from "../../kinds/cycle/kind.js";
 import type { Arguments, Handle } from "../../shell/widget.js";
 import { moveHandle, type SceneShowings, sceneHandle, specIn } from "../handles.js";
@@ -35,6 +36,33 @@ function formHandle(name: string, made: (args: Arguments) => Move): CycleHandle 
   };
 }
 
+/**
+ * Whether a choice names a clock to choose the lesson's step hides, which is none of the widget's
+ * parts while it stands. Before the panel lays its parts, and for a day or a clock of no choice,
+ * the rules alone judge the call.
+ */
+function hiddenClock(hand: Parameters<CycleHandle["run"]>[1], clock: unknown): boolean {
+  const scene = hand.scene;
+  if (onWheel(scene) || onPage(scene) || typeof clock !== "string") return false;
+  return (
+    hand.parts.length > 0 &&
+    scene.among?.includes(clock) === true &&
+    !hand.parts.includes(clockPart(clock))
+  );
+}
+
+/** A choice of a clock or a day, refused as `bad-arguments` on a clock the step hides. */
+function chooseHandle(): CycleHandle {
+  const handle = formHandle("choose", (args) => ({ choose: (args.clock ?? args.day) as string }));
+  return {
+    ...handle,
+    run(args, hand) {
+      if (hiddenClock(hand, args.clock)) return { ok: false, reason: "bad-arguments" };
+      return handle.run(args, hand);
+    },
+  };
+}
+
 /** The handles of cycle beside the shell's, in the order of their file. */
 export const cycleHandles: readonly CycleHandle[] = [
   // Their schemas hold each argument to its type and each form to its members: a clock or a day
@@ -45,7 +73,7 @@ export const cycleHandles: readonly CycleHandle[] = [
       ? { hop: { by } }
       : { hop: { clock: args.clock as string, by } };
   }),
-  formHandle("choose", (args) => ({ choose: (args.clock ?? args.day) as string })),
+  chooseHandle(),
   sceneHandle(spec("show_best_path"), (scene: Scene) => wayShown(scene)),
   sceneHandle(spec("show_answer"), (scene: Scene) => answerShown(scene)),
 ];

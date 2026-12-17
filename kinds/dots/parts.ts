@@ -7,7 +7,12 @@
 // "box-6" or a sum by its ID; and where the scene keeps copies, their line, "copies", and its
 // empty copy, "copy-new". They follow the scene alone, never the layout, so a part keeps its ID
 // on an iPad and on a phone. A copy kept, "copy:1.2", comes with the state and is the panel's
-// alone; no step hides a part of dots.
+// alone.
+//
+// A lesson's step may hide Pip's box whole, by "box", or a thing of it by its own name, so that the
+// box comes on one scene from a later step with every other part where it stood; a box whose every
+// thing is hidden goes whole. No other part of dots hides.
+import { hiddenSection } from "../hidden.js";
 import { bandPart, sidePart } from "./bands.js";
 import { copiesPart, newCopyPart } from "./copies.js";
 import { placePart } from "./digits.js";
@@ -56,17 +61,25 @@ export function placesInOrder(sticks: Pick<Sticks, "lying" | "empty">): string[]
     .map(({ name }) => name);
 }
 
+/** The things of Pip's box in its order: its sums by their IDs, or its numbers. */
+export const boxThings = (scene: Pick<Scene, "box" | "sums">): readonly (number | string)[] =>
+  scene.sums.length > 0 ? scene.sums.map((sum) => sum.id) : scene.box;
+
+/** What a lesson's step hides of Pip's box: the box whole, or which of its things by their parts. */
+export const boxHidden = (scene: Pick<Scene, "box" | "sums">, hidden: readonly string[]) =>
+  hiddenSection(BOX_PART, boxThings(scene).map(boxPart), hidden);
+
 /**
  * Every part of the scene, in the order the panel reports them: the pieces, the points and the
  * stretches of a drawing; each band and then its sides, from its first corner; the places of a
  * lattice of sticks and its cells, row by row; each symbol of a text and then its places; Pip's
  * box and its things in the box's order; and the line of copies and its empty copy, where the
- * scene keeps them. No step hides any of them: a hidden ID changes nothing, so a module's gate
- * refuses a step whose view names one.
+ * scene keeps them. The box or a thing of it that the step's hidden parts name is left out; any
+ * other name hides nothing, so a module's gate refuses a step whose view names one.
  */
 export function parts(
   scene: Pick<Scene, "drawing" | "bands" | "sticks" | "digits" | "box" | "sums" | "plays">,
-  _hidden: readonly string[] = [],
+  hidden: readonly string[] = [],
 ): Part[] {
   const { drawing, sticks, digits } = scene;
   const out: Part[] = [
@@ -94,10 +107,11 @@ export function parts(
       ...symbol.places.map((place): Part => ({ id: placePart(symbol, place), of: "symbol-place" })),
     );
   }
-  const things = scene.sums.length > 0 ? scene.sums.map((sum) => sum.id) : scene.box;
-  if (things.length > 0) {
+  const things = boxThings(scene).map(boxPart);
+  const box = boxHidden(scene, hidden);
+  if (things.length > 0 && !box.whole) {
     out.push({ id: BOX_PART, of: "box" });
-    out.push(...things.map((thing): Part => ({ id: boxPart(thing), of: "item" })));
+    out.push(...things.flatMap((id): Part[] => (box.members.has(id) ? [] : [{ id, of: "item" }])));
   }
   // Copies are of a drawing's pieces: the kind keeps none on a scene that draws no point.
   if (scene.plays.has("keep") && drawing.points.length > 0) {

@@ -2,7 +2,8 @@
 // holds a step's names to, against those the flat panel reports at the scene's start on a phone
 // and an iPad: the same IDs in the same order, the card's dots, signs, mirror and ⟳ among them, but
 // the lines paper folds along, which come and go with the state; the rows and the columns of a square
-// to fill among them, on the tasks a lesson gives seen flat too; and none of them hidden by a step.
+// to fill among them, on the tasks a lesson gives seen flat too; and only Pip's box, the options and
+// the pieces hidden by a step.
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import { parts } from "../../kinds/cells/parts.ts";
@@ -51,7 +52,7 @@ describe("the parts of the kind", () => {
     ]);
   });
 
-  test("name a side by its kind, an option, a walker and a piece, and hide none for a step", () => {
+  test("name a side by its kind, an option, a walker and a piece, and hide an option alone of them", () => {
     const key = named("cutting-key");
     const of = new Map(parts(key).map((p) => [p.id, p.of]));
     expect([of.get("B2"), of.get("thing-nut"), of.get("v2:B"), of.get("option-b")]).toEqual([
@@ -60,7 +61,8 @@ describe("the parts of the kind", () => {
       "side",
       "option",
     ]);
-    expect(parts(key, ["option-b"])).toEqual(parts(key));
+    expect(parts(key, ["B2", "thing-nut", "v2:B"])).toEqual(parts(key));
+    expect(parts(key, ["option-b"])).toEqual(parts(key).filter((p) => p.id !== "option-b"));
     const strip = new Map(parts(named("paths-key-strip")).map((p) => [p.id, p.of]));
     expect([strip.get("figure"), strip.get("strip-play"), strip.get("arrow-1")]).toEqual([
       "walker",

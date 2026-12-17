@@ -59,6 +59,18 @@ describe("what a state lays", () => {
     expect(part(said, "box-sun")?.look).toBe("");
   });
 
+  test("a word chosen that a lesson's step hides is ringed none, and is no part", () => {
+    for (const hidden of [["box-bun"], ["box"]]) {
+      const l = layout(riddle, PANEL, hidden);
+      const { figures } = shownFigures(l, riddle, { chosen: "bun" });
+      expect(
+        figures.filter((f) => f.look === "option-chosen"),
+        hidden[0],
+      ).toEqual([]);
+      expect(part(partsOf(l, riddle, { chosen: "bun" }, "en"), "box-bun")).toBeUndefined();
+    }
+  });
+
   test("a strip chosen is ringed round its cell's corners", () => {
     const encode = named("cipher-key-encode");
     const l = layout(encode, PANEL);

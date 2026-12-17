@@ -35,9 +35,10 @@ import { type Bar, bar } from "./bar.js";
 import { cellCentre, nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
 import { chainAnswer, chainLaid } from "./chain.js";
 import { changeMove, chosenName, LEAVES } from "./change.js";
-import { gearFigures, PANEL, panelSign, shownGears } from "./gears.js";
+import { gearFigures, panelSign, shownGears } from "./gears.js";
 import { enterDoes, itemStep, jumpMove, keyTap, landing, release, type Tapped } from "./gesture.js";
 import {
+  adjoining,
   type Box,
   band,
   beside,
@@ -445,7 +446,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const shown = this.#shown as Picture;
     const whole = (this.#view as View<Scene, State, Move>).scene.line;
     return firstPlaces(
-      layout(whole, width, raised(shown), shown.posted, stillPosts(shown)),
+      layout(whole, width, raised(shown), shown.posted, stillPosts(shown), this.#hidden),
       shown.line.places,
     );
   }
@@ -861,7 +862,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       ),
     );
     ways.cells.forEach((cell, i) => {
-      if (i > 0) {
+      if (adjoining(ways.cells[i - 1], cell)) {
         out.push(
           this.#line(
             "rule",
@@ -871,7 +872,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         );
       }
       const g = this.#el("g", "way", {});
-      g.append(...panelSign(PANEL[i] as Way, cellCentre(cell)).map((drawn) => this.#figure(drawn)));
+      g.append(
+        ...panelSign(ways.ways[i] as Way, cellCentre(cell)).map((drawn) => this.#figure(drawn)),
+      );
       out.push(g);
     });
     return out;
@@ -974,8 +977,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     shown.box.forEach((id, i) => {
       const cell = laid.cells[i];
       if (cell === undefined) return;
-      // A hairline between two cells of one line, none before a line's first.
-      if (laid.cells[i - 1]?.y === cell.y) {
+      // A hairline between two cells of one line, none before a line's first, nor beside a cell
+      // a lesson's step leaves empty.
+      if (adjoining(laid.cells[i - 1], cell)) {
         out.push(
           this.#line(
             "rule",

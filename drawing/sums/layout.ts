@@ -2,14 +2,16 @@
 // width, top to bottom: the figure, centred — a wall's rows of bricks, each brick half over the two
 // under it, or a triangle's or a cross's circles with a hairline along each line, a sum's tag
 // beside a line where the scene gives each line its own —; then, past a hairline, Pip's box, its
-// cards in cells, in balanced lines where one line cannot hold them. Each line of a figure is a
+// cards in cells, in balanced lines where one line cannot hold them: a card a lesson's step hides
+// leaves its cell empty, and the box hidden whole, or its lines hidden whole at the bottom, take no
+// room, as nothing lies under the box. Each line of a figure is a
 // part of its own, its outline the band along its circles. What a state lays — the numbers, the
 // "?", the card chosen, a spent card faded — is shown.ts's. A target of darts is laid by
 // targetLayout.ts, which the panel's layout holds. Nothing here names the DOM.
 
 import { toFill } from "../../kinds/sums/figure.js";
 import type { Scene } from "../../kinds/sums/kind.js";
-import { parts } from "../../kinds/sums/parts.js";
+import { boxHidden, parts } from "../../kinds/sums/parts.js";
 import { type Device, device } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import {
@@ -20,6 +22,7 @@ import {
   boxHairs,
   CAPTION,
   CAPTION_ROW,
+  shownBox,
 } from "../line/box.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { type TargetLayout, targetLayout } from "./targetLayout.js";
@@ -314,8 +317,12 @@ export function boxLayout(count: number, width: number, top: number, s: Sizes): 
   };
 }
 
-/** The panel laid for a scene of a wall or a magic figure at a width. */
-export function layout(scene: Scene, width: number): Layout {
+/**
+ * The panel laid for a scene of a wall or a magic figure at a width, without the box or the cards
+ * of it that a lesson's step hides by their parts: each part shown lies where it would with nothing
+ * hidden.
+ */
+export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const s = SIZES[on];
   const r = s.circle / 2;
@@ -378,9 +385,12 @@ export function layout(scene: Scene, width: number): Layout {
   });
   const figure = moved(round, dx, dy);
   const bottom = figure.y + figure.height;
-  const box = scene.box === null ? null : boxLayout(scene.box.length, width, bottom, s);
-  if (box !== null) figures.push(...boxHairs(box, "rule"));
+  const laid = scene.box === null ? null : boxLayout(scene.box.length, width, bottom, s);
   const cards = parts(scene).flatMap((p) => (p.of === "card" ? [p] : []));
+  const veiled = boxHidden(scene, hidden);
+  const shows = (i: number) => !veiled.whole && !veiled.members.has(cards[i]?.id ?? "");
+  const box = laid === null ? null : shownBox(laid, shows);
+  if (box !== null) figures.push(...boxHairs(box, "rule", shows));
   return {
     device: on,
     width,
@@ -391,11 +401,9 @@ export function layout(scene: Scene, width: number): Layout {
     lines: laidLines,
     tags: laidTags,
     box,
-    cards: cards.map((c, i) => ({
-      id: c.id,
-      number: c.number,
-      cell: box?.cells[i] as Box,
-    })),
+    cards: cards.flatMap((c, i) =>
+      shows(i) ? [{ id: c.id, number: c.number, cell: box?.cells[i] as Box }] : [],
+    ),
     card: box?.size ?? 0,
     type: s.type,
     figures,
@@ -405,11 +413,12 @@ export function layout(scene: Scene, width: number): Layout {
 
 /**
  * The panel laid for any scene at a width: a wall or a magic figure as `layout` lays it; a target
- * as `targetLayout` lays it, with no place, line, tag or card of a figure.
+ * as `targetLayout` lays it, with no place, line, tag or card of a figure; either without the
+ * parts a lesson's step hides.
  */
-export function panelLayout(scene: Scene, width: number): Layout {
-  if (inFigure(scene)) return layout(scene, width);
-  const target = targetLayout(scene, width);
+export function panelLayout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
+  if (inFigure(scene)) return layout(scene, width, hidden);
+  const target = targetLayout(scene, width, hidden);
   const on = target.device;
   return {
     device: on,
