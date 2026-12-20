@@ -52,7 +52,7 @@ describe("an item of a row's figures", () => {
 });
 
 describe("the panel's words", () => {
-  test("name a thing by its name, else by what it is in the interface language", () => {
+  test("name a thing by its name, else by what it is in the text language", () => {
     expect(thingWord({ picture: "teddy-bear", name: "teddy" }, "ru")).toBe("teddy");
     expect(thingWord({ picture: "drum" }, "en")).toBe("drum");
     expect(thingWord({ bead: "red" }, "en")).toBe("red");

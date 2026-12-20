@@ -1,0 +1,36 @@
+# A task on a Russian screen whose module has no Russian translation: the widget speaks the module's English.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "init",
+  "params": {
+    "protocol": "1.5",
+    "mode": "child",
+    "seed": "7",
+    "language": "ru",
+    "text_language": "en",
+    "theme": "light",
+    "reduced_motion": false,
+    "scene": {
+      "sheet": {
+        "rows": 1,
+        "cols": 4,
+        "marks": {
+          "A1": {
+            "color": "red"
+          }
+        }
+      },
+      "operations": {
+        "fold": {
+          "color": "red"
+        }
+      },
+      "goal": {
+        "all_painted": {
+          "color": "red"
+        }
+      }
+    }
+  }
+}

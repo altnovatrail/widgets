@@ -524,7 +524,7 @@ bundleInEngines("cards", (on) => {
   });
 
   test(
-    "says to tap the gap first in the interface's language, on a line 22 high at a phone's 298 and 30 at an iPad's 630, until a tap off every target",
+    "says to tap the gap first in the text language, on a line 22 high at a phone's 298 and 30 at an iPad's 630, until a tap off every target",
     slow,
     async () => {
       await open(named("lesson-dominoes-key.json").scene);

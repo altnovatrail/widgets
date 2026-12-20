@@ -33,7 +33,7 @@ describe("the parts", () => {
     expect(ids.slice(-4)).toEqual(["box", "box-a", "box-b", "box-c"]);
   });
 
-  test("are labelled in the interface language", () => {
+  test("are labelled in the text language", () => {
     expect(on("solids-lesson-key").part("front-1").label).toBe("Front row, place 1, 3 cubes");
     expect(on("solids-lesson-key", {}, null, "ru").part("front-1").label).toBe(
       "Передний ряд, место 1, 3 кубика",

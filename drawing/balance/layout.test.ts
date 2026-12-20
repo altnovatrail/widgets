@@ -292,7 +292,7 @@ describe("the parts", () => {
     ]);
   });
 
-  test("are labelled in the interface language: a pan by how it hangs, a thing by its word", () => {
+  test("are labelled in the text language: a pan by how it hangs, a thing by its word", () => {
     const scene = named("balance-lesson-key");
     const labels = (lang: "en" | "ru") =>
       Object.fromEntries(

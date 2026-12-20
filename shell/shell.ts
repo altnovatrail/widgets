@@ -145,6 +145,10 @@ export class Shell<
     reducedMotion: false,
     learnerMoves: true,
   };
+  // The interface language and the text language as the host last gave them: the drawing's words
+  // are in the text language, and in the interface language while the host gives none.
+  #interfaceLanguage = "en";
+  #textLanguage: string | undefined;
   // The states before each change, the last on top: what an undo brings back.
   #history: State[] = [];
   #batch: Batch<State> | undefined;
@@ -234,13 +238,15 @@ export class Shell<
       }
     } else if (data.method === "settings" && this.#valid("settings_notification", data)) {
       const changed = data.params as SettingsParams;
+      this.#interfaceLanguage = changed.language ?? this.#interfaceLanguage;
+      this.#textLanguage = changed.text_language ?? this.#textLanguage;
       this.#settings = {
-        language: changed.language ?? this.#settings.language,
+        language: this.#textLanguage ?? this.#interfaceLanguage,
         theme: changed.theme ?? this.#settings.theme,
         reducedMotion: changed.reduced_motion ?? this.#settings.reducedMotion,
         learnerMoves: changed.learner_moves ?? this.#settings.learnerMoves,
       };
-      // The labels of the parts are in the interface language, and the layout may change with it.
+      // The labels of the parts are in the words' language, and the layout may change with it.
       this.#drawing?.settings(this.#settings);
       this.#sendParts();
     } else if (data.method === "view" && this.#valid("view_notification", data)) {
@@ -311,8 +317,10 @@ export class Shell<
       this.#version = params.resume?.version ?? 0;
       this.#seed = params.seed;
       this.#mode = params.mode;
+      this.#interfaceLanguage = params.language;
+      this.#textLanguage = params.text_language;
       this.#settings = {
-        language: params.language,
+        language: params.text_language ?? params.language,
         theme: params.theme,
         reducedMotion: params.reduced_motion,
         learnerMoves: params.learner_moves ?? true,

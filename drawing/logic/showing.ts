@@ -115,7 +115,7 @@ export interface StateLaid {
 /**
  * What a state lays: in each slot the member a fill put there, or a supposition's, faded; in the
  * table a faded tick in the cell of each pair supposed or derived; and the bar's line, in the
- * interface language, where the supposition leaves a name with nothing. A pair the scene gives is
+ * text language, where the supposition leaves a name with nothing. A pair the scene gives is
  * the layout's. A slot the tutor's showing writes in, by its member, is left to the showing.
  */
 export function stateLaid(

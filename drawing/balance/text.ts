@@ -1,4 +1,4 @@
-// The panel's words in the interface language: the parts' labels for a screen reader and the log
+// The panel's words in the text language: the parts' labels for a screen reader and the log
 // of calls — a balance by its number, a pan by its side and whether it is lower, higher or level, a
 // thing by its word, a place of the row and the gap between two, a row of shapes, its sides, its
 // "=" and its "?" —, the words of the options that
@@ -121,10 +121,10 @@ export const sideLabel = (n: number, side: Side, lang: Language): string =>
 export const eqLabel = (n: number, lang: Language): string =>
   `${rowLabel(n, lang)}, ${words[lang].eq}`;
 
-/** A thing's word: its name where the scene gives one, else what it is in the interface language. */
+/** A thing's word: its name where the scene gives one, else what it is in the text language. */
 export const thingWord = (look: Look<Picture>, lang: Language): string => thingName(look, lang);
 
-/** The words of an option that is no thing, where the scene gives none, in the interface language. */
+/** The words of an option that is no thing, where the scene gives none, in the text language. */
 export const optionWords = (word: Word, lang: Language): string => words[lang].option[word];
 
 /**

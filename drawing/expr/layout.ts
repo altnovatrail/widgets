@@ -1,5 +1,5 @@
 // Where the panel of expr lays each part, in CSS pixels, from the scene, the width and the
-// interface language alone: the chain in one line from the left, centred — tiles as rounded
+// text language alone: the chain in one line from the left, centred — tiles as rounded
 // squares with their numbers, boxes as wider frames with their operations, an arrow between each
 // two —; under it the room of the machine turned round, a box under each box with arrows pointing
 // left, laid where the scene turns it; under them, past a hairline, the row of options, its cards in cells
@@ -306,7 +306,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
 }
 
 /**
- * Every part in its order, with its label in the interface language: the chain from the left, each
+ * Every part in its order, with its label in the text language: the chain from the left, each
  * tile and then the box after it; the turned boxes; the row of options and its cards.
  */
 export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[] {

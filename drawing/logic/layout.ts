@@ -763,7 +763,7 @@ function tableParts(scene: Scene, table: LaidTable, lang: Language): PanelPart[]
 }
 
 /**
- * Every part in its order, with its label in the interface language: the places of the row; the
+ * Every part in its order, with its label in the text language: the places of the row; the
  * table's heads, rows, columns and cells; the slots, where a tap fills them; the row of options and its
  * items.
  */

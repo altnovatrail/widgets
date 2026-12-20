@@ -1,4 +1,4 @@
-// The words of the panel of cipher in the interface language: a sign's name for a screen reader
+// The words of the panel of cipher in the text language: a sign's name for a screen reader
 // and the log of calls — a shape by its colour and its shape, as the line names it, a digit by
 // itself, an arrow by the way it points, a dot, a dash, and a sign rain smudged —; each part's
 // label — the key, a line by its code and its value, the note, a code and a sign by their places,

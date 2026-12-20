@@ -1,4 +1,4 @@
-// The panel's words in the interface language: the tags of the card chosen and of a card the
+// The panel's words in the text language: the tags of the card chosen and of a card the
 // tutor shows, what a thing's number and a faded thing say, the dots of a tile and its halves, a
 // joint, a gap chosen, a tile tried and a joint it breaks, the parts' labels for a screen reader
 // and the log of calls, what the panel says to a screen reader of the card the keys reach and of a
@@ -8,7 +8,7 @@ import type { Half } from "../../kinds/cards/scene.js";
 
 export type Language = "en" | "ru";
 
-/** The panel's language for an interface language's tag, by its primary subtag. */
+/** The panel's language for a language's tag, by its primary subtag. */
 export function language(tag: string): Language {
   return tag.toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
 }

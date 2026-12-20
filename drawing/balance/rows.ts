@@ -332,7 +332,7 @@ interface Part {
 }
 
 /**
- * Every part of the rows in order, with its label in the interface language: each row, then its
+ * Every part of the rows in order, with its label in the text language: each row, then its
  * left side and its items, its "=", its right side and its items; then the numbers of the box. A
  * thing is labelled by its word, a number by its digits and the "?" by its name.
  */

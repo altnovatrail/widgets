@@ -274,7 +274,7 @@ describe("a row's beam", () => {
 });
 
 describe("the parts of rows", () => {
-  test("are named in the brief's style, in order, and labelled in the interface language", () => {
+  test("are named in the brief's style, in order, and labelled in the text language", () => {
     const rows = rowsOf(fork, SHEET);
     const en = rowParts(fork, rows, "en");
     expect(en.map((p) => p.id)).toEqual([

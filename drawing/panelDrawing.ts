@@ -233,7 +233,7 @@ export abstract class PanelDrawing<
   }
 
   /**
-   * The interface language changed: a kind whose layout holds its words lays the panel anew, and
+   * The text language changed: a kind whose layout holds its words lays the panel anew, and
    * one whose parts' labels do owes the shell word.
    */
   protected spoken(): void {

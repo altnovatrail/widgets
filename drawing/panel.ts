@@ -12,7 +12,7 @@ import { type Drawn, rect, words } from "./line/shapes.js";
 /** A part as a panel reports it, on the stage, before the camera puts it on the screen. */
 export interface StagePart {
   readonly id: string;
-  /** Its name for a screen reader, in the interface language. */
+  /** Its name for a screen reader, in the text language. */
   readonly label: string;
   /** What it shows of the state, as text. */
   readonly look: string;

@@ -7,6 +7,11 @@ import type { Box, Mode, Polygon, Size, Theme } from "./messages.js";
 
 /** The interface's settings, as init gives them and the notification settings changes them. */
 export interface Settings {
+  /**
+   * The language of the drawing's own words, its parts' labels and its lines: the text language,
+   * that of the module's texts around the widget, and the interface language where the host gives
+   * none.
+   */
   readonly language: string;
   readonly theme: Theme;
   /** The widget lays each change without its animation. */
@@ -23,7 +28,7 @@ export interface Settings {
 export interface DrawnPart {
   /** Its ID, which the kind derives from the scene and the state alone. */
   readonly id: string;
-  /** Its name for a screen reader, in the interface language. */
+  /** Its name for a screen reader, in the language of the settings. */
   readonly label: string;
   /** Where it is drawn now, in the widget's CSS pixels. */
   readonly box: Box;

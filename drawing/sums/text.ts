@@ -1,4 +1,4 @@
-// The words of the panel of sums in the interface language: the parts' labels for a screen reader
+// The words of the panel of sums in the text language: the parts' labels for a screen reader
 // and the log of calls — a brick by its row from the bottom and its place, a circle by its place,
 // each with what the scene gives it, its number, the "?" or empty; a line by its name and its
 // circles; a sum's tag by its line and its sum; a card by its number —, what a part shows of a

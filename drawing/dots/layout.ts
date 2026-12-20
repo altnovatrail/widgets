@@ -464,7 +464,7 @@ export interface PanelPart {
 }
 
 /**
- * Every part no state adds, in its order, with its label in the interface language: the pieces,
+ * Every part no state adds, in its order, with its label in the text language: the pieces,
  * each with its outline; the points; the stretches of the lines, each with its band; each band
  * with its shape as its outline, and its sides, each with its band; each stick and empty place by
  * its name, with its band as its outline, and each cell of the lattice; each symbol of a text, and

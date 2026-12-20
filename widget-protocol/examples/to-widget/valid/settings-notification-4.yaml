@@ -1,0 +1,8 @@
+# The learner opened a task of a module translated into the screen's language: the widget's words follow it.
+{
+  "jsonrpc": "2.0",
+  "method": "settings",
+  "params": {
+    "text_language": "ru"
+  }
+}

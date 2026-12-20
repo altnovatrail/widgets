@@ -330,7 +330,7 @@ describe("the parts", () => {
     ]);
   });
 
-  test("are labelled in the interface language: a tile by what it holds, a box by what it does", () => {
+  test("are labelled in the text language: a tile by what it holds, a box by what it does", () => {
     const scene = named("expr-turned-given");
     const l = layout(scene, PANEL);
     const labels = (lang: "en" | "ru") => panelParts(scene, l, lang).map((p) => p.label);

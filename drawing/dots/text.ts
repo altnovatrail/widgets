@@ -1,4 +1,4 @@
-// The words of the panel of dots in the interface language: the parts' labels for a screen reader
+// The words of the panel of dots in the text language: the parts' labels for a screen reader
 // and the log of calls — a piece by its number, a point by its name, a stretch of a line by its two
 // points, a band by its colour and its side by its number, a stick, an empty place and a cell of
 // a lattice of sticks, a symbol of a text and a place of it, the row of options and its things, the line of

@@ -246,7 +246,7 @@ describe("the words", () => {
     expect(refusal("op-not-in-scene", "ru")).toBe("Так ходить нельзя.");
   });
 
-  test("are in the interface's language, English where it is neither", () => {
+  test("are in the text language, English where it is neither", () => {
     expect(language("ru-RU")).toBe("ru");
     expect(language("de")).toBe("en");
     for (const lang of ["en", "ru"] as const) {

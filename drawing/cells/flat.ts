@@ -555,7 +555,7 @@ export function flatShown(
 }
 
 /**
- * Every part of the panel in its order, with its box, its label in the interface language and what
+ * Every part of the panel in its order, with its box, its label in the text language and what
  * it shows of the state: each cell by its name, its label what it holds — a thing's name, a tile of
  * its colour, "empty", "hole" —, its look that it is chosen, its number in a count and the piece
  * that covers it or that the tutor shows over it, the part the tutor tints it in, and what the

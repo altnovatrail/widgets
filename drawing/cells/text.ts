@@ -1,4 +1,4 @@
-// The drawing's words in the interface language: the parts' labels for a screen reader and the
+// The drawing's words in the text language: the parts' labels for a screen reader and the
 // log of calls, its buttons, what it says of a move the rules refused, what a lesson's step shows
 // of the solver, and the words of the flat panel. A language it lacks falls back to English.
 import type { Direction } from "../../kinds/cells/path.js";
@@ -9,7 +9,7 @@ import type { Picture, Place } from "./picture.js";
 
 export type Language = "en" | "ru";
 
-/** The drawing's language for an interface language's tag, by its primary subtag. */
+/** The drawing's language for a language's tag, by its primary subtag. */
 export function language(tag: string): Language {
   return tag.toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
 }

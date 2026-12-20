@@ -1,0 +1,66 @@
+{
+  "side": "widget",
+  "title": "A widget lays its own words in the text language that init and settings give, in the interface language where none is given, and drops settings that give it in a form the protocol refuses.",
+  "steps": [
+    {
+      "over": "window",
+      "from": "parent",
+      "ports": 1,
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "scene": true,
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "params": {
+          "protocol": "1.5",
+          "mode": "child",
+          "seed": "42",
+          "language": "ru",
+          "text_language": "en",
+          "theme": "light",
+          "reduced_motion": false
+        }
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "settings",
+        "params": {
+          "text_language": "RU"
+        }
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "settings",
+        "params": {
+          "text_language": "ru"
+        }
+      }
+    }
+  ],
+  "answers": [
+    {
+      "id": 1,
+      "outcome": "ready"
+    }
+  ],
+  "must": [
+    "Lays its own words, its parts' labels and any line it lays, in the text language, English after init and Russian once settings gives ru, and in the interface language where no text language was ever given.",
+    "Answers no notification, changes no state for either, and sends its parts again after the settings it takes."
+  ]
+}

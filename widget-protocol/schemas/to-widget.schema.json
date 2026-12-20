@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.4/to-widget.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.5/to-widget.schema.json",
   "title": "A message the widget receives",
   "description": "A message of the widget protocol from the host to the widget: connect on the widget's window, then over the port the requests init and call and the notifications mode, settings and view. A kind's scene, moves and state inside are JSON by the kind's own schema, which this one does not read.",
   "type": "object",
@@ -99,6 +99,10 @@
         },
         "language": {
           "description": "The interface language.",
+          "$ref": "common.schema.json#/$defs/language_tag"
+        },
+        "text_language": {
+          "description": "The text language: the language of the module's texts the widget stands among — its scene's words, the statement and the lesson around it. The widget's own words, its parts' labels and any line it lays, are in it, and in the interface language where it is missing. A host sends it to a bundle of 1.5 or later alone.",
           "$ref": "common.schema.json#/$defs/language_tag"
         },
         "theme": {
@@ -320,7 +324,7 @@
       ]
     },
     "settings_notification": {
-      "description": "A setting of the interface changed, or whether the learner makes moves on the widget.",
+      "description": "A setting of the interface changed, the text language, or whether the learner makes moves on the widget.",
       "type": "object",
       "properties": {
         "jsonrpc": {
@@ -349,6 +353,10 @@
       "properties": {
         "language": {
           "description": "The interface language.",
+          "$ref": "common.schema.json#/$defs/language_tag"
+        },
+        "text_language": {
+          "description": "The text language now, as init's text_language says.",
           "$ref": "common.schema.json#/$defs/language_tag"
         },
         "theme": {

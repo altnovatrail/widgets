@@ -6,7 +6,7 @@
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 /** The protocol version of these types, as their schemas' $id names it. */
-export const protocolVersion = "1.4";
+export const protocolVersion = "1.5";
 
 /** Any message of the widget protocol as an envelope of JSON-RPC 2.0, before its method or its answer is read: a request, which is answered; a notification, which is not; a response with its result; or a response with an error. A side checks a message it receives against this schema first, then against the schema of the messages it receives. */
 export type Envelope = RpcRequest | RpcNotification | RpcResult | RpcError;
@@ -95,7 +95,7 @@ export type Seed = string;
 /** The mode the widget stands in: child, the AI's handles held to the learner's rights; or grown_up, behind the grown-ups' PIN. */
 export type Mode = "child" | "grown_up";
 
-/** The interface language as a BCP 47 tag (RFC 5646) of a language subtag, an optional script and an optional region, each in the letter case of the registry: "en", "ru", "pt-BR". */
+/** A language as a BCP 47 tag (RFC 5646) of a language subtag, an optional script and an optional region, each in the letter case of the registry: "en", "ru", "pt-BR". */
 export type LanguageTag = string;
 
 /** The interface's theme, light or dark. */
@@ -200,6 +200,8 @@ export type InitParams = {
   seed: Seed;
   /** The interface language. */
   language: LanguageTag;
+  /** The text language: the language of the module's texts the widget stands among — its scene's words, the statement and the lesson around it. The widget's own words, its parts' labels and any line it lays, are in it, and in the interface language where it is missing. A host sends it to a bundle of 1.5 or later alone. */
+  text_language?: LanguageTag;
   /** The theme. */
   theme: Theme;
   /** Whether the learner asked for reduced motion: the widget then lays each change without its animation. */
@@ -270,7 +272,7 @@ export type ModeParams = {
   mode: Mode;
 };
 
-/** A setting of the interface changed, or whether the learner makes moves on the widget. */
+/** A setting of the interface changed, the text language, or whether the learner makes moves on the widget. */
 export type SettingsNotification = {
   /** The version of JSON-RPC. */
   jsonrpc: Jsonrpc;
@@ -284,6 +286,8 @@ export type SettingsNotification = {
 export type SettingsParams = {
   /** The interface language. */
   language?: LanguageTag;
+  /** The text language now, as init's text_language says. */
+  text_language?: LanguageTag;
   /** The theme. */
   theme?: Theme;
   /** Whether to reduce motion. */

@@ -1,4 +1,4 @@
-// The panel's words in the interface language: the parts' labels for a screen reader and the log of
+// The panel's words in the text language: the parts' labels for a screen reader and the log of
 // calls — a place of the row by its number, a name and a thing at the head of its row or column, a
 // row, a column and a cell of the table, a slot by the member it stands for, the row of options and its
 // items —, what a part shows of the state, the bar's line of a supposition that leaves a name
@@ -76,7 +76,7 @@ export const placeLabel = (place: string, lang: Language): string =>
 
 /**
  * What a thing of the group what is, in words: a place by its number; a card of a creature by the
- * name it is labelled by; any other thing by its name, else what it is in the interface language.
+ * name it is labelled by; any other thing by its name, else what it is in the text language.
  */
 export function thingWords(scene: Pick<Scene, "row">, thing: Thing, lang: Language): string {
   if (scene.row !== null) return placeLabel(thing.id, lang);

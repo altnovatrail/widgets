@@ -1,4 +1,4 @@
-// The panel's words in the interface language: the parts' labels for a screen reader and the log
+// The panel's words in the text language: the parts' labels for a screen reader and the log
 // of calls — a tile by its order and what it holds, a box and a turned box by what they do, the row of
 // options and its cards —, what a part shows of the state, and what the panel
 // says to a screen reader of its keys, of a place chosen and of a tap the rules refused. A language

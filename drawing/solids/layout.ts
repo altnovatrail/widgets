@@ -275,7 +275,7 @@ function inLines(figures: readonly Figure[], width: number, top: number, p: Pane
 }
 
 /**
- * The panel laid for the scene at a width, its words in the interface language, with the row of options or
+ * The panel laid for the scene at a width, its words in the text language, with the row of options or
  * its things that a lesson's step hides, by their parts, left out: where the box goes whole the
  * panel ends above it.
  */

@@ -1,4 +1,4 @@
-// The words of the panel of bars in the interface language: the parts' labels for a screen reader
+// The words of the panel of bars in the text language: the parts' labels for a screen reader
 // and the log of calls — a group by its label or its holder, a row of a kind, a thing with its
 // parts, one behind a fence, a head over it, a thing of a row added or moved there or paired, the
 // bar of the whole and each of its cells by the part it counts, a cell past its end, the gap between

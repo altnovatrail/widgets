@@ -1,4 +1,4 @@
-// The panel's words in the interface language, for a screen reader and the log of calls: a tower by
+// The panel's words in the text language, for a screen reader and the log of calls: a tower by
 // its row, its place and how many cubes it has, as the module's alt says it; a cube by its tower
 // and its level from the table, and whether a learner put it on; the arrow; a view by its caption,
 // and each square of its grid by its column, its level and whether it is filled; the row of options and

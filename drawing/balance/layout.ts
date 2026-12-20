@@ -1,5 +1,5 @@
 // Where the panel of balance lays each part, in CSS pixels, from the scene, the width and the
-// interface language alone: the balances in the scene's order, each a stand with its number, a beam
+// text language alone: the balances in the scene's order, each a stand with its number, a beam
 // through its pivot tilted to the lower pan or level, and two pans hanging from it, each pan's
 // things on it in lines, so many of each; under them, past a hairline, the options as pills, a
 // thing's by its picture and its word, a word's by its words; and under the options the row of the
@@ -562,7 +562,7 @@ function layRow(places: number, s: Sizes, width: number, top: number) {
 }
 
 /**
- * The panel laid for the scene at a width, its words in the interface language. `hidden` is a
+ * The panel laid for the scene at a width, its words in the text language. `hidden` is a
  * lesson's step's hidden parts, by their IDs, as `parts` of the kind reads them: every part shown
  * lies where it lies with nothing hidden. A row of the chain the step hides takes no room, nor do
  * options hidden with no row shown under them; under a row shown they keep theirs, the hairline
@@ -634,7 +634,7 @@ export const placed = (l: Layout): Placed[] => [
 ];
 
 /**
- * Every part in its order, with its label in the interface language: each balance, then its left
+ * Every part in its order, with its label in the text language: each balance, then its left
  * pan and its things, its right pan and its things; the options; the places of the row, each
  * followed by the gap after it. Rows of shapes and numbers are their own parts, as `rowParts` lays
  * them.

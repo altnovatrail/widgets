@@ -114,7 +114,7 @@ function picture(squares: Squares, cell: Box, s: Sizes, letter: Box | null): Dra
   return [...layGrid(squares, side, s, at, "", true).figures];
 }
 
-/** A thing drawn in its cell, with its label in the interface language. */
+/** A thing drawn in its cell, with its label in the text language. */
 function thingIn(scene: Scene, thing: Thing, cell: Box, s: Sizes, lang: Language) {
   const letter = letterOf(thing);
   const corner = letter === null ? null : letterBox(letter, cell, s);
