@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson of posts and gaps: five flags on places 1 to 5 of a row of eight, 3 metres apart, no rail drawn, \"3 m\" over the first gap and no counter on the bar; Pip's box of the numbers 4, 5, 7, 12 and 15, which steps 2 and 3 tap as marks. Step 4 puts flags after flag 5 until the row is 18 metres long: the goal asks 18 metres on seven flags, so a flag on place 7 alone, 18 metres from flag 1, does not meet it, and the key is 2, flags on places 6 and 7. A flag the learner put comes down by the same move again, one the scene gives never: an eighth flag, past 18 metres, can be taken back.",
+  "description": "The key of the lesson of posts and gaps: five flags on places 1 to 5 of a row of eight, 3 metres apart, no rail drawn, \"3 m\" over the first gap and no counter on the bar; the row of options of the numbers 4, 5, 7, 12 and 15, which steps 2 and 3 tap as marks. Step 4 puts flags after flag 5 until the row is 18 metres long: the goal asks 18 metres on seven flags, so a flag on place 7 alone, 18 metres from flag 1, does not meet it, and the key is 2, flags on places 6 and 7. A flag the learner put comes down by the same move again, one the scene gives never: an eighth flag, past 18 metres, can be taken back.",
   "scene": {
     "line": {
       "places": 8,

@@ -1,6 +1,6 @@
 // The scene of the kind logic: two groups of the same size matched one to one — children and the
 // things they have, or the places of a row they live on —, the pairs the scene gives, the clues of
-// the statement, the table the panel draws, Pip's box with the words of its options "It cannot be
+// the statement, the table the panel draws, the row of options with the words of its options "It cannot be
 // told" and "Nobody" or "Nothing", the line of pairs a learner fills, a fork's suppositions and the
 // goal. The things may be cards of creatures, their signs read by the code of the kind cards. It is
 // read here with no registry and no solver, so that a module of show handles, which reads the
@@ -25,7 +25,7 @@ import {
   UNTOLD,
 } from "../line/things.js";
 
-/** The ID kept for the option "Nobody" or "Nothing" of Pip's box, which is never an answer. */
+/** The ID kept for the option "Nobody" or "Nothing" of the row of options, which is never an answer. */
 export const NONE = "none";
 
 /** The IDs kept for the words of the box, never a member's. */
@@ -40,11 +40,11 @@ export const maxMembers = 4;
 export const minClues = 1;
 export const maxClues = 4;
 
-/** The most items of Pip's box: every member of a group and the two words, with room to spare. */
+/** The most items of the row of options: every member of a group and the two words, with room to spare. */
 export const maxBox = 10;
 
 /**
- * A card of a number in Pip's box beside a row, the option of a place's number: one figure, from
+ * A card of a number among the options beside a row, the option of a place's number: one figure, from
  * 1, so that a task's option past the row's last place is a card too.
  */
 export const cardPattern = /^[1-9]$/;
@@ -109,7 +109,7 @@ export interface Scene {
   readonly clues: readonly Clue[];
   /** Whether the panel draws the table of ticks and crosses; it changes no rule. */
   readonly table: boolean;
-  /** Pip's box, by its items' IDs in the order it shows them: members of one group, or cards, and words. */
+  /** The row of options, by its items' IDs in the order it shows them: members of one group, or cards, and words. */
   readonly box: readonly string[];
   /** The group whose members the box holds, or "card" where it holds cards of numbers beside a row. */
   readonly boxGroup: Group | "card";
@@ -125,7 +125,7 @@ export interface Scene {
 /** The other group. */
 export const other = (group: Group): Group => (group === "who" ? "what" : "who");
 
-/** A part of Pip's box: "box-<id>". */
+/** A part of the row of options: "box-<id>". */
 export const boxPart = (id: string): string => `box-${id}`;
 
 /** Words of 1 to maxWords characters, not only spaces. */
@@ -435,7 +435,7 @@ function readWords(value: unknown, path: string, errors: SceneError[]): Map<Word
   return words;
 }
 
-/** Pip's box and the group of its members, or undefined with their errors added. */
+/** The row of options and the group of its members, or undefined with their errors added. */
 function readBox(
   value: unknown,
   scene: {
@@ -493,7 +493,10 @@ function readBox(
   }
   for (const id of words.keys()) {
     if (!box.includes(id)) {
-      errors.push({ path, message: `Pip's box, holding "${id}", whose words the scene names` });
+      errors.push({
+        path,
+        message: `the row of options, holding "${id}", whose words the scene names`,
+      });
     }
   }
   return errors.length > before ? undefined : { box, group };
@@ -532,7 +535,7 @@ function readFill(
     errors.push({
       path: pointer(at, "into"),
       message:
-        "the group whose slots take the members of Pip's box: the other group than the box's",
+        "the group whose slots take the members among the options: the other group than the box's",
     });
     return null;
   }

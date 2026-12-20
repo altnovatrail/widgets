@@ -1,9 +1,9 @@
-// Pip's box of solids laid in CSS pixels, under a hairline across the panel: its things in one
+// The row of options of solids laid in CSS pixels, under a hairline across the panel: its things in one
 // line of cells split by hairlines, each cell a thing's target — a picture from a side or from
 // above drawn as a view given at a small square, a side by its words, a building in depth at a
 // small cube with an arrow at its front where the task's picture marks one, a card by its number.
 // A picture and a building whose ID is one letter have the letter upper-cased in their cell's top
-// left corner, as the answers and Pip name them, and are drawn clear of it, smaller where they
+// left corner, as the answers name them, and are drawn clear of it, smaller where they
 // would reach it. The cells are the brief's: up to three things at the larger size, four or more
 // at the smaller, number cards lower; narrower where the line would pass the panel. A thing a
 // lesson's step hides is not laid and its cell stays empty, with no hairline of its own, so no
@@ -235,7 +235,7 @@ function building(
 }
 
 /**
- * Pip's box laid at a width from a top: a hairline across the panel, then its cells in one centred
+ * The row of options laid at a width from a top: a hairline across the panel, then its cells in one centred
  * line, each as the brief's cell or narrower where the line would pass the width. A thing the
  * step's hidden parts name keeps its cell empty; none where the box or every thing is hidden.
  */

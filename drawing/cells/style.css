@@ -38,7 +38,7 @@
   --on-yellow: #1b2320;
   --table-shadow: rgba(25, 30, 28, 0.18);
   /* The flat panel: a cell's ground and the hairline of its grid, the frame of an arrow's cell and
-     of a thing's card, the ring of the cell chosen and the edge of Pip's finger. */
+     of a thing's card, the ring of the cell chosen and the edge of the finger. */
   --flat-cell: #ffffff;
   --flat-hair: #c3cad6;
   --track: #8a948e;
@@ -228,7 +228,7 @@ body {
 /* The flat panel, one SVG: each cell a square of its ground on a hairline grid, with no names
    but where the tutor asks them and no shadow; a thing in its cell, a letter in the ink; under the sheet the strip — the frame of an
    arrow's cell, dashed where the learner writes the arrow, the arrows, ▶, faded while it plays
-   nothing —, the hairlines and the caption of Pip's box; the rows of a task's options; the walkers;
+   nothing —, the hairlines of the row of options; the rows of a task's options; the walkers;
    a count's numbers on pills; the ring of the cell or of the option chosen. The panel takes its natural height, which it asks the host for, at
    the top of the document; a touch taps, never zooms; the keys' cursor is its own mark, so the
    panel shows no outline of focus, a click's either, which Chromium draws round an SVG it focuses
@@ -444,11 +444,7 @@ body {
 .flat-hair {
   fill: var(--line);
 }
-.flat-caption {
-  fill: var(--muted);
-  font-weight: 600;
-}
-/* Pip's way: a band from cell to cell, the learner's own blue, faint enough that the things it
+/* The finger's way: a band from cell to cell, the learner's own blue, faint enough that the things it
    passes show through, and a dot where it starts. */
 .flat-way {
   fill: none;

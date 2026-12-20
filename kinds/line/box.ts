@@ -1,4 +1,4 @@
-// Pip's box and its two operations: fill, which puts a thing of the box on a place the scene leaves
+// The row of options and its two operations: fill, which puts a thing of the box on a place the scene leaves
 // to fill — the "?" or an empty place — in place of the one put there before, and choose, a tap on a
 // thing of the box with no place chosen, the guess of a riddle. The state keeps the things put on
 // places under "filled", a map from a place's number to a thing's ID, so that one position is one
@@ -98,7 +98,7 @@ export const fill: Operation<true> = {
   name: "fill",
   schema: {
     options: noOptions(
-      'Put a thing of Pip\'s box on a place to fill, the "?" or an empty place, in place of the one put there before, never "It cannot be told"; the line has a box; no parameters.',
+      'Put a thing among the options on a place to fill, the "?" or an empty place, in place of the one put there before, never "It cannot be told"; the line has a box; no parameters.',
     ),
     move: {
       description: "Put a thing of the box on a place.",
@@ -180,7 +180,7 @@ export const choose: Operation<true> = {
   name: "choose",
   schema: {
     options: noOptions(
-      "Choose a thing of Pip's box by a tap, with no place chosen: the one chosen again lets it go; the line has a box; no parameters.",
+      "Choose a thing among the options by a tap, with no place chosen: the one chosen again lets it go; the line has a box; no parameters.",
     ),
     move: id("The thing of the box, by its ID."),
     state: {

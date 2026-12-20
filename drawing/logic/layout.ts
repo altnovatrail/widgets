@@ -4,7 +4,7 @@
 // its left side in words, the things along its top as pictures, its cells empty for the pen; the
 // line of pairs where the scene plays fill, a slot under what it stands for — a column of the
 // table, else its member's own tag —; the room of the bar's line where a supposition may leave a
-// name with nothing; and, past a hairline, Pip's box, laid as line's box is: an item a lesson's step
+// name with nothing; and, past a hairline, the row of options, laid as line's box is: an item a lesson's step
 // hides leaves its cell empty, and the box hidden whole, or its lines hidden whole at the bottom,
 // take no room, as nothing lies under the box. A pair the scene gives
 // is laid: the member in its slot, a tick in its cell. The state changes nothing here, so no tap
@@ -170,7 +170,7 @@ export interface LaidSlot {
   readonly given: boolean;
 }
 
-/** An item of Pip's box in its cell. */
+/** An item of the row of options in its cell. */
 export interface LaidItem {
   readonly id: string;
   readonly box: Box;
@@ -199,7 +199,7 @@ export interface Layout {
    */
   readonly bar: Bar | null;
   /**
-   * Pip's box laid as line's is, down to its last line with an item shown, and its items shown;
+   * The row of options laid as line's is, down to its last line with an item shown, and its items shown;
    * null where a lesson's step hides every item.
    */
   readonly box: BoxLaid | null;
@@ -207,7 +207,7 @@ export interface Layout {
   /**
    * What the panel draws that no state changes, in the order it is laid: the places' numbers, the
    * hairline over the table, the table's sheet, grounds, grid and frame, the ticks of the pairs
-   * given, the slots' frames and the hairlines of Pip's box. Only the table's own lie on one
+   * given, the slots' frames and the hairlines of the row of options. Only the table's own lie on one
    * another; the pictures and the words go over them all.
    */
   readonly figures: readonly Drawn[];
@@ -587,7 +587,7 @@ function layPairs(
   return { slots, bottom: y + s.slot.height };
 }
 
-/** An item of Pip's box as it is laid: the words of an option, or a picture, a name, or both. */
+/** An item of the row of options as it is laid: the words of an option, or a picture, a name, or both. */
 interface Item {
   readonly id: string;
   readonly option?: string;
@@ -617,7 +617,7 @@ function wideOf(item: Item, index: number): Wide[] {
 }
 
 /**
- * Pip's box from a height down, laid as line's: an option in words in a cell as wide as them, a
+ * The row of options from a height down, laid as line's: an option in words in a cell as wide as them, a
  * name in words in its cell, a thing or a card of a number as its picture, and a name under each
  * picture that has one, the lines of cells then as high as a line's box of names. An item a
  * lesson's step hides keeps its cell, empty, and its lines hidden whole at the bottom go; the box
@@ -737,13 +737,6 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   };
 }
 
-/**
- * Where the caption of Pip's box stands, and whether its words end there or start there; null
- * where a lesson's step hides the box.
- */
-export const captionOf = (l: Layout): (Point & { readonly anchor: "end" | "start" }) | null =>
-  l.box?.caption ?? null;
-
 /** The parts of the table: the heads, then the rows, the columns and the cells, row by row. */
 function tableParts(scene: Scene, table: LaidTable, lang: Language): PanelPart[] {
   const name = (id: string) => memberWords(scene, id, lang);
@@ -771,7 +764,7 @@ function tableParts(scene: Scene, table: LaidTable, lang: Language): PanelPart[]
 
 /**
  * Every part in its order, with its label in the interface language: the places of the row; the
- * table's heads, rows, columns and cells; the slots, where a tap fills them; Pip's box and its
+ * table's heads, rows, columns and cells; the slots, where a tap fills them; the row of options and its
  * items.
  */
 export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[] {
@@ -783,7 +776,7 @@ export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[]
       label: slotLabel(memberWords(scene, slot.of, lang), lang),
       box: slot.box,
     })),
-    ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).pip, box: l.box.box }]),
+    ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).options, box: l.box.box }]),
     ...l.items.map((item) => ({
       id: boxPart(item.id),
       label: itemLabel(itemWords(scene, item.id, lang), lang),

@@ -1,4 +1,4 @@
-// The panel of the lesson of posts and gaps: a line of posts with Pip's box laid as posts, each
+// The panel of the lesson of posts and gaps: a line of posts with the row of options laid as posts, each
 // post its picture where the line names one, the rails drawn or not, the rails a fork supposes with
 // their rings, the spacing's unit over the first gap, the counters the line shows, and the parts,
 // the gaps between places among them, on a phone's sheet and an iPad's.
@@ -58,7 +58,7 @@ const laid = (scene: Scene, width: number, state = kind.start(scene)) => {
   return { shown, l, posts: postsLaid(shown, l) };
 };
 
-describe("a line of posts with Pip's box", () => {
+describe("a line of posts with the row of options", () => {
   test("is laid as posts, its gaps between places parts as on a line of things, and its box under it", () => {
     for (const name of lesson) {
       const scene = vector(name);
@@ -265,7 +265,7 @@ describe("the spacing's unit and the counters", () => {
 });
 
 describe("a ring of posts", () => {
-  test("is 108 across on a phone's sheet and 184 on an iPad's, the brief's, Pip's box under it", () => {
+  test("is 108 across on a phone's sheet and 184 on an iPad's, the brief's, the row of options under it", () => {
     const fork = vector("line-lesson-posts-fork");
     const phone = laid(fork, PHONE_SHEET);
     const ipad = laid(fork, IPAD_SHEET);

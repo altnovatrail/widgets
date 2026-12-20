@@ -4,7 +4,7 @@
 // meet there; a row of the table by its card, a column by its own ID, a cell by both. They follow the scene
 // alone, never the layout, so a part keeps its ID on an iPad and on a phone. A lesson's step may
 // hide an option; a column of the table, with its cells, and the whole table once every column is
-// hidden; and Pip's box, the group of tiles a tap lays in a gap, by its group's ID or by every tile
+// hidden; and the row of options, the group of tiles a tap lays in a gap, by its group's ID or by every tile
 // of it, with its tiles and their halves, or a tile of it alone, with its halves. Nothing else of
 // the kind hides.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
@@ -52,7 +52,7 @@ export function hiddenOptions(
 }
 
 /**
- * What a step's hidden parts hide of Pip's box, the group of tiles a tap lays in a gap: the group
+ * What a step's hidden parts hide of the row of options, the group of tiles a tap lays in a gap: the group
  * whole, by its ID or by every tile of it, or which of its tiles. A scene that lays no tile has no
  * box, and nothing of it hides.
  */
@@ -88,7 +88,7 @@ export function hiddenColumns(scene: Scene, hidden: readonly string[]): Readonly
  * then the table's rows, columns and cells, row by row. The rows go in the order the table names
  * their groups, as the panel lays them. `hidden` is the step's hidden parts, by their IDs: an
  * option named goes; a column named goes with its cells, and once every column goes the table goes
- * whole, its rows too; Pip's box named, or every tile of it, goes whole, its tiles and halves with
+ * whole, its rows too; the row of options named, or every tile of it, goes whole, its tiles and halves with
  * it, and a tile of it named goes with its halves — the box is a row, with no joints —; an ID of any other part,
  * or of none, is left out of the reckoning, and that part stays. With nothing hidden it is every part of the scene.
  */

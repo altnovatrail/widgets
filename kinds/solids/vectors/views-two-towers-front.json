@@ -1,5 +1,5 @@
 {
-  "description": "The task views-two-towers-front: Two towers of 3 and 1 cubes side by side, from the front: A, columns of 3 and 1. B, left and right swapped, meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "description": "The task views-two-towers-front: Two towers of 3 and 1 cubes side by side, from the front: A, columns of 3 and 1. B, left and right swapped, meets nothing. The key is the picture's part in the row of options, the task's options laid in its order.",
   "scene": {
     "building": {
       "rows": [[3, 1]]

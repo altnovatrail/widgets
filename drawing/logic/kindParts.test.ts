@@ -24,7 +24,7 @@ describe("the parts of the kind", () => {
     },
   );
 
-  test("name the key's table, its slots under the things and the box, and hide only Pip's box and its items", () => {
+  test("name the key's table, its slots under the things and the box, and hide only the row of options and its items", () => {
     const key = named("logic-lesson-key");
     const ids = parts(key).map((p) => p.id);
     expect(ids.slice(0, 6)).toEqual([

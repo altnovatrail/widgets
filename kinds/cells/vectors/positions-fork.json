@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson of positions, by spec's brief draft/lesson-positions/: Pip stacks five toy boxes, a sheet of one column seen flat, the kite on top, and the goal asks the toy second from the bottom — the nesting doll 1, the bell 2, D1, the key, its way the nesting doll. Each option of the fork is the move count_from, which keeps its end and changes nothing else: from the top, the trap of the other end, then from the bottom in its place, and the same end again, the state itself. An end of a row and no end are refused. No state meets the goal: the toy is circled with the pen.",
+  "description": "The fork of the lesson of positions, by spec's brief draft/lesson-positions/: Tom stacks five toy boxes, a sheet of one column seen flat, the kite on top, and the goal asks the toy second from the bottom — the nesting doll 1, the bell 2, D1, the key, its way the nesting doll. Each option of the fork is the move count_from, which keeps its end and changes nothing else: from the top, the trap of the other end, then from the bottom in its place, and the same end again, the state itself. An end of a row and no end are refused. No state meets the goal: the toy is circled with the pen.",
   "scene": {
     "sheet": {
       "rows": 5,

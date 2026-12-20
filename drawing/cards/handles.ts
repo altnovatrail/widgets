@@ -26,19 +26,19 @@ const hiddenOption = (hand: Hand, id: string): boolean =>
   hand.parts.length > 0 && !hand.parts.includes(id) && hand.scene.options.some((o) => o.id === id);
 
 /**
- * Whether an ID names a tile of Pip's box the lesson's step hides, the box whole or the tile
+ * Whether an ID names a tile among the options the lesson's step hides, the box whole or the tile
  * alone: a tile of the group a tap lays in a gap that the panel laid no part of.
  */
 const hiddenTile = (hand: Hand, id: string): boolean =>
   hand.parts.length > 0 && !hand.parts.includes(id) && hand.scene.box.includes(id);
 
-/** Whether an ID names an option or a tile of Pip's box the lesson's step hides. */
+/** Whether an ID names an option or a tile among the options the lesson's step hides. */
 const hiddenPart = (hand: Hand, id: string): boolean =>
   hiddenOption(hand, id) || hiddenTile(hand, id);
 
 /**
  * Chooses a card or an option as the learner's tap does; refused as `bad-arguments` on an option
- * or a tile of Pip's box the step hides.
+ * or a tile among the options the step hides.
  */
 const choose: CardsHandle = {
   ...spec("choose"),
@@ -54,7 +54,7 @@ const choose: CardsHandle = {
 /**
  * Lays the count an option names, as a tap on the option does: the tutor names the option, which
  * the parts show, never the count's condition, which they do not, and no other count is a move.
- * Refused as `bad-arguments` on an option or a tile of Pip's box the step hides, though its move
+ * Refused as `bad-arguments` on an option or a tile among the options the step hides, though its move
  * stays the scene's, so a fork of the lesson still plays it.
  */
 const count: CardsHandle = {
@@ -111,7 +111,7 @@ const showAnswer: CardsHandle = {
 };
 
 /**
- * Lays a tile of Pip's box in a gap, as the learner's taps do; refused as `bad-arguments` on a tile
+ * Lays a tile among the options in a gap, as the learner's taps do; refused as `bad-arguments` on a tile
  * the step hides. The rules refuse a gap or a tile amiss.
  */
 const place: CardsHandle = {

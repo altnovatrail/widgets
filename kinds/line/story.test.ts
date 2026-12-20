@@ -13,7 +13,7 @@ import { changed, type Run, rowOf, runOf } from "./story.ts";
 const at = { version: 0, seed: "0" };
 const kid = (picture: string, name: string) => ({ picture, name });
 
-// A queue behind a bus: Ama, Bo and Cy, an empty place for one to join, Dee and Eve in Pip's box.
+// A queue behind a bus: Ama, Bo and Cy, an empty place for one to join, Dee and Eve in the row of options.
 const busLine = {
   places: 5,
   things: {
@@ -163,7 +163,7 @@ describe("the story", () => {
       { path: "/line/story/1/joins", message: "an empty place behind the queue when a name joins" },
     ]);
     expect(errorsOf(bus({ story: [{ joins: "cy" }] }))).toEqual([
-      { path: "/line/story/0/joins", message: "a name of Pip's box, where it waits to join" },
+      { path: "/line/story/0/joins", message: "a name among the options, where it waits to join" },
     ]);
     expect(errorsOf(bus({ story: [{ passes: "ama" }] }))).toEqual([
       {
@@ -198,7 +198,7 @@ describe("the story", () => {
     expect(errorsOf(race({ where: "ezi" }, { story: [{ leaves: "pia" }] }))).toEqual([
       {
         path: "/line/story/0/leaves",
-        message: "a name of the queue: a thing with a name, on a place or in Pip's box",
+        message: "a name of the queue: a thing with a name, on a place or in the row of options",
       },
     ]);
     expect(
@@ -236,7 +236,7 @@ describe("the story", () => {
     ).toEqual([
       {
         path: "/line/story/1/leaves",
-        message: "a name of the queue: a thing with a name, on a place or in Pip's box",
+        message: "a name of the queue: a thing with a name, on a place or in the row of options",
       },
     ]);
   });
@@ -246,7 +246,7 @@ describe("the story", () => {
       errorsOf(race({ where: "ezi" }, { box: ["kit", "nur"], story: [{ passes: "nur" }] })),
     ).toContainEqual({
       path: "/line/story",
-      message: `one "?" on the line for each name of Pip's box that no place holds: 3 for 2`,
+      message: `one "?" on the line for each name among the options that no place holds: 3 for 2`,
     });
   });
 });
@@ -352,7 +352,10 @@ describe("the goal of a queue that changes", () => {
       { path: "/goal/order/where", message: "a name the queue holds once its story is played" },
     ]);
     expect(errorsOf(bus({ story: [{ leaves: "cy" }] }, {}, { who: 2 }))).toEqual([
-      { path: "/goal/order", message: "Pip's box, holding the name the story puts on the place" },
+      {
+        path: "/goal/order",
+        message: "the row of options, holding the name the story puts on the place",
+      },
     ]);
     expect(errorsOf(bus({ story: [{ leaves: "cy" }] }, {}, { who: 9 }))).toEqual([
       { path: "/goal/order/who", message: "a place of the line" },

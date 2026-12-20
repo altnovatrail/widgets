@@ -2,7 +2,7 @@
 // width alone, top to bottom: the shelf, each good a picture standing on a plank with its price tag
 // under it; the holders, side by side and in lines where they pass the width, each its frame — an
 // open hand, a purse, a piggy bank, or none — with its label above where the scene gives one, its
-// coins in balanced lines inside; the strip of coin kinds, one coin of each value; a hairline; Pip's
+// coins in balanced lines inside; the strip of coin kinds, one coin of each value; a hairline; the
 // tray, a row of dashed slots in its frame; and the options, pills as the mode of ways lays them,
 // without those a lesson's step hides, whose room stays empty above the rows of the ways to pay a
 // showing lays under them, and goes where those rows are none.
@@ -65,7 +65,7 @@ export interface CoinSizes {
   };
   /** The pitch of the strip's kinds. */
   readonly strip: number;
-  /** Pip's tray: a slot's side, their pitch, and the room inside its frame round them. */
+  /** The tray: a slot's side, their pitch, and the room inside its frame round them. */
   readonly tray: { readonly slot: number; readonly pitch: number; readonly pad: number };
 }
 
@@ -154,7 +154,7 @@ export interface CoinsLayout {
   readonly goods: readonly LaidGood[];
   readonly holders: readonly LaidHolder[];
   readonly strip: readonly LaidKind[];
-  /** Pip's tray, the part `tray`, and its slots, `tray.1` …; none where the scene has no tray. */
+  /** The tray, the part `tray`, and its slots, `tray.1` …; none where the scene has no tray. */
   readonly tray: Box | null;
   readonly slots: readonly Box[];
   readonly options: readonly LaidOption[];
@@ -507,7 +507,7 @@ function layStrip(
   };
 }
 
-/** Pip's tray from a top: its slots, dashed rings in a centred row, in its frame. Its foot. */
+/** The tray from a top: its slots, dashed rings in a centred row, in its frame. Its foot. */
 function layTray(
   slots: number,
   width: number,

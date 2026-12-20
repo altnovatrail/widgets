@@ -37,7 +37,7 @@ export const UNHANDLED: readonly string[] = [];
 
 /**
  * What a scene lays, each thing a few words: the key in one column or two, each form of sign, a
- * smudged sign, the note and the word, each with its slots or without, and Pip's words or strips,
+ * smudged sign, the note and the word, each with its slots or without, and the words to choose or strips,
  * a box that takes no tap among them; a goal lays nothing.
  */
 function laid(scene: Scene, found: Set<string>): void {
@@ -51,8 +51,9 @@ function laid(scene: Scene, found: Set<string>): void {
   if (scene.note?.some((code) => code.includes("?"))) found.add("a smudged sign");
   if (scene.note !== null) found.add(scene.read ? "a note with slots" : "a note");
   if (scene.word !== null) found.add(scene.write ? "a word with slots" : "a word");
-  for (const thing of scene.box ?? []) found.add("text" in thing ? "Pip's words" : "Pip's strips");
-  if (scene.box !== null && !scene.choose) found.add("Pip's box that takes no tap");
+  for (const thing of scene.box ?? [])
+    found.add("text" in thing ? "the words to choose" : "the strips to choose");
+  if (scene.box !== null && !scene.choose) found.add("the row of options that takes no tap");
 }
 
 /**

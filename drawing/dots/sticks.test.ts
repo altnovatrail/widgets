@@ -71,7 +71,7 @@ describe("the brief's sizes", () => {
     expect(layout(key, 640).sticks?.thick).toBe(STICK_SIZES.ipad.thick);
   });
 
-  test("lays Pip's box under the lattice past its hairline, and the tally's room above it", () => {
+  test("lays the row of options under the lattice past its hairline, and the tally's room above it", () => {
     const plain = layout(key, PANEL);
     const told = layout(notebook, PANEL);
     expect(plain.box?.box.y).toBeGreaterThan(plain.sticks?.bottom ?? 0);

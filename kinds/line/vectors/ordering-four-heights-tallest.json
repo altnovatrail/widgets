@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-four-heights-tallest: four children in a line, the tallest first, on places 1 to 4, Lou, Kit, Abi and Sol in Pip's box. Lou is shorter than Sol, Abi shorter than Kit, Lou taller than Kit: the goal asks who is first, the tallest, the end of the chain, and the key is Sol, the task's. A tap on Sol meets it.",
+  "description": "The task ordering-four-heights-tallest: four children in a line, the tallest first, on places 1 to 4, Lou, Kit, Abi and Sol in the row of options. Lou is shorter than Sol, Abi shorter than Kit, Lou taller than Kit: the goal asks who is first, the tallest, the end of the chain, and the key is Sol, the task's. A tap on Sol meets it.",
   "scene": {
     "line": {
       "places": 4,

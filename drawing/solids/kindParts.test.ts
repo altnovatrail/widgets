@@ -26,13 +26,16 @@ describe("the parts of the kind", () => {
     vectors
       .filter(({ scene }) => scene.box.length > 1)
       .map(({ file, scene }) => [file, scene] as const),
-  )("are those the panel reports with Pip's box or a thing of it hidden, on %s", (_file, scene) => {
-    const first = `box-${scene.box[0]?.id ?? ""}`;
-    for (const hidden of [["box"], [first], scene.box.map((t) => `box-${t.id}`)]) {
-      const ids = parts(scene, hidden).map((p) => p.id);
-      const l = layout(scene, PAGE_WIDTH, "en", hidden);
-      const panel = shown(scene, solids.start(scene), l, "en", null).parts.map((p) => p.id);
-      expect(ids, hidden.join(" ")).toEqual(panel);
-    }
-  });
+  )(
+    "are those the panel reports with the row of options or a thing of it hidden, on %s",
+    (_file, scene) => {
+      const first = `box-${scene.box[0]?.id ?? ""}`;
+      for (const hidden of [["box"], [first], scene.box.map((t) => `box-${t.id}`)]) {
+        const ids = parts(scene, hidden).map((p) => p.id);
+        const l = layout(scene, PAGE_WIDTH, "en", hidden);
+        const panel = shown(scene, solids.start(scene), l, "en", null).parts.map((p) => p.id);
+        expect(ids, hidden.join(" ")).toEqual(panel);
+      }
+    },
+  );
 });

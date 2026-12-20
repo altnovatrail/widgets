@@ -28,7 +28,7 @@ const gaps = (from: number, to: number) =>
 const box = ["box", "box-red", "box-blue", "box-yellow"];
 
 describe("the parts of a scene of line", () => {
-  test("are its places, the gaps of a row of things, the row of letters and Pip's box with its things", () => {
+  test("are its places, the gaps of a row of things, the row of letters and the row of options with its things", () => {
     expect(ids(key)).toEqual([...run(1, 12), ...gaps(1, 12), "letters", ...box]);
     expect(parts(key)[0]).toEqual({ id: "1", of: "place", place: 1 });
     expect(parts(key).find((part) => part.id === "3-4")).toEqual({
@@ -133,7 +133,7 @@ describe("the parts a lesson's step hides", () => {
   });
 });
 
-describe("Pip's box and the panel of ways a lesson's step hides", () => {
+describe("the row of options and the panel of ways a lesson's step hides", () => {
   const without = (all: readonly string[], ...gone: string[]) =>
     all.filter((id) => !gone.includes(id));
 

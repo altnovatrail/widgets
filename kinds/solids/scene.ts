@@ -2,7 +2,7 @@
 // rows with an arrow at the front where the words give one, and a building beside it, as a task
 // lays two; the squares the statement names it stands on, and the plan, the floor seen from above,
 // that a learner fills with numbers; the views of it the scene lays — a grid a learner paints, a
-// view given, or a view asked, a dashed box with "?" —; Pip's box, the things a tap chooses among,
+// view given, or a view asked, a dashed box with "?" —; the row of options, the things a tap chooses among,
 // pictures of the building, sides, other buildings and number cards; the scene's words for the
 // arrow and the captions, since the widget knows no language; the views and the plan the panel
 // keeps room for; the view the eye's view is laid beside where the scene lets the building be
@@ -51,7 +51,7 @@ export const maxPlaces = 5;
 export const maxTower = 4;
 export const maxCubes = 10;
 
-/** The most views a scene lays, the most things of Pip's box and the most views kept room for. */
+/** The most views a scene lays, the most things of the row of options and the most views kept room for. */
 export const maxViews = 4;
 export const maxBox = 6;
 export const maxRoom = froms.length + 1;
@@ -109,7 +109,7 @@ export type Side = Exclude<From, "top">;
 export const sides: readonly Side[] = froms.filter((from): from is Side => from !== "top");
 
 /**
- * A thing of Pip's box, by an ID of its own: a picture of a building; a side, in words, its label
+ * A thing of the row of options, by an ID of its own: a picture of a building; a side, in words, its label
  * or the scene's caption of the side; or a building, drawn with its front at the left where
  * `front` says so, as a task's pictures may lay their options; or a card of a number, whose ID is
  * its number in figures.
@@ -190,11 +190,11 @@ export interface Scene {
   } | null;
 }
 
-/** The cards of Pip's box. */
+/** The cards of the row of options. */
 export const cardsOf = (box: readonly Thing[]) =>
   box.flatMap((thing) => ("number" in thing ? [thing] : []));
 
-/** The part of a thing of Pip's box, "box-<id>". */
+/** The part of a thing among the options, "box-<id>". */
 export const boxPart = (id: string) => `box-${id}`;
 
 /** Where a view is seen from, in words: "from the front", "from above". */
@@ -775,7 +775,7 @@ function readDiceMembers(
 
 /**
  * A scene of the kind, or every error it names. A view or a side of the box with no label of its
- * own takes its caption from the scene's words, which must give it; a goal needs Pip's box, and
+ * own takes its caption from the scene's words, which must give it; a goal needs the row of options, and
  * exactly one of its things that answers it. The goal of a building lays no building: its views,
  * each given from a side named or from above, stand for it. The view the eye's view is laid beside
  * is a view given from a side of the building the scene lays. The count and the plan rest on the

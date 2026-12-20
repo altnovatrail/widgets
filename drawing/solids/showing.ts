@@ -103,7 +103,7 @@ const arrowPart = (scene: Scene, laid: LaidBuilding, lang: Language): ShownPart[
  * The panel as the state shows it, the square of the plan chosen by a tap before a card, or none:
  * the figures where the layout lays them, and every part in order — the building's towers each
  * with its cubes in sight, its arrow, a building beside; each view and its squares, the eye's view;
- * the plan and its squares; each die and its faces in sight, the flat faces; Pip's box and its
+ * the plan and its squares; each die and its faces in sight, the flat faces; the row of options and its
  * things. A showing of the solver's, where one is laid, fades the towers a view does not show,
  * outlines the towers that make it over the building, paints the squares of an answer faded over
  * their grid, writes the plan's numbers and lays a flat face's dots, brings the hidden cubes out

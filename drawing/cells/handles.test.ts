@@ -765,7 +765,7 @@ describe("the handles of cells through the shell", () => {
     expect(widget.stand().solved[0]?.answers.distance).toBe(3);
   });
 
-  test("refuse a thing of Pip's box, an option or a piece that the lesson's step hides", async () => {
+  test("refuse a thing among the options, an option or a piece that the lesson's step hides", async () => {
     const step = (file: string, hidden: readonly string[]) =>
       opened({
         mode: "child",

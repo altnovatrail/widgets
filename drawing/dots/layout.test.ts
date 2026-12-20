@@ -1,6 +1,6 @@
 // Where the panel of dots lays a drawing of lines: the key of the lesson and its flag at the
 // brief's sizes on a phone's panel and at the test host's width; a sheet of squared paper as the
-// same drawing; Pip's box as line's and the room of the line of copies; the parts' IDs and labels;
+// same drawing; the row of options as line's and the room of the line of copies; the parts' IDs and labels;
 // a piece as a target only where every piece holds a finger's square; a piece of more corners than
 // a polygon may have; a drawing of one line, a panel too narrow, a scene of bands; and,
 // on every scene vector of lines and paper, every part within the panel with an outline the
@@ -91,10 +91,9 @@ describe("the key of the lesson", () => {
     expect(l.figures.filter((f) => f.el === "text" || f.el === "circle")).toEqual([]);
   });
 
-  test("lays Pip's box as line's under the drawing: four cells of 46 by 40 beside the caption", () => {
+  test("lays the row of options as line's under the drawing: four cells of 46 by 40, no caption", () => {
     const l = layout(scene, PANEL);
     expect(l.box?.rule.y).toBe(217);
-    expect(l.box?.caption.anchor).toBe("end");
     expect(l.items.map((item) => item.thing)).toEqual([3, 5, 6, 7]);
     for (const item of l.items) {
       expect([item.box.y, item.box.width, item.box.height]).toEqual([225, CELL, 40]);
@@ -136,17 +135,17 @@ describe("the key of the lesson", () => {
       ["seg:A-P", "Line A–P"],
       ["seg:P-Q", "Line P–Q"],
       ["seg:Q-B", "Line Q–B"],
-      ["box", "Pip's box"],
-      ["box-3", "Pip's box: 3"],
-      ["box-5", "Pip's box: 5"],
-      ["box-6", "Pip's box: 6"],
-      ["box-7", "Pip's box: 7"],
+      ["box", "Options"],
+      ["box-3", "Options: 3"],
+      ["box-5", "Options: 5"],
+      ["box-6", "Options: 6"],
+      ["box-7", "Options: 7"],
     ]);
     expect(
       panelParts(l, "ru")
         .filter((part) => /^(piece-2|point:T|seg:T-P|box|box-6)$/.test(part.id))
         .map((part) => part.label),
-    ).toEqual(["Кусок 2", "Точка T", "Отрезок T–P", "Коробка Пипа", "Коробка Пипа: 6"]);
+    ).toEqual(["Кусок 2", "Точка T", "Отрезок T–P", "Варианты", "Варианты: 6"]);
   });
 
   test("gives a piece its shape as its outline, a stretch its band and a point a square", () => {
@@ -231,7 +230,7 @@ describe("the other drawings", () => {
 });
 
 describe("the room of the line of copies", () => {
-  test("is under Pip's box, six places of 44 by 36 to a line of 288 on a phone", () => {
+  test("is under the row of options, six places of 44 by 36 to a line of 288 on a phone", () => {
     const l = layout(named("dots-lesson-key-copies"), PANEL);
     expect(l.copies).toEqual({
       x: 5,
@@ -390,7 +389,7 @@ describe("every scene vector of lines and of squared paper", () => {
         expect(l.picks, at).toBe(
           scene.plays.has("pick") && l.pieces.every((piece) => piece.square.width >= TARGET),
         );
-        // Pip's box under the drawing, its numbers targets of a finger, apart from one another.
+        // The row of options under the drawing, its numbers targets of a finger, apart from one another.
         expect(l.items.map((item) => item.thing)).toEqual(scene.box);
         l.items.forEach((item, i) => {
           expect(item.box.y, at).toBeGreaterThan(drawn.y + drawn.height);

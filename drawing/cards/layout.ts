@@ -5,7 +5,7 @@
 // and a column for each condition; a group of tiles apart, end to end or round a ring, by tiles.ts.
 // Sections are split by hairlines, and no part has a frame of its own. The state changes nothing
 // here, so a tap moves no part, and a new width lays the same parts again. A lesson's step that
-// hides options, columns of the table or Pip's box moves no part either: an option, a column or a
+// hides options, columns of the table or the row of options moves no part either: an option, a column or a
 // tile of the box hidden leaves its room empty, and the table hidden whole takes none, nor do the
 // last lines of options hidden whole, nor the box hidden whole, where nothing is laid under them,
 // the panel ending under what is shown; a box hidden whole with something under it leaves its room
@@ -557,7 +557,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
       const group = run.groups[0] as Group;
       const b = tileBlock(group);
       const whole = box.whole && group.id === scene.place?.box;
-      // Pip's box hidden whole at the bottom takes no room; with something under it, its room stays.
+      // The row of options hidden whole at the bottom takes no room; with something under it, its room stays.
       if (whole && !under(i + 1)) continue;
       section(
         b.height,

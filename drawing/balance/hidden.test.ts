@@ -1,5 +1,5 @@
 // What a lesson's step hides of the panel of balance, by the IDs of the kind's parts: an option, the
-// options whole, the row of the chain, and on rows a number of Pip's box and the box whole. A part
+// options whole, the row of the chain, and on rows a number among the options and the box whole. A part
 // hidden is not drawn and takes no tap; every part shown lies where it lies with nothing hidden; and
 // what is hidden at the bottom with nothing shown under it takes no room, so the panel ends above it.
 import { readFileSync } from "node:fs";
@@ -116,7 +116,7 @@ describe("an option a step hides", () => {
   });
 });
 
-describe("a number of Pip's box a step hides", () => {
+describe("a number among the options a step hides", () => {
   test("is not drawn and takes no tap, its room empty among those shown", () => {
     for (const width of widths) {
       const full = layout(sums, width, "en");

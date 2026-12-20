@@ -1,7 +1,7 @@
 // Where the panel of balance lays rows of shapes and numbers: which scenes are rows, the rows as the
 // task writes them with the "?" last, the brief's sizes on a phone's sheet and an iPad, the signs
 // as bars, the beam with its pivot under the "=" level or tipped, a row too wide shrunk to the
-// sheet, Pip's box as pills under a hairline, the parts' IDs and labels, the look of every figure,
+// sheet, the row of options as pills under a hairline, the parts' IDs and labels, the look of every figure,
 // and on every scene vector of rows every item apart within its row and clear of its beam.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
@@ -50,7 +50,7 @@ const rowsOf = (scene: Scene, width: number): LaidRows => {
 const right = (b: Box) => b.x + b.width;
 
 describe("which scenes are rows", () => {
-  test("those that lay a number on a pan or Pip's box; balances of things alone stay balances", () => {
+  test("those that lay a number on a pan or the row of options; balances of things alone stay balances", () => {
     expect(isRows(key)).toBe(true);
     expect(isRows(longest)).toBe(true);
     const things = read({
@@ -135,7 +135,7 @@ describe("the rows on a phone's sheet", () => {
     expect(signs.every((f) => f.el === "path")).toBe(true);
   });
 
-  test("lay Pip's box of six as pills of 40 by 36 with gaps of 6, 270 wide, centred under a hairline", () => {
+  test("lay the row of options of six as pills of 40 by 36 with gaps of 6, 270 wide, centred under a hairline", () => {
     const rows = rowsOf(key, SHEET);
     expect(rows.numbers.map((n) => n.id)).toEqual([
       "number-3",

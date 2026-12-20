@@ -5,7 +5,7 @@ import { registry } from "./registry.js";
 
 /**
  * The most states a scene's whole state graph may hold, at a build and on a device alike. A row
- * whose empty places a learner fills from Pip's box has a state for every way of filling them, the
+ * whose empty places a learner fills from the row of options has a state for every way of filling them, the
  * box's things and none on each: six empty places and a box of three, the largest row the lesson of
  * patterns fills, take 4,096 states. Posts on twelve free places take as many, and thirteen pass.
  */

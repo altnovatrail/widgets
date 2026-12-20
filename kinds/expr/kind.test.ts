@@ -43,7 +43,7 @@ const key = {
   goal: { tile: "tile-1" },
 };
 
-// Its fourth step: the machine turned round, the op cards in Pip's box.
+// Its fourth step: the machine turned round, the op cards in the row of options.
 const turnedKey = {
   chain: { ops: ["+5", "-3"], tiles: ["?", null, 12] },
   turned: [null, null],
@@ -55,7 +55,7 @@ const turnedKey = {
 const fork = { chain: { ops: ["-4", "+6"], tiles: ["?", null, 13] }, suppose: true };
 
 // The key as the lesson lays it, one scene for its four steps: the turned machine under the chain,
-// Pip's numbers and operations, the tile in asked.
+// the numbers to choose and operations, the tile in asked.
 const lessonKey = {
   chain: { ops: ["+5", "-3"], tiles: ["?", null, 12] },
   turned: [null, null],

@@ -1,14 +1,14 @@
 // Where the line lies on the widget's stage, in CSS pixels: each place's point and the side its
 // post stands out to, by the line's shape — a row, upright, a round ring or a ring with corners —
-// and the stage's width, a row of things in slots kept for its room, a line of posts beside Pip's
-// box with its posts on their places and the box under them; the side of a thing on a place, and
+// and the stage's width, a row of things in slots kept for its room, a line of posts beside the row of
+// options with its posts on their places and the box under them; the side of a thing on a place, and
 // of a post's picture; a queue's names under their pictures; which places carry their number,
-// and how far from it, a queue's none; the target each place takes a touch in, and the frame of the gap between two neighbouring places; Pip's box under the line; a line of
+// and how far from it, a queue's none; the target each place takes a touch in, and the frame of the gap between two neighbouring places; the row of options under the line; a line of
 // gears, a gear on each place and the panel of ways under them, as gears.ts lays them; the path
 // along the line from one place to another, and the outline round a run of places; a jumper's hop;
 // and the camera's framing of parts, with its scale between the stage and the screen. A row whose end
 // a lesson's step hides is laid whole and shows its first places alone, so no place moves when the
-// next step shows the rest; a thing of Pip's box or a way of the panel it hides leaves its cell
+// next step shows the rest; a thing among the options or a way of the panel it hides leaves its cell
 // empty, and the box or the panel hidden whole, or a line of the box at its bottom, takes no room,
 // so the stage grows at its bottom alone. Nothing here names the DOM.
 import type { Line } from "../../kinds/line/line.js";
@@ -84,7 +84,7 @@ export interface Layout {
    */
   readonly names?: { readonly off: number; readonly room: number };
   /**
-   * Pip's box under the line, where the line has one and a lesson's step shows a thing of it: its
+   * The row of options under the line, where the line has one and a lesson's step shows a thing of it: its
    * cells those of the things shown alone, in the box's order, each where it lies with nothing
    * hidden, its lines down to the last that holds one.
    */
@@ -111,7 +111,7 @@ export const FIGURE_HEIGHT = 300;
 export const TARGET = 24;
 /**
  * A round ring of posts that plays no post, cut or jump, as the lesson of posts and gaps sizes it
- * beside Pip's box: its radius on a phone's sheet, `narrow`, and on an iPad's, `wide`, along a line
+ * beside the row of options: its radius on a phone's sheet, `narrow`, and on an iPad's, `wide`, along a line
  * between them and held beyond, so that no width steps; and the room it keeps past its posts' tops
  * from the stage's edges.
  */
@@ -282,7 +282,7 @@ export const named = (line: Line): boolean =>
  * ring of things for posts, a cut's stroke and the jumper, where the scene plays them or has posts;
  * `posts` lays a line of things as posts, where its scene is drawn so, `drawnAsPosts`; `still` lays
  * such a line round a ring at `POSTS_RING`'s size, where the scene plays no post, cut or jump.
- * `hidden` is a lesson's step's hidden parts, of which the layout reads Pip's box and its things,
+ * `hidden` is a lesson's step's hidden parts, of which the layout reads the row of options and its things,
  * and the panel of ways and its ways.
  */
 export function layout(
@@ -297,7 +297,7 @@ export function layout(
   const shape = shapeOf(line);
   const n = line.places;
   const number = (i: number) => line.first + i;
-  // A line of posts whose things are Pip's box alone is laid as posts, its box under it.
+  // A line of posts whose things are the row of options alone is laid as posts, its box under it.
   const holds = holdsThings(line) && !posts;
   // An open line is laid for its room, so a line that grows into it keeps each place where it was.
   const slots = Math.max(n, line.room);
@@ -528,7 +528,7 @@ export function postPicture(pitch: number, radius = 0): number {
 }
 
 /**
- * Pip's box of a line under a height: the option "It cannot be told" in a cell as wide as its
+ * The row of options of a line under a height: the option "It cannot be told" in a cell as wide as its
  * words, and taller cells where a thing of the box has a name to write under its picture.
  */
 function boxOf(line: Line, width: number, top: number): BoxLaid {
@@ -540,7 +540,7 @@ function boxOf(line: Line, width: number, top: number): BoxLaid {
 }
 
 /**
- * Pip's box with only the things a lesson's step shows: their cells alone, in the box's order, each
+ * The row of options with only the things a lesson's step shows: their cells alone, in the box's order, each
  * where it lies with nothing hidden, the box down to its last line that holds one; none where the
  * step shows none, so it takes no room.
  */

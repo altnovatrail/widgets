@@ -53,7 +53,7 @@ describe("the key of the lesson", () => {
     expect(looks(drawn, "count")).toEqual([]);
     const parts = wheelShownParts(scene, l, held, "en");
     expect(parts.find((p) => p.id === "peg")).toMatchObject({
-      label: "Pip's peg",
+      label: "Peg",
       look: "Saturday",
     });
     expect(parts.some((p) => p.id.startsWith("count-"))).toBe(false);

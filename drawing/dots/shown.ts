@@ -1,7 +1,7 @@
 // The solver's showings on the panel of dots, worked out with no DOM from the scene's goal, read
 // as the kind reads it, with no search: the figures the count lists, of a size or all of them in
 // the count's order, and the answer — every figure, or on a lattice the bands that are the shape,
-// and the count in Pip's box. The figures are a line of copies of their own, in the solver's green,
+// and the count in the row of options. The figures are a line of copies of their own, in the solver's green,
 // laid under all the state lays, past a hairline, so that no copy of the learner's is covered and
 // no part above moves: the panel asks the line's height while the showing stands. The showings of
 // sticks and of digits, read in stickShown.ts, are laid here too, within the drawing: the squares
@@ -28,7 +28,7 @@ import { placeFigures, type Span } from "./sticks.js";
 export interface Showing {
   /** The figures shown, each by its pieces, in the count's order. */
   readonly figures: readonly Copy[];
-  /** The thing of Pip's box framed as the answer, a number or a sum's ID; null where none is. */
+  /** The thing of the row of options framed as the answer, a number or a sum's ID; null where none is. */
   readonly framed: number | string | null;
   /** The bands that are the shape asked, by their IDs in the scene's order. */
   readonly bands: readonly string[];

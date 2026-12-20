@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://altnovatrail.github.io/widgets/kinds/expr/1.8/expr.schema.json",
   "title": "A scene of the widget kind expr",
-  "description": "A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number; the machine turned round, a box under each box; Pip's box of number cards and operation cards; whether a fork's option lays a number in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part \"tile-<n>\", a box \"op-<n>\", a turned box \"turn-op-<n>\", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; Pip's box of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number; the machine turned round, a box under each box; the row of options of number cards and operation cards; whether a fork's option lays a number in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part \"tile-<n>\", a box \"op-<n>\", a turned box \"turn-op-<n>\", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; the row of options of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "chain": {
@@ -78,7 +78,7 @@
       "maxItems": 3
     },
     "box": {
-      "description": "Pip's box, its items each once. Beside a chain, the cards a learner puts on a place or chooses, the numbers laid on a line and the operations on a line of their own under them, each in the order given, each its part, \"box-15\" for a number, \"box-add-3\" and \"box-take-3\" for \"+3\" and \"-3\". Beside rule cards or a walk, things by their IDs, each its part \"box-<id>\", at most 6 a learner puts; beside rule cards, strips too, each the row a task's picture option draws, its part \"box-a\" for the first strip, \"box-b\" for the second.",
+      "description": "The row of options, its items each once. Beside a chain, the cards a learner puts on a place or chooses, the numbers laid on a line and the operations on a line of their own under them, each in the order given, each its part, \"box-15\" for a number, \"box-add-3\" and \"box-take-3\" for \"+3\" and \"-3\". Beside rule cards or a walk, things by their IDs, each its part \"box-<id>\", at most 6 a learner puts; beside rule cards, strips too, each the row a task's picture option draws, its part \"box-a\" for the first strip, \"box-b\" for the second.",
       "type": "array",
       "items": {
         "description": "A card, a thing or a strip.",
@@ -128,7 +128,7 @@
           "const": true
         },
         "after": {
-          "description": "Of rule cards, which strip of Pip's box is the row after so many steps, 1 to 4; of a walk, which thing of the box it stops at after so many hops.",
+          "description": "Of rule cards, which strip of the row of options is the row after so many steps, 1 to 4; of a walk, which thing of the box it stops at after so many hops.",
           "type": "integer",
           "minimum": 1,
           "maximum": 20
@@ -928,7 +928,7 @@
   "unevaluatedProperties": false,
   "$defs": {
     "thing-id": {
-      "description": "The ID of a thing the scene's things name: kebab-case, at most 12 characters; its part in Pip's box is \"box-<id>\".",
+      "description": "The ID of a thing the scene's things name: kebab-case, at most 12 characters; its part in the row of options is \"box-<id>\".",
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
       "maxLength": 12
@@ -1253,7 +1253,7 @@
       "pattern": "^[+-]([1-9]|10)$"
     },
     "card": {
-      "description": "A card of Pip's box: a number, or an operation.",
+      "description": "A card of the row of options: a number, or an operation.",
       "anyOf": [
         {
           "description": "A number card.",
@@ -1266,7 +1266,7 @@
       ]
     },
     "choice": {
-      "description": "What a tap on Pip's box chooses: a card beside a chain; a thing by its ID, or a strip by its letter, beside rule cards or a walk.",
+      "description": "What a tap on the row of options chooses: a card beside a chain; a thing by its ID, or a strip by its letter, beside rule cards or a walk.",
       "anyOf": [
         {
           "description": "A card.",
@@ -1493,7 +1493,7 @@
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the number of the tile a goal names, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene; the length of a row or the count of a thing after the steps; the part of Pip's box that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
+      "description": "The key of a scene, the form of the kind solver's proof: the number of the tile a goal names, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene; the length of a row or the count of a thing after the steps; the part of the row of options that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
       "oneOf": [
         {
           "description": "A whole number: a tile's number, an operation's signed number, a row's length, a count, or the fewest moves.",
@@ -1502,7 +1502,7 @@
           "maximum": 9007199254740991
         },
         {
-          "description": "The part of Pip's box that holds the strip or the thing a row or a walk ends at, the one ID of the key.",
+          "description": "The part of the row of options that holds the strip or the thing a row or a walk ends at, the one ID of the key.",
           "type": "array",
           "items": {
             "description": "A part of the box, \"box-<id>\" or \"box-<letter>\".",

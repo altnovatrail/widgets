@@ -208,9 +208,9 @@ describe("the stage's parts", () => {
       "Place 2: Nia",
     ]);
     const parts = new Map(stageParts(shown, layout(queue.line, 298), "en").map((p) => [p.id, p]));
-    expect(parts.get("box-ben")?.label).toBe("Pip's box: Ben");
+    expect(parts.get("box-ben")?.label).toBe("Options: Ben");
     expect(parts.get("box-untold")).toMatchObject({
-      label: "Pip's box: It cannot be told, chosen",
+      label: "Options: It cannot be told, chosen",
       look: "chosen",
     });
   });

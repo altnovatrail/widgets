@@ -3,7 +3,7 @@
 // line its slot holds, in the slot's signs; a fork's supposition, each letter's code faded in the
 // row under the note in place of what a slot holds there, and the ring round the first code it does
 // not fit, or round the whole note; a solver's answer, each line it lays under a code or a letter
-// in the green over what the state lays there; the ring round the thing of Pip's box chosen; every
+// in the green over what the state lays there; the ring round the thing among the options chosen; every
 // part with its label and what it shows; and what a tap acts on.
 
 import { codePart } from "../../kinds/cipher/goals.js";
@@ -122,7 +122,7 @@ export const underName =
 const stripName = (scene: Scene, strip: readonly (readonly string[])[], lang: Language): string =>
   strip.map((code) => codeName(code, scene.signs, lang)).join("; ");
 
-/** What a thing of Pip's box is called: its word, or its strip by its place and its codes. */
+/** What a thing among the options is called: its word, or its strip by its place and its codes. */
 function thingName(scene: Scene, thing: Thing, lang: Language): string {
   if ("text" in thing) return thing.text;
   const strips = (scene.box ?? []).filter((other) => "strip" in other);
@@ -132,7 +132,7 @@ function thingName(scene: Scene, thing: Thing, lang: Language): string {
 /**
  * Every part the panel reports at a state, in the kind's order: the key and its lines; the note,
  * each code and its signs, the slots under them; the word, its letters and the slots under them;
- * Pip's box and its things, but those the lesson's step hides. A slot shows its line's value or
+ * The row of options and its things, but those the lesson's step hides. A slot shows its line's value or
  * code, or that it is empty; a code what a supposition lays under it, and whether it is rung; a
  * thing whether it is chosen.
  */
@@ -240,7 +240,7 @@ export function partsOf(
 
 /**
  * What a tap acts on, top down: where the scene lays a slot, each line of the key, which fills the
- * slot chosen; each slot laid under the note, then under the word; each thing of Pip's box, which a
+ * slot chosen; each slot laid under the note, then under the word; each thing among the options, which a
  * tap chooses.
  */
 export function targetsOf(l: Layout, scene: Scene): Aimed[] {

@@ -8,7 +8,7 @@
 // there are, the statement's rules kept, read off the scene whatever a move reaches, met where the
 // option chosen is that number; the one way a picture misses, read off it too, met where the option
 // chosen shows that way; or the tree grown whole, the fewest taps that grow it. In the mode of
-// coins a tap on a coin or a kind of the strip takes one of its value to Pip's tray, take, and a tap
+// coins a tap on a coin or a kind of the strip takes one of its value to the tray, take, and a tap
 // on a kind puts its value on the hidden coins, guess; the goal asks the fewest coins that pay a
 // price exactly, the fewest taps the search finds, or, read off the scene, the hidden coins' value,
 // the money of the holders, the holder of the most or the least, a difference or change, met where

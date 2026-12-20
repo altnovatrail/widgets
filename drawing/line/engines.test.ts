@@ -131,7 +131,7 @@ bundleInEngines("line", (on) => {
     await expect.poll(() => cursor.count()).toBe(1);
     // The stage keeps the keys' focus through a press, and the tap takes the cursor away.
     await click(tab, (await parts()).get("9"));
-    expect(await status()).toBe("Place 9: ?. Now tap a thing of Pip's box.");
+    expect(await status()).toBe("Place 9: ?. Now tap a thing among the options.");
     await expect.poll(() => cursor.count()).toBe(0);
     await stage.focus();
     await tab.keyboard.press("ArrowRight");
@@ -140,14 +140,14 @@ bundleInEngines("line", (on) => {
   });
 
   test(
-    "fills by touch and keys: a place, then a thing of Pip's box; the box alone says to tap a place first",
+    "fills by touch and keys: a place, then a thing among the options; the box alone says to tap a place first",
     slow,
     async () => {
       await open(named("patterns-key-notebook.json").scene);
       await click(tab, (await parts()).get("box-blue"));
-      expect(await status()).toBe("Tap a place first, then a thing of Pip's box.");
+      expect(await status()).toBe("Tap a place first, then a thing among the options.");
       await click(tab, (await parts()).get("9"));
-      expect(await status()).toBe("Place 9: ?. Now tap a thing of Pip's box.");
+      expect(await status()).toBe("Place 9: ?. Now tap a thing among the options.");
       const frame = await widgetFrame(tab);
       expect(await frame.locator("svg circle.picked").count()).toBe(1);
       // A press takes the pointer and focuses no stage, so no outline of the engine's stands.
@@ -163,13 +163,13 @@ bundleInEngines("line", (on) => {
       await tab.keyboard.press("ArrowRight");
       expect(await status()).toBe("Place 10: empty");
       await tab.keyboard.press("Enter");
-      expect(await status()).toBe("Place 10: empty. Now tap a thing of Pip's box.");
+      expect(await status()).toBe("Place 10: empty. Now tap a thing among the options.");
       await tab.keyboard.press("ArrowDown");
-      expect(await status()).toBe("Pip's box: red");
+      expect(await status()).toBe("Options: red");
       await tab.keyboard.press("Enter");
       expect(await stateAt(2)).toEqual({ posts: [], filled: { "9": "blue", "10": "red" } });
       await tab.keyboard.press("End");
-      expect(await status()).toBe("Pip's box: yellow");
+      expect(await status()).toBe("Options: yellow");
       // The shell's undo takes the last fill back.
       await frame.getByRole("button", { name: "Undo" }).click();
       expect(await stateAt(3)).toEqual({ posts: [], filled: { "9": "blue" } });
@@ -394,7 +394,7 @@ bundleInEngines("line", (on) => {
       await click(tab, (await parts()).get("2"));
       expect(await stateAt(1)).toEqual({ posts: [], queue: ["ama", "cy", "bo"] });
       expect(await frame.locator("svg circle.picked").count()).toBe(0);
-      // The first empty place behind the queue, then a name of Pip's box.
+      // The first empty place behind the queue, then a name among the options.
       await click(tab, (await parts()).get("4"));
       await click(tab, (await parts()).get("box-dee"));
       expect(await stateAt(2)).toEqual({ posts: [], queue: ["ama", "cy", "bo", "dee"] });

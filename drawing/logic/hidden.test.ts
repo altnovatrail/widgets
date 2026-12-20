@@ -1,4 +1,4 @@
-// What a lesson's step hides of Pip's box on the panel of logic: the kind's parts without the box or
+// What a lesson's step hides of the row of options on the panel of logic: the kind's parts without the box or
 // its items named, the box whole once every item is; every part shown where it lies with nothing
 // hidden; the box, laid last, taking no room once hidden whole, nor its last line once hidden
 // whole; and no hairline, picture, name or tap of an item hidden.
@@ -7,7 +7,7 @@ import type { Scene } from "../../kinds/logic/kind.ts";
 import { parts } from "../../kinds/logic/parts.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { hit, targets } from "./gesture.ts";
-import { captionOf, layout, panelParts } from "./layout.ts";
+import { layout, panelParts } from "./layout.ts";
 import { named, PANEL, vectors } from "./vectors.fixture.ts";
 
 const key = named("logic-lesson-key");
@@ -25,7 +25,7 @@ function expectStill(scene: Scene, width: number, hidden: readonly string[]): st
   return shown.map((p) => p.id);
 }
 
-describe("the parts a step hides of Pip's box", () => {
+describe("the parts a step hides of the row of options", () => {
   test("are the box whole, each item alone, and the box once every item is", () => {
     const all = ids(key);
     const without = (...gone: string[]) => all.filter((id) => !gone.includes(id));
@@ -53,12 +53,11 @@ describe("the parts a step hides of Pip's box", () => {
 });
 
 describe("the room of a box a step hides", () => {
-  test("is none: the panel ends above the box, with no rule, caption or hairline", () => {
+  test("is none: the panel ends above the box, with no rule or hairline", () => {
     for (const width of [PANEL, PAGE_WIDTH]) {
       const full = layout(key, width);
       const gone = layout(key, width, ["box"]);
       expect(gone.box).toBeNull();
-      expect(captionOf(gone)).toBeNull();
       expect(gone.items).toEqual([]);
       expect(hairs(gone)).toBe(hairs(full) - 3);
       expect(gone.height).toBeLessThanOrEqual(full.box?.box.y ?? 0);

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.8/logic.schema.json",
   "title": "A scene of the widget kind logic",
-  "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip's box, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name's place, its answer the core of constraints'. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; the row of options, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name's place, its answer the core of constraints'. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "who": {
@@ -478,7 +478,7 @@
       "type": "boolean"
     },
     "words": {
-      "description": "The words of the box's options, in the lesson's language, by their IDs: \"untold\", \"It cannot be told\", and \"none\", \"Nobody\" or \"Nothing\", which is never an answer. Pip's box holds each one named.",
+      "description": "The words of the box's options, in the lesson's language, by their IDs: \"untold\", \"It cannot be told\", and \"none\", \"Nobody\" or \"Nothing\", which is never an answer. The row of options holds each one named.",
       "type": "object",
       "properties": {
         "untold": {
@@ -499,7 +499,7 @@
       "unevaluatedProperties": false
     },
     "box": {
-      "description": "Pip's box, in the order it shows its items, each once, each its part \"box-<id>\": members of one group, who or what, by their IDs — beside a row, names or cards of numbers —, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.",
+      "description": "The row of options, in the order it shows its items, each once, each its part \"box-<id>\": members of one group, who or what, by their IDs — beside a row, names or cards of numbers —, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.",
       "type": "array",
       "items": {
         "description": "An item.",
@@ -514,7 +514,7 @@
       "type": "object",
       "properties": {
         "fill": {
-          "description": "A tap on a slot of the line of pairs, then on a member of Pip's box, which goes in the slot: the slots are those of the group into, the other than the box's, each but the members of a pair the scene gives.",
+          "description": "A tap on a slot of the line of pairs, then on a member among the options, which goes in the slot: the slots are those of the group into, the other than the box's, each but the members of a pair the scene gives.",
           "type": "object",
           "properties": {
             "into": {
@@ -543,7 +543,7 @@
       "type": "object",
       "properties": {
         "match": {
-          "description": "A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: on a table, \"whose\", the name that has a thing, or \"what\", the thing a name has; on a row, \"at\", the name at a place, or \"place-of\", the place of a name. The key is the answer's part of Pip's box, which the box holds, or for \"place-of\" the place's number, whose card the box holds; \"untold\" where two matches that fit the clues answer apart, the box then holding \"untold\". A state meets it where the item chosen is the answer, or where every name has its thing or place and every clue holds, the answer told.",
+          "description": "A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: on a table, \"whose\", the name that has a thing, or \"what\", the thing a name has; on a row, \"at\", the name at a place, or \"place-of\", the place of a name. The key is the answer's part of the row of options, which the box holds, or for \"place-of\" the place's number, whose card the box holds; \"untold\" where two matches that fit the clues answer apart, the box then holding \"untold\". A state meets it where the item chosen is the answer, or where every name has its thing or place and every clue holds, the answer told.",
           "type": "object",
           "properties": {
             "whose": {
@@ -582,7 +582,7 @@
   ],
   "allOf": [
     {
-      "description": "Pip's box holds \"untold\" where the scene's words name it.",
+      "description": "The row of options holds \"untold\" where the scene's words name it.",
       "not": {
         "description": "Words that name it beside a box without it.",
         "properties": {
@@ -615,7 +615,7 @@
       }
     },
     {
-      "description": "Pip's box holds \"untold\" only where the scene's words name it.",
+      "description": "The row of options holds \"untold\" only where the scene's words name it.",
       "not": {
         "description": "A box that holds it beside words that do not name it.",
         "properties": {
@@ -642,7 +642,7 @@
       }
     },
     {
-      "description": "Pip's box holds \"none\" where the scene's words name it.",
+      "description": "The row of options holds \"none\" where the scene's words name it.",
       "not": {
         "description": "Words that name it beside a box without it.",
         "properties": {
@@ -675,7 +675,7 @@
       }
     },
     {
-      "description": "Pip's box holds \"none\" only where the scene's words name it.",
+      "description": "The row of options holds \"none\" only where the scene's words name it.",
       "not": {
         "description": "A box that holds it beside words that do not name it.",
         "properties": {
@@ -1107,7 +1107,7 @@
   "unevaluatedProperties": false,
   "$defs": {
     "member-id": {
-      "description": "The ID of a member of who or what: kebab-case, at most 12 characters, once in both groups, never \"untold\" or \"none\", which the words keep; its part in Pip's box is \"box-<id>\".",
+      "description": "The ID of a member of who or what: kebab-case, at most 12 characters, once in both groups, never \"untold\" or \"none\", which the words keep; its part in the row of options is \"box-<id>\".",
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
       "maxLength": 12,
@@ -1825,7 +1825,7 @@
       ]
     },
     "item": {
-      "description": "An item of Pip's box: a member by its ID, beside a row a card of a number by the number, or words by their ID.",
+      "description": "An item of the row of options: a member by its ID, beside a row a card of a number by the number, or words by their ID.",
       "anyOf": [
         {
           "description": "A member.",
@@ -1846,7 +1846,7 @@
       ]
     },
     "move": {
-      "description": "A member of Pip's box put in a slot, a tap on the slot and then on the member; a tap on an item of the box with no slot chosen; or pairs supposed, the move of a fork's option.",
+      "description": "A member of the row of options put in a slot, a tap on the slot and then on the member; a tap on an item of the box with no slot chosen; or pairs supposed, the move of a fork's option.",
       "oneOf": [
         {
           "description": "A member of the box put in a slot, in place of the one there; the member leaves the slot it was in, so the pairs stay one to one.",
@@ -1993,7 +1993,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the part of Pip's box that answers, read off the scene by the core of constraints, or the number of a name's place; or untold, where two matches that fit the clues answer apart.",
+      "description": "The key of a scene, the form of the kind solver's proof: the part of the row of options that answers, read off the scene by the core of constraints, or the number of a name's place; or untold, where two matches that fit the clues answer apart.",
       "oneOf": [
         {
           "description": "The number of the place the goal asks of a name, from the left.",
@@ -2002,7 +2002,7 @@
           "maximum": 4
         },
         {
-          "description": "The part of Pip's box that holds the answer, the one ID of the key.",
+          "description": "The part of the row of options that holds the answer, the one ID of the key.",
           "type": "array",
           "items": {
             "description": "A part of the box, \"box-<id>\".",

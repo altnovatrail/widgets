@@ -1,5 +1,5 @@
 {
-  "description": "The task rules-two-cards-two-steps, \"In each step, every bead changes by its card, all at once. Which row do you get after two steps?\" A red bead turns blue, a blue one into a blue and a red. Its picture options laid as strips of Pip's box: the key is the strip of the row after two steps, B. The rows written, then B chosen.",
+  "description": "The task rules-two-cards-two-steps, \"In each step, every bead changes by its card, all at once. Which row do you get after two steps?\" A red bead turns blue, a blue one into a blue and a red. Its picture options laid as strips of the row of options: the key is the strip of the row after two steps, B. The rows written, then B chosen.",
   "scene": {
     "things": {
       "red": {

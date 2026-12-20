@@ -1,5 +1,5 @@
-// Where Pip's box lies on the stage of line, under the row or the ring, in CSS pixels: a hairline
-// across the stage above it, its caption, and its things in lines of cells split by hairlines, each
+// Where the row of options lies on the stage of line, under the row or the ring, in CSS pixels: a
+// hairline across the stage above it, and its things in lines of cells split by hairlines, each
 // cell a thing's target — the option "It cannot be told" in a cell as wide as its words, and a name
 // under its picture in a taller cell. Nothing here names the DOM.
 import type { Box, Point } from "../frame.js";
@@ -7,11 +7,9 @@ import { type Drawn, rect } from "./shapes.js";
 import { BOX_THING } from "./thing.js";
 import { NAME, NAME_AFTER, NAME_GAP, UNTOLD, untoldCell } from "./words.js";
 
-/** A cell of the box, and the least it narrows to before its caption goes above it. */
+/** A cell of the box, and the least it narrows to before the cells take another line. */
 export const CELL = 46;
 export const LEAST_CELL = 36;
-/** The room the caption takes beside the cells, its words ending 10 px before them. */
-export const CAPTION = 100;
 /** The height of the line of cells, and the room above the hairline, below it and under the box. */
 export const BOX_ROW = 40;
 export const BOX_GAP = 8;
@@ -20,16 +18,12 @@ export const BOX_BOTTOM = 10;
 export const NAMED_TOP = 3;
 /** The height of a line of cells where a thing of the box has a name, written under its picture. */
 export const NAMED_ROW = NAMED_TOP + BOX_THING + NAME_GAP + NAME + NAME_AFTER;
-/** The height of the caption where it stands above the cells. */
-export const CAPTION_ROW = 18;
 /** How far the box keeps from either side of the stage. */
 export const BOX_EDGE = 5;
 
 export interface BoxLaid {
   /** The hairline above the box, across the stage. */
   readonly rule: { readonly y: number; readonly from: number; readonly to: number };
-  /** Where the caption's words stand, and whether they end there, beside the cells, or start there, above them. */
-  readonly caption: Point & { readonly anchor: "end" | "start" };
   /** Each thing's cell, in the box's order: its target. */
   readonly cells: readonly Box[];
   /** The side a thing of the box is drawn at. */
@@ -49,9 +43,8 @@ export interface Wide {
 }
 
 /**
- * Pip's box of a count of things, laid on a stage of a width from a height down: the cells as wide
- * as they fit up to `CELL`, in one line beside the caption while each cell keeps `LEAST_CELL`; else
- * the caption above them, in one line where each still keeps `LEAST_CELL`, or in as many lines as
+ * The row of options of a count of things, laid on a stage of a width from a height down: the cells
+ * as wide as they fit up to `CELL`, in one line where each keeps `LEAST_CELL`, or in as many lines as
  * keep each `LEAST_CELL` wide, a line going on to the next where its next cell would pass the
  * stage. A cell `wide` keeps its own width, no wider than the stage, and a box may have several, as
  * the two options in words of a box of logic; a box with names has lines of `NAMED_ROW`; the
@@ -77,17 +70,15 @@ export function boxLayout(
     const owns = [...own].filter(([i]) => i >= from && i < to).map(([, w]) => w);
     return { fixed: owns.reduce((sum, w) => sum + w, 0), plain: to - from - owns.length };
   });
-  const fixed = Math.max(...stretches.map((s) => s.fixed));
   // The width of each plain cell where every stretch shares a room among its own; where a stretch
   // has none, a cell's most.
   const share = (stretch: number) =>
     Math.min(...stretches.map((s) => (s.plain === 0 ? CELL : (stretch - s.fixed) / s.plain)));
-  const beside = room - CAPTION - fixed >= 0 && share(room - CAPTION) >= LEAST_CELL;
   const oneLine = share(room) >= LEAST_CELL;
-  let cell = room / Math.max(1, Math.floor(room / LEAST_CELL));
-  if (beside) cell = share(room - CAPTION);
-  else if (oneLine) cell = share(room);
-  cell = Math.min(CELL, cell);
+  const cell = Math.min(
+    CELL,
+    oneLine ? share(room) : room / Math.max(1, Math.floor(room / LEAST_CELL)),
+  );
   const row = named ? NAMED_ROW : BOX_ROW;
   const widths = Array.from({ length: count }, (_, i) => own.get(i) ?? cell);
   // Each cell's line and its place along it, a line going on where its next cell would pass or
@@ -103,8 +94,8 @@ export function boxLayout(
   const lines = count === 0 ? 0 : line + 1;
   const widest = Math.max(0, ...placed.map((p, i) => p.along + (widths[i] as number)));
   const ruleY = top + BOX_GAP;
-  const rowTop = ruleY + BOX_GAP + (beside ? 0 : CAPTION_ROW);
-  const left = (width - widest - (beside ? CAPTION : 0)) / 2 + (beside ? CAPTION : 0);
+  const rowTop = ruleY + BOX_GAP;
+  const left = (width - widest) / 2;
   // Each line centred under the widest by its own width.
   const lineWidth = (n: number) =>
     Math.max(...placed.flatMap((p, i) => (p.line === n ? [p.along + (widths[i] as number)] : [])));
@@ -116,9 +107,6 @@ export function boxLayout(
   }));
   return {
     rule: { y: ruleY, from: BOX_EDGE + 7, to: width - BOX_EDGE - 7 },
-    caption: beside
-      ? { x: left - 10, y: rowTop + row / 2, anchor: "end" }
-      : { x: left, y: ruleY + BOX_GAP + CAPTION_ROW / 2 - 2, anchor: "start" },
     cells,
     size: Math.max(0, Math.min(BOX_THING, Math.floor(cell - 4))),
     lift: named ? row / 2 - NAMED_TOP - BOX_THING / 2 : 0,
@@ -199,10 +187,10 @@ export function boxHairs(
 }
 
 /**
- * Pip's box as the cells a lesson's step shows lay it, by `shown` of each cell's index: its lines
+ * The row of options as the cells a lesson's step shows lay it, by `shown` of each cell's index: its lines
  * down to the last that holds a cell shown, each with every cell of it — a hidden cell keeps its
  * room, so no cell shown moves —, and its bottom under them; or null where the step shows no cell,
- * so the box, its rule and its caption go and take no room. A line of cells hidden whole at the
+ * so the box and its rule go and take no room. A line of cells hidden whole at the
  * bottom goes, so the panel grows at its bottom alone once the step shows them.
  */
 export function shownBox(laid: BoxLaid, shown: (index: number) => boolean): BoxLaid | null {

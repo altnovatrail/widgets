@@ -30,13 +30,13 @@ const start = { chosen: [] };
 describe.each(engines())("the handles and the lesson of cards in %s", (engine) => {
   const { tab, open, reply, states, undo, view, mode } = scenarios("cards", engine, "keys");
 
-  /** The marks of the parts highlighted, and the tags «Pip shows» among them. */
+  /** The marks of the parts highlighted, and the tags «Hint» among them. */
   const highlights = async () => {
     await quiet(tab());
     const frame = await widgetFrame(tab());
     return {
       parts: await frame.locator("rect.mark.highlight").count(),
-      tags: await frame.locator("g.tag.pip text").allTextContents(),
+      tags: await frame.locator("g.tag.hint text").allTextContents(),
     };
   };
   /** A hint of the lesson's data: one call of highlight on a part, a batch of its own, at the version now. */
@@ -82,7 +82,7 @@ describe.each(engines())("the handles and the lesson of cards in %s", (engine) =
       expect(await highlights()).toEqual({ parts: 0, tags: [] });
       await view({ step: 2 });
       expect(await hint("A", 2, 2)).toEqual({ outcome: "done", version: 2 });
-      expect(await highlights()).toEqual({ parts: 1, tags: ["Pip shows"] });
+      expect(await highlights()).toEqual({ parts: 1, tags: ["Hint"] });
       await view({ step: 3 });
       expect(await highlights()).toEqual({ parts: 0, tags: [] });
       // A hint names a part of its own step: the table's row is hidden before the fourth.
@@ -92,7 +92,7 @@ describe.each(engines())("the handles and the lesson of cards in %s", (engine) =
         reason: "bad-arguments",
       });
       expect(await hint("A", 2, 4)).toEqual({ outcome: "done", version: 2 });
-      expect(await highlights()).toEqual({ parts: 1, tags: ["Pip shows"] });
+      expect(await highlights()).toEqual({ parts: 1, tags: ["Hint"] });
       expect([...(await parts(tab())).keys()].filter((id) => id.includes(":"))).toEqual([]);
       // The table comes under the creatures, which stay where the pen marked them: no change of
       // the state, the parts sent again with the table's.
@@ -124,7 +124,7 @@ describe.each(engines())("the handles and the lesson of cards in %s", (engine) =
       // The fork, the tasks to recognise, where the learner taps one, and the box.
       await view({ step: 5 });
       expect(await hint("A", 3, 6)).toEqual({ outcome: "done", version: 3 });
-      expect(await highlights()).toEqual({ parts: 1, tags: ["Pip shows"] });
+      expect(await highlights()).toEqual({ parts: 1, tags: ["Hint"] });
       await view({ step: 6 });
       await tapOn("th1");
       await view({ step: 7 });

@@ -1,5 +1,5 @@
 {
-  "description": "The task shape-sums-balance-two-squares of Сам with Pip's box: row 1, a blue square + a square = 10; the \"?\" the square; the box 2, 5, 8, 10 and 20, the answer and the task's traps. The key is 5, the module's, its witness the square 5 by row 1. The child writes 5 in the square, nothing of it checked, and 5 written again takes it back; a tap on 10, the total, meets nothing, and on 5 meets the goal.",
+  "description": "The task shape-sums-balance-two-squares of Сам with the row of options: row 1, a blue square + a square = 10; the \"?\" the square; the box 2, 5, 8, 10 and 20, the answer and the task's traps. The key is 5, the module's, its witness the square 5 by row 1. The child writes 5 in the square, nothing of it checked, and 5 written again takes it back; a tap on 10, the total, meets nothing, and on 5 meets the goal.",
   "scene": {
     "things": {
       "square": {

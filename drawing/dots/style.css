@@ -1,10 +1,10 @@
 /* The panel of dots: the lines of a drawing, 2 CSS px in the ink, with no frame, no dot and no
    letter; a piece shaded on a tint under them; the pegs or dots of a lattice, its bands and what a
    check lays on them; sticks, empty places and the tally; a text's sticks, the one lifted on the
-   marks' violet disc; the hairlines and caption of Pip's box, and its sums; the line of copies, each a small
+   marks' violet disc; the hairlines of the row of options, and its sums; the line of copies, each a small
    drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded as the drawing's
    are; the figures the tutor shows, copies in the solver's green, and the squares, the sticks put
-   and the places left it shows of sticks; the marks over them — the number of Pip's box chosen,
+   and the places left it shows of sticks; the marks over them — the number among the options chosen,
    the answer framed or ringed and a stick shared ringed in the solver's green, a lesson's parts
    and its next tap, the tutor's highlights and the keys' cursor —; the line under the panel that says why
    a tap was refused; the undo and reset over a text whose sticks move, in the shared look of the
@@ -186,17 +186,13 @@ body {
   stroke: var(--violet);
   stroke-width: 2.5px;
 }
-/* A sum of Pip's box, in the ink. */
+/* A sum of the row of options, in the ink. */
 .sum {
   fill: var(--ink);
   font-weight: 600;
 }
 .hair {
   fill: var(--hair);
-}
-.caption {
-  fill: var(--muted);
-  font-weight: 600;
 }
 /* A copy: the drawing small in its frame; the empty copy, which a tap keeps the pieces shaded on,
    framed in dashes. */
@@ -239,7 +235,7 @@ body {
   stroke: var(--green);
   stroke-width: 2px;
 }
-/* The marks on a part: the number of Pip's box chosen ringed in blue within its cell; what points
+/* The marks on a part: the number among the options chosen ringed in blue within its cell; what points
    at the part — a lesson's mark, its next tap, the tutor's highlight —, along a piece's shape, a
    stretch's band or round any other part, told apart by colour and dashes, the highlight's shifted
    into the gaps of the lesson's; and the keys' cursor, within the square a piece is tapped in. */

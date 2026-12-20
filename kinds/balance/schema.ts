@@ -137,7 +137,7 @@ export function balanceSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind balance",
     description:
-      "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or Pip's box of numbers beside rows of shapes, each a level balance, with a supposition; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       things: {
@@ -183,7 +183,7 @@ export function balanceSchema(): Schema {
         uniqueItems: true,
       },
       box: {
-        description: `Pip's box of numbers, in place of options and moves, in the order shown, each once: ${minBox} to ${maxBox} numbers, each the part "number-<n>". A tap on one answers which number some shapes stand for, or writes it in a shape chosen.`,
+        description: `The row of options of numbers, in place of options and moves, in the order shown, each once: ${minBox} to ${maxBox} numbers, each the part "number-<n>". A tap on one answers which number some shapes stand for, or writes it in a shape chosen.`,
         type: "array",
         items: { description: "A number.", type: "integer", minimum: 1, maximum: maxNumber },
         minItems: minBox,

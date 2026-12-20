@@ -1,5 +1,5 @@
 // The kind expr: a number machine, a chain of tiles and boxes from the left, each box adding or
-// taking away a number. A learner puts a card of Pip's box on a place the scene leaves to fill — a
+// taking away a number. A learner puts a card among the options on a place the scene leaves to fill — a
 // number on a tile, an operation on a box asked or on a box of the machine turned round —, fill,
 // which lets the card chosen go and takes off a card put there again, and chooses a card with no
 // place chosen, choose; where the scene names the supposition, a fork's option lays a number in the

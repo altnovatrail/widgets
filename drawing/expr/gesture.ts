@@ -1,5 +1,5 @@
 // What the learner's touch and keys mean on the panel of expr: a tap that starts and ends on the same
-// place to fill or card of Pip's box is a tap there, and what it plays depends on the place chosen.
+// place to fill or card of the row of options is a tap there, and what it plays depends on the place chosen.
 // A tap on a place to fill — a tile left empty or asked, the box asked, an empty turned box —
 // chooses it, and on the place chosen lets it go; a tap on a card, with a place chosen, puts the card
 // there, the move fill, where the place takes it — the card the place holds already, tapped again,
@@ -15,7 +15,7 @@ import type { Box, Point } from "../frame.js";
 import { hitIn, tapIn } from "../panel.js";
 import type { Layout } from "./layout.js";
 
-/** What a tap lands on: a place to fill, by its part, or a card of Pip's box. */
+/** What a tap lands on: a place to fill, by its part, or a card among the options. */
 export type Target = { readonly id: string; readonly box: Box } & (
   | { readonly place: Place }
   | { readonly card: Card }

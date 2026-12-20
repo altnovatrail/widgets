@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson on matchstick shapes, its second part: Pip's 3 laid anew, move one stick of the 3 to make a 5. The upper right stick moved to the upper left makes the 5 in one move, the state the lesson's step compares. The lower right stick moved to the lower left makes a 2, another digit. In the third sequence the 5 is made in two moves: the sticks read as the text, so the goal is met, and the state counts two, another state than the one the step compares.",
+  "description": "The fork of the lesson on matchstick shapes, its second part: Tom's 3 laid anew, move one stick of the 3 to make a 5. The upper right stick moved to the upper left makes the 5 in one move, the state the lesson's step compares. The lower right stick moved to the lower left makes a 2, another digit. In the third sequence the 5 is made in two moves: the sticks read as the text, so the goal is met, and the state counts two, another state than the one the step compares.",
   "scene": {
     "text": "3",
     "operations": {

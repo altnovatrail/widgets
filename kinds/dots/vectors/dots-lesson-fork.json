@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson on counting figures, \"Pip stretched four rubber bands on the pegs. How many of them are squares?\" Pegs 10 across and 5 down: A upright, B long, C on its corner, D leaning with no square corner. Each of the fork's three options is the move check played from the step's position: \"1 — only A\" and \"2 — A and C\" check A and C, which the panel lays as squares both; \"3 — A, B and C\" checks B, whose second side is the first that breaks a square. The state holds the bands checked and nothing else. The scene plays no choice, so no state meets the goal; the key is 2, A and C.",
+  "description": "The fork of the lesson on counting figures, \"Tom stretched four rubber bands on the pegs. How many of them are squares?\" Pegs 10 across and 5 down: A upright, B long, C on its corner, D leaning with no square corner. Each of the fork's three options is the move check played from the step's position: \"1 — only A\" and \"2 — A and C\" check A and C, which the panel lays as squares both; \"3 — A, B and C\" checks B, whose second side is the first that breaks a square. The state holds the bands checked and nothing else. The scene plays no choice, so no state meets the goal; the key is 2, A and C.",
   "scene": {
     "lattice": {
       "across": 10,

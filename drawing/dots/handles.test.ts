@@ -3,7 +3,7 @@
 // seven moves play every scene vector as the rules do; the showings give the panel what they read
 // off the scene or the solver gives, or are refused; no handle shows a state's distance or a move's
 // outcome; a hint is a highlight of a part the panel lays; and on a task's scene in child mode the
-// shell's handles pass while the kind's, of the class solve, are refused; a thing of Pip's box a
+// shell's handles pass while the kind's, of the class solve, are refused; a thing among the options a
 // lesson's step hides is refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
@@ -469,7 +469,7 @@ describe("the handles of dots through the shell", () => {
     });
   });
 
-  test("refuse a choice of a thing of Pip's box that the lesson's step hides, and play one shown", async () => {
+  test("refuse a choice of a thing among the options that the lesson's step hides, and play one shown", async () => {
     for (const hidden of [["box-6"], ["box"]]) {
       const lesson = await opened({
         mode: "child",

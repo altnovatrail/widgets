@@ -1,5 +1,5 @@
 {
-  "description": "The task views-felipe-draws-nells-towers: two rows, the back row 2, 2 and 3 cubes, the front row 1, 0 and 0; Felipe's picture, no side named, columns of 3, 2 and 2. Three columns are the front or the back; from the front the tower of 3 is on the right, 2, 2 and 3, so the picture is from behind, back. The task's options are sides in words, laid in Pip's box in their order; front, the trap back-not-swapped, meets nothing. The key is the side's part, its witness what makes the view from behind.",
+  "description": "The task views-felipe-draws-nells-towers: two rows, the back row 2, 2 and 3 cubes, the front row 1, 0 and 0; Felipe's picture, no side named, columns of 3, 2 and 2. Three columns are the front or the back; from the front the tower of 3 is on the right, 2, 2 and 3, so the picture is from behind, back. The task's options are sides in words, laid in the row of options in their order; front, the trap back-not-swapped, meets nothing. The key is the side's part, its witness what makes the view from behind.",
   "scene": {
     "building": {
       "rows": [[2, 2, 3], [1, 0, 0]]

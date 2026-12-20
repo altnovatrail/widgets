@@ -1,5 +1,5 @@
 {
-  "description": "The task views-row-from-the-front: One row of towers of 1, 1 and 3 cubes, from the front: C, columns of 1, 1 and 3. B, steps the row does not make, meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "description": "The task views-row-from-the-front: One row of towers of 1, 1 and 3 cubes, from the front: C, columns of 1, 1 and 3. B, steps the row does not make, meets nothing. The key is the picture's part in the row of options, the task's options laid in its order.",
   "scene": {
     "building": {
       "rows": [[1, 1, 3]]

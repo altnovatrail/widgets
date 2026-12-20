@@ -1,5 +1,5 @@
 // The panel of tiles at the sizes of the lesson on dominoes: on a phone's sheet of 306 a half of
-// 28 and a tile of 56 by 28, a chain of six at halves of 24, 288 wide, Pip's five tiles apart in
+// 28 and a tile of 56 by 28, a chain of six at halves of 24, 288 wide, the five tiles to choose apart in
 // one line, dots 4 px across; on an iPad a half of 44. A chain end to end, a ring round its
 // rectangle, a row apart or upright; the joints' frames; each half's figures; and what a state
 // shows of the tiles — the tile laid or tried in the gap, the box's tile faded, the joints a try
@@ -73,15 +73,15 @@ describe("the phone", () => {
     expect(boxOf(l, "half:t1:1")).toMatchObject({ width: 28, height: 28 });
   });
 
-  test("lays Pip's five tiles apart in one line within the panel's sides, at the largest half that fits", () => {
+  test("lays the five tiles to choose apart in one line within the panel's sides, at the largest half that fits", () => {
     const l = layout(scene("lesson-dominoes-key.json"), SHEET);
     // 5 × 56 and four gaps of 6 pass the 294 between the panel's sides: the halves take 27.
     expect(l.half).toBe(27);
-    const pip = ["A", "B", "C", "D", "E"].map((id) => boxOf(l, id));
-    expect(new Set(pip.map((b) => b.y)).size).toBe(1);
-    expect((pip[1]?.x ?? 0) - (pip[0]?.x ?? 0)).toBe(54 + TILE_SIZES.phone.apart);
-    expect((pip[0]?.x ?? 0) - ROOM.phone.side).toBeGreaterThanOrEqual(0);
-    expect((pip[4]?.x ?? 0) + 54).toBeLessThanOrEqual(SHEET - ROOM.phone.side);
+    const options = ["A", "B", "C", "D", "E"].map((id) => boxOf(l, id));
+    expect(new Set(options.map((b) => b.y)).size).toBe(1);
+    expect((options[1]?.x ?? 0) - (options[0]?.x ?? 0)).toBe(54 + TILE_SIZES.phone.apart);
+    expect((options[0]?.x ?? 0) - ROOM.phone.side).toBeGreaterThanOrEqual(0);
+    expect((options[4]?.x ?? 0) + 54).toBeLessThanOrEqual(SHEET - ROOM.phone.side);
     // The snake lies end to end, its tiles touching.
     expect(boxOf(l, "gap").x).toBe(boxOf(l, "t1").x + 54);
   });

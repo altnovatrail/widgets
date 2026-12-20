@@ -240,7 +240,7 @@ bundleInEngines("dots", (on) => {
       expect(await status()).toBe("Copy: piece 1");
       await tab.keyboard.press("ArrowLeft");
       await tab.keyboard.press("ArrowLeft");
-      expect(await status()).toBe("Pip's box: 7");
+      expect(await status()).toBe("Options: 7");
       await tab.keyboard.press("Enter");
       expect(await stateAt(3)).toEqual({ picked: [], kept: [[1]], chosen: 7 });
       await frame.locator("rect.mark.chosen").waitFor();
@@ -662,7 +662,7 @@ bundleInEngines("dots", (on) => {
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(named("dots-lesson-key.json").scene);
     const { light, dark } = await laysSettings(tab, (frame) =>
-      frame.locator("text.caption", { hasText: "Коробка Пипа" }),
+      frame.locator('svg[aria-label^="Фигуры на рисунке."]'),
     );
     expect(dark).not.toBe(light);
   });

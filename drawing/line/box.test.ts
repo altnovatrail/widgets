@@ -1,4 +1,4 @@
-// The panel of a line of things: Pip's box under the line, a row of things in slots kept for its
+// The panel of a line of things: the row of options under the line, a row of things in slots kept for its
 // room, the ring of things, the frames of the gaps between places, and the sizes a phone's sheet
 // gives them, as the lesson's brief asks.
 import { readdirSync, readFileSync } from "node:fs";
@@ -8,6 +8,7 @@ import type { Scene } from "../../kinds/line/kind.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
 import {
   BOX_EDGE,
+  BOX_GAP,
   type BoxLaid,
   boxHairs,
   boxLayout,
@@ -46,18 +47,18 @@ const read = vectors.flatMap(({ file, vector }) => {
 });
 const withThings = read.filter(({ scene }) => scene.line.things.size > 0);
 
-describe("Pip's box", () => {
-  test("lays its cells beside its caption, centred, and its caption above where they would pass", () => {
+describe("the row of options", () => {
+  test("lays its cells centred under its hairline, with no caption, in lines where they would pass", () => {
     const three = boxLayout(3, PHONE_SHEET, 100);
     expect(three.cells.map((c) => c.width)).toEqual([CELL, CELL, CELL]);
-    expect(three.caption.anchor).toBe("end");
+    expect(three.box.y).toBe(three.rule.y + BOX_GAP);
+    expect(three.box.x).toBeCloseTo((PHONE_SHEET - three.box.width) / 2, 9);
     expect(three.size).toBe(BOX_THING);
     expect(three.rule.y).toBeGreaterThan(100);
     expect(three.box.y).toBeGreaterThan(three.rule.y);
     expect(three.bottom).toBeGreaterThan(three.box.y + three.box.height);
     const ten = boxLayout(10, PHONE_SHEET, 100);
-    expect(ten.caption.anchor).toBe("start");
-    expect(ten.box.y).toBeGreaterThan(three.box.y);
+    expect(ten.box.y).toBe(three.box.y);
     const last = ten.cells.at(-1) as { x: number; width: number };
     expect(ten.box.x).toBeGreaterThanOrEqual(BOX_EDGE);
     expect(last.x + last.width).toBeLessThanOrEqual(PHONE_SHEET - BOX_EDGE + 1e-9);
@@ -71,7 +72,7 @@ describe("Pip's box", () => {
     expect(Math.min(...narrow.cells.map((c) => c.width))).toBeGreaterThanOrEqual(LEAST_CELL);
     for (const c of narrow.cells) expect(c.x + c.width).toBeLessThanOrEqual(240 - BOX_EDGE + 1e-9);
     const five = boxLayout(5, PHONE_SHEET, 0);
-    expect(five.caption.anchor).toBe("end");
+    expect(new Set(five.cells.map((c) => c.y)).size).toBe(1);
     expect((five.cells[0] as { width: number }).width).toBeGreaterThanOrEqual(LEAST_CELL);
   });
 
@@ -136,9 +137,9 @@ describe("Pip's box", () => {
     const shown = picture(scene, { posts: [], chosen: "yellow" });
     const l = layout(scene.line, PAGE_WIDTH);
     const parts = new Map(stageParts(shown, l, "en").map((p) => [p.id, p]));
-    expect(parts.get("box")?.label).toBe("Pip's box");
+    expect(parts.get("box")?.label).toBe("Options");
     expect(parts.get("box-yellow")).toMatchObject({
-      label: "Pip's box: yellow, chosen",
+      label: "Options: yellow, chosen",
       look: "chosen",
     });
     expect(parts.get("box-blue")?.look).toBe("");
@@ -193,7 +194,7 @@ describe("on a phone's sheet", () => {
     }
   });
 
-  test("lays a ring of things 200 across and Pip's box's things at 32 px", () => {
+  test("lays a ring of things 200 across and the things of the row of options at 32 px", () => {
     for (const file of ["patterns-fork", "patterns-bracelet-top-bead"]) {
       const l = layout(named(file).line, PHONE_SHEET);
       expect(2 * l.radius + l.thing, file).toBe(200);
@@ -248,7 +249,6 @@ describe("a queue", () => {
         file,
       ).toBe(true);
       expect(new Set(box.cells.map((c) => c.y)).size, file).toBe(1);
-      expect(box.caption.anchor, file).toBe("start");
       const option = box.cells.at(-1) as { width: number };
       expect(option.width, file).toBe(untoldCell("It cannot be told").width);
       for (const cell of box.cells.slice(0, -1)) {
@@ -266,10 +266,8 @@ describe("a queue", () => {
   test("gives the option's cell its width and the others the rest, in lines where they pass", () => {
     const wide = { index: 1, width: 104 };
     const beside = boxLayout(2, PAGE_WIDTH, 0, wide);
-    expect(beside.caption.anchor).toBe("end");
     expect(beside.cells.map((c) => c.width)).toEqual([CELL, 104]);
     const many = boxLayout(10, PHONE_SHEET, 0, { index: 9, width: 112 });
-    expect(many.caption.anchor).toBe("start");
     expect(new Set(many.cells.map((c) => c.y)).size).toBeGreaterThan(1);
     for (const c of many.cells) {
       expect(c.x + c.width).toBeLessThanOrEqual(PHONE_SHEET - BOX_EDGE + 1e-9);
@@ -293,14 +291,12 @@ describe("a queue", () => {
       { index: 3, width: 60 },
     ];
     const laid = boxLayout(5, PHONE_SHEET, 0, wides);
-    expect(laid.caption.anchor).toBe("start");
     const plain = (PHONE_SHEET - 2 * BOX_EDGE - 104 - 60) / 3;
     expect(laid.cells.map((c) => c.width)).toEqual([plain, 104, plain, 60, plain]);
     expect(new Set(laid.cells.map((c) => c.y)).size).toBe(1);
     expect(laid.box.width).toBeCloseTo(PHONE_SHEET - 2 * BOX_EDGE, 9);
-    // Beside the caption where they all fit there, each plain cell at its most.
+    // Each plain cell at its most where they all fit in one line.
     const beside = boxLayout(3, PAGE_WIDTH, 0, wides.slice(0, 1).concat({ index: 2, width: 60 }));
-    expect(beside.caption.anchor).toBe("end");
     expect(beside.cells.map((c) => c.width)).toEqual([CELL, 104, 60]);
     // Cells in words alone, wider together than the stage: a line each, none wider than the stage.
     const alone = boxLayout(2, 200, 0, [

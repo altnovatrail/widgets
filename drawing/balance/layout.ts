@@ -225,7 +225,7 @@ export interface Layout {
   /** The row of the chain; none where the scene lays none, or a lesson's step hides it. */
   readonly row: LaidRow | null;
   /**
-   * The rows of shapes and numbers and Pip's box, where the scene is drawn as rows, in place of the
+   * The rows of shapes and numbers and the row of options, where the scene is drawn as rows, in place of the
    * balances, the options and the row of the chain; none for a scene of balances.
    */
   readonly rows: LaidRows | null;

@@ -49,7 +49,7 @@ describe("the walkers of a scene", () => {
     ]);
     const walked = stateAfter(key, { strip: {} }, { strip: {} }, { strip: {} });
     expect(walkersOf(key, walked)[0]?.cell).toBe(6);
-    // A strip with no figure is walked by Pip's finger.
+    // A strip with no figure is walked by the finger.
     expect(walkersOf(flat("positions-key"), stateAfter(flat("positions-key")))).toEqual([
       { part: FIGURE_PART, cell: 2, bare: "finger" },
     ]);
@@ -155,7 +155,7 @@ describe("the square a walker takes", () => {
     expect(walkerBox(scene.sheet, walker({ bare: "piece" }), cell, 32)).toEqual(inMiddle(cell, 32));
   });
 
-  test("is the cell's corner for Pip's finger, and over a thing for every walker", () => {
+  test("is the cell's corner for the finger, and over a thing for every walker", () => {
     expect(Math.round(40 * FINGER_SHARE)).toBe(22);
     expect(walkerBox(scene.sheet, walker({}), cell, 32)).toEqual(corner);
     // A3 holds the star.
@@ -166,7 +166,7 @@ describe("the square a walker takes", () => {
 });
 
 describe("what a walker is drawn as", () => {
-  test("is its look as a thing's, Pip's finger on a strip with none, a disc with its glyph for a piece", () => {
+  test("is its look as a thing's, the finger on a strip with none, a disc with its glyph for a piece", () => {
     const scene = board({ ...strip("A1"), step: { cell: "A2", figure: { picture: "frog" } } });
     const l = flatLayout(scene, PANEL);
     const walkers = walkersOf(scene, stateAfter(scene));
@@ -200,10 +200,10 @@ describe("the walkers' parts", () => {
     const walkers = walkersOf(scene, stateAfter(scene));
     const parts = (lang: "en" | "ru") => walkerParts(scene.sheet, walkers, l.cells, l.thing, lang);
     expect(parts("en").map((p) => [p.id, p.label, p.look])).toEqual([
-      ["figure", "Pip's finger", "A1"],
+      ["figure", "Finger", "A1"],
       ["step", "Piece", "A3"],
     ]);
-    expect(parts("ru").map((p) => p.label)).toEqual(["Палец Пипа", "Фишка"]);
+    expect(parts("ru").map((p) => p.label)).toEqual(["Палец", "Фишка"]);
     for (const [i, part] of parts("en").entries()) {
       expect(within(part.box, l.cells[i === 0 ? 0 : 2] as Box), part.id).toBe(true);
     }

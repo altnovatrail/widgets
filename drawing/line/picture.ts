@@ -4,10 +4,10 @@
 // line has things — on a queue that changes, the queue the state keeps —, the part, the queue,
 // the gears' ways or the rails supposed with what it gives; and the parts the stage lays — each
 // place, each gap and the jumper —, their IDs, labels, looks and boxes, a line of things its gaps between
-// neighbouring places and Pip's box with each of its things too, a line of gears its panel of ways
+// neighbouring places and the row of options with each of its things too, a line of gears its panel of ways
 // with each way, a row of a notebook's letters its row of them. A lesson's step that hides the end
 // of a row shows the row up to its first place hidden, as the kind's parts read it; one that hides
-// things of Pip's box or ways of the panel shows the others alone, so that no tap, key or part
+// things of the row of options or ways of the panel shows the others alone, so that no tap, key or part
 // reaches what it hides. Nothing here names the DOM.
 
 import { chosenOf, filledOf, thingAt } from "../../kinds/line/box.js";
@@ -105,16 +105,16 @@ export interface Picture {
   readonly held: readonly Held[] | null;
   /**
    * Whether the gaps between neighbouring places are parts: on a line of things, a line of posts
-   * whose things are Pip's box among them.
+   * whose things are the row of options among them.
    */
   readonly gapped: boolean;
-  /** Whether the line of things is drawn as posts beside Pip's box, as `drawnAsPosts` has it. */
+  /** Whether the line of things is drawn as posts beside the row of options, as `drawnAsPosts` has it. */
   readonly posted: boolean;
   /** Whether the scene lets the learner put a thing of the box on a place, and choose one by a tap. */
   readonly fill: boolean;
   readonly choose: boolean;
   /**
-   * The things of Pip's box a lesson's step shows, by their IDs, in its order; none where the line
+   * The things of the row of options a lesson's step shows, by their IDs, in its order; none where the line
    * has no box. The layout's cells of the box are theirs, index for index.
    */
   readonly box: readonly string[];
@@ -298,7 +298,7 @@ export const raised = (shown: Picture): boolean =>
 /**
  * How many items of the keys' sequence lie past the places: the ways of the panel under a line of
  * gears where the scene lets the learner mark them, none under gears that take no mark, else the
- * things of Pip's box.
+ * things of the row of options.
  */
 export const pastPlaces = (shown: Picture): number => {
   if (shown.gears === null) return shown.box.length;
@@ -449,7 +449,7 @@ function partBox(l: Layout, i: number): Box {
  * The parts the stage lays, by their stage boxes: each place; on a line of things each gap between
  * neighbouring places, round a ring the last's to the first; each gap between posts, one part with a
  * gap between places of the same ID, its box round both; the row of a notebook's letters, where a
- * step does not hide it; the jumper; and Pip's box with each of its things. Their IDs are those of
+ * step does not hide it; the jumper; and the row of options with each of its things. Their IDs are those of
  * `parts` of `kinds/line/parts.ts`, but for the gaps between posts, which come with the state.
  */
 export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart[] {
@@ -554,7 +554,7 @@ export function lettersBox(shown: Picture, l: Layout): Box | undefined {
   };
 }
 
-/** Where a thing of Pip's box stands on the stage, by its index in the box. */
+/** Where a thing among the options stands on the stage, by its index in the box. */
 export const boxCentre = (l: Layout, index: number) =>
   l.box === undefined ? undefined : thingCentre(l.box, index);
 

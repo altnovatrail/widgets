@@ -2,8 +2,8 @@
 // sticks that lie as a side of two whole squares; the squares the goal counts, from its witness;
 // the move that makes the answer — of a goal of one stick moved from its witness, of a text to
 // reach from the solver's best path at the state now —; and the answer of any goal of sticks or
-// digits — the row continued on its room, the squares, the move, and the thing framed in Pip's
-// box. A showing that would lay nothing is refused with its reason, never laid empty: a reach past
+// digits — the row continued on its room, the squares, the move, and the thing framed in the row of
+// options. A showing that would lay nothing is refused with its reason, never laid empty: a reach past
 // the limit of work has no graph, and the solver says so.
 import type { Move, Scene, State } from "../../kinds/dots/kind.js";
 import { layoutAt, lyingAt } from "../../kinds/dots/kind.js";
@@ -121,7 +121,7 @@ export function moveShown(scene: Scene, state: State, solver: Solver): Showing |
 }
 
 /**
- * The answer of a goal of sticks or digits, the thing framed where Pip's box holds it: of a row,
+ * The answer of a goal of sticks or digits, the thing framed where the row of options holds it: of a row,
  * the places it still lacks at the state now laid in green, where the scene has its room; of
  * squares, each square shaded; of a move, the move, or the thing alone once the witness's stick has
  * moved; of a count of sticks, the count alone. Refused as the move of a text to reach is, and,

@@ -1,7 +1,7 @@
 // A scene of the kind cipher, the code key: the signs it draws; the key, lines each a value — a
 // letter or a digit of the lesson's language — and its code of signs; a note of codes to read, a
 // sign of a code smudged where rain hid it, and a word to write by it, each with slots under it
-// where the scene lays them; Pip's box of words or strips, which a tap chooses from or which only
+// where the scene lays them; the row of options of words or strips, which a tap chooses from or which only
 // stands to be seen; and at most one goal, answered on the core of constraints as the scene is read.
 import { array, isObject, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
@@ -18,10 +18,10 @@ export const maxCode = 3;
 /** The most codes of a note or of a strip, and the most letters of a word. */
 export const maxCodes = 4;
 
-/** The most things of Pip's box. */
+/** The most things of the row of options. */
 export const maxBox = 6;
 
-/** The longest word of Pip's box, in characters. */
+/** The longest word of the row of options, in characters. */
 export const maxText = 8;
 
 /** A line of the key: its value, one character, and its code, the signs by their IDs. */
@@ -30,7 +30,7 @@ export interface Line {
   readonly code: readonly string[];
 }
 
-/** A thing of Pip's box: a word, or a strip of codes; each by its ID, its part "box-<id>". */
+/** A thing of the row of options: a word, or a strip of codes; each by its ID, its part "box-<id>". */
 export type Thing =
   | { readonly id: string; readonly text: string }
   | { readonly id: string; readonly strip: readonly (readonly string[])[] };
@@ -50,7 +50,7 @@ export interface Scene {
   readonly read: boolean;
   /** Whether a slot lies under each letter of the word, which a line of the key fills. */
   readonly write: boolean;
-  /** Pip's box, its things in the order it shows them, all words or all strips; null where none. */
+  /** The row of options, its things in the order it shows them, all words or all strips; null where none. */
   readonly box: readonly Thing[] | null;
   /**
    * Whether a tap on a thing of the box chooses it; false where the box only stands to be seen, as
@@ -174,7 +174,7 @@ function readSlots(
   return value;
 }
 
-/** A thing of Pip's box, a word or a strip, or undefined with its errors added. */
+/** A thing of the row of options, a word or a strip, or undefined with its errors added. */
 function readThing(
   value: unknown,
   path: string,
@@ -212,7 +212,7 @@ function readThing(
 const thingText = (thing: Thing): string =>
   "text" in thing ? thing.text : JSON.stringify(thing.strip);
 
-/** Pip's box: 1 to maxBox things, all words or all strips, no two of one ID or alike. */
+/** The row of options: 1 to maxBox things, all words or all strips, no two of one ID or alike. */
 function readBox(
   value: unknown,
   signs: ReadonlyMap<string, Sign>,
@@ -255,7 +255,7 @@ function readChoose(input: Record<string, unknown>, errors: SceneError[]): boole
     return undefined;
   }
   if (input.box === undefined) {
-    errors.push({ path: "/choose", message: "false only beside Pip's box" });
+    errors.push({ path: "/choose", message: "false only beside the row of options" });
     return undefined;
   }
   if (input.read !== true && input.write !== true) {

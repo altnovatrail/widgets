@@ -341,7 +341,7 @@ const holderSchema: Schema = {
 /** The mode of coins. */
 const coinsSchema: Schema = {
   description:
-    "In place of the things and their choices, the mode of coins: the holders of coins, the goods on the shelf with their prices, the strip of coin kinds, and Pip's tray, where the coins taken lie, biggest first; the holders or the strip, one at least.",
+    "In place of the things and their choices, the mode of coins: the holders of coins, the goods on the shelf with their prices, the strip of coin kinds, and the tray, where the coins taken lie, biggest first; the holders or the strip, one at least.",
   type: "object",
   properties: {
     holders: {
@@ -381,7 +381,7 @@ const coinsSchema: Schema = {
       uniqueItems: true,
     },
     tray: {
-      description: `The slots of Pip's tray, 1 to ${maxTray}, the most coins a payment may hold, the parts "tray" and "tray.1" …; none where left out, the coins taken shown by the rings they leave. Where take plays the strip, required: it alone bounds the coins the strip gives.`,
+      description: `The slots of the tray, 1 to ${maxTray}, the most coins a payment may hold, the parts "tray" and "tray.1" …; none where left out, the coins taken shown by the rings they leave. Where take plays the strip, required: it alone bounds the coins the strip gives.`,
       type: "integer",
       minimum: 1,
       maximum: maxTray,
@@ -435,7 +435,7 @@ export function treeSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind tree",
     description:
-      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two or three of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, some hidden, goods with their prices, the strip of coin kinds and Pip's tray, a tap taking a coin to the tray or putting a kind on the hidden coins, and the goal of the fewest coins that pay a price exactly, of the hidden coins' value, or, read off the holders' coins, of their money, the holder of the most or the least, a difference or change. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; a kind of the strip \"strip-5\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a kind's part, a move and a state of the kind, and the form of a scene's key.",
+      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two or three of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, some hidden, goods with their prices, the strip of coin kinds and the tray, a tap taking a coin to the tray or putting a kind on the hidden coins, and the goal of the fewest coins that pay a price exactly, of the hidden coins' value, or, read off the holders' coins, of their money, the holder of the most or the least, a difference or change. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; a kind of the strip \"strip-5\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a kind's part, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       things: {

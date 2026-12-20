@@ -1,7 +1,7 @@
 // What the learner's touch and keys mean on the panel of solids: a tap that starts and ends on the
 // same target is a tap there. A tap on a square of a grid to paint paints it, or empties it; on a
 // place of a wall puts a cube on its tower; on a square of the plan's ground chooses it, and on the
-// square chosen lets it go; on a thing of Pip's box, with a square of the plan chosen, writes the
+// square chosen lets it go; on a thing among the options, with a square of the plan chosen, writes the
 // card's number there, the move fill, where a tower may be that high, and else plays nothing and
 // says so; with none chosen, it chooses the thing, the move choose, but where the goal is the plan,
 // whose cards are written and never chosen, it says to tap a square first. A tower, a cube, a view
@@ -25,7 +25,7 @@ export type Target = { readonly id: string; readonly box: Box } & (
 
 /**
  * What a tap may land on, in the keys' order: the squares of each grid to paint, in its view's
- * order; the squares of the plan's ground; the places of a wall; the things of Pip's box shown.
+ * order; the squares of the plan's ground; the places of a wall; the things among the options shown.
  */
 export function targets(scene: Scene, l: Layout): readonly Target[] {
   const out: Target[] = [];

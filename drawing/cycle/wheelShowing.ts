@@ -1,5 +1,5 @@
 // What a state of a wheel shows on the panel of cycle, worked out with no DOM and moving no day,
-// gap, sheet or button: Pip's peg beside the day it stands on, and its start faded once it has
+// gap, sheet or button: the peg beside the day it stands on, and its start faded once it has
 // hopped; each hop's number written out from the wheel beside the gap it crossed, the days it lies
 // from today, on a ring of its lap — 1 to 7 on the first, 8 to 14 on the second, past them on the
 // third —, a hop that lands on today drawn and not numbered; the strip of the days counted, a cell

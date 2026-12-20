@@ -1,5 +1,5 @@
 {
-  "description": "The riddle's string with both moves of Pip's box: a tap on a thing of the box with no place chosen, and a fill of the \"?\". The goal asks the thing on the \"?\", yellow. A thing put on the \"?\" speaks for the row: yellow chosen meets the goal while the \"?\" is empty, a blue bead put there then does not, whatever the box has chosen, and yellow put there does, whatever is chosen after.",
+  "description": "The riddle's string with both moves of the row of options: a tap on a thing of the box with no place chosen, and a fill of the \"?\". The goal asks the thing on the \"?\", yellow. A thing put on the \"?\" speaks for the row: yellow chosen meets the goal while the \"?\" is empty, a blue bead put there then does not, whatever the box has chosen, and yellow put there does, whatever is chosen after.",
   "scene": {
     "line": {
       "places": 8,

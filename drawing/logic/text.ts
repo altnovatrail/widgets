@@ -1,6 +1,6 @@
 // The panel's words in the interface language: the parts' labels for a screen reader and the log of
 // calls — a place of the row by its number, a name and a thing at the head of its row or column, a
-// row, a column and a cell of the table, a slot by the member it stands for, Pip's box and its
+// row, a column and a cell of the table, a slot by the member it stands for, the row of options and its
 // items —, what a part shows of the state, the bar's line of a supposition that leaves a name
 // with nothing, the line of a step of the derivation, what the panel says to a screen reader of
 // its keys, and what it says after a tap that plays nothing — a slot chosen, an item that goes in
@@ -21,7 +21,7 @@ const words = {
     row: "Row",
     column: "Column",
     slot: "Slot",
-    pip: "Pip's box",
+    options: "Options",
     given: "given",
     empty: "empty",
     chosen: "chosen",
@@ -30,11 +30,11 @@ const words = {
     breaks: "breaks the supposition",
     noPlace: "No place is left for",
     nothing: "Nothing is left for",
-    keys: "Arrows move along Pip's box; Enter or Space chooses there.",
+    keys: "Arrows move along the row of options; Enter or Space chooses there.",
     fillKeys:
-      "Arrows move among the slots and Pip's box; Enter or Space taps there, Escape lets a slot go.",
-    pickedName: "Slot chosen: tap a name in Pip's box.",
-    pickedThing: "Slot chosen: tap a thing in Pip's box.",
+      "Arrows move among the slots and the row of options; Enter or Space taps there, Escape lets a slot go.",
+    pickedName: "Slot chosen: tap a name among the options.",
+    pickedThing: "Slot chosen: tap a thing among the options.",
     words: "A slot takes a name or a thing, not these words.",
     first: "Tap a slot first, then a name or a thing.",
     taken: "That one is given already: it goes in no slot.",
@@ -46,7 +46,7 @@ const words = {
     row: "Строка",
     column: "Столбец",
     slot: "Ячейка",
-    pip: "Коробка Пипа",
+    options: "Варианты",
     given: "дано",
     empty: "пусто",
     chosen: "выбрано",
@@ -55,11 +55,11 @@ const words = {
     breaks: "опровергает предположение",
     noPlace: "Не осталось места для",
     nothing: "Ничего не осталось для",
-    keys: "Стрелки ведут по коробке Пипа; Enter или пробел выбирает.",
+    keys: "Стрелки ведут по вариантам; Enter или пробел выбирает.",
     fillKeys:
-      "Стрелки ведут по ячейкам и коробке Пипа; Enter или пробел касается там, Escape снимает выбор ячейки.",
-    pickedName: "Ячейка выбрана: коснитесь имени в коробке Пипа.",
-    pickedThing: "Ячейка выбрана: коснитесь вещи в коробке Пипа.",
+      "Стрелки ведут по ячейкам и вариантам; Enter или пробел касается там, Escape снимает выбор ячейки.",
+    pickedName: "Ячейка выбрана: коснитесь имени из вариантов.",
+    pickedThing: "Ячейка выбрана: коснитесь вещи из вариантов.",
     words: "В ячейку ставят имя или вещь, а не эти слова.",
     first: "Сначала коснитесь ячейки, потом имени или вещи.",
     taken: "Это уже дано: в ячейку оно не ставится.",
@@ -110,7 +110,7 @@ export function memberWords(
 }
 
 /**
- * What an item of Pip's box is, in words, by its ID: the words of an option as the scene gives
+ * What an item among the options is, in words, by its ID: the words of an option as the scene gives
  * them; a card of a number its figure, which beside a row is no place; else its member.
  */
 export function itemWords(
@@ -137,8 +137,9 @@ export const cellLabel = (name: string, thing: string): string => `${name}, ${th
 export const slotLabel = (member: string, lang: Language): string =>
   `${words[lang].slot}: ${member}`;
 
-/** An item of Pip's box: "Pip's box: Remy". */
-export const itemLabel = (item: string, lang: Language): string => `${words[lang].pip}: ${item}`;
+/** An item of the row of options: "Options: Remy". */
+export const itemLabel = (item: string, lang: Language): string =>
+  `${words[lang].options}: ${item}`;
 
 /**
  * What the bar says of a supposition that leaves a name with nothing: no place on a row, nothing
@@ -181,7 +182,7 @@ export const pickedHeard = (label: string, line: string): string => `${label}. $
 
 /**
  * What the panel says after a tap, on the line under it: that a slot is chosen and which group's
- * member of Pip's box goes there, why the item tapped goes in no slot, that a slot comes first,
+ * member of the row of options goes there, why the item tapped goes in no slot, that a slot comes first,
  * that the rules refused its move, or nothing.
  */
 export function tapSaid(

@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson on clock times, and its last stage: Pip's bread goes in at the time on clock R, 10 o'clock, and bakes for 3 hours; Pip's three clocks show 1 o'clock, 7 o'clock and 12 o'clock. No clock turns, a tap on a clock is the guess, and the key is the clock that shows 1 o'clock, p: the hops land on 11, 12 and 1. The clock s, three numbers counted with the start, is the trap off-by-one.",
+  "description": "The riddle of the lesson on clock times, and its last stage: Tom's bread goes in at the time on clock R, 10 o'clock, and bakes for 3 hours; the three clocks to choose show 1 o'clock, 7 o'clock and 12 o'clock. No clock turns, a tap on a clock is the guess, and the key is the clock that shows 1 o'clock, p: the hops land on 11, 12 and 1. The clock s, three numbers counted with the start, is the trap off-by-one.",
   "scene": {
     "dial": {
       "face": "numbers",

@@ -32,7 +32,7 @@ export const named = namedIn(vectors);
 
 /**
  * A move as the learner makes it, on the parts the widget reports: a square painted by a tap on it,
- * a thing chosen by a tap on it in Pip's box, a number written by a tap on the square of the plan
+ * a thing chosen by a tap on it in the row of options, a number written by a tap on the square of the plan
  * and then on the card, a cube put on by a tap on the tower or on the empty place of the wall —
  * within the tower's faces in sight, since its box takes in its neighbour's; a look and a
  * supposition, which no tap makes, by the tutor's handles, as a lesson's fork plays them by its

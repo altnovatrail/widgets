@@ -394,7 +394,7 @@ describe("a strip to fill", () => {
       {
         path: "/operations/strip",
         message:
-          "the scene allows fill beside strip: the strip and Pip's box of fill lie in one place under the sheet, and the strip's own box names its parts as fill's does",
+          "the scene allows fill beside strip: the strip and the row of options of fill lie in one place under the sheet, and the strip's own box names its parts as fill's does",
       },
     ]);
     const schema = JSON.parse(
@@ -441,7 +441,7 @@ describe("a strip to fill", () => {
       { path: at, message: expect.stringMatching(/off the sheet from A1, so it never lands$/) },
     ]);
     expect(errors(scene(options, { strip_end: { written: ["left"] } }))).toEqual([
-      { path: `${at}/written/0`, message: "an arrow of Pip's box" },
+      { path: `${at}/written/0`, message: "an arrow among the options" },
     ]);
     expect(errors(scene(options, { strip_end: { written: ["right", "down"] } }))).toEqual([
       {

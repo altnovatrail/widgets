@@ -1,5 +1,5 @@
 // The pieces of the flat panel of cells, worked out with no DOM: "which piece fills the hole", a
-// board of tiles with a hole and Pip's pieces under it, each drawn apart in a slot of its own at
+// board of tiles with a hole and the pieces to choose under it, each drawn apart in a slot of its own at
 // the board's cell size with its letter under it. The pieces are the figures of a task's set, the
 // shapes of any other polyomino, or the figures of a task's options. A piece of a polyomino is
 // chosen by a tap, turned in its slot by a tap on it again, and laid by a tap on a cell, its first

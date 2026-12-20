@@ -82,7 +82,7 @@ const drawn = (name: string, value: unknown): boolean =>
 
 /**
  * What a vector draws and plays, each thing a few words: the line's shape and its members beyond
- * its size; things on its places, and their letters, or posts beside Pip's box, by its shape; a
+ * its size; things on its places, and their letters, or posts beside the row of options, by its shape; a
  * queue's names, or else numbers left out where the places lie close; the option "It cannot be told"; gears by their shape, a gear
  * apart, a driver's way untold and the gears' looks; each operation; the goal and
  * each of its parameters; and each move the vector plays to a state — a jump by its way, a cut
@@ -102,7 +102,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (holdsThings(read.scene.line)) {
     found.add(
       drawnAsPosts(read.scene)
-        ? `posts and Pip's box on a ${laid.shape}`
+        ? `posts and the row of options on a ${laid.shape}`
         : `things on a ${laid.shape}`,
     );
   }

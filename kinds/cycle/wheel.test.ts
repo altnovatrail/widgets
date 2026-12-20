@@ -65,7 +65,7 @@ const hop = (by: number): Move => ({ hop: { by } });
 // A wheel of the week from Monday, with the members given.
 const wheelOf = (members: object) => ({ wheel: { days, ...members } });
 
-// The key of the lesson: today is Saturday, and Pip's kite party is 10 days after today.
+// The key of the lesson: today is Saturday, and Tom's kite party is 10 days after today.
 const party = {
   ...wheelOf({ today: "sat", start: "sat", sheets: [{ at: "sat", tag: "today" }], dates: false }),
   operations: { hop: { week: true }, choose: {} },

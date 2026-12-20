@@ -1,5 +1,5 @@
 // How much room the scene's own words take on the stage of line, worked out with no DOM: a name under
-// its picture and the words of the option "It cannot be told" in their cell of Pip's box. The
+// its picture and the words of the option "It cannot be told" in their cell of the row of options. The
 // layout knows no face, so it reckons a text's width from its characters at the shares of an em
 // the system's sans-serif faces give them; the module with the document squeezes a text whose face
 // runs wider than the reckoning into the same room, so no word ever passes it.

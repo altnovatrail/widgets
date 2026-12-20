@@ -1,5 +1,5 @@
 // What the solver's showings of solids lay, read off the scene with no search, worked out with no
-// DOM: the thing of Pip's box that answers, ringed, and where the goal asks a view from a side or
+// DOM: the thing among the options that answers, ringed, and where the goal asks a view from a side or
 // from above, that view painted faded in each grid of its side to paint or asked, where it asks the
 // plan, each square's number, and where it asks the dots across from a face, the dots on the flat
 // face asked; and what makes a view, each column's tower outlined and the towers the view does not

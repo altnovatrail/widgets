@@ -456,12 +456,12 @@ export function cellMark(box: Box, fit: boolean): { readonly look: string; reado
 }
 
 /**
- * The cards that take the tag «Pip shows»: each the tutor highlights, but one chosen, which keeps
+ * The cards that take the tag «Hint»: each the tutor highlights, but one chosen, which keeps
  * its own tag, the small cards of a band of examples, the things in a holder and the tiles, which a
  * tag would cover with their neighbours and their heading. A group, an option and the table's parts
  * take the dashed mark alone, as the lesson's mockup draws them.
  */
-export function pipTagged(
+export function hintTagged(
   scene: Scene,
   l: Layout,
   highlights: readonly string[],
@@ -481,10 +481,10 @@ export function pipTagged(
 }
 
 /**
- * The tag «Pip shows» of a card: the chosen card's, lowered so that it rises above the card no more
+ * The tag «Hint» of a card: the chosen card's, lowered so that it rises above the card no more
  * than the room every line of cards keeps above it, where a heading may stand.
  */
-export function pipTag(
+export function hintTag(
   card: Box,
   words: string,
   on: Device,

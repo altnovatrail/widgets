@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson on counting figures, and its Шкатулка: Pip's flag, a square with a line from each corner to the corner across, and how many triangles it holds. Its pieces are numbered as the brief numbers them: 1 at the left, 2 at the top, 3 at the bottom, 4 at the right. The scene plays the choice alone: 4, the small pieces alone, and 6 meet nothing; 8 meets the goal, and tapped again is let go. The count is 8: four pieces and four halves; the pieces across from each other touch at the middle alone, and the whole is a square.",
+  "description": "The riddle of the lesson on counting figures, and its Шкатулка: Tom's flag, a square with a line from each corner to the corner across, and how many triangles it holds. Its pieces are numbered as the brief numbers them: 1 at the left, 2 at the top, 3 at the bottom, 4 at the right. The scene plays the choice alone: 4, the small pieces alone, and 6 meet nothing; 8 meets the goal, and tapped again is let go. The count is 8: four pieces and four halves; the pieces across from each other touch at the middle alone, and the whole is a square.",
   "scene": {
     "points": {
       "A": [0, 0],

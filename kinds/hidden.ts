@@ -1,4 +1,4 @@
-// What a lesson's step hides of a section of a kind's parts — Pip's box and its things, the
+// What a lesson's step hides of a section of a kind's parts — the row of options and its things, the
 // options, the ways under a line of gears —, by the part IDs the kind already gives, so that every
 // kind reads `hidden` by one rule: the section's own part hides it whole, a member's hides that
 // member alone, and a section whose every member is hidden goes whole too, its own part with it.

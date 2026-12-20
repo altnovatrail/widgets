@@ -1,6 +1,6 @@
 // A scene of the kind sums, the number figure: a figure of places that hold a number, nothing or
 // the "?" — a wall of number bricks, every brick above the bottom row the sum of the two under it,
-// or a magic triangle or cross of circles, each line's numbers adding up to its sum —; Pip's box of
+// or a magic triangle or cross of circles, each line's numbers adding up to its sum —; the row of options of
 // number cards, which a tap puts into a place or chooses, perhaps a pool of cards each to use once;
 // or a target of darts on one to four boards, with the options a task offers; and at most one goal,
 // answered on the core of constraints, or read off the boards, as the scene is read.
@@ -36,7 +36,7 @@ import {
   wallRules,
 } from "./wall.js";
 
-/** The most cards of Pip's box: two lines of five on a phone. */
+/** The most cards of the row of options: two lines of five on a phone. */
 export const maxBox = 10;
 
 /** The largest sum of a line: three circles of the largest number. */
@@ -69,7 +69,7 @@ export interface Scene {
   readonly throws: number;
   /** The "?", by its index among the places, or null where the figure asks none. */
   readonly asked: number | null;
-  /** Pip's box, its numbers in the order it shows them, a number perhaps twice; null where none. */
+  /** The row of options, its numbers in the order it shows them, a number perhaps twice; null where none. */
   readonly box: readonly number[] | null;
   /** Whether the box is a pool of cards, each to go into one place. */
   readonly once: boolean;
@@ -220,7 +220,7 @@ function readMagic(
   return errors.length > before ? undefined : { magic: { shape, lines }, slots };
 }
 
-/** Pip's box: 1 to maxBox numbers from 0 to maxNumber. */
+/** The row of options: 1 to maxBox numbers from 0 to maxNumber. */
 function readBox(value: unknown, errors: SceneError[]): number[] | undefined {
   const items = array(value, "/box", errors, 1, maxBox);
   if (items === undefined) return undefined;
@@ -239,7 +239,7 @@ function readOnce(input: Record<string, unknown>, errors: SceneError[]): boolean
     return undefined;
   }
   if (input.box === undefined) {
-    errors.push({ path: "/once", message: "a pool only beside Pip's box" });
+    errors.push({ path: "/once", message: "a pool only beside the row of options" });
     return undefined;
   }
   return input.once;
@@ -256,7 +256,7 @@ function readChoose(input: Record<string, unknown>, errors: SceneError[]): boole
     return undefined;
   }
   if (input.box === undefined) {
-    errors.push({ path: "/choose", message: "false only beside Pip's box" });
+    errors.push({ path: "/choose", message: "false only beside the row of options" });
     return undefined;
   }
   return false;
@@ -298,7 +298,7 @@ function readFigure(
 }
 
 /**
- * Pip's box beside a wall or a magic figure, the options beside a target: each the other figure
+ * The row of options beside a wall or a magic figure, the options beside a target: each the other figure
  * refuses: whether the member stands beside the other, with its error added.
  */
 function astray(name: "box" | "options", targets: boolean, errors: SceneError[]): boolean {
@@ -307,7 +307,7 @@ function astray(name: "box" | "options", targets: boolean, errors: SceneError[])
     path: `/${name}`,
     message:
       name === "box"
-        ? "Pip's box only beside a wall or a magic figure"
+        ? "the row of options only beside a wall or a magic figure"
         : "options only beside a target",
   });
   return true;

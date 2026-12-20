@@ -1,5 +1,5 @@
 // What the learner's touch and keys mean on the panel of cipher, with no DOM: a touch that starts
-// and ends on the same line of the key, slot or thing of Pip's box is a tap there, and what it plays
+// and ends on the same line of the key, slot or thing of the row of options is a tap there, and what it plays
 // depends on the slot chosen. A tap on a slot — under a code of the note or a letter of the word —
 // chooses it, on the slot chosen lets it go, on another moves the choice; a tap on a line of the key
 // with a slot chosen fills the slot with the line, the move fill, and with none plays nothing but
@@ -22,7 +22,7 @@ import { targetsOf } from "./shown.js";
 import { type Language, said } from "./text.js";
 
 /**
- * What a tap lands on: a slot, a line of the key by its part, or a thing of Pip's box by its ID,
+ * What a tap lands on: a slot, a line of the key by its part, or a thing among the options by its ID,
  * `still` where the box takes no tap.
  */
 export type Target = Aimed &
@@ -136,7 +136,7 @@ export function panelMarks(
 
 /**
  * The rectangle of a mark round its part, as the shared panel draws one round a box, but round a
- * word of Pip's box, a pill, round at its ends as the pill is.
+ * word of the row of options, a pill, round at its ends as the pill is.
  */
 export function markRound(mark: Mark, box: Box, l: Layout): Box & { readonly r: number } {
   const m = markBox(mark, box, l);

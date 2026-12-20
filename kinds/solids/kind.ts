@@ -1,5 +1,5 @@
 // The kind solids: a building of cubes and its views. A learner paints the squares of a view's grid
-// the scene gives to paint, a tap a square at a time, and chooses a thing of Pip's box by a tap;
+// the scene gives to paint, a tap a square at a time, and chooses a thing among the options by a tap;
 // where the scene names a view to lay the eye's view beside, the move look turns the building to a
 // side; where it lays the plan, a learner writes a card's number on a square of the ground, and
 // where its goal is a wall, puts a cube on a tower of the row; where it lays dice and names the
@@ -52,7 +52,7 @@ export type Supposed = {
 };
 
 /**
- * A tap on a square of a grid to paint, by the square's part, or on a thing of Pip's box; the eye
+ * A tap on a square of a grid to paint, by the square's part, or on a thing among the options; the eye
  * put at a side, which no tap of a learner makes; a card's number written on a square of the plan,
  * a tap on the square and then on the card; a cube put on a tower of a wall; or dots supposed on a
  * flat face, which no tap of a learner makes.

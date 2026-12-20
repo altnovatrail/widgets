@@ -54,7 +54,7 @@ const recog = {
       cards: [
         {
           id: "en0",
-          text: "Pip picks a cup, red or blue, and a spoon, big or small. How many different ways can he pick?",
+          text: "Tom picks a cup, red or blue, and a spoon, big or small. How many different ways can he pick?",
           signs: { class: "enumeration" },
         },
         {

@@ -1,5 +1,5 @@
 {
-  "description": "The task rules-mouse-eight-runs, \"A mouse sits on the cheese. Each move, it runs along one arrow. The start arrow is not a move. Where is the mouse after eight moves?\" The cheese is a tail into the ring cup, book, shoe: no arrow goes back to it. Its options laid as Pip's box: the key is the part of the book, with the nine things the walk passes. The book chosen meets the goal; the cheese, the start, does not.",
+  "description": "The task rules-mouse-eight-runs, \"A mouse sits on the cheese. Each move, it runs along one arrow. The start arrow is not a move. Where is the mouse after eight moves?\" The cheese is a tail into the ring cup, book, shoe: no arrow goes back to it. Its options laid as the row of options: the key is the part of the book, with the nine things the walk passes. The book chosen meets the goal; the cheese, the start, does not.",
   "scene": {
     "things": {
       "cheese": {

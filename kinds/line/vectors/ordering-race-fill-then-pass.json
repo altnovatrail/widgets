@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-race-fill-then-pass: the flag at the front, place 0, then a \"?\", Oz and two \"?\"; Kit, Nur and Ezi hidden in Pip's box. Nur runs just behind Oz and Kit is not last, which decide the race — Kit, Oz, Nur, Ezi —, then Ezi passes Nur. The goal asks Ezi's place, and the key is 3, the task's, its witness the derivation and the line after the pass. The names put on the \"?\" that fit the clues meet it, with Ezi and Nur swapped not.",
+  "description": "The task ordering-race-fill-then-pass: the flag at the front, place 0, then a \"?\", Oz and two \"?\"; Kit, Nur and Ezi hidden in the row of options. Nur runs just behind Oz and Kit is not last, which decide the race — Kit, Oz, Nur, Ezi —, then Ezi passes Nur. The goal asks Ezi's place, and the key is 3, the task's, its witness the derivation and the line after the pass. The names put on the \"?\" that fit the clues meet it, with Ezi and Nur swapped not.",
   "scene": {
     "line": {
       "places": 5,

@@ -249,12 +249,12 @@ describe("what the panel says after a tap", () => {
     const parts = partsOf(l, key, start, "en");
     const place = targetOf(reach, "brick-1-2");
     expect(tapSaid(tapOn(place, null), place, parts, undefined, "en")).toBe(
-      "Row 1, brick 2: ?: tap a card of Pip's box to put it there.",
+      "Row 1, brick 2: ?: tap a card among the options to put it there.",
     );
     expect(tapSaid(tapOn(place, "brick-1-2"), place, parts, undefined, "en")).toBe("");
     const ru = partsOf(l, key, start, "ru");
     expect(tapSaid(tapOn(place, null), place, ru, undefined, "ru")).toBe(
-      "Ряд 1, кирпич 2: ?: коснитесь карточки в коробке Пипа, чтобы поставить её сюда.",
+      "Ряд 1, кирпич 2: ?: коснитесь карточки среди вариантов, чтобы поставить её сюда.",
     );
   });
 

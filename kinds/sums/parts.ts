@@ -1,12 +1,12 @@
 // The parts of a scene of sums, each with its ID, which the widget's parts carry and a handle, a
 // mark of the pen and a lesson's step name: each brick, by its row from the bottom and its place
 // from the left; or each circle of a magic figure, by its place, each line, the band along its
-// circles, and each line's tag, where the scene gives each line its sum; Pip's box and each of its
+// circles, and each line's tag, where the scene gives each line its sum; the row of options and each of its
 // cards, a second card of one number by its count; or each board of a target, its rings from the
 // centre, its darts and its total, and the options. They follow the scene alone, never the layout,
 // so a part keeps its ID on an iPad and on a phone.
 //
-// A lesson's step may hide Pip's box whole, by "box", or a card of it by its own name, and an option
+// A lesson's step may hide the row of options whole, by "box", or a card of it by its own name, and an option
 // of a target by its own, so that they come on one scene from a later step with every other part
 // where it stood; a box whose every card is hidden goes whole. No other part of sums hides.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
@@ -32,14 +32,14 @@ export type Part =
   | { readonly id: string; readonly of: "total"; readonly board: string }
   | { readonly id: string; readonly of: "option"; readonly number: number };
 
-/** Pip's box's part. */
+/** The part of the row of options. */
 export const BOX = "box";
 
 /** A card's part: `box-5`, a second card of 5 `box-5-2`. */
 export const cardPart = (number: number, copy: number): string =>
   copy === 1 ? `box-${number}` : `box-${number}-${copy}`;
 
-/** The parts of the cards of Pip's box in the order it shows them; none where the scene has none. */
+/** The parts of the cards among the options in the order it shows them; none where the scene has none. */
 export function cardParts(scene: Pick<Scene, "box">): string[] {
   const seen = new Map<number, number>();
   return (scene.box ?? []).map((number) => {
@@ -49,7 +49,7 @@ export function cardParts(scene: Pick<Scene, "box">): string[] {
   });
 }
 
-/** What a lesson's step hides of Pip's box: the box whole, or which of its cards by their parts. */
+/** What a lesson's step hides of the row of options: the box whole, or which of its cards by their parts. */
 export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]): HiddenSection =>
   hiddenSection(BOX, cardParts(scene), hidden);
 
@@ -91,8 +91,8 @@ function targetParts(
 
 /**
  * Every part of the scene, in its order: the bricks from the bottom row up, each row from the left;
- * or the circles, then the lines in the shape's order and their tags; then, where it has one, Pip's
- * box and its cards in the order it shows them. A target's are its boards' and its options'. The
+ * or the circles, then the lines in the shape's order and their tags; then, where it has one, the row of
+ * options and its cards in the order it shows them. A target's are its boards' and its options'. The
  * box, a card or an option that the step's hidden parts name is left out; any other name hides
  * nothing.
  */

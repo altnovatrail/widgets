@@ -1,5 +1,5 @@
 {
-  "description": "The task who-has-what-flowers-sofi: Sofi, Milo and Dina plant a rose, a tulip and a sunflower, one each; Dina plants no rose and no sunflower, Sofi plants no rose. The goal asks Sofi's flower: the sunflower, its part of Pip's box the key, the box the task's options in their order with \"It cannot be told\" and \"Nothing\". The derivation gives Dina the tulip, then Sofi the sunflower, as the task's solution does. A tap on the rose meets nothing, on the sunflower the goal, and \"Nothing\" never.",
+  "description": "The task who-has-what-flowers-sofi: Sofi, Milo and Dina plant a rose, a tulip and a sunflower, one each; Dina plants no rose and no sunflower, Sofi plants no rose. The goal asks Sofi's flower: the sunflower, its part of the row of options the key, the box the task's options in their order with \"It cannot be told\" and \"Nothing\". The derivation gives Dina the tulip, then Sofi the sunflower, as the task's solution does. A tap on the rose meets nothing, on the sunflower the goal, and \"Nothing\" never.",
   "scene": {
     "who": [
       {

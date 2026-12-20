@@ -1,5 +1,5 @@
 // What the solver's showings of logic lay, read off the scene's goal with no search of moves and
-// worked out with no DOM. The answer: the item of Pip's box that answers framed, and the match as
+// worked out with no DOM. The answer: the item among the options that answers framed, and the match as
 // far as the clues decide it — a tick in the cell of each pair, a cross in each cell a name has
 // lost, each pair in its slot —; where the clues cannot tell, the option framed, the first match of
 // the witness laid faded and each pair of the second ringed where it differs. A step of the
@@ -36,7 +36,7 @@ export interface Marked {
 }
 
 /**
- * What a showing lays: the pairs marked, each cell at most once; the items of Pip's box framed;
+ * What a showing lays: the pairs marked, each cell at most once; the items among the options framed;
  * the pairs ringed, where another match differs; and, of a step, what the panel says of it.
  */
 export interface Showing {

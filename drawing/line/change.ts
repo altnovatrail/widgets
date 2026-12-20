@@ -1,7 +1,7 @@
 // What a touch means on a queue that changes, as moves of the operation change: a tap on a name of
 // the queue chooses it, and a tap then on the place just in front of it is the name passing there;
 // while a name is chosen, the button of leaving makes it leave; a tap on the first empty place
-// behind the queue chooses that place, and a tap then on a thing of Pip's box is the thing joining.
+// behind the queue chooses that place, and a tap then on a thing among the options is the thing joining.
 // The rules judge each move: a tap in front of the first, or a joining thing with no name, is made
 // and refused with their code. Nothing here names the DOM.
 import type { Move } from "../../kinds/line/kind.js";
@@ -52,7 +52,7 @@ export function changeOnPlace(shown: Picture, place: number, picked: number | un
 }
 
 /**
- * What a tap on a thing of Pip's box does on a queue that changes: with the place a name joins on
+ * What a tap on a thing among the options does on a queue that changes: with the place a name joins on
  * chosen, the thing joining; else, the name chosen let go, the choice of the thing where the scene
  * plays choices, word to tap that place first where the queue has room for one more, or the thing
  * joining where it has none, which the rules refuse and the bar says why.

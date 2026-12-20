@@ -1,5 +1,5 @@
 // The handles of cycle beside the shell's, all of the class solve: the taps of the panel — a clock
-// of a dial that turns hopped by whole hours, Pip's peg of a wheel, a page or a strip hopped by
+// of a dial that turns hopped by whole hours, the peg of a wheel, a page or a strip hopped by
 // whole days, a clock or a day chosen — as the learner makes them, a hop of any count but 0 as a
 // fork's option makes it; and the solver's showings, the way the goal counts and the answer, both
 // read off the scene with no search. One handle a move serves every mode, its forms by `oneOf`: a

@@ -3,7 +3,7 @@
 // fill and suppose play every scene vector as the rules do; show_step and show_answer give the
 // panel what they read off the scene, or are refused; a hint is a highlight of a part the panel
 // lays; on a task's scene in child mode the shell's handles pass while the kind's, of the class
-// solve, are refused; and an item of Pip's box a lesson's step hides is refused.
+// solve, are refused; and an item among the options a lesson's step hides is refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import type { Move, Scene, State } from "../../kinds/logic/kind.ts";
@@ -249,7 +249,7 @@ describe("the handles of logic through the shell", () => {
     });
   });
 
-  test("refuse a choice or a fill of an item of Pip's box that the lesson's step hides", async () => {
+  test("refuse a choice or a fill of an item among the options that the lesson's step hides", async () => {
     const step = async (name: string, hidden: readonly string[]) =>
       opened({
         mode: "child",

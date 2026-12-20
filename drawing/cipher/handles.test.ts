@@ -193,7 +193,7 @@ describe("the handles of cipher through the shell", () => {
     }
   });
 
-  test("on a step that hides a thing of Pip's box, or the box, refuse choosing it and play a supposition", async () => {
+  test("on a step that hides a thing among the options, or the box, refuse choosing it and play a supposition", async () => {
     const step = (hidden: readonly string[]) =>
       opened({
         mode: "child",

@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson who-has-what and its stage Шкатулка, by spec's brief: Nia, Otto and Suri have a cat, a frog and a hen; Otto has the frog, Nia no hen. The goal asks who has the hen, Suri, Pip's box the three names. A tap on Nia or Otto meets nothing, on Suri the goal; the scene plays no fill.",
+  "description": "The riddle of the lesson who-has-what and its stage Шкатулка, by spec's brief: Nia, Otto and Suri have a cat, a frog and a hen; Otto has the frog, Nia no hen. The goal asks who has the hen, Suri, the row of options the three names. A tap on Nia or Otto meets nothing, on Suri the goal; the scene plays no fill.",
   "scene": {
     "who": [
       {

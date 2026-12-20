@@ -2,7 +2,7 @@
 // card of the box fits, then the cards —; a tap on a place that chooses it and lets it go, a card
 // that fills the place chosen or says what it takes, a card chosen with no place; a touch that
 // starts and ends on the same target; the cursor's steps; and what the panel says after a tap. A
-// turned box or a card a lesson's step hides is no target, nor any card of Pip's box hidden whole.
+// turned box or a card a lesson's step hides is no target, nor any card of the row of options hidden whole.
 import { describe, expect, test } from "vitest";
 import { expr } from "../../kinds/expr/index.ts";
 import type { Scene } from "../../kinds/expr/kind.ts";
@@ -69,7 +69,7 @@ describe("the targets", () => {
     expect(targets(k, layout(k, 298, ["box-take-3"])).map((t) => t.id)).not.toContain("box-take-3");
   });
 
-  test("are none where the step hides Pip's box: a tap at a card's place does nothing", () => {
+  test("are none where the step hides the row of options: a tap at a card's place does nothing", () => {
     const k = read(key.scene);
     const at = centre(target(k, "box-15").box);
     const hidden = layout(k, 298, ["box"]);
@@ -133,7 +133,7 @@ describe("a tap", () => {
 describe("what the panel says after a tap", () => {
   test("names the place chosen, what a place takes, a refusal, or nothing", () => {
     expect(tapSaid({ place: "tile-2", said: "picked" }, "Tile 2: empty", true, "en")).toBe(
-      "Tile 2: empty: tap a card of Pip's box to put it there.",
+      "Tile 2: empty: tap a card among the options to put it there.",
     );
     expect(tapSaid({ place: "tile-2", said: "number" }, "", true, "en")).toBe(
       "A tile takes a number: tap a number card.",

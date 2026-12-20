@@ -76,7 +76,7 @@ describe("the views of a building", () => {
   });
 
   test("names the tower that makes each column, the nearest of the tallest, and the others", () => {
-    // From the front, the tower at the back left hides behind the tall one, as Pip cannot see it.
+    // From the front, the tower at the back left hides behind the tall one, as Tom cannot see it.
     expect(makersOf(rows, "front")).toEqual({
       columns: ["front-1", "back-2", "front-3"],
       others: ["back-1"],
@@ -181,7 +181,7 @@ describe("the rules", () => {
       state = played.state;
     }
     expect(solids.meets(fromBehind, state)).toBe(true);
-    // The same squares on the grid from the front, Pip's own picture, meet nothing.
+    // The same squares on the grid from the front, the picture from the front, meet nothing.
     const front = { ...state, painted: { front: state.painted.behind ?? [], behind: [] } };
     expect(solids.meets(fromBehind, front)).toBe(false);
   });
@@ -819,7 +819,7 @@ describe("the wall", () => {
 });
 
 // The fork of the lesson of cubes and dice: a die with 6 on top, 4 in front and 5 on the right, its
-// bottom flat with "?", and Pip's box of 2, 3 and 5 for the circle after it.
+// bottom flat with "?", and the row of options of 2, 3 and 5 for the circle after it.
 const dieFork = {
   dice: [{ id: "die", top: 6, front: 4, right: 5 }],
   faces: [{ id: "bottom", of: "die", face: "bottom", label: "bottom" }],

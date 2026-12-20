@@ -115,7 +115,7 @@ export function lineSchema(registry: Registry): Schema {
       },
       line: {
         description:
-          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with Pip's box of things to put on them; and how it looks — the counters shown, the unit, the posts' picture and their rails —, which no rule reads.",
+          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with the row of options of things to put on them; and how it looks — the counters shown, the unit, the posts' picture and their rails —, which no rule reads.",
         type: "object",
         properties: {
           places: {
@@ -235,7 +235,7 @@ export function lineSchema(registry: Registry): Schema {
             },
           },
           {
-            description: `The option "It cannot be told" in Pip's box where the line's things name it.`,
+            description: `The option "It cannot be told" in the row of options where the line's things name it.`,
             not: {
               properties: {
                 things: {
@@ -257,7 +257,7 @@ export function lineSchema(registry: Registry): Schema {
             },
           },
           {
-            description: `The option "It cannot be told" in Pip's box only where the line's things name it.`,
+            description: `The option "It cannot be told" in the row of options only where the line's things name it.`,
             not: {
               properties: {
                 box: {
@@ -294,11 +294,12 @@ export function lineSchema(registry: Registry): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of Pip's box; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of the row of options; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
         oneOf: [
           searchKeySchema,
           {
-            description: "The part of Pip's box that holds the thing asked, the one ID of the key.",
+            description:
+              "The part of the row of options that holds the thing asked, the one ID of the key.",
             type: "array",
             items: {
               description: 'A part of the box, "box-<id>".',

@@ -828,7 +828,7 @@ describe("a scene seen flat", () => {
     expect(valid({ ...painted, view: undefined })).toBe(true);
   });
 
-  test("lays Pip's way beside no choice and no step, whose taps on a cell would be its step too", () => {
+  test("lays the finger's way beside no choice and no step, whose taps on a cell would be its step too", () => {
     const valid = new Ajv2020({ strict: true, strictTypes: false })
       .addSchema(cellsSchema(registry))
       .compile({ $ref: schemaId(registry.version) });
@@ -839,7 +839,7 @@ describe("a scene seen flat", () => {
     for (const [other, why] of [
       ["choose", "a tap on a cell would choose its thing and step the path there"],
       ["step", "a tap on a cell would step both the piece and the path there"],
-      ["strip", "Pip's finger would stand for both the strip's walk and the path"],
+      ["strip", "the finger would stand for both the strip's walk and the path"],
       ["fill", "a tap on a cell would fill it and step the path there"],
     ] as const) {
       const params = {

@@ -1,5 +1,5 @@
 // The handles of balance beside the shell's, all of the class solve: the taps of the panel — an
-// option or a number of Pip's box chosen, a thing put on the row of the chain, a number written in
+// option or a number among the options chosen, a thing put on the row of the chain, a number written in
 // a shape — as the learner makes them, and the moves a lesson's fork makes by its options — a thing
 // supposed, a shape taken off both sides of a row, a shape or a number supposed off one side —; and
 // the solver's showings read off the scene: what the balances tell, the shapes' numbers and the
@@ -29,7 +29,7 @@ const rowHidden = (hand: Hand<Scene, State, Move, Showings>): boolean =>
   !hand.parts.includes(placePart(1));
 
 /**
- * Whether a move names an option or a number of Pip's box the lesson's step hides, which is none of
+ * Whether a move names an option or a number among the options the lesson's step hides, which is none of
  * the widget's parts while it stands: one of the scene the panel laid no part of. Before the panel
  * lays its parts the rules alone judge the call.
  */

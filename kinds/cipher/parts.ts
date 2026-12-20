@@ -1,10 +1,10 @@
 // The parts of a scene of cipher, each with its ID, which the widget's parts carry and a handle, a
 // mark of the pen and a lesson's step name: the key and its lines; the note, its codes and each
-// sign of a code; the slot under each code; the word, its letters and the slot under each; Pip's
-// box and its things. They follow the scene alone, never the layout, so a part keeps its ID on an
+// sign of a code; the slot under each code; the word, its letters and the slot under each; the row of
+// options and its things. They follow the scene alone, never the layout, so a part keeps its ID on an
 // iPad and on a phone.
 //
-// A lesson's step may hide Pip's box, "box", with its things, or a thing by its own name, so that
+// A lesson's step may hide the row of options, "box", with its things, or a thing by its own name, so that
 // the things come on one scene from a later step with every other part where it stood: a hidden
 // thing keeps its room, and the box goes whole, its own part with it, where every thing is hidden.
 // No other part hides.
@@ -22,7 +22,7 @@ export type Part =
   | { readonly id: string; readonly of: "write"; readonly letter: number }
   | { readonly id: string; readonly of: "thing"; readonly thing: string };
 
-/** The key's part, the note's, the word's and Pip's box's. */
+/** The key's part, the note's, the word's and that of the row of options. */
 export const KEY = "key";
 export const NOTE = "note";
 export const WORD = "word";
@@ -34,7 +34,7 @@ export const readPart = (index: number): string => `read-${index + 1}`;
 /** The slot under a letter, from 1. */
 export const writePart = (index: number): string => `write-${index + 1}`;
 
-/** What a lesson's step hides of Pip's box: the box whole, or which of its things by their parts. */
+/** What a lesson's step hides of the row of options: the box whole, or which of its things by their parts. */
 export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]) =>
   hiddenSection(
     BOX,
@@ -45,8 +45,8 @@ export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]) 
 /**
  * Every part of the scene, in its order: the key and its lines; the note, each code followed by
  * its signs, then the slots under the codes where the scene lays them; the word, its letters, then
- * the slots under them; Pip's box and its things in the order it shows them. Each counts from 1.
- * Pip's box or a thing the step's hidden parts name is left out, the box where every thing is
+ * the slots under them; the row of options and its things in the order it shows them. Each counts from 1.
+ * The row of options or a thing the step's hidden parts name is left out, the box where every thing is
  * hidden too; any other name hides nothing.
  */
 export function parts(

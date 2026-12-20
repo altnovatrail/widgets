@@ -4,11 +4,11 @@
 // it. Where the scene steps a piece and plays no choose, a tap on a cell is the piece's step there,
 // and the rules say why where it cannot go. A tap on the row of an option chooses the option, and
 // on the one chosen lets it go. On a strip to fill, a tap on an arrow the learner writes chooses
-// that arrow, and on the one chosen lets it go; a tap on an arrow of Pip's box then puts that arrow
+// that arrow, and on the one chosen lets it go; a tap on an arrow among the options then puts that arrow
 // there, the move fill, and with no arrow chosen plays nothing and says what to tap first. A tap on
 // ▶ does the next arrow, and where it has none the rules say why. On a square to fill a tap on a
 // cell the sheet leaves empty chooses it, and on the one chosen lets it go; a tap on a thing of
-// Pip's box then puts that thing there, the move fill, and with no cell chosen plays nothing and
+// the row of options then puts that thing there, the move fill, and with no cell chosen plays nothing and
 // says what to tap first. On a board of pieces a tap on a piece chooses it, on the one chosen
 // turns it, and a tap on a cell lays it there or lifts the figure that covers the cell, as
 // flatPieces.ts reads them. Where the scene allows a cut, a tap near a side between two cells cuts
@@ -41,9 +41,9 @@ import type { TapSaid } from "./text.js";
 
 /**
  * What a tap lands on, by its part: a side a cut may part, by its name, a cell that holds a thing,
- * a cell the piece may step to, a cell of a square to fill, by its name, a thing of Pip's box, by
+ * a cell the piece may step to, a cell of a square to fill, by its name, a thing among the options, by
  * its ID, an arrow of the strip the learner writes, by its item's place from
- * 1, ▶, an arrow of Pip's box, the row of an option, by the option's ID, a cell of a board that
+ * 1, ▶, an arrow among the options, the row of an option, by the option's ID, a cell of a board that
  * pieces are laid on, by its index, a piece, by its place among the pieces, or a part whose move
  * the target holds — ⟳ and the mirror of the card, a line the paper folds along, a cell of the
  * paper.
@@ -70,10 +70,10 @@ export type Target = { readonly id: string; readonly box: Box } & (
  * thing, in reading order, where the scene plays choose, or, where it steps a piece and plays no
  * choose, every cell but a hole, as where pieces are laid on it, or each cell of the paper while it
  * is folded; where it fills a square and steps no piece, each cell the sheet leaves empty; the
- * mirror and ⟳ of the card; the things of Pip's box; then, where it plays a strip, the arrows the learner
- * writes, ▶, and the arrows of Pip's box, ▶ never on a strip only shown; then the rows of the
+ * mirror and ⟳ of the card; the things among the options; then, where it plays a strip, the arrows the learner
+ * writes, ▶, and the arrows among the options, ▶ never on a strip only shown; then the rows of the
  * options, the copies of their cuts or their pictures, where the options take a tap; then the pieces, each by its slot and its
- * letter. With no state the paper takes no tap. A thing of Pip's box, an option or a piece a
+ * letter. With no state the paper takes no tap. A thing of the row of options, an option or a piece a
  * lesson's step hides takes none.
  */
 export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Target[] {
@@ -93,7 +93,7 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
           const step = cellName(sheet, at);
           return sheet.holes.has(at) ? [] : [{ id: step, box, step }];
         });
-  // A cell's tap is the next step of Pip's way, which the kind allows beside no choice or step.
+  // A cell's tap is the next step of the finger's way, which the kind allows beside no choice or step.
   const walked =
     pathOptionsOf(scene) === undefined
       ? []
@@ -193,7 +193,7 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
 /**
  * Whether the rules or the panel may refuse a tap on the scene, so that the panel keeps a line of
  * words under it whose room stays while nothing is said: a board that pieces are laid on, a walker
- * a tap steps, Pip's way, or a strip — one only shown too, which keeps the room of the strip ▶ plays, so that
+ * a tap steps, the finger's way, or a strip — one only shown too, which keeps the room of the strip ▶ plays, so that
  * a lesson's step that shows it in place of playing it moves nothing.
  */
 export const refusesTap = (scene: Scene, l: FlatLayout): boolean =>

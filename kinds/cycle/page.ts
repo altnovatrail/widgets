@@ -3,7 +3,7 @@
 // scene gives it, the 1st under the day the scene names. A strip lays a few dates in a row, from
 // its first to its last, and knows no day of the week. On either a date may carry a mark, a
 // picture or a colour; lie under a blot; or be the one drawn as a "?"; a page hides the names of
-// some of its columns behind a "?" too; and Pip's peg stands on a date. The reading finds no
+// some of its columns behind a "?" too; and the peg stands on a date. The reading finds no
 // answer: what a goal asks is the kind's.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";

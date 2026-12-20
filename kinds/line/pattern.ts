@@ -273,7 +273,7 @@ export const pattern: Goal<PatternOptions> = {
   name: "pattern",
   schema: {
     description:
-      'The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice, or, where "turns" is true, two things by turns; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", its part of Pip\'s box the key; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row; "places", how many places a ring holds, where the part continued round it puts the count given of the thing named.',
+      'The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice, or, where "turns" is true, two things by turns; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", its part of the row of options the key; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row; "places", how many places a ring holds, where the part continued round it puts the count given of the thing named.',
     type: "object",
     properties: {
       ask: {
@@ -404,7 +404,10 @@ export const pattern: Goal<PatternOptions> = {
     const inBox = line.box.filter((id) => holdsWhat(line, pattern, id, wanted));
     const [thing] = inBox;
     if (inBox.length !== 1 || thing === undefined) {
-      errors.push({ path, message: 'Pip\'s box, holding the one thing the rule puts on the "?"' });
+      errors.push({
+        path,
+        message: 'the row of options, holding the one thing the rule puts on the "?"',
+      });
       return undefined;
     }
     return { ...options, at, thing };

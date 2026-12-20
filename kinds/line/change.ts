@@ -1,5 +1,5 @@
 // The operation change: a learner plays a queue's changes on the sheet — one leaves, one joins at
-// the end from Pip's box, one passes the name just in front —, as story.ts sets them out. The state
+// the end from the row of options, one passes the name just in front —, as story.ts sets them out. The state
 // keeps the queue it makes, its names front first, so two orders of moves that make one queue are
 // one state, as a step of a lesson that expects a queue compares it.
 import type { Json, Played, SceneError } from "../../cores/kind.js";
@@ -48,7 +48,7 @@ export const change: Operation<Run> = {
   name: "change",
   schema: {
     options: noOptions(
-      'Change the queue the line lays — a name leaves, joins at the end from Pip\'s box, or passes the one just in front —, a queue of names given on places with no "?"; no parameters.',
+      'Change the queue the line lays — a name leaves, joins at the end from the row of options, or passes the one just in front —, a queue of names given on places with no "?"; no parameters.',
     ),
     move: {
       description: "Change the queue.",

@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson on the days of the week, one scene for its four steps: today is Saturday and Pip's kite party is 10 days after today. The peg hops a day or a week and no day is chosen, so a day is never chosen, its move refused, and step 4's state is ten hops on, which one tap of «+7» and three of «+1» reach and ten taps of «+1» reach alike. Nine hops and eleven meet nothing, nor does a hop back, nor three hops, which stand on Tuesday a week early. The key is Tuesday.",
+  "description": "The key of the lesson on the days of the week, one scene for its four steps: today is Saturday and Tom's kite party is 10 days after today. The peg hops a day or a week and no day is chosen, so a day is never chosen, its move refused, and step 4's state is ten hops on, which one tap of «+7» and three of «+1» reach and ten taps of «+1» reach alike. Nine hops and eleven meet nothing, nor does a hop back, nor three hops, which stand on Tuesday a week early. The key is Tuesday.",
   "scene": {
     "wheel": {
       "days": [

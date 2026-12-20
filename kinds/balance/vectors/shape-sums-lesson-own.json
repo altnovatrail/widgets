@@ -1,5 +1,5 @@
 {
-  "description": "The task shape-sums-triangle-then-star of Сам with Pip's box: row 1, a blue triangle + 6 = 10; row 2, the triangle + a green star = 13; the \"?\" the star; the box 3, 4, 7, 9 and 13, the answer and the task's traps. The key is 9, the module's, its witness the triangle 4 by row 1, then the star 9 by row 2. The child writes 4 in the triangle and 9 in the star, nothing of it checked; a tap on 4, the triangle's number, meets nothing, and on 9 meets the goal.",
+  "description": "The task shape-sums-triangle-then-star of Сам with the row of options: row 1, a blue triangle + 6 = 10; row 2, the triangle + a green star = 13; the \"?\" the star; the box 3, 4, 7, 9 and 13, the answer and the task's traps. The key is 9, the module's, its witness the triangle 4 by row 1, then the star 9 by row 2. The child writes 4 in the triangle and 9 in the star, nothing of it checked; a tap on 4, the triangle's number, meets nothing, and on 9 meets the goal.",
   "scene": {
     "things": {
       "triangle": {

@@ -1,7 +1,7 @@
 // What a state shows on the panel of dots, worked out with no DOM and moving no part of the
 // drawing: the pieces shaded, each its shape filled under the lines; the line of copies kept, with
 // the height the panel then asks, and the layout grown to it; what the bands checked lay; and
-// every part with what it shows — a piece shaded, the number of Pip's box chosen, how many copies
+// every part with what it shows — a piece shaded, the number among the options chosen, how many copies
 // are kept, a band checked and its sides' steps, an empty place and the stick laid there —; on a
 // lattice of sticks, a stick on each place laid, the others dashed, and the tally's numbers; on a
 // text, a stick on each place that holds one, the stick the learner lifted and the empty places of

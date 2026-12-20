@@ -1,5 +1,5 @@
 // The parts of a scene of solids as the kind gives them from the scene alone: each named by what it
-// is, a tower and a cube only where a face of it is in sight from the front; Pip's box and its things
+// is, a tower and a cube only where a face of it is in sight from the front; the row of options and its things
 // left out where a lesson's step hides them, and nothing else hidden, whatever it names.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
@@ -77,7 +77,7 @@ describe("the parts of the kind", () => {
     expect([...dice.values()]).toEqual(expect.arrayContaining(["die", "die-face", "flat"]));
   });
 
-  test("leave out Pip's box, or a thing of it, that a step hides, and hide nothing else", () => {
+  test("leave out the row of options, or a thing of it, that a step hides, and hide nothing else", () => {
     const key = named("solids-lesson-key");
     const all = ids(key);
     const without = (...gone: string[]) => all.filter((id) => !gone.includes(id));

@@ -1,10 +1,10 @@
 // The handles of solids beside the shell's, all of the class solve: the taps of the panel — a
-// square of a grid painted or emptied, a thing of Pip's box chosen, a card's number written on a
+// square of a grid painted or emptied, a thing among the options chosen, a card's number written on a
 // square of the plan, a cube put on a tower of a wall — as the learner makes them; the eye put at
 // a side and dots supposed on a flat face, which a lesson's fork plays by its options and no tap
 // makes; and the solver's showings read off the scene: the answer, what makes a view, the cubes
 // hidden and every cube counted. The kind has no handle of the class show of its own: the shell's
-// highlight shows a part. A tap's handle that names a thing of Pip's box a lesson's step hides, or
+// highlight shows a part. A tap's handle that names a thing among the options a lesson's step hides, or
 // writes the number of a card it hides, is refused, as no tap reaches it.
 
 import type { Move, Scene, State } from "../../kinds/solids/kind.js";
@@ -33,7 +33,7 @@ const showing = (
   sceneHandle(spec(name), (scene, args, state) => of(scene, args, state.eye ?? "front"));
 
 /**
- * Whether a thing of Pip's box, by its ID, is one the lesson's step hides, which is none of the
+ * Whether a thing among the options, by its ID, is one the lesson's step hides, which is none of the
  * widget's parts while it stands: a thing of the scene's box the panel laid no part of. Before the
  * panel lays its parts, and for anything else, the rules alone judge the call.
  */
@@ -46,7 +46,7 @@ function hiddenThing(hand: Hand<Scene, State, Move, Showings>, thing: string): b
 }
 
 /**
- * A move of the panel's taps on Pip's box as its handle plays it, refused as `bad-arguments` where
+ * A move of the panel's taps on the row of options as its handle plays it, refused as `bad-arguments` where
  * it names a thing the lesson's step hides.
  */
 const tapHandle = (

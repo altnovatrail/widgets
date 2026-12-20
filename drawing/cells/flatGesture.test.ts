@@ -1,6 +1,6 @@
 // What a touch and the keys mean on the flat panel of cells: the targets in the order they lie, a
 // finger's size on every scene vector seen flat; a tap that chooses a cell, chooses an arrow of the
-// strip and puts an arrow of Pip's box on it, does the strip's next arrow, steps the piece to a
+// strip and puts an arrow among the options on it, does the strip's next arrow, steps the piece to a
 // cell and chooses an option's row; the taps of the lesson's key, step 4, played by the kind's
 // rules to the brief's state; what takes no tap; the marks; and what the panel says of a tap.
 import { describe, expect, test } from "vitest";
@@ -232,7 +232,7 @@ describe("the targets of the flat panel", () => {
     expect(ids(gaps, flatLayout(gaps, PANEL))).toEqual(["A2", "B1"]);
   });
 
-  test("are the arrows the learner writes, ▶ and the arrows of Pip's box on a strip to fill, and no cell", () => {
+  test("are the arrows the learner writes, ▶ and the arrows among the options on a strip to fill, and no cell", () => {
     const scene = named("positions-key");
     expect(ids(scene, flatLayout(scene, PANEL))).toEqual([
       "arrow-1",
@@ -357,7 +357,7 @@ describe("a tap on the flat panel", () => {
     expect(tapAt(scene, l, "arrow-2", 1)).toEqual({ arrow: 2, said: "picked" });
   });
 
-  test("puts an arrow of Pip's box on the arrow chosen, and with none chosen says what to tap first", () => {
+  test("puts an arrow among the options on the arrow chosen, and with none chosen says what to tap first", () => {
     const scene = named("positions-key");
     const l = flatLayout(scene, PANEL);
     expect(tapAt(scene, l, "box-down", 1)).toEqual({
@@ -399,14 +399,14 @@ describe("a tap on the flat panel", () => {
     expect(hit(riddle, l, { x: row.box.x + 4, y: row.box.y - 1 })).toBeUndefined();
   });
 
-  test("takes nothing on a cell where the scene plays no choose, on the figure or on Pip's box between its arrows", () => {
+  test("takes nothing on a cell where the scene plays no choose, on the figure or on the row of options between its arrows", () => {
     const scene = named("positions-key");
     const l = flatLayout(scene, PANEL);
     for (const id of ["A1", "thing-football"])
       expect(tapAt(scene, l, id, null), id).toBeUndefined();
     const box = l.strip?.box;
     if (box === undefined || box === null) throw new Error("the key's strip has a box");
-    expect(hit(scene, l, { x: box.caption.x - 4, y: box.caption.y })).toBeUndefined();
+    expect(hit(scene, l, { x: box.box.x - 4, y: box.box.y + box.box.height / 2 })).toBeUndefined();
   });
 
   test("plays step 4 of the lesson's key by taps to the brief's state, at a phone's panel and at the test host's width", () => {
@@ -475,10 +475,10 @@ describe("the marks of the flat panel", () => {
 describe("what the flat panel says of a tap", () => {
   test("names the arrow chosen and how to fill it, and what to tap first, in English and Russian", () => {
     expect(flatTapSaid({ said: "picked" }, "arrow 1", undefined, "en")).toBe(
-      "arrow 1: tap an arrow of Pip's box to put it there.",
+      "arrow 1: tap an arrow among the options to put it there.",
     );
     expect(flatTapSaid({ said: "picked" }, "стрелка 1", undefined, "ru")).toBe(
-      "стрелка 1: коснитесь стрелки в коробке Пипа, чтобы поставить её сюда.",
+      "стрелка 1: коснитесь стрелки среди вариантов, чтобы поставить её сюда.",
     );
     expect(flatTapSaid({ said: "first" }, "", undefined, "en")).toBe(
       "Tap an empty arrow of the strip first.",

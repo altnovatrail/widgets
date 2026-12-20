@@ -1,7 +1,7 @@
 // What the solver's showings of expr lay, read off the chain with no search, worked out with no
 // DOM: the run, the number of every tile the scene leaves empty; the machine turned round, the
 // opposite of each box; and the answer, the number of the tile asked or the operation of the box
-// asked, with its card of Pip's box while a tap on it answers. A showing is the scene's, so it
+// asked, with its card of the row of options while a tap on it answers. A showing is the scene's, so it
 // shows on a chain past the kind's limits; it covers what the learner put on a place, so the panel
 // lets it go once it lays another version. The turned machine is written in the turned boxes the
 // panel lays, and laid whole in the row's room, kept under every chain, where it lays none: where
@@ -151,7 +151,7 @@ export function laidTurned(
 }
 
 /**
- * The marks a showing lays: the answer's card of Pip's box, where the goal asks that tile or box,
+ * The marks a showing lays: the answer's card of the row of options, where the goal asks that tile or box,
  * while a tap on the card gives the answer or the answer stands. With no place chosen the tap is the
  * choice of the card, which a wrong card on the place asked outweighs; with a place chosen it puts
  * the card there, the answer only on the place asked. So it takes the cards on places and the place

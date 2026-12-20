@@ -90,7 +90,7 @@ export function answerOf(scene: Scene, errors: SceneError[]): Answer | undefined
     if (scene.box.includes(UNTOLD)) return { untold: told.solutions };
     errors.push({
       path: "/box",
-      message: `Pip's box, holding "${UNTOLD}", the answer where two matches that fit the clues answer apart`,
+      message: `the row of options, holding "${UNTOLD}", the answer where two matches that fit the clues answer apart`,
     });
     return undefined;
   }
@@ -100,7 +100,7 @@ export function answerOf(scene: Scene, errors: SceneError[]): Answer | undefined
       ? (scene.who[told.value] as { id: string }).id
       : (scene.what[told.value] as { id: string }).id;
   if (!scene.box.includes(member)) {
-    errors.push({ path: "/box", message: "Pip's box, holding the answer the clues give" });
+    errors.push({ path: "/box", message: "the row of options, holding the answer the clues give" });
     return undefined;
   }
   return { told: member, steps: told.steps };

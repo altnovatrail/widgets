@@ -1,7 +1,7 @@
 /* The panel of tree: the choices, each group's label in the ink over its things, a friend's name
    under its picture; a hairline; the tree — the root's dot, open until it is grown, each node's
    thing in its cell, the branches in a hairline, a leaf joined faded with its "=", the tick cells
-   white with a hairline edge —; of coins, the shelf, the goods' tags, the holders' labels and Pip's
+   white with a hairline edge —; of coins, the shelf, the goods' tags, the holders' labels and the
    tray with its slots; the options as pills, the one chosen ringed; the solver's showings in
    green; the marks over them — a lesson's parts and its next tap, the tutor's highlights and the
    keys' cursor —; over a scene of coins the learner moves on, the undo and reset; and the skeleton
@@ -136,7 +136,7 @@ body {
   stroke-width: 3px;
 }
 /* The mode of coins: the shelf's plank, a good's tag white with a hairline edge and its price in
-   the ink; a holder's label; Pip's tray, its frame and its slots' dashed rings. A holder's frame
+   the ink; a holder's label; the tray, its frame and its slots' dashed rings. A holder's frame
    takes the shared look of holders. */
 .shelf {
   fill: var(--hair);

@@ -102,13 +102,13 @@
     },
     {
       "name": "choose",
-      "description": "Choose a word or a strip of Pip's box, as the learner would by a tap on it: the thing chosen before is let go, and the same thing again lets it go. The thing chosen is the answer the learner gives. Refused on a thing the box lacks, on a scene with no box, and on a box that takes no tap. The learner can undo it.",
+      "description": "Choose a word or a strip among the options, as the learner would by a tap on it: the thing chosen before is let go, and the same thing again lets it go. The thing chosen is the answer the learner gives. Refused on a thing the box lacks, on a scene with no box, and on a box that takes no tap. The learner can undo it.",
       "inputSchema": {
         "description": "The thing to choose.",
         "type": "object",
         "properties": {
           "thing": {
-            "description": "A word or a strip of Pip's box by its ID: its part is \"box-<id>\".",
+            "description": "A word or a strip among the options by its ID: its part is \"box-<id>\".",
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "maxLength": 12
@@ -121,13 +121,13 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose a word of Pip's box under the note, as a lesson's fork does by its option: under each code the code of the word's letter in its place is laid faded, and the first code it does not fit is ringed in red, a smudged sign fitting any, or the whole note where the word is longer; a word that reads the note rings nothing. It fills nothing and chooses nothing; the next move of any kind takes it away. Refused on a thing the box lacks, on a strip, and on a scene with no note. The learner can undo it.",
+      "description": "Suppose a word among the options under the note, as a lesson's fork does by its option: under each code the code of the word's letter in its place is laid faded, and the first code it does not fit is ringed in red, a smudged sign fitting any, or the whole note where the word is longer; a word that reads the note rings nothing. It fills nothing and chooses nothing; the next move of any kind takes it away. Refused on a thing the box lacks, on a strip, and on a scene with no note. The learner can undo it.",
       "inputSchema": {
         "description": "The word supposed.",
         "type": "object",
         "properties": {
           "thing": {
-            "description": "A word of Pip's box by its ID: its part is \"box-<id>\".",
+            "description": "A word of the row of options by its ID: its part is \"box-<id>\".",
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "maxLength": 12
@@ -157,7 +157,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer, read off the scene by the solver as the goal reads it: under each code of the note the letter or digit of its line, under each letter of the word its line's code, each faded in the solver's green where one line is it; the word or strip of Pip's box the goal answers framed; and, where the goal counts signs, the count said on the word. It covers what the learner put in a slot, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a scene with neither a note nor a word, and where the solver settles nothing to show.",
+      "description": "Show the answer, read off the scene by the solver as the goal reads it: under each code of the note the letter or digit of its line, under each letter of the word its line's code, each faded in the solver's green where one line is it; the word or strip of the row of options the goal answers framed; and, where the goal counts signs, the count said on the word. It covers what the learner put in a slot, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a scene with neither a note nor a word, and where the solver settles nothing to show.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

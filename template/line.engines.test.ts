@@ -410,7 +410,7 @@ describe.each(engines())("the handles and the lessons of line in %s", (engine) =
         { outcome: "done", version: 0 },
         { outcome: "refused", version: 0, reason: "not-allowed" },
       ]);
-      // Places 7 to 9 one group, and Pip's box, each outlined.
+      // Places 7 to 9 one group, and the row of options, each outlined.
       expect(await drawn("path.mark-outline.highlight")).toBe(2);
       for (const [i, handle] of ["show_period", "show_answer"].entries()) {
         const [answer] = await reply({ version: 0, batch: 2 + i }, [{ handle }]);

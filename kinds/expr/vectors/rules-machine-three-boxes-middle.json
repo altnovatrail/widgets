@@ -1,5 +1,5 @@
 {
-  "description": "The task rules-machine-three-boxes-middle, \"A number runs through the three boxes. Which number belongs in the tile with the question mark?\" Its answer slot's key and traps laid as Pip's box: a trap chosen, then the key, which meets the goal; the key put on the tile asked meets it too. The key is the tile's number, read off the chain with no search, its witness every tile and every box.",
+  "description": "The task rules-machine-three-boxes-middle, \"A number runs through the three boxes. Which number belongs in the tile with the question mark?\" Its answer slot's key and traps laid as the row of options: a trap chosen, then the key, which meets the goal; the key put on the tile asked meets it too. The key is the tile's number, read off the chain with no search, its witness every tile and every box.",
   "scene": {
     "chain": {
       "ops": ["+4", "+7", "-6"],

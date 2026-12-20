@@ -1,6 +1,6 @@
 // A square to fill on the flat panel of cells in Chromium, WebKit and Firefox, opened by the test
 // host as the platform's host opens it, played by touch on the parts the widget reports: the key's
-// square with its "?" and Pip's box of things under it, a part for each cell, thing, row, column,
+// square with its "?" and the row of options of things under it, a part for each cell, thing, row, column,
 // the box and each thing of the box; step 4 of the key filled by taps to the brief's state — a cell chosen and
 // ringed, a thing of the box with no cell chosen answered in words, the undo's chord, no box and no
 // height changed —; the fork's candidates by their handle, faded or small in their cell and
@@ -52,7 +52,7 @@ bundleInEngines("cells", (on) => {
   const laid = async (selector: string) => (await widgetFrame(tab)).locator(selector).count();
 
   test(
-    "lays the key's square with its \"?\" and Pip's box of things under it, a part for each cell, thing, row, column and thing of the box",
+    'lays the key\'s square with its "?" and the row of options of things under it, a part for each cell, thing, row, column and thing of the box',
     slow,
     async () => {
       await open(key());
@@ -72,7 +72,7 @@ bundleInEngines("cells", (on) => {
       expect(await laid("g.flat-asked")).toBe(1);
       // Four things on the sheet and three in the box.
       expect(await laid("g.thing")).toBe(7);
-      expect(await laid("text.flat-caption")).toBe(1);
+      expect(await laid("text.flat-caption")).toBe(0);
     },
   );
 
@@ -87,7 +87,7 @@ bundleInEngines("cells", (on) => {
       await expect.poll(status, POLL).toBe("Tap a cell to fill first.");
       await tapOn("B2");
       await (await widgetFrame(tab)).locator("rect.mark.picked").waitFor();
-      await expect.poll(status, POLL).toBe("?: tap a thing of Pip's box to put it here.");
+      await expect.poll(status, POLL).toBe("?: tap a thing among the options to put it here.");
       // The cell chosen let go by a second tap.
       await tapOn("B2");
       await (await widgetFrame(tab)).locator("rect.mark.picked").waitFor({ state: "detached" });
@@ -135,7 +135,7 @@ bundleInEngines("cells", (on) => {
   );
 
   test(
-    "draws a frame of a sum dashed round its cells with its sum, a part of its own, on a phone's panel in cells of 72 and Pip's box in cells of 40 or more",
+    "draws a frame of a sum dashed round its cells with its sum, a part of its own, on a phone's panel in cells of 72 and the row of options in cells of 40 or more",
     slow,
     async () => {
       await open(named("rows-and-columns-frame-of-five.json").scene);

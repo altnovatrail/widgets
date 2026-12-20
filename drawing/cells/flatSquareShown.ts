@@ -39,7 +39,7 @@ function fixedBy(goal: Latin): readonly (readonly [number, string])[] {
  * cell is left bare to lay the things in, `nothing-to-show`. The lines are every cell of the row
  * and the column of the "?"; the candidates, each cell the state leaves bare with what its lines
  * leave it, given and filled; the answer, the filling faded in each bare cell the derivation fixes,
- * the "?" ringed and its thing in Pip's box.
+ * the "?" ringed and its thing in the row of options.
  */
 export function squareTold(scene: Scene, state: State, shown: SquareShowing): FlatShowing | string {
   if (scene.view !== "flat") return "not-seen-flat";

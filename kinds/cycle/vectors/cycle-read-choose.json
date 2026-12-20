@@ -1,5 +1,5 @@
 {
-  "description": "A goal that reads a clock on a scene with clocks to choose: clock R shows 3 o'clock, and of Pip's three clocks q shows it too. The key is no longer the time but the clock that shows it, q, and a state meets the goal where q is chosen.",
+  "description": "A goal that reads a clock on a scene with clocks to choose: clock R shows 3 o'clock, and of the three clocks to choose q shows it too. The key is no longer the time but the clock that shows it, q, and a state meets the goal where q is chosen.",
   "scene": {
     "dial": {
       "face": "numbers",

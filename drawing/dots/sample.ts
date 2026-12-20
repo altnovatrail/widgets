@@ -38,7 +38,7 @@ export const UNHANDLED: readonly string[] = [];
 /**
  * What a vector draws and plays, each thing a few words: a drawing of lines, a sheet of squared
  * paper, a lattice of bands by its look or a lattice of sticks, with its empty places and the
- * tally, a point on no piece's outline — a line that bounds nothing ends there —, Pip's box and
+ * tally, a point on no piece's outline — a line that bounds nothing ends there —, the row of options and
  * the line of copies, a text of digits, its signs and a box of sums; the goal by its shape; and
  * each move it plays to a state — a piece shaded and
  * one let go, a copy kept and one let go, a band checked by a tap, one let go and several checked
@@ -64,7 +64,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.drawing.points.some((point) => !bounding.has(point.name))) {
     found.add("a point on no piece's outline");
   }
-  if (scene.box.length > 0 || scene.sums.length > 0) found.add("Pip's box");
+  if (scene.box.length > 0 || scene.sums.length > 0) found.add("Options");
   if (scene.plays.has("keep")) found.add("the line of copies");
   if (scene.goal?.of !== undefined) found.add(`goal count of ${scene.goal.of}`);
   for (const sequence of vector.sequences) {

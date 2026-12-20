@@ -148,7 +148,7 @@ export const opPart = (place: number): string => `op-${place}`;
 /** A turned box's part, under its box, "turn-op-1". */
 export const turnedPart = (place: number): string => `turn-op-${place}`;
 
-/** A card of Pip's box: a number, or an operation by its text. */
+/** A card of the row of options: a number, or an operation by its text. */
 export type Card = number | string;
 
 /** A card's part: "box-15" for a number, "box-add-3" and "box-take-3" for "+3" and "-3". */

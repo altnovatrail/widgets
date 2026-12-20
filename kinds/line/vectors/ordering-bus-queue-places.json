@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-bus-queue-places: a bus at the front, place 0, then a \"?\", a \"?\", Eva and a \"?\"; Ali, Kim and Leo hidden in Pip's box. Leo stands just in front of Eva, Kim is not first: the goal asks where Ali stands, and the key is 1, the task's, read off the scene by the core of constraints with its derivation — Eva on her place, Leo just in front of her, Kim not first, Ali left the first place. Ali, Leo and Kim put on the \"?\" in that order meet the goal once the last is put; Kim first does not.",
+  "description": "The task ordering-bus-queue-places: a bus at the front, place 0, then a \"?\", a \"?\", Eva and a \"?\"; Ali, Kim and Leo hidden in the row of options. Leo stands just in front of Eva, Kim is not first: the goal asks where Ali stands, and the key is 1, the task's, read off the scene by the core of constraints with its derivation — Eva on her place, Leo just in front of her, Kim not first, Ali left the first place. Ali, Leo and Kim put on the \"?\" in that order meet the goal once the last is put; Kim first does not.",
   "scene": {
     "line": {
       "places": 5,

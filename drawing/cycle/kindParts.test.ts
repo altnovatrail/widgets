@@ -61,7 +61,7 @@ describe("the parts of the kind", () => {
     },
   );
 
-  test("name the key's clock A whole, its hours, gaps, hands and buttons, and Pip's clocks whole", () => {
+  test("name the key's clock A whole, its hours, gaps, hands and buttons, and the clocks to choose whole", () => {
     const key = named("cycle-lesson-key");
     const all = parts(key);
     const hours = Array.from({ length: 12 }, (_, i) => `A-${i + 1}`);

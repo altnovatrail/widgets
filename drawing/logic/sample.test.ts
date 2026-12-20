@@ -24,13 +24,13 @@ describe("what a vector draws", () => {
     expect(drawn(jsonOf("logic-lesson-key"))).toEqual([
       "a table of up to three things",
       "slots under the table's columns",
-      "Pip's box of names",
+      "the row of options of names",
       "goal whose",
     ]);
     expect(drawn(jsonOf("who-has-what-creature-sela"))).toEqual([
       "a table of up to three creatures",
       "slots under names",
-      "Pip's box of creatures",
+      "the row of options of creatures",
       "the option untold",
       "the option none",
       "goal what",
@@ -38,7 +38,7 @@ describe("what a vector draws", () => {
     expect(drawn(jsonOf("logic-cases"))).toEqual([
       "a pair given",
       "slots under names",
-      "Pip's box of things",
+      "the row of options of things",
       "the option untold",
       "the option none",
       "goal what",
@@ -50,12 +50,12 @@ describe("what a vector draws", () => {
       "a row of places",
       "a pair given",
       "slots under places",
-      "Pip's box of names",
+      "the row of options of names",
       "goal at",
     ]);
     expect(drawn(jsonOf("who-has-what-castles-ravi"))).toEqual([
       "a row of places",
-      "Pip's box of cards of numbers",
+      "the row of options of cards of numbers",
       "the option untold",
       "goal place-of",
     ]);

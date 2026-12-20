@@ -1,5 +1,5 @@
 // The panel of solids as SVG in the widget's document: the building in depth or the dice, the views
-// and the plan beside them, and Pip's box; what the state paints — the eye, the squares painted, the
+// and the plan beside them, and the row of options; what the state paints — the eye, the squares painted, the
 // cubes put on, the numbers written, a supposition's dots and rings —; the thing chosen and the
 // marks of a lesson's step, the tutor's highlights and the keys' cursor over the panel; the
 // solver's showings the tutor asks for, until another version is laid; the learner's taps and

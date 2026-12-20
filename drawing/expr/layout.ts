@@ -2,11 +2,11 @@
 // interface language alone: the chain in one line from the left, centred — tiles as rounded
 // squares with their numbers, boxes as wider frames with their operations, an arrow between each
 // two —; under it the room of the machine turned round, a box under each box with arrows pointing
-// left, laid where the scene turns it; under them, past a hairline, Pip's box, its cards in cells
+// left, laid where the scene turns it; under them, past a hairline, the row of options, its cards in cells
 // split by hairlines, laid as line's box is, its numbers on a line and its operations on a line of
 // their own under them. A turned box or a card that a lesson's step hides is not laid, its room
 // kept and no hairline of its own drawn, and a line of cards it leaves empty at the box's bottom
-// goes, and the box whole, its rule and caption with it, where the step hides it or every card of
+// goes, and the box whole, its rule with it, where the step hides it or every card of
 // it, so no part shown moves and the panel grows at its bottom alone once the step shows them. The state changes nothing here, so no
 // tap moves a part and a mark keeps its place; what a state writes on the places is showing.ts's.
 // Nothing here names the DOM.
@@ -22,7 +22,7 @@ import {
 import { boxCards, hiddenBox } from "../../kinds/expr/parts.js";
 import type { ChainScene, Scene } from "../../kinds/expr/scene.js";
 import { type Device, device } from "../cards/picture.js";
-import type { Box, Point } from "../frame.js";
+import type { Box } from "../frame.js";
 import { type BoxLaid, boxHairs, boxLayout, shownBox } from "../line/box.js";
 import { bar, type Drawn, path, rect, words } from "../line/shapes.js";
 import {
@@ -69,7 +69,7 @@ export interface Sizes {
   readonly turnGap: number;
   /** An arrow's shaft. */
   readonly shaft: number;
-  /** A card's number or operation in Pip's box. */
+  /** A card's number or operation in the row of options. */
   readonly card: number;
 }
 
@@ -86,7 +86,7 @@ export interface LaidPlace {
   readonly box: Box;
 }
 
-/** A card of Pip's box in its cell. */
+/** A card of the row of options in its cell. */
 export interface LaidCard {
   readonly id: string;
   readonly card: Card;
@@ -112,7 +112,7 @@ export interface Layout {
    */
   readonly room: readonly LaidPlace[];
   /**
-   * Pip's box laid as line's is, and its cards but those the lesson's step hides; none where the
+   * The row of options laid as line's is, and its cards but those the lesson's step hides; none where the
    * scene has no box, or where the step hides it or every card of it.
    */
   readonly box: BoxLaid | null;
@@ -305,13 +305,9 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   };
 }
 
-/** Where the caption of Pip's box stands, and whether its words end there or start there. */
-export const captionOf = (l: Layout): (Point & { readonly anchor: "end" | "start" }) | null =>
-  l.box?.caption ?? null;
-
 /**
  * Every part in its order, with its label in the interface language: the chain from the left, each
- * tile and then the box after it; the turned boxes; Pip's box and its cards.
+ * tile and then the box after it; the turned boxes; the row of options and its cards.
  */
 export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[] {
   if (scene.mode !== "chain") return [];
@@ -335,7 +331,7 @@ export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[]
     l.box === null
       ? []
       : [
-          { id: "box", label: said(lang).pip, box: l.box.box },
+          { id: "box", label: said(lang).options, box: l.box.box },
           ...l.cards.map((c) => ({ id: c.id, label: cardWords(c.card, lang), box: c.box })),
         ];
   return [...chain, ...turned, ...box];

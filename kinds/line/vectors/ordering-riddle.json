@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson of ordering: animals race to the flag, on place 0, the fox, the frog, the owl and the rabbit on places 1 to 4; the rabbit passes the owl, then the frog, the line's story; Pip's box of the four animals, and a tap on one with no place chosen, the guess. The goal asks who is third once the story is played, the frog, its part of the box the key, with the line after each pass as its witness. A tap on the owl, third before the race went on, meets nothing; a tap on the frog meets the goal, and a tap on it again lets it go.",
+  "description": "The riddle of the lesson of ordering: animals race to the flag, on place 0, the fox, the frog, the owl and the rabbit on places 1 to 4; the rabbit passes the owl, then the frog, the line's story; the row of options of the four animals, and a tap on one with no place chosen, the guess. The goal asks who is third once the story is played, the frog, its part of the box the key, with the line after each pass as its witness. A tap on the owl, third before the race went on, meets nothing; a tap on the frog meets the goal, and a tap on it again lets it go.",
   "scene": {
     "line": {
       "places": 5,

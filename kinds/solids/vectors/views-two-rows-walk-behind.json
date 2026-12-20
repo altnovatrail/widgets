@@ -1,5 +1,5 @@
 {
-  "description": "The task views-two-rows-walk-behind: Two rows, the back row 1, 0 and 3 cubes, the front row 2, 1 and 1, from behind: from the front 2, 1 and 3, swapped from behind, 3, 1 and 2, E. A, the view from the front, meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "description": "The task views-two-rows-walk-behind: Two rows, the back row 1, 0 and 3 cubes, the front row 2, 1 and 1, from behind: from the front 2, 1 and 3, swapped from behind, 3, 1 and 2, E. A, the view from the front, meets nothing. The key is the picture's part in the row of options, the task's options laid in its order.",
   "scene": {
     "building": {
       "rows": [[1, 0, 3], [2, 1, 1]]

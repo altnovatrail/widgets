@@ -191,7 +191,7 @@ describe("the reading", () => {
       },
     ]);
     expect(errorsOf({ ...key, words: { none: "Nobody" } })).toEqual([
-      { path: "/box", message: `Pip's box, holding "none", whose words the scene names` },
+      { path: "/box", message: `the row of options, holding "none", whose words the scene names` },
     ]);
     expect(errorsOf({ ...key, words: { untold: " " }, box: [...key.box, "untold"] })).toEqual([
       { path: "/words/untold", message: "words of 1 to 32 characters, not only spaces" },
@@ -622,7 +622,7 @@ describe("a row of places", () => {
     expect(place.answer).toMatchObject({ told: "3" });
     expect(logic.asks?.(place)).toMatchObject({ key: "value", value: 3 });
     expect(errorsOf({ ...castles, box: ["1", "2", "untold"] })).toEqual([
-      { path: "/box", message: "Pip's box, holding the answer the clues give" },
+      { path: "/box", message: "the row of options, holding the answer the clues give" },
     ]);
     const open = read({ ...castles, clues: [castles.clues[0]] });
     expect(open.answer).toMatchObject({

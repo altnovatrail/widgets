@@ -180,7 +180,7 @@ export function joined(earlier: FlatShowing, showing: FlatShowing): FlatShowing 
 
 /**
  * The parts a move acts on, on the flat panel: the cell chosen or stepped to, ▶ for the strip's
- * next arrow, for an arrow put its place on the strip and the arrow of Pip's box, the row of the
+ * next arrow, for an arrow put its place on the strip and the arrow among the options, the row of the
  * option tapped, the cells a figure is laid on or the cell it is lifted from, and the piece laid
  * over another and that piece, or of a part of the sheet laid over another the letter of each, ⟳
  * for a turn of the card and the mirror for a mirror; a count from an end acts on no part.
@@ -226,7 +226,7 @@ export function moveParts(scene: Scene, move: Move): readonly string[] {
  * chosen and the frames of the row's arrows.
  */
 export const SHOWN = { inset: 5, solver: 9, r: 4, row: ROW_PAD } as const;
-/** The corners of an outline round cells, and how far out of Pip's box its outline stands. */
+/** The corners of an outline round cells, and how far out of the row of options its outline stands. */
 export const OUTLINE = { r: 4, box: 3 } as const;
 
 /**
@@ -337,7 +337,7 @@ function cellsOf(scene: Scene, id: string): readonly number[] {
  * parts of the sheet the tutor tints, each cell's square in its part's tone, and the row and the
  * column of a square's "?" shaded, over the squares and under all else the panel draws, the walls
  * and the things among it. Under
- * what the state lays — Pip's finger, a count's number, the ring of the cell chosen, none of which
+ * what the state lays — the finger, a count's number, the ring of the cell chosen, none of which
  * a mark may hide —, all that lies on the sheet: each cell's name in its bottom left corner, where
  * the names are asked; a lesson's parts, dashed, and the tutor's highlights, a cell an outline on
  * its sides, a run of cells in a row or a column one outline, a square's row or column one round
@@ -347,10 +347,10 @@ function cellsOf(scene: Scene, id: string): readonly number[] {
  * cell with the numbers of the steps that reach it, the cell an option's strip ends on off the
  * goal in the ring of a stop, and the goal's answer, a ring inside its cells. Over what the state
  * lays, a piece the tutor lays faded over the hole, over the figures laid there; and the same marks
- * on the strip's parts, ▶, Pip's box, the options' rows and the pieces, whose own figures would hide them: an outline on the
- * part's box, Pip's box a little out, a piece's on its slot and its letter, the solver's rings, the
+ * on the strip's parts, ▶, the row of options, the options' rows and the pieces, whose own figures would hide them: an outline on the
+ * part's box, the row of options a little out, a piece's on its slot and its letter, the solver's rings, the
  * row of the option tried and of the option that is the answer, ringed as the way and the answer
- * are, a piece of the answer, ringed round its slot and its letter, and the thing of Pip's box that
+ * are, a piece of the answer, ringed round its slot and its letter, and the thing among the options that
  * goes on a square's "?", ringed inside its cell. Apart from them, the card
  * as the goal asks it to lie, faded beside the card, where nothing else lies.
  */
@@ -466,7 +466,7 @@ export function shownFigures(
     const row = id === undefined ? undefined : boxes.get(optionPart(id));
     if (row !== undefined) over.push(outline(look, inside(row, SHOWN.row), SHOWN.r));
   }
-  // The thing of Pip's box that goes on the "?", ringed as the answer's cells are.
+  // The thing of the row of options that goes on the "?", ringed as the answer's cells are.
   const boxed = asked.showing?.boxed;
   const inBox = boxed === undefined ? undefined : boxes.get(boxThingPart(boxed));
   if (inBox !== undefined) {

@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-drum-not-first: a drum at the front, place 0, then two \"?\", Tam and Liv; Pip's box holds the task's options, Max, Ida, Tam and Liv, Max and Ida the names hidden. Max is not first: the goal asks who stands second, and the key is Max, his part of the box, the task's. A tap on Max meets the goal, on Ida not; Ida and Max put on the \"?\" meet it, and so would a tap on anything, since the names put there speak for the queue; Tam put on a \"?\" stands twice and meets nothing.",
+  "description": "The task ordering-drum-not-first: a drum at the front, place 0, then two \"?\", Tam and Liv; the row of options holds the task's options, Max, Ida, Tam and Liv, Max and Ida the names hidden. Max is not first: the goal asks who stands second, and the key is Max, his part of the box, the task's. A tap on Max meets the goal, on Ida not; Ida and Max put on the \"?\" meet it, and so would a tap on anything, since the names put there speak for the queue; Tam put on a \"?\" stands twice and meets nothing.",
   "scene": {
     "line": {
       "places": 5,

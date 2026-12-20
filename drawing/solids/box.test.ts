@@ -1,4 +1,4 @@
-// Pip's box of solids: its cells at the brief's sizes — three things in cells of 64, five in cells
+// The row of options of solids: its cells at the brief's sizes — three things in cells of 64, five in cells
 // of 56, six number cards in cells of 46 by 40, 276 wide —, in one centred line split by
 // hairlines under a hairline across the panel, narrower where the line would pass it; each thing
 // drawn within its cell — a picture as a view given, a side by its words, a building with its arrow
@@ -22,7 +22,7 @@ describe("the cells", () => {
   test("hold three things at 64 by 64 on a phone, centred under a hairline across the panel", () => {
     const box = layBox(named("solids-lesson-riddle"), SHEET, 100, phone, "en");
     expect(box?.id).toBe("box");
-    expect(box?.label).toBe("Pip's box");
+    expect(box?.label).toBe("Options");
     expect(box?.things.map((t) => [t.id, t.box.width, t.box.height])).toEqual([
       ["box-a", 64, 64],
       ["box-b", 64, 64],

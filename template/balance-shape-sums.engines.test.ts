@@ -12,7 +12,7 @@ import { engines, parts, played } from "./harness.ts";
 import { at, scenarios, sceneOf, slow, statesOf, vectorScene } from "./scenarios.engines.ts";
 
 // The lesson's scenes, as its brief lays them: the riddle, played again as Шкатулка; the key's
-// three rows with Pip's box; the fork's row with a square on both sides; the task of Сам.
+// three rows with the row of options; the fork's row with a square on both sides; the task of Сам.
 const riddle = vectorScene("balance", "shape-sums-lesson-riddle");
 const key = vectorScene("balance", "shape-sums-lesson-key");
 const fork = vectorScene("balance", "shape-sums-lesson-fork");

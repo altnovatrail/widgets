@@ -10,7 +10,7 @@ import type { Scene, State } from "../../kinds/cards/kind.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { examples, type Layout, layout, ROOM, TARGET } from "./layout.ts";
 import { describe as said, thingLabel } from "./picture.ts";
-import { chosenOf, markBox, numberBadge, numbersOf, panelParts, pipTagged } from "./showing.ts";
+import { chosenOf, hintTagged, markBox, numberBadge, numbersOf, panelParts } from "./showing.ts";
 import { holderSizes, holdersInLine, perLine, THING_SIZES, thingDrawn } from "./things.ts";
 
 /** The sheet of a phone of 390 CSS px, beside the tool bar. */
@@ -160,9 +160,9 @@ describe("a thing", () => {
     expect(thingLabel({ ...key, signs: [] }, { ...apple, picture: "kiwi" })).toBe("kiwi");
   });
 
-  test("takes no tag «Pip shows» and a mark of its own corners", () => {
+  test("takes no tag «Hint» and a mark of its own corners", () => {
     const l = layout(key, SHEET);
-    expect(pipTagged(key, l, ["A-apple-1"], new Set())).toEqual([]);
+    expect(hintTagged(key, l, ["A-apple-1"], new Set())).toEqual([]);
     const box = { x: 0, y: 0, width: 28, height: 28 };
     expect(markBox(box, "ring", THING_SIZES.phone.corner).r).toBe(7.5);
     expect(markBox(box, "answer", 2).r).toBe(0);

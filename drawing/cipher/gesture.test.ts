@@ -25,7 +25,7 @@ import { named, PANEL, WIDTHS } from "./vectors.fixture.ts";
 
 const cases = named("cipher-cases");
 const strips = named("ciphers-card-cake-colours");
-// Step 4 of the lesson's key: the strips of step 3 stand in Pip's box, which takes no tap.
+// Step 4 of the lesson's key: the strips of step 3 stand in the row of options, which takes no tap.
 const written = named("cipher-key-write");
 const folder = new URL("../../kinds/cipher/vectors/", import.meta.url);
 
@@ -192,9 +192,9 @@ describe("what the panel says after a tap", () => {
     );
     const thing = targetOf(reach, "box-tan");
     const chosen = partsOf(l, cases, { ...start, chosen: "tan" }, "en");
-    expect(tapSaid(tapOn(thing, null), thing, chosen, true, "en")).toBe("Pip's box: TAN, chosen");
+    expect(tapSaid(tapOn(thing, null), thing, chosen, true, "en")).toBe("Options: TAN, chosen");
     expect(tapSaid(tapOn(thing, null), thing, partsOf(l, cases, start, "en"), true, "en")).toBe(
-      "Pip's box: TAN",
+      "Options: TAN",
     );
   });
 
@@ -203,7 +203,7 @@ describe("what the panel says after a tap", () => {
     const begun = cipher.start(written);
     const thing = targetOf(targets(lw, written), "box-a");
     expect(tapSaid(tapOn(thing, null), thing, partsOf(lw, written, begun, "en"), true, "en")).toBe(
-      "Pip's box: strip 1: orange moon; blue circle; green triangle; yellow star: tap a slot first, then a line of the key.",
+      "Options: strip 1: orange moon; blue circle; green triangle; yellow star: tap a slot first, then a line of the key.",
     );
     expect(
       tapSaid(tapOn(thing, "write-1"), thing, partsOf(lw, written, begun, "ru"), true, "ru"),

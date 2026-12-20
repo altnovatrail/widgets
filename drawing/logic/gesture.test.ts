@@ -1,5 +1,5 @@
 // What a touch means on the panel of logic: the targets in the keys' order — the slots a tap
-// fills, then the items of Pip's box —, each 24 by 24 or more on every scene vector; a tap on a
+// fills, then the items among the options —, each 24 by 24 or more on every scene vector; a tap on a
 // slot that chooses it and lets it go, an item that fills the slot chosen or says why it goes in
 // none, an item chosen with no slot where the scene plays no fill and refused where it plays one,
 // a fill of the member a slot holds already, which the rules take; a touch that starts and ends on
@@ -214,18 +214,18 @@ describe("a touch", () => {
 });
 
 describe("what the panel says after a tap", () => {
-  test("says a slot is chosen and what of Pip's box goes there: a name, or a thing; a screen reader hears the slot first", () => {
-    expect(pickedHeard("Slot: drum", "Slot chosen: tap a name in Pip's box.")).toBe(
-      "Slot: drum. Slot chosen: tap a name in Pip's box.",
+  test("says a slot is chosen and what of the row of options goes there: a name, or a thing; a screen reader hears the slot first", () => {
+    expect(pickedHeard("Slot: drum", "Slot chosen: tap a name among the options.")).toBe(
+      "Slot: drum. Slot chosen: tap a name among the options.",
     );
     expect(tapSaid({ said: "picked" }, key.boxGroup, true, "en")).toBe(
-      "Slot chosen: tap a name in Pip's box.",
+      "Slot chosen: tap a name among the options.",
     );
     expect(tapSaid({ said: "picked" }, key.boxGroup, true, "ru")).toBe(
-      "Ячейка выбрана: коснитесь имени в коробке Пипа.",
+      "Ячейка выбрана: коснитесь имени из вариантов.",
     );
     expect(tapSaid({ said: "picked" }, cases.boxGroup, true, "ru")).toBe(
-      "Ячейка выбрана: коснитесь вещи в коробке Пипа.",
+      "Ячейка выбрана: коснитесь вещи из вариантов.",
     );
   });
 

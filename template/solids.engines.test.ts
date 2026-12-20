@@ -40,7 +40,7 @@ describe.each(engines())("the handles and the lesson of views of solids in %s", 
     "lays the lesson's stages by view, its hints as highlights, the solver's showings, and the states of steps 2 and 4 as the lesson writes them",
     slow,
     async () => {
-      // Pip's eye at the front, the column 3, 1 and 1 painted square by square.
+      // The eye at the front, the column 3, 1 and 1 painted square by square.
       const front = ["1-1", "1-2", "1-3", "2-1", "3-1"].map((s) => paint(`view-front-${s}`));
       // The bird's: the back left and middle, the front left and right, row 1 the front.
       const top = ["1-2", "2-2", "1-1", "3-1"].map((s) => paint(`view-top-${s}`));
@@ -66,7 +66,7 @@ describe.each(engines())("the handles and the lesson of views of solids in %s", 
       });
       expect(ready.result).toMatchObject({ kind: "solids", version: 0 });
 
-      // Загадка: the learner guesses Mo's picture by a tap on Pip's box.
+      // Загадка: the learner guesses Mo's picture by a tap on the row of options.
       await tapOn("box-b");
 
       // Ключ, step 1: the hint rings the tall tower at the front; the tutor shows what makes the

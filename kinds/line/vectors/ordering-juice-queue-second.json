@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-juice-queue-second: a juice box at the front, place 0, then Ama, two \"?\" and Max; Pip's box holds the task's options, Ivo, Noa, Ama and Max. Ivo stands just in front of Max: the goal asks who stands second, and the key is Noa, the task's. A tap on Noa meets it, on Ivo not.",
+  "description": "The task ordering-juice-queue-second: a juice box at the front, place 0, then Ama, two \"?\" and Max; the row of options holds the task's options, Ivo, Noa, Ama and Max. Ivo stands just in front of Max: the goal asks who stands second, and the key is Noa, the task's. A tap on Noa meets it, on Ivo not.",
   "scene": {
     "line": {
       "places": 5,

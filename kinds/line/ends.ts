@@ -22,7 +22,7 @@ export const ends: Goal<EndsOptions> = {
   name: "ends",
   schema: {
     description:
-      "How many places an open row has, where a thing stands on the place counted from its first place and from its last as the statement counts them: the key is the two counts less the one counted twice, read off the scene with no search, and the kind refuses a row of another count of places, or without the thing on that place. A state meets it where the thing of Pip's box chosen is a card of the number.",
+      "How many places an open row has, where a thing stands on the place counted from its first place and from its last as the statement counts them: the key is the two counts less the one counted twice, read off the scene with no search, and the kind refuses a row of another count of places, or without the thing on that place. A state meets it where the thing among the options chosen is a card of the number.",
     type: "object",
     properties: {
       thing: {

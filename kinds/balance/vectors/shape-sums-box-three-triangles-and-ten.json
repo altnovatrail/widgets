@@ -1,5 +1,5 @@
 {
-  "description": "The task shape-sums-balance-three-triangles-and-ten of Сам with Pip's box: row 1, three purple triangles = a triangle + 10; the \"?\" the triangle; the box 2, 5, 10, 15 and 20, the answer and the task's traps. The key is 5, the module's, its witness the triangle 5 by row 1, read by what is left once the triangle on both sides counts for nothing, so no take is needed. A triangle taken off each side leaves two triangles = 10, struck; a second, where the right side holds none, is not-level; a tap on 10 meets nothing, and on 5 meets the goal.",
+  "description": "The task shape-sums-balance-three-triangles-and-ten of Сам with the row of options: row 1, three purple triangles = a triangle + 10; the \"?\" the triangle; the box 2, 5, 10, 15 and 20, the answer and the task's traps. The key is 5, the module's, its witness the triangle 5 by row 1, read by what is left once the triangle on both sides counts for nothing, so no take is needed. A triangle taken off each side leaves two triangles = 10, struck; a second, where the right side holds none, is not-level; a tap on 10 meets nothing, and on 5 meets the goal.",
   "scene": {
     "things": {
       "triangle": {

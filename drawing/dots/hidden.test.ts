@@ -1,4 +1,4 @@
-// What a lesson's step hides of Pip's box on the panel of dots: the kind's parts without the box or
+// What a lesson's step hides of the row of options on the panel of dots: the kind's parts without the box or
 // its things named, the box whole once every thing is; every part shown where it lies with nothing
 // hidden; a box hidden at the panel's bottom taking no room, and one above the line of copies
 // keeping its room with the copies where they stood; and no hairline, number or tap of a thing
@@ -27,7 +27,7 @@ function expectStill(scene: Scene, width: number, hidden: readonly string[]) {
   return shown.map((p) => p.id);
 }
 
-describe("the parts a step hides of Pip's box", () => {
+describe("the parts a step hides of the row of options", () => {
   test("are the box whole, each thing alone, and the box once every thing is", () => {
     const all = ids(keyChoosing);
     expect(all.filter((id) => id.startsWith("box"))).toEqual([

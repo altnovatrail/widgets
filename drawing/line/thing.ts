@@ -1,4 +1,4 @@
-// How a place of line or Pip's box shows what it holds, worked out from the thing's data alone: a
+// How a place of line or the row of options shows what it holds, worked out from the thing's data alone: a
 // bead of a colour, a shape of a colour, a card with a number in figures or in dots, a picture of
 // the set, the asked "?" and an empty place, each as figures in a square of 100 by 100 whose looks
 // are classes of the style; and the size a thing is drawn at. A bead and a shape carry the mark of
@@ -234,7 +234,7 @@ export function thingFigures(thing: Thing): Drawn[] {
   return [...PICTURES[thing.picture]];
 }
 
-/** The side of a thing in Pip's box, in CSS px, on an iPad and on a phone alike. */
+/** The side of a thing among the options, in CSS px, on an iPad and on a phone alike. */
 export const BOX_THING = 32;
 
 /** The largest a thing is drawn on a place, in CSS px. */

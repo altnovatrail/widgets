@@ -1,5 +1,5 @@
 {
-  "description": "The lesson's key: the top 15, the middle row empty, the bottom 2, \"?\" and 7, Pip's box of nine cards. The \"?\" is 3, which the core finds by trying each number in turn, as the child tries 5 and then 3. Step 2's try, 5, 7 and 12, meets nothing; step 4's fill, 3, 5 and 10, meets the goal. The scene takes no choice of a card, \"choose\": false, as the lesson's steps compare the whole state: a card is put only into a place chosen, and a choice is refused op-not-in-scene. A brick given, a brick the wall lacks, a number the box lacks and what is no move are refused.",
+  "description": "The lesson's key: the top 15, the middle row empty, the bottom 2, \"?\" and 7, the row of options of nine cards. The \"?\" is 3, which the core finds by trying each number in turn, as the child tries 5 and then 3. Step 2's try, 5, 7 and 12, meets nothing; step 4's fill, 3, 5 and 10, meets the goal. The scene takes no choice of a card, \"choose\": false, as the lesson's steps compare the whole state: a card is put only into a place chosen, and a choice is refused op-not-in-scene. A brick given, a brick the wall lacks, a number the box lacks and what is no move are refused.",
   "scene": {
     "wall": [[15], [null, null], [2, "?", 7]],
     "box": [2, 3, 4, 5, 6, 7, 9, 10, 12],

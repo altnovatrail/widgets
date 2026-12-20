@@ -1,7 +1,7 @@
 // What the solver's showings of cipher lay, of the class solve, which a child's interface never
 // offers and the tutor may call in a walkthrough: each code of the note, then each letter of the
 // word, with the line of the key it stands in, show_lookup, which a hint reads too; and each
-// letter under its code, each code under its letter, and the thing of Pip's box that answers,
+// letter under its code, each code under its letter, and the thing among the options that answers,
 // show_answer. Each is read off the scene on the core of constraints, as the goal reads it — a
 // code mended where the goal mends it, the letters of the goal's word held besides where it names
 // one —, never by a search of the kind's own, and none reads the state: a learner's fills change
@@ -34,7 +34,7 @@ export interface Lookup {
 export interface Answer {
   /** Under each code its line's letter, under each letter its line's code, where one line is it. */
   readonly laid: readonly Laid[];
-  /** The thing of Pip's box the goal answers, by its part, framed; null where it answers none. */
+  /** The thing of the row of options the goal answers, by its part, framed; null where it answers none. */
   readonly framed: string | null;
   /** How many signs the goal length counts; null under any other goal. */
   readonly count: number | null;
@@ -88,7 +88,7 @@ export function lookups(scene: Scene, workLimit = constraintsLimit): readonly Lo
 
 /**
  * show_answer: under each code of the note the line whose letter it says, under each letter of the
- * word the line whose code writes it, each where one line is it; the word or strip of Pip's box the
+ * word the line whose code writes it, each where one line is it; the word or strip of the row of options the
  * goal answers, framed; and the count of the goal length. Null where the scene has neither a note
  * nor a word.
  */

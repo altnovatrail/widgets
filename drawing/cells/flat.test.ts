@@ -166,7 +166,7 @@ describe("the sheet", () => {
     ]);
   });
 
-  test("ends the panel under a strip with no box, and under Pip's box", () => {
+  test("ends the panel under a strip with no box, and under the row of options", () => {
     const paths = flatLayout(flat("paths-key-strip"), PANEL);
     expect(paths.height).toBe((paths.strip?.bottom ?? 0) + FLAT_SIZES.phone.bottom);
     const key = flatLayout(flat("positions-key"), PANEL);
@@ -477,7 +477,7 @@ describe("the words of the flat panel", () => {
       "стрелка 3, 3 раза: вверх, вправо",
     );
     expect(arrowLabel(4, { repeat: 5, arrows: ["down"] }, "ru")).toBe("стрелка 4, 5 раз: вниз");
-    expect(flatWords("ru").box).toBe("Коробка Пипа");
+    expect(flatWords("ru").box).toBe("Варианты");
   });
 
   test("say an item of a strip, and label an arrow of a frame by both places", () => {

@@ -2,7 +2,7 @@
 // mark of the pen and a lesson's step name: a balance by its number, "b1"; its pans, "b1-left" and
 // "b1-right"; a thing on a pan, "b1-right-teddy-bear", each copy of two or more by its place on the
 // pan, "b2-right-basketball-2"; an option, "option-bell"; a place of the row of the chain, "order-1",
-// and the gap after it, "order-1-2". A scene that lays a number on a pan or Pip's box is drawn as
+// and the gap after it, "order-1-2". A scene that lays a number on a pan or the row of options is drawn as
 // rows of shapes and numbers in place of the balances: a row, "row-1", its sides, "row-1-left", each
 // item by its place on its side, "row-1-left-2", its "=", "row-1-eq", and each number of the box,
 // "number-4". They follow the scene alone, never the layout or the state, so a part keeps its ID on
@@ -10,7 +10,7 @@
 //
 // A lesson's step may hide the row of the chain, whole, by naming any of its places or gaps, so that
 // the row comes on one scene from a later step with every part above it where it stood; an option,
-// by its ID, and every option once each is named; and on rows a number of Pip's box, by its ID, and
+// by its ID, and every option once each is named; and on rows a number among the options, by its ID, and
 // the box whole once each is named — the box has no part of its own to name. Nothing else of the
 // kind hides.
 import { hiddenSection } from "../hidden.js";
@@ -62,7 +62,7 @@ export interface Written {
 
 /**
  * Whether the scene is drawn as rows of shapes and numbers: it lays a number on a pan, as every row
- * of the topic of shape sums does, or Pip's box beside its rows. The balances of things alone stay
+ * of the topic of shape sums does, or the row of options beside its rows. The balances of things alone stay
  * balances.
  */
 export const isRows = (scene: Pick<Scene, "box" | "balances">): boolean =>
@@ -154,7 +154,7 @@ export const hiddenOptions = (
   hidden: readonly string[],
 ): ReadonlySet<string> => hiddenSection(null, scene.options.map(optionPart), hidden).members;
 
-/** The numbers of Pip's box a lesson's step hides, by their parts: each one named, every one where all are. */
+/** The numbers of the row of options a lesson's step hides, by their parts: each one named, every one where all are. */
 export const hiddenNumbers = (
   scene: Pick<Scene, "box">,
   hidden: readonly string[],

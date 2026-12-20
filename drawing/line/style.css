@@ -293,7 +293,7 @@ body {
 .mark.lesson {
   stroke-dasharray: 6 4;
 }
-/* A group of neighbouring places, a gap between places and Pip's box are outlined, not ringed. */
+/* A group of neighbouring places, a gap between places and the row of options are outlined, not ringed. */
 .mark-outline {
   fill: none;
   stroke: var(--violet);
@@ -372,7 +372,7 @@ body {
 }
 /* A showing of a queue by the solver: a step's places lost each crossed red over the name laid
    faded there, and the places it leaves, or where a second queue that fits differs, ringed in the
-   solver's green; the answer in Pip's box framed as a row's answer is. */
+   solver's green; the answer in the row of options framed as a row's answer is. */
 .crossed {
   stroke: var(--red);
   stroke-width: 2.5;
@@ -534,8 +534,8 @@ body {
 .gear .p-white {
   fill: var(--thing-white);
 }
-/* A row of things: its line a hairline under them. Pip's box under the line, past a hairline across
-   the stage, its caption and the hairlines between its cells; the place chosen for a fill and the
+/* A row of things: its line a hairline under them. The row of options under the line, past a hairline across
+   the stage and the hairlines between its cells; the place chosen for a fill and the
    thing of the box chosen each on a disc of the marks' violet behind it. */
 .track.hair {
   stroke: var(--track);
@@ -544,10 +544,6 @@ body {
 .rule {
   stroke: var(--line);
   stroke-width: 1;
-}
-.caption {
-  fill: var(--muted);
-  font-weight: 600;
 }
 .picked,
 .chosen {

@@ -1,5 +1,5 @@
 {
-  "description": "The task number-puzzles-cross-of-ten of the topic: a cross, the row 2, 5 and \"?\", the column 3, 5 and 2, each adding up to 10; 3 on the \"?\", the task's key, its traps 8, 7, 5 and 4 laid as Pip's box beside it. 7, the row so far, meets nothing; 3 meets the goal.",
+  "description": "The task number-puzzles-cross-of-ten of the topic: a cross, the row 2, 5 and \"?\", the column 3, 5 and 2, each adding up to 10; 3 on the \"?\", the task's key, its traps 8, 7, 5 and 4 laid as the row of options beside it. 7, the row so far, meets nothing; 3 meets the goal.",
   "scene": {
     "magic": {
       "shape": "cross",

@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-swing-queue-gus: a queue of four with no picture, the front place 1, Abi, Gus, Yan and Liv hidden in Pip's box. Abi is first, Gus is just in front of Liv, Yan is not last: the goal asks where Gus stands, and the key is 3, the task's; its derivation tries Gus second, as the task's solution does — Liv third, Yan last —, and refuses it. The queue Abi, Yan, Gus, Liv put on the \"?\" meets the goal.",
+  "description": "The task ordering-swing-queue-gus: a queue of four with no picture, the front place 1, Abi, Gus, Yan and Liv hidden in the row of options. Abi is first, Gus is just in front of Liv, Yan is not last: the goal asks where Gus stands, and the key is 3, the task's; its derivation tries Gus second, as the task's solution does — Liv third, Yan last —, and refuses it. The queue Abi, Yan, Gus, Liv put on the \"?\" meets the goal.",
   "scene": {
     "line": {
       "places": 4,

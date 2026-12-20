@@ -1,7 +1,7 @@
 // What the learner's touches and keys on the line mean, as moves of the kind: a tap on a place
 // puts a post there where the scene allows posts, else cuts there, else, where the jumper would
 // land on it, jumps there; a stroke across the line at a place cuts it; the jumps' buttons jump;
-// the arrows move the keys' cursor along the places; Shift with Enter cuts. On a line with Pip's box
+// the arrows move the keys' cursor along the places; Shift with Enter cuts. On a line with the row of options
 // a tap on a place to fill chooses it, and a tap on a thing of the box then puts the thing there,
 // or with no place chosen is the choice of the thing. On a queue that changes, the taps on its
 // places and its box are the changes', as change.ts has them; on a line of gears, the taps on its
@@ -85,7 +85,7 @@ export function cursorStep(
 export const DRIFT = 10;
 
 /**
- * The item the keys' cursor goes to on a line with Pip's box, its things counted past the places —
+ * The item the keys' cursor goes to on a line with the row of options, its things counted past the places —
  * or under gears the panel of ways, its ways counted so —: on the line as `cursorStep` has it — but
  * a row's or a ring's Down and an upright line's Right go down to the box, a ring's Up nowhere, and
  * a row's Right goes on from its last place into it —; in the box Left and Right
@@ -117,7 +117,7 @@ export function itemStep(
   return undefined;
 }
 
-/** What a tap, or Enter, on a place or a thing of Pip's box does. */
+/** What a tap, or Enter, on a place or a thing among the options does. */
 export interface Tapped {
   readonly move?: Move;
   /** The place now chosen for a fill, by its number, or null where none is; left out where it stays. */

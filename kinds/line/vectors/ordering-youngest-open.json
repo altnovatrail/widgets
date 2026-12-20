@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-youngest-open: four children in a line, the oldest first, on places 1 to 4, Mia, Raj, Ben and Ola in Pip's box, and the task's option \"It cannot be told\", the thing untold of the box. Mia is older than Raj, Ben younger than Mia, Ola older than Mia: the goal asks who is last, the youngest, and the key is untold, the task's — no clue compares Raj and Ben —, two queues that answer apart its witness. A tap on Raj meets nothing; a tap on \"It cannot be told\" meets the goal.",
+  "description": "The task ordering-youngest-open: four children in a line, the oldest first, on places 1 to 4, Mia, Raj, Ben and Ola in the row of options, and the task's option \"It cannot be told\", the thing untold of the box. Mia is older than Raj, Ben younger than Mia, Ola older than Mia: the goal asks who is last, the youngest, and the key is untold, the task's — no clue compares Raj and Ben —, two queues that answer apart its witness. A tap on Raj meets nothing; a tap on \"It cannot be told\" meets the goal.",
   "scene": {
     "line": {
       "places": 4,

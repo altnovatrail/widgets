@@ -1,5 +1,5 @@
 {
-  "description": "The option \"It cannot be told\" where the kind refuses it: on a place, and named by the line's things but kept out of Pip's box.",
+  "description": "The option \"It cannot be told\" where the kind refuses it: on a place, and named by the line's things but kept out of the row of options.",
   "scene": {
     "line": {
       "places": 3,
@@ -25,11 +25,11 @@
     "errors": [
       {
         "path": "/line/holds/1",
-        "message": "a thing a place holds, never \"untold\", which stands in Pip's box alone"
+        "message": "a thing a place holds, never \"untold\", which stands in the row of options alone"
       },
       {
         "path": "/line/box",
-        "message": "Pip's box, holding the thing \"untold\" the line's things name"
+        "message": "the row of options, holding the thing \"untold\" the line's things name"
       }
     ]
   }

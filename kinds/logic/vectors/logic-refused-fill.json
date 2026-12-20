@@ -42,7 +42,7 @@
     "errors": [
       {
         "path": "/operations/fill/into",
-        "message": "the group whose slots take the members of Pip's box: the other group than the box's"
+        "message": "the group whose slots take the members among the options: the other group than the box's"
       }
     ]
   }

@@ -1,7 +1,7 @@
 // What the handles of line and a lesson's step show on the stage, worked out with no DOM: the parts
 // a move acts on, by which the solver's best path is numbered and each move's outcome marked; where
 // each mark lies on the stage, a ring on a place, a band along a gap or an outline round a group of
-// places, a gap between places or Pip's box; and the posts or the gaps counted one by one along
+// places, a gap between places or the row of options; and the posts or the gaps counted one by one along
 // the line. The drawing lays them; the shell decides who may ask.
 
 import { queueIn } from "../../kinds/line/change.js";
@@ -74,7 +74,7 @@ export type Reason = number | "given" | "one-each";
 /**
  * What a showing of a queue lays, read off the scene: names faded on places, each crossed where a
  * step takes the place from it, or nothing on a place where the queue shown leaves it empty; the
- * things of Pip's box framed; the places ringed; and, of a step, what the bar says of it — its
+ * things of the row of options framed; the places ringed; and, of a step, what the bar says of it — its
  * number and why, or of a try the name it leaves with no place.
  */
 export interface Told {
@@ -173,7 +173,7 @@ export function lineMarks(
 
 /**
  * A mark as the stage lays it: a ring on a place, and its label; a band along a gap between posts;
- * or an outline round a group of places, a gap between places or Pip's box.
+ * or an outline round a group of places, a gap between places or the row of options.
  */
 export type Laid =
   | {
@@ -286,10 +286,10 @@ export function splitRuns(
 }
 
 /**
- * The marks on the stage: those on a place or a thing of Pip's box as rings, a path's numbers
+ * The marks on the stage: those on a place or a thing among the options as rings, a path's numbers
  * beyond the place's own — where one would overlap another, left out —, and those on a gap between
  * posts as bands along it; a highlight's or a lesson's run of neighbouring places as one outline
- * round them, a gap between places as its frame and Pip's box round its cells; a mark on another
+ * round them, a gap between places as its frame and the row of options round its cells; a mark on another
  * part — the jumper, a counter, a jump's button — the drawing lays on that part.
  */
 export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): readonly Laid[] {
@@ -406,7 +406,7 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
 }
 
 /**
- * A mark on the panel of ways: a way's sign ringed as a thing of Pip's box is, the panel outlined
+ * A mark on the panel of ways: a way's sign ringed as a thing among the options is, the panel outlined
  * round its cells; none where the mark is on neither.
  */
 function waysMark(l: Layout, kind: string, id: string): Laid | undefined {

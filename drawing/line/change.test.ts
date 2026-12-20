@@ -17,7 +17,7 @@ const scene = (input: unknown): Scene => {
 };
 
 // The bus before the queue, Ama, Bo and Cy in it, one empty place behind; Dee and Eve waiting in
-// Pip's box beside a card, as the vector of every change has them.
+// the row of options beside a card, as the vector of every change has them.
 const bus = (operations: Record<string, unknown> = { change: {} }) =>
   scene({
     line: {

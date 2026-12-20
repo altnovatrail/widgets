@@ -3,13 +3,13 @@
 // "piece-2", each point, "point:T", and each stretch of a line between neighbouring points,
 // "seg:T-P"; each band, "band-c", and each of its sides, "band-c:2"; each stick and empty place of
 // a lattice of sticks by its name, "1.0-2.0", and each cell, "cell-1.0"; each symbol of a text of
-// digits, "s1", and each of its places, "s1:top"; Pip's box, "box", and each of its things,
+// digits, "s1", and each of its places, "s1:top"; the row of options, "box", and each of its things,
 // "box-6" or a sum by its ID; and where the scene keeps copies, their line, "copies", and its
 // empty copy, "copy-new". They follow the scene alone, never the layout, so a part keeps its ID
 // on an iPad and on a phone. A copy kept, "copy:1.2", comes with the state and is the panel's
 // alone.
 //
-// A lesson's step may hide Pip's box whole, by "box", or a thing of it by its own name, so that the
+// A lesson's step may hide the row of options whole, by "box", or a thing of it by its own name, so that the
 // box comes on one scene from a later step with every other part where it stood; a box whose every
 // thing is hidden goes whole. No other part of dots hides.
 import { hiddenSection } from "../hidden.js";
@@ -41,7 +41,7 @@ export type Part = {
 export const pointPart = (name: string): string => `point:${name}`;
 export const stretchPart = (from: string, to: string): string => `seg:${from}-${to}`;
 
-/** The part of Pip's box, round its cells. */
+/** The part of the row of options, round its cells. */
 export const BOX_PART = "box";
 
 /**
@@ -61,19 +61,19 @@ export function placesInOrder(sticks: Pick<Sticks, "lying" | "empty">): string[]
     .map(({ name }) => name);
 }
 
-/** The things of Pip's box in its order: its sums by their IDs, or its numbers. */
+/** The things of the row of options in its order: its sums by their IDs, or its numbers. */
 export const boxThings = (scene: Pick<Scene, "box" | "sums">): readonly (number | string)[] =>
   scene.sums.length > 0 ? scene.sums.map((sum) => sum.id) : scene.box;
 
-/** What a lesson's step hides of Pip's box: the box whole, or which of its things by their parts. */
+/** What a lesson's step hides of the row of options: the box whole, or which of its things by their parts. */
 export const boxHidden = (scene: Pick<Scene, "box" | "sums">, hidden: readonly string[]) =>
   hiddenSection(BOX_PART, boxThings(scene).map(boxPart), hidden);
 
 /**
  * Every part of the scene, in the order the panel reports them: the pieces, the points and the
  * stretches of a drawing; each band and then its sides, from its first corner; the places of a
- * lattice of sticks and its cells, row by row; each symbol of a text and then its places; Pip's
- * box and its things in the box's order; and the line of copies and its empty copy, where the
+ * lattice of sticks and its cells, row by row; each symbol of a text and then its places; the row of
+ * options and its things in the box's order; and the line of copies and its empty copy, where the
  * scene keeps them. The box or a thing of it that the step's hidden parts name is left out; any
  * other name hides nothing, so a module's gate refuses a step whose view names one.
  */

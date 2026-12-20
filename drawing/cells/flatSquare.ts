@@ -1,4 +1,4 @@
-// A square to fill on the flat panel of cells, worked out with no DOM: Pip's box of things under the
+// A square to fill on the flat panel of cells, worked out with no DOM: the row of options of things under the
 // sheet, laid as the box of arrows is; each frame of a sum dashed round its run of cells, its sum on
 // a pill in its top left corner; and what a state lays — the things put on cells, the "?" in its
 // cell, large while nothing lies there and small in its top right corner once a thing or the
@@ -32,7 +32,7 @@ import { BOX_PART } from "./flatStrip.js";
 import { cellThingFigures, inMiddle, type Stamp } from "./flatThings.js";
 import { colorName, flatThingName, flatWords, type Language, text } from "./text.js";
 
-/** Pip's box of things, where the scene fills its cells; none where it does not. */
+/** The row of options of things, where the scene fills its cells; none where it does not. */
 export const fillOf = (scene: Scene): FillOptions | undefined =>
   scene.operations.find(({ op }) => op.name === FILL)?.options as FillOptions | undefined;
 
@@ -66,7 +66,7 @@ const FRAME_R = 6;
 /** The "?" small in a cell's top right corner, as a share of the cell's side. */
 const ASKED_SMALL = 1 / 3;
 
-/** Pip's box of things laid from a height down, a cell for each thing; none where the scene fills none. */
+/** The row of options of things laid from a height down, a cell for each thing; none where the scene fills none. */
 export function fillBoxLayout(scene: Scene, width: number, top: number): BoxLaid | null {
   const options = fillOf(scene);
   return options === undefined ? null : boxLayout(options.box.length, width, top);
@@ -87,7 +87,7 @@ function runBox(run: readonly number[], cells: readonly Box[]): Box | undefined 
 
 /**
  * What a square draws that no state changes, back to front: each frame dashed round its cells, the
- * sum on a pill in its first cell's top left corner, of a type's size; the hairlines of Pip's box,
+ * sum on a pill in its first cell's top left corner, of a type's size; the hairlines of the row of options,
  * none beside a thing a lesson's step hides, by `shown` of its place.
  */
 export function squareFigures(
@@ -124,7 +124,7 @@ const thingStamp = (thing: CellThing, box: Box, look = "thing"): Stamp => ({
 });
 
 /**
- * The things of Pip's box, each in the middle of its cell at the box's side, but those a lesson's
+ * The things of the row of options, each in the middle of its cell at the box's side, but those a lesson's
  * step hides, by `shown` of their places.
  */
 export function boxStamps(
@@ -184,7 +184,7 @@ export function candidateBoxes(
  * What the tutor's showings of a square lay, by the cells' indices: the cells of the row and the
  * column of the "?", shaded; each cell the state leaves bare with the things its lines leave it,
  * laid small; each cell the state leaves bare that the goal's derivation fixes, with its thing laid
- * faded; and the thing of Pip's box that goes on the "?", ringed.
+ * faded; and the thing among the options that goes on the "?", ringed.
  */
 export interface SquareTold {
   readonly lines?: readonly number[];
@@ -401,8 +401,8 @@ function lineSaid(
 /**
  * The parts of a square in their order: each frame; each row from the top and each column from
  * the left, round its run of cells, its label what it holds in order, "row B: empty, ?, owl", as
- * the state fills it; Pip's box and each of its things, the one the tutor rings as the answer
- * saying so. The rows and the columns are a square to fill's alone, as Pip's box is: they stand
+ * the state fills it; the row of options and each of its things, the one the tutor rings as the answer
+ * saying so. The rows and the columns are a square to fill's alone, as the row of options is: they stand
  * where a lesson's step hides the box, `box` then null.
  */
 export function squareParts(

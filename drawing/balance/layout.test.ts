@@ -136,7 +136,7 @@ describe("the balances", () => {
     expect(pan?.things[0]?.box.y).toBe(pan?.things[1]?.box.y);
   });
 
-  test("give way to rows where the scene lays a number on a pan or Pip's box", () => {
+  test("give way to rows where the scene lays a number on a pan or the row of options", () => {
     for (const name of ["shape-sums-star-plus-five", "shape-sums-lesson-key"]) {
       const l = layout(named(name), SHEET, "en");
       expect(l.rows, name).not.toBeNull();

@@ -1,5 +1,5 @@
 {
-  "description": "The task shirt-number: the number 18 copied with sticks, how many sticks? Its key, 9, and its traps laid as Pip's box. The 1 is two sticks and the 8 seven: the witness is each symbol's sticks in the order a child counts them.",
+  "description": "The task shirt-number: the number 18 copied with sticks, how many sticks? Its key, 9, and its traps laid as the row of options. The 1 is two sticks and the 8 seven: the witness is each symbol's sticks in the order a child counts them.",
   "scene": {
     "text": "18",
     "box": [18, 7, 2, 8, 9],

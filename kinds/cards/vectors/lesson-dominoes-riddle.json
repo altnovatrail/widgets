@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson on dominoes: the snake 1|4, ?|?, 3|6 and Pip's tiles A 4|1, B 3|4, C 6|3; B fits only turned round, A on the left alone. A tap chooses one of Pip's tiles.",
+  "description": "The riddle of the lesson on dominoes: the snake 1|4, ?|?, 3|6 and the tiles to choose A 4|1, B 3|4, C 6|3; B fits only turned round, A on the left alone. A tap chooses one of the tiles to choose.",
   "scene": {
     "groups": [
       {
@@ -21,7 +21,7 @@
         ]
       },
       {
-        "id": "pip",
+        "id": "box",
         "cards": [
           {
             "id": "A",
@@ -39,7 +39,7 @@
       }
     ],
     "choose": {
-      "from": ["pip"]
+      "from": ["box"]
     },
     "goal": {
       "domino": "fits"

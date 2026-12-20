@@ -1,5 +1,5 @@
 {
-  "description": "The task rules-machine-hidden-box, \"Mila's machine hides what its box does. What does the box do?\" Its options laid as Pip's box, in their order: a wrong one chosen, then the key, which meets the goal; the key put on the box asked meets it too, and a card the box lacks is refused. The key is the box's operation as a signed number, its sign the operation's, read off the chain with no search.",
+  "description": "The task rules-machine-hidden-box, \"Mila's machine hides what its box does. What does the box do?\" Its options laid as the row of options, in their order: a wrong one chosen, then the key, which meets the goal; the key put on the box asked meets it too, and a card the box lacks is refused. The key is the box's operation as a signed number, its sign the operation's, read off the chain with no search.",
   "scene": {
     "chain": {
       "ops": ["?"],

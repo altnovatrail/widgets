@@ -576,7 +576,7 @@ describe("the handles of line through the shell", () => {
     });
   });
 
-  test("refuses a call that names a thing of Pip's box the step hides, and plays one shown", async () => {
+  test("refuses a call that names a thing among the options the step hides, and plays one shown", async () => {
     const key = sceneOf("patterns-key-notebook");
     const step = (hidden: readonly string[]) =>
       opened({
@@ -619,7 +619,7 @@ describe("the handles of line through the shell", () => {
     });
   });
 
-  test("refuses a thing joining a queue that the step hides in Pip's box", async () => {
+  test("refuses a thing joining a queue that the step hides in the row of options", async () => {
     const queue = sceneOf("ordering-balloon-queue-joins");
     // The one name of the box that joins the queue; the others are its cards of numbers.
     const joins = "kai";

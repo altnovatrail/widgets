@@ -115,7 +115,7 @@ export const answerLook = (time: Time | null, lang: Language): string =>
 const wheelWords = {
   en: {
     sheet: "Sheet",
-    peg: "Pip's peg",
+    peg: "Peg",
     back: "1 day back",
     on: "1 day on",
     week: "7 days on",
@@ -128,7 +128,7 @@ const wheelWords = {
   },
   ru: {
     sheet: "Листок",
-    peg: "Колышек Пипа",
+    peg: "Колышек",
     back: "на день назад",
     on: "на день вперёд",
     week: "на 7 дней вперёд",

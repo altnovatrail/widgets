@@ -1,4 +1,4 @@
-// A square to fill on the flat panel of cells: Pip's box of things under the sheet, its cells and
+// A square to fill on the flat panel of cells: the row of options of things under the sheet, its cells and
 // things a finger's size; the frames of a sum dashed round their cells with the sum in a corner;
 // the things put, the "?" large or small, and a cell's candidates — one faded, a few in a line,
 // more in rows, each inside the cell's ring —; the cells' labels and looks in English and
@@ -38,7 +38,7 @@ function tapAt(scene: Scene, l: FlatLayout, id: string, blank: string | null): T
   return tap(scene, l, middle(box), middle(box), null, undefined, blank);
 }
 
-describe("Pip's box of things under a square", () => {
+describe("the row of options of things under a square", () => {
   test("lies under the sheet across the panel, a cell for each thing of 40 by 40 or more, at a phone's panel and at the test host's width", () => {
     for (const scene of [key(), fork()]) {
       for (const width of [PANEL, PAGE_WIDTH]) {
@@ -74,7 +74,7 @@ describe("Pip's box of things under a square", () => {
     expect(boxed).toHaveLength(3);
     expect(boxed.every((s) => s.box.width === box.size)).toBe(true);
     const parts = partsOf(scene, kind.start(scene), l);
-    expect(parts.get("box")?.label).toBe("Pip's box");
+    expect(parts.get("box")?.label).toBe("Options");
     expect(parts.get("box")?.box).toEqual(box.box);
     expect(["box-owl", "box-fox", "box-rabbit"].map((id) => parts.get(id)?.label)).toEqual([
       "owl",
@@ -348,7 +348,7 @@ describe("the labels of a square's cells", () => {
 });
 
 describe("the taps of a square", () => {
-  test("land on each cell the sheet leaves empty, in reading order, then on each thing of Pip's box", () => {
+  test("land on each cell the sheet leaves empty, in reading order, then on each thing among the options", () => {
     const scene = key();
     expect(targets(scene, flatLayout(scene, PANEL)).map((t) => t.id)).toEqual([
       ...["A3", "B1", "B2", "C2", "C3"],
@@ -422,10 +422,10 @@ describe("the taps of a square", () => {
 describe("what the panel says of a square's taps", () => {
   test("names the cell chosen and how to fill it, what to tap first, and the Escape that lets it go, in English and Russian", () => {
     expect(flatTapSaid({ said: "fill-picked" }, "?", undefined, "en")).toBe(
-      "?: tap a thing of Pip's box to put it here.",
+      "?: tap a thing among the options to put it here.",
     );
     expect(flatTapSaid({ said: "fill-picked" }, "пусто", undefined, "ru")).toBe(
-      "пусто: коснитесь вещи в коробке Пипа, чтобы поставить её сюда.",
+      "пусто: коснитесь вещи среди вариантов, чтобы поставить её сюда.",
     );
     expect(flatTapSaid({ said: "fill-first" }, "", undefined, "en")).toBe(
       "Tap a cell to fill first.",

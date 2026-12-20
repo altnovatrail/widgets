@@ -229,7 +229,7 @@ describe("the handles of expr through the shell", () => {
     expect(widget.stand().shown.at(-1)?.showing.turned).toEqual([-5, 3]);
   });
 
-  test("on a step that hides Pip's box, refuse a move that names any card of it", async () => {
+  test("on a step that hides the row of options, refuse a move that names any card of it", async () => {
     const widget = await opened({
       mode: "child",
       segment: { ...keyHidden, steps: [{ scene: "key", moves: [], hidden: ["box"] }] },

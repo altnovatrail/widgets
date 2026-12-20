@@ -1,5 +1,5 @@
 // A piece laid over another piece, or over the board's hole, to see whether it covers it: the move
-// of a fork's option, a showing made a move, "which piece shall Pip lay on A?". The pieces are a
+// of a fork's option, a showing made a move, "which piece shall Tom lay on A?". The pieces are a
 // task's set of figures, or the figures of its options, each drawn apart with its letter; where the
 // scene gives neither, they are the parts of the sheet itself, as a mat cut into three, each named
 // by the thing one of its cells holds, its letter, and read as the state's cuts leave them. The state

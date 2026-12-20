@@ -433,7 +433,7 @@ function cipherScenes(): Measured[] {
 /**
  * The scenes of the line measured: the course's largest of posts; the largest of each operation
  * within the limit of states, on the open line and on the ring, and of the three together; the
- * rows the lesson of patterns fills from Pip's box, the largest again with the longest IDs of
+ * rows the lesson of patterns fills from the row of options, the largest again with the longest IDs of
  * things; past the limit of states, posts on thirteen places, a row of seven places to fill and
  * posts, cuts and a jumper on the longest line.
  */

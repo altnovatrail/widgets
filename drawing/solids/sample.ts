@@ -45,7 +45,7 @@ export const PLAYED_AT = 640;
 /**
  * What a vector draws and plays, each thing a few words: the building by its rows, a building
  * beside, a caption, the arrow, a cube hidden, a wall, the ground, the plan and the room kept;
- * each sort of view and each sort of thing of Pip's box; a die in view or from above and a flat
+ * each sort of view and each sort of thing of the row of options; a die in view or from above and a flat
  * face of "?" or of dots; the goal; and each tap it plays to a state — a square painted or emptied,
  * a choice, a choice in place of another and one let go, a number written and another in its
  * place, a cube put on; and a look and a supposition, one that a face in sight breaks and one that

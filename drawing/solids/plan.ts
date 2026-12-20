@@ -1,7 +1,7 @@
 // The plan of solids laid in CSS pixels: the floor's squares seen from above, the back row at the
 // top, the squares the statement names the building stands on framed and the others dotted, each
 // square of the ground with the number written on it. A square chosen by a tap, before a card of
-// Pip's box writes on it, is marked. The solver's answer writes each square's number in its own
+// the row of options writes on it, is marked. The solver's answer writes each square's number in its own
 // look over what the square holds. Nothing here names the DOM.
 
 import { floorOf } from "../../kinds/solids/count.js";

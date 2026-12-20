@@ -1,10 +1,10 @@
 // The handles of sums beside the shell's, all of the class solve: the taps of the panel as the
-// learner makes them — on a wall or a magic figure a number of Pip's box put into a place and a
+// learner makes them — on a wall or a magic figure a number among the options put into a place and a
 // card chosen, on a target a dart thrown into a ring and an option chosen —; a number supposed in a
 // place, which a lesson's fork plays by its option and no tap makes; and the solver's showings read
 // off the scene: the steps a child fills the figure in, the answer, and the totals the darts can
 // score. The kind has no handle of the class show of its own: the shell's highlight shows a part.
-// A number of Pip's box whose every card a lesson's step hides, and an option it hides, are refused
+// A number of the row of options whose every card a lesson's step hides, and an option it hides, are refused
 // as `bad-arguments`, as the panel lays no tap on them; a supposition plays with the box hidden.
 import type { Move, Scene, State } from "../../kinds/sums/kind.js";
 import { cardParts } from "../../kinds/sums/parts.js";
@@ -22,7 +22,7 @@ export const spec = specIn("sums", file);
 
 /**
  * Whether a number is one the lesson's step hides, which is none of the widget's parts while it
- * stands: on a target, its option the scene lays; else a number of Pip's box none of whose cards is
+ * stands: on a target, its option the scene lays; else a number among the options none of whose cards is
  * shown. Before the panel lays its parts the rules alone judge the call.
  */
 function hidden(hand: Parameters<SumsHandle["run"]>[1], number: number): boolean {

@@ -1,4 +1,4 @@
-// What a lesson's step hides on the panel of sums: of a wall or a magic figure, Pip's box whole or a
+// What a lesson's step hides on the panel of sums: of a wall or a magic figure, the row of options whole or a
 // card of it, the box whole once every card is; of a target, an option. The kind's parts without
 // them; every part shown where it lies with nothing hidden; the box or the options, laid last,
 // taking no room once hidden whole, nor their last line once hidden whole; and no hairline, card,
@@ -41,7 +41,7 @@ function expectStill(scene: Scene, width: number, hidden: readonly string[]): st
 }
 
 describe("the parts a step hides", () => {
-  test("are Pip's box whole, each card alone, and the box once every card is", () => {
+  test("are the row of options whole, each card alone, and the box once every card is", () => {
     const all = ids(fork);
     const box = ["box", "box-3", "box-4", "box-6"];
     const without = (...gone: string[]) => all.filter((id) => !gone.includes(id));
@@ -89,7 +89,7 @@ describe("the parts a step hides", () => {
 });
 
 describe("the room of what a step hides", () => {
-  test("of Pip's box hidden whole is none: no rule, caption or card, the panel ending under the figure", () => {
+  test("of the row of options hidden whole is none: no rule or card, the panel ending under the figure", () => {
     for (const width of WIDTHS) {
       const full = panelLayout(key, width);
       const gone = panelLayout(key, width, ["box"]);

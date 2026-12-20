@@ -278,7 +278,7 @@ describe("the handles of sums through the shell", () => {
     });
   });
 
-  test("refuse a number of Pip's box whose every card the lesson's step hides, or an option it hides", async () => {
+  test("refuse a number among the options whose every card the lesson's step hides, or an option it hides", async () => {
     const step = (json: Json, hidden: readonly string[]) =>
       opened({
         mode: "child",

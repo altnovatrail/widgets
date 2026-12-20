@@ -174,7 +174,7 @@ describe("every scene vector of bands", () => {
         expect(l.checks).toBe(
           scene.plays.has("check") && lattice.bands.every((b) => b.square.width >= TARGET),
         );
-        // Pip's box under the lattice and its room.
+        // The row of options under the lattice and its room.
         for (const item of l.items) expect(item.box.y).toBeGreaterThan(lattice.bottom);
         for (const state of states) {
           const at = `${file} at ${width}, ${JSON.stringify(state)}`;

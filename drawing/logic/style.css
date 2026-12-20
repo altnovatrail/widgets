@@ -1,10 +1,10 @@
 /* The panel of logic: the row of places with their numbers, the table with its outline, its
    hairlines and the ground of its heads, the slots, a slot a tap fills dashed, the names and the
-   words of the scene, the hairlines and caption of Pip's box; a pair the scene gives in the ink,
+   words of the scene, the hairlines of the row of options; a pair the scene gives in the ink,
    one a fill made in the ink too, a supposition's and what follows from it faded; the bar's line;
    the solver's showings in its green — a tick, a cross, a name or a picture in a slot, a try's own
    steps faded, the line of a step under the panel —; the marks over them — the answer's item of
-   Pip's box and a pair of another match, the places or cells of the clue a supposition breaks,
+   the row of options and a pair of another match, the places or cells of the clue a supposition breaks,
    the item chosen, the slot chosen, a lesson's parts and its next tap, the tutor's highlights and
    the keys' cursor —; and the skeleton the document shows before its first frame. A thing is
    painted by the shared look of a thing, a creature by the shared look of a creature, in the
@@ -181,13 +181,9 @@ text.bar-said {
 .hair {
   fill: var(--hair);
 }
-.caption {
-  fill: var(--muted);
-  font-weight: 600;
-}
-/* The marks on a part: the answer's item of Pip's box framed on a tint of the solver's green, and
+/* The marks on a part: the answer's item of the row of options framed on a tint of the solver's green, and
    a pair of the other match that fits ringed in it, both under the others; the places or the cells
-   of the clue a supposition breaks in red, the item of Pip's box chosen ringed in blue, the slot chosen in violet on a tint; the keys' cursor; and what
+   of the clue a supposition breaks in red, the item among the options chosen ringed in blue, the slot chosen in violet on a tint; the keys' cursor; and what
    points at the part — a lesson's mark, its next tap, the tutor's highlight —, which share one line
    just round it and are told apart by their dashes, the highlight's shifted into the gaps of the
    lesson's. */
@@ -232,7 +228,7 @@ text.bar-said {
   stroke: var(--ink);
   stroke-width: 2;
 }
-/* The line of a step the tutor shows, under Pip's box. */
+/* The line of a step the tutor shows, under the row of options. */
 .logic .solver {
   margin: 0;
   padding: 2px 12px 8px;

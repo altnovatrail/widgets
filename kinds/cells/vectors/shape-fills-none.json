@@ -1,5 +1,5 @@
 {
-  "description": "The piece that fills the hole where none does: Pip's mat with the corner of three B2, B3 and C3 missing and three options, a line of three, a domino and a block of four. No option leads to the goal, so the scene is refused at its options.",
+  "description": "The piece that fills the hole where none does: Tom's mat with the corner of three B2, B3 and C3 missing and three options, a line of three, a domino and a block of four. No option leads to the goal, so the scene is refused at its options.",
   "scene": {
     "sheet": {
       "rows": 3,

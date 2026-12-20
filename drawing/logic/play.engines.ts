@@ -44,7 +44,7 @@ function tapChooses(vector: Vector, item: string): boolean {
 
 /**
  * A move as the learner makes it, on the parts the widget reports: an item chosen by a tap on it in
- * Pip's box, and a member put in a slot by a tap on the slot and then on the item. A supposition
+ * the row of options, and a member put in a slot by a tap on the slot and then on the item. A supposition
  * has no gesture — a lesson's fork plays it by its option, the tutor by its handle —, and neither
  * has the choice of a name or a thing on a scene that plays fill, so each is its handle's call.
  */

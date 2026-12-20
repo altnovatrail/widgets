@@ -141,7 +141,7 @@ export function solidsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind solids",
     description:
-      "A building of cubes on a floor of squares, its towers in one or two rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of Pip's cards; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; Pip's box, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, or the dots across from a face, on the faces in sight or on those out of sight. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "A building of cubes on a floor of squares, its towers in one or two rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, or the dots across from a face, on the faces in sight or on those out of sight. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       building: {
@@ -258,7 +258,7 @@ export function solidsSchema(): Schema {
       },
       box: {
         description:
-          "Pip's box: the things a tap chooses among, in the order the box shows them and a task lays its options, no two alike; each its part box-<id>.",
+          "Options: the things a tap chooses among, in the order the box shows them and a task lays its options, no two alike; each its part box-<id>.",
         type: "array",
         items: {
           description:
@@ -418,7 +418,7 @@ export function solidsSchema(): Schema {
       },
       goal: {
         description:
-          "Which thing of Pip's box answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, or how many dots a die has across from a face or on the faces in sight or out of sight. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the plan's key is the fewest moves to it.",
+          "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, or how many dots a die has across from a face or on the faces in sight or out of sight. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the plan's key is the fewest moves to it.",
         oneOf: [
           { description: "The picture of a side.", $ref: "#/$defs/view-goal" },
           { description: "The side of a view.", $ref: "#/$defs/side-goal" },
@@ -528,7 +528,7 @@ export function solidsSchema(): Schema {
     unevaluatedProperties: false,
     $defs: {
       id: {
-        description: `An ID of a view or of a picture of Pip's box: kebab-case, at most ${maxIdLength} characters.`,
+        description: `An ID of a view or of a picture among the options: kebab-case, at most ${maxIdLength} characters.`,
         type: "string",
         pattern: idPattern.source,
         maxLength: maxIdLength,
@@ -707,7 +707,7 @@ export function solidsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a square of a grid to paint, which paints it or empties it, or on a thing of Pip's box, which chooses it, the one chosen again let go; the eye put at a side, on a scene that names a view to look at; a card's number written on a square of the plan; a cube put on a tower of a wall; or dots supposed on a flat face.",
+          "A tap on a square of a grid to paint, which paints it or empties it, or on a thing among the options, which chooses it, the one chosen again let go; the eye put at a side, on a scene that names a view to look at; a card's number written on a square of the plan; a cube put on a tower of a wall; or dots supposed on a flat face.",
         oneOf: [
           {
             description: "A tap on a square of a grid to paint.",
@@ -724,7 +724,7 @@ export function solidsSchema(): Schema {
             maxProperties: 1,
           },
           {
-            description: "A tap on a thing of Pip's box.",
+            description: "A tap on a thing among the options.",
             type: "object",
             properties: {
               choose: {
@@ -824,7 +824,7 @@ export function solidsSchema(): Schema {
             maxProperties: maxViews,
           },
           chosen: {
-            description: "The thing of Pip's box chosen, or null where none is.",
+            description: "The thing of the row of options chosen, or null where none is.",
             anyOf: [
               id("The thing chosen."),
               { description: "The card chosen.", $ref: "#/$defs/card-id" },
@@ -880,7 +880,7 @@ export function solidsSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of the thing of Pip's box that answers the goal, the one ID of the key; how many cubes there are or make a wall, read off the scene, or the fewest moves to the plan filled; or unreachable, where no moves reach it.",
+          "The key of a scene, the form of the kind solver's proof: the part of the thing among the options that answers the goal, the one ID of the key; how many cubes there are or make a wall, read off the scene, or the fewest moves to the plan filled; or unreachable, where no moves reach it.",
         oneOf: [
           // The search core's whole number and its unreachable.
           ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,

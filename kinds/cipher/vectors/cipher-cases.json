@@ -1,5 +1,5 @@
 {
-  "description": "A key of codes of two signs, a dot and a dash, a note with slots, a word with slots and Pip's box of words, no goal: fills in place of another, the same fill again, a choice moved and let go, and the refusals.",
+  "description": "A key of codes of two signs, a dot and a dash, a note with slots, a word with slots and the row of options of words, no goal: fills in place of another, the same fill again, a choice moved and let go, and the refusals.",
   "scene": {
     "signs": {
       "dot": {

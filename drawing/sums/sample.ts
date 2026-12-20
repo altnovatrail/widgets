@@ -80,7 +80,7 @@ function laidTarget(scene: Scene, found: Set<string>): void {
 
 /**
  * What a scene lays, each thing a few words: its figure — a wall by its rows, a triangle or a
- * cross —, a place asked and an empty one, the tags of lines' own sums, Pip's box, a pool and a
+ * cross —, a place asked and an empty one, the tags of lines' own sums, the row of options, a pool and a
  * number twice in it, and the goal by what it asks; or a target, as `laidTarget` reads it.
  */
 function laid(scene: Scene, found: Set<string>): void {
@@ -96,7 +96,7 @@ function laid(scene: Scene, found: Set<string>): void {
   if (scene.asked !== null) found.add("a place asked");
   if (scene.places.some((p) => p.holds === null)) found.add("an empty place");
   if (magic?.lines.some((line) => line.tag !== null)) found.add("a sum's tag");
-  if (scene.box !== null) found.add(scene.once ? "a pool" : "Pip's box");
+  if (scene.box !== null) found.add(scene.once ? "a pool" : "Options");
   if (scene.box !== null && !scene.chooses) found.add("no choice of a card");
   if (scene.box !== null && new Set(scene.box).size < scene.box.length) found.add("a number twice");
   if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);

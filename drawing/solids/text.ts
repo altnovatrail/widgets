@@ -1,7 +1,7 @@
 // The panel's words in the interface language, for a screen reader and the log of calls: a tower by
 // its row, its place and how many cubes it has, as the module's alt says it; a cube by its tower
 // and its level from the table, and whether a learner put it on; the arrow; a view by its caption,
-// and each square of its grid by its column, its level and whether it is filled; Pip's box and
+// and each square of its grid by its column, its level and whether it is filled; the row of options and
 // each thing in it — a picture by its columns or its squares from above, a side by its words, a
 // building by its rows, a card by its number; the plan and each square of it by its row, its place
 // and the number written on it; a die, each face of it in sight by its dots, and a flat face by its
@@ -31,7 +31,7 @@ const words = {
     square: "square",
     filled: "filled",
     empty: "empty",
-    box: "Pip's box",
+    box: "Options",
     columns: "columns",
     above: "from above",
     none: "none",
@@ -49,8 +49,8 @@ const words = {
     chosen: "chosen",
     breaks: "breaks the supposition",
     panel: "A building of cubes.",
-    keys: "Arrows move among the squares, the places and the things of Pip's box; Enter or Space taps there, Escape lets a square of the plan go.",
-    picked: "tap a card of Pip's box to write its number there.",
+    keys: "Arrows move among the squares, the places and the things among the options; Enter or Space taps there, Escape lets a square of the plan go.",
+    picked: "tap a card among the options to write its number there.",
     height: `No tower is over ${maxTower} cubes: pick a smaller card.`,
     card: `Tap a card of 1 to ${maxTower}.`,
     first: "A square of the plan first, then a card.",
@@ -68,7 +68,7 @@ const words = {
     square: "клетка",
     filled: "закрашена",
     empty: "пуста",
-    box: "Коробка Пипа",
+    box: "Варианты",
     columns: "столбцы",
     above: "сверху",
     none: "пусто",
@@ -86,8 +86,8 @@ const words = {
     chosen: "выбрано",
     breaks: "опровергает предположение",
     panel: "Постройка из кубиков.",
-    keys: "Стрелки ведут по клеткам, местам и вещам коробки Пипа; Enter или пробел касается там, Escape снимает выбор клетки плана.",
-    picked: "коснитесь карточки в коробке Пипа, чтобы написать её число здесь.",
+    keys: "Стрелки ведут по клеткам, местам и вариантам; Enter или пробел касается там, Escape снимает выбор клетки плана.",
+    picked: "коснитесь карточки среди вариантов, чтобы написать её число здесь.",
     height: `Башен выше ${maxTower} кубиков нет: выберите меньше.`,
     card: `Коснитесь карточки от 1 до ${maxTower}.`,
     first: "Сначала клетка плана, потом карточка.",
@@ -230,7 +230,7 @@ export function squareLabel(
   return `${caption}, ${w.column} ${column}, ${w.square} ${level}: ${filled ? w.filled : w.empty}`;
 }
 
-/** Pip's box. */
+/** The row of options. */
 export const boxLabel = (lang: Language): string => words[lang].box;
 
 /** The eye's view laid beside a view given, as a look lays it. */
@@ -238,18 +238,18 @@ export const eyeLabel = (shows: readonly number[], lang: Language): string =>
   `${words[lang].eye}: ${words[lang].columns} ${listed(shows, lang)}`;
 
 /**
- * A thing of Pip's box after its letter, as the answers name it: "A: columns 1, 1 and 2".
+ * A thing of the row of options after its letter, as the answers name it: "A: columns 1, 1 and 2".
  */
 export const lettered = (letter: string, label: string): string =>
   `${letter}: ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
 
-/** A picture of Pip's box from a side: its columns from the left. */
+/** A picture of the row of options from a side: its columns from the left. */
 export const columnsLabel = (shows: readonly number[], lang: Language): string =>
   `${upper(words[lang].columns)} ${listed(shows, lang)}`;
 
 const rowName = (rows: number, r: number): Row => (rows === 1 || r === rows - 1 ? "front" : "back");
 
-/** A picture of Pip's box from above: in each row from the back, the places that show a square. */
+/** A picture of the row of options from above: in each row from the back, the places that show a square. */
 export function topLabel(top: Rows, lang: Language): string {
   const w = words[lang];
   const rows = top.map((row, r) => {
@@ -260,7 +260,7 @@ export function topLabel(top: Rows, lang: Language): string {
   return `${upper(w.above)}: ${rows.join("; ")}`;
 }
 
-/** A building of Pip's box: each row's towers from the back, and its front at the left where so drawn. */
+/** A building of the row of options: each row's towers from the back, and its front at the left where so drawn. */
 export function buildingLabel(rows: Rows, left: boolean, lang: Language): string {
   const w = words[lang];
   const said = rows.map((row, r) => `${w.row[rowName(rows.length, r)]} ${listed(row, lang)}`);

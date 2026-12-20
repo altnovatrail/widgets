@@ -46,7 +46,7 @@ const BUTTON_FACE: Readonly<Record<WheelButton, string>> = { back: "−1", on: "
  * The wheel of the lesson's brief on a phone, in CSS px: its days' pills 56 by 28 on a ring of
  * radius 85, so the wheel is 220 across; a sheet 40 by 44, 4 out from its day's pill, its tag 9
  * high along its top over its date, or, on a sheet with no date, in its middle at 9 and never under
- * 10, the sheet as wide as that tag needs with 3 times the scale to spare at each side; Pip's peg
+ * 10, the sheet as wide as that tag needs with 3 times the scale to spare at each side; the peg
  * 16 across, 4 in from it — 22 where it writes a date —; a gap's frame 20 along the ring, across it
  * from the pills' inner edge to 16 past their outer edge; the rings of the hops' numbers from 13 past
  * the pills' outer edge, the numbers 11 high, the rings 19 apart, so that two numbers of one gap

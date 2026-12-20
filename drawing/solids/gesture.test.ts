@@ -1,5 +1,5 @@
 // What a touch means on the panel of solids: the targets in the keys' order — the squares of each
-// grid to paint, the plan's ground, a wall's places, the things of Pip's box —; a tap on a square
+// grid to paint, the plan's ground, a wall's places, the things among the options —; a tap on a square
 // paints it, on a place puts a cube on, on a square of the plan chooses it or lets it go, on a card
 // with a square chosen writes its number there or says no tower is that high, and with none chooses
 // the thing, or, where the goal is the plan, says a square comes first; a touch that ends off its

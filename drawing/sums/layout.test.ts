@@ -162,12 +162,12 @@ describe("the lines and their tags", () => {
   });
 });
 
-describe("Pip's box", () => {
-  test("nine cards on a phone's panel lie in two lines of five and four, cells 46 by 40, the caption above", () => {
+describe("the row of options", () => {
+  test("nine cards on a phone's panel lie in two lines of five and four, cells 46 by 40, no caption", () => {
     const l = layout(named("sums-key"), PANEL);
     const box = l.box;
     if (box === null) throw new Error("no box");
-    expect(box.caption.anchor).toBe("start");
+    expect(box.box.y).toBe(box.rule.y + 8);
     const lines = new Map<number, Box[]>();
     for (const card of l.cards)
       lines.set(card.cell.y, [...(lines.get(card.cell.y) ?? []), card.cell]);
@@ -192,9 +192,9 @@ describe("Pip's box", () => {
     ]);
   });
 
-  test("on an iPad nine cards lie in one line beside the caption, cells 56 by 48", () => {
+  test("on an iPad nine cards lie in one line, centred, cells 56 by 48", () => {
     const l = layout(named("sums-key"), 640);
-    expect(l.box?.caption.anchor).toBe("end");
+    expect(l.box?.box.x).toBeCloseTo((640 - (l.box?.box.width ?? 0)) / 2, 9);
     expect(new Set(l.cards.map((c) => c.cell.y)).size).toBe(1);
     for (const card of l.cards) expect([card.cell.width, card.cell.height]).toEqual([56, 48]);
     expect(l.card).toBe(40);
@@ -213,9 +213,7 @@ describe("Pip's box", () => {
     expect(per(3, PANEL)).toEqual([3]);
     expect(per(10, 150)).toEqual([3, 3, 2, 2]);
     expect(boxLayout(1, 10, 0, SIZES.phone).size).toBe(0);
-    expect(boxLayout(3, PANEL, 0, SIZES.phone).caption.anchor).toBe("end");
     expect(per(10, 640)).toEqual([10]);
-    expect(boxLayout(10, 640, 0, SIZES.ipad).caption.anchor).toBe("start");
   });
 
   test("a wall with no box lays no hairline and no cards, the panel ending under the wall", () => {

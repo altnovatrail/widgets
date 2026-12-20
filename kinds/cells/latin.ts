@@ -1,4 +1,4 @@
-// The goal of a latin square: each thing of Pip's box once in every row and every column of a
+// The goal of a latin square: each thing among the options once in every row and every column of a
 // square sheet, some given, the rest to fill, and one empty cell asked, the "?". What goes on the
 // "?" is a problem of the core of constraints — a variable for each cell the sheet leaves empty,
 // its values the things of the box; no two alike in a row or a column, the things given kept out;

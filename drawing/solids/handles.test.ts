@@ -278,7 +278,7 @@ describe("the handles of solids through the shell", () => {
     });
   });
 
-  test("on a step that hides a thing of Pip's box, or the box, refuse a tap's handle that names it", async () => {
+  test("on a step that hides a thing among the options, or the box, refuse a tap's handle that names it", async () => {
     const step = (hidden: string[]) => ({
       mode: "child",
       segment: {

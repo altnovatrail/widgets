@@ -262,7 +262,7 @@ describe("the panel's sections", () => {
     }
   });
 
-  test("lay the options of counts on a line of their own under Pip's numbers, and a step that hides them keeps every part shown where it lies, the panel ending under Pip's numbers", () => {
+  test("lay the options of counts on a line of their own under the numbers to choose, and a step that hides them keeps every part shown where it lies, the panel ending under the numbers to choose", () => {
     const fork = read(
       JSON.parse(readFileSync(new URL("lesson-count-fork.json", folder), "utf8")).scene,
     );
@@ -273,7 +273,7 @@ describe("the panel's sections", () => {
       const boxes = partBoxes(all);
       const top = (id: string) => (boxes.get(id) as Box).y;
       const bottom = (id: string) => top(id) + (boxes.get(id) as Box).height;
-      // Pip's numbers first, in one line; the counts start a line of their own under them.
+      // The numbers to choose first, in one line; the counts start a line of their own under them.
       expect(all.options.map((o) => o.id)).toEqual([...numbers, ...counts]);
       for (const id of numbers) expect(top(id), id).toBe(top("n2"));
       for (const id of counts) expect(top(id), id).toBeGreaterThan(bottom("n7"));
@@ -287,7 +287,7 @@ describe("the panel's sections", () => {
       for (const [id, box] of shown) expect(box, id).toEqual(boxes.get(id));
       expect(hiding.cards).toEqual(all.cards);
       expect(hiding.rules).toEqual(all.rules);
-      // The lines of counts take no room: the panel ends under Pip's numbers.
+      // The lines of counts take no room: the panel ends under the numbers to choose.
       const option = ROOM[width === PAGE_WIDTH ? "ipad" : "phone"];
       expect(hiding.height).toBe(Math.ceil(bottom("n7") + option.bottom));
       expect(hiding.height).toBeLessThan(all.height);
@@ -304,7 +304,7 @@ describe("the panel's sections", () => {
     expect(none.height).toBe(layout({ ...fork, options: [], counters: [] }, PHONE_WIDTH).height);
   });
 
-  test("leave Pip's box a step hides unlaid, every part shown where it lies, taking no room at the bottom and keeping it above a part shown", () => {
+  test("leave the row of options a step hides unlaid, every part shown where it lies, taking no room at the bottom and keeping it above a part shown", () => {
     const raw = JSON.parse(readFileSync(new URL("lesson-dominoes-key.json", folder), "utf8"))
       .scene as { groups: unknown[] };
     const key = read(raw);
@@ -329,8 +329,8 @@ describe("the panel's sections", () => {
       const all = layout(key, width);
       // The box hidden whole at the bottom: no group, tile, ID or hairline of it, the panel ending
       // under the chain.
-      const whole = layout(key, width, ["pip"]);
-      same(whole, all, ["pip"], key);
+      const whole = layout(key, width, ["box"]);
+      same(whole, all, ["box"], key);
       expect(whole.groups.map((g) => g.id)).toEqual(["snake"]);
       expect(whole.cards.filter((c) => tiles.includes(c.id))).toEqual([]);
       expect(whole.rules).toEqual(all.rules.slice(0, -1));
@@ -348,14 +348,14 @@ describe("the panel's sections", () => {
       expect(one.height).toBe(all.height);
       // An option under the box: the box's room stays, empty, with no hairline above it.
       const under = layout(asked, width);
-      const kept = layout(asked, width, ["pip"]);
-      same(kept, under, ["pip"], asked);
+      const kept = layout(asked, width, ["box"]);
+      same(kept, under, ["box"], asked);
       expect(kept.height).toBe(under.height);
       expect(kept.rules).toEqual([under.rules[1]]);
       // The box above the chain: the chain stays where it lies, with no hairline over it.
       const top = layout(first, width);
-      const over = layout(first, width, ["pip"]);
-      same(over, top, ["pip"], first);
+      const over = layout(first, width, ["box"]);
+      same(over, top, ["box"], first);
       expect(over.rules).toEqual([]);
       expect(over.height).toBe(top.height);
     }

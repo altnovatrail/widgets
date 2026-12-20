@@ -260,7 +260,7 @@
     },
     {
       "name": "fill",
-      "description": "Put a thing of Pip's box on a cell the sheet leaves empty, the \"?\" among them, as the learner's two taps do, on the cell and then on the thing, in place of the thing put there before. It gives no verdict: a thing twice in a row or a column is put all the same. Only where the scene allows filling, with Pip's box under the sheet, parts box-<id>; refused off the sheet, on a hole and on a cell the sheet gives a thing, and for a thing Pip's box lacks. The learner can undo it.",
+      "description": "Put a thing among the options on a cell the sheet leaves empty, the \"?\" among them, as the learner's two taps do, on the cell and then on the thing, in place of the thing put there before. It gives no verdict: a thing twice in a row or a column is put all the same. Only where the scene allows filling, with the row of options under the sheet, parts box-<id>; refused off the sheet, on a hole and on a cell the sheet gives a thing, and for a thing the row of options lacks. The learner can undo it.",
       "inputSchema": {
         "description": "The cell and the thing put there.",
         "type": "object",
@@ -271,7 +271,7 @@
             "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
           },
           "thing": {
-            "description": "The thing, by its ID, one of those in Pip's box, as its part box-<id> names it.",
+            "description": "The thing, by its ID, one of those in the row of options, as its part box-<id> names it.",
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "maxLength": 12
@@ -284,7 +284,7 @@
     },
     {
       "name": "candidates",
-      "description": "Lay in a cell the sheet leaves empty what its row and its column leave it of Pip's box, as a lesson's fork does with its option: the one thing left faded, or the things left small, the cell ringed; a thing put on the cell hides them. It answers nothing, but shows what can still go there, which the cell's look says too; another cell's candidates take their place. Only where the scene allows them, beside filling; refused off the sheet, on a hole and on a cell the sheet gives a thing. The learner can undo it.",
+      "description": "Lay in a cell the sheet leaves empty what its row and its column leave it of the row of options, as a lesson's fork does with its option: the one thing left faded, or the things left small, the cell ringed; a thing put on the cell hides them. It answers nothing, but shows what can still go there, which the cell's look says too; another cell's candidates take their place. Only where the scene allows them, beside filling; refused off the sheet, on a hole and on a cell the sheet gives a thing. The learner can undo it.",
       "inputSchema": {
         "description": "The cell whose candidates to lay.",
         "type": "object",
@@ -472,7 +472,7 @@
     },
     {
       "name": "strip_fill",
-      "description": "Put an arrow of Pip's box on an empty arrow of the strip under the sheet, as the learner's two taps do, in place of the arrow put there before; the figure goes back to the cell it starts on, so the strip is walked again from its first arrow. Only where the scene's strip has arrows to write, parts arrow-<n> whose look says an arrow or empty; refused for a place the strip lacks, an arrow or a frame the scene gives, and an arrow Pip's box lacks. The learner can undo it.",
+      "description": "Put an arrow among the options on an empty arrow of the strip under the sheet, as the learner's two taps do, in place of the arrow put there before; the figure goes back to the cell it starts on, so the strip is walked again from its first arrow. Only where the scene's strip has arrows to write, parts arrow-<n> whose look says an arrow or empty; refused for a place the strip lacks, an arrow or a frame the scene gives, and an arrow the row of options lacks. The learner can undo it.",
       "inputSchema": {
         "description": "The place on the strip and the arrow put there.",
         "type": "object",
@@ -484,7 +484,7 @@
             "maximum": 12
           },
           "arrow": {
-            "description": "The arrow, one of those in Pip's box, parts box-<arrow>.",
+            "description": "The arrow, one of those in the row of options, parts box-<arrow>.",
             "enum": ["up", "left", "right", "down"]
           }
         },
@@ -617,7 +617,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, slot and letter; on a task's options of cuts or of pictures of the card, round the copy or the picture of the option the goal asks; on a square of each thing once in every line, in the \"?\" and round its thing in Pip's box, the filling faded in each empty cell the lines fix. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
+      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, slot and letter; on a task's options of cuts or of pictures of the card, round the copy or the picture of the option the goal asks; on a square of each thing once in every line, in the \"?\" and round its thing in the row of options, the filling faded in each empty cell the lines fix. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -683,7 +683,7 @@
     },
     {
       "name": "show_candidates",
-      "description": "Lay small in every empty cell of a square where each thing stands once in every row and every column the things of Pip's box its row and its column leave it, as they stand now, the things the learner put counted and a frame's sum not; a cell the learner filled keeps its thing. It changes no state, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal is no such square, where no cell is left empty, and on a sheet that lies on the table.",
+      "description": "Lay small in every empty cell of a square where each thing stands once in every row and every column the things among the options its row and its column leave it, as they stand now, the things the learner put counted and a frame's sum not; a cell the learner filled keeps its thing. It changes no state, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal is no such square, where no cell is left empty, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

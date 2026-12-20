@@ -1,5 +1,5 @@
 {
-  "description": "The task views-two-rows-from-above: Two rows, the back row 3, 1 and 0 cubes, the front row 1, 0 and 1, from above: E, the back left and middle squares and the front left and right ones. C, which leaves out the front left tower, meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "description": "The task views-two-rows-from-above: Two rows, the back row 3, 1 and 0 cubes, the front row 1, 0 and 1, from above: E, the back left and middle squares and the front left and right ones. C, which leaves out the front left tower, meets nothing. The key is the picture's part in the row of options, the task's options laid in its order.",
   "scene": {
     "building": {
       "rows": [[3, 1, 0], [1, 0, 1]]

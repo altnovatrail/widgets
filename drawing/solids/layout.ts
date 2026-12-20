@@ -2,7 +2,7 @@
 // building in depth, a building beside it, and right of them a column of the views, the eye's room
 // beside the view a look is laid beside, the room the scene keeps for a grid another step lays, and
 // the plan or its room; or the dice and their flat faces in centred lines; under them, past a
-// hairline, Pip's box. The figures stand in lines, each centred in the panel, a line broken before a
+// hairline, the row of options. The figures stand in lines, each centred in the panel, a line broken before a
 // figure that would pass it, the figures of a line standing on one middle. The state changes no
 // place here: a grid painted, a plan written on, a cube put on or a look lays its figures where the
 // scene does, so no part moves under a mark; what a state paints is showing.ts's. A building
@@ -32,7 +32,7 @@ export interface PanelSizes {
   readonly bottom: number;
   /** Between two figures of a line, and between the lines. */
   readonly gap: number;
-  /** Between the figures of the column, and above the hairline of Pip's box. */
+  /** Between the figures of the column, and above the hairline of the row of options. */
   readonly row: number;
 }
 
@@ -275,7 +275,7 @@ function inLines(figures: readonly Figure[], width: number, top: number, p: Pane
 }
 
 /**
- * The panel laid for the scene at a width, its words in the interface language, with Pip's box or
+ * The panel laid for the scene at a width, its words in the interface language, with the row of options or
  * its things that a lesson's step hides, by their parts, left out: where the box goes whole the
  * panel ends above it.
  */

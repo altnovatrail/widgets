@@ -140,8 +140,8 @@ describe("the words", () => {
   test("come in English and in Russian, English for any other language", () => {
     expect(said("en").panel).toBe("Who has what.");
     expect(said("ru").panel).toBe("У кого что.");
-    expect(said(language("ru-RU")).pip).toBe("Коробка Пипа");
-    expect(said(language("de")).pip).toBe("Pip's box");
+    expect(said(language("ru-RU")).options).toBe("Варианты");
+    expect(said(language("de")).options).toBe("Options");
     expect(Object.keys(said("ru"))).toEqual(Object.keys(said("en")));
     for (const word of Object.values(said("ru"))) expect(word).toMatch(/[а-яё]/i);
   });
@@ -293,7 +293,7 @@ describe("the look", () => {
     }
     expect(seen).toContain("thing");
     expect(seen).toContain("creature");
-    for (const name of ["caption", "mark.break", "mark.chosen"]) {
+    for (const name of ["mark.break", "mark.chosen"]) {
       expect(ruled(css, `.${name}`), name).toBe(true);
     }
     for (const name of ["cross", "shown", "tried"]) expect(seen, name).toContain(name);

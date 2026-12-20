@@ -29,7 +29,7 @@ describe("what a vector draws", () => {
       "an empty tile",
       "the turned row",
       "a turned box given",
-      "Pip's box of numbers and operations",
+      "the row of options of numbers and operations",
       "goal tile",
     ]);
     const one = { chain: { ops: ["+1"], tiles: [0, 1] } };

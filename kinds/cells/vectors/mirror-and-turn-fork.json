@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson of mirrors and turns, by spec's brief draft/lesson-mirror-and-turn/: Pip's card of 2 by 2 seen flat, A1 red, B1 green, the others white, the scene's mirror at its right side; three pictures. B, red at the top right and green at the bottom right, is the key; A is the card turned half round, C the card in a mirror below. Each option of the fork is a move on the card: the half turn, two quarters in one move, which lays it as A shows it, and the mirror at the right, which flips it left to right as B shows it. A tap on A meets nothing, a tap on B meets the goal.",
+  "description": "The fork of the lesson of mirrors and turns, by spec's brief draft/lesson-mirror-and-turn/: Tom's card of 2 by 2 seen flat, A1 red, B1 green, the others white, the scene's mirror at its right side; three pictures. B, red at the top right and green at the bottom right, is the key; A is the card turned half round, C the card in a mirror below. Each option of the fork is a move on the card: the half turn, two quarters in one move, which lays it as A shows it, and the mirror at the right, which flips it left to right as B shows it. A tap on A meets nothing, a tap on B meets the goal.",
   "scene": {
     "sheet": {
       "rows": 2,

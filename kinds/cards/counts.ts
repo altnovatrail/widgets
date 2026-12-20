@@ -98,7 +98,7 @@ function named(
 }
 
 /**
- * The option that names a whole number answer, where options name numbers, as Pip's numbers for
+ * The option that names a whole number answer, where options name numbers, as the numbers to choose for
  * the pen: one of them must; none where no option names a number.
  */
 export function numberOption(

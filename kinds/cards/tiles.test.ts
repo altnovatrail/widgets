@@ -15,7 +15,7 @@ const snake = {
   layout: "chain",
   cards: [t("t1", 1, 3), t("gap", "?", "?"), t("t3", 3, 4), t("t4", 4, 6)],
 };
-const pip = { id: "pip", cards: [t("A", 3, 1), t("B", 4, 3), t("C", 3, 3)] };
+const tiles = { id: "box", cards: [t("A", 3, 1), t("B", 4, 3), t("C", 3, 3)] };
 const tries = ["A", "B", "C"].map((card) => ({ id: `try-${card}`, label: card, try: card }));
 
 function read(input: unknown): Scene {
@@ -42,7 +42,7 @@ function play(scene: Scene, moves: readonly Json[]): State {
 describe("tiles", () => {
   test("reads tiles, their layouts, a box to lay from and the tiles the options try", () => {
     const scene = read({
-      groups: [snake, { ...pip, upright: true }],
+      groups: [snake, { ...tiles, upright: true }],
       options: tries,
       goal: { domino: "fits" },
     });
@@ -55,10 +55,10 @@ describe("tiles", () => {
     expect(scene.gaps).toEqual(["gap"]);
     expect(scene.tries).toEqual(["A", "B", "C"]);
     expect(scene.choosable).toEqual([]);
-    expect(scene.goal).toEqual({ domino: { form: "fits" }, among: ["pip"] });
-    const laid = read({ groups: [snake, pip], place: { box: "pip" } });
+    expect(scene.goal).toEqual({ domino: { form: "fits" }, among: ["box"] });
+    const laid = read({ groups: [snake, tiles], place: { box: "box" } });
     expect(laid.box).toEqual(["A", "B", "C"]);
-    expect(laid.place).toEqual({ box: "pip" });
+    expect(laid.place).toEqual({ box: "box" });
   });
 
   test("names a half, a joint and a ring's closing joint as parts", () => {
@@ -83,24 +83,24 @@ describe("tiles", () => {
     expect(joints({ ...(ring.groups[0] as Scene["groups"][number]), layout: "row" })).toEqual([]);
   });
 
-  test("leaves out Pip's box a step hides, whole by its ID or every tile of it, or a tile of it with its halves", () => {
+  test("leaves out the row of options a step hides, whole by its ID or every tile of it, or a tile of it with its halves", () => {
     const unsure = [{ id: "unsure", label: "?" }];
-    const scene = read({ groups: [snake, pip], options: unsure, place: { box: "pip" } });
+    const scene = read({ groups: [snake, tiles], options: unsure, place: { box: "box" } });
     const ids = (hidden: readonly string[]) => parts(scene, hidden).map((p) => p.id);
-    const box = ["pip", "A", "half:A:1", "half:A:2", "B", "half:B:1", "half:B:2"];
+    const box = ["box", "A", "half:A:1", "half:A:2", "B", "half:B:1", "half:B:2"];
     const rest = ids([]).filter(
       (id) => !box.includes(id) && !id.startsWith("half:C") && id !== "C",
     );
-    expect(ids(["pip"])).toEqual(rest);
+    expect(ids(["box"])).toEqual(rest);
     expect(ids(["A", "B", "C"])).toEqual(rest);
-    expect(ids(["pip", "unsure"])).toEqual(rest.filter((id) => id !== "unsure"));
+    expect(ids(["box", "unsure"])).toEqual(rest.filter((id) => id !== "unsure"));
     // A tile alone goes with its halves; the box and the other tiles keep their order.
     expect(ids(["B"])).toEqual(ids([]).filter((id) => id !== "B" && !id.startsWith("half:B")));
     expect(hiddenBox(scene, ["B", "snake"])).toEqual({ whole: false, members: new Set(["B"]) });
     // The chain, its tiles and an ID of no part hide nothing; a scene that lays no tile has no box.
     expect(ids(["snake", "t1", "gap", "join:t1:gap", "none"])).toEqual(ids([]));
-    const unlaid = read({ groups: [snake, pip], options: tries });
-    expect(parts(unlaid, ["pip", "A"])).toEqual(parts(unlaid));
+    const unlaid = read({ groups: [snake, tiles], options: tries });
+    expect(parts(unlaid, ["box", "A"])).toEqual(parts(unlaid));
   });
 
   test("names what is wrong with a group of tiles, a box, a try and a goal of tiles", () => {
@@ -123,7 +123,10 @@ describe("tiles", () => {
       errorsOf({ groups: [{ id: "c", layout: "chain", cards: [t("a", 1, 9), t("b", 2, 3)] }] }),
     ).toEqual([{ path: "/groups/0/cards/0/tile/1", message: '0 to 6 dots, "?" or "cloud"' }]);
     expect(
-      errorsOf({ groups: [snake, pip], options: [{ id: "o", label: "x", sign: "zz", try: "A" }] }),
+      errorsOf({
+        groups: [snake, tiles],
+        options: [{ id: "o", label: "x", sign: "zz", try: "A" }],
+      }),
     ).toEqual([
       { path: "/options/0", message: 'the members "sign" and "values" together' },
       { path: "/options/0", message: 'nothing beside the member "try"' },
@@ -137,11 +140,11 @@ describe("tiles", () => {
         goal: { domino: "half" },
       }),
     ).toEqual([{ path: "/goal", message: "a range of tiles" }]);
-    expect(errorsOf({ groups: [snake, pip], place: { box: "nobody" } })).toEqual([
+    expect(errorsOf({ groups: [snake, tiles], place: { box: "nobody" } })).toEqual([
       { path: "/place/box", message: "a row of tiles that show their dots" },
     ]);
     expect(
-      errorsOf({ groups: [snake, pip], options: [{ id: "x", label: "x", try: "A", number: 2 }] }),
+      errorsOf({ groups: [snake, tiles], options: [{ id: "x", label: "x", try: "A", number: 2 }] }),
     ).toEqual([{ path: "/options/0", message: 'nothing beside the member "try"' }]);
     expect(
       errorsOf({
@@ -153,28 +156,28 @@ describe("tiles", () => {
     ]);
     expect(
       errorsOf({
-        groups: [{ id: "row", cards: [t("a", 1, 2)] }, pip],
+        groups: [{ id: "row", cards: [t("a", 1, 2)] }, tiles],
         options: [{ id: "x", label: "x", try: "A" }],
       }),
     ).toEqual([{ path: "/options/0/try", message: "one gap in a chain or a ring to try it in" }]);
-    expect(errorsOf({ groups: [pip], goal: { domino: "cloud" } })).toEqual([
+    expect(errorsOf({ groups: [tiles], goal: { domino: "cloud" } })).toEqual([
       { path: "/goal", message: 'the member "total" is missing' },
     ]);
-    expect(errorsOf({ groups: [pip], goal: { domino: "most", total: 3 } })).toEqual([
+    expect(errorsOf({ groups: [tiles], goal: { domino: "most", total: 3 } })).toEqual([
       { path: "/goal/total", message: "no member of this name is allowed here" },
     ]);
-    expect(errorsOf({ groups: [pip], goal: { domino: "cloud", total: 3, same: 1 } })).toEqual([
+    expect(errorsOf({ groups: [tiles], goal: { domino: "cloud", total: 3, same: 1 } })).toEqual([
       { path: "/goal/same", message: "true or false" },
     ]);
-    expect(errorsOf({ groups: [pip], goal: { domino: "least", among: ["nobody"] } })).toEqual([
+    expect(errorsOf({ groups: [tiles], goal: { domino: "least", among: ["nobody"] } })).toEqual([
       { path: "/goal/domino", message: "a goal of tiles" },
       { path: "/goal/among/0", message: "a group of the scene" },
     ]);
-    expect(errorsOf({ groups: [snake, pip], goal: { domino: "fits", among: ["snake"] } })).toEqual([
-      { path: "/goal", message: "a range of tiles that show their dots" },
-    ]);
     expect(
-      errorsOf({ groups: [snake, pip], goal: { domino: "fits", among: ["pip", "snake"] } }),
+      errorsOf({ groups: [snake, tiles], goal: { domino: "fits", among: ["snake"] } }),
+    ).toEqual([{ path: "/goal", message: "a range of tiles that show their dots" }]);
+    expect(
+      errorsOf({ groups: [snake, tiles], goal: { domino: "fits", among: ["box", "snake"] } }),
     ).toEqual([{ path: "/goal", message: "a range of tiles that show their dots" }]);
     expect(
       errorsOf({
@@ -251,7 +254,7 @@ describe("tiles", () => {
   });
 
   test("tries a tile the way round it meets the left, and rings each joint that breaks", () => {
-    const scene = read({ groups: [snake, pip], options: tries, goal: { domino: "fits" } });
+    const scene = read({ groups: [snake, tiles], options: tries, goal: { domino: "fits" } });
     expect(tried(scene, cards.start(scene))).toBeNull();
     expect(tried(scene, play(scene, [{ try: { card: "A" } }]))).toEqual({
       gap: "gap",
@@ -272,7 +275,7 @@ describe("tiles", () => {
     expect(tried(scene, play(scene, [{ try: { card: "C" } }]))?.rings).toEqual([]);
     // Tried with nothing on the gap's left, a tile lies as it is.
     const open = read({
-      groups: [{ id: "chain", layout: "chain", cards: [t("gap", "?", "?"), t("t2", 2, 5)] }, pip],
+      groups: [{ id: "chain", layout: "chain", cards: [t("gap", "?", "?"), t("t2", 2, 5)] }, tiles],
       options: [{ id: "x", label: "x", try: "B" }],
     });
     expect(tried(open, play(open, [{ try: { card: "B" } }]))).toEqual({
@@ -337,10 +340,10 @@ describe("tiles", () => {
 
   test("keeps a tile laid while a tap chooses and a count is laid", () => {
     const scene = read({
-      groups: [snake, pip],
+      groups: [snake, tiles],
       options: [{ id: "n", label: "n", count: { by: "things" } }],
-      choose: { from: ["pip"] },
-      place: { box: "pip" },
+      choose: { from: ["box"] },
+      place: { box: "box" },
     });
     expect(
       play(scene, [
@@ -356,9 +359,9 @@ describe("tiles", () => {
     const input = {
       groups: [
         { ...snake, cards: [t("t1", 3, 5), t("gap", "?", "?"), t("t3", 2, 6)] },
-        { id: "pip", cards: [t("A", 3, 2), t("C", 2, 5)] },
+        { id: "box", cards: [t("A", 3, 2), t("C", 2, 5)] },
       ],
-      place: { box: "pip" },
+      place: { box: "box" },
       goal: { domino: "fits" },
     };
     const scene = read(input);
@@ -406,27 +409,32 @@ describe("the schema of tiles", () => {
   const moveValid = ajv.compile({ $ref: `${id}#/$defs/move`, unevaluatedProperties: false });
   const stateValid = ajv.compile({ $ref: `${id}#/$defs/state`, unevaluatedProperties: false });
   const keyValid = ajv.compile({ $ref: `${id}#/$defs/key` });
-  const base = { groups: [snake, pip] };
+  const base = { groups: [snake, tiles] };
   const samples: readonly (readonly [string, unknown, boolean, boolean])[] = [
     ["a chain and a box", base, true, true],
-    ["a box to lay from", { ...base, place: { box: "pip" } }, true, true],
+    ["a box to lay from", { ...base, place: { box: "box" } }, true, true],
     ["a try", { ...base, options: tries }, true, true],
-    ["a cloud's goal", { groups: [pip], goal: { domino: "most" } }, true, true],
+    ["a cloud's goal", { groups: [tiles], goal: { domino: "most" } }, true, true],
     [
       "a cloud's goal with its total",
       { groups: [{ id: "g", cards: [t("a", 1, "cloud")] }], goal: { domino: "cloud", total: 4 } },
       true,
       true,
     ],
-    ["a cloud's goal with no total", { groups: [pip], goal: { domino: "cloud" } }, false, false],
+    ["a cloud's goal with no total", { groups: [tiles], goal: { domino: "cloud" } }, false, false],
     [
       "a total beside another goal of tiles",
-      { groups: [pip], goal: { domino: "most", total: 3 } },
+      { groups: [tiles], goal: { domino: "most", total: 3 } },
       false,
       false,
     ],
-    ["same with no total", { groups: [pip], goal: { domino: "most", same: true } }, false, false],
-    ["a goal of tiles the kind lacks", { groups: [pip], goal: { domino: "least" } }, false, false],
+    ["same with no total", { groups: [tiles], goal: { domino: "most", same: true } }, false, false],
+    [
+      "a goal of tiles the kind lacks",
+      { groups: [tiles], goal: { domino: "least" } },
+      false,
+      false,
+    ],
     ["a half of seven dots", { groups: [{ id: "g", cards: [t("a", 7, 1)] }] }, false, false],
     [
       "a tile of one half",
@@ -457,7 +465,7 @@ describe("the schema of tiles", () => {
       false,
     ],
     ["a chain upright", { groups: [{ ...snake, upright: true }] }, false, false],
-    ["a layout the kind lacks", { groups: [{ ...pip, layout: "loop" }] }, false, false],
+    ["a layout the kind lacks", { groups: [{ ...tiles, layout: "loop" }] }, false, false],
     [
       "a try beside a number",
       { ...base, options: [{ id: "x", label: "x", try: "A", number: 1 }] },
@@ -479,7 +487,7 @@ describe("the schema of tiles", () => {
     ],
     [
       "a try where a tap lays tiles",
-      { ...base, options: tries, place: { box: "pip" } },
+      { ...base, options: tries, place: { box: "box" } },
       false,
       false,
     ],
@@ -491,7 +499,7 @@ describe("the schema of tiles", () => {
   });
 
   test("takes the moves and states of tiles, and a key of tiles", () => {
-    const scene = read({ ...base, choose: { from: ["pip"] }, place: { box: "pip" } });
+    const scene = read({ ...base, choose: { from: ["box"] }, place: { box: "box" } });
     const state = play(scene, [{ place: { at: "gap", card: "A" } }, { turn: { at: "gap" } }]);
     expect(stateValid(state)).toBe(true);
     for (const move of cards.moves(scene, state)) expect(moveValid(move)).toBe(true);

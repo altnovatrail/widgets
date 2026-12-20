@@ -3,7 +3,7 @@
 // told", read off the scene with no search —, with a row of the chain a tap fills and a thing a
 // fork's tap supposes beside it, or moves on the balances, as a task's solution makes them, toward
 // a level balance that tells how many of one thing weigh as much as some things, or which number
-// some shapes stand for, a row of shapes and numbers a level balance; or Pip's box of numbers
+// some shapes stand for, a row of shapes and numbers a level balance; or the row of options of numbers
 // beside such rows, a tap on a number the answer and the shapes' numbers written from it. The
 // state graph of a tap is the option chosen, the row and the thing supposed, which the search core
 // still lays and holds within the kind's limits, so that a lesson's walkthrough leads to the answer

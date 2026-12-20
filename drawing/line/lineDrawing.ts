@@ -1,7 +1,7 @@
 // The drawing of line as SVG in the widget's document: the bar, the counters, the stage with the
 // line, its places and numbers, the things on them, the posts and the gaps between them, the cuts,
 // the jumper and the stretch a goal asks, a notebook's letters under a row of things, a queue's
-// names under their pictures and the option "It cannot be told" in Pip's box, the part supposed
+// names under their pictures and the option "It cannot be told" in the row of options, the part supposed
 // and where it breaks, the queue tried and the clue it breaks, a line of gears with its panel of
 // ways and the ways supposed, the jumps' buttons and the button of leaving a queue; the learner's
 // taps, strokes and keys as moves; and the marks of the tutor, a lesson's step and the solver, with
@@ -144,7 +144,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #framed?: Framed;
   /** The parts the camera frames, so a new width frames them again on its layout. */
   #cameraParts: readonly string[] = [];
-  /** The keys' item: a place by its index, or past the places a thing of Pip's box. */
+  /** The keys' item: a place by its index, or past the places a thing among the options. */
   #focus = 0;
   #cursor?: KeysCursor;
   /**
@@ -928,7 +928,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   }
 
   // A showing of a queue: its names faded on their places, crossed where a step takes the place,
-  // the places it leaves bare, the frames in Pip's box and the rings round places.
+  // the places it leaves bare, the frames in the row of options and the rings round places.
   #toldOn(shown: Picture, l: Layout): SVGElement[] {
     if (this.#told === undefined) return [];
     const laid = toldLaid(shown, l, this.#told.told);
@@ -959,7 +959,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     return element;
   }
 
-  // Pip's box: the hairline above it, its caption, and its things in their cells, the one chosen
+  // The row of options: the hairline above it, and its things in their cells, the one chosen
   // on a disc of its own, hairlines between the cells.
   #box(shown: Picture, l: Layout): SVGElement[] {
     const laid = l.box;
@@ -971,9 +971,6 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         { x: laid.rule.to, y: laid.rule.y },
       ),
     ];
-    const caption = this.#text("caption", laid.caption, text(this.#lang).box);
-    caption.setAttribute("text-anchor", laid.caption.anchor);
-    out.push(caption);
     shown.box.forEach((id, i) => {
       const cell = laid.cells[i];
       if (cell === undefined) return;
@@ -1022,7 +1019,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   }
 
   // The rings of the marks on places, the keys' cursor among them, and the best path's numbers;
-  // the outlines of a group of places, a gap between places and Pip's box.
+  // the outlines of a group of places, a gap between places and the row of options.
   #rings(laid: readonly Laid[]): SVGElement[] {
     const out: SVGElement[] = [];
     for (const mark of laid) {

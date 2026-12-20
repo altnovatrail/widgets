@@ -24,7 +24,7 @@ import {
 } from "./scenarios.engines.ts";
 
 // The lesson's scenes, as its brief lays them: the riddle, played again as Шкатулка; the key and
-// the note with the slots under it, for steps 1 and 2; Pip's strips and DISH to write, for step 3;
+// the note with the slots under it, for steps 1 and 2; the strips to choose and DISH to write, for step 3;
 // SHIP with the slots under its letters, for step 4; the fork's smudged note; the task of Сам the
 // brief names.
 const given = {
@@ -120,7 +120,7 @@ describe.each(engines())("the lesson of secret codes on cipher in %s", (engine) 
       });
       expect(ready.result).toMatchObject({ kind: "cipher", version: 0 });
 
-      // Загадка: the learner chooses BUN, the trap, then SUN, by taps on Pip's box.
+      // Загадка: the learner chooses BUN, the trap, then SUN, by taps on the row of options.
       await tapOn("box-bun", "box-sun");
 
       // Ключ, step 1: the hint rings the note's first code.
@@ -137,7 +137,7 @@ describe.each(engines())("the lesson of secret codes on cipher in %s", (engine) 
       expect(await last()).toBe('{"read":{"1":"key-1","2":"key-2","3":"key-3","4":"key-4"}}');
       expect(await drawn("text.value.filled")).toBe(4);
 
-      // Step 3: Pip's strips and DISH come, the letters kept; the hint rings D, the word's first
+      // Step 3: the strips to choose and DISH come, the letters kept; the hint rings D, the word's first
       // letter. The tutor shows the lookup and the answer in one reply: the four codes and DISH's
       // letters ringed with the five lines they stand in, each with its badge; the letters in green
       // over the learner's, DISH's shapes under its letters, and the strip that writes it framed.
@@ -152,7 +152,7 @@ describe.each(engines())("the lesson of secret codes on cipher in %s", (engine) 
       expect(await drawn("text.value.filled")).toBe(0);
       expect(await kept()).toEqual(where);
 
-      // Step 4: SHIP comes with a slot under each letter, the showings gone; the hint rings P. Pip's
+      // Step 4: SHIP comes with a slot under each letter, the showings gone; the hint rings P. the
       // strips stand where step 3 laid them and take no tap: one tapped plays nothing, and the line
       // under the panel says a slot comes first. The learner draws each letter's shape by taps, to
       // the state the step expects, no line, code or slot moving.

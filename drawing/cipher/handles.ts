@@ -1,9 +1,9 @@
 // The handles of cipher beside the shell's, all of the class solve: the taps of the panel — a line
-// of the key put into a slot, a word or a strip of Pip's box chosen — as the learner makes them; a
+// of the key put into a slot, a word or a strip among the options chosen — as the learner makes them; a
 // word supposed under the note, which a lesson's fork plays by its option and no tap makes; and the
 // solver's showings read off the scene: where each code and letter stands in the key, and the
 // answer. The kind has no handle of the class show of its own: the shell's highlight shows a part.
-// A handle that chooses a thing of Pip's box a lesson's step hides is refused, as no tap reaches
+// A handle that chooses a thing among the options a lesson's step hides is refused, as no tap reaches
 // it; a supposition plays with the box hidden, since it lays the word under the note, not on the box.
 
 import file from "../../kinds/cipher/cipher.handles.json" with { type: "json" };
@@ -20,7 +20,7 @@ export type CipherHandle = Handle<Scene, State, Move, SceneShowings<Showing>>;
 export const spec = specIn("cipher", file);
 
 /**
- * Whether a thing of Pip's box, by its ID, is one the lesson's step hides, which is none of the
+ * Whether a thing among the options, by its ID, is one the lesson's step hides, which is none of the
  * widget's parts while it stands: a thing of the scene's box the panel laid no part of. Before the
  * panel lays its parts, and for anything else, the rules alone judge the call.
  */
@@ -33,7 +33,7 @@ function hiddenThing(hand: Hand<Scene, State, Move, SceneShowings<Showing>>, thi
 }
 
 /**
- * A move on a thing of Pip's box as its handle plays it, refused as `bad-arguments` where the
+ * A move on a thing among the options as its handle plays it, refused as `bad-arguments` where the
  * lesson's step hides the thing; a lesson's own moves on it still play.
  */
 const thingHandle = (name: string, made: (thing: string) => Move): CipherHandle => ({

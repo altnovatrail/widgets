@@ -171,7 +171,7 @@ describe("Enter on a place", () => {
   });
 });
 
-describe("a tap on Pip's box and on a place to fill", () => {
+describe("a tap on the row of options and on a place to fill", () => {
   const things = { red: { bead: "red" }, blue: { bead: "blue" } };
   const row = (operations: Record<string, unknown>) =>
     picture(

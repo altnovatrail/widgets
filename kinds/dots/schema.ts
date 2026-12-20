@@ -64,7 +64,7 @@ const operations: Readonly<Record<(typeof operationNames)[number], string>> = {
   lay: "A tap on an empty place lays a stick there, which stays; the scene has empty places, or a text, whose every place with no stick is one; no parameters.",
   move: "A stick of a digit is lifted and put on a place with no stick of the same number, the digits that stand side by side; the scene has a text; no parameters.",
   choose:
-    "A tap on a thing of Pip's box chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
+    "A tap on a thing among the options chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
 };
 
 /**
@@ -156,7 +156,7 @@ const texted = (description: string, pattern: string): Schema => ({
   text: { description, type: "string", pattern },
 });
 
-/** Pip's box as a member named in a condition: one that holds a number, or a thing that is none. */
+/** The row of options as a member named in a condition: one that holds a number, or a thing that is none. */
 const boxed = (description: string, holds: "number" | "sum"): Schema => {
   const number: Schema = { description: "A number.", type: "integer" };
   const sum: Schema = { description: "A thing that is no number.", not: number };
@@ -283,7 +283,7 @@ export function dotsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind dots",
     description:
-      'A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides; Pip\'s box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part "piece-<n>", a number of the box "box-<n>", a copy kept "copy:<n>.<n>" by its pieces, a band "band-<id>" and its side "band-<id>:<n>", a stick or an empty place its name, "<x>.<y>-<x>.<y>", and a cell among sticks "cell-<x>.<y>". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides; the row of options of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part "piece-<n>", a number of the box "box-<n>", a copy kept "copy:<n>.<n>" by its pieces, a band "band-<id>" and its side "band-<id>:<n>", a stick or an empty place its name, "<x>.<y>-<x>.<y>", and a cell among sticks "cell-<x>.<y>". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       points: {
@@ -369,7 +369,7 @@ export function dotsSchema(): Schema {
       ),
       box: {
         description:
-          "Pip's box: the things a learner chooses among, in the order the box shows them, each once: numbers, or sums beside a text that is a sum. With a count, it holds the count; with one stick moved, the one thing that it makes.",
+          "Options: the things a learner chooses among, in the order the box shows them, each once: numbers, or sums beside a text that is a sum. With a count, it holds the count; with one stick moved, the one thing that it makes.",
         type: "array",
         minItems: minBox,
         maxItems: maxBox,
@@ -733,7 +733,7 @@ export function dotsSchema(): Schema {
         pattern: namePattern,
       },
       number: {
-        description: `A number of Pip's box, from ${minNumber} to ${maxNumber}.`,
+        description: `A number of the row of options, from ${minNumber} to ${maxNumber}.`,
         type: "integer",
         minimum: minNumber,
         maximum: maxNumber,
@@ -774,7 +774,7 @@ export function dotsSchema(): Schema {
         pattern: symbolPlacePattern,
       },
       thing: {
-        description: `The ID of a sum of Pip's box: kebab-case, at most ${maxIdLength} characters.`,
+        description: `The ID of a sum of the row of options: kebab-case, at most ${maxIdLength} characters.`,
         type: "string",
         pattern: idPattern.source,
         maxLength: maxIdLength,
@@ -943,11 +943,12 @@ export function dotsSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, that thing's part of Pip's box.",
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, that thing's part of the row of options.",
         oneOf: [
           ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,
           {
-            description: "The part of Pip's box that one stick moved makes, the one ID of the key.",
+            description:
+              "The part of the row of options that one stick moved makes, the one ID of the key.",
             type: "array",
             items: {
               description: 'A part of the box, "box-<number>" or "box-<id>".',

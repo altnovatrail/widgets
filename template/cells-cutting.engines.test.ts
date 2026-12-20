@@ -16,7 +16,7 @@ import { at, scenarios, sceneOf, slow, statesOf, vectorScene } from "./scenarios
 
 const read = (given: unknown): Scene => sceneOf(cells, given);
 
-// The lesson's scenes, as its brief lays them: Pip's cake of 2 by 3 under three cuts; the bar of 3
+// The lesson's scenes, as its brief lays them: Tom's cake of 2 by 3 under three cuts; the bar of 3
 // by 4 under four, with a sketch; the mat of 3 by 3 cut into three parts by its walls, each with
 // its letter; and the task of the stage solved alone that the brief names, seen flat with a sketch.
 const riddle = vectorScene("cells", "cutting-riddle");

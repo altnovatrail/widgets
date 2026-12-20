@@ -15,7 +15,7 @@ export const maxStory = 12;
 
 /**
  * The forms of a change: `leaves`, the name leaves the queue, and those behind it move up a place;
- * `joins`, the name, waiting in Pip's box, stands on the first empty place behind the queue;
+ * `joins`, the name, waiting in the row of options, stands on the first empty place behind the queue;
  * `passes`, the name swaps places with the one just in front of it.
  */
 export const changeForms = ["leaves", "joins", "passes"] as const;
@@ -114,8 +114,8 @@ export function rowOf(frame: Frame, run: Run, queue: readonly string[]): Held[] 
 const refusals: Readonly<Record<string, string>> = {
   "not-in-queue": "a name in the queue when the change comes",
   first: "a name behind the first when it passes: the first passes nobody",
-  "not-in-box": "a name of Pip's box, where it waits to join",
-  "not-a-name": "a name of Pip's box, where it waits to join",
+  "not-in-box": "a name among the options, where it waits to join",
+  "not-a-name": "a name among the options, where it waits to join",
   "in-queue": "a name out of the queue when it joins",
   full: "an empty place behind the queue when a name joins",
 };
@@ -149,7 +149,7 @@ export function readStory(
     } else if (!names.has(change.name)) {
       errors.push({
         path: pointer(at, change.form),
-        message: "a name of the queue: a thing with a name, on a place or in Pip's box",
+        message: "a name of the queue: a thing with a name, on a place or in the row of options",
       });
     } else {
       story.push(change);
@@ -210,7 +210,7 @@ export function storySchema(): {
         oneOf: [
           form("The name leaves the queue, and those behind it move up a place.", "leaves"),
           form(
-            "The name, waiting in Pip's box, joins on the first empty place behind the queue.",
+            "The name, waiting in the row of options, joins on the first empty place behind the queue.",
             "joins",
           ),
           form("The name swaps places with the one just in front of it.", "passes"),
@@ -218,7 +218,7 @@ export function storySchema(): {
       },
     },
     member: {
-      description: `The changes of the queue the statement tells, in its order, on an open line, which the goal of a queue plays after the clues: each name given on a place, hidden on a "?" or, for one that joins, waiting in Pip's box. A story the queue cannot play — a name that leaves or passes out of the queue, the first that passes, a name that joins in the queue or with no empty place behind it — is refused.`,
+      description: `The changes of the queue the statement tells, in its order, on an open line, which the goal of a queue plays after the clues: each name given on a place, hidden on a "?" or, for one that joins, waiting in the row of options. A story the queue cannot play — a name that leaves or passes out of the queue, the first that passes, a name that joins in the queue or with no empty place behind it — is refused.`,
       type: "array",
       items: { description: "A change.", $ref: "#/$defs/change", unevaluatedProperties: false },
       minItems: 1,

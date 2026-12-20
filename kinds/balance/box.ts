@@ -1,4 +1,4 @@
-// Pip's box of numbers beside rows of shapes, each row a level balance, as the lesson of shape sums
+// The row of options of numbers beside rows of shapes, each row a level balance, as the lesson of shape sums
 // lays them: a tap on a number of the box answers which number some shapes stand for; a shape's
 // number written from the box into every copy of it, right or wrong, as a child writes it, and the
 // number it holds written again taken back; one of a

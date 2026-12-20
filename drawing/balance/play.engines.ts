@@ -50,7 +50,7 @@ export const named = namedIn(vectors);
 /**
  * A move as the learner makes it, on the parts the widget reports: a choice or a supposition by a
  * tap on its option, a thing put on the row by a tap on its place and then on its option; on rows,
- * a number chosen by a tap on it in Pip's box, and a number written in a shape by a tap on the
+ * a number chosen by a tap on it in the row of options, and a number written in a shape by a tap on the
  * shape's first copy and then on the number. On a fork a tap on a thing's option supposes it, so a
  * choice of a thing there is no tap's and fails. Beside the box, a take off both sides of a row and
  * a supposition off one side have no gesture — a lesson's fork plays them by its options, the tutor

@@ -1,7 +1,7 @@
 /* The panel of sums: a wall's bricks — a given one solid, one to fill a dashed outline, the "?"
    dashed in the marks' violet — or a magic figure's circles alike, a hairline along each line and
    a sum's tag a pill; each number in the ink, a number put into the "?" in violet, a supposition's
-   numbers faded, the solver's showings in green; Pip's box, its hairlines, its caption and its
+   numbers faded, the solver's showings in green; the row of options, its hairlines and its
    cards in the shared look of a thing, a pool's spent card faded, the card chosen on a disc of the
    violet; a target's rings, darts, labels, totals and options; the marks over them — a showing's rings, the part a supposition breaks at, the place
    chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
@@ -215,13 +215,9 @@ body {
   fill: var(--green);
   font-weight: 700;
 }
-/* Pip's box: its hairlines and caption; a spent card faded; the disc behind the card chosen. */
+/* The row of options: its hairlines; a spent card faded; the disc behind the card chosen. */
 .rule {
   fill: var(--hair);
-}
-.caption {
-  fill: var(--muted);
-  font-weight: 600;
 }
 .thing.faded {
   opacity: 0.35;

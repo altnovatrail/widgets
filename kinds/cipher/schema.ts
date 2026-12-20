@@ -117,7 +117,7 @@ export function cipherSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind cipher",
     description:
-      'The code key: the signs a code is written in; the key, lines each a value — a letter or a digit — and its code of signs; a note of codes to read by it, a sign of a code smudged where rain hid it, and a word to write by it, each with a slot under each code or letter where the scene lays them, which a tap fills from a line of the key; Pip\'s box of words or strips under them, a tap choosing one unless the box only stands to be seen, a fork\'s option supposing a word under the note; and at most one goal, the word the note says, could say where smudged or says once mended, the strip that writes the word, the slots filled or the signs the word\'s code takes. The key is the part "key", its lines "key-1", …; the note "note", its codes "note-1", …, a code\'s signs "note-1-1", …, the slot under a code "read-1"; the word "word", its letters "word-1", …, the slot under a letter "write-1"; Pip\'s box "box", a thing "box-<id>". Under $defs, a sign, a code, a code of the note, a move and a state of the kind, and the form of a scene\'s key.',
+      'The code key: the signs a code is written in; the key, lines each a value — a letter or a digit — and its code of signs; a note of codes to read by it, a sign of a code smudged where rain hid it, and a word to write by it, each with a slot under each code or letter where the scene lays them, which a tap fills from a line of the key; the row of options of words or strips under them, a tap choosing one unless the box only stands to be seen, a fork\'s option supposing a word under the note; and at most one goal, the word the note says, could say where smudged or says once mended, the strip that writes the word, the slots filled or the signs the word\'s code takes. The key is the part "key", its lines "key-1", …; the note "note", its codes "note-1", …, a code\'s signs "note-1-1", …, the slot under a code "read-1"; the word "word", its letters "word-1", …, the slot under a letter "write-1"; the row of options "box", a thing "box-<id>". Under $defs, a sign, a code, a code of the note, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       signs: {
@@ -182,7 +182,7 @@ export function cipherSchema(): Schema {
         type: "boolean",
       },
       box: {
-        description: `Pip's box: 1 to ${maxBox} things in the order it shows them, all words or all strips, a tap choosing one; each the part "box-<id>".`,
+        description: `Options: 1 to ${maxBox} things in the order it shows them, all words or all strips, a tap choosing one; each the part "box-<id>".`,
         oneOf: [
           {
             description: "Words.",
@@ -226,12 +226,12 @@ export function cipherSchema(): Schema {
       },
       choose: {
         description:
-          "false: a tap on a thing of Pip's box chooses none, the box only standing to be seen, as a lesson's step that writes in slots lays the strips a step before it rang, and the move choose is refused op-not-in-scene, so the state's chosen stays null. Only beside the box and slots under the note or the word, and beside no goal a thing of the box answers. Where left out, a thing is chosen.",
+          "false: a tap on a thing among the options chooses none, the box only standing to be seen, as a lesson's step that writes in slots lays the strips a step before it rang, and the move choose is refused op-not-in-scene, so the state's chosen stays null. Only beside the box and slots under the note or the word, and beside no goal a thing of the box answers. Where left out, a thing is chosen.",
         const: false,
       },
       goal: {
         description:
-          "The goal, one, each true. decode, the word of Pip's box the note says, beside a note and a box of words: the core of constraints reads the note, each code held to the line of its code, and a note a code of which is no line's, or a box that holds no word it says, is refused; its key is the word's part, and a state meets it where the word is chosen. read, every slot under the note filled with the line of its code, beside read true; write, every slot under the word filled with the line of its letter, beside write true: the key is each slot's line by its number from 1, in the order of the slots, read off the scene by the core of constraints, and a state meets it where every slot holds its line. encode, the strip of Pip's box that writes the word, beside a word and a box of strips: each letter held to the line of its value, a strip writes it where it has a code for each letter and each code is its letter's line's; a box that holds no strip that writes it, or two, is refused; its key is the strip's part, and a state meets it where the strip is chosen. length, how many signs the word's code takes, beside a word: true, every sign, or {\"of\": a sign's ID}, those of that sign alone; its key is the count, read off the lines the core of constraints fixes for the letters, and no state meets it, the count being written on the sheet. could-be, the word of Pip's box a note with a smudged sign could say, beside such a note and a box of words: a smudged sign is like any, and a box that holds no word that reads the note, or two, is refused. mend, the word of Pip's box the note says once its one code no line has is mended, beside a note and a box of words: that code is held to the lines whose code differs from it by one sign, and a note with no such code or two, a code no line is one sign from, a note that reads two ways once mended, or a box that holds no word it then says, or two, is refused. Each keyed and met as decode.",
+          "The goal, one, each true. decode, the word among the options the note says, beside a note and a box of words: the core of constraints reads the note, each code held to the line of its code, and a note a code of which is no line's, or a box that holds no word it says, is refused; its key is the word's part, and a state meets it where the word is chosen. read, every slot under the note filled with the line of its code, beside read true; write, every slot under the word filled with the line of its letter, beside write true: the key is each slot's line by its number from 1, in the order of the slots, read off the scene by the core of constraints, and a state meets it where every slot holds its line. encode, the strip among the options that writes the word, beside a word and a box of strips: each letter held to the line of its value, a strip writes it where it has a code for each letter and each code is its letter's line's; a box that holds no strip that writes it, or two, is refused; its key is the strip's part, and a state meets it where the strip is chosen. length, how many signs the word's code takes, beside a word: true, every sign, or {\"of\": a sign's ID}, those of that sign alone; its key is the count, read off the lines the core of constraints fixes for the letters, and no state meets it, the count being written on the sheet. could-be, the word among the options a note with a smudged sign could say, beside such a note and a box of words: a smudged sign is like any, and a box that holds no word that reads the note, or two, is refused. mend, the word among the options the note says once its one code no line has is mended, beside a note and a box of words: that code is held to the lines whose code differs from it by one sign, and a note with no such code or two, a code no line is one sign from, a note that reads two ways once mended, or a box that holds no word it then says, or two, is refused. Each keyed and met as decode.",
         type: "object",
         properties: {
           decode: { description: "The word the note says.", const: true },
@@ -394,7 +394,7 @@ export function cipherSchema(): Schema {
       ),
       move: {
         description:
-          "A tap on a slot, then on a line of the key, which fills the slot; or a tap on a thing of Pip's box, which chooses it; or a fork's option, a word supposed under the note.",
+          "A tap on a slot, then on a line of the key, which fills the slot; or a tap on a thing among the options, which chooses it; or a fork's option, a word supposed under the note.",
         oneOf: [
           {
             description:
@@ -437,7 +437,7 @@ export function cipherSchema(): Schema {
       },
       state: {
         description:
-          "A member for each row of slots the scene lays and for Pip's box, and the word supposed while a supposition stands.",
+          "A member for each row of slots the scene lays and for the row of options, and the word supposed while a supposition stands.",
         type: "object",
         properties: {
           read: slots(

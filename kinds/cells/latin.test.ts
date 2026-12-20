@@ -1,5 +1,5 @@
 // A square to fill, by the kind as the registry assembles it: the "?" and the frames of the sheet,
-// Pip's box with its fills and the candidates of a cell, and the goal of a latin square on the core
+// the row of options with its fills and the candidates of a cell, and the goal of a latin square on the core
 // of constraints; the key of each task of the topic of rows and columns, held to its vector; and
 // the schema held to the reading by Ajv where the vectors leave it.
 import { readFileSync } from "node:fs";

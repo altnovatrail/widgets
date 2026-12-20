@@ -1,5 +1,5 @@
 {
-  "description": "The task number-puzzles-cross-of-twelve of the topic: a cross, the row 6, an empty box and 1, the column \"?\", the empty box and 3, each adding up to 12. The row gives the middle 5, then the column the \"?\" 4, the task's key, its traps 9, 5, 7 and 3 laid as Pip's box beside it. 5, the middle's number, on the \"?\" meets nothing; 4 does.",
+  "description": "The task number-puzzles-cross-of-twelve of the topic: a cross, the row 6, an empty box and 1, the column \"?\", the empty box and 3, each adding up to 12. The row gives the middle 5, then the column the \"?\" 4, the task's key, its traps 9, 5, 7 and 3 laid as the row of options beside it. 5, the middle's number, on the \"?\" meets nothing; 4 does.",
   "scene": {
     "magic": {
       "shape": "cross",

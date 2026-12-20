@@ -61,7 +61,7 @@ const wordInBox = (word: string): Schema[] => {
   };
   return [
     {
-      description: `Pip's box holds "${word}" where the scene's words name it.`,
+      description: `The row of options holds "${word}" where the scene's words name it.`,
       not: {
         description: "Words that name it beside a box without it.",
         properties: {
@@ -72,7 +72,7 @@ const wordInBox = (word: string): Schema[] => {
       },
     },
     {
-      description: `Pip's box holds "${word}" only where the scene's words name it.`,
+      description: `The row of options holds "${word}" only where the scene's words name it.`,
       not: {
         description: "A box that holds it beside words that do not name it.",
         properties: { box: holding, words: naming },
@@ -237,7 +237,7 @@ export function logicSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind logic",
     description:
-      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip\'s box, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name\'s place, its answer the core of constraints\'. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; the row of options, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name\'s place, its answer the core of constraints\'. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       who: {
@@ -386,7 +386,7 @@ export function logicSchema(): Schema {
       },
       words: {
         description:
-          'The words of the box\'s options, in the lesson\'s language, by their IDs: "untold", "It cannot be told", and "none", "Nobody" or "Nothing", which is never an answer. Pip\'s box holds each one named.',
+          'The words of the box\'s options, in the lesson\'s language, by their IDs: "untold", "It cannot be told", and "none", "Nobody" or "Nothing", which is never an answer. The row of options holds each one named.',
         type: "object",
         properties: Object.fromEntries(
           wordIds.map((id) => [
@@ -403,7 +403,7 @@ export function logicSchema(): Schema {
         unevaluatedProperties: false,
       },
       box: {
-        description: `Pip's box, in the order it shows its items, each once, each its part "box-<id>": members of one group, who or what, by their IDs — beside a row, names or cards of numbers —, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.`,
+        description: `The row of options, in the order it shows its items, each once, each its part "box-<id>": members of one group, who or what, by their IDs — beside a row, names or cards of numbers —, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.`,
         type: "array",
         items: ref("An item.", "item"),
         minItems: 1,
@@ -416,7 +416,7 @@ export function logicSchema(): Schema {
         properties: {
           fill: {
             description:
-              "A tap on a slot of the line of pairs, then on a member of Pip's box, which goes in the slot: the slots are those of the group into, the other than the box's, each but the members of a pair the scene gives.",
+              "A tap on a slot of the line of pairs, then on a member among the options, which goes in the slot: the slots are those of the group into, the other than the box's, each but the members of a pair the scene gives.",
             type: "object",
             properties: {
               into: {
@@ -443,7 +443,7 @@ export function logicSchema(): Schema {
         properties: {
           match: {
             description:
-              'A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: on a table, "whose", the name that has a thing, or "what", the thing a name has; on a row, "at", the name at a place, or "place-of", the place of a name. The key is the answer\'s part of Pip\'s box, which the box holds, or for "place-of" the place\'s number, whose card the box holds; "untold" where two matches that fit the clues answer apart, the box then holding "untold". A state meets it where the item chosen is the answer, or where every name has its thing or place and every clue holds, the answer told.',
+              'A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: on a table, "whose", the name that has a thing, or "what", the thing a name has; on a row, "at", the name at a place, or "place-of", the place of a name. The key is the answer\'s part of the row of options, which the box holds, or for "place-of" the place\'s number, whose card the box holds; "untold" where two matches that fit the clues answer apart, the box then holding "untold". A state meets it where the item chosen is the answer, or where every name has its thing or place and every clue holds, the answer told.',
             type: "object",
             properties: {
               whose: ref("The thing whose name the goal asks, by its ID.", "member-id"),
@@ -465,7 +465,7 @@ export function logicSchema(): Schema {
     unevaluatedProperties: false,
     $defs: {
       "member-id": {
-        description: `The ID of a member of who or what: kebab-case, at most ${maxIdLength} characters, once in both groups, never "untold" or "${NONE}", which the words keep; its part in Pip's box is "box-<id>".`,
+        description: `The ID of a member of who or what: kebab-case, at most ${maxIdLength} characters, once in both groups, never "untold" or "${NONE}", which the words keep; its part in the row of options is "box-<id>".`,
         type: "string",
         pattern: idPattern.source,
         maxLength: maxIdLength,
@@ -520,7 +520,7 @@ export function logicSchema(): Schema {
       },
       item: {
         description:
-          "An item of Pip's box: a member by its ID, beside a row a card of a number by the number, or words by their ID.",
+          "An item of the row of options: a member by its ID, beside a row a card of a number by the number, or words by their ID.",
         anyOf: [
           ref("A member.", "member-id"),
           {
@@ -533,7 +533,7 @@ export function logicSchema(): Schema {
       },
       move: {
         description:
-          "A member of Pip's box put in a slot, a tap on the slot and then on the member; a tap on an item of the box with no slot chosen; or pairs supposed, the move of a fork's option.",
+          "A member of the row of options put in a slot, a tap on the slot and then on the member; a tap on an item of the box with no slot chosen; or pairs supposed, the move of a fork's option.",
         oneOf: [
           {
             description:
@@ -617,7 +617,7 @@ export function logicSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of Pip's box that answers, read off the scene by the core of constraints, or the number of a name's place; or untold, where two matches that fit the clues answer apart.",
+          "The key of a scene, the form of the kind solver's proof: the part of the row of options that answers, read off the scene by the core of constraints, or the number of a name's place; or untold, where two matches that fit the clues answer apart.",
         oneOf: [
           {
             description: "The number of the place the goal asks of a name, from the left.",
@@ -626,7 +626,8 @@ export function logicSchema(): Schema {
             maximum: maxMembers,
           },
           {
-            description: "The part of Pip's box that holds the answer, the one ID of the key.",
+            description:
+              "The part of the row of options that holds the answer, the one ID of the key.",
             type: "array",
             items: {
               description: 'A part of the box, "box-<id>".',
