@@ -6,7 +6,7 @@ import type { Device } from "../cards/picture.js";
 
 export { type Device, device } from "../cards/picture.js";
 
-/** A cell of Pip's box: its width and height. */
+/** A cell of the row of options: its width and height. */
 export interface Cell {
   readonly width: number;
   readonly height: number;
@@ -35,7 +35,7 @@ export interface Sizes {
   readonly groundOver: number;
   readonly ground: number;
   readonly arrow: Arrow;
-  /** Pip's box: its cells for up to three things, for four or more, and for number cards. */
+  /** The row of options: its cells for up to three things, for four or more, and for number cards. */
   readonly few: Cell;
   readonly many: Cell;
   readonly card: Cell;
@@ -69,7 +69,7 @@ export interface Sizes {
 
 /**
  * The brief's phone: cubes of 26, squares of 26, so a grid of three columns by three squares is 78
- * wide; Pip's box of three things in cells of 64 by 64, its views at squares of 12, five things in
+ * wide; the row of options of three things in cells of 64 by 64, its views at squares of 12, five things in
  * cells of 56 by 56, six number cards in cells of 46 by 40, their numbers 20 px; the plan's squares
  * 36 by 36, a die 90 across and its flat face 44; a picture's letter 10 px, its middle 6 and 8 in
  * from its cell's corner, as the brief's mockup writes it. An iPad: cubes of 44, squares of 36,

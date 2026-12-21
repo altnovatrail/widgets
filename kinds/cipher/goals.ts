@@ -2,7 +2,7 @@
 // kind's own: a note is a problem of a variable for each code, its values the key's lines, and for
 // each code a constraint `match` of the lines whose code is like the one drawn, a smudged sign
 // like any, the clue the code's part; a word to write is one of a variable for each letter, held
-// by `in` to the lines of its value. A word of Pip's box reads the note where, each letter held
+// by `in` to the lines of its value. A word of the row of options reads the note where, each letter held
 // besides to the lines of its value, the problem keeps a solution; a strip of the box writes the
 // word where, each letter held besides to the lines of its code, the word's problem keeps one. A
 // note mended is the same problem with its one code no line has let differ from a line by one
@@ -31,7 +31,7 @@ export const codePart = (index: number): string => `note-${index + 1}`;
 /** A letter's part, from 1. */
 export const letterPart = (index: number): string => `word-${index + 1}`;
 
-/** A thing's part in Pip's box. */
+/** A thing's part in the row of options. */
 export const thingPart = (id: string): string => `box-${id}`;
 
 /** What the goals read of a scene: all but its goal. */
@@ -220,7 +220,7 @@ function noteFault(fault: Exclude<Derivation, { lines: unknown }>): string {
 
 /**
  * The goal of a scene, with its key read off the scene by the core and the witness that shows it:
- * decode, the word of Pip's box the note says; could-be, the word of the box a note with a smudged
+ * decode, the word among the options the note says; could-be, the word of the box a note with a smudged
  * sign could say; mend, the word of the box the note says once its one code no line has is mended
  * by a sign; encode, the strip of the box that writes the word; read, every slot under the note
  * filled with the line of its code; write, every slot under the word filled with the line of its
@@ -259,7 +259,7 @@ export const goalNames = [
 
 type Words = readonly (Thing & { readonly text: string })[];
 
-/** The words of Pip's box, where the scene has a note and a box all of words; else undefined. */
+/** The words of the row of options, where the scene has a note and a box all of words; else undefined. */
 function wordsOf(scene: Coded): Words | undefined {
   const { note, box } = scene;
   if (note === null || box === null || !box.every((thing) => "text" in thing)) return undefined;
@@ -304,7 +304,7 @@ function readDecode(scene: Coded, errors: SceneError[]): Goal | undefined {
   const path = "/goal/decode";
   const words = wordsOf(scene);
   if (words === undefined) {
-    errors.push({ path, message: "a note and Pip's box of words, one of which it says" });
+    errors.push({ path, message: "a note and the row of options of words, one of which it says" });
     return undefined;
   }
   const read = derivation(noteProblem(scene, scene.note as readonly (readonly string[])[]));
@@ -332,7 +332,8 @@ function readCouldBe(scene: Coded, errors: SceneError[]): Goal | undefined {
   const words = wordsOf(scene);
   const note = scene.note;
   if (words === undefined || note?.some((code) => code.includes(SMUDGE)) !== true) {
-    const message = "a note with a smudged sign and Pip's box of words, one of which it could say";
+    const message =
+      "a note with a smudged sign and the row of options of words, one of which it could say";
     errors.push({ path, message });
     return undefined;
   }
@@ -371,7 +372,10 @@ function readMend(scene: Coded, errors: SceneError[]): Goal | undefined {
   const path = "/goal/mend";
   const words = wordsOf(scene);
   if (words === undefined) {
-    errors.push({ path, message: "a note and Pip's box of words, one of which it says mended" });
+    errors.push({
+      path,
+      message: "a note and the row of options of words, one of which it says mended",
+    });
     return undefined;
   }
   const note = scene.note as readonly (readonly string[])[];
@@ -426,7 +430,10 @@ function readEncode(scene: Coded, errors: SceneError[]): Goal | undefined {
   const path = "/goal/encode";
   const { word, box } = scene;
   if (word === null || box === null || !box.every((thing) => "strip" in thing)) {
-    errors.push({ path, message: "a word and Pip's box of strips, one of which writes it" });
+    errors.push({
+      path,
+      message: "a word and the row of options of strips, one of which writes it",
+    });
     return undefined;
   }
   const strips = box as readonly (Thing & { readonly strip: readonly (readonly string[])[] })[];

@@ -217,7 +217,7 @@ describe("what the panel says after a tap", () => {
   test("is the part tapped as it stands, or the line of copies for a copy", () => {
     const after = partsAt({ picked: [2], kept: [], chosen: 6 });
     expect(tapSaid(target("piece-2"), after, undefined, "en")).toBe("Piece 2, shaded");
-    expect(tapSaid(target("box-6"), after, undefined, "en")).toBe("Pip's box: 6, chosen");
+    expect(tapSaid(target("box-6"), after, undefined, "en")).toBe("Options: 6, chosen");
     const kept = partsAt({ picked: [], kept: [[2]], chosen: null }, "ru");
     expect(tapSaid(target("copy-new"), kept, undefined, "ru")).toBe("Копии, сохранено: 1");
   });

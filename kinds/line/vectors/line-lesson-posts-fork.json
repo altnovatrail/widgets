@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson of posts and gaps: five posts round a round flowerbed, places 1 to 5 of a ring, 3 metres apart, no rail drawn, \"3 m\" over the gap 1-2 and no counter on the bar; Pip's box of the numbers 5, 12, 15 and 18, which the step after the fork taps as a mark. Each option supposes how many rails go round, laid from post 1 forward: 4 leaves the gap 5-1 bare, 5 closes the ring, 6 lays the gap 1-2 twice. A scene with a supposition has no goal.",
+  "description": "The fork of the lesson of posts and gaps: five posts round a round flowerbed, places 1 to 5 of a ring, 3 metres apart, no rail drawn, \"3 m\" over the gap 1-2 and no counter on the bar; the row of options of the numbers 5, 12, 15 and 18, which the step after the fork taps as a mark. Each option supposes how many rails go round, laid from post 1 forward: 4 leaves the gap 5-1 bare, 5 closes the ring, 6 lays the gap 1-2 twice. A scene with a supposition has no goal.",
   "scene": {
     "line": {
       "places": 5,

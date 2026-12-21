@@ -195,11 +195,11 @@ describe("the things of a line", () => {
     expect(errors({ places: 2, things: { ...beads, untold }, holds: ["untold", null] })).toEqual([
       {
         path: "/line/holds/0",
-        message: 'a thing a place holds, never "untold", which stands in Pip\'s box alone',
+        message: 'a thing a place holds, never "untold", which stands in the row of options alone',
       },
       {
         path: "/line/box",
-        message: "Pip's box, holding the thing \"untold\" the line's things name",
+        message: 'the row of options, holding the thing "untold" the line\'s things name',
       },
     ]);
     expect(errors({ places: 2, things: beads, box: ["untold"] })).toEqual([

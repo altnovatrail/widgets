@@ -59,7 +59,7 @@ export function optionCuts(scene: Scene): readonly OptionCut[] | undefined {
 /**
  * The sizes of the copies in CSS px, on one device, by the brief of the lesson of cutting: on a
  * phone a cell of 14, so the key's bar, its four cuts in one line 278 wide, each 62 by 64 with its
- * letter, and a statement of four lines fit the sheet above Pip's panel, and five copies lie three
+ * letter, and a statement of four lines fit the sheet above the tutor's panel, and five copies lie three
  * and two; on an iPad a cell of 28 at most, every copy in one line, its cell smaller where they
  * would pass the room. A program's mark rings a copy, never the pen, so the gaps only keep the
  * copies apart to the eye.

@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-balloon-queue-joins: the balloons at the front, place 0, then Tom, Ana, Eli and Zoe; Tom gets his balloon and goes, then Kai, waiting in Pip's box, joins the end. The goal asks Kai's place, and the key is 4, the task's, read off the scene with the line after each change as its witness. Played on the sheet, Tom leaving and Kai joining meet it; Kai cannot join the full queue before Tom goes; a tap on the card 4 meets it, on 3 not.",
+  "description": "The task ordering-balloon-queue-joins: the balloons at the front, place 0, then Tom, Ana, Eli and Zoe; Tom gets his balloon and goes, then Kai, waiting in the row of options, joins the end. The goal asks Kai's place, and the key is 4, the task's, read off the scene with the line after each change as its witness. Played on the sheet, Tom leaving and Kai joining meet it; Kai cannot join the full queue before Tom goes; a tap on the card 4 meets it, on 3 not.",
   "scene": {
     "line": {
       "places": 5,

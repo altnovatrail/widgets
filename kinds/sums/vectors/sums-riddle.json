@@ -1,5 +1,5 @@
 {
-  "description": "The lesson's riddle and Шкатулка: the top 18, the middle row empty, the bottom 2, \"?\" and 6, Pip's box 4, 5 and 10. The \"?\" is 5; a tap on a card chooses it, another moves the choice, the same again lets it go.",
+  "description": "The lesson's riddle and Шкатулка: the top 18, the middle row empty, the bottom 2, \"?\" and 6, the row of options 4, 5 and 10. The \"?\" is 5; a tap on a card chooses it, another moves the choice, the same again lets it go.",
   "scene": {
     "wall": [[18], [null, null], [2, "?", 6]],
     "box": [4, 5, 10],

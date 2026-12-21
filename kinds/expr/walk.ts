@@ -1,7 +1,7 @@
 // A walk along arrows: states, each a thing with one arrow out to another, round a ring or with a
 // tail into it, and a start; the walker hops along the arrow, the hops counted on it. The goal asks
 // where the walk stops after so many hops, read off the scene with no search, the key its thing's
-// part of Pip's box.
+// part of the row of options.
 import { isObject, object, pointer } from "../../cores/json.js";
 import type { Ask, Json, SceneError } from "../../cores/kind.js";
 import { type Box, boxPart, readId, type Thing } from "./things.js";

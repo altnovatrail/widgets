@@ -1,5 +1,5 @@
 {
-  "description": "The task number-puzzles-brick-below-eleven: a wall of two rows, the top 11 on 4 and the \"?\". 4 and 7 make 11, the task's key 7; its key and traps laid as Pip's box. A fill of the trap 8 meets nothing, of 7 the goal.",
+  "description": "The task number-puzzles-brick-below-eleven: a wall of two rows, the top 11 on 4 and the \"?\". 4 and 7 make 11, the task's key 7; its key and traps laid as the row of options. A fill of the trap 8 meets nothing, of 7 the goal.",
   "scene": {
     "wall": [[11], [4, "?"]],
     "box": [4, 6, 7, 8, 15],

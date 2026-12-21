@@ -7,8 +7,8 @@
 // lay, where the layout lets a finger tap every place, and a place laid says why it is refused; a
 // stick of a digit lifts, where the scene plays move and the layout lets a finger tap every place,
 // a tap on it again puts it back with no move, and while it is lifted an empty place of its number
-// plays move; a thing of Pip's box plays choose, where the scene plays it; the empty copy plays keep, and a copy kept plays drop, which lets it go. A point, a
-// stretch of a line, a band's side, a stick the scene gives, a cell, Pip's box and the line of
+// plays move; a thing among the options plays choose, where the scene plays it; the empty copy plays keep, and a copy kept plays drop, which lets it go. A point, a
+// stretch of a line, a band's side, a stick the scene gives, a cell, the row of options and the line of
 // copies take no tap: they are the pen's, and so are a sign's sticks and a text's empty places but
 // those of the number of the stick lifted. The arrows move a cursor along the targets in the
 // panel's order, top to bottom — the pieces, the bands, the empty places or the text's places, the
@@ -48,7 +48,7 @@ export interface Target {
  * the bands, where it lets a finger tap them; the empty places of sticks, laid or not, top to
  * bottom and left to right, where it lets a finger tap them; the sticks of a text's digits and,
  * while one is lifted, the empty places of its number, symbol by symbol, where it lets a finger
- * tap them; the things of Pip's box, where the scene plays choose; and the places of the line of
+ * tap them; the things among the options, where the scene plays choose; and the places of the line of
  * copies, the empty copy first. A text's targets read where its sticks lie at the state.
  */
 export function targets(

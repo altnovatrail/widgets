@@ -34,7 +34,7 @@ const choose = (option: string): Move => ({ choose: option });
 const draw = (n: number): Move => ({ draw: n });
 // The unluckiest handful as step 2 expects it: every red ball, then both yellow ones.
 const handful: readonly Move[] = ["red", "red", "red", "red", "yellow", "yellow"].map(out);
-// The fork's options: Pip takes two, three or four balls, each a draw the bag plays out.
+// The fork's options: Tom takes two, three or four balls, each a draw the bag plays out.
 const options: readonly Move[] = [draw(2), draw(3), draw(4)];
 
 const badge = "text.shown-way";

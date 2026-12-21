@@ -91,7 +91,7 @@ interface Beside {
   readonly rows: Rows;
 }
 
-/** A card of Pip's box, by its ID, and its number. */
+/** A card of the row of options, by its ID, and its number. */
 export interface Card {
   readonly id: string;
   readonly number: number;

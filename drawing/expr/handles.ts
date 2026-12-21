@@ -1,5 +1,5 @@
 // The handles of expr beside the shell's, all of the class solve: the taps of the panel on a chain
-// — a card of Pip's box put on a place to fill, a card chosen — as the learner makes them; a number
+// — a card among the options put on a place to fill, a card chosen — as the learner makes them; a number
 // supposed in the tile in, which a lesson's fork plays by its option and no tap makes; and the
 // solver's showings read off the chain: its run, the machine turned round and the answer. The kind
 // has no handle of the class show of its own: the shell's highlight shows a part. The moves of rule

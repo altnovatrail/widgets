@@ -105,7 +105,7 @@ const open = {
 };
 
 // The key of the lesson: clock A turns from half past 9, the dough rises for 4 hours, and one of
-// Pip's three clocks shows when it is ready.
+// the three clocks to choose shows when it is ready.
 const dough = {
   ...open,
   operations: { hop: { clocks: ["A"] }, choose: { among: ["x", "y", "z"] } },

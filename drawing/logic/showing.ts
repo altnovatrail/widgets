@@ -3,8 +3,8 @@
 // constraints derives from them, faded, each in its slot and as a tick in its cell of the table,
 // in place of what a fill put there —; the bar's line where the supposition leaves a name with
 // nothing; every part with its label and what it shows of the state; and the marks the state lays
-// — the places or the cells of the first clue a supposition breaks, ringed, and the item of Pip's
-// box chosen —, with the marks on parts beside them — the slot chosen, a lesson's parts and its
+// — the places or the cells of the first clue a supposition breaks, ringed, and the item of the row of
+// options chosen —, with the marks on parts beside them — the slot chosen, a lesson's parts and its
 // next tap, the tutor's highlights and the keys' cursor —, each on its part's frame, within it or
 // just round it, by what it says, so that it cuts through nothing beside the part. The layout reads
 // no state, so all of it lies over the panel and no part moves. What the solver's showings lay
@@ -115,7 +115,7 @@ export interface StateLaid {
 /**
  * What a state lays: in each slot the member a fill put there, or a supposition's, faded; in the
  * table a faded tick in the cell of each pair supposed or derived; and the bar's line, in the
- * interface language, where the supposition leaves a name with nothing. A pair the scene gives is
+ * text language, where the supposition leaves a name with nothing. A pair the scene gives is
  * the layout's. A slot the tutor's showing writes in, by its member, is left to the showing.
  */
 export function stateLaid(
@@ -180,7 +180,7 @@ export function ringed(scene: Scene, held: Held, l: Layout): readonly string[] {
 
 /**
  * The marks a state lays on the panel, the last over the others: each part the supposition's
- * broken clue rings, and the item of Pip's box chosen.
+ * broken clue rings, and the item among the options chosen.
  */
 export function stateMarks(scene: Scene, held: Held, l: Layout): readonly Mark[] {
   return [
@@ -280,7 +280,7 @@ interface Distances {
 
 /**
  * No part has room round it — a slot stands 2 CSS px under its tag and 8 from the next slot of a
- * row, an item of Pip's box and a part of the table share their edges —, so no mark lies more than
+ * row, an item among the options and a part of the table share their edges —, so no mark lies more than
  * 2 out: what points at a part runs just round it, what it holds lies on a slot's frame and within
  * any other part, two neighbours ringed apart, and the cursor lies between the two, a stroke clear
  * of each. The marks that point share their line and are told apart by their dashes.

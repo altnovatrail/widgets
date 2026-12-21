@@ -1,5 +1,5 @@
 // What the panel of balance shows of a state on rows of shapes and numbers, worked out with no DOM:
-// the number chosen in Pip's box, the number written inside every copy of a shape, a thing taken
+// the number chosen in the row of options, the number written inside every copy of a shape, a thing taken
 // off both sides struck where it stands, a thing or a number supposed taken off one side faded, and
 // the beam that supposition tips with its "=" ringed; each part's look in words, and the marks on
 // parts — the shape the panel holds chosen, the number chosen, the "=" of a tipped row. Every item

@@ -48,7 +48,7 @@ const refusal = (scene: Scene, state: State, move: unknown) => {
 };
 
 // The key of the lesson on counting figures: a big triangle and two lines from its top to its
-// bottom side, Pip's box under it.
+// bottom side, the row of options under it.
 const key = {
   points: { T: [6, 0], A: [0, 9], P: [4, 9], Q: [8, 9], B: [12, 9] },
   lines: [
@@ -63,7 +63,7 @@ const key = {
   goal: { count: { of: "triangle" } },
 };
 
-// Its riddle: Pip's flag, a square with a line from each corner to the corner across.
+// Its riddle: Tom's flag, a square with a line from each corner to the corner across.
 const flag = {
   points: { A: [0, 0], B: [8, 0], C: [8, 8], D: [0, 8], O: [4, 4] },
   lines: [
@@ -135,7 +135,7 @@ const fork = {
   goal: { count: { of: "square", in: "bands" } },
 };
 
-// The fork with Pip's box under it, as a task of bands lays its key and traps.
+// The fork with the row of options under it, as a task of bands lays its key and traps.
 const boxed = { ...fork, box: [1, 2, 3], operations: { check: {}, choose: {} } };
 
 // The key of the lesson on matchstick shapes: two squares of sticks side by side on a lattice of

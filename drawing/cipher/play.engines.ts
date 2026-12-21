@@ -1,5 +1,5 @@
 // What the engines' tests of cipher share: the scene vectors with a start, a move made by touch on
-// the parts the widget reports — a thing of Pip's box chosen by a tap on it, a slot filled by a tap
+// the parts the widget reports — a thing among the options chosen by a tap on it, a slot filled by a tap
 // on the slot and then on the line of the key —, or by its handle where no tap makes it — a fork's
 // supposition —, and the plays of the vectors, split into shares, as every kind's are in
 // `drawing/play.engines.ts`. The panel has no motion, so each vector is played once, at once.

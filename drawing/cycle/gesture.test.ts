@@ -112,7 +112,7 @@ describe("a wheel that hops the peg and chooses a day, the key's scene with a ta
     const [week, on] = [9, 8].map((i) => wheelTargets(scene, l)[i]);
     if (week === undefined || on === undefined) throw new Error("buttons");
     const hopped = wheelShownParts(scene, l, wheelHeldOf(scene, { hops: 10, chosen: null }), "en");
-    expect(tapSaid(on, hopped, undefined, "en")).toBe("Pip's peg, Tuesday");
+    expect(tapSaid(on, hopped, undefined, "en")).toBe("Peg, Tuesday");
     const tue = wheelTargets(scene, l)[1];
     if (tue === undefined) throw new Error("tue");
     const chosen = wheelShownParts(scene, l, wheelHeldOf(scene, { hops: 0, chosen: "tue" }), "ru");
@@ -201,8 +201,8 @@ describe("the fish's page", () => {
     const [, on, week] = pageTargets(l);
     if (on === undefined || week === undefined) throw new Error("buttons");
     const parts = (hops: number) => pageShownParts(scene, l, pageHeldOf(scene, { hops }), "en");
-    expect(tapSaid(week, parts(7), undefined, "en")).toBe("Pip's peg, blot");
-    expect(tapSaid(on, parts(1), undefined, "en")).toBe("Pip's peg, 12");
+    expect(tapSaid(week, parts(7), undefined, "en")).toBe("Peg, blot");
+    expect(tapSaid(on, parts(1), undefined, "en")).toBe("Peg, 12");
     expect(tapSaid(week, parts(20), "off-page", "en")).toBe("The peg stays on the dates.");
     expect(tapSaid(week, parts(20), "off-page", "ru")).toBe("Колышек не уходит с дат.");
   });

@@ -109,7 +109,7 @@ const counted = {
 const countAll = { ...counted, goal: { length: true } };
 const countOf = { ...counted, goal: { length: { of: "heart-red" } } };
 
-// The riddle: a key of four lines, the note S, U, N, Pip's box of three words.
+// The riddle: a key of four lines, the note S, U, N, the row of options of three words.
 const riddle = {
   signs: {
     "circle-red": shape("circle", "red"),
@@ -250,7 +250,7 @@ describe("the scene", () => {
       { path: "/choose", message: "false, its one value: a thing takes no choice" },
     ]);
     expect(errorsOf({ ...keyRead, choose: false })).toEqual([
-      { path: "/choose", message: "false only beside Pip's box" },
+      { path: "/choose", message: "false only beside the row of options" },
     ]);
     expect(errorsOf({ ...countAll, box: words("WEB"), choose: false })).toEqual([
       { path: "/choose", message: "false only beside slots under the note or the word" },
@@ -300,7 +300,7 @@ describe("the parts a lesson's step hides", () => {
   const all = ids([]);
   const without = (...gone: string[]) => all.filter((id) => !gone.includes(id));
 
-  test("are Pip's box with its things, or a thing alone, the others in their order", () => {
+  test("are the row of options with its things, or a thing alone, the others in their order", () => {
     expect(all.slice(-4)).toEqual(["box", "box-a", "box-b", "box-c"]);
     expect(ids(["box"])).toEqual(without("box", "box-a", "box-b", "box-c"));
     expect(ids(["box-b"])).toEqual(without("box-b"));
@@ -484,7 +484,10 @@ describe("the goal decode", () => {
     const box = [{ id: "a", strip: riddle.note }];
     for (const scene of [{ ...riddle, box }, without(riddle, "box"), without(riddle, "note")]) {
       expect(errorsOf(scene)).toEqual([
-        { path: "/goal/decode", message: "a note and Pip's box of words, one of which it says" },
+        {
+          path: "/goal/decode",
+          message: "a note and the row of options of words, one of which it says",
+        },
       ]);
     }
   });
@@ -571,7 +574,7 @@ describe("the goal encode", () => {
     expect(errorsOf({ ...encodeGoal, box: [strips[1]] })).toEqual([
       { path: "/box", message: "a box that holds one strip that writes DISH" },
     ]);
-    const message = "a word and Pip's box of strips, one of which writes it";
+    const message = "a word and the row of options of strips, one of which writes it";
     for (const scene of [
       { ...encodeGoal, box: words("DISH") },
       without(encodeGoal, "word"),
@@ -629,7 +632,7 @@ describe("the goal length", () => {
   });
 });
 
-// Развилка: a key of five lines, the note triangle, a smudge, heart; Pip's box TOP, NOT and POT.
+// Развилка: a key of five lines, the note triangle, a smudge, heart; the row of options TOP, NOT and POT.
 const fork = {
   signs: {
     "heart-red": shape("heart", "red"),
@@ -802,7 +805,8 @@ describe("the goal could-be", () => {
     expect(errorsOf({ ...fork, box: words("POT", "PST") })).toEqual([
       { path: "/box", message: "a box that holds one word the note could say: POT, PST" },
     ]);
-    const message = "a note with a smudged sign and Pip's box of words, one of which it could say";
+    const message =
+      "a note with a smudged sign and the row of options of words, one of which it could say";
     for (const scene of [
       { ...fork, note: [["triangle-green"], ["circle-blue"], ["heart-red"]] },
       { ...fork, box: [{ id: "a", strip: [["heart-red"]] }] },
@@ -854,7 +858,10 @@ describe("the goal mend", () => {
       { path: "/box", message: "a box that holds one word the mended note says, STOP" },
     ]);
     expect(errorsOf(without(mend, "box"))).toEqual([
-      { path: "/goal/mend", message: "a note and Pip's box of words, one of which it says mended" },
+      {
+        path: "/goal/mend",
+        message: "a note and the row of options of words, one of which it says mended",
+      },
     ]);
   });
 });

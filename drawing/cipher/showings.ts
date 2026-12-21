@@ -2,7 +2,7 @@
 // the scene: the lookup, each code of the note and each letter of the word ringed in the solver's
 // green with the lines of the key it stands in, a badge of the pair's number on each, one pair or
 // all; and the answer, under each code its line's letter and under each letter its line's code,
-// faded in the green, the word or strip of Pip's box that answers framed, and the count of signs
+// faded in the green, the word or strip of the row of options that answers framed, and the count of signs
 // said on the word. A showing reads the scene, never the state, so it covers what the learner put
 // in a slot. The parts under a showing say it.
 
@@ -24,7 +24,7 @@ export interface Pair extends Lookup {
 
 /**
  * What the tutor shows: the pairs of the lookup, in order; the line laid under each code or letter,
- * by their parts; the things of Pip's box framed; and the count of signs, or null. Each is empty
+ * by their parts; the things among the options framed; and the count of signs, or null. Each is empty
  * where a showing lays none.
  */
 export interface Showing {

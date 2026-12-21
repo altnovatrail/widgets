@@ -21,17 +21,21 @@ describe("what a vector draws", () => {
       "a dash",
       "a note with slots",
       "a word with slots",
-      "Pip's words",
+      "the words to choose",
     ]);
     expect([...things(vectorOf("ciphers-card-cake-colours"))]).toEqual(
-      expect.arrayContaining(["a key in two columns", "a shape", "a word", "Pip's strips"]),
+      expect.arrayContaining(["a key in two columns", "a shape", "a word", "the strips to choose"]),
     );
     expect([...things(vectorOf("cipher-look"))]).toEqual(
       expect.arrayContaining(["an arrow", "a note"]),
     );
     expect([...things(vectorOf("ciphers-number-code-frog"))]).toContain("a digit");
-    expect([...things(vectorOf("cipher-key-write"))]).toContain("Pip's box that takes no tap");
-    expect([...things(vectorOf("cipher-key-encode"))]).not.toContain("Pip's box that takes no tap");
+    expect([...things(vectorOf("cipher-key-write"))]).toContain(
+      "the row of options that takes no tap",
+    );
+    expect([...things(vectorOf("cipher-key-encode"))]).not.toContain(
+      "the row of options that takes no tap",
+    );
     expect([...things(vectorOf("cipher-fork-top"))]).toEqual(
       expect.arrayContaining(["a smudged sign", "a supposition"]),
     );

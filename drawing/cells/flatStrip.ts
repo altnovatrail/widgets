@@ -1,5 +1,5 @@
 // The strip of arrows under the sheet of the flat panel of cells, worked out with no DOM: where its
-// arrows lie, in lines of cells, with ▶ after the last of them, and Pip's box of arrows under them,
+// arrows lie, in lines of cells, with ▶ after the last of them, and the row of options of arrows under them,
 // laid as a line's box is; the frame of each arrow's cell, dashed where the learner writes the
 // arrow, a frame's bracket round its arrows with its count, and the arrows the scene gives; what a
 // state lays — the arrows put, and ▶ faded while it would play nothing —; where its figure stands;
@@ -66,7 +66,7 @@ export interface StripLaid {
   readonly play: Box;
   /** Whether ▶ is laid in its room: never on a strip only shown, which no tap plays. */
   readonly plays: boolean;
-  /** Pip's box of arrows, where the strip has an arrow to fill. */
+  /** The row of options of arrows, where the strip has an arrow to fill. */
   readonly box: BoxLaid | null;
   /** Where the strip's room ends. */
   readonly bottom: number;
@@ -139,7 +139,7 @@ export function laidItem(item: Item, at: number, box: Box, arrow: number): LaidI
 /**
  * The strip laid on a panel of a width from a height down, an arrow's cell of a side: its items
  * side by side, an item going on to the next line where it would pass the room between the
- * panel's edges, ▶ after the last with a gap, each line centred; Pip's box under them. A cell is
+ * panel's edges, ▶ after the last with a gap, each line centred; the row of options under them. A cell is
  * narrower than the side asked only where the strip's longest frame would pass the room at it.
  */
 export function stripLayout(
@@ -265,7 +265,7 @@ export function itemStamps(
 
 /**
  * What the strip draws that no state changes, back to front: its items' figures and the hairlines
- * of Pip's box, none beside an arrow a lesson's step hides, by `shown` of its place.
+ * of the row of options, none beside an arrow a lesson's step hides, by `shown` of its place.
  */
 export function stripFigures(
   options: StripOptions,
@@ -279,7 +279,7 @@ export function stripFigures(
 }
 
 /**
- * The arrows no state changes: those the scene gives on the strip, a frame's too, and Pip's box's,
+ * The arrows no state changes: those the scene gives on the strip, a frame's too, and those of the row of options,
  * but those a lesson's step hides, by `shown` of their places.
  */
 export function stripStamps(
@@ -337,7 +337,7 @@ export function stripShown(at: StripAt, laid: StripLaid): readonly Stamp[] {
 
 /**
  * The strip's parts in their order: each item of the strip, a frame followed by each of its
- * arrows, then ▶ where the strip is played, Pip's box and its arrows. An arrow's label says its place and what the scene
+ * arrows, then ▶ where the strip is played, the row of options and its arrows. An arrow's label says its place and what the scene
  * gives there; its look, where the arrow is the learner's to write, the arrow the state put there
  * or that it is empty. An arrow of a frame is a part by the frame's place and its own, its box its
  * own cell.

@@ -1,4 +1,4 @@
-// The words of the panel of bars in the interface language: the parts' labels for a screen reader
+// The words of the panel of bars in the text language: the parts' labels for a screen reader
 // and the log of calls — a group by its label or its holder, a row of a kind, a thing with its
 // parts, one behind a fence, a head over it, a thing of a row added or moved there or paired, the
 // bar of the whole and each of its cells by the part it counts, a cell past its end, the gap between
@@ -59,7 +59,7 @@ const words = {
       wheel: ["wheel", "wheels"],
       ear: ["ear", "ears"],
     } satisfies Record<PartName, Noun>,
-    // What a cell of the bar counts: Pip knits a sock for every leg.
+    // What a cell of the bar counts: Tom knits a sock for every leg.
     cells: { leg: "sock", wheel: "wheel", ear: "ear" } satisfies Record<PartName, string>,
     holders: {
       basket: "Basket",
@@ -183,7 +183,7 @@ export const wholeLabel = (whole: number, lang: Language): string =>
   `${words[lang].whole}, ${whole}`;
 
 /**
- * A cell of the bar by its number, by the part every thing of the scene counts — "sock 3", as Pip
+ * A cell of the bar by its number, by the part every thing of the scene counts — "sock 3", as Tom
  * knits a sock for every leg —, or "cell 3" where the things count parts of two names.
  */
 export const cellLabel = (n: number, part: PartName | null, lang: Language): string =>

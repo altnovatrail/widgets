@@ -1,5 +1,5 @@
 {
-  "description": "The task rules-sun-card-two-goes-row, \"Noor uses the card on her row two times. Each time, every sun changes. Which row does Noor end with?\" Its picture options laid as strips of Pip's box, in their order: the key is the part of the strip that is the row after two steps, D. Strip A, the row after one step, chosen, then D.",
+  "description": "The task rules-sun-card-two-goes-row, \"Noor uses the card on her row two times. Each time, every sun changes. Which row does Noor end with?\" Its picture options laid as strips of the row of options, in their order: the key is the part of the strip that is the row after two steps, D. Strip A, the row after one step, chosen, then D.",
   "scene": {
     "things": {
       "sun": {

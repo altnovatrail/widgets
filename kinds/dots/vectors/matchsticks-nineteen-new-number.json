@@ -1,5 +1,5 @@
 {
-  "description": "The task nineteen-new-number: a 19 laid with sticks, one stick lifted and put somewhere else in the number. Its key, 10, and its traps laid as Pip's box. The middle stick of the 9 moved to its lower left makes a 0, the number 10. One stick moved makes a 16 too, and carried from the 9 to the top of the 1 a 75 or a 73: none is in the box, so the box holds one number made. A stick moves between the two digits, which are one number.",
+  "description": "The task nineteen-new-number: a 19 laid with sticks, one stick lifted and put somewhere else in the number. Its key, 10, and its traps laid as the row of options. The middle stick of the 9 moved to its lower left makes a 0, the number 10. One stick moved makes a 16 too, and carried from the 9 to the top of the 1 a 75 or a 73: none is in the box, so the box holds one number made. A stick moves between the two digits, which are one number.",
   "scene": {
     "text": "19",
     "box": [18, 13, 19, 17, 10],

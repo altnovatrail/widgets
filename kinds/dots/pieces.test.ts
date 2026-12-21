@@ -41,7 +41,7 @@ const key = read({ T: [6, 0], A: [0, 9], P: [4, 9], Q: [8, 9], B: [12, 9] }, [
   ["A", "P", "Q", "B"],
 ]);
 
-// Its riddle: Pip's flag, a square with a line from each corner to the corner across.
+// Its riddle: Tom's flag, a square with a line from each corner to the corner across.
 const flag = read({ A: [0, 0], B: [8, 0], C: [8, 8], D: [0, 8], O: [4, 4] }, [
   ["A", "B"],
   ["B", "C"],

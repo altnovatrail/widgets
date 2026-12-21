@@ -108,7 +108,7 @@ describe.each(engines())("the lesson of number puzzles on sums in %s", (engine) 
       });
       expect(ready.result).toMatchObject({ kind: "sums", version: 0 });
 
-      // Загадка: the learner guesses 4, the trap, then 5, by taps on Pip's box.
+      // Загадка: the learner guesses 4, the trap, then 5, by taps on the row of options.
       await tapOn("box-4", "box-5");
 
       // Ключ, step 1: the hint rings the top brick.

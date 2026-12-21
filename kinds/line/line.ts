@@ -4,7 +4,7 @@
 // is named by its number, as a statement names a floor, a page or a post, so a scene, a move and a
 // task's predicate use the numbers the statement uses; the length between two places is their
 // count of gaps times the spacing, in the statement's own unit — metres, steps, minutes. The things
-// the places hold and Pip's box are the line's too, read by things.ts, and so are the clues that
+// the places hold and the row of options are the line's too, read by things.ts, and so are the clues that
 // place names on them, read by clues.ts, the story that changes their queue, read by story.ts, and
 // the gears that stand on them, read by gears.ts; and how the line looks, which no rule reads, by
 // look.ts.

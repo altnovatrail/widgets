@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-kite-two-join: the kite at the front, place 0, then Nia and Teo, and two empty places; Ash joins the end, then Rae, both waiting in Pip's box. The goal asks who is third, and the key is Ash, the task's. Ash then Rae joining meets it; Rae then Ash makes another queue, which does not.",
+  "description": "The task ordering-kite-two-join: the kite at the front, place 0, then Nia and Teo, and two empty places; Ash joins the end, then Rae, both waiting in the row of options. The goal asks who is third, and the key is Ash, the task's. Ash then Rae joining meets it; Rae then Ash makes another queue, which does not.",
   "scene": {
     "line": {
       "places": 5,

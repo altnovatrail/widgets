@@ -1,5 +1,5 @@
 // The things of a scene of rule cards or of a walk along arrows: each by an ID of its own, with how
-// it looks, by the looks of line — a bead, a shape, a card with a number or a picture —; Pip's box
+// it looks, by the looks of line — a bead, a shape, a card with a number or a picture —; the row of options
 // of things by their IDs and, beside rule cards, strips, the rows a task's picture options draw,
 // each a part named by its letter in the order of the box's strips.
 import { array, isObject, pointer } from "../../cores/json.js";
@@ -25,20 +25,20 @@ export const maxStart = 4;
 export const maxTo = 3;
 export const maxRow = 20;
 
-/** The most items of Pip's box, things and strips together; the most things a learner puts from. */
+/** The most items of the row of options, things and strips together; the most things a learner puts from. */
 export const maxBox = 8;
 export const maxPut = 6;
 
-/** A strip of Pip's box: the row a task's picture option draws, by its things' IDs. */
+/** A strip of the row of options: the row a task's picture option draws, by its things' IDs. */
 export type Strip = readonly string[];
 
-/** An item of Pip's box: a thing by its ID, or a strip. */
+/** An item of the row of options: a thing by its ID, or a strip. */
 export type Item = string | Strip;
 
 /** The letters of the box's strips, in their order: its part "box-a" for the first. */
 export const stripLetter = (index: number): string => String.fromCharCode(97 + index);
 
-/** A thing's or a strip's part of Pip's box, by its ID or its letter: "box-blue", "box-a". */
+/** A thing's or a strip's part of the row of options, by its ID or its letter: "box-blue", "box-a". */
 export const boxPart = (name: string): string => `box-${name}`;
 
 /** The things a scene names, by their IDs, or undefined with their errors added. */
@@ -101,7 +101,7 @@ export function readRow(
   return row.includes(undefined) ? undefined : (row as string[]);
 }
 
-/** Pip's box of a scene of things: its things and, where strips are allowed, its strips. */
+/** The row of options of a scene of things: its things and, where strips are allowed, its strips. */
 export interface Box {
   /** The box's items, in the order it shows them. */
   readonly items: readonly Item[];
@@ -114,7 +114,7 @@ export interface Box {
 }
 
 /**
- * Pip's box as a scene of things gives it, or undefined with its errors added: things by their IDs
+ * The row of options as a scene of things gives it, or undefined with its errors added: things by their IDs
  * and, where strips are allowed, strips of 1 to 20 things, each item once, at most six things to
  * put; a thing whose ID is a strip's letter is refused, as two parts of one name.
  */
@@ -171,7 +171,7 @@ export function thingsSchema(): {
   return {
     defs: {
       "thing-id": {
-        description: `The ID of a thing the scene's things name: kebab-case, at most ${maxIdLength} characters; its part in Pip's box is "box-<id>".`,
+        description: `The ID of a thing the scene's things name: kebab-case, at most ${maxIdLength} characters; its part in the row of options is "box-<id>".`,
         type: "string",
         pattern: idPattern.source,
         maxLength: maxIdLength,

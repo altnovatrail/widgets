@@ -1,5 +1,5 @@
 {
-  "description": "The task rules-frog-hops-with-arrows, \"A frog starts on the rock. Each hop takes it along one arrow. Where is the frog after three hops?\" The states round a ring, as the picture draws them clockwise — rock, leaf, log, shell —, the arrows going the other way round. Its options laid as Pip's box, in their order: the key is the part of the leaf, where the walk stops, with the things it passes. Three hops meet the goal with nothing chosen; a wrong thing chosen speaks for the answer, and the leaf chosen meets it.",
+  "description": "The task rules-frog-hops-with-arrows, \"A frog starts on the rock. Each hop takes it along one arrow. Where is the frog after three hops?\" The states round a ring, as the picture draws them clockwise — rock, leaf, log, shell —, the arrows going the other way round. Its options laid as the row of options, in their order: the key is the part of the leaf, where the walk stops, with the things it passes. Three hops meet the goal with nothing chosen; a wrong thing chosen speaks for the answer, and the leaf chosen meets it.",
   "scene": {
     "things": {
       "rock": {

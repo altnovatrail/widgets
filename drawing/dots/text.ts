@@ -1,7 +1,7 @@
-// The words of the panel of dots in the interface language: the parts' labels for a screen reader
+// The words of the panel of dots in the text language: the parts' labels for a screen reader
 // and the log of calls — a piece by its number, a point by its name, a stretch of a line by its two
 // points, a band by its colour and its side by its number, a stick, an empty place and a cell of
-// a lattice of sticks, a symbol of a text and a place of it, Pip's box and its things, the line of
+// a lattice of sticks, a symbol of a text and a place of it, the row of options and its things, the line of
 // copies, its empty copy and a copy by its pieces, the line of figures the tutor shows — and what a
 // part shows of the state, a band checked and its sides' steps among it, and of the tutor's showing,
 // the answer, the figures shown, a stick shared, a cell of a square shown and a stick's place a
@@ -22,7 +22,7 @@ const words = {
     many: "pieces",
     point: "Point",
     stretch: "Line",
-    pip: "Pip's box",
+    options: "Options",
     copies: "Copies",
     empty: "Empty copy",
     copy: "Copy",
@@ -72,7 +72,7 @@ const words = {
     many: "куски",
     point: "Точка",
     stretch: "Отрезок",
-    pip: "Коробка Пипа",
+    options: "Варианты",
     copies: "Копии",
     empty: "Пустая копия",
     copy: "Копия",
@@ -158,9 +158,9 @@ export const cellLabel = (id: string, lang: Language): string =>
 export const placeLook = (laid: boolean, lang: Language): string =>
   laid ? words[lang].laid : words[lang].vacant;
 
-/** A thing of Pip's box, a number or a sum as its cell writes it: "Pip's box: 6". */
+/** A thing of the row of options, a number or a sum as its cell writes it: "Options: 6". */
 export const itemLabel = (thing: number | string, lang: Language): string =>
-  `${words[lang].pip}: ${thing}`;
+  `${words[lang].options}: ${thing}`;
 
 /** A symbol of a text, by its place there from 1: "Digit 1", "Sign 2". */
 export const symbolLabel = (id: string, digit: boolean, lang: Language): string =>

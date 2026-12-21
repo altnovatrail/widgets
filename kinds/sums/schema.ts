@@ -207,7 +207,7 @@ const goalsOf = (names: readonly string[], description: string): Schema => ({
 
 /** A member named in a condition by its description alone, as Ajv's strict mode asks. */
 const optionsNamed = { options: { description: "The options." } };
-const boxNamed = { box: { description: "Pip's box." } };
+const boxNamed = { box: { description: "The row of options." } };
 const impossibleNamed = { impossible: { description: "The darts thrown." } };
 
 /** The kind's scene schema. */
@@ -217,7 +217,7 @@ export function sumsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind sums",
     description:
-      'The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle or cross of circles, each line\'s numbers adding up to its sum; its places some given, some empty and at most one the "?", the place a task asks; Pip\'s box of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the "?" or the figure filled. A brick is the part "brick-<row>-<place>", its row from the bottom and its place from the left, the top of a wall of three "brick-3-1"; a circle "slot-<n>"; Pip\'s box "box", a card "box-5", a second card of one number "box-5-2". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part "option-<n>". Under $defs, a brick, a move and a state of the kind, and the form of a scene\'s key.',
+      'The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle or cross of circles, each line\'s numbers adding up to its sum; its places some given, some empty and at most one the "?", the place a task asks; the row of options of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the "?" or the figure filled. A brick is the part "brick-<row>-<place>", its row from the bottom and its place from the left, the top of a wall of three "brick-3-1"; a circle "slot-<n>"; the row of options "box", a card "box-5", a second card of one number "box-5-2". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part "option-<n>". Under $defs, a brick, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       wall: {
@@ -242,7 +242,7 @@ export function sumsSchema(): Schema {
         uniqueItems: true,
       },
       box: {
-        description: `Pip's box: 1 to ${maxBox} number cards in the order it shows them, each a number to put into a place as often as asked, or, in a pool, into one place; a number may stand twice.`,
+        description: `Options: 1 to ${maxBox} number cards in the order it shows them, each a number to put into a place as often as asked, or, in a pool, into one place; a number may stand twice.`,
         type: "array",
         items: number(`A card's number, 0 to ${maxNumber}.`),
         minItems: 1,
@@ -260,7 +260,7 @@ export function sumsSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one: beside a wall or a magic figure value or fill, only beside Pip's box; beside a target score, impossible, most or fewest. value, the number on the \"?\", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the \"?\" holds that number, or, with nothing put there, where its card is chosen. A figure that leaves the \"?\" two numbers or none is refused. fill, every place to fill filled: true, to the figure's one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. In a pool a place takes only the box's cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target's one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task's option names it; its key is the board's part, no options beside it; a tie is refused.",
+          'The goal, one: beside a wall or a magic figure value or fill, only beside the row of options; beside a target score, impossible, most or fewest. value, the number on the "?", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the "?" holds that number, or, with nothing put there, where its card is chosen. A figure that leaves the "?" two numbers or none is refused. fill, every place to fill filled: true, to the figure\'s one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. In a pool a place takes only the box\'s cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target\'s one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task\'s option names it; its key is the board\'s part, no options beside it; a tie is refused.',
         type: "object",
         properties: {
           value: placeId('The "?", by its part.'),
@@ -434,7 +434,7 @@ export function sumsSchema(): Schema {
       },
       state: {
         description:
-          "On a scene with Pip's box, the places filled, the card chosen and, while a supposition stands, the number supposed; on a target, the darts thrown where the scene throws any, and the option chosen where it has options; {} on a scene that plays nothing.",
+          "On a scene with the row of options, the places filled, the card chosen and, while a supposition stands, the number supposed; on a target, the darts thrown where the scene throws any, and the option chosen where it has options; {} on a scene that plays nothing.",
         type: "object",
         properties: {
           filled: {

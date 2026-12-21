@@ -1,4 +1,4 @@
-// The words of the panel of boxes in the interface language: the panel's name and what its keys
+// The words of the panel of boxes in the text language: the panel's name and what its keys
 // do; the parts' labels for a screen reader and the log of calls — the bag by its look, "jar of
 // balls", so that it is never taken for a box on the table, a colour's row and each of its balls,
 // a colour's box on the table and each of its slots, the button by the scene's words, an option by

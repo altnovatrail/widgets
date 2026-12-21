@@ -55,7 +55,7 @@ describe("what a state lays", () => {
     const pill = l.things[2]?.box;
     expect(ring).toMatchObject({ x: (pill?.x ?? 0) - 3, rx: 18 + 3 });
     const said = partsOf(l, riddle, { chosen: "bun" }, "en");
-    expect(part(said, "box-bun")).toMatchObject({ label: "Pip's box: BUN", look: "chosen" });
+    expect(part(said, "box-bun")).toMatchObject({ label: "Options: BUN", look: "chosen" });
     expect(part(said, "box-sun")?.look).toBe("");
   });
 
@@ -194,9 +194,9 @@ describe("the parts", () => {
     expect(part(en, "note-2-1")?.label).toBe("Code 2, sign 1: blue circle");
     expect(part(en, "word")?.label).toBe("Word: SHIP");
     expect(part(en, "word-3")?.label).toBe("Letter 3: I");
-    expect(part(en, "box")?.label).toBe("Pip's box");
+    expect(part(en, "box")?.label).toBe("Options");
     expect(part(en, "box-a")?.label).toBe(
-      "Pip's box: strip 1: orange moon; blue circle; green triangle; yellow star",
+      "Options: strip 1: orange moon; blue circle; green triangle; yellow star",
     );
     const ru = partsOf(l, keyWrite, state, language("ru"));
     expect(part(ru, "key-6")?.label).toBe("Строка 6: розовое сердце = P");
@@ -206,7 +206,7 @@ describe("the parts", () => {
     expect(part(ru, "word")?.label).toBe("Слово: SHIP");
     expect(part(ru, "word-1")?.label).toBe("Буква 1: S");
     expect(part(ru, "box-c")?.label).toBe(
-      "Коробка Пипа: полоса 3: оранжевая луна; синий круг; зелёный треугольник; красное сердце",
+      "Варианты: полоса 3: оранжевая луна; синий круг; зелёный треугольник; красное сердце",
     );
   });
 
@@ -217,7 +217,7 @@ describe("the parts", () => {
     expect(line?.label).toMatch(/^Line 1: \w+, \w+ = .$/);
   });
 
-  test("a tap acts on the lines and slots where the scene lays slots, and on Pip's things", () => {
+  test("a tap acts on the lines and slots where the scene lays slots, and on the things to choose", () => {
     const ids = (file: string) =>
       targetsOf(layout(named(file), PANEL), named(file)).map((t) => t.id);
     expect(ids("cipher-key-write")).toEqual([

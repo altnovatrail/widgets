@@ -1,7 +1,7 @@
 // A scene of the kind dots: a drawing of points and straight lines, or a sheet of squared paper
 // read into one, with the pieces the lines cut, or in their place a lattice of pegs with the bands
 // stretched on it, a lattice of points with sticks on its sides, or a text of digits and signs laid
-// with sticks; Pip's box of whole numbers, or of sums beside a sum; the operations it plays, by
+// with sticks; the row of options of whole numbers, or of sums beside a sum; the operations it plays, by
 // their names — pick, a tap on a piece that shades it, keep, a tap on the empty copy that keeps the
 // pieces shaded as a copy, check, which lays the sides and the square corners of bands, lay, a tap
 // on an empty place that lays a stick there, move, which lifts a stick of a digit and puts it on
@@ -28,13 +28,13 @@ import { type Drawing, maxPieces, readDrawing, type Shape, shapes } from "./piec
 import { growsTo, maxRow, minRow, readSticks, rowOf, type Sticks } from "./sticks.js";
 
 /**
- * The least and the greatest number of Pip's box: the numbers of a first year, which the answers
+ * The least and the greatest number of the row of options: the numbers of a first year, which the answers
  * and the traps of the tasks of sticks reach and do not pass.
  */
 export const minNumber = 0;
 export const maxNumber = 20;
 
-/** The fewest and the most things of Pip's box. */
+/** The fewest and the most things of the row of options. */
 export const minBox = 2;
 export const maxBox = 6;
 
@@ -69,7 +69,7 @@ export type Goal =
   | { readonly of?: undefined; readonly moveOne: true }
   | { readonly of?: undefined; readonly reach: Layout };
 
-/** A sum of Pip's box: a thing by its ID, and its text. */
+/** A sum of the row of options: a thing by its ID, and its text. */
 export interface Sum {
   readonly id: string;
   readonly sum: string;
@@ -86,9 +86,9 @@ export interface Scene {
   readonly sticks: Sticks | null;
   /** The text of a scene of digits with its symbols, and null on any other. */
   readonly digits: Digits | null;
-  /** Pip's box, its numbers in the order it shows them; empty where the scene has none, or sums. */
+  /** The row of options, its numbers in the order it shows them; empty where the scene has none, or sums. */
   readonly box: readonly number[];
-  /** Pip's box of sums, in the order it shows them; empty where the scene has none, or numbers. */
+  /** The row of options of sums, in the order it shows them; empty where the scene has none, or numbers. */
   readonly sums: readonly Sum[];
   /** The operations the scene plays. */
   readonly plays: ReadonlySet<OperationName>;
@@ -97,7 +97,7 @@ export interface Scene {
   readonly tally: boolean;
 }
 
-/** The part of a thing of Pip's box, a number or a sum by its ID, as line names the things of its box. */
+/** The part of a thing among the options, a number or a sum by its ID, as line names the things of its box. */
 export const boxPart = (thing: number | string): string => `box-${thing}`;
 
 /** The part of a piece. */
@@ -158,7 +158,7 @@ function readSums(items: readonly unknown[], errors: SceneError[]): Sum[] | unde
   return sums;
 }
 
-/** Pip's box: numbers, or sums where its things are objects, never the two together. */
+/** The row of options: numbers, or sums where its things are objects, never the two together. */
 function readBox(value: unknown, errors: SceneError[]): Box | undefined {
   const items = array(value, "/box", errors, minBox, maxBox);
   if (items === undefined) return undefined;

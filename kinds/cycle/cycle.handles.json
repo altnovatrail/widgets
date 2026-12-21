@@ -79,7 +79,7 @@
     },
     {
       "name": "hop",
-      "description": "Hop as the learner does by the buttons, or by several as a fork's option. On a dial, a clock that turns by whole hours, «◀ 1» and «1 ▶»: the short hand steps a number an hour, past 12 to 1 and back, the long hand a whole turn, so half past stays half past. On a wheel of days, Pip's peg round it by whole days, «−1», «+1», «+7»; on a month's page or a strip of dates, the peg from date to date, «+7» a row down a page. The start stays faded and each hop is numbered: on a dial and a wheel out from the rim beside the gap it crossed, on a page at its date. Refused on a clock the dial lacks or one that does not turn, past a whole turn from the clock's start, past 20 days from the peg's start, off the dates laid, with a clock named off a dial or none on one, and on a scene that does not play hop. The learner can undo it.",
+      "description": "Hop as the learner does by the buttons, or by several as a fork's option. On a dial, a clock that turns by whole hours, «◀ 1» and «1 ▶»: the short hand steps a number an hour, past 12 to 1 and back, the long hand a whole turn, so half past stays half past. On a wheel of days, the peg round it by whole days, «−1», «+1», «+7»; on a month's page or a strip of dates, the peg from date to date, «+7» a row down a page. The start stays faded and each hop is numbered: on a dial and a wheel out from the rim beside the gap it crossed, on a page at its date. Refused on a clock the dial lacks or one that does not turn, past a whole turn from the clock's start, past 20 days from the peg's start, off the dates laid, with a clock named off a dial or none on one, and on a scene that does not play hop. The learner can undo it.",
       "inputSchema": {
         "description": "A clock and the hours, on a dial; the days alone, on a wheel, a page or a strip.",
         "type": "object",
@@ -106,7 +106,7 @@
             "required": ["clock", "by"]
           },
           {
-            "description": "The days Pip's peg hops, on a wheel, a page or a strip.",
+            "description": "The days the peg hops, on a wheel, a page or a strip.",
             "properties": {
               "by": {
                 "description": "The days: on above 0, back below 0; 7 a week, as «+7».",

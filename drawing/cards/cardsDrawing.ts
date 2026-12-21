@@ -4,7 +4,7 @@
 // in it and the joints a tried tile breaks, the options as pills, the table of signs and the
 // hairlines between the sections; the card chosen ringed in blue with its tag; the gap chosen for a
 // tile; the learner's taps and keys as moves; and
-// the marks of a lesson's step, the tutor's highlights with the tag «Pip shows» on a card, the
+// the marks of a lesson's step, the tutor's highlights with the tag «Hint» on a card, the
 // answer the tutor shows with the table's ticks and crosses, and the keys' cursor. What lies where
 // and what a touch means is worked out in layout.ts, picture.ts, gesture.ts and showing.ts; the
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
@@ -28,14 +28,14 @@ import {
   cellMark,
   chosenOf,
   chosenTag,
+  hintTag,
+  hintTagged,
   markBox,
   numberBadge,
   numbersOf,
   panelLines,
   panelMarks,
   panelParts,
-  pipTag,
-  pipTagged,
   type Showings,
   type TilesAnswerLaid,
   type TilesShown,
@@ -175,7 +175,7 @@ export class CardsDrawing
     this.#solver.textContent = lines.join(" — ");
     this.#solver.hidden = lines.length === 0;
     const chosen = chosenOf(scene, view.state);
-    const shown = new Set(pipTagged(scene, l, this.highlights, chosen));
+    const shown = new Set(hintTagged(scene, l, this.highlights, chosen));
     return {
       label: said.panel,
       keys: scene.box.length > 0 ? `${said.keys} ${said.keysTiles}` : said.keys,
@@ -283,7 +283,7 @@ export class CardsDrawing
         g.append(this.rect("ring", ring, ring.r));
         tags.push(this.#tag("tag", chosenTag(b, said.chosenTag, l.device, l.width)));
       } else if (shown.has(laid.id)) {
-        tags.push(this.#tag("tag pip", pipTag(laid.box, said.pipShows, l.device, l.width)));
+        tags.push(this.#tag("tag hint", hintTag(laid.box, said.hint, l.device, l.width)));
       }
       out.push(g);
     }

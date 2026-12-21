@@ -43,7 +43,7 @@ export async function saidOf(page: Tab): Promise<Map<string, Said>> {
   return new Map(list.map((part) => [part.id, part]));
 }
 
-/** Where Pip's peg is drawn now, its middle, as it stands or flies. */
+/** Where the peg is drawn now, its middle, as it stands or flies. */
 export async function pegNow(page: Tab): Promise<number[]> {
   const disc = (await widgetFrame(page)).locator("circle.peg:not(.start)");
   return [await disc.getAttribute("cx"), await disc.getAttribute("cy")].map(Number);

@@ -1,13 +1,13 @@
 // The flat panel of cells, as a lesson lays a sheet under the learner's marks, worked out with no
 // DOM from the scene and the width alone: the sheet from straight above at the panel's top, its
 // cells square on a hairline grid with no names of rows or columns, a thing in each cell that holds
-// one, a band on each side a wall stands on; under it the strip of arrows with ▶ and Pip's box,
+// one, a band on each side a wall stands on; under it the strip of arrows with ▶ and the row of options,
 // where the scene plays a strip, and the strips of a task's options, one under another, or the
 // small copies of the sheet with an option's cut each, or the pictures of a task's options; a cell
 // the scene paints is a tile, and under a board of pieces the pieces lie apart, each in its slot. A
 // card lies in larger cells, its mirror along its edge and ⟳ beside it. A cell's side follows the
 // sheet and the width; no state moves a part but a walker and the card's squares and marks, so a
-// mark keeps its place and the panel its height. A lesson's step may hide Pip's box or a thing of
+// mark keeps its place and the panel its height. A lesson's step may hide the row of options or a thing of
 // it, an option and a piece: each part shown lies where it lies with nothing hidden, a part hidden
 // leaves its room empty, and a section hidden at the panel's bottom, the box, the options or the
 // pieces, takes none, nor its last lines hidden whole, where nothing shown lies under it.
@@ -17,7 +17,7 @@
 // label are worked out here too; the strip's own in flatStrip.ts, the options' in flatOptions.ts,
 // the cuts' in flatCuts.ts, the card's in flatCard.ts, the pictures' in flatPictures.ts, the
 // paper's in flatPaper.ts, a walker's in flatFigure.ts, a wall's in flatWalls.ts, a count's in
-// flatCount.ts, a thing's in flatThings.ts, a piece's in flatPieces.ts, a square to fill's — Pip's box
+// flatCount.ts, a thing's in flatThings.ts, a piece's in flatPieces.ts, a square to fill's — the row of options
 // of things, the frames, the "?", the things put and a cell's candidates — in flatSquare.ts.
 import type { Lie } from "../../kinds/cells/card.js";
 import { chosenOf } from "../../kinds/cells/choose.js";
@@ -220,7 +220,7 @@ export interface FlatLayout {
   readonly cells: readonly Box[];
   /** The strip under the sheet, where the scene plays one. */
   readonly strip: StripLaid | null;
-  /** Pip's box of things under the sheet, where the scene fills its cells. */
+  /** The row of options of things under the sheet, where the scene fills its cells. */
   readonly fillBox: BoxLaid | null;
   /** The rows of the options' strips under them, where every option of the scene sets a strip. */
   readonly options: OptionsLaid | null;
@@ -236,8 +236,8 @@ export interface FlatLayout {
    */
   readonly pieces: PiecesLaid | null;
   /**
-   * The parts a lesson's step hides of Pip's box, the options and the pieces, by their IDs, which
-   * the panel neither draws nor reports, nor takes a tap on: the strip's box and Pip's box of
+   * The parts a lesson's step hides of the row of options, the options and the pieces, by their IDs, which
+   * the panel neither draws nor reports, nor takes a tap on: the strip's box and the row of options of
    * things above are as the step shows them, the box's lines down to its last with a thing shown,
    * and the options' rows, copies and pictures only those shown.
    */
@@ -250,13 +250,13 @@ export interface FlatLayout {
   /**
    * What the panel draws that no state changes, back to front: each cell's square but a hole's, a
    * tile's over it, the walls' bands, the dots and bands of nodes and sides, the frames of a sum
-   * with their sums, the frames of the strip's arrows, the hairlines of Pip's box, the frames of the options' arrows, the pictures of
+   * with their sums, the frames of the strip's arrows, the hairlines of the row of options, the frames of the options' arrows, the pictures of
    * the options, the mirror and ⟳, and the pieces' letters; none of the card's own squares, which
    * the state lays as the card lies.
    */
   readonly figures: readonly Drawn[];
   /**
-   * The things in their cells, the things of Pip's box, the signs of nodes and sides, the arrows
+   * The things in their cells, the things among the options, the signs of nodes and sides, the arrows
    * the scene gives, the options' letters and the signs and holes of their pictures, over them.
    */
   readonly stamps: readonly Stamp[];
@@ -274,7 +274,7 @@ function shownEnd(bottom: number, all: readonly Box[], shown: readonly Box[]): n
 }
 
 /**
- * Pip's box as the step shows it: whole where something shown lies under it, so that it moves
+ * The row of options as the step shows it: whole where something shown lies under it, so that it moves
  * nothing, but null where the step hides every thing; else cut to its lines with a thing shown, or
  * null where none is.
  */
@@ -291,7 +291,7 @@ function boxAsShown(
 
 /**
  * The panel laid for a scene at a width, without the parts a lesson's step hides, by their IDs, of
- * Pip's box, the options and the pieces: each part shown lies where it would with nothing hidden.
+ * the row of options, the options and the pieces: each part shown lies where it would with nothing hidden.
  */
 export function flatLayout(
   scene: Scene,
@@ -336,7 +336,7 @@ export function flatLayout(
   const strip =
     options === undefined ? null : stripLayout(options, width, under + s.gap, s.arrow, s.edge);
   const played = options === undefined || strip === null ? undefined : { options, strip };
-  // Pip's box of things lies under the sheet, where a strip's box would: the two never stand together.
+  // The row of options of things lies under the sheet, where a strip's box would: the two never stand together.
   const fillBox = strip === null ? fillBoxLayout(scene, width, under) : null;
   // The options' rows lie under the strip and its box, or under the sheet where there is none.
   const offered = optionStrips(scene);
@@ -360,7 +360,7 @@ export function flatLayout(
   // What the nodes and sides carry, where no card lays them as it lies.
   const marked: SheetDrawn =
     card === undefined ? marksFigures(scene.sheet, cells) : { figures: [], stamps: [] };
-  // Pip's box keeps its own room under it; the sheet, a strip with no box, the options' rows, the
+  // The row of options keeps its own room under it; the sheet, a strip with no box, the options' rows, the
   // copies and the pictures take the panel's.
   const plain = strip?.box?.bottom ?? fillBox?.bottom ?? (strip?.bottom ?? under) + s.bottom;
   const below = told?.laid.bottom ?? copies?.bottom ?? pictures?.bottom;
@@ -490,7 +490,7 @@ export interface FlatShown {
    * the walkers and the holes of the paper opened.
    */
   readonly stamps: readonly Stamp[];
-  /** Pip's way, which lies on the cells under the things. */
+  /** The finger's way, which lies on the cells under the things. */
   readonly way: readonly Drawn[];
   /**
    * The paper as it is folded, the slits of the sides cut, the ring of the option chosen, the
@@ -555,14 +555,14 @@ export function flatShown(
 }
 
 /**
- * Every part of the panel in its order, with its box, its label in the interface language and what
+ * Every part of the panel in its order, with its box, its label in the text language and what
  * it shows of the state: each cell by its name, its label what it holds — a thing's name, a tile of
  * its colour, "empty", "hole" —, its look that it is chosen, its number in a count and the piece
  * that covers it or that the tutor shows over it, the part the tutor tints it in, and what the
  * tutor shows of a square in it — the lines of the "?", the things left, the filling —; each thing by
  * the part a key names, its box its cell's, its look what its part is laid over; each side a tap
  * cuts, by its name, its look that it is cut; a square's frames, its rows and its columns, a row's
- * and a column's label what it holds as the state fills it, and Pip's box of things; then the strip's parts, the
+ * and a column's label what it holds as the state fills it, and the row of options of things; then the strip's parts, the
  * options' rows or copies — a copy's look that the tutor shows it the answer —, the card the tutor
  * shows faded as the goal lays it, the walkers and the pieces, as the panel holds them.
  */

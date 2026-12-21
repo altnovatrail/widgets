@@ -1,5 +1,5 @@
 // The things a line's places hold — beads on a string, shapes in a row, cards with a number,
-// pictures of toys and animals — and Pip's box, the things a learner may put on a place. A scene
+// pictures of toys and animals — and the row of options, the things a learner may put on a place. A scene
 // names each thing once, by an ID of its own, with how it looks; a place holds a thing the scene
 // gives by its ID, the asked "?", or nothing, an empty place, and the box lists the IDs of the
 // things it holds, each the part "box-<id>" on the widget. Things change no rule of posts, cuts or
@@ -74,7 +74,7 @@ export type Picture = (typeof pictures)[number];
 export const ASKED = "?";
 
 /**
- * The ID kept for the option "It cannot be told" of Pip's box, a thing of the box alone: no place
+ * The ID kept for the option "It cannot be told" of the row of options, a thing of the box alone: no place
  * holds it, and it is no thing of a part or a name of a queue. Its part is "box-untold".
  */
 export const UNTOLD = "untold";
@@ -88,7 +88,7 @@ export const maxWords = 32;
 /** The most things a scene names. */
 export const maxThings = 24;
 
-/** The most things Pip's box holds. */
+/** The most things the row of options holds. */
 export const maxBox = 10;
 
 /** The longest name of a thing, in characters: a child's or an animal's in a queue, as "Eva". */
@@ -144,7 +144,7 @@ export interface Things {
    */
   readonly holds: readonly Held[] | null;
   /**
-   * The IDs of the things in Pip's box, in the order it shows them; none where it has no box. The
+   * The IDs of the things among the options, in the order it shows them; none where it has no box. The
    * option "It cannot be told" is UNTOLD here, a thing of the box that `things` does not hold.
    */
   readonly box: readonly string[];
@@ -160,7 +160,7 @@ export interface Things {
   readonly room: number;
   /**
    * Whether an open row keeps room under its numbers for a notebook's letters whose things have none
-   * yet, so that a row whose next scene writes them keeps Pip's box where it was: false where left
+   * yet, so that a row whose next scene writes them keeps the row of options where it was: false where left
    * out. It changes no rule.
    */
   readonly notebook: boolean;
@@ -363,7 +363,7 @@ export function readThings(
         holds?.push(null);
         errors.push({
           path: pointer(at, i),
-          message: `a thing a place holds, never "${UNTOLD}", which stands in Pip's box alone`,
+          message: `a thing a place holds, never "${UNTOLD}", which stands in the row of options alone`,
         });
       } else holds?.push(readId(things, item, pointer(at, i), errors) ?? null);
     });
@@ -405,7 +405,7 @@ export function readThings(
   if (untold !== null && !box.includes(UNTOLD)) {
     errors.push({
       path: pointer(path, "box"),
-      message: `Pip's box, holding the thing "${UNTOLD}" the line's things name`,
+      message: `the row of options, holding the thing "${UNTOLD}" the line's things name`,
     });
   }
   return errors.length > before ? undefined : { things, holds, box, untold, room, notebook };
@@ -476,13 +476,13 @@ export function thingsSchema(maxPlaces: number): {
   return {
     defs: {
       "thing-id": {
-        description: `The ID of a thing the line's things name: kebab-case, at most ${maxIdLength} characters, so that a state that names it keeps within the limit of work; its part in Pip's box is "box-<id>".`,
+        description: `The ID of a thing the line's things name: kebab-case, at most ${maxIdLength} characters, so that a state that names it keeps within the limit of work; its part in the row of options is "box-<id>".`,
         type: "string",
         pattern: idPattern.source,
         maxLength: maxIdLength,
       },
       untold: {
-        description: `The option "It cannot be told" of Pip's box: its words, in the lesson's language, which the panel draws in its cell, 1 to ${maxWords} characters, not only spaces. No place holds it; a tap with no place chosen chooses it, and a goal of a queue whose key is untold is met by it alone.`,
+        description: `The option "It cannot be told" of the row of options: its words, in the lesson's language, which the panel draws in its cell, 1 to ${maxWords} characters, not only spaces. No place holds it; a tap with no place chosen chooses it, and a goal of a queue whose key is untold is met by it alone.`,
         type: "object",
         properties: {
           words: {
@@ -512,7 +512,7 @@ export function thingsSchema(maxPlaces: number): {
     },
     members: {
       things: {
-        description: `The things the line's places and Pip's box hold, each by an ID of its own, with how it looks; two things alike are one thing for a goal only where they are one ID. The ID "${UNTOLD}" is kept for the option "It cannot be told", which Pip's box then holds.`,
+        description: `The things the line's places and the row of options hold, each by an ID of its own, with how it looks; two things alike are one thing for a goal only where they are one ID. The ID "${UNTOLD}" is kept for the option "It cannot be told", which the row of options then holds.`,
         type: "object",
         properties: {
           [UNTOLD]: {
@@ -550,7 +550,7 @@ export function thingsSchema(maxPlaces: number): {
         maxItems: maxPlaces,
       },
       box: {
-        description: `Pip's box: the things a learner may put on a place or choose, by their IDs, in the order the box shows them; each its part "box-<id>". It holds "${UNTOLD}" where the line's things name it.`,
+        description: `Options: the things a learner may put on a place or choose, by their IDs, in the order the box shows them; each its part "box-<id>". It holds "${UNTOLD}" where the line's things name it.`,
         type: "array",
         items: id("A thing of the box."),
         minItems: 1,
@@ -566,7 +566,7 @@ export function thingsSchema(maxPlaces: number): {
       },
       notebook: {
         description:
-          "Whether an open row keeps room under its numbers for a notebook's row of letters, so that a row whose next scene gives its things letters keeps Pip's box where it was; a row whose things have letters keeps it anyway. It changes no rule, and a ring has none. False where left out.",
+          "Whether an open row keeps room under its numbers for a notebook's row of letters, so that a row whose next scene gives its things letters keeps the row of options where it was; a row whose things have letters keeps it anyway. It changes no rule, and a ring has none. False where left out.",
         type: "boolean",
       },
     },

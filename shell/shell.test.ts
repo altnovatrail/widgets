@@ -282,7 +282,7 @@ describe("init", () => {
   });
 
   test("of another version is answered by an error that names the widget's own", async () => {
-    for (const protocol of ["2.0", "1.0", "1.3", "1.5", "0.3", "0.0"]) {
+    for (const protocol of ["2.0", "1.0", "1.4", "1.6", "0.3", "0.0"]) {
       const h = harness(counterKind, counterParts);
       // A host of another version may send what this widget's schema refuses: its version decides.
       expect(await h.send(init({ protocol, seed: "x" } as Partial<InitParams>))).toEqual([
@@ -393,12 +393,12 @@ describe("init", () => {
 
 describe("a protocol version", () => {
   test("is taken where it is the widget's own alone", () => {
-    expect(protocolVersion).toBe("1.4");
-    expect(takes("1.4", "1.4")).toBe(true);
-    expect(takes("1.4", "1.3")).toBe(false);
-    expect(takes("1.3", "1.4")).toBe(false);
-    expect(takes("1.4", "2.1")).toBe(false);
-    expect(takes("1.4", "0.3")).toBe(false);
+    expect(protocolVersion).toBe("1.5");
+    expect(takes("1.5", "1.5")).toBe(true);
+    expect(takes("1.5", "1.4")).toBe(false);
+    expect(takes("1.4", "1.5")).toBe(false);
+    expect(takes("1.5", "2.1")).toBe(false);
+    expect(takes("1.5", "0.3")).toBe(false);
   });
 });
 
@@ -896,6 +896,25 @@ describe("the notifications", () => {
     await h.send({ jsonrpc: "2.0", method: "settings", params: { theme: "dark" } });
     expect(h.drawing().settingsLaid.at(-1)?.learnerMoves).toBe(false);
     expect(surface.undo()).toBe(false);
+  });
+
+  test("the drawing's words are in the text language of init and of settings, else in the interface language", async () => {
+    const h = await started({ language: "ru", text_language: "en" });
+    expect(h.drawing().settingsLaid.at(-1)?.language).toBe("en");
+    // A new interface language leaves the words in the text language.
+    await h.send({ jsonrpc: "2.0", method: "settings", params: { language: "de" } });
+    expect(h.drawing().settingsLaid.at(-1)?.language).toBe("en");
+    // One in the wrong letter case is dropped, as a notification that fails.
+    await h.send({ jsonrpc: "2.0", method: "settings", params: { text_language: "RU" } });
+    expect(h.drawing().settingsLaid).toHaveLength(2);
+    await h.send({ jsonrpc: "2.0", method: "settings", params: { text_language: "ru" } });
+    expect(h.drawing().settingsLaid.at(-1)?.language).toBe("ru");
+    expect(h.sent.filter((m) => "method" in m && m.method === "parts")).toHaveLength(2);
+    // With no text language, the words follow the interface language.
+    const without = await started({ language: "ru" });
+    expect(without.drawing().settingsLaid.at(-1)?.language).toBe("ru");
+    await without.send({ jsonrpc: "2.0", method: "settings", params: { language: "en" } });
+    expect(without.drawing().settingsLaid.at(-1)?.language).toBe("en");
   });
 });
 

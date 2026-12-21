@@ -13,7 +13,7 @@ const c = (p: Paint, cx: number, cy: number, r: number) => circle(paint(p), cx, 
 
 /** Each part's figures, back to front. */
 export const PART_FIGURES: Readonly<Record<PartName, readonly Drawn[]>> = {
-  // A leg in a sock, its foot to the right, as Pip knits one for every leg: the sock's shape tells
+  // A leg in a sock, its foot to the right, as Tom knits one for every leg: the sock's shape tells
   // a leg at the smallest cell, its white cuff the sock.
   leg: [
     path(

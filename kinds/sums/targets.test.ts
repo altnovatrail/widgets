@@ -112,7 +112,7 @@ describe("the target", () => {
       { path: "/options", message: "options only beside a target" },
     ]);
     expect(errorsOf({ targets: [{ id: "a", rings: [2, 1] }], box: [3] })).toEqual([
-      { path: "/box", message: "Pip's box only beside a wall or a magic figure" },
+      { path: "/box", message: "the row of options only beside a wall or a magic figure" },
     ]);
     expect(errorsOf({ wall: [[3], [1, 2]], targets: most.targets, box: [1] })).toEqual([
       { path: "", message: 'one figure, "wall", "magic" or "targets"' },

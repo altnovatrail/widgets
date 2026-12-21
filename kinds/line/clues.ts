@@ -1,5 +1,5 @@
 // Names on places by clues: a queue of children or animals, each a thing with a name, some given on
-// places and some hidden in Pip's box, each of those standing on one of the "?" of the line, and the
+// places and some hidden in the row of options, each of those standing on one of the "?" of the line, and the
 // clues of the statement that place them — Kim is not first, Ike stands behind Fay, Leo stands just
 // in front of Eva. The line's front is its first place, so in front is a smaller number. What the
 // clues read is the line's alone: queue.ts makes them a problem of the core of constraints, which
@@ -119,7 +119,7 @@ export const clueIdSchema: Schema = {
   not: { description: "A word the kind names its own clues by.", enum: [GIVEN, ONE_EACH] },
 };
 
-/** What the clues read of the line: its places, the things they hold and Pip's box. */
+/** What the clues read of the line: its places, the things they hold and the row of options. */
 export interface Frame {
   readonly places: number;
   readonly first: number;
@@ -173,10 +173,10 @@ export function queueFault(frame: Frame): string | undefined {
   }
   const asked = (frame.holds ?? []).filter((held) => held === ASKED).length;
   if (hidden.length === 0) {
-    return 'a name hidden in Pip\'s box, which a "?" of the line stands for';
+    return 'a name hidden in the row of options, which a "?" of the line stands for';
   }
   if (hidden.length !== asked) {
-    return `one "?" on the line for each name of Pip's box that no place holds: ${asked} for ${hidden.length}`;
+    return `one "?" on the line for each name among the options that no place holds: ${asked} for ${hidden.length}`;
   }
   return undefined;
 }
@@ -199,7 +199,7 @@ export function readClues(
     if (typeof item !== "string" || !names.has(item)) {
       errors.push({
         path: at,
-        message: "a name of the queue: a thing with a name, on a place or in Pip's box",
+        message: "a name of the queue: a thing with a name, on a place or in the row of options",
       });
       return undefined;
     }
@@ -285,7 +285,7 @@ export function cluesSchema(maxPlaces: number): {
     defs: {
       clue: {
         description:
-          "A clue of the statement that places names of the queue, each name a thing with a name given on a place or hidden in Pip's box; the front of the queue is the line's first place.",
+          "A clue of the statement that places names of the queue, each name a thing with a name given on a place or hidden in the row of options; the front of the queue is the line's first place.",
         oneOf: [
           form("The name stands on one of the places: Abi is first.", {
             name: name("The name."),
@@ -307,7 +307,7 @@ export function cluesSchema(maxPlaces: number): {
       },
     },
     member: {
-      description: `The clues of the statement that place the names of a queue, in its order, on an open line: each name given on a place or hidden in Pip's box, as many hidden as the line has "?", each standing on a "?". A queue no clue fits, or one the core of constraints does not decide within its limit of work, is refused; so are a name on two places and a clue that names no name of the queue.`,
+      description: `The clues of the statement that place the names of a queue, in its order, on an open line: each name given on a place or hidden in the row of options, as many hidden as the line has "?", each standing on a "?". A queue no clue fits, or one the core of constraints does not decide within its limit of work, is refused; so are a name on two places and a clue that names no name of the queue.`,
       type: "array",
       items: { description: "A clue.", $ref: "#/$defs/clue", unevaluatedProperties: false },
       minItems: 1,

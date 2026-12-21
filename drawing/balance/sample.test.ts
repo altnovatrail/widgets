@@ -122,7 +122,7 @@ describe("what a vector of rows draws", () => {
   test("reads the rows, the box, copies, numbers on a row and beside the things asked, and the goal", () => {
     const read = things({ scene: rows, start: {}, sequences: [] });
     expect([...read].sort()).toEqual([
-      "Pip's box",
+      "Options",
       "a number beside the things asked",
       "a number on a row",
       "copies on a row",

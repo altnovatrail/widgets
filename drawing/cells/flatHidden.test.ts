@@ -1,4 +1,4 @@
-// What a lesson's step hides on the flat panel of cells: Pip's box of things or of arrows, whole or a
+// What a lesson's step hides on the flat panel of cells: the row of options of things or of arrows, whole or a
 // thing of it, an option and a piece. The kind's parts without them, the box whole once every thing
 // is; on every scene vector seen flat, every part shown where it lies with nothing hidden; a
 // section hidden at the panel's bottom, or its last lines, taking no room, and one above a section
@@ -48,7 +48,7 @@ function hidings(scene: Scene): readonly (readonly string[])[] {
 }
 
 describe("the parts a step hides", () => {
-  test("are Pip's box whole, each thing alone, and the box once every thing is; rows and columns stay", () => {
+  test("are the row of options whole, each thing alone, and the box once every thing is; rows and columns stay", () => {
     const fork = named("rows-and-columns-fork");
     const all = ids(fork);
     const box = ["box", "box-bell", "box-drum", "box-kite", "box-balloon"];
@@ -89,7 +89,7 @@ describe("the parts a step hides", () => {
 });
 
 describe("the room of what a step hides", () => {
-  test("of Pip's box of things hidden whole is none, its rows and columns staying parts", () => {
+  test("of the row of options of things hidden whole is none, its rows and columns staying parts", () => {
     const fork = named("rows-and-columns-fork");
     for (const width of [PANEL, PAGE_WIDTH]) {
       const full = flatLayout(fork, width);
@@ -102,7 +102,7 @@ describe("the room of what a step hides", () => {
     }
   });
 
-  test("of a thing of Pip's box is its cell, empty, with no hairline or stamp of its own", () => {
+  test("of a thing among the options is its cell, empty, with no hairline or stamp of its own", () => {
     const fork = named("rows-and-columns-fork");
     const full = flatLayout(fork, PANEL);
     const one = flatLayout(fork, PANEL, ["box-kite"]);

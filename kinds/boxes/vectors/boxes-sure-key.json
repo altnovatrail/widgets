@@ -1,5 +1,5 @@
 {
-  "description": "The key's box played by the bag alone, Pip wanting a blue ball; the bag gives 4 red, 2 yellow, then a blue, 7, and refuses a draw of more balls than it holds, what is no draw, and the moves the scene does not play.",
+  "description": "The key's box played by the bag alone, Tom wanting a blue ball; the bag gives 4 red, 2 yellow, then a blue, 7, and refuses a draw of more balls than it holds, what is no draw, and the moves the scene does not play.",
   "scene": {
     "bag": {
       "look": "box",

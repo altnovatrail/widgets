@@ -1,5 +1,5 @@
 {
-  "description": "The task two-plus-five-fix: the sum 2 + 5 = 8 laid with sticks is wrong, and one stick moved to a new place makes it right. Its five options laid as Pip's box of sums, in the task's order. The lower left stick of the 2 moved to its lower right makes a 3 and the sum 3+5=8, the task's key. The sum as it lies, 2+5=8, is an option too: no move makes it, and it is not true.",
+  "description": "The task two-plus-five-fix: the sum 2 + 5 = 8 laid with sticks is wrong, and one stick moved to a new place makes it right. Its five options laid as the row of options of sums, in the task's order. The lower left stick of the 2 moved to its lower right makes a 3 and the sum 3+5=8, the task's key. The sum as it lies, 2+5=8, is an option too: no move makes it, and it is not true.",
   "scene": {
     "text": "2+5=8",
     "box": [

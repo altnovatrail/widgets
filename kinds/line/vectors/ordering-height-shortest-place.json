@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-height-shortest-place: three children in a line, the tallest first, on places 1 to 3, Pia, Jin and Dev in Pip's box. Pia is taller than Jin, Dev shorter than Jin: the goal asks where Dev stands, and the key is 3, the task's. Pia, Jin and Dev put on the places meet it.",
+  "description": "The task ordering-height-shortest-place: three children in a line, the tallest first, on places 1 to 3, Pia, Jin and Dev in the row of options. Pia is taller than Jin, Dev shorter than Jin: the goal asks where Dev stands, and the key is 3, the task's. Pia, Jin and Dev put on the places meet it.",
   "scene": {
     "line": {
       "places": 3,

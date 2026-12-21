@@ -1,5 +1,5 @@
 // The flat panel of cells as SVG in the widget's document: the sheet from straight above with its
-// things and its walls, under it the strip with ▶ and Pip's box, or Pip's box of things under a
+// things and its walls, under it the strip with ▶ and the row of options, or the row of options of things under a
 // square to fill with its frames of a sum, the rows of a task's options, the pieces under them,
 // and what the state lays over them — the arrows put, the things put, a cell's candidates, the
 // walkers, the figures laid, a count's numbers, the ring of the cell or of the option chosen —;
@@ -122,7 +122,7 @@ export class FlatDrawing
     return this.#turning === undefined ? 0 : CARD_MS;
   }
 
-  // A lesson's step may hide Pip's box or its things, an option and a piece.
+  // A lesson's step may hide the row of options or its things, an option and a piece.
   protected laidOut(scene: Scene, width: number, hidden: readonly string[]): FlatLayout {
     return flatLayout(scene, width, hidden);
   }
@@ -140,7 +140,7 @@ export class FlatDrawing
     if (scene) this.#ways = HELD_NONE.ways;
   }
 
-  // The labels and the caption are the interface's; the boxes stay where they were.
+  // The labels are the interface's; the boxes stay where they were.
   protected override spoken(): void {
     this.owed = true;
   }
@@ -206,7 +206,6 @@ export class FlatDrawing
     const showing = this.showing(view);
     const over = flatShown(scene, state, l, held, showing);
     const picked = held.piece === null ? undefined : l.pieces?.slots[held.piece];
-    const box = l.strip?.box ?? l.fillBox;
     const asked = {
       lesson: view.lesson,
       showing,
@@ -243,12 +242,11 @@ export class FlatDrawing
         ...l.figures.slice(0, l.ground).map((drawn) => this.figure(drawn)),
         ...shown.tints.map((drawn) => this.figure(drawn)),
         ...l.figures.slice(l.ground).map((drawn) => this.figure(drawn)),
-        // Pip's way lies on the cells and the walls, under the things it passes.
+        // the finger's way lies on the cells and the walls, under the things it passes.
         ...over.way.map((drawn) => this.figure(drawn)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
-        ...(box === null ? [] : [this.caption("flat-caption", box.caption, w.box)]),
-        // A mark on the sheet lies under what the state lays, so no ring hides Pip's finger or a
-        // count's number; one on the strip, ▶ or Pip's box over it, where ▶ would hide it.
+        // A mark on the sheet lies under what the state lays, so no ring hides the finger or a
+        // count's number; one on the strip, ▶ or the row of options over it, where ▶ would hide it.
         ...shown.under.map((drawn) => this.figure(drawn)),
         ...over.stamps.map((stamp) => this.stamp(stamp)),
         ...over.figures.map((drawn) => this.figure(drawn)),

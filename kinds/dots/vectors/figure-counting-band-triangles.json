@@ -1,5 +1,5 @@
 {
-  "description": "The task figure-counting-band-triangles, \"Each colour is one rubber band on the pegs. How many bands make a triangle?\" Pegs 9 across and 6 down, and five bands, each by its colour: the red, the blue, upside down, and the green have three corners, the orange and the purple four. Its answer slot's key and traps laid as Pip's box, on a scene that plays the choice alone, since a check lays what makes a square: a check is refused; a trap chosen, then the key, which meets the goal. The key is the count of the bands that are triangles, read off their corners, its witness those bands.",
+  "description": "The task figure-counting-band-triangles, \"Each colour is one rubber band on the pegs. How many bands make a triangle?\" Pegs 9 across and 6 down, and five bands, each by its colour: the red, the blue, upside down, and the green have three corners, the orange and the purple four. Its answer slot's key and traps laid as the row of options, on a scene that plays the choice alone, since a check lays what makes a square: a check is refused; a trap chosen, then the key, which meets the goal. The key is the count of the bands that are triangles, read off their corners, its witness those bands.",
   "scene": {
     "lattice": {
       "across": 9,

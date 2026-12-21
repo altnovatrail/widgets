@@ -125,8 +125,8 @@ bundleInEngines("logic", (on) => {
       expect(await states()).toHaveLength(0);
       await tapOn("slot:drum");
       await frame.locator("rect.mark.picked").waitFor();
-      expect(await bar.textContent()).toBe("Slot chosen: tap a name in Pip's box.");
-      expect(await status()).toBe("Slot: drum. Slot chosen: tap a name in Pip's box.");
+      expect(await bar.textContent()).toBe("Slot chosen: tap a name among the options.");
+      expect(await status()).toBe("Slot: drum. Slot chosen: tap a name among the options.");
       expect((await bar.boundingBox())?.height).toBe(kept);
       // The panel the click focused shows no keys' cursor beside the slot chosen.
       expect(await frame.locator("rect.mark.cursor").count()).toBe(0);
@@ -202,7 +202,7 @@ bundleInEngines("logic", (on) => {
       });
       const bar = (await widgetFrame(tab)).locator("p.bar-said");
       await tapOn("slot:drum");
-      await expect.poll(() => bar.textContent()).toBe("Slot chosen: tap a name in Pip's box.");
+      await expect.poll(() => bar.textContent()).toBe("Slot chosen: tap a name among the options.");
       await viewStep(tab, 1);
       await expect.poll(() => bar.textContent()).toBe("");
     },
@@ -386,14 +386,14 @@ bundleInEngines("logic", (on) => {
       await tab.keyboard.press("Enter");
       await frame.locator("rect.mark.picked").waitFor();
       const bar = frame.locator("p.bar-said");
-      expect(await bar.textContent()).toBe("Slot chosen: tap a name in Pip's box.");
+      expect(await bar.textContent()).toBe("Slot chosen: tap a name among the options.");
       await tab.keyboard.press("Escape");
       await frame.locator("rect.mark.picked").waitFor({ state: "detached" });
       expect(await bar.textContent()).toBe("");
       await tab.keyboard.press("Enter");
       await frame.locator("rect.mark.picked").waitFor();
       await tab.keyboard.press("End");
-      expect(await status()).toBe("Pip's box: Zuri");
+      expect(await status()).toBe("Options: Zuri");
       await tab.keyboard.press(" ");
       expect(await stateAt(1)).toEqual({ pairs: { zuri: "kite" }, chosen: null });
       // With no slot chosen, Enter on a name plays nothing on a scene that plays fill.
@@ -495,7 +495,7 @@ bundleInEngines("logic", (on) => {
         await tapOn("slot:drum");
         await expect
           .poll(() => bar.textContent())
-          .toBe("Ячейка выбрана: коснитесь имени в коробке Пипа.");
+          .toBe("Ячейка выбрана: коснитесь имени из вариантов.");
         expect((await bar.boundingBox())?.height).toBeCloseTo(kept, 0);
         const high = async () =>
           ((await tab.locator("#widget iframe").boundingBox()) as Box).height;
@@ -518,7 +518,7 @@ bundleInEngines("logic", (on) => {
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(named("logic-lesson-key.json").scene);
     const { light, dark } = await laysSettings(tab, (frame) =>
-      frame.locator("text.caption", { hasText: "Коробка Пипа" }),
+      frame.locator('svg[aria-label^="У кого что."]'),
     );
     expect(dark).not.toBe(light);
   });

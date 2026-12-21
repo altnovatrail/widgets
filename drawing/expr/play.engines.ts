@@ -33,7 +33,7 @@ export const named = namedIn(vectors);
 
 /**
  * A move as the learner makes it, on the parts the widget reports: a card chosen by a tap on it in
- * Pip's box, and a card put on a place by a tap on the place and then on the card. A supposition has
+ * the row of options, and a card put on a place by a tap on the place and then on the card. A supposition has
  * no gesture — a lesson's fork plays it by its option, the tutor by its handle —, so it is its
  * handle's call.
  */

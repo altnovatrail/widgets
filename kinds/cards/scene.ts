@@ -192,7 +192,7 @@ export type Goal =
   | { readonly counts: Counts; readonly among: readonly string[] }
   | { readonly domino: Domino; readonly among: readonly string[] };
 
-/** Where a tap lays a tile in a gap: the tiles of the group it takes them from, Pip's box. */
+/** Where a tap lays a tile in a gap: the tiles of the group it takes them from, the row of options. */
 export interface Place {
   readonly box: string;
 }

@@ -28,7 +28,7 @@ describe("the parts of the kind", () => {
     },
   );
 
-  test("name the key's pieces, points, stretches, box and copies, and hide only Pip's box and its things", () => {
+  test("name the key's pieces, points, stretches, box and copies, and hide only the row of options and its things", () => {
     const key = named("dots-lesson-key-copies");
     const all = parts(key);
     expect(all.map((p) => p.id)).toEqual([

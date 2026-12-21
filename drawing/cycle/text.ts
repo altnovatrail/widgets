@@ -1,4 +1,4 @@
-// The words of the panel of cycle in the interface language: the parts' labels for a screen reader
+// The words of the panel of cycle in the text language: the parts' labels for a screen reader
 // and the log of calls — on a dial a clock by its label or its ID with the time it shows, an hour
 // of it, the gap from an hour to the next, its two hands and its two buttons; on a wheel a day, a
 // gap, a sheet, the peg, the buttons and a cell of the strip; on a page or a strip of dates a date,
@@ -115,7 +115,7 @@ export const answerLook = (time: Time | null, lang: Language): string =>
 const wheelWords = {
   en: {
     sheet: "Sheet",
-    peg: "Pip's peg",
+    peg: "Peg",
     back: "1 day back",
     on: "1 day on",
     week: "7 days on",
@@ -128,7 +128,7 @@ const wheelWords = {
   },
   ru: {
     sheet: "Листок",
-    peg: "Колышек Пипа",
+    peg: "Колышек",
     back: "на день назад",
     on: "на день вперёд",
     week: "на 7 дней вперёд",
@@ -187,7 +187,7 @@ export function countLabel(
 }
 
 // The words of a month's page and a strip of dates. A day's name is the scene's; a mark's picture
-// and colour are named in the interface's language, as the line names its things.
+// and colour are named in the text language, as the line names its things.
 const pageWords = {
   en: {
     blot: "blot",

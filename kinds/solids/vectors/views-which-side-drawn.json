@@ -1,5 +1,5 @@
 {
-  "description": "The task views-which-side-drawn: two rows, the back row 0, 3 and 2 cubes, the front row 1, 0 and 0; Ines's picture, no side named, columns of 1 and 3. Two columns, one for each row, are a side; from the right the front row, 1 high, is on the left and the back row, 3 high, on the right, right. From the left the columns are 3 and 1. The options are sides in words in Pip's box, in the task's order: front, right, left, top, back; each side given its own label here, in place of the scene's words.",
+  "description": "The task views-which-side-drawn: two rows, the back row 0, 3 and 2 cubes, the front row 1, 0 and 0; Ines's picture, no side named, columns of 1 and 3. Two columns, one for each row, are a side; from the right the front row, 1 high, is on the left and the back row, 3 high, on the right, right. From the left the columns are 3 and 1. The options are sides in words in the row of options, in the task's order: front, right, left, top, back; each side given its own label here, in place of the scene's words.",
   "scene": {
     "building": {
       "rows": [[0, 3, 2], [1, 0, 0]]

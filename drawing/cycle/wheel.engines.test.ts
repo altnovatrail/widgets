@@ -59,7 +59,7 @@ bundleInEngines("cycle", (on) => {
       await settled(tab);
       expect(await hops()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
       expect(await (await frame()).locator("circle.peg.start").count()).toBe(1);
-      expect(await status()).toBe("Pip's peg, Tuesday");
+      expect(await status()).toBe("Peg, Tuesday");
       const after = await parts();
       const strip = await saidOf(tab);
       expect(strip.get("count-1")?.label).toBe("Day 1 on, Sunday");
@@ -101,7 +101,7 @@ bundleInEngines("cycle", (on) => {
       expect(await stateAt(1)).toEqual({ hops: 1 });
       await settled(tab);
       expect(await hops()).toEqual([]);
-      expect(await status()).toBe("Pip's peg, Tuesday");
+      expect(await status()).toBe("Peg, Tuesday");
       await tapOn("on");
       expect(await stateAt(2)).toEqual({ hops: 2 });
       await settled(tab);
@@ -136,7 +136,7 @@ bundleInEngines("cycle", (on) => {
       ]);
       const at = await saidOf(tab);
       expect(at.get("sheet-asked")?.label).toBe("Sheet trip, 18");
-      expect(await status()).toBe("Pip's peg, Friday, 13");
+      expect(await status()).toBe("Peg, Friday, 13");
     },
   );
 

@@ -1,5 +1,5 @@
 {
-  "description": "The task five-to-new-digit of the topic of matchstick shapes: a 5 laid with sticks, one stick lifted and put somewhere new, which digit is it now? Its answer slot's key, 3, and its traps laid as Pip's box. The upper left stick moved to the upper right makes the 3, and no other stick moved makes a number of the box: a 2 needs two sticks moved, a 0 and an 8 a stick more. The key is the part of the box whose number is the task's key. The sticks moved meet no goal: the number chosen does.",
+  "description": "The task five-to-new-digit of the topic of matchstick shapes: a 5 laid with sticks, one stick lifted and put somewhere new, which digit is it now? Its answer slot's key, 3, and its traps laid as the row of options. The upper left stick moved to the upper right makes the 3, and no other stick moved makes a number of the box: a 2 needs two sticks moved, a 0 and an 8 a stick more. The key is the part of the box whose number is the task's key. The sticks moved meet no goal: the number chosen does.",
   "scene": {
     "text": "5",
     "box": [8, 5, 0, 2, 3],

@@ -1,5 +1,5 @@
 {
-  "description": "Загадка and Шкатулка of the lesson of rules, \"A number went into Pip's machine. The first box adds 4, the second takes away 6, and 9 came out. What number went in?\": Pip's box 7, 11 and 19, a tap on 7, which did the boxes from the end, then on 19, which added both, then on 11, the answer, and on 11 again, which lets it go.",
+  "description": "Загадка and Шкатулка of the lesson of rules, \"A number went into Tom's machine. The first box adds 4, the second takes away 6, and 9 came out. What number went in?\": the row of options 7, 11 and 19, a tap on 7, which did the boxes from the end, then on 19, which added both, then on 11, the answer, and on 11 again, which lets it go.",
   "scene": {
     "chain": {
       "ops": ["+4", "-6"],

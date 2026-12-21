@@ -114,7 +114,7 @@ const queueSchema = (description: string) => ({
   description,
   type: "array",
   items: {
-    description: "A name hidden in Pip's box, by its thing's ID.",
+    description: "A name hidden in the row of options, by its thing's ID.",
     $ref: "#/$defs/thing-id",
   },
   minItems: 1,
@@ -277,7 +277,7 @@ export const suppose: Operation<Form> = {
           type: "object",
           properties: {
             queue: queueSchema(
-              "The names hidden in Pip's box, each once, as many as the line's \"?\", in the order they stand on them, front first.",
+              'The names hidden in the row of options, each once, as many as the line\'s "?", in the order they stand on them, front first.',
             ),
           },
           required: ["queue"],

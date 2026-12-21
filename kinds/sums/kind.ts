@@ -1,5 +1,5 @@
 // The kind sums: a figure of number places — a wall of bricks, a magic triangle or cross of
-// circles — with Pip's box of number cards under it. A tap on a place to fill, then on a card, puts
+// circles — with the row of options of number cards under it. A tap on a place to fill, then on a card, puts
 // the card's number there, fill; where the box is a pool of cards each to use once, a card put into
 // a second place leaves the first. A tap on a card with no place chosen chooses it, choose, the
 // guess of a riddle, another card moving the choice and the one chosen letting it go, but on a
@@ -23,7 +23,7 @@ export type Supposed = {
 };
 
 /**
- * Where the scene has Pip's box: the number in each place filled, by its part, in the places'
+ * Where the scene has the row of options: the number in each place filled, by its part, in the places'
  * order, so that two orders of the same fills are one JSON; the card chosen, by its number, or
  * null; and the number supposed, only while a supposition stands. On a target: the rings of the
  * darts thrown, by the board's ID, ascending, where the scene throws any; and the option chosen,

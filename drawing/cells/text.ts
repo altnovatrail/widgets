@@ -1,4 +1,4 @@
-// The drawing's words in the interface language: the parts' labels for a screen reader and the
+// The drawing's words in the text language: the parts' labels for a screen reader and the
 // log of calls, its buttons, what it says of a move the rules refused, what a lesson's step shows
 // of the solver, and the words of the flat panel. A language it lacks falls back to English.
 import type { Direction } from "../../kinds/cells/path.js";
@@ -9,7 +9,7 @@ import type { Picture, Place } from "./picture.js";
 
 export type Language = "en" | "ru";
 
-/** The drawing's language for an interface language's tag, by its primary subtag. */
+/** The drawing's language for a language's tag, by its primary subtag. */
 export function language(tag: string): Language {
   return tag.toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
 }
@@ -431,14 +431,14 @@ const flat = {
     // The tones a showing tints the parts of the sheet in, in the order of the look's tones.
     inPart: (tone: number) =>
       `in the ${["orange", "blue", "green", "violet", "yellow", "pink", "teal", "grey"][tone] ?? ""} part`,
-    box: "Pip's box",
+    box: "Options",
     play: "Next arrow",
     idle: "no arrow to play",
-    finger: "Pip's finger",
+    finger: "Finger",
     panel: (rows: number, cols: number) => `A sheet of ${rows} by ${cols} cells, seen from above.`,
     keys: (writes: boolean, lays = false, fills = false) =>
       `The arrow keys move among the parts a tap acts on; Enter or Space taps there${writes || lays || fills ? `, Escape lets the ${[...(writes ? ["arrow"] : []), ...(lays ? ["piece"] : []), ...(fills ? ["cell"] : [])].join(" or the ")} chosen go` : ""}.`,
-    picked: "tap an arrow of Pip's box to put it there.",
+    picked: "tap an arrow among the options to put it there.",
     first: "Tap an empty arrow of the strip first.",
     asked: "?",
     filled: (thing: string) => `${thing}, filled`,
@@ -450,7 +450,7 @@ const flat = {
     row: (letter: string, holds: string) => `row ${letter}: ${holds}`,
     column: (n: string, holds: string) => `column ${n}: ${holds}`,
     onAsked: (thing: string) => `${thing} on ?`,
-    fillPicked: "tap a thing of Pip's box to put it here.",
+    fillPicked: "tap a thing among the options to put it here.",
     fillFirst: "Tap a cell to fill first.",
     refused: "That tap is not allowed.",
     why: {
@@ -522,14 +522,14 @@ const flat = {
     cut: "разрезана",
     inPart: (tone: number) =>
       `в ${["оранжевой", "голубой", "зелёной", "сиреневой", "жёлтой", "розовой", "бирюзовой", "серой"][tone] ?? ""} части`,
-    box: "Коробка Пипа",
+    box: "Варианты",
     play: "Следующая стрелка",
     idle: "нет стрелки",
-    finger: "Палец Пипа",
+    finger: "Палец",
     panel: (rows: number, cols: number) => `Лист клеток ${rows} на ${cols}, вид сверху.`,
     keys: (writes: boolean, lays = false, fills = false) =>
       `Стрелки ведут по частям, которых можно коснуться; Enter или пробел касается там${writes || lays || fills ? `, Escape снимает выбор ${[...(writes ? ["стрелки"] : []), ...(lays ? ["фигуры"] : []), ...(fills ? ["клетки"] : [])].join(" или ")}` : ""}.`,
-    picked: "коснитесь стрелки в коробке Пипа, чтобы поставить её сюда.",
+    picked: "коснитесь стрелки среди вариантов, чтобы поставить её сюда.",
     first: "Сначала коснитесь пустой стрелки полосы.",
     asked: "?",
     filled: (thing: string) => `заполнено: ${thing}`,
@@ -541,7 +541,7 @@ const flat = {
     row: (letter: string, holds: string) => `ряд ${letter}: ${holds}`,
     column: (n: string, holds: string) => `столбец ${n}: ${holds}`,
     onAsked: (thing: string) => `${thing} на ?`,
-    fillPicked: "коснитесь вещи в коробке Пипа, чтобы поставить её сюда.",
+    fillPicked: "коснитесь вещи среди вариантов, чтобы поставить её сюда.",
     fillFirst: "Сначала коснитесь клетки, которую заполнить.",
     refused: "Так коснуться нельзя.",
     why: {
@@ -594,7 +594,7 @@ export type TapSaid =
 /**
  * What the flat panel says to a screen reader after a tap: of an arrow of the strip chosen, its
  * label and how to fill it; of an arrow of the box tapped with none chosen, what to tap first; of a
- * cell of a square chosen, its label and how to fill it, and of a thing of Pip's box tapped with no
+ * cell of a square chosen, its label and how to fill it, and of a thing among the options tapped with no
  * cell chosen, what to tap first; of a
  * piece chosen, its label and how to lay it, of a piece turned, how it lies now, of a cell tapped
  * with no piece chosen, what to tap first, and of a piece that would pass the board's sides, that

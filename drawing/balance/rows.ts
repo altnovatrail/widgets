@@ -2,7 +2,7 @@
 // and the device alone, as the task writes them: each row its items in a line — a
 // thing, a number, the "?" — with "+" between two on a side and "=" between its sides, a thin beam
 // under it with its pivot under the "=", and its number at the left; the "?" of a goal that asks a
-// number its last row; under the rows, past a hairline, Pip's box of numbers as pills. A row is a
+// number its last row; under the rows, past a hairline, the row of options of numbers as pills. A row is a
 // level balance, so it is laid as the balances' panel lays one only where the scene lays numbers on
 // its pans or a box. The state changes nothing here: a number is written inside its shape and what
 // is taken off keeps its box, so no item moves under a mark; the beam alone tips, drawn from the
@@ -49,7 +49,7 @@ export interface RowSizes {
   readonly side: number;
   readonly bottom: number;
   readonly section: number;
-  /** A number of Pip's box: its pill, the gap between two, between two lines, and its type. */
+  /** A number of the row of options: its pill, the gap between two, between two lines, and its type. */
   readonly pill: {
     readonly width: number;
     readonly height: number;
@@ -62,7 +62,7 @@ export interface RowSizes {
 /**
  * The sizes of the lesson's brief for a phone of 390 CSS px, whose sheet is 306 wide: a shape and a
  * number 28, a "+" and an "=" 14, so a row of ten items, six of them shapes and numbers, takes 224;
- * a row 44 high with its beam; Pip's box of six numbers as pills of 40 by 36 with gaps of 6, 270
+ * a row 44 high with its beam; the row of options of six numbers as pills of 40 by 36 with gaps of 6, 270
  * wide. On an iPad a shape is 44, the rest grown alike.
  */
 export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
@@ -136,7 +136,7 @@ export interface LaidShapeRow {
   };
 }
 
-/** The rows laid, the numbers of Pip's box, and what stays as drawn whatever the state. */
+/** The rows laid, the numbers among the options, and what stays as drawn whatever the state. */
 export interface LaidRows {
   readonly sizes: RowSizes;
   /**
@@ -332,7 +332,7 @@ interface Part {
 }
 
 /**
- * Every part of the rows in order, with its label in the interface language: each row, then its
+ * Every part of the rows in order, with its label in the text language: each row, then its
  * left side and its items, its "=", its right side and its items; then the numbers of the box. A
  * thing is labelled by its word, a number by its digits and the "?" by its name.
  */

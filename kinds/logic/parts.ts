@@ -3,11 +3,11 @@
 // each thing at the head of its row or column, "head:kit" and "head:drum", each row, "row:kit",
 // each column, "col:drum", and each cell, "cell:kit:drum", as cards names a table's; each slot
 // of the group the scene fills, by the member it stands for, "slot:drum", that of a member the
-// scene gives among them, where the scene plays fill; Pip's box, "box", and each item,
+// scene gives among them, where the scene plays fill; the row of options, "box", and each item,
 // "box-remy", "box-untold". They follow the scene alone, never the layout, so a part keeps its ID
 // on an iPad and on a phone. No state changes them.
 //
-// A lesson's step may hide Pip's box whole, by "box", or an item of it by its own name, so that the
+// A lesson's step may hide the row of options whole, by "box", or an item of it by its own name, so that the
 // box comes on one scene from a later step with every other part where it stood; a box whose every
 // item is hidden goes whole. No other part of logic hides.
 import { cellId, columnId, rowId } from "../cards/parts.js";
@@ -25,13 +25,13 @@ export const headPart = (member: string): string => `head:${member}`;
 /** The part of a slot, by the member it stands for: "slot:<id>". */
 export const slotPart = (member: string): string => `slot:${member}`;
 
-/** The part of Pip's box, round its cells. */
+/** The part of the row of options, round its cells. */
 export const BOX_PART = "box";
 
 /**
  * Every part of the scene, in the order the panel reports them: the places of the row; the
  * table's heads — the names, then the things —, its rows, its columns and its cells, row by row;
- * the slots, where the scene plays fill, in the order of the group it fills; Pip's box and its
+ * the slots, where the scene plays fill, in the order of the group it fills; the row of options and its
  * items in the box's order. The box or an item of it that the step's hidden parts name is left
  * out; any other name hides nothing.
  */
@@ -61,6 +61,6 @@ export function parts(
   return out;
 }
 
-/** What a lesson's step hides of Pip's box: the box whole, or which of its items by their parts. */
+/** What a lesson's step hides of the row of options: the box whole, or which of its items by their parts. */
 export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]) =>
   hiddenSection(BOX_PART, scene.box.map(boxPart), hidden);

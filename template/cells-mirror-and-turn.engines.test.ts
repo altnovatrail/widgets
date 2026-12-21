@@ -17,7 +17,7 @@ import { at, scenarios, sceneOf, slow, statesOf, vectorScene } from "./scenarios
 
 const read = (given: unknown): Scene => sceneOf(cells, given);
 
-// The lesson's scenes, as its brief lays them: Pip's card of 2 by 2 with a dot, its mirror below
+// The lesson's scenes, as its brief lays them: Tom's card of 2 by 2 with a dot, its mirror below
 // and three pictures; the card turned a quarter, with four pictures; the card at a mirror at its
 // right, with three; and the task of the stage solved alone that the brief names, seen flat with
 // the mirror its statement places.

@@ -1,7 +1,7 @@
 // What the tutor shows of a square to fill on the flat panel, worked out in Node: the row and the
 // column of the "?" shaded under the things; what each bare cell's lines leave it, laid small, the
 // one left too, and counted with the learner's fills; the filling the derivation fixes laid faded
-// in the cells left bare, the "?" ringed, small in its corner, and its thing ringed in Pip's box,
+// in the cells left bare, the "?" ringed, small in its corner, and its thing ringed in the row of options,
 // a square of several fillings filled only where the rows and the columns fix it; a showing's
 // things hiding the state's candidates in a cell; the cells' looks in both languages; every figure
 // inside its cell at a phone's panel and at the test host's width; and why there is none to show.
@@ -89,7 +89,7 @@ describe("the showings of a square to fill", () => {
     expect(ru.find((p) => p.id === "C2")?.look).toBe("подходит: сова");
   });
 
-  test("lay the filling faded in the bare cells, ring the ? and its thing in Pip's box", () => {
+  test("lay the filling faded in the bare cells, ring the ? and its thing in the row of options", () => {
     const scene = key();
     const showing = told(scene, "answer");
     expect(showing).toEqual({

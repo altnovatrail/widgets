@@ -174,7 +174,7 @@ bundleInEngines("cells", (on) => {
       expect(await sent("state")).toHaveLength(0);
       await tapOn("arrow-1");
       await frame.locator("rect.mark.picked").waitFor();
-      expect(await status()).toBe("arrow 1: tap an arrow of Pip's box to put it there.");
+      expect(await status()).toBe("arrow 1: tap an arrow among the options to put it there.");
       await tapOn("box-down");
       expect(await stateAt(1)).toEqual({ marks: {}, strip_at: 0, strip_filled: { "1": "down" } });
       await frame.locator("rect.mark.picked").waitFor({ state: "detached" });
@@ -187,7 +187,7 @@ bundleInEngines("cells", (on) => {
       await tapOn("strip-play");
       expect(await stateAt(4)).toEqual(STEP_4);
       await quiet(tab);
-      // Pip's finger stands on the teddy bear, and ▶ has no arrow left.
+      // The finger stands on the teddy bear, and ▶ has no arrow left.
       const after = await parts();
       const [figure, bear] = [after.get("figure") as Box, after.get("B2") as Box];
       expect(figure.x).toBeGreaterThanOrEqual(bear.x);
@@ -218,7 +218,7 @@ bundleInEngines("cells", (on) => {
   });
 
   test(
-    "plays by keys: the arrows move along the strip's arrows, ▶ and Pip's box, Enter taps, Escape lets an arrow go",
+    "plays by keys: the arrows move along the strip's arrows, ▶ and the row of options, Enter taps, Escape lets an arrow go",
     slow,
     async () => {
       await open(key());
@@ -309,7 +309,7 @@ bundleInEngines("cells", (on) => {
   );
 
   test(
-    "lays what the tutor shows — a run of cells and Pip's box outlined, the names, the way and the answer of the goal, the solver's line under the panel — with no box moved, takes it away by clear, and refuses the eye's turn",
+    "lays what the tutor shows — a run of cells and the row of options outlined, the names, the way and the answer of the goal, the solver's line under the panel — with no box moved, takes it away by clear, and refuses the eye's turn",
     slow,
     async () => {
       await open(key());
@@ -327,7 +327,7 @@ bundleInEngines("cells", (on) => {
       expect(Math.abs(run.x - first.x)).toBeLessThanOrEqual(2);
       expect(Math.abs(run.x + run.width - (last.x + last.width))).toBeLessThanOrEqual(2);
       expect(Math.abs(run.height - first.height)).toBeLessThanOrEqual(4);
-      // Pip's box a little out of its own.
+      // The row of options a little out of its own.
       const out = (await frame.locator("rect.mark.highlight").nth(1).boundingBox()) as Box;
       expect(out.width).toBeGreaterThan((before.get("box") as Box).width);
       for (const handle of ["show_names", "show_way", "show_answer", "show_distance"]) {
@@ -698,7 +698,7 @@ bundleInEngines("cells", (on) => {
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(key());
     const { light, dark } = await laysSettings(tab, (frame) =>
-      frame.locator("text.flat-caption", { hasText: "Коробка Пипа" }),
+      frame.locator('svg[aria-label^="Лист клеток 3 на 4"]'),
     );
     expect(dark).not.toBe(light);
     const frame = await widgetFrame(tab);

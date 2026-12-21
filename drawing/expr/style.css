@@ -1,6 +1,6 @@
 /* The panel of expr: the chain's tiles and boxes, a given one framed whole and a place to fill
    dashed, their numbers and operations, the arrows between them and under them in the turned row,
-   the hairlines and caption of Pip's box and its cards; what a state writes on the places — a card
+   the hairlines of the row of options and its cards; what a state writes on the places — a card
    put there in the ink, a supposition's number faded, the "?" asked in the marks' violet —; what
    the solver's showings lay in its green — a number or an operation on a place, the turned machine
    in its room, the card that answers on a tint —; the marks over them — the part a supposition
@@ -125,10 +125,6 @@ body {
 }
 .hair {
   fill: var(--hair);
-}
-.caption {
-  fill: var(--muted);
-  font-weight: 600;
 }
 /* The marks round a part, each kind at its own distance: the card that answers on the solver's
    green tint, under the ring of the card chosen; the part a supposition breaks at in red, the card

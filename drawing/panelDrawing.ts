@@ -27,7 +27,6 @@ import {
 } from "./frame.js";
 import type { SceneShowings } from "./handles.js";
 import { keyLetter } from "./keys.js";
-import { LABEL } from "./line/layout.js";
 import { attributes, type Drawn } from "./line/shapes.js";
 import { type Language, language, text } from "./line/text.js";
 import { placed } from "./line/thing.js";
@@ -234,7 +233,7 @@ export abstract class PanelDrawing<
   }
 
   /**
-   * The interface language changed: a kind whose layout holds its words lays the panel anew, and
+   * The text language changed: a kind whose layout holds its words lays the panel anew, and
    * one whose parts' labels do owes the shell word.
    */
   protected spoken(): void {
@@ -636,26 +635,6 @@ export abstract class PanelDrawing<
       height: String(box.height),
       ...(r === undefined ? {} : { rx: String(r) }),
     });
-  }
-
-  /**
-   * The caption of Pip's box as a line's box lays it: its words ending or starting at its point, in
-   * the type of a line's labels.
-   */
-  protected caption(
-    className: string,
-    at: Point & { readonly anchor: "end" | "start" },
-    words: string,
-  ): SVGElement {
-    const text = this.el("text", className, {
-      x: String(at.x),
-      y: String(at.y),
-      "font-size": String(LABEL),
-      "text-anchor": at.anchor,
-      "dominant-baseline": "central",
-    });
-    text.textContent = words;
-    return text;
   }
 
   /** A figure as its SVG element, a text's words its content. */

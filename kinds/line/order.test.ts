@@ -106,10 +106,10 @@ describe("the queue of a line", () => {
       "a name on one place of the line at most",
     );
     expect(queueOf(frame(["a", "?", "?"], ["a"]), [])).toBe(
-      'a name hidden in Pip\'s box, which a "?" of the line stands for',
+      'a name hidden in the row of options, which a "?" of the line stands for',
     );
     expect(queueOf(frame(["?", "?", "?"], ["a", "b"]), [])).toBe(
-      'one "?" on the line for each name of Pip\'s box that no place holds: 3 for 2',
+      'one "?" on the line for each name among the options that no place holds: 3 for 2',
     );
   });
 });
@@ -154,7 +154,7 @@ describe("the clues", () => {
       { path: "/line/clues/0/id", message: "an ID other than given and one-each" },
       {
         path: "/line/clues/0/before/1",
-        message: "a name of the queue: a thing with a name, on a place or in Pip's box",
+        message: "a name of the queue: a thing with a name, on a place or in the row of options",
       },
     ]);
     expect(clues([{ id: "a", before: ["max"] }])).toEqual([
@@ -169,7 +169,7 @@ describe("the clues", () => {
     expect(clues([{ id: "a", name: "max", at: [1] }], { box: ["max"] })).toEqual([
       {
         path: "/line/clues",
-        message: 'one "?" on the line for each name of Pip\'s box that no place holds: 2 for 1',
+        message: 'one "?" on the line for each name among the options that no place holds: 2 for 1',
       },
     ]);
   });
@@ -291,7 +291,7 @@ describe("the goal of a queue", () => {
       {
         path: "/goal/order",
         message:
-          'Pip\'s box, holding "untold", the answer where two queues that fit the clues answer apart',
+          'the row of options, holding "untold", the answer where two queues that fit the clues answer apart',
       },
     ]);
   });

@@ -1,5 +1,5 @@
 // What the learner's touch and keys mean on the panel of logic: a tap that starts and ends on the
-// same slot or item of Pip's box is a tap there, and what it plays depends on the slot chosen. A
+// same slot or item of the row of options is a tap there, and what it plays depends on the slot chosen. A
 // tap on a slot a tap fills — one of the line of pairs or under a place of the row, where the scene
 // plays fill and gives the slot no member — chooses it, and on the slot chosen lets it go; a tap on
 // an item of the box, with a slot chosen, puts the item there, the move fill, but for the words of
@@ -18,7 +18,7 @@ import type { Box, Point } from "../frame.js";
 import { hitIn, tapIn } from "../panel.js";
 import { type Layout, slotPart } from "./layout.js";
 
-/** What a tap lands on: a slot a tap fills, by the member it stands for, or an item of Pip's box. */
+/** What a tap lands on: a slot a tap fills, by the member it stands for, or an item among the options. */
 export type Target = { readonly id: string; readonly box: Box } & (
   | { readonly slot: string }
   | { readonly item: string }
@@ -26,7 +26,7 @@ export type Target = { readonly id: string; readonly box: Box } & (
 
 /**
  * What a tap may land on, in the keys' order: the slots a tap fills, as the panel lays them, then
- * the items of Pip's box.
+ * the items among the options.
  */
 export function targets(scene: Scene, l: Layout): readonly Target[] {
   return [
@@ -100,7 +100,7 @@ export function tap(
 }
 
 /**
- * Whether the panel keeps a line under Pip's box for what a tap that plays nothing says: where the
+ * Whether the panel keeps a line under the row of options for what a tap that plays nothing says: where the
  * scene plays fill, and on a row, so that a fork's scene and the scene of its answer stand at one
  * height. Its room stays while nothing is said.
  */

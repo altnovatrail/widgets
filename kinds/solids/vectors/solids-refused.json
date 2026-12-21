@@ -1,5 +1,5 @@
 {
-  "description": "What the schema allows and the kind refuses on a building it reads: a view given from the front that is not the building's, a view asked from above with no label and no caption in the words, two pictures alike in Pip's box, an ID given twice and a side kept room for twice.",
+  "description": "What the schema allows and the kind refuses on a building it reads: a view given from the front that is not the building's, a view asked from above with no label and no caption in the words, two pictures alike in the row of options, an ID given twice and a side kept room for twice.",
   "scene": {
     "building": {
       "rows": [[1, 2, 0], [3, 0, 1]]

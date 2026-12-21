@@ -16,12 +16,12 @@ import {
   cellMark,
   chosenOf,
   chosenTag,
+  hintTag,
+  hintTagged,
   markBox,
   panelLines,
   panelMarks,
   panelParts,
-  pipTag,
-  pipTagged,
   tapped,
   tilesAnswer,
   tilesAnswerLaid,
@@ -177,35 +177,35 @@ describe("the marks", () => {
     expect(chosenTag(card, "my choice", "phone", 390).box.height).toBeLessThan(ipad.box.height);
     // A tag wider than its card at an edge of the panel is moved in to stand within it.
     const edge = { x: 6, y: 50, width: 44, height: 60 };
-    const left = chosenTag(edge, "Пип показывает", "phone", 390);
+    const left = chosenTag(edge, "Подсказка", "phone", 390);
     expect(left.box.x).toBe(0);
     expect(left.text.x).toBeCloseTo(left.box.width / 2);
-    const right = chosenTag({ ...edge, x: 340 }, "Пип показывает", "phone", 390);
+    const right = chosenTag({ ...edge, x: 340 }, "Подсказка", "phone", 390);
     expect(right.box.x + right.box.width).toBeCloseTo(390);
   });
 
-  test("«Pip shows» tags each card the tutor highlights, but the one chosen and every other part", () => {
+  test("«Hint» tags each card the tutor highlights, but the one chosen and every other part", () => {
     const l = layout(withOption, PAGE_WIDTH);
     // b1 is a small card of the band of examples, which a tag would cover.
-    expect(pipTagged(withOption, l, ["bips", "B", "C", "unsure", "b1"], new Set(["C"]))).toEqual([
+    expect(hintTagged(withOption, l, ["bips", "B", "C", "unsure", "b1"], new Set(["C"]))).toEqual([
       "B",
     ]);
-    expect(pipTagged(withOption, l, [], new Set())).toEqual([]);
-    expect(pipTagged(key, layout(key, PAGE_WIDTH), ["A", "row:A"], new Set())).toEqual(["A"]);
+    expect(hintTagged(withOption, l, [], new Set())).toEqual([]);
+    expect(hintTagged(key, layout(key, PAGE_WIDTH), ["A", "row:A"], new Set())).toEqual(["A"]);
   });
 
-  test("«Pip shows» rises above its card no more than the room kept above every line", () => {
+  test("«Hint» rises above its card no more than the room kept above every line", () => {
     const card = { x: 100, y: 50, width: 104, height: 116 };
     for (const [on, panel] of [
       ["ipad", 640],
       ["phone", 390],
     ] as const) {
-      const tag = pipTag(card, "Pip shows", on, panel);
+      const tag = hintTag(card, "Hint", on, panel);
       expect(card.y - tag.box.y).toBeCloseTo(ROOM[on].line);
       expect(tag.text.y).toBeCloseTo(tag.box.y + tag.box.height / 2);
     }
     // On a panel narrower than the tag, the tag is centred on it.
-    const narrow = chosenTag(card, "Пип показывает", "phone", 60);
+    const narrow = chosenTag(card, "Подсказка", "phone", 60);
     expect(narrow.box.x + narrow.box.width / 2).toBe(30);
   });
 });
@@ -232,7 +232,7 @@ describe("the answer the tutor shows", () => {
 
   test("on a goal of counts numbers the cards it counts and rings the option of its answer, none where no option names it", () => {
     const n = (shown: ReturnType<typeof answerShown>) => shown?.numbers.map((c) => [c.id, c.n]);
-    // One by one: the last number is the count, and Pip's number of it ringed.
+    // One by one: the last number is the count, and the option of it ringed.
     const key = answerShown(named("lesson-count-key.json"));
     expect(key?.parts).toEqual(["n7"]);
     expect(key?.numbers.at(-1)).toEqual({ id: "B-pear-3", n: 7 });
@@ -265,7 +265,7 @@ describe("the answer the tutor shows", () => {
     expect(balls?.numbers.find((c) => c.id === "A-football-4")?.n).toBe(4);
   });
 
-  test("on a goal of tiles lays the tile that fills the gap the right way round and rings it among Pip's", () => {
+  test("on a goal of tiles lays the tile that fills the gap the right way round and rings it among the tiles to choose", () => {
     // C 2|5 fills the gap between 5 and 2 turned round; B 3|4 the riddle's between 4 and 3.
     const keyTiles = named("lesson-dominoes-key.json");
     const shown = answerShown(keyTiles);
@@ -397,8 +397,8 @@ describe("the words", () => {
     expect(language("de")).toBe("en");
     expect(text("ru").chosenTag).toBe("мой выбор");
     expect(text("en").chosenTag).toBe("my choice");
-    expect(text("ru").pipShows).toBe("Пип показывает");
-    expect(text("en").pipShows).toBe("Pip shows");
+    expect(text("ru").hint).toBe("Подсказка");
+    expect(text("en").hint).toBe("Hint");
     expect(Object.keys(text("ru")).sort()).toEqual(Object.keys(text("en")).sort());
     expect(refusal("not-choosable", "en")).toBe("This card is not one to choose.");
     expect(refusal("no-part", "ru")).toBe("Такой карточки нет.");

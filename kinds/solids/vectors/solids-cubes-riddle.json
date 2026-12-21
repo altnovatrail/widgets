@@ -1,5 +1,5 @@
 {
-  "description": "The riddle and Шкатулка of the lesson of cubes and dice: the building on four squares, two in front and two behind, the back row 2 and 2 cubes, the front row 1 and 1. The bottom cube of the back left tower is hidden under back-1-2: 6 cubes. Pip's box 4, 5 and 6; 5, the trap counted-only-seen, meets nothing, and 6 meets the goal.",
+  "description": "The riddle and Шкатулка of the lesson of cubes and dice: the building on four squares, two in front and two behind, the back row 2 and 2 cubes, the front row 1 and 1. The bottom cube of the back left tower is hidden under back-1-2: 6 cubes. The row of options 4, 5 and 6; 5, the trap counted-only-seen, meets nothing, and 6 meets the goal.",
   "scene": {
     "building": {
       "rows": [[2, 2], [1, 1]]

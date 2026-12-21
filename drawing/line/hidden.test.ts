@@ -1,5 +1,5 @@
 // The parts the stage of line lays against the kind's, which modules' gate reads, on every scene
-// vector, and a lesson's step that hides the end of a row and its letters, or things of Pip's box
+// vector, and a lesson's step that hides the end of a row and its letters, or things of the row of options
 // or ways of the panel under gears: every part shown stays where it lies with nothing hidden; the
 // stage keeps its size, but where the box or the panel, or the box's last line, goes whole; and
 // what is hidden takes no tap and no stop of the keys.
@@ -143,7 +143,7 @@ describe("a step that hides the end of a row and its letters", () => {
   });
 });
 
-describe("a step that hides things of Pip's box or ways of the panel", () => {
+describe("a step that hides things of the row of options or ways of the panel", () => {
   const middle = (b: { x: number; y: number; width: number; height: number }) => ({
     x: b.x + b.width / 2,
     y: b.y + b.height / 2,

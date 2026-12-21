@@ -195,7 +195,7 @@ describe("the places keep from step 1", () => {
   });
 });
 
-describe("Pip's box", () => {
+describe("Options", () => {
   test("three words lie in pills of 80 by 36 in one line; five in lines of three and two", () => {
     const riddle = layout(named("cipher-riddle"), PANEL);
     expect(riddle.things.map((t) => t.form)).toEqual(["word", "word", "word"]);
@@ -242,7 +242,7 @@ describe("Pip's box", () => {
   });
 });
 
-describe("Pip's box on a step that hides it", () => {
+describe("the row of options on a step that hides it", () => {
   const hen = named("ciphers-note-hen");
   const bus = named("ciphers-label-bus");
   const parts = (scene: Scene, hidden: readonly string[] = []) =>

@@ -1,5 +1,5 @@
 // The marks of the panel of dots, worked out with no DOM: which parts are marked — the number of
-// Pip's box chosen, the answer the tutor shows, a lesson's parts and its next tap, the tutor's
+// the row of options chosen, the answer the tutor shows, a lesson's parts and its next tap, the tutor's
 // highlights, the keys' cursor — and the figure each mark is drawn as. A piece or a band is marked
 // along its shape, since the boxes of a triangle's pieces overlap, and the keys' cursor on either
 // is the square a finger taps; a stretch of a line and a band's side are marked along their band;

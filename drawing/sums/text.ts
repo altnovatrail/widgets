@@ -1,4 +1,4 @@
-// The words of the panel of sums in the interface language: the parts' labels for a screen reader
+// The words of the panel of sums in the text language: the parts' labels for a screen reader
 // and the log of calls — a brick by its row from the bottom and its place, a circle by its place,
 // each with what the scene gives it, its number, the "?" or empty; a line by its name and its
 // circles; a sum's tag by its line and its sum; a card by its number —, what a part shows of a
@@ -7,7 +7,7 @@
 // score —, the panel's name
 // by its figure, what the keys do on a figure and on a target, and what the panel says of a place
 // chosen and of a tap the rules refused — a card spent, every dart thrown —; a board of a target by its label or its place, its rings with their scores, its darts
-// and its total, an option by its number. Pip's box is named as line names it. A language it
+// and its total, an option by its number. The row of options is named as line names it. A language it
 // lacks falls back to English.
 
 import { type Language, text } from "../line/text.js";
@@ -45,7 +45,7 @@ const words = {
     } as Readonly<Record<string, string>>,
     keys: "Arrows move among the places to fill and the cards; Enter or Space taps there, Escape lets a place go.",
     targetKeys: "Arrows move among the rings and the options; Enter or Space taps there.",
-    picked: "tap a card of Pip's box to put it there.",
+    picked: "tap a card among the options to put it there.",
     used: "That card is in a place already: choose a place first to move it there.",
     placeFirst: "Tap a place first, then a card.",
     noDart: "Every dart is thrown: undo a throw to throw it again.",
@@ -93,7 +93,7 @@ const words = {
     } as Readonly<Record<string, string>>,
     keys: "Стрелки ведут по местам и карточкам; Enter или пробел касается там, Escape снимает выбор места.",
     targetKeys: "Стрелки ведут по кольцам и вариантам; Enter или пробел касается там.",
-    picked: "коснитесь карточки в коробке Пипа, чтобы поставить её сюда.",
+    picked: "коснитесь карточки среди вариантов, чтобы поставить её сюда.",
     used: "Эта карточка уже стоит на месте: сначала выберите место, куда её переставить.",
     placeFirst: "Сначала коснитесь места, потом карточки.",
     noDart: "Все дротики брошены: отмените бросок, чтобы бросить снова.",
@@ -113,7 +113,7 @@ const words = {
 
 export const said = (lang: Language) => words[lang];
 
-/** Pip's box, as line names it. */
+/** The row of options, as line names it. */
 export const boxLabel = (lang: Language): string => text(lang).box;
 
 /** What a place holds as the scene gives it: its number, the "?", or empty. */

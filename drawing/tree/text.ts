@@ -1,4 +1,4 @@
-// The words of the panel of tree in the interface language: the panel's name and what its keys do;
+// The words of the panel of tree in the text language: the panel's name and what its keys do;
 // the parts' labels for a screen reader and the log of calls — the root, a node by its branch,
 // "car, drum", a leaf joined as the same way as one above, a leaf's tick cell, a group of the
 // choices by its label or its place, an option by its label and the things its picture shows — and

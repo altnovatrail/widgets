@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson on matchstick shapes, its first part: Pip laid a 2 with sticks, move one stick to make a 3. Each option of the fork is a move played from the scene as given. \"The lower-left stick to the lower right\": the digit is a 3, and the goal is met. \"The middle stick to the lower right\": no digit, its middle empty. \"A new stick at the lower right\": the move lay, a stick more and no digit, the trap not-one-move. Each state counts one stick moved or laid.",
+  "description": "The fork of the lesson on matchstick shapes, its first part: Tom laid a 2 with sticks, move one stick to make a 3. Each option of the fork is a move played from the scene as given. \"The lower-left stick to the lower right\": the digit is a 3, and the goal is met. \"The middle stick to the lower right\": no digit, its middle empty. \"A new stick at the lower right\": the move lay, a stick more and no digit, the trap not-one-move. Each state counts one stick moved or laid.",
   "scene": {
     "text": "2",
     "operations": {

@@ -92,7 +92,7 @@ describe.each(engines())("the lesson of matchstick shapes on dots in %s", (engin
       });
       expect(ready.result).toMatchObject({ kind: "dots", version: 0 });
 
-      // Загадка: the hint the place blown away; the learner guesses 4 by a tap on Pip's box.
+      // Загадка: the hint the place blown away; the learner guesses 4 by a tap on the row of options.
       expect(await hint(["1.0-1.1"], 0, 1)).toEqual(done(0));
       expect(await drawn("path.mark.highlight")).toBe(1);
       await tapOn("box-4");

@@ -57,7 +57,7 @@ describe("the parts of the kind", () => {
   });
 });
 
-describe("the parts a step hides of the options and of Pip's box", () => {
+describe("the parts a step hides of the options and of the row of options", () => {
   const ids = (scene: Scene, hidden: readonly string[] = []) =>
     parts(scene, hidden).map((p) => p.id);
 
@@ -68,7 +68,7 @@ describe("the parts a step hides of the options and of Pip's box", () => {
     const options = all.filter((id) => id.startsWith("option-"));
     expect(options).toHaveLength(5);
     expect(ids(own, options)).toEqual(all.filter((id) => !id.startsWith("option-")));
-    // An ID of no option, or Pip's box on balances, hides nothing.
+    // An ID of no option, or the row of options on balances, hides nothing.
     expect(ids(own, ["option-kite", "box", "number-3"])).toEqual(all);
   });
 

@@ -4,7 +4,7 @@ import { exprKind } from "./kind.js";
 
 /**
  * The most states a scene's whole state graph may hold, at a build and on a device alike: the
- * values of line's. A chain has a state for every way of filling its places from Pip's box, with
+ * values of line's. A chain has a state for every way of filling its places from the row of options, with
  * each card chosen or none, times every number supposed on a fork: a task's three tiles to fill
  * beside a box of five numbers take 1,296 states, and four places beside eight cards pass the
  * limit, so their scene enters no module.

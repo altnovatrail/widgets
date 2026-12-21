@@ -120,7 +120,9 @@ bundleInEngines("sums", (on) => {
       await tapOn("brick-1-2");
       await f.locator("rect.mark.picked").waitFor();
       expect(await f.locator(".bar-said").textContent()).toBe("");
-      expect(await status()).toBe("Row 1, brick 2: ?: tap a card of Pip's box to put it there.");
+      expect(await status()).toBe(
+        "Row 1, brick 2: ?: tap a card among the options to put it there.",
+      );
       await tapOn("box-5");
       expect(await stateAt(1)).toEqual({ filled: { "brick-1-2": 5 }, chosen: null });
       await f.locator("rect.mark.picked").waitFor({ state: "detached" });
@@ -388,7 +390,7 @@ bundleInEngines("sums", (on) => {
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(key());
     const { light, dark } = await laysSettings(tab, (f) =>
-      f.locator("text.caption", { hasText: "Коробка Пипа" }),
+      f.locator('svg[aria-label^="Стена из числовых кирпичей."]'),
     );
     expect(dark).not.toBe(light);
   });

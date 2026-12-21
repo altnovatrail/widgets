@@ -1,8 +1,8 @@
 // The handles of logic beside the shell's, all of the class solve: the taps of the panel — an item
-// of Pip's box chosen, a member of the box put in a slot — as the learner makes them; the pairs
+// of the row of options chosen, a member of the box put in a slot — as the learner makes them; the pairs
 // supposed, which a lesson's fork plays by its option and no tap makes; and the solver's showings
 // read off the scene's goal: a step of the derivation and the answer. The kind has no handle of
-// the class show of its own: the shell's highlight shows a part. An item of Pip's box that a
+// the class show of its own: the shell's highlight shows a part. An item of the row of options that a
 // lesson's step hides is refused as `bad-arguments`, as the panel lays no tap on it.
 import type { Move, Scene, State } from "../../kinds/logic/kind.js";
 import file from "../../kinds/logic/logic.handles.json" with { type: "json" };
@@ -19,7 +19,7 @@ export type LogicHandle = Handle<Scene, State, Move, Showings>;
 export const spec = specIn("logic", file);
 
 /**
- * A move of the panel's taps on an item of Pip's box as its handle plays it, refused as
+ * A move of the panel's taps on an item among the options as its handle plays it, refused as
  * `bad-arguments` where the item is one the lesson's step hides, which is none of the widget's
  * parts while it stands. Before the panel lays its parts the rules alone judge the call.
  */

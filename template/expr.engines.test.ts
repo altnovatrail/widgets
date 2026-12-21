@@ -30,7 +30,7 @@ const given = {
   fork: vectorScene("expr", "expr-lesson-fork"),
   own: vectorScene("expr", "rules-machine-what-went-in-take-four"),
 };
-// What the key's steps 1 to 3 hide: the turned boxes and the operations of Pip's box.
+// What the key's steps 1 to 3 hide: the turned boxes and the operations of the row of options.
 const hidden = ["turn-op-1", "turn-op-2", "box-add-3", "box-take-3", "box-take-5"];
 // The state step 4 of the key expects, as the lesson writes it.
 const undone = '{"filled":{"tile-2":15,"turn-op-1":"-5","turn-op-2":"+3"},"chosen":null}';
@@ -85,7 +85,7 @@ describe.each(engines())("the lesson of rules on expr in %s", (engine) => {
       });
       expect(ready.result).toMatchObject({ kind: "expr", version: 0 });
 
-      // Загадка: the learner guesses 7 by a tap on Pip's box.
+      // Загадка: the learner guesses 7 by a tap on the row of options.
       await tapOn("box-7");
 
       // Ключ, step 1: the hint rings the tile out; neither the turned boxes nor the operations are
@@ -112,7 +112,7 @@ describe.each(engines())("the lesson of rules on expr in %s", (engine) => {
       // Step 3 lays the state shown, so no version grows; the hint rings the box "+5". The tutor
       // shows the run, the machine turned round and the answer in one reply: the middle tile holds
       // its number already, the turned machine lies in the room its hidden boxes keep, and 10 is written
-      // at the "?" and marked in Pip's box. The learner's tap on 10 takes them away.
+      // at the "?" and marked in the row of options. The learner's tap on 10 takes them away.
       await view({ step: 3 });
       expect(await hint(["op-1"], 4, 4)).toEqual(done(4));
       const chain = await parts(tab());

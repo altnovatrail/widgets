@@ -86,7 +86,7 @@ describe.each(engines())("the lesson who has what on logic in %s", (engine) => {
       });
       expect(ready.result).toMatchObject({ kind: "logic", version: 0 });
 
-      // Загадка: the learner guesses Nia by a tap on Pip's box.
+      // Загадка: the learner guesses Nia by a tap on the row of options.
       await tapOn("box-nia");
 
       // Ключ, steps 1 and 2: the hints ring Zuri's row and the kite's column.

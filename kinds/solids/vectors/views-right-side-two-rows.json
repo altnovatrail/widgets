@@ -1,5 +1,5 @@
 {
-  "description": "The task views-right-side-two-rows: Two rows, the back row 3, 1 and 0 cubes, the front row 1, 2 and 1, from the right side: a column for each row, the front row on the left as Sven sees it, each as high as its row's tallest tower, 2 and 3, C. A, left and right kept as from the left, meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "description": "The task views-right-side-two-rows: Two rows, the back row 3, 1 and 0 cubes, the front row 1, 2 and 1, from the right side: a column for each row, the front row on the left as Sven sees it, each as high as its row's tallest tower, 2 and 3, C. A, left and right kept as from the left, meets nothing. The key is the picture's part in the row of options, the task's options laid in its order.",
   "scene": {
     "building": {
       "rows": [[3, 1, 0], [1, 2, 1]]

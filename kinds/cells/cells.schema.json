@@ -872,7 +872,7 @@
           "type": "object",
           "properties": {
             "written": {
-              "description": "On a strip to fill, the arrows to be written on its empty ones, one for each in the strip's order, each an arrow of Pip's box: a state meets the goal where those arrows are put, in order, and the figure has done every one, and the key is the thing the walk of them lands on.",
+              "description": "On a strip to fill, the arrows to be written on its empty ones, one for each in the strip's order, each an arrow among the options: a state meets the goal where those arrows are put, in order, and the figure has done every one, and the key is the thing the walk of them lands on.",
               "type": "array",
               "items": {
                 "description": "An arrow to be written.",
@@ -1160,7 +1160,7 @@
             }
           },
           {
-            "description": "Not path and strip together on a scene seen flat: Pip's finger would stand for both the strip's walk and the path.",
+            "description": "Not path and strip together on a scene seen flat: the finger would stand for both the strip's walk and the path.",
             "not": {
               "properties": {
                 "path": {
@@ -1664,7 +1664,7 @@
               "maxItems": 12
             },
             "box": {
-              "description": "Pip's box: the arrows an empty arrow takes, each once, in the order the box shows them; the part of each is \"box-<arrow>\". It stands where the strip has an empty arrow, and only there.",
+              "description": "The row of options: the arrows an empty arrow takes, each once, in the order the box shows them; the part of each is \"box-<arrow>\". It stands where the strip has an empty arrow, and only there.",
               "type": "array",
               "items": {
                 "description": "An arrow of the box.",
@@ -1973,11 +1973,11 @@
           "unevaluatedProperties": false
         },
         "fill": {
-          "description": "Put a thing of Pip's box on a cell the sheet leaves empty, the \"?\" among them, in place of the one put there before; a thing twice in a row or a column is no refusal.",
+          "description": "Put a thing among the options on a cell the sheet leaves empty, the \"?\" among them, in place of the one put there before; a thing twice in a row or a column is no refusal.",
           "type": "object",
           "properties": {
             "box": {
-              "description": "Pip's box: the things a cell takes, 1 to 10 of the sheet's things by their IDs, each once, in the order the box shows them; the part of each is \"box-<id>\".",
+              "description": "Options: the things a cell takes, 1 to 10 of the sheet's things by their IDs, each once, in the order the box shows them; the part of each is \"box-<id>\".",
               "type": "array",
               "items": {
                 "description": "A thing of the box.",
@@ -1994,7 +1994,7 @@
           "unevaluatedProperties": false
         },
         "candidates": {
-          "description": "Lay in a cell the sheet leaves empty what its row and its column leave it of Pip's box, from the things given and put there: the move of a fork's option, one cell at a time, which changes nothing else; the scene allows fill; no parameters.",
+          "description": "Lay in a cell the sheet leaves empty what its row and its column leave it of the row of options, from the things given and put there: the move of a fork's option, one cell at a time, which changes nothing else; the scene allows fill; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -2028,7 +2028,7 @@
           }
         },
         {
-          "description": "Not strip and fill together: the strip and Pip's box of fill lie in one place under the sheet, and the strip's own box names its parts as fill's does.",
+          "description": "Not strip and fill together: the strip and the row of options of fill lie in one place under the sheet, and the strip's own box names its parts as fill's does.",
           "not": {
             "properties": {
               "strip": {

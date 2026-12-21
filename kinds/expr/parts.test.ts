@@ -1,6 +1,6 @@
 // The parts of a scene of expr as the kind gives them from the scene alone: each named by what it is,
-// Pip's numbers before its operations, and a turned box or a card hidden by a lesson's step that
-// names it, Pip's box whole by its own name or by every card of it, and nothing else.
+// the numbers to choose before its operations, and a turned box or a card hidden by a lesson's step that
+// names it, the row of options whole by its own name or by every card of it, and nothing else.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { expr } from "./index.ts";
@@ -18,7 +18,7 @@ const ids = (scene: Scene, hidden?: readonly string[]) => parts(scene, hidden).m
 describe("the parts of the kind", () => {
   const key = named("expr-lesson-key");
 
-  test("are the chain, the turned boxes, Pip's box and its cards, numbers first", () => {
+  test("are the chain, the turned boxes, the row of options and its cards, numbers first", () => {
     expect(ids(key)).toEqual([
       "tile-1",
       "op-1",
@@ -61,7 +61,7 @@ describe("the parts of the kind", () => {
     expect(parts(key, ["tile-1", "op-2", "box-12", "turn-op-3"])).toEqual(parts(key));
   });
 
-  test("lose Pip's box whole, with its cards, by its name or by every card of it", () => {
+  test("lose the row of options whole, with its cards, by its name or by every card of it", () => {
     const cards = ids(key).filter((id) => id.startsWith("box-"));
     const chain = ids(key).filter((id) => id !== "box" && !cards.includes(id));
     expect(ids(key, ["box"])).toEqual(chain);

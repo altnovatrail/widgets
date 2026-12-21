@@ -37,7 +37,7 @@ describe("the fish's page", () => {
     expect(looks(drawn, "hop")).toEqual([]);
     const parts = pageShownParts(scene, l, at(0), "en");
     const peg = parts.find((p) => p.id === "peg");
-    expect(peg).toMatchObject({ label: "Pip's peg", look: "11, fish" });
+    expect(peg).toMatchObject({ label: "Peg", look: "11, fish" });
     const eleven = laidDate(l, 11).box;
     expect(within(peg?.box as Box, eleven)).toBe(true);
     expect(peg?.box.x).toBeLessThan(eleven.x + eleven.width / 2);

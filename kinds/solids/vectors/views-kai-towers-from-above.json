@@ -1,5 +1,5 @@
 {
-  "description": "The task views-kai-towers-from-above: One row of towers of 2, 0 and 1 cubes, seen from above: E, the left and right squares. A, the view from the front, is the trap wrong-side-view and meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "description": "The task views-kai-towers-from-above: One row of towers of 2, 0 and 1 cubes, seen from above: E, the left and right squares. A, the view from the front, is the trap wrong-side-view and meets nothing. The key is the picture's part in the row of options, the task's options laid in its order.",
   "scene": {
     "building": {
       "rows": [[2, 0, 1]]

@@ -1,0 +1,9 @@
+# error: type at #/params/text_language
+# The text language as a list of tags.
+{
+  "jsonrpc": "2.0",
+  "method": "settings",
+  "params": {
+    "text_language": ["ru"]
+  }
+}

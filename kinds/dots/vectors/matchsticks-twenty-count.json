@@ -1,5 +1,5 @@
 {
-  "description": "The task twenty-count: the number 20 laid with sticks, how many sticks are on the table? Its key, 11, and its traps laid as Pip's box. The 2 is five sticks and the 0 six.",
+  "description": "The task twenty-count: the number 20 laid with sticks, how many sticks are on the table? Its key, 11, and its traps laid as the row of options. The 2 is five sticks and the 0 six.",
   "scene": {
     "text": "20",
     "box": [5, 20, 6, 2, 11],

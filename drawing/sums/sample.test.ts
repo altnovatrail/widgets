@@ -29,7 +29,7 @@ describe("what a vector draws", () => {
       "a wall of 3 rows",
       "a place asked",
       "an empty place",
-      "Pip's box",
+      "Options",
       "no choice of a card",
       "goal value",
     ]);

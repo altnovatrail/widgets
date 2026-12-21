@@ -1,6 +1,6 @@
 // The panel of balance as SVG in the widget's document: the balances with their things, the options
 // as pills, the row of the chain with the things its places hold, or rows of shapes and numbers with
-// their beams and Pip's box, each shape's number written in it and what is taken off struck; the
+// their beams and the row of options, each shape's number written in it and what is taken off struck; the
 // option chosen, the thing supposed with the balances that break it, the place chosen, the number
 // and the shape chosen, and the "=" of a tipped row, marked over the panel; the
 // learner's taps and keys as moves; and the marks of a lesson's step, the tutor's highlights and

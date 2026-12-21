@@ -1,5 +1,5 @@
 {
-  "description": "The task rules-ladybird-three-stops, \"The ladybird starts at the leaf. Each move, it goes along one arrow. Where is it after two moves?\" The states round a ring — leaf, mushroom, tulip. Its options laid as Pip's box: the key is the part of the tulip. One hop too many meets nothing.",
+  "description": "The task rules-ladybird-three-stops, \"The ladybird starts at the leaf. Each move, it goes along one arrow. Where is it after two moves?\" The states round a ring — leaf, mushroom, tulip. Its options laid as the row of options: the key is the part of the tulip. One hop too many meets nothing.",
   "scene": {
     "things": {
       "leaf": {

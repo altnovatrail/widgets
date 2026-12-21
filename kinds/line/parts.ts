@@ -1,7 +1,7 @@
 // The parts of a scene of line that every state of it lays on the stage, each with its ID, which the
 // widget's parts carry and a handle, a mark and a lesson's step name: a place by its number, "3"; a
 // gap between two neighbouring places of a line of things, "3-4", round a ring "8-1"; the row of a
-// notebook's letters, "letters"; the jumper; Pip's box, "box", and each of its things,
+// notebook's letters, "letters"; the jumper; the row of options, "box", and each of its things,
 // "box-<id>"; the panel of ways under a line of gears and each of its ways. They follow the scene
 // alone, never the layout. What comes and goes with the state — a gap between posts that stand
 // apart, the counters, the buttons of the jumps and of leaving a queue — is the drawing's alone.
@@ -10,7 +10,7 @@
 // supposes on, so that the row grows on one scene: a place hides with every place after it and
 // the gaps between them, a gap with the place after it, never the first place; and the row of a
 // notebook's letters hides by itself, since the bars between its copies tell the part that repeats.
-// It may hide Pip's box, "box", with its things, or a thing by its own name; and the panel of ways,
+// It may hide the row of options, "box", with its things, or a thing by its own name; and the panel of ways,
 // "ways", with its ways, or a way by its own name: a thing or a way hidden keeps its cell, and the
 // box or the panel goes whole, its own part with it, where every member of it is hidden. Nothing
 // else of the kind hides.
@@ -32,7 +32,7 @@ export type Part =
 /** The row of a notebook's letters, as a part. */
 export const LETTERS = "letters";
 
-/** The part of a thing of Pip's box, by the thing's ID. */
+/** The part of a thing among the options, by the thing's ID. */
 export const boxPart = (thing: string): string => `box-${thing}`;
 
 /** The gap from one place to another, forward, by their numbers. */
@@ -43,7 +43,7 @@ export const holdsThings = (line: Line): boolean => line.things.size > 0 || line
 
 /**
  * Whether a scene's line of things is drawn as posts — a fence, a row of flags —, not as a row of
- * things: it gives posts and no thing on its places, its things those of Pip's box alone, and the
+ * things: it gives posts and no thing on its places, its things those of the row of options alone, and the
  * scene puts none on a place. Its gaps between neighbouring places are parts all the same, as a
  * line of things has them.
  */
@@ -124,11 +124,11 @@ export function lettersHidden(scene: Scene, hidden: readonly string[]): boolean 
   return hasLetters(scene) && hidden.includes(LETTERS);
 }
 
-/** What a step's hidden parts hide of Pip's box: the box whole, or which of its things by their parts. */
+/** What a step's hidden parts hide of the row of options: the box whole, or which of its things by their parts. */
 export const boxHidden = (line: Line, hidden: readonly string[]): HiddenSection =>
   hiddenSection("box", line.box.map(boxPart), hidden);
 
-/** The things of a line's Pip's box a step shows, by their IDs, in the box's order. */
+/** The things of a line's the row of options a step shows, by their IDs, in the box's order. */
 export const boxShown = (line: Line, hidden: readonly string[]): readonly string[] => {
   const off = boxHidden(line, hidden);
   return line.box.filter((thing) => !off.members.has(boxPart(thing)));
@@ -161,7 +161,7 @@ export function shownLine(scene: Scene, hidden: readonly string[]): Line {
 /**
  * Every part of the scene a step shows, in the order the drawing reports them: the places; the
  * panel of ways and its ways, under a line of gears; the gaps between neighbouring places of a line
- * of things, round a ring the last to the first; the row of letters; the jumper; Pip's box and its
+ * of things, round a ring the last to the first; the row of letters; the jumper; the row of options and its
  * things. `hidden` is the step's hidden parts, by their IDs, as `hiddenFrom`, `lettersHidden`,
  * `boxShown` and `waysShown` read them; an ID of any other part, or of none, is left out of the
  * reckoning, and that part stays. With nothing hidden it is every part of the scene.

@@ -1,5 +1,5 @@
 // The kind tree's mode of coins: holders of coins — an open hand, a purse, a piggy bank —, the goods
-// on the shelf with their prices, and Pip's tray. A tap on a coin takes one coin of its value from
+// on the shelf with their prices, and the tray. A tap on a coin takes one coin of its value from
 // its holder to the tray, step by step, a payment a branch of the tree of payments, and a tap on a
 // kind of the strip takes a coin of it, as many as the tray holds; the coins taken are kept for each
 // holder biggest first, so that one payment in any order of taps is one state, the leaves of the
@@ -43,7 +43,7 @@ export const maxCoins = Math.max(...Object.values(maxCoinsIn));
 export const maxHolders = 4;
 export const maxGoods = 6;
 
-/** The most slots of Pip's tray: eight of them fill a phone's stage. */
+/** The most slots of the tray: eight of them fill a phone's stage. */
 export const maxTray = 8;
 
 /** The highest price of a good, and of a price a goal names. */
@@ -123,7 +123,7 @@ export interface Good {
 
 /**
  * The mode of coins: its holders, none where the strip stands alone, its goods, the strip's kinds in
- * their order, and the slots of Pip's tray; the strip and the tray null where the scene has none.
+ * their order, and the slots of the tray; the strip and the tray null where the scene has none.
  */
 export interface Coins {
   readonly holders: readonly Holder[];
@@ -159,7 +159,7 @@ export const holderPart = (holder: string): string => `holder-${holder}`;
 export const goodPart = (good: string): string => `good-${good}`;
 export const tagPart = (good: string): string => `tag-${good}`;
 
-/** Pip's tray's part, and a slot's, from 1. */
+/** The tray's part, and a slot's, from 1. */
 export const TRAY = "tray";
 export const slotPart = (place: number): string => `${TRAY}.${place}`;
 

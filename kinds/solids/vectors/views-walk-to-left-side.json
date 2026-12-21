@@ -1,5 +1,5 @@
 {
-  "description": "The task views-walk-to-left-side: Two rows, the back row 2, 0 and 3 cubes, the front row 1, 1 and 0, from the left side: a column for each row, the back row on the left as Noor sees it, each as high as its row's tallest tower, 3 and 1, A. B, left and right kept as from the right, meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "description": "The task views-walk-to-left-side: Two rows, the back row 2, 0 and 3 cubes, the front row 1, 1 and 0, from the left side: a column for each row, the back row on the left as Noor sees it, each as high as its row's tallest tower, 3 and 1, A. B, left and right kept as from the right, meets nothing. The key is the picture's part in the row of options, the task's options laid in its order.",
   "scene": {
     "building": {
       "rows": [[2, 0, 3], [1, 1, 0]]

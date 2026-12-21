@@ -114,7 +114,7 @@ export const FLAT_ALONE: Laid = {
 };
 
 /**
- * What both drawings lay: the piece that steps, Pip's way, paper, the figures of a polyomino and a cut, and of
+ * What both drawings lay: the piece that steps, the finger's way, paper, the figures of a polyomino and a cut, and of
  * a sheet its size, its holes, its walls, the doors of its rooms, its cells' marks — of which the
  * flat panel lays the paint alone, a tile — and the marks of its nodes and sides, whose signs the
  * flat panel alone draws.
@@ -270,7 +270,7 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
       // step it chooses no cell to fill.
       !(operations.includes("polyomino") && operations.some((name) => CELL_TAPS.includes(name))) &&
       !(operations.includes("fill") && operations.includes("step")) &&
-      // Pip's finger at the end of his way is the panel's one walker, and a cell's tap its step.
+      // the finger at the end of its way is the panel's one walker, and a cell's tap its step.
       !(
         operations.includes("path") &&
         operations.some((name) => ["strip", "fill", "count_from", "card"].includes(name))

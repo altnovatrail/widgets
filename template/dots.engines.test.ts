@@ -4,7 +4,7 @@
 // fork's bands on pegs and its step of the band that is no square, the flag with its copies as
 // Шкатулка —, each hint of the brief a call of highlight on its step's part; the key's steps 1, 2
 // and 4 and Шкатулка's halves kept by taps to the very states the lesson writes, with no choice in
-// them, a tap on Pip's box changing none; the solver's showings — the small figures, the figures
+// them, a tap on the row of options changing none; the solver's showings — the small figures, the figures
 // of two pieces, the answer with its count framed, the bands that are squares ringed —, each gone
 // at the next reply or the next state; a copy let go and kept again by the tutor's handles; the
 // fork's options played by view and a check of the tutor's; and the task of Сам as a task's scene,
@@ -98,7 +98,7 @@ describe.each(engines())("the lesson of counting figures on dots in %s", (engine
       });
       expect(ready.result).toMatchObject({ kind: "dots", version: 0 });
 
-      // Загадка: the hint the top piece; the learner guesses 6 by a tap on Pip's box.
+      // Загадка: the hint the top piece; the learner guesses 6 by a tap on the row of options.
       expect(await hint(["piece-2"], 0, 1)).toEqual(done(0));
       await tapOn("box-6");
       expect(await drawn("rect.mark.chosen")).toBe(1);
@@ -126,7 +126,7 @@ describe.each(engines())("the lesson of counting figures on dots in %s", (engine
       expect(await last()).toEqual({ picked: [], kept: [[1], [1, 2], [2], [2, 3], [3]] });
 
       // Step 3, a single choice the program's marks take: the hint the three pieces; a tap on
-      // Pip's 6 plays nothing, the scene choosing nothing; the tutor shows the answer.
+      // The 6 among the options plays nothing, the scene choosing nothing; the tutor shows the answer.
       await view({ step: 3 });
       expect(await hint(["piece-1", "piece-2", "piece-3"], 14, 6)).toEqual(done(14));
       expect(await drawn("path.mark.highlight")).toBe(3);

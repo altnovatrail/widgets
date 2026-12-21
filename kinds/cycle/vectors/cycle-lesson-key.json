@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson on clock times, its step 4: Pip's dough starts to rise at the time on clock A, half past 9, and rises for 4 hours; Pip's three clocks show half past 2, half past 1 and 1 o'clock. Clock A turns, a tap on «1 ▶» for each hour, and the step's state is four hops on with no clock chosen, which meets the goal. Three hops and five meet nothing, nor does a hop back; a tap on y after four hops chooses it, which still meets the goal, and a second lets it go; the key is the clock that shows half past 1, y.",
+  "description": "The key of the lesson on clock times, its step 4: Tom's dough starts to rise at the time on clock A, half past 9, and rises for 4 hours; the three clocks to choose show half past 2, half past 1 and 1 o'clock. Clock A turns, a tap on «1 ▶» for each hour, and the step's state is four hops on with no clock chosen, which meets the goal. Three hops and five meet nothing, nor does a hop back; a tap on y after four hops chooses it, which still meets the goal, and a second lets it go; the key is the clock that shows half past 1, y.",
   "scene": {
     "dial": {
       "face": "numbers",

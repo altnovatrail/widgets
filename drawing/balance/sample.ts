@@ -113,7 +113,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
 }
 
 /**
- * What a vector of rows draws and plays: the rows and Pip's box, copies of a shape on a row, a
+ * What a vector of rows draws and plays: the rows and the row of options, copies of a shape on a row, a
  * number on a row and beside the things asked, the "?" row and the goal; and each tap it plays to
  * a state — a number chosen, another in its place and one let go, a number written in a shape,
  * another written in its place and one taken back, a shape taken off both sides of a row, and a
@@ -126,7 +126,7 @@ function rowThings(
   found: Set<string>,
 ): ReadonlySet<string> {
   found.add("rows of shapes and numbers");
-  found.add("Pip's box");
+  found.add("Options");
   for (const row of laid.rows) {
     const things = row.items.flatMap((it) => ("thing" in it.token ? [it.token.thing] : []));
     if (new Set(things).size < things.length) found.add("copies on a row");

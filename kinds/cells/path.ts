@@ -114,12 +114,12 @@ function refuse(reason: string): Played<State> {
 
 export const path: Operation<PathOptions> = {
   name: "path",
-  // Pip's way on the flat panel: a tap on a cell is its next step.
+  // the finger's way on the flat panel: a tap on a cell is its next step.
   flat: true,
   flatApart: [
     { name: "choose", why: "a tap on a cell would choose its thing and step the path there" },
     { name: "step", why: "a tap on a cell would step both the piece and the path there" },
-    { name: "strip", why: "Pip's finger would stand for both the strip's walk and the path" },
+    { name: "strip", why: "the finger would stand for both the strip's walk and the path" },
     { name: "fill", why: "a tap on a cell would fill it and step the path there" },
   ],
   schema: {

@@ -1,5 +1,5 @@
 // The panel of expr as SVG in the widget's document: the chain with its tiles, boxes and arrows, the
-// turned row, and Pip's box with its caption and cards; what the state writes on the places — a card
+// turned row, and the row of options with its cards; what the state writes on the places — a card
 // put there, a supposition's numbers faded, the "?" asked —; the part a supposition breaks at, the
 // card chosen and the place chosen, marked over the panel; the learner's taps and keys as moves; the
 // marks of a lesson's step, the tutor's highlights and the keys' cursor; and the solver's showings
@@ -20,7 +20,7 @@ import {
   shownOn,
 } from "./answer.js";
 import { type Target, tapOn, targets } from "./gesture.js";
-import { captionOf, type Layout, layout } from "./layout.js";
+import { type Layout, layout } from "./layout.js";
 import { heldOf, inPanel, markBox, panelMarks, partBoxes, shownParts, written } from "./showing.js";
 import { said, tapSaid } from "./text.js";
 
@@ -66,7 +66,7 @@ export class ExprDrawing
     this.#hidden = hidden;
   }
 
-  // The labels and the caption are the interface's; the boxes stay where they were.
+  // The labels are the interface's; the boxes stay where they were.
   protected override spoken(): void {
     this.owed = true;
   }
@@ -92,8 +92,6 @@ export class ExprDrawing
       ...panelMarks(held, place, view.lesson, this.highlights, cursor),
     ];
     const out: SVGElement[] = l.figures.map((drawn) => this.figure(drawn));
-    const caption = captionOf(l);
-    if (caption !== null) out.push(this.caption("caption", caption, w.pip));
     out.push(
       ...[
         ...laidTurned(scene, l, showing),

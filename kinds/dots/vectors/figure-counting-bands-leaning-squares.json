@@ -1,5 +1,5 @@
 {
-  "description": "The task figure-counting-bands-leaning-squares, \"Kai put five bands on a peg board. A square may lean or stand on a corner. How many squares did Kai make?\" Pegs 11 across and 7 down: the red and the blue bands lean, each of four equal sides and square corners; the green has four equal sides, tall and thin, and no square corner; the orange and the purple stand upright. Its answer slot's key and traps laid as Pip's box: the green band checked, the trap of five chosen, then the key. The key is 4, the green band alone no square.",
+  "description": "The task figure-counting-bands-leaning-squares, \"Kai put five bands on a peg board. A square may lean or stand on a corner. How many squares did Kai make?\" Pegs 11 across and 7 down: the red and the blue bands lean, each of four equal sides and square corners; the green has four equal sides, tall and thin, and no square corner; the orange and the purple stand upright. Its answer slot's key and traps laid as the row of options: the green band checked, the trap of five chosen, then the key. The key is 4, the green band alone no square.",
   "scene": {
     "lattice": {
       "across": 11,

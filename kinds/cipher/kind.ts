@@ -1,5 +1,5 @@
 // The kind cipher, the code key: a key of lines, each a value and its code of signs, a note of
-// codes and a word, with Pip's box of words or strips under them. A tap on a slot under a code or
+// codes and a word, with the row of options of words or strips under them. A tap on a slot under a code or
 // a letter, then on a line of the key, fills it — under a code the line's value, under a letter its
 // code —, fill, in place of the line there. A tap on a thing of the box with no slot chosen chooses
 // it, choose, another moving the choice and the one chosen letting it go, unless the scene's box

@@ -1,5 +1,5 @@
 // The kind logic: two groups matched one to one by the clues of a statement — children and the
-// things they have, or the places of a row they live on. An item of Pip's box chosen, choose, is
+// things they have, or the places of a row they live on. An item of the row of options chosen, choose, is
 // the guess of a riddle or the answer of a task, which the panel's tap makes where the scene plays
 // no fill, and on one that does only for the words of an option; where the scene plays fill, a
 // learner taps a slot of the line of pairs and then a member of the box, which goes in the slot,

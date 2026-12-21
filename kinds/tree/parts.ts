@@ -5,7 +5,7 @@
 // "bus.kite", a leaf followed by its tick cell, "tick:bus.kite", where the scene asks tick cells and
 // the leaf repeats no way; and each option, "option-6". In the mode of coins: each good and its
 // tag, "good-kite" and "tag-kite"; each holder, "holder-purse", and its coins, "purse.3"; each kind
-// of the strip, "strip-5"; Pip's tray and its slots, "tray.1"; and each option. A node not laid has
+// of the strip, "strip-5"; the tray and its slots, "tray.1"; and each option. A node not laid has
 // no part, so the parts of ways follow the state as well as the scene; never the layout, so a part
 // keeps its ID on an iPad and on a phone. A lesson's step may hide an option, by its ID, and every
 // option once each is named; nothing else of the kind hides.

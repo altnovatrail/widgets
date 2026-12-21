@@ -132,7 +132,7 @@ describe("a view given and a view asked", () => {
   });
 
   test("lays its caption under it in lines no wider than its grid or the least a caption takes", () => {
-    const long = "What Pip sees from the front of the building";
+    const long = "What Tom sees from the front of the building";
     const lines = captionLines(long, 78, phone);
     expect(lines.length).toBeGreaterThan(1);
     for (const line of lines)

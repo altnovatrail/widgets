@@ -1,5 +1,5 @@
 // The panel of sums as SVG in the widget's document: a wall's bricks or a magic figure's circles,
-// lines and tags, and Pip's box with its caption and cards; what the state lays over them — the
+// lines and tags, and the row of options with its cards; what the state lays over them — the
 // numbers put there, a fork's supposition faded, a pool's spent cards faded, the card chosen on its
 // disc —; the solver's showings the tutor calls — the steps and the answer —; the marks over them —
 // the rings of a showing, the part a supposition breaks at, the place chosen, a lesson's parts and
@@ -33,7 +33,7 @@ import { markShape, panelMarks } from "./marks.js";
 import { joined, type Showing, shownLaid, shownSaid, totalsLaid } from "./showings.js";
 import { partsOf, shownFigures } from "./shown.js";
 import { shownTargets, targetParts } from "./targetShown.js";
-import { boxLabel, said } from "./text.js";
+import { said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
@@ -60,7 +60,7 @@ export class SumsDrawing extends ShowingPanelDrawing<
   }
 
   // The rows of the totals the tutor shows take room under all the panel lays. A lesson's step may
-  // hide Pip's box, its cards or a target's options.
+  // hide the row of options, its cards or a target's options.
   protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
     const view = this.view;
     const showing = view === undefined ? undefined : this.showing(view);
@@ -165,7 +165,6 @@ export class SumsDrawing extends ShowingPanelDrawing<
         ...l.figures.map((drawn) => this.figure(drawn)),
         ...(t === null ? [] : t.figures.map((drawn) => this.figure(drawn))),
         ...(t === null ? [] : shownTargets(t, view.scene, view.state)).map((d) => this.figure(d)),
-        ...(l.box === null ? [] : [this.caption("caption", l.box.caption, boxLabel(this.lang))]),
         // The disc of the card chosen under its card.
         ...state.figures.map((drawn) => this.figure(drawn)),
         ...state.stamps.map((stamp) => this.stamp(stamp)),

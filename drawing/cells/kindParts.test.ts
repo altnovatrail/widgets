@@ -2,7 +2,7 @@
 // holds a step's names to, against those the flat panel reports at the scene's start on a phone
 // and an iPad: the same IDs in the same order, the card's dots, signs, mirror and ⟳ among them, but
 // the lines paper folds along, which come and go with the state; the rows and the columns of a square
-// to fill among them, on the tasks a lesson gives seen flat too; and only Pip's box, the options and
+// to fill among them, on the tasks a lesson gives seen flat too; and only the row of options, the options and
 // the pieces hidden by a step.
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
@@ -40,7 +40,7 @@ describe("the parts of the kind", () => {
     expect(parts(scene).map((p) => p.id)).toEqual(panel.map((p) => p.id));
   });
 
-  test("name a square's rows from the top and its columns from the left, before Pip's box", () => {
+  test("name a square's rows from the top and its columns from the left, before the row of options", () => {
     const square = parts(named("rows-and-columns-fork")).filter(
       (p) => p.of === "row" || p.of === "column" || p.of === "box",
     );

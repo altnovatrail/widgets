@@ -3,7 +3,7 @@
 // outline, the "?" in the violet of the marks until a number is put there, then that number in
 // violet —; a fork's supposition, the number supposed and what the rules then force faded in
 // their places; a solver's showing's numbers in its green, over what the state lays; each card of
-// Pip's box, faded where a pool's card is spent in a place, the card chosen on a disc; every part
+// the row of options, faded where a pool's card is spent in a place, the card chosen on a disc; every part
 // with its label and what it shows; and what a tap acts on — each place to fill, then each card —
 // where the scene has a box.
 
@@ -114,7 +114,7 @@ export function shownFigures(
 
 /**
  * Every part the panel reports at a state, in the kind's order: the bricks, or the circles, the
- * lines with their bands as outlines and the tags; then Pip's box and its cards. A place shows the
+ * lines with their bands as outlines and the tags; then the row of options and its cards. A place shows the
  * number put there, or the number a supposition lays there, a card whether it is chosen or spent.
  */
 export function partsOf(
@@ -188,7 +188,7 @@ export function partsOf(
 }
 
 /**
- * What a tap acts on, in the keys' order, where the scene has Pip's box: each place to fill — an
+ * What a tap acts on, in the keys' order, where the scene has the row of options: each place to fill — an
  * empty one and the "?" —, then each card; nothing on a figure with no box.
  */
 export function targetsOf(l: Layout, scene: Scene): Aimed[] {

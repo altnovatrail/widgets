@@ -1,6 +1,6 @@
 // A scene of the kind expr, a number machine: the chain from the left, tiles and boxes in turn, a
 // tile a number, the asked "?" or empty, a box an operation that adds or takes away, or "?" where it
-// is asked; beside it the machine turned round, a box under each box, empty or given; Pip's box of
+// is asked; beside it the machine turned round, a box under each box, empty or given; the row of options of
 // number cards and operation cards; whether a fork's option lays a number in the tile in; and the
 // goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned
 // machine filled, or every empty tile filled. The reading tells every tile's number and every
@@ -64,7 +64,7 @@ export interface ChainScene {
   readonly tiles: readonly Tile[];
   /** The turned machine, an item under each box, empty or given; null where the scene has none. */
   readonly turned: readonly Box[] | null;
-  /** Pip's box, its cards in the order it shows them. */
+  /** The row of options, its cards in the order it shows them. */
   readonly box: readonly Card[];
   /** What choose takes: the cards of the box. */
   readonly choices: readonly Card[];

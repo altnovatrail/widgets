@@ -1,5 +1,5 @@
 {
-  "description": "The task thirteen-new-number: a 13 laid with sticks, one stick moved to a new place in it. Its key, 15, and its traps laid as Pip's box. The upper right stick of the 3 moved to its upper left makes a 5, the number 15; the lower right stick moved to the lower left makes a 12, which the box lacks.",
+  "description": "The task thirteen-new-number: a 13 laid with sticks, one stick moved to a new place in it. Its key, 15, and its traps laid as the row of options. The upper right stick of the 3 moved to its upper left makes a 5, the number 15; the lower right stick moved to the lower left makes a 12, which the box lacks.",
   "scene": {
     "text": "13",
     "box": [18, 13, 16, 17, 15],

@@ -2,7 +2,7 @@
 // and on the test host's, a digit's bands that meet only at a corner and a sign's that share its
 // square, a stick lifted by a tap and put back by another, the empty places of its number dashed
 // while it is lifted and a tap there that moves it, no tap on a sign or where the scene plays no
-// move, the learner's undo and reset over a text whose sticks move, Pip's box of sums, the words
+// move, the learner's undo and reset over a text whose sticks move, the row of options of sums, the words
 // in both languages, how long a text keeps its taps on a phone, and, on every scene vector of
 // digits at every width, every state it reaches and every stick lifted, every part within the
 // panel, each ID once, every outline held to the test host's reading and every target a finger's
@@ -78,7 +78,7 @@ describe("the brief's sizes", () => {
     expect(l.moves).toBe(true);
   });
 
-  test("lays Pip's box under the text past its hairline", () => {
+  test("lays the row of options under the text past its hairline", () => {
     const l = layout(fix, PANEL);
     expect(l.box?.box.y).toBeGreaterThan(textOf(l).bottom);
   });
@@ -263,7 +263,7 @@ describe("what a state lays", () => {
   });
 });
 
-describe("Pip's box of sums", () => {
+describe("the row of options of sums", () => {
   test("lays each sum in a cell as wide as its words, chosen by its ID, two lines on a phone", () => {
     const l = layout(sum, PANEL);
     expect(l.items.map((item) => item.thing)).toEqual(["s1", "s2", "s3", "s4", "s5"]);
@@ -281,7 +281,7 @@ describe("Pip's box of sums", () => {
     expect(new Set(layout(sum, 640).items.map((item) => item.box.y)).size).toBe(1);
     const parts = partsAt(l, sum, { chosen: "s2" });
     expect(parts.find((p) => p.id === "box-s2")).toMatchObject({
-      label: "Pip's box: 4+5=9",
+      label: "Options: 4+5=9",
       look: "chosen",
     });
     const choose = targetsAt(l, sum, {}).find((t) => t.id === "box-s2");

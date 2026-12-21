@@ -1,15 +1,15 @@
 // The parts of a scene of expr, each with its ID, which the widget's parts carry and a handle, a
 // mark of the pen and a lesson's step name: a tile by its order from the left, "tile-1"; a box by
-// its order, "op-1"; a box of the machine turned round under its box, "turn-op-1"; Pip's box,
+// its order, "op-1"; a box of the machine turned round under its box, "turn-op-1"; the row of options,
 // "box", and each of its cards, a number "box-15", an operation "box-add-3" or "box-take-3". The
 // box lays its number cards on a line and its operation cards on a line of their own under them,
 // each in the scene's order, and its parts follow that order. They follow the scene alone, never
 // the layout or the state, so a part keeps its ID on an iPad and on a phone. A scene of rule cards
 // or of a walk is not drawn yet, and has none.
 //
-// A lesson's step may hide each turned box and each card of Pip's box by its own name, so that the
+// A lesson's step may hide each turned box and each card among the options by its own name, so that the
 // turned machine and the operations come on one scene from a later step with every other part where
-// it stood: a hidden turned box keeps its room, and a card its cell. "box" hides Pip's box whole,
+// it stood: a hidden turned box keeps its room, and a card its cell. "box" hides the row of options whole,
 // with its cards, and so does a step that hides every card of it: the box then takes no room, as it
 // lies at the panel's bottom. Tiles and boxes of the chain never hide.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
@@ -21,22 +21,22 @@ export type Part =
   | { readonly id: string; readonly of: "box" }
   | { readonly id: string; readonly of: "card"; readonly card: Card };
 
-/** Pip's box, as a part. */
+/** The row of options, as a part. */
 export const BOX = "box";
 
-/** The cards of Pip's box in the order it lays them: its numbers, then its operations. */
+/** The cards of the row of options in the order it lays them: its numbers, then its operations. */
 export const boxCards = (box: readonly Card[]): readonly Card[] => [
   ...box.filter((card) => typeof card === "number"),
   ...box.filter((card) => typeof card === "string"),
 ];
 
-/** What a step's hidden parts hide of Pip's box: the box whole, or which of its cards. */
+/** What a step's hidden parts hide of the row of options: the box whole, or which of its cards. */
 export const hiddenBox = (box: readonly Card[], hidden: readonly string[]): HiddenSection =>
   hiddenSection(BOX, boxCards(box).map(cardPart), hidden);
 
 /**
  * Every part of the scene, in the order the panel reports them: each tile and the box after it,
- * along the chain; the turned boxes, where the scene turns the machine; Pip's box and its cards.
+ * along the chain; the turned boxes, where the scene turns the machine; the row of options and its cards.
  * A turned box or a card the step's hidden parts name is left out, and the box with every card of
  * it where it names "box" or every card; any other name hides nothing.
  */

@@ -47,7 +47,7 @@ const plural = (n: number, one: string, many: string): string => `${n} ${n === 1
 
 /**
  * What a vector draws and plays, each thing a few words: the chain by its count of boxes, a tile
- * asked, a box asked and an empty tile; the turned row and a turned box given; Pip's box of numbers,
+ * asked, a box asked and an empty tile; the turned row and a turned box given; the row of options of numbers,
  * operations or both; the goal; and each tap it plays to a state — a card put on a tile, on a box
  * asked or on a turned box, a card in place of another, a choice, a choice in place of another and
  * one let go; and a fork's supposition, which the tutor's handle plays — one that fits, one a box
@@ -70,7 +70,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const ops = scene.box.some((card) => typeof card === "string");
   if (numbers || ops) {
     found.add(
-      `Pip's box of ${numbers && ops ? "numbers and operations" : numbers ? "numbers" : "operations"}`,
+      `the row of options of ${numbers && ops ? "numbers and operations" : numbers ? "numbers" : "operations"}`,
     );
   }
   if (scene.goal !== null) {

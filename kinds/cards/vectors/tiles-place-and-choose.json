@@ -25,7 +25,7 @@
         ]
       },
       {
-        "id": "pip",
+        "id": "box",
         "cards": [
           {
             "id": "A",
@@ -51,10 +51,10 @@
       }
     ],
     "choose": {
-      "from": ["pip"]
+      "from": ["box"]
     },
     "place": {
-      "box": "pip"
+      "box": "box"
     },
     "goal": {
       "domino": "fits"

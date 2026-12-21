@@ -7,7 +7,7 @@
 // scene's other operations, as a piece does: a cut the learner makes, paint or a figure laid stops
 // no arrow. One goal asks the thing on the cell where the figure lands after the last arrow; the
 // other asks that it land on a thing the scene names, which tells a task's options apart.
-// A strip may leave arrows empty for the learner to write, beside Pip's box of arrows: a fill puts
+// A strip may leave arrows empty for the learner to write, beside the row of options of arrows: a fill puts
 // an arrow of the box on an empty one, in place of the one put there before, and the figure back on
 // the cell it starts on; the state keeps the arrows put, and no arrow is done while one is empty.
 // A strip only shown is one a lesson's step lays for the pen: it is read, walked and asked by a goal
@@ -74,7 +74,7 @@ export interface StripOptions extends Walk {
   /** The strip as the scene draws it: arrows, frames and empty arrows. */
   readonly items: readonly Item[];
   /**
-   * Pip's box, the arrows an empty arrow takes, in the order the box shows them: there where the
+   * The row of options, the arrows an empty arrow takes, in the order the box shows them: there where the
    * strip has an empty arrow, and only there.
    */
   readonly box?: readonly Direction[];
@@ -271,7 +271,7 @@ export const strip: Operation<StripOptions> = {
         },
         box: {
           description:
-            'Pip\'s box: the arrows an empty arrow takes, each once, in the order the box shows them; the part of each is "box-<arrow>". It stands where the strip has an empty arrow, and only there.',
+            'The row of options: the arrows an empty arrow takes, each once, in the order the box shows them; the part of each is "box-<arrow>". It stands where the strip has an empty arrow, and only there.',
           type: "array",
           items: direction("An arrow of the box."),
           minItems: 1,
@@ -361,7 +361,7 @@ export const strip: Operation<StripOptions> = {
   apart: [
     {
       name: "fill",
-      why: "the strip and Pip's box of fill lie in one place under the sheet, and the strip's own box names its parts as fill's does",
+      why: "the strip and the row of options of fill lie in one place under the sheet, and the strip's own box names its parts as fill's does",
     },
   ],
 
@@ -498,7 +498,7 @@ export type StripEndOptions =
 
 /**
  * The arrows a goal asks written on a strip's empty ones, by their items' places from 1, or
- * undefined with its errors: one for each empty arrow, in the strip's order, each of Pip's box.
+ * undefined with its errors: one for each empty arrow, in the strip's order, each of the row of options.
  */
 function readWritten(
   options: StripOptions,
@@ -529,7 +529,7 @@ function readWritten(
   list.forEach((item, i) => {
     const arrow = arrowOf(item, pointer(at, i), errors);
     if (arrow !== undefined && !options.box?.includes(arrow)) {
-      errors.push({ path: pointer(at, i), message: "an arrow of Pip's box" });
+      errors.push({ path: pointer(at, i), message: "an arrow among the options" });
     } else if (arrow !== undefined) written.set(empty[i] as number, arrow);
   });
   return errors.length > before ? undefined : written;
@@ -550,7 +550,7 @@ export const stripEnd: Goal<StripEndOptions> = {
     properties: {
       written: {
         description:
-          "On a strip to fill, the arrows to be written on its empty ones, one for each in the strip's order, each an arrow of Pip's box: a state meets the goal where those arrows are put, in order, and the figure has done every one, and the key is the thing the walk of them lands on.",
+          "On a strip to fill, the arrows to be written on its empty ones, one for each in the strip's order, each an arrow among the options: a state meets the goal where those arrows are put, in order, and the figure has done every one, and the key is the thing the walk of them lands on.",
         type: "array",
         items: direction("An arrow to be written."),
         minItems: 1,

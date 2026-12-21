@@ -1,5 +1,5 @@
 {
-  "description": "The task number-puzzles-triangle-own-sums of the topic: a triangle, each side its own sum, the right side 4, 5 and 2 to 11, the bottom 2, 6 and 1 to 9, the left 1, \"?\" and 4 to 12; 7 on the \"?\", the task's key, its traps 8, 11, 4 and 6 laid as Pip's box beside it. The tags are parts of their own.",
+  "description": "The task number-puzzles-triangle-own-sums of the topic: a triangle, each side its own sum, the right side 4, 5 and 2 to 11, the bottom 2, 6 and 1 to 9, the left 1, \"?\" and 4 to 12; 7 on the \"?\", the task's key, its traps 8, 11, 4 and 6 laid as the row of options beside it. The tags are parts of their own.",
   "scene": {
     "magic": {
       "shape": "triangle",

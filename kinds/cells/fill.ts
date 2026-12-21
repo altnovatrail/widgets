@@ -1,4 +1,4 @@
-// Pip's box beside a sheet whose cells hold things, and its two operations. fill puts a thing of
+// The row of options beside a sheet whose cells hold things, and its two operations. fill puts a thing of
 // the box on a cell the sheet leaves empty, the "?" among them, in place of the one put there
 // before; the state keeps the things put under "filled", a map from a cell's name to a thing's ID,
 // so that one position is one JSON whatever the order of the moves that made it. candidates is the
@@ -18,7 +18,7 @@ export const FILLED = "filled";
 export const CANDIDATES = "candidates";
 export const CANDIDATES_AT = "candidates_at";
 
-/** The parameters of fill: Pip's box, the IDs of its things in the order it shows them. */
+/** The parameters of fill: the row of options, the IDs of its things in the order it shows them. */
 export interface FillOptions {
   readonly box: readonly string[];
 }
@@ -155,11 +155,11 @@ export const fill: Operation<FillOptions> = {
   schema: {
     options: {
       description:
-        'Put a thing of Pip\'s box on a cell the sheet leaves empty, the "?" among them, in place of the one put there before; a thing twice in a row or a column is no refusal.',
+        'Put a thing among the options on a cell the sheet leaves empty, the "?" among them, in place of the one put there before; a thing twice in a row or a column is no refusal.',
       type: "object",
       properties: {
         box: {
-          description: `Pip's box: the things a cell takes, 1 to ${maxBox} of the sheet's things by their IDs, each once, in the order the box shows them; the part of each is "box-<id>".`,
+          description: `Options: the things a cell takes, 1 to ${maxBox} of the sheet's things by their IDs, each once, in the order the box shows them; the part of each is "box-<id>".`,
           type: "array",
           items: idRef("A thing of the box."),
           minItems: 1,
@@ -257,7 +257,7 @@ export const candidates: Operation<true> = {
   schema: {
     options: {
       description:
-        "Lay in a cell the sheet leaves empty what its row and its column leave it of Pip's box, from the things given and put there: the move of a fork's option, one cell at a time, which changes nothing else; the scene allows fill; no parameters.",
+        "Lay in a cell the sheet leaves empty what its row and its column leave it of the row of options, from the things given and put there: the move of a fork's option, one cell at a time, which changes nothing else; the scene allows fill; no parameters.",
       type: "object",
       unevaluatedProperties: false,
     },

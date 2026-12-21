@@ -133,7 +133,7 @@
     },
     {
       "name": "take",
-      "description": "Take one coin of a value to Pip's tray, as the learner does by a tap: from a holder by any coin of that value there, the last of its value left there laid as an empty ring; or from the strip by its kind. No move gives a coin back. Refused for a part that is no coin of a holder and no kind of the strip, for a hidden coin, for a value every coin of which in that holder is taken, with every slot of the tray full, and on a scene that does not play take. The learner can undo it.",
+      "description": "Take one coin of a value to the tray, as the learner does by a tap: from a holder by any coin of that value there, the last of its value left there laid as an empty ring; or from the strip by its kind. No move gives a coin back. Refused for a part that is no coin of a holder and no kind of the strip, for a hidden coin, for a value every coin of which in that holder is taken, with every slot of the tray full, and on a scene that does not play take. The learner can undo it.",
       "inputSchema": {
         "description": "The coin, or the kind, to take.",
         "type": "object",

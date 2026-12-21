@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.6/dots.schema.json",
   "title": "A scene of the widget kind dots",
-  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides; Pip's box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides; the row of options of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "points": {
@@ -195,7 +195,7 @@
       "$ref": "#/$defs/text"
     },
     "box": {
-      "description": "Pip's box: the things a learner chooses among, in the order the box shows them, each once: numbers, or sums beside a text that is a sum. With a count, it holds the count; with one stick moved, the one thing that it makes.",
+      "description": "Options: the things a learner chooses among, in the order the box shows them, each once: numbers, or sums beside a text that is a sum. With a count, it holds the count; with one stick moved, the one thing that it makes.",
       "type": "array",
       "minItems": 2,
       "maxItems": 6,
@@ -266,7 +266,7 @@
           "unevaluatedProperties": false
         },
         "choose": {
-          "description": "A tap on a thing of Pip's box chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
+          "description": "A tap on a thing among the options chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         }
@@ -1840,7 +1840,7 @@
       "pattern": "^[A-Z][0-9]{0,2}$"
     },
     "number": {
-      "description": "A number of Pip's box, from 0 to 20.",
+      "description": "A number of the row of options, from 0 to 20.",
       "type": "integer",
       "minimum": 0,
       "maximum": 20
@@ -1879,7 +1879,7 @@
       "pattern": "^s([1-8]):(top|upper-left|upper-right|middle|lower-left|lower-right|bottom|across|upright|upper|lower)$"
     },
     "thing": {
-      "description": "The ID of a sum of Pip's box: kebab-case, at most 12 characters.",
+      "description": "The ID of a sum of the row of options: kebab-case, at most 12 characters.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
       "maxLength": 12
@@ -2132,7 +2132,7 @@
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, that thing's part of Pip's box.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, that thing's part of the row of options.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",
@@ -2145,7 +2145,7 @@
           "const": "unreachable"
         },
         {
-          "description": "The part of Pip's box that one stick moved makes, the one ID of the key.",
+          "description": "The part of the row of options that one stick moved makes, the one ID of the key.",
           "type": "array",
           "items": {
             "description": "A part of the box, \"box-<number>\" or \"box-<id>\".",

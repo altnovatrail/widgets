@@ -1,5 +1,5 @@
 {
-  "description": "The task rules-square-card-which-row, \"Pia uses the card on her row once. Every square changes at the same time. Which row does she get?\" Its picture options laid as strips of Pip's box, in their order, beside the two things a row is written with: the key is the part of the strip that is the row after one step, A, read off the scene with no search. A wrong strip chosen, then the right one, which meets the goal; a strip the box lacks is refused.",
+  "description": "The task rules-square-card-which-row, \"Pia uses the card on her row once. Every square changes at the same time. Which row does she get?\" Its picture options laid as strips of the row of options, in their order, beside the two things a row is written with: the key is the part of the strip that is the row after one step, A, read off the scene with no search. A wrong strip chosen, then the right one, which meets the goal; a strip the box lacks is refused.",
   "scene": {
     "things": {
       "square": {

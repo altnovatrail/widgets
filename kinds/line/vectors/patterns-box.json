@@ -1,5 +1,5 @@
 {
-  "description": "The last stage of the lesson of patterns, Pip's box: the riddle's string again, a \"?\" on place 8 and the box under it, with no operation: the learner loops the part and circles the bead with the pen, which never moves the widget. The goal asks the thing on the \"?\": yellow, its part of the box the key, which the circle marks.",
+  "description": "The last stage of the lesson of patterns, the row of options: the riddle's string again, a \"?\" on place 8 and the box under it, with no operation: the learner loops the part and circles the bead with the pen, which never moves the widget. The goal asks the thing on the \"?\": yellow, its part of the box the key, which the circle marks.",
   "scene": {
     "line": {
       "places": 8,

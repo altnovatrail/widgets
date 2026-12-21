@@ -1,5 +1,5 @@
 // What a state of a month's page or a strip of dates shows on the panel of cycle, worked out with
-// no DOM and moving no date, heading or button: Pip's peg on the date it stands on, and its start
+// no DOM and moving no date, heading or button: the peg on the date it stands on, and its start
 // faded once it has hopped; and the hops' trail, each date from its start to where it stands
 // numbered with the days it lies from the date the count starts on — the goal's date where it
 // counts from one, else the peg's start —, either way, that date not numbered, as the wheel numbers

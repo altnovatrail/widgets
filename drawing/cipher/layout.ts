@@ -2,7 +2,7 @@
 // the key, its lines in one column or, past three, in two filled down each column, each line its
 // code's signs, an "=" of two hairlines and its value in a cell; past a hairline, the note, its
 // codes from the left with gaps between them, and under each code the row of its slot; the word's
-// letters and the row of a slot under each; past a hairline, Pip's box of words in pills or of
+// letters and the row of a slot under each; past a hairline, the row of options of words in pills or of
 // strips in cells. The row under the note and the row under the word are kept whether the scene
 // lays slots there or not, and nothing above a section depends on what lies under it, so the steps
 // of a lesson that add slots, the word or the box move no line, code or slot a mark stands on. A
@@ -47,9 +47,9 @@ export interface Sizes {
   /** The height of the word's letters, and the room between the note's slots and the word. */
   readonly letter: number;
   readonly section: number;
-  /** A word of Pip's box as a pill. */
+  /** A word of the row of options as a pill. */
   readonly pill: PillSizes;
-  /** A strip of Pip's box: its cell, the room between two, its signs' least and most, its pad, the room between its codes. */
+  /** A strip of the row of options: its cell, the room between two, its signs' least and most, its pad, the room between its codes. */
   readonly strip: {
     readonly width: number;
     readonly height: number;
@@ -65,7 +65,7 @@ export interface Sizes {
  * The sizes of the lesson's brief: on a phone of 390 CSS px, whose panel is 298 wide, a key of six
  * lines in two columns of 140 by 36, its signs 26 and its values 22; a note of four codes of one
  * sign 32 each with gaps of 16, of two 26 each, of three 22 each, the gaps narrowing to 8 so that
- * four codes of three take 288; a slot at least 36 by 36; Pip's box of words in pills of 80 by 36,
+ * four codes of three take 288; a slot at least 36 by 36; the row of options of words in pills of 80 by 36,
  * of strips in cells of 92 by 40, three to a line. On an iPad lines of 200 by 52 and signs of 40.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
@@ -139,7 +139,7 @@ export interface LaidLetter {
   readonly slot: { readonly id: string; readonly box: Box };
 }
 
-/** A thing of Pip's box as laid: its part, its ID, its pill or cell, which a tap acts on, and its form. */
+/** A thing of the row of options as laid: its part, its ID, its pill or cell, which a tap acts on, and its form. */
 export interface LaidThing {
   readonly id: string;
   readonly thing: string;
@@ -160,7 +160,7 @@ export interface Layout {
   readonly word: Box | null;
   readonly letters: readonly LaidLetter[];
   /**
-   * The box round Pip's things, down to the last line that holds one shown, null where it has none
+   * The box round the things to choose, down to the last line that holds one shown, null where it has none
    * or the step hides every one; and its things shown in its order.
    */
   readonly box: Box | null;
@@ -237,7 +237,7 @@ export function codeIn(
   return codeStamps(code, scene, left, box.y + box.height / 2, fits, look);
 }
 
-/** A hairline across the panel at a height, as Pip's box of line draws its own. */
+/** A hairline across the panel at a height, as the row of options of line draws its own. */
 const hairline = (width: number, y: number): Drawn =>
   rect("rule", BOX_EDGE + 7, y - 0.5, width - 2 * (BOX_EDGE + 7), 1);
 
@@ -428,7 +428,7 @@ function cellLines(
 }
 
 /**
- * Pip's box from a top: words as pills, or strips in cells, each strip's codes centred with gaps
+ * The row of options from a top: words as pills, or strips in cells, each strip's codes centred with gaps
  * between them; every thing laid where it lies with nothing hidden, those `shown` leaves out
  * neither laid nor drawn, the box and its bottom down to the last line that holds one shown.
  */
@@ -451,7 +451,7 @@ function boxThings(
   };
 }
 
-/** A thing of Pip's box as laid, with what it draws of its own. */
+/** A thing of the row of options as laid, with what it draws of its own. */
 interface ThingDrawn {
   readonly laid: LaidThing;
   readonly figures: readonly Drawn[];
@@ -462,7 +462,7 @@ interface ThingDrawn {
 const within = (p: Point, b: Box): boolean =>
   p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
 
-/** Every thing of Pip's box from a top: words as pills, or strips in cells, each strip's codes centred with gaps between them. */
+/** Every thing of the row of options from a top: words as pills, or strips in cells, each strip's codes centred with gaps between them. */
 function allThings(scene: Scene, width: number, top: number, s: Sizes): ThingDrawn[] {
   const box = scene.box ?? [];
   const strips = box.flatMap((thing) => ("strip" in thing ? [thing.strip] : []));
@@ -501,7 +501,7 @@ function allThings(scene: Scene, width: number, top: number, s: Sizes): ThingDra
 }
 
 /**
- * The panel laid for a scene at a width, with Pip's box or its things that a lesson's step hides,
+ * The panel laid for a scene at a width, with the row of options or its things that a lesson's step hides,
  * by their parts, left out.
  */
 export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {

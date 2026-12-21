@@ -1,4 +1,4 @@
-// What the learner's touch means on rows of shapes and numbers beside Pip's box: a tap on a shape
+// What the learner's touch means on rows of shapes and numbers beside the row of options: a tap on a shape
 // chooses that shape, every copy of it, and on the shape chosen lets it go; a tap on a number of the
 // box then writes it in place of the shape, the move swap — the number the shape holds taking it
 // back —, and with no shape chosen chooses the number, the move choose, but where the goal asks the

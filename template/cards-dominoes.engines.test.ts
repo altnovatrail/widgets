@@ -3,7 +3,7 @@
 // state step 4 of the key expects the very JSON the lesson writes, the snake keeping its boxes as
 // the taps lay and turn a tile, the fork's three tries played out with the joints they break, and
 // the solver's showing — the tile that fills the gap laid there in green the right way round and
-// ringed among Pip's —; and a task of Сам, the kind's handles refused in child mode and played in
+// ringed among the tiles to choose —; and a task of Сам, the kind's handles refused in child mode and played in
 // grown-up mode, the tutor's tries taken back by one undo. Every state is held to what the kind's
 // rules give in Node, and every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
@@ -12,8 +12,8 @@ import type { Move } from "../kinds/cards/kind.ts";
 import { engines, parts, played } from "./harness.ts";
 import { at, scenarios, sceneOf, slow, statesOf, vectorScene } from "./scenarios.engines.ts";
 
-// The lesson's scenes, as its brief lays them: the riddle's snake 1|4, ?|?, 3|6 and Pip's three
-// tiles, played again as Шкатулка for the pen; the key's snake and Pip's five tiles; the fork's
+// The lesson's scenes, as its brief lays them: the riddle's snake 1|4, ?|?, 3|6 and the three
+// tiles to choose, played again as Шкатулка for the pen; the key's snake and the five tiles to choose; the fork's
 // snake and its three tries; the task of Сам, a gap of three; and the three tasks of Узнай.
 const riddle = vectorScene("cards", "lesson-dominoes-riddle");
 const key = vectorScene("cards", "lesson-dominoes-key");
@@ -62,18 +62,18 @@ describe.each(engines())("the lesson on dominoes on cards in %s", (engine) => {
       await tapOn("B");
 
       // Ключ: one snake for the four steps, each hint a part of it with the dashed mark alone — a
-      // tile takes no tag «Pip shows» —; a step's view takes away the hint before it.
+      // tile takes no tag «Hint» —; a step's view takes away the hint before it.
       await view({ step: 1 });
       expect(await hint(["gap"], 2, 1)).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("rect.mark.highlight")).toBe(1);
       await view({ step: 2 });
       expect(await drawn("rect.mark.highlight")).toBe(0);
       expect(await hint(["A"], 2, 2)).toEqual({ outcome: "done", version: 2 });
-      expect(await drawn("g.tag.pip")).toBe(0);
+      expect(await drawn("g.tag.hint")).toBe(0);
       await view({ step: 3 });
       expect(await hint(["B"], 2, 3)).toEqual({ outcome: "done", version: 2 });
       // Step 4: the learner taps the gap, then C, which lies in it as 2|5, then the gap again,
-      // which turns it to 5|2; the snake and Pip's tiles keep their boxes under the pen's marks.
+      // which turns it to 5|2; the snake and the tiles to choose keep their boxes under the pen's marks.
       await view({ step: 4 });
       expect(await hint(["join:t1:gap"], 2, 4)).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("rect.mark.highlight")).toBe(1);
@@ -103,7 +103,7 @@ describe.each(engines())("the lesson on dominoes on cards in %s", (engine) => {
         expect(await drawn("g.body.tried"), String(option)).toBe(1);
         expect(await drawn("rect.break"), String(option)).toBe(breaks);
       }
-      // The tutor shows the answer: C laid in the gap in green, and ringed among Pip's tiles.
+      // The tutor shows the answer: C laid in the gap in green, and ringed among the tiles to choose.
       const [shown] = await reply({ version: 8, batch: 6 }, [{ handle: "show_answer" }]);
       expect(shown?.result).toEqual({ outcome: "done", version: 8 });
       expect(await drawn("g.answer-tile")).toBe(1);
@@ -231,7 +231,7 @@ describe.each(engines())("the lesson on dominoes on cards in %s", (engine) => {
       expect(await drawn("g.body.tried")).toBe(1);
       expect(await drawn("rect.break")).toBe(1);
       // The answer's C laid over it in green hides the try and its ring, and is ringed among
-      // Pip's tiles.
+      // the tiles to choose.
       const [shown] = await reply({ version: 2, batch: 2 }, [{ handle: "show_answer" }]);
       expect(shown?.result).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("g.answer-tile")).toBe(1);

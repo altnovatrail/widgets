@@ -3,9 +3,9 @@
 // on; and the figure of the strips of a task's options, on the cell they start from, which no
 // state moves. A walker is drawn as the look the scene gives it — a thing's, in the middle of a
 // cell that holds none and in the corner of one that holds a thing, so that the thing still shows —,
-// and with none as Pip's finger, the strip's, or as a disc with the table's glyph, the piece's.
-// Its part is "figure"; where a scene has more than one walker, each has a part of its own. Pip's
-// way, the operation path, is his finger on its last cell over a band from the middle of each cell
+// and with none as the finger, the strip's, or as a disc with the table's glyph, the piece's.
+// Its part is "figure"; where a scene has more than one walker, each has a part of its own. The finger's
+// way, the operation path, is the finger on its last cell over a band from the middle of each cell
 // to the next and a dot on its first, which the state draws under the things; the trail the piece
 // that steps leaves is drawn the same.
 import type { Scene } from "../../kinds/cells/kind.js";
@@ -37,7 +37,7 @@ export const pathOptionsOf = (scene: Scene): PathOptions | undefined =>
   scene.operations.find(({ op }) => op.name === "path")?.options as PathOptions | undefined;
 
 /**
- * The cells of Pip's way in a state, by index, from its first: undefined where the scene allows no
+ * The cells of the finger's way in a state, by index, from its first: undefined where the scene allows no
  * path; the first cell alone where the state holds a way the rules never draw.
  */
 export function pathWayOf(scene: Scene, state: State): readonly number[] | undefined {
@@ -60,14 +60,14 @@ function trailOn(scene: Scene, state: State): readonly number[] | undefined {
 }
 
 /**
- * The cells of the way a state lays on the cells, by index, from its first: Pip's way, or the
+ * The cells of the way a state lays on the cells, by index, from its first: the finger's way, or the
  * trail the piece that steps leaves; undefined where the scene keeps neither.
  */
 export const wayOf = (scene: Scene, state: State): readonly number[] | undefined =>
   pathWayOf(scene, state) ?? trailOn(scene, state);
 
 /**
- * The member of the state that keeps the way a tap's move walks, and the cell it walks onto: Pip's
+ * The member of the state that keeps the way a tap's move walks, and the cell it walks onto: the finger's
  * way for a step of the path, the trail for a step of the piece that keeps one; undefined for any
  * other move.
  */
@@ -86,7 +86,7 @@ function walkOf(
 }
 
 /**
- * Whether a tap's move would take Pip's way or the piece's trail back past the way the lesson's
+ * Whether a tap's move would take the finger's way or the piece's trail back past the way the lesson's
  * step laid, the floor of the step: a step never undoes an earlier one. Never outside a lesson,
  * and never for a move but the path's or the step's.
  */
@@ -120,7 +120,7 @@ export function stepAlone(scene: Scene): boolean {
 export const WAY = { band: 0.16, dot: 0.12 } as const;
 
 /**
- * What a state lays of Pip's way, under the things: the band from the middle of each cell to the
+ * What a state lays of the finger's way, under the things: the band from the middle of each cell to the
  * next, where the way has a step, and a dot on its first cell.
  */
 export function wayFigures(scene: Scene, state: State, cells: readonly Box[]): readonly Drawn[] {
@@ -152,7 +152,7 @@ export interface Walker {
   readonly cell: number;
   /** How the scene draws it, where it says. */
   readonly look?: CellThing;
-  /** What it is with no look: Pip's finger on a strip, the disc of a piece that steps. */
+  /** What it is with no look: the finger on a strip, the disc of a piece that steps. */
   readonly bare: "finger" | "piece";
 }
 
@@ -179,7 +179,7 @@ function optionWalkers(scene: Scene, alone: boolean): readonly Walker[] {
 }
 
 /**
- * The walkers of a scene in a state, in the order they are laid: the strip's figure, Pip's finger
+ * The walkers of a scene in a state, in the order they are laid: the strip's figure, the finger
  * at the end of his way, the piece that steps — none where the state puts it on no cell a piece stands on —, then the figures of the
  * options' strips, but one on a cell where a walker of the scene's own stands, which would lie
  * under it in the same square. The piece's part is "figure", and "step", its operation's name,
@@ -219,7 +219,7 @@ export function walkersOf(scene: Scene, state: State): readonly Walker[] {
   ];
 }
 
-// Pip's finger in the square of 100 by 100: a hand that points up, one outline, and two knuckles.
+// The finger in the square of 100 by 100: a hand that points up, one outline, and two knuckles.
 const FINGER: readonly Drawn[] = [
   path(
     "finger",

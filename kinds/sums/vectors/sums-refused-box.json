@@ -1,5 +1,5 @@
 {
-  "description": "A box that lacks the answer: the riddle's wall, the \"?\" 5, with Pip's box 4 and 10.",
+  "description": "A box that lacks the answer: the riddle's wall, the \"?\" 5, with the row of options 4 and 10.",
   "scene": {
     "wall": [[18], [null, null], [2, "?", 6]],
     "box": [4, 10],

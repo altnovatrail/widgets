@@ -23,7 +23,7 @@ import { maxNumber } from "./wall.js";
 /** The clue of a place tried, as a step names it. */
 export const TRY = "try";
 
-/** The clue of a pool of cards each to use once: Pip's box, by its part. */
+/** The clue of a pool of cards each to use once: the row of options, by its part. */
 export const POOL = "box";
 
 /** The numbers a place may hold, ascending: the domain of each place to fill. */
@@ -33,7 +33,7 @@ const numbers = Array.from({ length: maxNumber + 1 }, (_, n) => n);
 export interface Figure {
   readonly places: readonly Spot[];
   readonly rules: readonly Rule[];
-  /** Pip's box, its numbers in the order it shows them; null where none. */
+  /** The row of options, its numbers in the order it shows them; null where none. */
   readonly box: readonly number[] | null;
   /** Whether the box is a pool of cards, each to go into one place. */
   readonly once: boolean;
@@ -302,7 +302,7 @@ export const goalNames = ["value", "fill"] as const;
 
 /**
  * The scene's goal, answered on the core, or undefined with its errors added: a goal only beside
- * Pip's box, whose numbers a state meets it with, and the box only holding the answer.
+ * the row of options, whose numbers a state meets it with, and the box only holding the answer.
  */
 export function readGoal(value: unknown, figure: Figure, errors: SceneError[]): Goal | undefined {
   const path = "/goal";
@@ -317,7 +317,7 @@ export function readGoal(value: unknown, figure: Figure, errors: SceneError[]): 
   }
   const box = figure.box;
   if (box === null) {
-    errors.push({ path, message: "a goal only beside Pip's box, whose numbers meet it" });
+    errors.push({ path, message: "a goal only beside the row of options, whose numbers meet it" });
     return undefined;
   }
   return asks === "value"

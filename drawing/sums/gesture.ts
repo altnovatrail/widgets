@@ -35,7 +35,7 @@ export interface Ring {
 }
 
 /**
- * What a tap lands on: a place to fill, by its part, or a card of Pip's box, with its number; on a
+ * What a tap lands on: a place to fill, by its part, or a card among the options, with its number; on a
  * target, a ring of the board the darts are thrown at, or an option, with its number.
  */
 export type Target = Aimed &

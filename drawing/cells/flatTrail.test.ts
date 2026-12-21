@@ -1,5 +1,5 @@
 // The trail of the piece that steps on the flat panel of cells: the snail of the key of the lesson
-// of paths, the one walker beside the strip only shown from its cell, its trail drawn as Pip's way
+// of paths, the one walker beside the strip only shown from its cell, its trail drawn as the finger's way
 // is, a step back past the trail a lesson's step laid refused, and its refusals said in the
 // table's words.
 import { describe, expect, test } from "vitest";
@@ -26,7 +26,7 @@ describe("the trail of the piece that steps", () => {
     expect(refusesTap(key, flatLayout(key, PANEL))).toBe(true);
   });
 
-  test("draws the trail as Pip's way: the start's dot alone, then a band from cell to cell", () => {
+  test("draws the trail as the finger's way: the start's dot alone, then a band from cell to cell", () => {
     const l = flatLayout(key, PANEL);
     const start = kind.start(key);
     expect(wayOf(key, start)).toEqual([0]);

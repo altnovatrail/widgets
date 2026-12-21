@@ -1,5 +1,5 @@
 {
-  "description": "A scene the kind refuses: the cupcake may be Rafe's or Cleo's, and Pip's box lacks \"It cannot be told\".",
+  "description": "A scene the kind refuses: the cupcake may be Rafe's or Cleo's, and the row of options lacks \"It cannot be told\".",
   "scene": {
     "who": [
       {
@@ -55,7 +55,7 @@
     "errors": [
       {
         "path": "/box",
-        "message": "Pip's box, holding \"untold\", the answer where two matches that fit the clues answer apart"
+        "message": "the row of options, holding \"untold\", the answer where two matches that fit the clues answer apart"
       }
     ]
   }

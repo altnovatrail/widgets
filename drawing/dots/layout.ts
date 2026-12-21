@@ -2,7 +2,7 @@
 // alone, top to bottom: the drawing, its points and lines scaled alike into the room the device
 // gives it and centred, a sheet of squared paper the same drawing, a lattice of bands lattice.ts's
 // lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's; past a
-// hairline, Pip's box of numbers, laid as line's box is, or of sums, each in a cell as wide as its
+// hairline, the row of options of numbers, laid as line's box is, or of sums, each in a cell as wide as its
 // words; and under it the room of the line of copies, where the scene keeps them. A lesson's step
 // may hide the box or its things: a thing hidden leaves its cell empty, and the box hidden whole,
 // or its lines hidden whole at the bottom, take no room unless the copies lie under them. Each piece the lines cut is laid with its shape, a polygon, the largest upright
@@ -122,19 +122,19 @@ export interface LaidStretch {
   readonly outline: readonly (readonly Point[])[];
 }
 
-/** A thing of Pip's box in its cell: a number, or a sum by its ID. */
+/** A thing of the row of options in its cell: a number, or a sum by its ID. */
 export interface LaidItem {
   readonly thing: number | string;
   readonly box: Box;
 }
 
-/** A sum of Pip's box: its words, and the room its cell gives them, which they are squeezed into. */
+/** A sum of the row of options: its words, and the room its cell gives them, which they are squeezed into. */
 export interface LaidSum {
   readonly words: Drawn;
   readonly room: number;
 }
 
-/** The type of a sum of Pip's box, and the room each side of its words in its cell. */
+/** The type of a sum of the row of options, and the room each side of its words in its cell. */
 export const SUM = { size: 16, pad: 8 } as const;
 
 /**
@@ -194,7 +194,7 @@ export interface Layout {
    */
   readonly moves: boolean;
   /**
-   * Pip's box laid as line's is, and its things: numbers, or sums each in a cell as wide as its
+   * The row of options laid as line's is, and its things: numbers, or sums each in a cell as wide as its
    * words; null where the scene has none.
    */
   readonly box: BoxLaid | null;
@@ -208,7 +208,7 @@ export interface Layout {
    * sticks the scene gives, and the hairlines.
    */
   readonly figures: readonly Drawn[];
-  /** The numbers of Pip's box, each a card in the square it is scaled to. */
+  /** The numbers of the row of options, each a card in the square it is scaled to. */
   readonly stamps: readonly Stamp[];
 }
 
@@ -437,7 +437,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   };
 }
 
-/** The thing of Pip's box at an index: a sum by its ID, or a number. */
+/** The thing of the row of options at an index: a sum by its ID, or a number. */
 const thingOf = (scene: Scene, i: number): number | string =>
   scene.sums[i]?.id ?? (scene.box[i] as number);
 
@@ -464,11 +464,11 @@ export interface PanelPart {
 }
 
 /**
- * Every part no state adds, in its order, with its label in the interface language: the pieces,
+ * Every part no state adds, in its order, with its label in the text language: the pieces,
  * each with its outline; the points; the stretches of the lines, each with its band; each band
  * with its shape as its outline, and its sides, each with its band; each stick and empty place by
  * its name, with its band as its outline, and each cell of the lattice; each symbol of a text, and
- * each of its places with its band; Pip's box and its things. The line of copies and its places are
+ * each of its places with its band; the row of options and its things. The line of copies and its places are
  * copies.ts's.
  */
 export function panelParts(l: Layout, lang: Language): PanelPart[] {
@@ -527,7 +527,7 @@ export function panelParts(l: Layout, lang: Language): PanelPart[] {
         outline: spot.outline,
       })),
     ]),
-    ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).pip, box: l.box.box }]),
+    ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).options, box: l.box.box }]),
     ...l.items.map((item) => ({
       id: boxPart(item.thing),
       label: itemLabel(itemShown(l, item.thing), lang),

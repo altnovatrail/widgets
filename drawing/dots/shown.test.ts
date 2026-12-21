@@ -96,12 +96,12 @@ describe("what the answer lays on the key's panel of 298", () => {
         .map((part) => [part.id, part.label, part.look]);
     expect(looks("en")).toEqual([
       ["piece-2", "Piece 2", "shaded"],
-      ["box-3", "Pip's box: 3", "chosen"],
-      ["box-6", "Pip's box: 6", "answer"],
+      ["box-3", "Options: 3", "chosen"],
+      ["box-6", "Options: 6", "answer"],
       ["shown", "Figures shown", "figures: 1; 2; 3; 1, 2; 2, 3; 1, 2, 3"],
     ]);
     expect(looks("ru").slice(2)).toEqual([
-      ["box-6", "Коробка Пипа: 6", "ответ"],
+      ["box-6", "Варианты: 6", "ответ"],
       ["shown", "Показанные фигуры", "фигуры: 1; 2; 3; 1, 2; 2, 3; 1, 2, 3"],
     ]);
     const chosen = heldOf(key, { picked: [], kept: [], chosen: 6 });

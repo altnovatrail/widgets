@@ -1,5 +1,5 @@
 // The panel of logic as SVG in the widget's document: the row of places, the table, the line of
-// pairs and Pip's box with its caption, the scene's own words each kept to its room; what the state
+// pairs and the row of options, the scene's own words each kept to its room; what the state
 // lays over them — a member a fill put in a slot, a supposition's pairs and what follows from them
 // faded, the bar's line —; the parts a supposition breaks, the item chosen and the slot chosen,
 // marked over the panel; the learner's taps and keys as moves, and what a tap that plays nothing
@@ -8,7 +8,7 @@
 // with its line under the panel, and the answer. What lies where and what a touch means is worked
 // out in layout.ts, picture.ts, gesture.ts, showing.ts and told.ts; the document, its touch, keys
 // and camera are the panel's every kind shares, panelDrawing.ts; this module lays what is the
-// kind's own. No state and no showing moves a part: a step's line stands under Pip's box, and the
+// kind's own. No state and no showing moves a part: a step's line stands under the row of options, and the
 // panel asks its height while it stands.
 import { chosenOf, type Move, type Scene, type State } from "../../kinds/logic/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
@@ -16,7 +16,7 @@ import { words } from "../line/shapes.js";
 import { inPanel, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { saysUnder, type Target, tapOn, targets } from "./gesture.js";
-import { captionOf, type Layout, layout, slotPart, type Written } from "./layout.js";
+import { type Layout, layout, slotPart, type Written } from "./layout.js";
 import { heldOf, markBox, panelMarks, shownParts, stateLaid } from "./showing.js";
 import { pickedHeard, said, tapSaid } from "./text.js";
 import { latest, type Showing, type Showings, toldLaid } from "./told.js";
@@ -40,12 +40,12 @@ export class LogicDrawing
     this.#line.hidden = true;
   }
 
-  // The step's line lies under Pip's box, so it moves no part.
+  // The step's line lies under the row of options, so it moves no part.
   protected override below(): readonly HTMLElement[] {
     return [this.#line];
   }
 
-  // A lesson's step may hide Pip's box or its items.
+  // A lesson's step may hide the row of options or its items.
   protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
     return layout(scene, width, hidden);
   }
@@ -63,7 +63,7 @@ export class LogicDrawing
     if (scene) this.unshown();
   }
 
-  // The labels, the caption and the bar's line are the interface's; the boxes stay where they were.
+  // The labels and the bar's line are the interface's; the boxes stay where they were.
   // What the line under the panel said, in the language before, goes.
   protected override spoken(): void {
     this.owed = true;
@@ -86,7 +86,7 @@ export class LogicDrawing
     this.lay();
   }
 
-  // A first-grader who taps where nothing happens sees why, under Pip's box.
+  // A first-grader who taps where nothing happens sees why, under the row of options.
   protected override refuses(scene: Scene): boolean {
     return saysUnder(scene);
   }
@@ -98,7 +98,6 @@ export class LogicDrawing
 
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
     const w = said(this.lang);
-    const caption = captionOf(l);
     const scene = view.scene;
     const held = heldOf(scene, view.state);
     const told = toldLaid(scene, held, l, this.showing(view), this.lang);
@@ -116,7 +115,6 @@ export class LogicDrawing
         ...l.figures.map((drawn) => this.figure(drawn)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         ...l.written.map((written) => this.#written(written)),
-        ...(caption === null ? [] : [this.caption("caption", caption, w.pip)]),
         ...over.figures.map((drawn) => this.figure(drawn)),
         ...over.stamps.map((stamp) => this.stamp(stamp)),
         ...over.written.map((written) => this.#written(written)),

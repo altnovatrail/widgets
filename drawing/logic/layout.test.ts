@@ -1,9 +1,9 @@
-// Where the panel of logic lays each part: the table, the line of pairs and Pip's box of the key at
+// Where the panel of logic lays each part: the table, the line of pairs and the row of options of the key at
 // the brief's sizes on a phone's panel and at the test host's width; a table of four; the row of
 // places with a slot under each, the pair given in its slot and the bar's room kept, so the fork
 // and its answer lay alike; the slots under their members' tags where no column stands above them;
 // cards of creatures at the heads of their columns, in the box and in a slot; a tick for a pair
-// given on a table; Pip's box of names, things, cards and words; the parts' IDs and labels; and
+// given on a table; the row of options of names, things, cards and words; the parts' IDs and labels; and
 // every part, picture and word within the panel, the targets apart and large enough, on every
 // scene vector the kind reads.
 import { describe, expect, test } from "vitest";
@@ -12,16 +12,7 @@ import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
 import { CELL, LEAST_CELL, NAMED_ROW } from "../line/box.ts";
 import { bounds } from "../line/shapes.ts";
-import {
-  captionOf,
-  heldBy,
-  inSlot,
-  type Layout,
-  layout,
-  panelParts,
-  SIZES,
-  SLOT_CORNER,
-} from "./layout.ts";
+import { heldBy, inSlot, type Layout, layout, panelParts, SIZES, SLOT_CORNER } from "./layout.ts";
 import { jsonOf, named, overlap, PANEL, sceneOf, vectors, within } from "./vectors.fixture.ts";
 
 const boxOf = (scene: Scene, l: Layout, id: string): Box => {
@@ -67,14 +58,13 @@ describe("the key of the lesson", () => {
       ["robot", "what", false],
     ]);
     expect(l.bar).toBeNull();
-    // Pip's box as line's: three cells of 46 by 40 beside the caption.
+    // The row of options as line's: three cells of 46 by 40, no caption.
     expect(l.box?.rule.y).toBe(222);
     expect(l.items.map((item) => [item.box.width, item.box.height])).toEqual([
       [CELL, 40],
       [CELL, 40],
       [CELL, 40],
     ]);
-    expect(captionOf(l)?.anchor).toBe("end");
     expect(l.height).toBe(280);
   });
 
@@ -86,7 +76,7 @@ describe("the key of the lesson", () => {
       [0, 1, 2].map((j) => ({ x: 9 + 64 + 72 * j + 20, y: 10, width: 32, height: 32 })),
     );
     for (const name of ["Kit", "Remy", "Zuri"]) {
-      // In its row's head and in Pip's box.
+      // In its row's head and in the row of options.
       const laid = writtenOf(l, name);
       expect(
         laid.map((w) => [w.look, w.size]),
@@ -151,12 +141,12 @@ describe("the key of the lesson", () => {
     expect(label("col:kite")).toBe("Column: kite");
     expect(label("cell:kit:robot")).toBe("Kit, robot");
     expect(label("slot:drum")).toBe("Slot: drum");
-    expect(label("box")).toBe("Pip's box");
-    expect(label("box-remy")).toBe("Pip's box: Remy");
+    expect(label("box")).toBe("Options");
+    expect(label("box-remy")).toBe("Options: Remy");
     expect(label("row:zuri", "ru")).toBe("Строка: Zuri");
     expect(label("col:kite", "ru")).toBe("Столбец: воздушный змей");
     expect(label("slot:drum", "ru")).toBe("Ячейка: барабан");
-    expect(label("box-remy", "ru")).toBe("Коробка Пипа: Remy");
+    expect(label("box-remy", "ru")).toBe("Варианты: Remy");
     // A row runs from its name's cell to its last cell, a column from its head down.
     expect(boxOf(scene, l, "row:kit")).toEqual({ x: 9, y: 46, width: 280, height: 40 });
     expect(boxOf(scene, l, "col:drum")).toEqual({ x: 73, y: 6, width: 72, height: 160 });
@@ -295,16 +285,16 @@ describe("a row of places", () => {
     expect(label("slot:3", "en")).toBe("Slot: Place 3");
   });
 
-  test("holds cards of numbers in Pip's box, each a card as a line draws it, beside the words", () => {
+  test("holds cards of numbers in the row of options, each a card as a line draws it, beside the words", () => {
     const scene = named("who-has-what-castles-ravi");
     const l = layout(scene, PANEL);
     const parts = panelParts(scene, l, "en");
     expect(parts.filter((p) => p.id.startsWith("box-")).map((p) => [p.id, p.label])).toEqual([
-      ["box-1", "Pip's box: 1"],
-      ["box-2", "Pip's box: 2"],
-      ["box-untold", "Pip's box: It cannot be told"],
-      ["box-4", "Pip's box: 4"],
-      ["box-3", "Pip's box: 3"],
+      ["box-1", "Options: 1"],
+      ["box-2", "Options: 2"],
+      ["box-untold", "Options: It cannot be told"],
+      ["box-4", "Options: 4"],
+      ["box-3", "Options: 3"],
     ]);
     // Three castles and four cards.
     expect(l.stamps).toHaveLength(3 + 4);
@@ -443,15 +433,13 @@ describe("cards of creatures", () => {
     expect(panelParts(scene, l, "en").find((p) => p.id === "col:zog")?.label).toBe("Column: Zog");
   });
 
-  test("lie in Pip's box under their pictures, the lines of cells as high as a line's box of names", () => {
+  test("lie in the row of options under their pictures, the lines of cells as high as a line's box of names", () => {
     const scene = named("who-has-what-creature-names");
     const l = layout(scene, PANEL);
     const cards = l.items.filter((item) => ["tup", "zog", "pim"].includes(item.id));
     expect(cards.map((item) => item.box.height)).toEqual([NAMED_ROW, NAMED_ROW, NAMED_ROW]);
     expect(writtenOf(l, "Tup")).toHaveLength(2);
-    expect(panelParts(scene, l, "en").find((p) => p.id === "box-tup")?.label).toBe(
-      "Pip's box: Tup",
-    );
+    expect(panelParts(scene, l, "en").find((p) => p.id === "box-tup")?.label).toBe("Options: Tup");
   });
 
   test("write under a picture the words of the signs it does not show", () => {
@@ -511,11 +499,11 @@ describe("cards of creatures", () => {
   });
 });
 
-describe("Pip's box", () => {
-  test("lays five options in one line under its caption, the words in cells as wide as them", () => {
+describe("Options", () => {
+  test("lays five options in one line under its hairline, the words in cells as wide as them", () => {
     const scene = named("who-has-what-hat-scarf-umbrella");
     const l = layout(scene, PANEL);
-    expect(captionOf(l)?.anchor).toBe("start");
+    expect(l.box?.box.y).toBe((l.box?.rule.y ?? 0) + 8);
     expect(new Set(l.items.map((item) => item.box.y)).size).toBe(1);
     const width = (id: string) => l.items.find((item) => item.id === id)?.box.width as number;
     expect(width("untold")).toBeGreaterThan(100);
@@ -552,10 +540,10 @@ describe("Pip's box", () => {
     expect(l.bar).toBeNull();
     expect(l.box?.rule.y).toBe(SIZES.phone.top + 8);
     expect(panelParts(scene, l, "ru").map((p) => p.label)).toEqual([
-      "Коробка Пипа",
-      "Коробка Пипа: Kit",
-      "Коробка Пипа: Remy",
-      "Коробка Пипа: Zuri",
+      "Варианты",
+      "Варианты: Kit",
+      "Варианты: Remy",
+      "Варианты: Zuri",
     ]);
   });
 });

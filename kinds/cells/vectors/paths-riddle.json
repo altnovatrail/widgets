@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson of paths, by spec's brief draft/lesson-paths/: a sheet of 3 by 4 seen flat, Pip's robot on C1, the gift on A4 and rocks on B2 and C3, and three strips, a task's options, each the robot's. A, up, up, right, right, right, lands on the gift, the key. B, right, up, up, right, right, would end on the gift, but its second arrow leads onto the rock on B2, so the robot stops on C2: the trap of a way judged by its end. C, up, up, right, right, stops on A3, one square short. A tap on a trap meets nothing, a tap on A meets the goal, the same again lets it go, and an ID no option has is refused.",
+  "description": "The riddle of the lesson of paths, by spec's brief draft/lesson-paths/: a sheet of 3 by 4 seen flat, Tom's robot on C1, the gift on A4 and rocks on B2 and C3, and three strips, a task's options, each the robot's. A, up, up, right, right, right, lands on the gift, the key. B, right, up, up, right, right, would end on the gift, but its second arrow leads onto the rock on B2, so the robot stops on C2: the trap of a way judged by its end. C, up, up, right, right, stops on A3, one square short. A tap on a trap meets nothing, a tap on A meets the goal, the same again lets it go, and an ID no option has is refused.",
   "scene": {
     "sheet": {
       "rows": 3,

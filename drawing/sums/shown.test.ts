@@ -73,7 +73,7 @@ describe("what a state lays", () => {
       label: "Карточка 5",
       look: "выбрана",
     });
-    expect(said.find((p) => p.id === "box")?.label).toBe("Коробка Пипа");
+    expect(said.find((p) => p.id === "box")?.label).toBe("Варианты");
   });
 
   test("a pool's spent cards lie faded, the first of a number first, and say so", () => {

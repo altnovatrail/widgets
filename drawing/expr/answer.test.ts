@@ -2,7 +2,7 @@
 // scene leaves empty, the machine turned round, the answer of the tile or the box asked, and why
 // each is refused; two showings of one version as one; what a showing writes on the places to fill,
 // the turned machine it lays whole in the row's room where the scene lays none or a lesson's step
-// hides a turned box, and the card of Pip's box it marks.
+// hides a turned box, and the card among the options it marks.
 import { describe, expect, test } from "vitest";
 import type { Card } from "../../kinds/expr/chain.ts";
 import { expr } from "../../kinds/expr/index.ts";
@@ -165,7 +165,7 @@ describe("what a showing lays", () => {
     ]);
     // Two arrows beside each box, each a shaft and a head.
     expect(drawn.filter((d) => d.look === "arrow laid")).toHaveLength(8);
-    // Nothing of it passes the room kept under the chain, above Pip's box.
+    // Nothing of it passes the room kept under the chain, above the row of options.
     for (const d of frames) {
       if (d.el === "rect") expect(d.y + d.height).toBeLessThanOrEqual(l.box?.rule.y ?? 0);
     }
@@ -194,7 +194,7 @@ describe("what a showing lays", () => {
     ).toHaveLength(1);
   });
 
-  test("marks the answer's card of Pip's box where the goal asks that tile or box", () => {
+  test("marks the answer's card of the row of options where the goal asks that tile or box", () => {
     const none = new Map<string, Card>();
     expect(showingMarks(k, all, none, null)).toEqual([{ id: "box-10", kind: "answer" }]);
     const l = read(lost.scene);

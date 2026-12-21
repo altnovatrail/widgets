@@ -1,5 +1,5 @@
 {
-  "description": "The task shape-sums-balance-heart-beside-circle of Сам with Pip's box: row 1, a pink heart + a green circle = a circle + a circle + 2; row 2, three circles = 9; the \"?\" the heart; the box 2, 3, 5, 8 and 9, the answer and the task's traps. The key is 5, the module's, its witness the circle 3 by row 2, then the heart 5 by row 1. The child takes a circle off each side of row 1, as the fork of the lesson takes a square, leaving the heart = a circle + 2, writes 3 in the circle, nothing of it checked; a tap on 3, the circle's number, meets nothing, and on 5 meets the goal.",
+  "description": "The task shape-sums-balance-heart-beside-circle of Сам with the row of options: row 1, a pink heart + a green circle = a circle + a circle + 2; row 2, three circles = 9; the \"?\" the heart; the box 2, 3, 5, 8 and 9, the answer and the task's traps. The key is 5, the module's, its witness the circle 3 by row 2, then the heart 5 by row 1. The child takes a circle off each side of row 1, as the fork of the lesson takes a square, leaving the heart = a circle + 2, writes 3 in the circle, nothing of it checked; a tap on 3, the circle's number, meets nothing, and on 5 meets the goal.",
   "scene": {
     "things": {
       "heart": {

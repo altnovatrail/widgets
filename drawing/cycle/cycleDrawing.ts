@@ -2,10 +2,10 @@
 // clocks, each face with its hours, its label and, under a clock that turns, its two buttons; the
 // state over them — the clock chosen ringed, a turned clock's start faded and its hops numbered,
 // the hands as each clock shows now. A wheel of days: the days round a ring, the sheets, the
-// buttons and the strip's room; the state over them — the day chosen ringed, Pip's peg, its start
+// buttons and the strip's room; the state over them — the day chosen ringed, the peg, its start
 // faded, the hops numbered from today and the strip of the days counted. A month's page or a strip
 // of dates: the headings, the dates with their marks, blots and "?", and the buttons; the state
-// over them — Pip's peg on its date, its start faded and the trail of its hops numbered. Over each
+// over them — the peg on its date, its start faded and the trail of its hops numbered. Over each
 // the marks — a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
 // solver's showings the tutor asks, the way and the answer, in every mode; the learner's taps and keys
 // as moves; and, under the panel, the line that says why the rules refused a tap. A hop moves the

@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-trophy-line-first: a trophy at the front, place 0, then a \"?\", Bea, a \"?\" and Ken; Pip's box holds the task's options, Ned, Bea, Fay and Ken. Ned stands behind Fay: the goal asks who is first, and the key is Fay, the task's. Fay and Ned put on the \"?\" in that order meet it, the other way round not.",
+  "description": "The task ordering-trophy-line-first: a trophy at the front, place 0, then a \"?\", Bea, a \"?\" and Ken; the row of options holds the task's options, Ned, Bea, Fay and Ken. Ned stands behind Fay: the goal asks who is first, and the key is Fay, the task's. Fay and Ned put on the \"?\" in that order meet it, the other way round not.",
   "scene": {
     "line": {
       "places": 5,

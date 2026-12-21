@@ -1,7 +1,7 @@
 // What the solver's showings of a queue lay, worked out with no DOM from the goal a queue's clues or
 // story answer, as the scene's reading found it: the answer — the queue the clues decide, or the
 // story makes, faded on its places — the queue before it on the "?" a learner fills —, and the
-// answer framed in Pip's box; where the clues leave it
+// answer framed in the row of options; where the clues leave it
 // open, the first queue of the two that answer apart, each place where the second differs ringed,
 // and the option "It cannot be told" framed —; and a step of the derivation the key's witness
 // holds — the name framed in the box, crossed faded on each place it lost, its places left ringed,
@@ -29,7 +29,7 @@ export function orderGoal(scene: Scene): OrderOptions | "no-goal" | "no-rule" {
   return scene.goal.goal.name === "order" ? (scene.goal.options as OrderOptions) : "no-rule";
 }
 
-/** The things of Pip's box that answer a told answer: the name, or the cards of the place's number. */
+/** The things of the row of options that answer a told answer: the name, or the cards of the place's number. */
 function boxOf(line: Line, told: string | number): readonly string[] {
   return line.box.filter((id) => {
     if (typeof told === "string") return id === told;
@@ -185,7 +185,7 @@ export interface ToldLaid {
   readonly names: readonly (Faded & { readonly cross: readonly (readonly [Point, Point])[] })[];
   /** The grounds of the places a queue shown leaves empty, which hide what they hold. */
   readonly bare: readonly Box[];
-  /** The frames round the things of Pip's box, the option's cell framed whole. */
+  /** The frames round the things among the options, the option's cell framed whole. */
   readonly frames: readonly string[];
   /** The rings round the places it names. */
   readonly rings: readonly { readonly at: Point; readonly r: number }[];

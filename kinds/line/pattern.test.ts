@@ -233,7 +233,7 @@ describe("what the goal asks", () => {
     expect(errors(two)).toEqual([
       {
         path: "/goal/pattern",
-        message: 'Pip\'s box, holding the one thing the rule puts on the "?"',
+        message: 'the row of options, holding the one thing the rule puts on the "?"',
       },
     ]);
   });
@@ -325,11 +325,11 @@ describe("what the goal asks", () => {
     refused(row([...riddle, ASKED], { ask: "thing" }, { box }), one);
     refused(
       row(riddle, { ask: "thing" }),
-      'Pip\'s box, holding the one thing the rule puts on the "?"',
+      'the row of options, holding the one thing the rule puts on the "?"',
     );
     refused(
       row(riddle, { ask: "thing" }, { box: ["red", "blue"] }),
-      'Pip\'s box, holding the one thing the rule puts on the "?"',
+      'the row of options, holding the one thing the rule puts on the "?"',
     );
   });
 });

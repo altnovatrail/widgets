@@ -102,7 +102,7 @@ export const CHAIN_OUT = 3;
 
 /**
  * Where the answer of a goal of gears lies on the stage: a ring `CHAIN_OUT` past the teeth of each
- * gear asked; a frame round the answering way's sign in its cell, as round a thing of Pip's box;
+ * gear asked; a frame round the answering way's sign in its cell, as round a thing among the options;
  * and a count's numbers where a path's lie, one that would overlap a number kept — a path's laid
  * already — left out.
  */

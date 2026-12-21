@@ -41,7 +41,7 @@ const refusal = (scene: Scene, state: State, move: unknown) => {
 
 const fill = (brick: string, number: number): Move => ({ fill: { at: brick, number } });
 
-// The lesson's key: the top 15, the middle row empty, the bottom 2, "?" and 7, Pip's box of nine.
+// The lesson's key: the top 15, the middle row empty, the bottom 2, "?" and 7, the row of options of nine.
 const wall: Brick[][] = [[15], [null, null], [2, "?", 7]];
 const box = [2, 3, 4, 5, 6, 7, 9, 10, 12];
 const key = { wall, box, goal: { value: "brick-1-2" } };
@@ -176,7 +176,7 @@ describe("the scene", () => {
       { path: "/goal/sum", message: "no member of this name is allowed here" },
     ]);
     expect(goal({ fill: true }, { box: undefined })).toEqual([
-      { path: "/goal", message: "a goal only beside Pip's box, whose numbers meet it" },
+      { path: "/goal", message: "a goal only beside the row of options, whose numbers meet it" },
     ]);
     expect(goal({ value: "brick-2-1" })).toEqual([
       { path: "/goal/value", message: 'the "?" of the wall, brick-1-2' },
@@ -347,7 +347,7 @@ describe("the moves", () => {
       { path: "/choose", message: "false, its one value: a card takes no choice" },
     ]);
     expect(errorsOf({ wall, choose: false })).toEqual([
-      { path: "/choose", message: "false only beside Pip's box" },
+      { path: "/choose", message: "false only beside the row of options" },
     ]);
   });
 
@@ -502,7 +502,7 @@ describe("the magic figures", () => {
       { path: "/magic", message: 'the member "shape" is missing' },
     ]);
     expect(magic({ sum: 12 }, { once: true })).toEqual([
-      { path: "/once", message: "a pool only beside Pip's box" },
+      { path: "/once", message: "a pool only beside the row of options" },
     ]);
     expect(magic({ sum: 12 }, { box: [3], once: "yes" })).toEqual([
       { path: "/once", message: "true or false" },

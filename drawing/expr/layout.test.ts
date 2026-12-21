@@ -1,9 +1,9 @@
 // Where the panel of expr lays each part: the chain at the brief's sizes on a phone's panel and an
 // iPad, shrunk only where the width needs; the room of the turned row kept under every chain, and
 // the room's places under the boxes of a chain that turns no machine; the turned boxes under their
-// boxes; Pip's box as line's, its numbers on a line and its operations under them; what a lesson's
+// boxes; the row of options as line's, its numbers on a line and its operations under them; what a lesson's
 // step hides, every other part where it lies with nothing hidden, so the key's steps 1 to 3 and its
-// step 4 lay every part shown alike, a hidden card with no hairline of its own, and Pip's box hidden
+// step 4 lay every part shown alike, a hidden card with no hairline of its own, and the row of options hidden
 // whole taking no room; the arrows; the parts' IDs and labels; a scene of rule cards
 // or a walk laid as its room alone; and every part within the panel, apart, on every scene vector
 // the kind reads at a phone's panel and the test host's width.
@@ -17,15 +17,7 @@ import { overlap, within } from "../boxes.fixture.ts";
 import type { Box } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
 import { targets } from "./gesture.ts";
-import {
-  CHAIN_SIZES,
-  captionOf,
-  type Layout,
-  layout,
-  panelParts,
-  SIZES,
-  turnedBox,
-} from "./layout.ts";
+import { CHAIN_SIZES, type Layout, layout, panelParts, SIZES, turnedBox } from "./layout.ts";
 
 /** The panel of the brief's phone of 390 CSS px: the sheet of 306 less its sides. */
 const PANEL = 298;
@@ -132,7 +124,7 @@ describe("the turned row", () => {
       ]) {
         expect(boxOf(key, b, id), id).toEqual(boxOf(before, a, id));
       }
-      expect(captionOf(b)?.y).toBe(captionOf(a)?.y);
+      expect(b.box?.rule.y).toBe(a.box?.rule.y);
       expect(a.turned).toEqual([]);
       // The room's places are the turned boxes' own, whether the scene turns the machine or not.
       expect(a.room).toEqual(b.turned);
@@ -180,7 +172,7 @@ describe("the turned row", () => {
   });
 });
 
-describe("Pip's box", () => {
+describe("Options", () => {
   test("is line's, under a hairline, its cards in cells with their words", () => {
     const scene = named("expr-lesson-riddle");
     const l = layout(scene, PANEL);
@@ -188,7 +180,6 @@ describe("Pip's box", () => {
     for (const c of l.cards) expect(c.box).toMatchObject({ width: 46, height: 40 });
     const words = l.figures.flatMap((f) => (f.el === "text" && f.look === "card" ? [f.text] : []));
     expect(words).toEqual(["7", "11", "19"]);
-    expect(captionOf(l)?.anchor).toBe("end");
   });
 
   test("lays its numbers on a line and its operations on a line of their own under them", () => {
@@ -242,7 +233,7 @@ describe("what a lesson's step hides", () => {
       for (const p of shown.filter((part) => part.id !== "box")) {
         expect(p.box, p.id).toEqual(boxOf(scene, all, p.id));
       }
-      expect(captionOf(some)).toEqual(captionOf(all));
+      expect(some.box?.rule).toEqual(all.box?.rule);
       // The turned row keeps its room; the line of operations goes, and the panel with it.
       expect(some.room).toEqual(all.room);
       expect(some.turned).toEqual([]);
@@ -288,7 +279,7 @@ describe("what a lesson's step hides", () => {
     expect(layout(scene, PANEL, ["tile-1", "op-2", "box-12"])).toEqual(all);
   });
 
-  test("hides Pip's box whole by its name or by every card of it, taking no room at the panel's bottom", () => {
+  test("hides the row of options whole by its name or by every card of it, taking no room at the panel's bottom", () => {
     const all = layout(scene, PANEL);
     const none = layout({ ...(scene as ChainScene), box: [] }, PANEL);
     const cards = panelParts(scene, all, "en")
@@ -298,7 +289,6 @@ describe("what a lesson's step hides", () => {
       const l = layout(scene, PANEL, hidden);
       expect(l.box, hidden.join(" ")).toBeNull();
       expect(l.cards).toEqual([]);
-      expect(captionOf(l)).toBeNull();
       // No rule, no hairline, no card: the panel ends where a scene with no box ends.
       expect(l.figures.filter((f) => f.look === "hair" || f.look === "card")).toEqual([]);
       expect(l.figures).toEqual(none.figures);
@@ -318,7 +308,6 @@ describe("what a lesson's step hides", () => {
   test("is not laid where the scene has none", () => {
     const l = layout(named("expr-lesson-fork"), PANEL);
     expect(l.box).toBeNull();
-    expect(captionOf(l)).toBeNull();
     expect(l.height).toBe(SIZES.phone.top + 2 * 40 + SIZES.phone.turnGap + SIZES.phone.bottom);
   });
 });
@@ -341,7 +330,7 @@ describe("the parts", () => {
     ]);
   });
 
-  test("are labelled in the interface language: a tile by what it holds, a box by what it does", () => {
+  test("are labelled in the text language: a tile by what it holds, a box by what it does", () => {
     const scene = named("expr-turned-given");
     const l = layout(scene, PANEL);
     const labels = (lang: "en" | "ru") => panelParts(scene, l, lang).map((p) => p.label);
@@ -353,7 +342,7 @@ describe("the parts", () => {
       "Tile 3: empty",
       "Turned box 1: takes away 6",
       "Turned box 2: empty",
-      "Pip's box",
+      "Options",
       "adds 2",
       "takes away 2",
     ]);
@@ -365,7 +354,7 @@ describe("the parts", () => {
       "Окошко 3: пусто",
       "Обратный блок 1: отнимает 6",
       "Обратный блок 2: пусто",
-      "Коробка Пипа",
+      "Варианты",
       "прибавляет 2",
       "отнимает 2",
     ]);

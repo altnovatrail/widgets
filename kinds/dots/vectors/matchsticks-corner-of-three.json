@@ -1,5 +1,5 @@
 {
-  "description": "The task matchsticks-corner-of-three: ten sticks on a lattice of three points by three make three squares in a corner, the fourth cell open, so no big square; its key and traps laid as Pip's box. The count is 3, each square by its cell; the choice of 4, the trap of a big square, does not meet the goal, and of 3 does.",
+  "description": "The task matchsticks-corner-of-three: ten sticks on a lattice of three points by three make three squares in a corner, the fourth cell open, so no big square; its key and traps laid as the row of options. The count is 3, each square by its cell; the choice of 4, the trap of a big square, does not meet the goal, and of 3 does.",
   "scene": {
     "lattice": {
       "across": 3,

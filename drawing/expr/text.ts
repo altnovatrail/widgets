@@ -1,6 +1,6 @@
-// The panel's words in the interface language: the parts' labels for a screen reader and the log
-// of calls — a tile by its order and what it holds, a box and a turned box by what they do, Pip's
-// box and its cards —, what a part shows of the state, the caption of Pip's box, and what the panel
+// The panel's words in the text language: the parts' labels for a screen reader and the log
+// of calls — a tile by its order and what it holds, a box and a turned box by what they do, the row of
+// options and its cards —, what a part shows of the state, and what the panel
 // says to a screen reader of its keys, of a place chosen and of a tap the rules refused. A language
 // it lacks falls back to English.
 
@@ -19,14 +19,14 @@ const words = {
     empty: "empty",
     adds: "adds",
     takes: "takes away",
-    pip: "Pip's box",
+    options: "Options",
     panel: "A number machine.",
     keys: "Arrows move among the places to fill and the cards; Enter or Space taps there, Escape lets a place go.",
     chosen: "chosen",
     holds: "holds",
     supposed: "supposed",
     breaks: "breaks the supposition",
-    picked: "tap a card of Pip's box to put it there.",
+    picked: "tap a card among the options to put it there.",
     number: "A tile takes a number: tap a number card.",
     op: "A box takes an operation: tap an operation card.",
     refused: "That tap is not allowed.",
@@ -39,14 +39,14 @@ const words = {
     empty: "пусто",
     adds: "прибавляет",
     takes: "отнимает",
-    pip: "Коробка Пипа",
+    options: "Варианты",
     panel: "Числовая машина.",
     keys: "Стрелки ведут по местам и карточкам; Enter или пробел касается там, Escape снимает выбор места.",
     chosen: "выбрано",
     holds: "стоит",
     supposed: "предположено",
     breaks: "опровергает предположение",
-    picked: "коснитесь карточки в коробке Пипа, чтобы поставить её сюда.",
+    picked: "коснитесь карточки среди вариантов, чтобы поставить её сюда.",
     number: "В окошко ставят число: коснитесь карточки с числом.",
     op: "В блок ставят действие: коснитесь карточки с действием.",
     refused: "Так коснуться нельзя.",

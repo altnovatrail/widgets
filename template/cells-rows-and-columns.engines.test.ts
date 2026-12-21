@@ -1,7 +1,7 @@
 // The lesson of rows and columns on the flat panel of cells, in the engines, as the platform's host
 // plays it: its stages laid by view — the riddle's square of stars, circles and hearts, guessed by a
 // fill of the "?"; the key's square of an owl, a fox and a rabbit for the three steps of marks on
-// its rows, its columns and Pip's box, and the fourth filled by taps; the fork's square of 4 by 4,
+// its rows, its columns and the row of options, and the fourth filled by taps; the fork's square of 4 by 4,
 // each option the candidates of a cell, and the step of the toy after it, the bell laid under the
 // "?"; the riddle again as Шкатулка —, each hint of its brief a call of highlight on a cell, a row
 // or a column; the tutor's lines of the "?", the candidates of every bare cell and the filling;

@@ -51,7 +51,7 @@ describe("the panel's words", () => {
     expect(arrowLabel("Front", "ru")).toBe("Front");
     expect(arrowLabel(undefined, "en")).toBe("Arrow at the front");
     expect(arrowLabel(undefined, "ru")).toBe("Стрелка спереди");
-    expect(boxLabel("ru")).toBe("Коробка Пипа");
+    expect(boxLabel("ru")).toBe("Варианты");
     expect(
       topLabel(
         [
@@ -85,7 +85,7 @@ describe("the panel's words", () => {
 
   test("say what a tap did, a supposition's dots and how many cubes", () => {
     expect(tapSaid({ said: "picked" }, "Back row, place 2: none", null, "en")).toBe(
-      "Back row, place 2: none: tap a card of Pip's box to write its number there.",
+      "Back row, place 2: none: tap a card among the options to write its number there.",
     );
     expect(tapSaid({ said: "height" }, "", null, "ru")).toBe(
       "Башен выше 4 кубиков нет: выберите меньше.",

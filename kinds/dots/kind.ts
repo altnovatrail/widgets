@@ -5,7 +5,7 @@
 // shaded as a copy and lets them go, and a copy, drop, which lets it go, as a notebook draws the
 // figure again for each one found; taps an empty place of sticks, lay, which lays a stick there;
 // lifts a stick of a digit and puts it on another place of its number, move; and taps a thing of
-// Pip's box, choose, the guess of a riddle or the answer of a task. On a scene of bands, check lays
+// the row of options, choose, the guess of a riddle or the answer of a task. On a scene of bands, check lays
 // the sides and the square corners of the bands it names, as a fork's option plays it. The goal
 // asks how many triangles or squares the drawing holds, the big ones made of several pieces too,
 // or only those made of so many pieces, as a lesson's step asks the small ones or the halves:

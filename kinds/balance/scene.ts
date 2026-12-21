@@ -8,7 +8,7 @@
 // beside them, as "a star + 5", or the row of the chain the balances tell, heaviest first. Beside
 // the options, the words of those that are no thing, in the lesson's language; the row of the
 // chain a tap fills; and whether a tap supposes a thing the heaviest or the lightest, as a fork
-// plays it. In place of options and moves, Pip's box of numbers beside rows of shapes, each a level
+// plays it. In place of options and moves, the row of options of numbers beside rows of shapes, each a level
 // balance: a tap on a number answers which number some shapes stand for, or writes it in a shape,
 // and the goal of the shapes' numbers asks them written; a supposition there takes a shape or a
 // number off one side of a row. The reading never reaches the core of constraints: that some
@@ -64,7 +64,7 @@ export const maxNumber = 99;
 export const maxOptions = 10;
 
 /**
- * The fewest and the most numbers of Pip's box: six, the box of the lesson's key, the box's room on
+ * The fewest and the most numbers of the row of options: six, the box of the lesson's key, the box's room on
  * a phone, pills of 40 CSS px with gaps of 6.
  */
 export const minBox = 2;
@@ -149,7 +149,7 @@ export interface Scene {
   readonly options: readonly string[];
   /** The moves a learner may make on the balances, in the order of weighings; none with options. */
   readonly moves: readonly Weighing[];
-  /** Pip's box of numbers, in the order shown, in place of options and moves; none for most. */
+  /** The row of options of numbers, in the order shown, in place of options and moves; none for most. */
   readonly box: readonly number[];
   readonly goal: Goal | null;
   /** The words of the options that are no thing, in the lesson's language; none where not given. */
@@ -166,7 +166,7 @@ export interface Scene {
 /** The part of an option on the widget, which a key of the kind names. */
 export const optionPart = (option: string): string => `option-${option}`;
 
-/** The part of a number of Pip's box on the widget. */
+/** The part of a number among the options on the widget. */
 export const numberPart = (n: number): string => `number-${n}`;
 
 function readThings(value: unknown, errors: SceneError[]): Map<string, Look<Picture>> {
@@ -485,7 +485,7 @@ function readBeside(
   return { words: given, places, suppose };
 }
 
-/** Pip's box: minBox to maxBox numbers from 1 to maxNumber, each once, in the order shown. */
+/** The row of options: minBox to maxBox numbers from 1 to maxNumber, each once, in the order shown. */
 function readBox(value: unknown, errors: SceneError[]): number[] {
   const box: number[] = [];
   if (value === undefined) return box;

@@ -219,7 +219,7 @@ bundleInEngines("cards", (on) => {
   });
 
   test(
-    "marks the parts the tutor highlights, a card with «Pip shows»: a group, a card, an option and a cell",
+    "marks the parts the tutor highlights, a card with «Hint»: a group, a card, an option and a cell",
     slow,
     async () => {
       await open(withOption);
@@ -229,7 +229,7 @@ bundleInEngines("cards", (on) => {
       const frame = await widgetFrame(tab);
       await frame.locator("rect.mark.highlight").first().waitFor();
       expect(await frame.locator("rect.mark.highlight").count()).toBe(3);
-      expect(await frame.locator("g.tag.pip text").allTextContents()).toEqual(["Pip shows"]);
+      expect(await frame.locator("g.tag.hint text").allTextContents()).toEqual(["Hint"]);
       await open(named("key.json").scene);
       expect(await call("highlight", { parts: ["cell:A:horns", "row:B"] }, 0, 1)).toMatchObject({
         result: { outcome: "done" },
@@ -524,7 +524,7 @@ bundleInEngines("cards", (on) => {
   });
 
   test(
-    "says to tap the gap first in the interface's language, on a line 22 high at a phone's 298 and 30 at an iPad's 630, until a tap off every target",
+    "says to tap the gap first in the text language, on a line 22 high at a phone's 298 and 30 at an iPad's 630, until a tap off every target",
     slow,
     async () => {
       await open(named("lesson-dominoes-key.json").scene);

@@ -208,9 +208,9 @@ describe("the stage's parts", () => {
       "Place 2: Nia",
     ]);
     const parts = new Map(stageParts(shown, layout(queue.line, 298), "en").map((p) => [p.id, p]));
-    expect(parts.get("box-ben")?.label).toBe("Pip's box: Ben");
+    expect(parts.get("box-ben")?.label).toBe("Options: Ben");
     expect(parts.get("box-untold")).toMatchObject({
-      label: "Pip's box: It cannot be told, chosen",
+      label: "Options: It cannot be told, chosen",
       look: "chosen",
     });
   });
@@ -246,7 +246,7 @@ describe("the words", () => {
     expect(refusal("op-not-in-scene", "ru")).toBe("Так ходить нельзя.");
   });
 
-  test("are in the interface's language, English where it is neither", () => {
+  test("are in the text language, English where it is neither", () => {
     expect(language("ru-RU")).toBe("ru");
     expect(language("de")).toBe("en");
     for (const lang of ["en", "ru"] as const) {

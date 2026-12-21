@@ -458,7 +458,7 @@ describe("the parts", () => {
   });
 
   test("lay the options that lay a count after the others, and leave out an option a step hides", () => {
-    // The fork of the lesson on counting: three counts, then Pip's numbers.
+    // The fork of the lesson on counting: three counts, then the numbers to choose.
     const fork = JSON.parse(
       readFileSync(new URL("vectors/lesson-count-fork.json", import.meta.url), "utf8"),
     ).scene;

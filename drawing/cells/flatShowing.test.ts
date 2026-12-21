@@ -385,7 +385,7 @@ describe("what the flat panel lays for the tutor and a lesson's step", () => {
     expect(both).toEqual([expect.objectContaining({ ...own(4) }), expect.objectContaining(row)]);
   });
 
-  test("takes a thing highlighted for its cell, and outlines an arrow, ▶ and Pip's box a little out", () => {
+  test("takes a thing highlighted for its cell, and outlines an arrow, ▶ and the row of options a little out", () => {
     expect(boxes(figures(key, { highlights: ["thing-boat"] }), "mark highlight")).toEqual([
       expect.objectContaining({ ...cell(6) }),
     ]);

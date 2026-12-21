@@ -472,7 +472,7 @@ export function cardsSchema(): Schema {
       },
       place: {
         description:
-          'Where a tap lays a tile in a gap of a chain or a ring, a tile of two halves of "?": the row of tiles it takes them from, Pip\'s box, each tile showing its dots; a tap then turns the tile laid round. None where left out.',
+          'Where a tap lays a tile in a gap of a chain or a ring, a tile of two halves of "?": the row of tiles it takes them from, the row of options, each tile showing its dots; a tap then turns the tile laid round. None where left out.',
         type: "object",
         properties: {
           box: { description: "The row of tiles, by its group's ID.", $ref: "#/$defs/id" },

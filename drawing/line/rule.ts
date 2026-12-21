@@ -1,6 +1,6 @@
 // What the solver's showings of the rule of a row lay, worked out with no DOM: the copies of the
 // part that repeats, each one outline round its places, and the answer of the goal of patterns —
-// the thing the rule puts on each place the goal asks about, the things of Pip's box that answer it,
+// the thing the rule puts on each place the goal asks about, the things among the options that answer it,
 // and the things a count counts once the row is continued, numbered in turn. Both are read off the
 // scene with no search, as the goal's key is; the drawing lays them.
 import { thingAt, toFill } from "../../kinds/line/box.js";
@@ -61,7 +61,7 @@ export interface Answer {
     readonly thing: Thing;
     readonly right: boolean;
   }[];
-  /** The things of Pip's box that answer the goal, by their IDs. */
+  /** The things of the row of options that answer the goal, by their IDs. */
   readonly box: readonly string[];
   /** The places that hold the thing a count counts once the row is continued, in order. */
   readonly counted: readonly number[];

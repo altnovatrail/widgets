@@ -1,6 +1,6 @@
 // The panel of solids laid from the scene and the width: the brief's sizes on a phone, the column of
 // views right of the building, the room kept for a grid and for the plan so a later step moves no
-// part, the eye's room beside the view a look is laid beside, the dice in their lines, Pip's box
+// part, the eye's room beside the view a look is laid beside, the dice in their lines, the row of options
 // under them; on every scene vector at a phone's panel and at 640, every part within the panel,
 // every target a finger's size and apart from the others, every outline as the protocol asks, and
 // no part moved by any state the vector plays but a tower of a wall, which grows within its room.

@@ -50,7 +50,7 @@ const whatOf = (scene: Scene): string => {
   return scene.signs === null ? "things" : "creatures";
 };
 
-/** What the items of Pip's box are, beside its words. */
+/** What the items among the options are, beside its words. */
 function boxOf(scene: Scene): string {
   if (scene.boxGroup === "card") return "cards of numbers";
   return scene.boxGroup === "who" ? "names" : whatOf(scene);
@@ -67,7 +67,7 @@ function slotsUnder(scene: Scene): string {
  * What a vector draws and plays, each thing a few words: the row of places or the table, by the
  * count of its columns, three or fewer and four, which the sizes go by, and what stands at their
  * heads; a name with a picture; a pair the scene gives; the line of pairs, under the table's
- * columns, under names or under things; Pip's box by what it holds, and each of its options in
+ * columns, under names or under things; the row of options by what it holds, and each of its options in
  * words; the form of the goal; each tap it plays to a state — a member put in a slot by the
  * slot's group, one in place of another, a choice, a choice in place of another and one let go —;
  * and each supposition it plays to a state, which the engines make by its handle, by how it ends.
@@ -86,7 +86,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.who.some((name) => name.picture !== undefined)) found.add("a name with a picture");
   if (scene.given.size > 0) found.add("a pair given");
   if (scene.fill !== null) found.add(`slots under ${slotsUnder(scene)}`);
-  found.add(`Pip's box of ${boxOf(scene)}`);
+  found.add(`the row of options of ${boxOf(scene)}`);
   for (const word of scene.words.keys()) found.add(`the option ${word}`);
   if (scene.question !== null) found.add(`goal ${Object.keys(scene.question)[0] ?? ""}`);
   for (const sequence of vector.sequences) {

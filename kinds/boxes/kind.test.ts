@@ -42,7 +42,7 @@ const refusal = (scene: Scene, state: State, move: unknown) => {
 const opts = (...ids: number[]) => ids.map((id) => ({ id: String(id), label: String(id) }));
 const ball = (color: string, count: number) => ({ color, count });
 
-// The lesson's bag of the key, a box of 4 red, 3 blue and 2 yellow balls, Pip wanting a blue one,
+// The lesson's bag of the key, a box of 4 red, 3 blue and 2 yellow balls, Tom wanting a blue one,
 // played by both moves.
 const key = {
   bag: { look: "box", balls: [ball("red", 4), ball("blue", 3), ball("yellow", 2)] },

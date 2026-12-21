@@ -109,7 +109,10 @@ function answerOf(
     return undefined;
   }
   if (!line.box.includes(name)) {
-    errors.push({ path, message: "Pip's box, holding the name the story puts on the place" });
+    errors.push({
+      path,
+      message: "the row of options, holding the name the story puts on the place",
+    });
     return undefined;
   }
   return name;
@@ -191,7 +194,7 @@ export const order: Goal<OrderOptions> = {
   name: "order",
   schema: {
     description:
-      'A question of the queue the line\'s clues place, its answer read off the scene with no search by the core of constraints: "who", the name on a place, its part of Pip\'s box the key, which the box holds; "where", the place of a name, its number the key; "untold" where two queues that fit the clues answer apart. Where the line tells a story, it asks of the queue the story makes of the one the clues decide or the scene lays. A state meets it where the queue the learner changed is the story\'s, where the names put on the "?" fit every clue and the answer is told, or, with neither, where the thing of the box chosen is the answer — the name, or for a place a card of its number. The thing untold of the box, "It cannot be told", chosen meets an untold answer, which nothing else meets, and never a told one; the box holds it where the answer is untold.',
+      'A question of the queue the line\'s clues place, its answer read off the scene with no search by the core of constraints: "who", the name on a place, its part of the row of options the key, which the box holds; "where", the place of a name, its number the key; "untold" where two queues that fit the clues answer apart. Where the line tells a story, it asks of the queue the story makes of the one the clues decide or the scene lays. A state meets it where the queue the learner changed is the story\'s, where the names put on the "?" fit every clue and the answer is told, or, with neither, where the thing of the box chosen is the answer — the name, or for a place a card of its number. The thing untold of the box, "It cannot be told", chosen meets an untold answer, which nothing else meets, and never a told one; the box holds it where the answer is untold.',
     type: "object",
     properties: {
       who: {
@@ -274,7 +277,7 @@ export const order: Goal<OrderOptions> = {
       if (!line.box.includes(UNTOLD)) {
         errors.push({
           path,
-          message: `Pip's box, holding "${UNTOLD}", the answer where two queues that fit the clues answer apart`,
+          message: `the row of options, holding "${UNTOLD}", the answer where two queues that fit the clues answer apart`,
         });
         return undefined;
       }
@@ -285,7 +288,10 @@ export const order: Goal<OrderOptions> = {
     }
     const name = queue.names[told.value] as string;
     if (!line.box.includes(name)) {
-      errors.push({ path, message: "Pip's box, holding the name the clues put on the place" });
+      errors.push({
+        path,
+        message: "the row of options, holding the name the clues put on the place",
+      });
       return undefined;
     }
     return { queue, question, answer: { told: name, steps: told.steps } };

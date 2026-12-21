@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-ages-third-oldest: four children in a line, the oldest first, on places 1 to 4, Ren, Ike, Uma and Zak in Pip's box, the task's options. Zak is older than Ren, Ike younger than Ren, Uma younger than Ike, Zak older than Ike, each a clue that one stands before the other: the goal asks who is third, and the key is Ike, the task's. A tap on Ike meets it, on Ren not.",
+  "description": "The task ordering-ages-third-oldest: four children in a line, the oldest first, on places 1 to 4, Ren, Ike, Uma and Zak in the row of options, the task's options. Zak is older than Ren, Ike younger than Ren, Uma younger than Ike, Zak older than Ike, each a clue that one stands before the other: the goal asks who is third, and the key is Ike, the task's. A tap on Ike meets it, on Ren not.",
   "scene": {
     "line": {
       "places": 4,

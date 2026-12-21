@@ -1,8 +1,8 @@
-// The words of the panel of cipher in the interface language: a sign's name for a screen reader
+// The words of the panel of cipher in the text language: a sign's name for a screen reader
 // and the log of calls — a shape by its colour and its shape, as the line names it, a digit by
 // itself, an arrow by the way it points, a dot, a dash, and a sign rain smudged —; each part's
 // label — the key, a line by its code and its value, the note, a code and a sign by their places,
-// a slot by what it stands under, the word and a letter, a thing of Pip's box as the line names
+// a slot by what it stands under, the word and a letter, a thing among the options as the line names
 // one, a strip by its codes —; and what a part shows of a state: a slot's value or code or empty, a
 // thing chosen, a code a supposition lays under the note and the one it rings — and of a solver's
 // showing — a pair of the lookup and the lines it is, what the answer lays under a code or a
@@ -59,7 +59,7 @@ const words = {
     answer: "answer",
     count: (n: number) => `answer: ${n} sign${n === 1 ? "" : "s"}`,
     panel: "A code key.",
-    keys: "Arrows move among the key's lines, the slots and Pip's box; Enter or Space taps there, Escape lets a slot go.",
+    keys: "Arrows move among the key's lines, the slots and the row of options; Enter or Space taps there, Escape lets a slot go.",
     picked: "tap a line of the key to fill it.",
     first: "tap a slot first, then a line of the key.",
     barFirst: "Tap a slot first.",
@@ -96,7 +96,7 @@ const words = {
     answer: "ответ",
     count: (n: number) => `ответ: ${n} ${signsRu(n)}`,
     panel: "Ключ шифра.",
-    keys: "Стрелки ведут по строкам ключа, местам и коробке Пипа; Enter или пробел касается там, Escape снимает выбор места.",
+    keys: "Стрелки ведут по строкам ключа, местам и вариантам; Enter или пробел касается там, Escape снимает выбор места.",
     picked: "коснитесь строки ключа, чтобы заполнить его.",
     first: "сначала коснитесь места, потом строки ключа.",
     barFirst: "Сначала коснись места.",
@@ -127,9 +127,9 @@ export const codeName = (
   lang: Language,
 ): string => code.map((id) => codedName(id, signs, lang)).join(", ");
 
-/** Pip's box, as line names it. */
+/** The row of options, as line names it. */
 export const boxLabel = (lang: Language): string => text(lang).box;
 
-/** A thing of Pip's box as line names one: "Pip's box: SUN", a strip "Pip's box: strip 1: dot; dash". */
+/** A thing of the row of options as line names one: "Options: SUN", a strip "Options: strip 1: dot; dash". */
 export const thingLabel = (name: string, lang: Language): string =>
   text(lang).boxThing(name, false);

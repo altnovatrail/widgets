@@ -5,7 +5,7 @@
 // derivation; and the answer of gears; all of the class solve. And the count of the posts
 // or the gaps, of the class show, from the module of show handles. A new operation of the registry
 // comes with its handle here and in the file of handles, once the drawing plays it: until then it
-// stands in `UNDRAWN` of sample.ts. A tap's handle that names a place, a thing of Pip's box or a
+// stands in `UNDRAWN` of sample.ts. A tap's handle that names a place, a thing among the options or a
 // way of the panel a lesson's step hides is refused, as no tap reaches it.
 import type { Json } from "../../cores/kind.js";
 import { type Way, wayPart } from "../../kinds/line/gears.js";

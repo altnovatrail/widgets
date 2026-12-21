@@ -1,6 +1,6 @@
 // The panel of cipher as SVG in the widget's document: the key's lines, each its code's signs, an
 // "=" and its value in a cell; the note's codes, a smudged sign a grey blot, and the row of slots
-// under them; the word's letters and the row of slots under them; Pip's box of words in pills or
+// under them; the word's letters and the row of slots under them; the row of options of words in pills or
 // strips in cells. What the state lays over them — a slot's value or code, a fork's supposition
 // faded with its ring, the thing chosen ringed —; the solver's showings the tutor calls — the
 // lookup's pairs ringed with their badges, the answer laid under the codes and letters and its

@@ -81,7 +81,7 @@ describe("the parts a move acts on", () => {
   });
 
   test("are a change's places, from the queue laid or from the state the move is played from", () => {
-    // Ama, Bo and Cy behind the bus, place 4 empty, Dee and Eve in Pip's box.
+    // Ama, Bo and Cy behind the bus, place 4 empty, Dee and Eve in the row of options.
     const queue = scene({
       line: {
         places: 5,
@@ -266,7 +266,7 @@ describe("the marks", () => {
     expect(partClasses("gaps", marks)).toBe("");
   });
 
-  test("grow their rings round a large thing, on a place and in Pip's box, the keys' cursor there too", () => {
+  test("grow their rings round a large thing, on a place and in the row of options, the keys' cursor there too", () => {
     expect(ringOf("highlight", 0)).toBe(17);
     expect(ringOf("cursor", 46)).toBe(20 + 15);
     expect(ringOf("outcome closer", 22)).toBe(8 + 3);
@@ -300,7 +300,7 @@ describe("the marks", () => {
     ]);
     expect(itemId(shownBeads, 4)).toBe("box-blue");
     expect(itemId(shownBeads, 1)).toBe("2");
-    expect(itemLabel(shownBeads, 4, "ru")).toBe("Коробка Пипа: синяя");
+    expect(itemLabel(shownBeads, 4, "ru")).toBe("Варианты: синяя");
     expect(itemLabel(shownBeads, 1, "en")).toBe("Place 2: empty");
   });
 
@@ -341,7 +341,7 @@ describe("the marks", () => {
   });
 });
 
-describe("a group of places, a gap between places and Pip's box", () => {
+describe("a group of places, a gap between places and the row of options", () => {
   const beads = scene({
     line: {
       places: 12,
@@ -389,7 +389,7 @@ describe("a group of places, a gap between places and Pip's box", () => {
     ]);
   });
 
-  test("frame a gap between places, and outline Pip's box", () => {
+  test("frame a gap between places, and outline the row of options", () => {
     const box = lb.box?.box as { x: number; y: number; width: number; height: number };
     expect(
       stageMarks(shownBeads, lb, [

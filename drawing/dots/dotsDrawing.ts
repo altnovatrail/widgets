@@ -2,7 +2,7 @@
 // the pieces a state shades under its lines, or the pegs of a lattice with its bands and what the
 // bands checked lay, or sticks on a lattice with its empty places and the tally, or a text of
 // digits and signs laid with sticks, the stick the learner lifted on its disc and the empty places
-// of its number dashed; Pip's box of numbers or of sums with its caption; the line of copies; the line of figures
+// of its number dashed; the row of options of numbers or of sums; the line of copies; the line of figures
 // the tutor shows under it, the squares it shades under the sticks, the sticks it puts in green
 // and their ghosts, and the answer framed or ringed; the marks over them — the number
 // chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
@@ -62,7 +62,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
 
   // The panel laid for the view's state and the tutor's showing where the scene is the view's: its
   // copies may take more than one line, and the figures shown a line of their own. A lesson's step
-  // may hide Pip's box or its things.
+  // may hide the row of options or its things.
   protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
     const l = layout(scene, width, hidden);
     const view = this.view;
@@ -165,7 +165,6 @@ export class DotsDrawing extends ShowingPanelDrawing<
           ...(told?.over ?? []),
         ].map((drawn) => this.figure(drawn)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
-        ...(l.box === null ? [] : [this.caption("caption", l.box.caption, w.pip)]),
         ...l.sums.map((sum) => this.roomed(sum.words, sum.room)),
         ...(laid.copies?.figures ?? []).map((drawn) => this.figure(drawn)),
         ...(told?.figures ?? []).map((drawn) => this.figure(drawn)),

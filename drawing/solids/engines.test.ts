@@ -130,7 +130,7 @@ bundleInEngines("solids", (on) => {
       await tapOn("plan-back-2");
       await frame.locator("rect.plan-chosen").waitFor();
       expect(await status()).toBe(
-        "Back row, place 2: none: tap a card of Pip's box to write its number there.",
+        "Back row, place 2: none: tap a card among the options to write its number there.",
       );
       expect(await bar.textContent()).toBe("");
       await tapOn("box-6");

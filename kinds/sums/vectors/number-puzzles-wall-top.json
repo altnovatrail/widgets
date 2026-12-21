@@ -1,5 +1,5 @@
 {
-  "description": "The task number-puzzles-wall-top: the top \"?\", the middle row 7 and 4, the bottom 5, 2 and 2; the top 11, the task's key; its key and traps laid as Pip's box.",
+  "description": "The task number-puzzles-wall-top: the top \"?\", the middle row 7 and 4, the bottom 5, 2 and 2; the top 11, the task's key; its key and traps laid as the row of options.",
   "scene": {
     "wall": [["?"], [7, 4], [5, 2, 2]],
     "box": [2, 9, 10, 11, 12],

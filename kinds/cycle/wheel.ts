@@ -1,5 +1,5 @@
 // The wheel of the kind cycle: the seven days of the week round a circle, the first at the top and
-// on clockwise, each with the words the scene gives it; the day the scene stands on, today; Pip's
+// on clockwise, each with the words the scene gives it; the day the scene stands on, today; the
 // peg, which starts on today or on a day beside it and hops whole days round; and up to two
 // torn-off sheets, one beside the day the task names — today, yesterday or tomorrow — and one
 // asked, which names a date and stands by no day, its day being the answer. The reading finds no

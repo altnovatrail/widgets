@@ -1,5 +1,5 @@
 {
-  "description": "The task zero-new-digit: a 0 laid with sticks, one stick moved to a new place, which digit can it be? Its key, 6, and its traps laid as Pip's box. The upper right stick moved to the middle makes the 6. The lower left stick moved to the middle makes a 9 as well: the task asks which digit it can be and leaves the 9 out of its options, so the box holds one number made, and a 9 chosen is no number of the box.",
+  "description": "The task zero-new-digit: a 0 laid with sticks, one stick moved to a new place, which digit can it be? Its key, 6, and its traps laid as the row of options. The upper right stick moved to the middle makes the 6. The lower left stick moved to the middle makes a 9 as well: the task asks which digit it can be and leaves the 9 out of its options, so the box holds one number made, and a 9 chosen is no number of the box.",
   "scene": {
     "text": "0",
     "box": [8, 5, 0, 7, 6],

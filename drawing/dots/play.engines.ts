@@ -37,7 +37,7 @@ export const named = namedIn(vectors);
 
 /**
  * The part a move is a tap on: a piece, the empty copy, a copy kept, a band, an empty place of
- * sticks by its name, a stick of a text lifted, a thing of Pip's box.
+ * sticks by its name, a stick of a text lifted, a thing among the options.
  */
 export function partOf(move: Move): string {
   if ("pick" in move) return piecePart(move.pick);

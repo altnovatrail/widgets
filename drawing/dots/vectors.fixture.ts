@@ -58,7 +58,7 @@ export const jsonOf = (file: string): Record<string, unknown> => jsonIn(folder, 
 export const sceneOf = (input: unknown): Scene => readBy(dots, input);
 
 /**
- * The lesson's key with its copies and Pip's choice together, as JSON, as a task of the topic plays
+ * The lesson's key with its copies and the choice together, as JSON, as a task of the topic plays
  * them: the lesson's own scene keeps copies and plays no choice.
  */
 export const keyChoosingJson: Record<string, unknown> = {

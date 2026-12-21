@@ -1,4 +1,4 @@
-// Pip's way on the flat panel of cells, the operation path laid flat: a tap on a cell is its next
+// The finger's way on the flat panel of cells, the operation path laid flat: a tap on a cell is its next
 // step, his finger stands on its last cell, a band runs from the middle of each cell to the next
 // under the things with a dot on the first, the refusals are said in the table's words, and the
 // panel keeps its line for them.
@@ -13,7 +13,7 @@ import { flatTapRefused, flatTapSaid } from "./text.ts";
 
 const way = named("positions-key-way");
 
-describe("Pip's way on the flat panel", () => {
+describe("the finger's way on the flat panel", () => {
   test("takes a tap on every cell as its next step, and keeps the line for a refusal", () => {
     const l = flatLayout(way, PANEL);
     const cells = targets(way, l);
@@ -26,7 +26,7 @@ describe("Pip's way on the flat panel", () => {
     expect(refusesTap(way, l)).toBe(true);
   });
 
-  test("lays Pip's finger on its last cell, the band from cell to cell and a dot on its first", () => {
+  test("lays the finger on its last cell, the band from cell to cell and a dot on its first", () => {
     const l = flatLayout(way, PANEL);
     const start = kind.start(way);
     expect(walkersOf(way, start)).toEqual([{ part: "figure", cell: 2, bare: "finger" }]);

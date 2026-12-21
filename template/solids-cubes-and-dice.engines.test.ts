@@ -87,7 +87,7 @@ describe.each(engines())("the lesson of cubes and dice on solids in %s", (engine
       });
       expect(ready.result).toMatchObject({ kind: "solids", version: 0 });
 
-      // Загадка: the learner guesses by a tap on a card of Pip's box, the cubes in sight.
+      // Загадка: the learner guesses by a tap on a card among the options, the cubes in sight.
       await tapOn("box-5");
 
       // Ключ, step 1: the hint rings the back middle tower; the tutor brings the hidden cube out.

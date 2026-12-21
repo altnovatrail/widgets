@@ -1,5 +1,5 @@
 {
-  "description": "The task number-puzzles-two-brick-top: the top \"?\" on 9 and 6, the task's key 15; its key and traps laid as Pip's box.",
+  "description": "The task number-puzzles-two-brick-top: the top \"?\" on 9 and 6, the task's key 15; its key and traps laid as the row of options.",
   "scene": {
     "wall": [["?"], [9, 6]],
     "box": [2, 3, 14, 15, 16],

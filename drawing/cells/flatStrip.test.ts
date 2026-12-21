@@ -1,5 +1,5 @@
 // The strip under the sheet of the flat panel: its arrows in lines of cells at the briefs' sizes,
-// ▶ after the last, Pip's box under them as a line's; a frame's cells with the room of its count,
+// ▶ after the last, the row of options under them as a line's; a frame's cells with the room of its count,
 // its bracket and its count; a row broken into lines; an arrow's figure for each direction; the
 // frames of the cells, dashed where the learner writes; the arrows a state puts and ▶ faded while
 // it plays nothing; and the strip's parts with their labels in English and Russian, a frame's
@@ -86,10 +86,10 @@ describe("the strip's layout", () => {
     expect(a?.x).toBe(PANEL - (laid.play.x + laid.play.width));
   });
 
-  test("lays Pip's box under the arrows, its four arrows in one line of cells of 40 or more", () => {
+  test("lays the row of options under the arrows, its four arrows in one line of cells of 40 or more", () => {
     const laid = stripLayout(optionsOf(key), PANEL, 136, 40, 9);
     const box = laid.box;
-    if (box === null) throw new Error("Pip's box");
+    if (box === null) throw new Error("Options");
     expect(box.cells).toHaveLength(4);
     expect(new Set(box.cells.map((cell) => cell.y)).size).toBe(1);
     for (const cell of box.cells) {
@@ -210,7 +210,7 @@ describe("an arrow's figure", () => {
 });
 
 describe("what the strip draws that no state changes", () => {
-  test("frames each arrow's cell, dashed where the learner writes it, over Pip's hairlines", () => {
+  test("frames each arrow's cell, dashed where the learner writes it, over the hairlines", () => {
     const options = optionsOf(cases);
     const laid = stripLayout(options, PANEL, 0, 40, 9);
     const figures = stripFigures(options, laid);
@@ -257,7 +257,7 @@ describe("what the strip draws that no state changes", () => {
     expect(figures).toHaveLength(5);
   });
 
-  test("stamps the arrows the scene gives, a frame's too, and those of Pip's box", () => {
+  test("stamps the arrows the scene gives, a frame's too, and those of the row of options", () => {
     const options = optionsOf(cases);
     const laid = stripLayout(options, PANEL, 0, 40, 9);
     const stamps = stripStamps(options, laid);
@@ -394,7 +394,7 @@ describe("the strip's parts", () => {
   const parts = (state: State, lang: "en" | "ru" = "en") =>
     stripParts(options, stripAt(key.sheet, options, state), l.strip as never, lang);
 
-  test("are the arrows by their order, ▶, Pip's box and its arrows", () => {
+  test("are the arrows by their order, ▶, the row of options and its arrows", () => {
     const start = parts(stateAfter(key));
     expect(start.map((p) => p.id)).toEqual([
       "arrow-1",
@@ -410,7 +410,7 @@ describe("the strip's parts", () => {
       "arrow 1",
       "arrow 2",
       "Next arrow",
-      "Pip's box",
+      "Options",
       "up",
       "down",
       "left",
@@ -453,7 +453,7 @@ describe("the strip's parts", () => {
       "стрелка 1",
       "стрелка 2",
       "Следующая стрелка",
-      "Коробка Пипа",
+      "Варианты",
       "вверх",
       "вниз",
       "влево",
@@ -483,7 +483,7 @@ describe("the strip's parts", () => {
       "arrow 3, 2 times: left",
       "arrow 1 of frame 3, left",
       "Next arrow",
-      "Pip's box",
+      "Options",
       "down",
       "up",
     ]);
@@ -528,7 +528,7 @@ describe("the strip's parts", () => {
     ]);
   });
 
-  test("lay no part of Pip's box where the strip has none", () => {
+  test("lay no part of the row of options where the strip has none", () => {
     const paths = flat("paths-key-strip");
     const given = optionsOf(paths);
     const laid = flatLayout(paths, PANEL);

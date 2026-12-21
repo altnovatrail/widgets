@@ -55,7 +55,7 @@ bundleInEngines("cycle", (on) => {
       await settled(tab);
       expect(await hops()).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
       expect(await f.locator("circle.peg.start").count()).toBe(1);
-      expect(await status()).toBe("Pip's peg, blot");
+      expect(await status()).toBe("Peg, blot");
       const after = await parts();
       const peg = after.get("peg") as Box;
       const eighteen = after.get("18") as Box;
@@ -68,7 +68,7 @@ bundleInEngines("cycle", (on) => {
       expect((await saidOf(tab)).get("12")?.label).toBe("12");
       await tapOn("back");
       expect(await stateAt(2)).toEqual({ hops: 6 });
-      expect(await status()).toBe("Pip's peg, blot");
+      expect(await status()).toBe("Peg, blot");
     },
   );
 
@@ -129,7 +129,7 @@ bundleInEngines("cycle", (on) => {
         expect((at.get("on") as Box).height).toBeCloseTo(36, 0);
         await tapOn("on");
         expect(await stateAt(1)).toEqual({ hops: 1 });
-        expect(await status()).toBe("Pip's peg, 12");
+        expect(await status()).toBe("Peg, 12");
       } finally {
         await frameWidth(tab, wide);
         await settled(tab);

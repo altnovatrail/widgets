@@ -170,7 +170,7 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * one corner to the other, a rectangle of one cell out to a cell beside and back; and on the flat
  * panel a cell that holds a thing tapped to choose it, the cell the piece steps to, the row of an
  * option, ▶ tapped for the strip's next arrow, an empty arrow of the strip tapped and then an
- * arrow of Pip's box to put it there, a cell of a square tapped and then a thing of Pip's box to
+ * arrow of the row of options to put it there, a cell of a square tapped and then a thing among the options to
  * put it there, and a figure laid by taps on its piece and on a cell, and
  * lifted by a tap on one of its cells, a side tapped to cut it, a line of paper tapped to fold its
  * narrower part over, ⟳ tapped once for each quarter the card turns and its mirror tapped to show it
@@ -212,7 +212,7 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   }
   if (op === "paint" || op === "choose") return click(page, at.get(inner.cell as string));
   if (op === "fill") {
-    // A thing put on a cell of a square: a tap on the cell, then on the thing of Pip's box.
+    // A thing put on a cell of a square: a tap on the cell, then on the thing among the options.
     await click(page, at.get(inner.at as string));
     return click(page, at.get(boxThingPart(inner.thing as string)));
   }

@@ -96,7 +96,9 @@ bundleInEngines("expr", (on) => {
       const frame = await widgetFrame(tab);
       await tapOn("turn-op-2");
       await frame.locator("rect.mark.picked").waitFor();
-      expect(await status()).toBe("Turned box 2: empty: tap a card of Pip's box to put it there.");
+      expect(await status()).toBe(
+        "Turned box 2: empty: tap a card among the options to put it there.",
+      );
       await tapOn("box-add-3");
       expect(await stateAt(1)).toEqual({ filled: { "turn-op-2": "+3" }, chosen: null });
       await frame.locator("rect.mark.picked").waitFor({ state: "detached" });
@@ -186,7 +188,7 @@ bundleInEngines("expr", (on) => {
       expect(await frame.locator("text.asked").count()).toBe(0);
       expect(await frame.locator("rect.mark.answer").count()).toBe(1);
       // The turned machine lies in the room under the chain, each frame under its box and above
-      // Pip's box, and no part has moved for it.
+      // the row of options, and no part has moved for it.
       const laid = frame.locator("rect.op.laid");
       expect(await laid.count()).toBe(2);
       for (const n of [1, 2]) {
@@ -312,7 +314,7 @@ bundleInEngines("expr", (on) => {
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(named("expr-lesson-key.json").scene);
     const { light, dark } = await laysSettings(tab, (frame) =>
-      frame.locator("text.caption", { hasText: "Коробка Пипа" }),
+      frame.locator('svg[aria-label^="Числовая машина."]'),
     );
     expect(dark).not.toBe(light);
   });

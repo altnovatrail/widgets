@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson on the days of the week: the sheet shows yesterday, Monday, and Pip's swim class is 2 days after today. The peg starts on the sheet; today is Tuesday. Each option of the fork is a hop of its own: from Monday 2 days on, to Wednesday, the trap wrong-start; back 2 days from Monday, to Saturday, the trap reversed-relation; one to today and two on, to Thursday, which alone meets the goal. The key is Thursday.",
+  "description": "The fork of the lesson on the days of the week: the sheet shows yesterday, Monday, and Tom's swim class is 2 days after today. The peg starts on the sheet; today is Tuesday. Each option of the fork is a hop of its own: from Monday 2 days on, to Wednesday, the trap wrong-start; back 2 days from Monday, to Saturday, the trap reversed-relation; one to today and two on, to Thursday, which alone meets the goal. The key is Thursday.",
   "scene": {
     "wheel": {
       "days": [

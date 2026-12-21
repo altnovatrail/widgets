@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson on matchstick shapes: a big square of four small ones, eleven sticks, the stick between the two top squares blown away and its place empty. Three squares are still whole: the two bottom ones and the big one, the witness's squares by their cells, the small before the big. The guess is a tap on a number of Pip's box: 4 does not meet the goal, 3 does, and 3 again lets it go.",
+  "description": "The riddle of the lesson on matchstick shapes: a big square of four small ones, eleven sticks, the stick between the two top squares blown away and its place empty. Three squares are still whole: the two bottom ones and the big one, the witness's squares by their cells, the small before the big. The guess is a tap on a number among the options: 4 does not meet the goal, 3 does, and 3 again lets it go.",
   "scene": {
     "lattice": {
       "across": 3,

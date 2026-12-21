@@ -1,5 +1,5 @@
 {
-  "description": "The task number-puzzles-triangle-ten of the topic: a triangle, each side adding up to 10, clockwise from the top corner 2, \"?\", an empty corner, 6, 1 and an empty circle. The bottom gives its corner 3, then the right side the \"?\" 5, the task's key, its traps 3, 8, 4 and 6 laid as Pip's box beside it; the left circle is 7, which the box need not hold.",
+  "description": "The task number-puzzles-triangle-ten of the topic: a triangle, each side adding up to 10, clockwise from the top corner 2, \"?\", an empty corner, 6, 1 and an empty circle. The bottom gives its corner 3, then the right side the \"?\" 5, the task's key, its traps 3, 8, 4 and 6 laid as the row of options beside it; the left circle is 7, which the box need not hold.",
   "scene": {
     "magic": {
       "shape": "triangle",

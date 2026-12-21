@@ -163,13 +163,13 @@ bundleInEngines("cipher", (on) => {
       expect(await stateAt(1)).toEqual({ read: {}, written: {}, chosen: "ant" });
       await f.locator("rect.mark.picked").waitFor({ state: "detached" });
       await f.locator("rect.option-chosen").waitFor();
-      expect(await status()).toBe("Pip's box: ANT, chosen");
+      expect(await status()).toBe("Options: ANT, chosen");
       await tapOn("box-tan");
       expect(await stateAt(2)).toEqual({ read: {}, written: {}, chosen: "tan" });
       await tapOn("box-tan");
       expect(await stateAt(3)).toEqual({ read: {}, written: {}, chosen: null });
       await f.locator("rect.option-chosen").waitFor({ state: "detached" });
-      expect(await status()).toBe("Pip's box: TAN");
+      expect(await status()).toBe("Options: TAN");
     },
   );
 
@@ -269,7 +269,7 @@ bundleInEngines("cipher", (on) => {
       await tab.keyboard.press("Enter");
       expect(await stateAt(1)).toEqual({ read: { "1": "key-1" }, written: {}, chosen: null });
       await tab.keyboard.press("End");
-      expect(await status()).toBe("Pip's box: TAN");
+      expect(await status()).toBe("Options: TAN");
       await tab.keyboard.press(" ");
       expect(await stateAt(2)).toEqual({ read: { "1": "key-1" }, written: {}, chosen: "tan" });
       await undoKeys(tab);

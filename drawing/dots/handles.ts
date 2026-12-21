@@ -1,6 +1,6 @@
 // The handles of dots beside the shell's, all of the class solve: the taps of the panel — a piece
 // shaded or let go, the pieces shaded kept as a copy, a copy let go, a stick laid on an empty place,
-// a stick of a text lifted and put on another place, a number of Pip's box chosen — as the learner
+// a stick of a text lifted and put on another place, a number among the options chosen — as the learner
 // makes them; the bands checked and a stick laid on a text, which a lesson's fork plays by its
 // option and no tap makes; and the solver's showings: the figures of the count, of a size or all;
 // the sticks shared and the squares counted; the move that makes the answer; and the answer of any
@@ -8,7 +8,7 @@
 // solver's best path at the state now. No handle shows a state's distance or a move's outcome: the
 // solver keeps copies in the count's order alone, so a distance would read a figure kept out of
 // that order as a step back. The kind has no handle of the class show of its own: the shell's
-// highlight shows a part. A thing of Pip's box that a lesson's step hides is refused as
+// highlight shows a part. A thing of the row of options that a lesson's step hides is refused as
 // `bad-arguments`, as the panel lays no tap on it.
 
 import type { Copy } from "../../kinds/dots/copies.js";
@@ -28,7 +28,7 @@ export type DotsHandle = Handle<Scene, State, Move, SceneShowings<Showing>>;
 export const spec = specIn("dots", file);
 
 /**
- * Chooses a thing of Pip's box as the learner's tap does; refused as `bad-arguments` on a thing
+ * Chooses a thing among the options as the learner's tap does; refused as `bad-arguments` on a thing
  * the lesson's step hides, which is none of the widget's parts while it stands. Before the panel
  * lays its parts the rules alone judge the call.
  */

@@ -1,7 +1,7 @@
 // Where the panel of sums lays a wall or a magic figure, in CSS pixels, from the scene and the
 // width, top to bottom: the figure, centred — a wall's rows of bricks, each brick half over the two
 // under it, or a triangle's or a cross's circles with a hairline along each line, a sum's tag
-// beside a line where the scene gives each line its own —; then, past a hairline, Pip's box, its
+// beside a line where the scene gives each line its own —; then, past a hairline, the row of options, its
 // cards in cells, in balanced lines where one line cannot hold them: a card a lesson's step hides
 // leaves its cell empty, and the box hidden whole, or its lines hidden whole at the bottom, take no
 // room, as nothing lies under the box. Each line of a figure is a
@@ -14,16 +14,7 @@ import type { Scene } from "../../kinds/sums/kind.js";
 import { boxHidden, parts } from "../../kinds/sums/parts.js";
 import { type Device, device } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
-import {
-  BOX_BOTTOM,
-  BOX_EDGE,
-  BOX_GAP,
-  type BoxLaid,
-  boxHairs,
-  CAPTION,
-  CAPTION_ROW,
-  shownBox,
-} from "../line/box.js";
+import { BOX_BOTTOM, BOX_EDGE, BOX_GAP, type BoxLaid, boxHairs, shownBox } from "../line/box.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { type TargetLayout, targetLayout } from "./targetLayout.js";
 
@@ -48,14 +39,14 @@ export interface Sizes {
     readonly gap: number;
     readonly type: number;
   };
-  /** A cell of Pip's box, and the side of the card drawn in it. */
+  /** A cell of the row of options, and the side of the card drawn in it. */
   readonly cell: { readonly width: number; readonly height: number };
   readonly card: number;
 }
 
 /**
  * The sizes of the lesson's brief: on a phone of 390 CSS px, whose panel is 298 wide, bricks of 64
- * by 36, circles of 40 — a triangle 220 wide and 190 high, a cross of cells of 44 —, Pip's box in
+ * by 36, circles of 40 — a triangle 220 wide and 190 high, a cross of cells of 44 —, the row of options in
  * cells of 46 by 40; on an iPad bricks of 96 by 52, circles of 60, cells of 56 by 48.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
@@ -121,7 +112,7 @@ export interface LaidTag {
   readonly box: Box;
 }
 
-/** A card of Pip's box as laid: its part, its number and its cell, which a tap acts on. */
+/** A card of the row of options as laid: its part, its number and its cell, which a tap acts on. */
 export interface LaidCard {
   readonly id: string;
   readonly number: number;
@@ -139,7 +130,7 @@ export interface Layout {
   readonly places: readonly LaidPlace[];
   readonly lines: readonly LaidLine[];
   readonly tags: readonly LaidTag[];
-  /** Pip's box and its cards in the order it shows them; null and none where the scene has none. */
+  /** The row of options and its cards in the order it shows them; null and none where the scene has none. */
   readonly box: BoxLaid | null;
   readonly cards: readonly LaidCard[];
   /** The side a card is drawn at. */
@@ -272,16 +263,14 @@ const placeLook = (base: string, holds: unknown): string => {
 };
 
 /**
- * Pip's box of a count of cards under a top: a hairline across the panel, then the cards in cells
- * of the device's size — in one line beside the caption where it holds them, else in one line
- * under it, else in as few lines as hold them, each as long as the others or one shorter, the
- * longer first, so nine on a phone's panel lie in lines of five and four. Each line is centred.
+ * The row of options of a count of cards under a top: a hairline across the panel, then the cards
+ * in cells of the device's size — in one line where it holds them, else in as few lines as hold
+ * them, each as long as the others or one shorter, the longer first, so nine on a phone's panel lie in lines of five and four. Each line is centred.
  */
 export function boxLayout(count: number, width: number, top: number, s: Sizes): BoxLaid {
   const room = Math.max(0, width - 2 * BOX_EDGE);
   const cell = Math.min(s.cell.width, room);
   const row = s.cell.height;
-  const beside = count * cell + CAPTION <= room;
   const perLine = Math.max(1, Math.floor(room / cell));
   const used = count === 0 ? 0 : Math.ceil(count / perLine);
   // Each line holds the share, the first `extra` lines one card more.
@@ -290,8 +279,8 @@ export function boxLayout(count: number, width: number, top: number, s: Sizes): 
   const per = share + (extra > 0 ? 1 : 0);
   const widest = per * cell;
   const ruleY = top + BOX_GAP;
-  const rowTop = ruleY + BOX_GAP + (beside ? 0 : CAPTION_ROW);
-  const left = (width - widest - (beside ? CAPTION : 0)) / 2 + (beside ? CAPTION : 0);
+  const rowTop = ruleY + BOX_GAP;
+  const left = (width - widest) / 2;
   const cells: Box[] = [];
   for (let line = 0; line < used; line++) {
     const inLine = share + (line < extra ? 1 : 0);
@@ -306,9 +295,6 @@ export function boxLayout(count: number, width: number, top: number, s: Sizes): 
   }
   return {
     rule: { y: ruleY, from: BOX_EDGE + 7, to: width - BOX_EDGE - 7 },
-    caption: beside
-      ? { x: left - 10, y: rowTop + row / 2, anchor: "end" }
-      : { x: left, y: ruleY + BOX_GAP + CAPTION_ROW / 2 - 2, anchor: "start" },
     cells,
     size: Math.max(0, Math.min(s.card, row - 8, cell - 4)),
     lift: 0,

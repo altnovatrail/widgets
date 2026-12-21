@@ -1,6 +1,6 @@
 // Rule cards: one or two cards, each turning one thing into one to three, change every thing of a
 // row at once, step by step; a thing no card names stays. A learner writes each row again
-// underneath, thing by thing, putting a thing of Pip's box at the end of the row being written, a
+// underneath, thing by thing, putting a thing among the options at the end of the row being written, a
 // new row begun once the row above is written whole; the goals — which strip of the box is the row
 // after the steps, how long it is, how many of a thing it holds — are read off the scene with no
 // search. A row's length is the scene's, so a wrong thing written moves no row after it.

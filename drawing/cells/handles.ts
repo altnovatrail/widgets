@@ -10,7 +10,7 @@
 // handles. A new operation of the registry comes with its handle here and in the file of handles,
 // once the drawing plays it: until then it stands in `UNDRAWN` of sample.ts, or, where the flat
 // panel plays it by a tap before its handle is written, in `UNHANDLED` there. A move that names a
-// thing of Pip's box, an option or a piece that a lesson's step hides is refused as
+// thing of the row of options, an option or a piece that a lesson's step hides is refused as
 // `bad-arguments`, as the panel lays no tap on it.
 import type { Json } from "../../cores/kind.js";
 import { CARD } from "../../kinds/cells/card.js";

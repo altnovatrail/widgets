@@ -1,5 +1,5 @@
 {
-  "description": "The task views-steps-from-behind: One row of towers of 1, 2 and 3 cubes like steps, from behind: left and right swap places, so B, columns of 3, 2 and 1. A, the view from the front, is the trap back-not-swapped and meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "description": "The task views-steps-from-behind: One row of towers of 1, 2 and 3 cubes like steps, from behind: left and right swap places, so B, columns of 3, 2 and 1. A, the view from the front, is the trap back-not-swapped and meets nothing. The key is the picture's part in the row of options, the task's options laid in its order.",
   "scene": {
     "building": {
       "rows": [[1, 2, 3]]

@@ -1,7 +1,7 @@
 // What the solver's showings of balance lay, read off the scene with no search, worked out with no
 // DOM: the lower pan of each balance that tips, the option that answers, and the chain the steps
 // tell laid on the row's places, heaviest first; on rows of shapes and numbers, each shape's number
-// written in every copy of it and the number asked written at the "?" and ringed in Pip's box. A
+// written in every copy of it and the number asked written at the "?" and ringed in the row of options. A
 // showing is the scene's, so it shows on a scene past the kind's limits; it covers what the learner
 // put on the row or wrote in a shape, so the drawing lets it go once it lays another version.
 import { askedValueOf, foundOf, type Values } from "../../kinds/balance/box.js";

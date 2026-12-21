@@ -289,7 +289,7 @@ describe("the handles of cards through the shell", () => {
           reason: "bad-arguments",
         });
       }
-      // Pip's numbers, shown, are the pen's, as with nothing hidden.
+      // The numbers to choose, shown, are the pen's, as with nothing hidden.
       expect(await widget.call("choose", { part: "n3" }, 0)).toMatchObject({
         outcome: "refused",
         reason: "not-choosable",
@@ -385,19 +385,19 @@ describe("the handles of cards through the shell", () => {
     expect(await hiding.call("try", { card: "B" }, 0)).toMatchObject({ outcome: "done" });
   });
 
-  test("on a step that hides Pip's box, or a tile of it, refuse a move that names a tile hidden", async () => {
+  test("on a step that hides the row of options, or a tile of it, refuse a move that names a tile hidden", async () => {
     const dominoes = scene("lesson-dominoes-key.json");
     const hiding = async (hidden: readonly string[]) =>
       opened({
         mode: "child",
         segment: { scenes: { dominoes }, steps: [{ scene: "dominoes", moves: [], hidden }] },
       });
-    const whole = await hiding(["pip"]);
+    const whole = await hiding(["box"]);
     const ids = whole
       .stand()
       .parts()
       .map((part) => part.id);
-    expect(ids.filter((id) => ["pip", "A", "B", "C", "D", "E"].includes(id))).toEqual([]);
+    expect(ids.filter((id) => ["box", "A", "B", "C", "D", "E"].includes(id))).toEqual([]);
     for (const [name, args] of [
       ["place", { at: "gap", card: "C" }],
       ["choose", { part: "A" }],

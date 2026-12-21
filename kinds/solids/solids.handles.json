@@ -98,13 +98,13 @@
     },
     {
       "name": "choose",
-      "description": "Choose a thing of Pip's box, as the learner would by a tap on it: a picture of the building, a side, a building or a card of a number; it takes the place of the one chosen before, and the one chosen again is let go. Refused on a thing the box lacks. The learner can undo it.",
+      "description": "Choose a thing among the options, as the learner would by a tap on it: a picture of the building, a side, a building or a card of a number; it takes the place of the one chosen before, and the one chosen again is let go. Refused on a thing the box lacks. The learner can undo it.",
       "inputSchema": {
         "description": "The thing.",
         "type": "object",
         "properties": {
           "thing": {
-            "description": "A thing of Pip's box, by its ID: its part is \"box-<id>\"; a card's ID is its number in figures.",
+            "description": "A thing of the row of options, by its ID: its part is \"box-<id>\"; a card's ID is its number in figures.",
             "type": "string",
             "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|0|[1-9][0-9]?)$",
             "maxLength": 12
@@ -135,7 +135,7 @@
     },
     {
       "name": "fill",
-      "description": "Write a card's number on a square of the plan, as the learner would by a tap on the square and then on the card of Pip's box: how many cubes stand on that square, in place of the number written there before. Only where the scene lays the plan; refused elsewhere, on a square of no floor, on a square the statement does not name, on a number of no card of the box, and on a number no tower may be high. The learner can undo it.",
+      "description": "Write a card's number on a square of the plan, as the learner would by a tap on the square and then on the card among the options: how many cubes stand on that square, in place of the number written there before. Only where the scene lays the plan; refused elsewhere, on a square of no floor, on a square the statement does not name, on a number of no card of the box, and on a number no tower may be high. The learner can undo it.",
       "inputSchema": {
         "description": "The square and the number.",
         "type": "object",
@@ -202,7 +202,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene: the thing of Pip's box that answers ringed — a picture, a side, a building or a card of a number —; where the question asks the view from a side or from above, that view painted faded in the solver's colour in each grid of that side the scene gives to paint or asks with \"?\"; where it asks the dots across from a face, those dots laid in the solver's colour on the flat face asked; and where it asks the plan filled, each square's number written in the solver's colour, over what the learner wrote there. It chooses, paints and writes nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no question.",
+      "description": "Show the answer of the scene's question, read off the scene: the thing among the options that answers ringed — a picture, a side, a building or a card of a number —; where the question asks the view from a side or from above, that view painted faded in the solver's colour in each grid of that side the scene gives to paint or asks with \"?\"; where it asks the dots across from a face, those dots laid in the solver's colour on the flat face asked; and where it asks the plan filled, each square's number written in the solver's colour, over what the learner wrote there. It chooses, paints and writes nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no question.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

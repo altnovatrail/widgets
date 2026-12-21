@@ -23,7 +23,7 @@ describe("what a vector draws", () => {
   test("reads the drawing or the sheet, a point on no piece's outline, the box, the copies and the goal", () => {
     expect(drawn(jsonOf("dots-lesson-key-copies"))).toEqual([
       "a drawing of lines",
-      "Pip's box",
+      "Options",
       "the line of copies",
       "goal count of triangle",
     ]);
@@ -108,7 +108,7 @@ describe("what a vector draws", () => {
     ]);
     expect(drawn(jsonOf("figure-counting-dot-paper-triangles"))).toEqual([
       "a lattice of dots",
-      "Pip's box",
+      "Options",
       "goal count of triangle",
     ]);
   });
@@ -123,14 +123,14 @@ describe("what a vector draws", () => {
       "a lattice of sticks",
       "empty places",
       "the tally",
-      "Pip's box",
+      "Options",
       "goal count of sticks",
       "lay",
     ]);
     // A lay refused reaches no state, and a scene that gives every stick has no empty place.
     expect(
       drawn(jsonOf("matchsticks-pair-of-squares-sticks"), [[{ move: { lay: "0.0-1.0" } }]]),
-    ).toEqual(["a lattice of sticks", "Pip's box", "goal count of sticks"]);
+    ).toEqual(["a lattice of sticks", "Options", "goal count of sticks"]);
   });
 
   test("reads a text of digits, its signs, a box of sums and a stick moved", () => {
@@ -149,10 +149,10 @@ describe("what a vector draws", () => {
         ],
         { symbols: {}, moves: 0, chosen: null },
       ),
-    ).toEqual(["a text of digits", "a sign", "a box of sums", "Pip's box", "move"]);
+    ).toEqual(["a text of digits", "a sign", "a box of sums", "Options", "move"]);
     expect(drawn(jsonOf("matchsticks-shirt-number"))).toEqual([
       "a text of digits",
-      "Pip's box",
+      "Options",
       "goal count of sticks",
     ]);
   });

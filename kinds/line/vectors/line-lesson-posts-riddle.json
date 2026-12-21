@@ -1,5 +1,5 @@
 {
-  "description": "The riddle and the box of the lesson of posts and gaps: Pip's fence of six posts on places 1 to 6, 2 metres apart, its rails drawn, \"2 m\" written over the first gap and no counter on the bar; Pip's box of the numbers 6, 10 and 12, and a tap on one, the guess. The goal asks the fence's greatest length, 10 metres, the riddle's answer, which every state has; a tap on 12 chooses it, a tap on 10 chooses that instead, and a tap on 10 again lets it go.",
+  "description": "The riddle and the box of the lesson of posts and gaps: Tom's fence of six posts on places 1 to 6, 2 metres apart, its rails drawn, \"2 m\" written over the first gap and no counter on the bar; the row of options of the numbers 6, 10 and 12, and a tap on one, the guess. The goal asks the fence's greatest length, 10 metres, the riddle's answer, which every state has; a tap on 12 chooses it, a tap on 10 chooses that instead, and a tap on 10 again lets it go.",
   "scene": {
     "line": {
       "places": 6,

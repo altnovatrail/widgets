@@ -1,6 +1,6 @@
 // What a touch and the keys mean on the panel: a tap begun and ended on one card or option a tap
 // acts on — the choice of it, or the count an option names —, the cursor's steps along what a tap
-// acts on, and Enter or Space at the cursor; a tile of Pip's box a lesson's step hides takes none.
+// acts on, and Enter or Space at the cursor; a tile among the options a lesson's step hides takes none.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { cards } from "../../kinds/cards/index.ts";
@@ -144,11 +144,11 @@ describe("a tap on tiles", () => {
     expect(keyAct(dominoes, undefined, 9)).toBeUndefined();
   });
 
-  test("takes no tap or cursor on a tile of Pip's box a step hides, the box whole or the tile", () => {
+  test("takes no tap or cursor on a tile among the options a step hides, the box whole or the tile", () => {
     const all = layout(dominoes, PAGE_WIDTH);
     const at = centre(partBoxes(all).get("C"));
     expect(tapOn(dominoes, all, at, at)).toBe("C");
-    const whole = layout(dominoes, PAGE_WIDTH, ["pip"]);
+    const whole = layout(dominoes, PAGE_WIDTH, ["box"]);
     expect(tapOn(dominoes, whole, at, at)).toBeUndefined();
     expect(aimed(dominoes, whole).map((a) => a.id)).toEqual(["gap"]);
     const one = layout(dominoes, PAGE_WIDTH, ["C"]);

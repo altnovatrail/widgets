@@ -5,12 +5,12 @@
 // dash, "leo-front-2"; a place of a wall, "front-4", a tower of none before a cube is put on it;
 // the arrow, "arrow"; a view, "view-<id>", and each square of its grid, "view-<id>-<column>-<level>",
 // none for a view asked; the plan, "plan", and each square of the floor, "plan-back-2"; a die by its
-// ID, each face in sight, "<die>-top", and a flat face, "face-<id>"; Pip's box, "box", and each
+// ID, each face in sight, "<die>-top", and a flat face, "face-<id>"; the row of options, "box", and each
 // thing, "box-<id>". They follow the scene alone, never the layout: which cubes are in sight is the
 // small triangles of the drawing in depth that sight.ts works out. The eye's view, "eye", comes
 // with a look's state and is the drawing's alone.
 //
-// A lesson's step may hide Pip's box, "box", with its things, or a thing by its own name, so that
+// A lesson's step may hide the row of options, "box", with its things, or a thing by its own name, so that
 // the things come on one scene from a later step with every other part where it stood: a hidden
 // thing keeps its cell, and the box goes whole, its own part with it, where every thing is hidden.
 // No other part hides.
@@ -43,7 +43,7 @@ export const viewPart = (view: string): string => `view-${view}`;
 export const squarePart = (view: string, column: number, level: number): string =>
   `${viewPart(view)}-${squareName(column, level)}`;
 
-/** What a lesson's step hides of Pip's box: the box whole, or which of its things by their parts. */
+/** What a lesson's step hides of the row of options: the box whole, or which of its things by their parts. */
 export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]) =>
   hiddenSection(
     "box",
@@ -127,7 +127,7 @@ function viewParts(scene: Scene, view: View): Part[] {
  * Every part of the scene at its start, in the order the panel reports them: the building's towers
  * each followed by its cubes in sight, or the wall's places, and the arrow; each building beside's
  * towers; each view and its squares; the plan and its squares; each die and its faces in sight,
- * then the flat faces; Pip's box and its things. Pip's box or a thing the step's hidden parts name
+ * then the flat faces; the row of options and its things. The row of options or a thing the step's hidden parts name
  * is left out, the box where every thing is hidden too; any other name hides nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {

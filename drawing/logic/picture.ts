@@ -1,7 +1,7 @@
 // How a member of logic is drawn, worked out from the scene alone: a thing by its picture as a line
 // draws it; a card of a creature by the picture of cards, its shapes as figures in the same square
 // of 100 by 100, with the words of the values the picture does not show; a name's picture; a card
-// of a number of Pip's box; the tick of a pair in its cell of the table, and the cross of a pair a
+// of a number among the options; the tick of a pair in its cell of the table, and the cross of a pair a
 // name has lost. Nothing here names the DOM: the drawing lays each in a group scaled to its box.
 
 import type { Name, Scene, Thing } from "../../kinds/logic/scene.js";
@@ -52,7 +52,7 @@ export function namePictured(name: Name): Pictured | undefined {
     : { look: "thing", figures: thingFigures({ picture: name.picture }) };
 }
 
-/** A card of a number of Pip's box beside a row, as a line draws a card. */
+/** A card of a number among the options beside a row, as a line draws a card. */
 export const cardPictured = (card: string): Pictured => ({
   look: "thing",
   figures: thingFigures({ card: Number(card), dots: false }),

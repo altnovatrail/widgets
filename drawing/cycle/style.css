@@ -2,7 +2,7 @@
    hours' ticks inside the rim and its numbers in the ink, a "?" at its hub; its label under it and
    the two buttons of a clock that turns; the hands, the short one thick and the long one thin, the
    start's faded, the hub over them; each hop's number out from the rim, in violet; the wheel of
-   days with its sheets, Pip's peg and the strip; a month's page or a strip of dates, its headings,
+   days with its sheets, the peg and the strip; a month's page or a strip of dates, its headings,
    its cells, a colour, a mark's picture of the line's things and an ink blot; the ring round the
    clock or the day chosen; the solver's showings in green; the marks over them — a lesson's parts
    and its next tap, the tutor's highlights and the keys' cursor —; the line under the panel that
@@ -133,7 +133,7 @@ body {
   font-weight: 700;
 }
 /* The wheel of days: a hairline ring through the days' pills, a day to choose on a tint; a
-   torn-off sheet, its tag muted over its date; Pip's peg, a violet disc, its start faded, the date
+   torn-off sheet, its tag muted over its date; the peg, a violet disc, its start faded, the date
    it writes on it; the strip's cells of the days counted, each day's short name over its count. */
 .wheel-ring {
   fill: none;
