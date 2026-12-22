@@ -87,6 +87,87 @@ describe("the brief's sizes", () => {
   });
 });
 
+describe("grade 2's lesson of views", () => {
+  const steps = ["views-2-key.json", "views-2-key-from-the-right.json"] as const;
+
+  test("lays the plan given and its two grids abreast on one ground, on a phone at squares of 30 and 24", () => {
+    for (const [width, plan, square] of [
+      [PHONE, 30, 24],
+      [390, 36, 26],
+      [640, 56, 36],
+    ] as const) {
+      const { l, parts } = partsOf(steps[1], width);
+      expect(box(parts, "plan-back-3").width).toBeCloseTo(plan);
+      const [left, right] = ["view-left-1-1", "view-right-1-1"].map((id) => box(parts, id));
+      expect(left?.width).toBeCloseTo(square);
+      expect(right?.y).toBeCloseTo(left?.y ?? 0);
+      expect(right?.x).toBeGreaterThan(left?.x ?? 0);
+      const given = l.given?.box as Box;
+      expect(box(parts, "view-left").x).toBeGreaterThan(given.x + given.width);
+      expect(l.building).toBeNull();
+    }
+  });
+
+  test("keeps the room of step 4's grid from step 1, so no part of the steps before moves", () => {
+    for (const width of [PHONE, 390, 640]) {
+      const before = partsOf(steps[0], width);
+      const after = partsOf(steps[1], width);
+      for (const [id, part] of before.parts) {
+        expect(box(after.parts, id), `${width} ${id}`).toEqual(part.box);
+      }
+      expect(after.l.height).toBe(before.l.height);
+    }
+    // The room is as high as the caption its side's word takes, in more lines than the grid's beside.
+    const { rows } = named("views-2-key");
+    const words = { arrow: "Front", left: "Left", right: "From the right side" };
+    const given = { building: { rows }, plan: "given", words };
+    const paint = (from: string) => ({ id: from, from, paint: true });
+    const step = layout(read({ ...given, views: [paint("left")], room: ["right"] }), PHONE, "en");
+    const next = layout(read({ ...given, views: ["left", "right"].map(paint) }), PHONE, "en");
+    expect(step.height).toBe(next.height);
+    expect(step.given?.box).toEqual(next.given?.box);
+  });
+
+  test("lays the fork's two views beside its building on a phone, cubes of 22 and squares of 16", () => {
+    const { l, parts } = partsOf("views-2-fork.json", PHONE);
+    const building = l.building?.laid.box as Box;
+    expect(box(parts, "front-3-1").height).toBeCloseTo(22 * 1.5);
+    expect(box(parts, "view-ben-1-1").width).toBeCloseTo(16);
+    expect(box(parts, "view-ben").x).toBeGreaterThan(building.x + building.width);
+    expect(l.eye?.box.x).toBeGreaterThan(box(parts, "view-ben").x);
+    const russian = read({
+      building: { rows: named("views-2-fork").rows },
+      views: [{ id: "ben", shows: [2, 5, 3], label: "Картинка Бена" }],
+      words: { arrow: "Спереди" },
+      look: "ben",
+    });
+    const inRussian = layout(russian, PHONE, "ru");
+    expect(inRussian.height).toBeCloseTo(l.height);
+    const captions = inRussian.views[0]?.laid.figures.flatMap((f) =>
+      f.el === "text" ? f.text : [],
+    );
+    expect(captions).toEqual(["Картинка", "Бена"]);
+  });
+
+  test("keeps the phone's sizes where the line holds them, and falls back to them where no size does", () => {
+    const own = partsOf("views-2-friend-sits-opposite.json", PHONE);
+    expect(box(own.parts, "view-back-1-1").width).toBeCloseTo(26);
+    const cat = partsOf("views-2-cat-on-the-shelf-looks-down.json", PHONE);
+    expect(box(cat.parts, "view-top-1-1").width).toBeCloseTo(24);
+    // Four grids beside a plan pass a phone's line at any size: they stand one under another.
+    const paint = (from: string) => ({ id: from, from, paint: true });
+    const scene = read({
+      building: { rows: [[1, 2]] },
+      plan: "given",
+      views: ["front", "back", "left", "right"].map(paint),
+      words: { front: "Front", back: "Back", left: "Left", right: "Right" },
+    });
+    const l = layout(scene, PHONE, "en");
+    expect(l.sizes.square).toBe(26);
+    expect(new Set(l.views.map((v) => v.at.y)).size).toBe(4);
+  });
+});
+
 describe("the room kept", () => {
   test("for the grid from above: the key's steps 1 to 3 and its step 4 lay the building, the front grid and the box alike", () => {
     const before = partsOf("solids-lesson-key.json", PHONE);

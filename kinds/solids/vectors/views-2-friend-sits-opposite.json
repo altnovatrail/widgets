@@ -1,0 +1,225 @@
+{
+  "description": "The fourth task of the stage solved alone in grade 2's lesson of views: three rows, 0, 2 and 1 at the back, 1 in the middle, 4, 0 and 1 in front; Ravi sits at the back, opposite Fay. A grid from behind, three columns by four squares, to paint, and five pictures: 1, 2 and 4 is the answer, A; B is the view from the front, 4, 2 and 1, left and right not swapped; C adds the towers of each column, 2, 2 and 5; D is the view from the left, 2, 1 and 4; E the view from the right, 4, 1 and 2.",
+  "scene": {
+    "building": {
+      "rows": [[0, 2, 1], [1, 0, 0], [4, 0, 1]]
+    },
+    "views": [
+      {
+        "id": "back",
+        "from": "back",
+        "paint": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [1, 2, 4]
+      },
+      {
+        "id": "b",
+        "shows": [4, 2, 1]
+      },
+      {
+        "id": "c",
+        "shows": [2, 2, 5]
+      },
+      {
+        "id": "d",
+        "shows": [2, 1, 4]
+      },
+      {
+        "id": "e",
+        "shows": [4, 1, 2]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "back": "From behind"
+    },
+    "goal": {
+      "view": "back"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {
+        "back": []
+      },
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": "view-back-1-1"
+        },
+        "state": {
+          "painted": {
+            "back": ["1-1"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-back-2-1"
+        },
+        "state": {
+          "painted": {
+            "back": ["1-1", "2-1"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-back-2-2"
+        },
+        "state": {
+          "painted": {
+            "back": ["1-1", "2-1", "2-2"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-back-3-1"
+        },
+        "state": {
+          "painted": {
+            "back": ["1-1", "2-1", "2-2", "3-1"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-back-3-2"
+        },
+        "state": {
+          "painted": {
+            "back": ["1-1", "2-1", "2-2", "3-1", "3-2"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-back-3-3"
+        },
+        "state": {
+          "painted": {
+            "back": ["1-1", "2-1", "2-2", "3-1", "3-2", "3-3"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-back-3-4"
+        },
+        "state": {
+          "painted": {
+            "back": ["1-1", "2-1", "2-2", "3-1", "3-2", "3-3", "3-4"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {
+            "back": []
+          },
+          "chosen": "b",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "painted": {
+            "back": []
+          },
+          "chosen": "c",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "d"
+        },
+        "state": {
+          "painted": {
+            "back": []
+          },
+          "chosen": "d",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "e"
+        },
+        "state": {
+          "painted": {
+            "back": []
+          },
+          "chosen": "e",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {
+            "back": []
+          },
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-a"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["back-3", "back-2", "front-1"],
+      "others": ["middle-1", "front-3"]
+    }
+  }
+}

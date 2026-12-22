@@ -338,6 +338,22 @@ describe("what the panel draws of the count", () => {
     }
   });
 
+  test("lays the discs of a large building apart on a phone, at its compact sizes", () => {
+    for (const file of ["views-2-fork", "views-2-cat-on-the-shelf-looks-down"]) {
+      const now = drawnOn(file, countShown(named(file), "front") as Showing, PHONE);
+      const s = now.l.sizes;
+      expect(s.cube).toBe(22);
+      expect(2 * s.countDisc).toBeLessThanOrEqual(s.cube / 2);
+      const discs = now.of("count-disc").flatMap((d) => (d.el === "circle" ? [d] : []));
+      expect(discs).toHaveLength(13 - (file === "views-2-fork" ? 0 : 3));
+      for (const [i, a] of discs.entries()) {
+        for (const b of discs.slice(i + 1)) {
+          expect(Math.hypot(a.cx - b.cx, a.cy - b.cy), file).toBeGreaterThanOrEqual(a.r + b.r);
+        }
+      }
+    }
+  });
+
   test("keeps a cube brought out within the panel's side where the building kept it no room", () => {
     const rows = named("solids-cubes-key").rows as Rows;
     const laid = layBuilding(rows, { cube: 26, eye: "front", arrow: null }, { x: 10, y: 0 });

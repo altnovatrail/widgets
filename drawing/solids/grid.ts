@@ -142,9 +142,13 @@ export interface LaidView {
   readonly figures: readonly Drawn[];
 }
 
-/** A caption's lines, no wider than the grid or the least a caption takes, whichever is wider. */
+/**
+ * A caption's lines, no wider than the grid or the least a caption takes, whichever is wider, or
+ * than its longest word up to the most one widens it, so that a word is not broken before that.
+ */
 export function captionLines(caption: string, width: number, s: Sizes): string[] {
-  return wrap(caption, Math.max(width, s.captionLeast), s.caption);
+  const word = Math.max(0, ...caption.split(/\s+/).map((w) => reckon(w) * s.caption));
+  return wrap(caption, Math.max(width, s.captionLeast, Math.min(word, s.captionWord)), s.caption);
 }
 
 /**

@@ -1199,6 +1199,82 @@ describe("grade 2", () => {
   });
 });
 
+// Grade 2's lesson of views: the scenes of its vectors, and the states its steps of painting judge,
+// each as the heights of the grid's columns.
+describe("the lesson of views of grade 2", () => {
+  const scene = (name: string): Scene =>
+    read(
+      (
+        JSON.parse(
+          readFileSync(new URL(`vectors/views-2-${name}.json`, import.meta.url), "utf8"),
+        ) as { scene: unknown }
+      ).scene,
+    );
+  // The state a learner paints by taps, column by column from the right, each from its top.
+  const painted = (given: Scene, view: string, heights: readonly number[]): State => {
+    let state = solids.start(given);
+    for (let column = heights.length; column >= 1; column--) {
+      for (let level = heights[column - 1] ?? 0; level >= 1; level--) {
+        const move = { paint: `view-${view}-${column}-${level}` };
+        const played = solids.play(given, state, move, at);
+        if (!played.ok) throw new Error(played.reason);
+        state = played.state;
+      }
+    }
+    return state;
+  };
+  const listed = (heights: readonly number[]) =>
+    heights.flatMap((h, i) => Array.from({ length: h }, (_, l) => `${i + 1}-${l + 1}`));
+
+  for (const { name, view, right, wrong } of [
+    {
+      name: "key",
+      view: "left",
+      right: [4, 3, 5],
+      wrong: [
+        [0, 0, 0],
+        [5, 5, 5],
+        [5, 3, 4],
+        [3, 5, 4],
+        [1, 3, 2],
+        [4, 3, 4],
+      ],
+    },
+    {
+      name: "key-from-the-right",
+      view: "right",
+      right: [5, 3, 4],
+      wrong: [
+        [0, 0, 0],
+        [4, 3, 5],
+        [4, 5, 3],
+        [5, 5, 5],
+      ],
+    },
+  ]) {
+    test(`meets the goal of ${name} by its view painted in any order, and by no wrong state`, () => {
+      const given = scene(name);
+      const met = painted(given, view, right);
+      expect(met).toEqual({ painted: { [view]: listed(right) }, chosen: null, eye: null });
+      expect(solids.meets(given, met)).toBe(true);
+      for (const heights of wrong) {
+        const state = painted(given, view, heights);
+        expect(state.painted[view]).toEqual(listed(heights));
+        expect(solids.meets(given, state), heights.join()).toBe(false);
+      }
+    });
+  }
+
+  test("gives the fork's looks the views its options name, the first column ringed but from behind", () => {
+    const fork = scene("fork");
+    const looked = (side: string) =>
+      eyeView(fork, { painted: {}, chosen: null, eye: side as "front" });
+    expect(looked("front")).toEqual({ view: "ben", shows: [3, 5, 2], ring: 1 });
+    expect(looked("left")).toEqual({ view: "ben", shows: [5, 2, 3], ring: 1 });
+    expect(looked("back")).toEqual({ view: "ben", shows: [2, 5, 3], ring: null });
+  });
+});
+
 describe("the schema", () => {
   test("is the file kinds/solids/solids.schema.json", async () => {
     const text = `${JSON.stringify(solidsSchema(), null, 2)}\n`;

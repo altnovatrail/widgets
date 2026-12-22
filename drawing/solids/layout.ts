@@ -13,7 +13,6 @@ import { lookLevels } from "../../kinds/solids/parts.js";
 import type { Scene, View } from "../../kinds/solids/scene.js";
 import { sides } from "../../kinds/solids/scene.js";
 import { type From, gridOf, type Rows } from "../../kinds/solids/views.js";
-import { LEADING } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 import { type LaidBox, layBox } from "./box.js";
 import { type BuildingOptions, type LaidBuilding, layBuilding } from "./building.js";
@@ -21,7 +20,7 @@ import { outRoom } from "./counting.js";
 import { layDice } from "./die.js";
 import { captionUnder, type LaidView, layView } from "./grid.js";
 import { type LaidGivenPlan, type LaidPlan, layGivenPlan, layPlan } from "./plan.js";
-import { type Device, device, SIZES, type Sizes } from "./sizes.js";
+import { COMPACT, COMPACT_LOOK, type Device, device, SIZES, type Sizes } from "./sizes.js";
 import type { Language } from "./text.js";
 import { type LaidWall, layWall } from "./wall.js";
 
@@ -41,6 +40,10 @@ export const PANEL: Readonly<Record<Device, PanelSizes>> = {
   phone: { top: 8, side: 4, bottom: 8, gap: 16, row: 12 },
   ipad: { top: 16, side: 16, bottom: 14, gap: 24, row: 18 },
 };
+
+/** A phone's panel at the compact sizes, and at those of a look: the figures nearer each other. */
+const COMPACT_PANEL: PanelSizes = { ...PANEL.phone, gap: 12 };
+const LOOK_PANEL: PanelSizes = { ...PANEL.phone, gap: 8 };
 
 /** A building's place: where it is laid from, how, and the box it takes with its caption. */
 export interface BuildingFrame {
@@ -110,10 +113,6 @@ export function captionOf(scene: Scene, view: View): string {
 const slotWidth = (columns: number, top: boolean, s: Sizes): number =>
   Math.max(columns * s.square + (top ? 0 : 2 * s.groundOver), s.captionLeast);
 
-/** The height a room keeps for a grid: the grid, its ground and one line of caption. */
-const roomHeight = (levels: number, top: boolean, s: Sizes): number =>
-  levels * s.square + (top ? 0 : s.ground / 2) + s.captionGap + s.caption * LEADING;
-
 /** How many columns a view's grid has: a picture's own, else the building's from its side. */
 function columnsOf(view: View, rows: Rows | null): number {
   if ("shows" in view) return view.shows.length;
@@ -128,13 +127,15 @@ const eyeColumns = (rows: Rows): number =>
 /**
  * The column right of the building: each view in the scene's order, the eye's room beside the view
  * a look is laid beside, then a room for each grid the scene keeps room for that no view lays, then
- * the plan or its room; each figure centred in the column's width, one under another.
+ * the plan or its room; each figure centred in the column's width, one under another. Abreast, the
+ * same figures stand side by side with their tops on one line, so their grids stand on one ground.
  */
 function column(
   scene: Scene,
   s: Sizes,
   p: PanelSizes,
   lang: Language,
+  abreast: boolean,
   out: { views: ViewFrame[]; eye: EyeFrame | null; plan: LaidPlan | null },
 ): Figure | null {
   const rows = scene.rows;
@@ -150,7 +151,7 @@ function column(
     const columns = columnsOf(view, rows);
     const empty = (at: Point) => layView(view, rows, caption, [], s, at, lang, levels);
     const own = empty({ x: 0, y: 0 });
-    const width = slotWidth(columns, top || "ask" in view, s);
+    const width = Math.max(slotWidth(columns, top || "ask" in view, s), own.box.width);
     const eyeWidth = looked && rows !== null ? eyeColumns(rows) * s.square + 2 * s.groundOver : 0;
     const eyeHeight = looked ? levels * s.square + s.ground / 2 : 0;
     slots.push({
@@ -174,11 +175,13 @@ function column(
     const laidFrom = new Set(scene.views.flatMap((v) => (v.from === null ? [] : [v.from])));
     for (const name of scene.room) {
       if (name === "plan" || laidFrom.has(name)) continue;
-      const grid = gridOf(rows, name);
-      const top = name === "top";
+      // The room of the grid another step lays, under the caption the scene's words give its side.
+      const view: View = { id: name, from: name, paint: true, label: null };
+      const { box } = layView(view, rows, captionOf(scene, view), [], s, { x: 0, y: 0 }, lang);
+      const width = slotWidth(gridOf(rows, name).columns, name === "top", s);
       slots.push({
-        width: slotWidth(grid.columns, top, s),
-        height: roomHeight(grid.levels, top, s),
+        width: Math.max(width, box.width),
+        height: box.height,
         place: () => undefined,
       });
     }
@@ -194,6 +197,19 @@ function column(
     });
   }
   if (slots.length === 0) return null;
+  if (abreast) {
+    return {
+      width: slots.reduce((sum, slot) => sum + slot.width, 0) + (slots.length - 1) * p.gap,
+      height: Math.max(...slots.map((slot) => slot.height)),
+      place: (at) => {
+        let x = at.x;
+        for (const slot of slots) {
+          slot.place({ x, y: at.y });
+          x += slot.width + p.gap;
+        }
+      },
+    };
+  }
   const width = Math.max(...slots.map((slot) => slot.width));
   const height = slots.reduce((sum, slot) => sum + slot.height, 0) + (slots.length - 1) * p.row;
   return {
@@ -259,36 +275,43 @@ function buildingFigure(
   };
 }
 
-/**
- * The figures in lines from a top, centred in the width less the panel's sides: a line broken
- * before a figure that would pass it, the figures of a line on one middle. A figure that keeps
- * room at its left stands that far off the figure before it, where the gap is less, and off the
- * panel's side where it leads its line, the line then as far right of the middle as the room
- * asks. Gives where they end.
- */
-function inLines(figures: readonly Figure[], width: number, top: number, p: PanelSizes): number {
+/** How far a figure stands off the one before it in a line: the gap, or the room at its left. */
+const before = (figure: Figure, p: PanelSizes): number => Math.max(p.gap, figure.lead ?? 0);
+
+/** The figures in lines, a line broken before a figure that would pass the width less the sides. */
+function linesOf(figures: readonly Figure[], width: number, p: PanelSizes): Figure[][] {
   const room = width - 2 * p.side;
-  const before = (figure: Figure) => Math.max(p.gap, figure.lead ?? 0);
   const lines: Figure[][] = [];
   let used = 0;
   for (const figure of figures) {
     const line = lines.at(-1);
-    if (line === undefined || used + before(figure) + figure.width > room) {
+    if (line === undefined || used + before(figure, p) + figure.width > room) {
       lines.push([figure]);
       used = (figure.lead ?? 0) + figure.width;
     } else {
       line.push(figure);
-      used += before(figure) + figure.width;
+      used += before(figure, p) + figure.width;
     }
   }
+  return lines;
+}
+
+/**
+ * The figures in their lines from a top, each line centred in the width less the panel's sides,
+ * the figures of a line on one middle. A figure that keeps room at its left stands that far off the
+ * figure before it, where the gap is less, and off the panel's side where it leads its line, the
+ * line then as far right of the middle as the room asks. Gives where they end.
+ */
+function inLines(figures: readonly Figure[], width: number, top: number, p: PanelSizes): number {
+  const lines = linesOf(figures, width, p);
   let y = top;
   for (const line of lines) {
     const [first, ...rest] = line as [Figure, ...Figure[]];
-    const lineWidth = first.width + rest.reduce((sum, f) => sum + before(f) + f.width, 0);
+    const lineWidth = first.width + rest.reduce((sum, f) => sum + before(f, p) + f.width, 0);
     const height = Math.max(...line.map((f) => f.height));
     let x = Math.max((width - lineWidth) / 2, p.side + (first.lead ?? 0));
     for (const [i, figure] of line.entries()) {
-      if (i > 0) x += before(figure);
+      if (i > 0) x += before(figure, p);
       figure.place({ x, y: y + (height - figure.height) / 2 });
       x += figure.width;
     }
@@ -297,29 +320,50 @@ function inLines(figures: readonly Figure[], width: number, top: number, p: Pane
   return lines.length === 0 ? top : y - p.gap;
 }
 
+/** What the figures of a panel lay as they are placed. */
+type Laid = {
+  -readonly [part in
+    | "building"
+    | "wall"
+    | "beside"
+    | "views"
+    | "eye"
+    | "plan"
+    | "given"]: Layout[part];
+} & { readonly beside: BuildingFrame[]; readonly views: ViewFrame[] };
+
+/** One way to lay the figures: the sizes, the panel's room and whether the views stand abreast. */
+interface Way {
+  readonly s: Sizes;
+  readonly p: PanelSizes;
+  readonly abreast: boolean;
+}
+
+/** Whether a building is larger than two rows of three places with towers of four. */
+const isLarge = (rows: Rows): boolean =>
+  rows.length > 2 || (rows[0]?.length ?? 0) > 3 || Math.max(...rows.flat()) > 4;
+
 /**
- * The panel laid for the scene at a width, its words in the text language, with the row of options or
- * its things that a lesson's step hides, by their parts, left out: where the box goes whole the
- * panel ends above it.
+ * The ways to lay a scene's figures, the first that keeps them on one line taken, else the last.
+ * Beside a plan given the views stand abreast, two grids five squares high one under the other
+ * passing a tablet's sheet; on a phone a plan given and a large building take the compact sizes
+ * where the phone's break the line, but never a wall, whose places take the taps.
  */
-export function layout(
-  scene: Scene,
-  width: number,
-  lang: Language,
-  hidden: readonly string[] = [],
-): Layout {
-  const on = device(width);
-  const s = SIZES[on];
-  const p = PANEL[on];
-  const out = {
-    building: null as BuildingFrame | null,
-    wall: null as (BuildingFrame & { laid: LaidWall }) | null,
-    beside: [] as BuildingFrame[],
-    views: [] as ViewFrame[],
-    eye: null as EyeFrame | null,
-    plan: null as LaidPlan | null,
-    given: null as Layout["given"],
-  };
+function waysOf(scene: Scene, on: Device): [Way, ...Way[]] {
+  const usual = { s: SIZES[on], p: PANEL[on], abreast: false };
+  const { rows, planGiven, wall } = scene;
+  if (rows === null || wall !== null || !(planGiven || (on === "phone" && isLarge(rows)))) {
+    return [usual];
+  }
+  const first = { ...usual, abreast: planGiven };
+  if (on !== "phone") return [first, usual];
+  const looks = scene.look !== null && !scene.views.some((view) => "paint" in view);
+  const compact = looks ? { s: COMPACT_LOOK, p: LOOK_PANEL } : { s: COMPACT, p: COMPACT_PANEL };
+  return [first, { ...compact, abreast: planGiven }, usual];
+}
+
+/** The figures of a scene laid one way, in the order they stand; what they lay goes to `out`. */
+function figuresOf(scene: Scene, { s, p, abreast }: Way, lang: Language, out: Laid): Figure[] {
   const arrow =
     scene.words.arrow === undefined ? null : { sizes: s.arrow, word: scene.words.arrow };
   const figures: Figure[] = [];
@@ -366,8 +410,40 @@ export function layout(
       }),
     );
   }
-  const col = column(scene, s, p, lang, out);
+  const col = column(scene, s, p, lang, abreast, out);
   if (col !== null) figures.push(col);
+  return figures;
+}
+
+/**
+ * The panel laid for the scene at a width, its words in the text language, with the row of options or
+ * its things that a lesson's step hides, by their parts, left out: where the box goes whole the
+ * panel ends above it.
+ */
+export function layout(
+  scene: Scene,
+  width: number,
+  lang: Language,
+  hidden: readonly string[] = [],
+): Layout {
+  const on = device(width);
+  const out: Laid = {
+    building: null,
+    wall: null,
+    beside: [],
+    views: [],
+    eye: null,
+    plan: null,
+    given: null,
+  };
+  let [way, ...others] = waysOf(scene, on);
+  let figures = figuresOf(scene, way, lang, out);
+  for (const other of others) {
+    if (linesOf(figures, width, way.p).length <= 1) break;
+    way = other;
+    figures = figuresOf(scene, way, lang, out);
+  }
+  const { s, p } = way;
   let bottom = inLines(figures, width, p.top, p);
   let dice: number | null = null;
   if (scene.dice.length > 0) {

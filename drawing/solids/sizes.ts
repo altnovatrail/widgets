@@ -26,11 +26,15 @@ export interface Arrow {
 export interface Sizes {
   /** A cube's edge in a building. */
   readonly cube: number;
-  /** A square of a view's grid, and the type of a view's caption, its gap above it and its least width. */
+  /**
+   * A square of a view's grid, and the type of a view's caption, its gap above it, its least width,
+   * and the most a word of it widens that before it is broken.
+   */
   readonly square: number;
   readonly caption: number;
   readonly captionGap: number;
   readonly captionLeast: number;
+  readonly captionWord: number;
   /** How far a view's ground reaches past its grid, and its width. */
   readonly groundOver: number;
   readonly ground: number;
@@ -83,6 +87,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     caption: 12,
     captionGap: 4,
     captionLeast: 112,
+    captionWord: 112,
     groundOver: 4,
     ground: 2.5,
     arrow: { off: 5, length: 22, head: 7, width: 2.5, size: 12, below: 9 },
@@ -111,6 +116,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     caption: 15,
     captionGap: 6,
     captionLeast: 150,
+    captionWord: 150,
     groundOver: 6,
     ground: 3,
     arrow: { off: 8, length: 34, head: 10, width: 3, size: 15, below: 12 },
@@ -133,4 +139,36 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     countDisc: 11,
     countNumber: 17,
   },
+};
+
+/**
+ * A phone's sizes for a building larger than the lessons' two rows of three, or its plan given,
+ * whose figures the sizes above would break into lines: cubes of 22, squares of 24 — the least a
+ * tap takes —, the plan's squares of 30, a caption in more lines rather than wider, so that a plan
+ * of three places stands beside two grids of three columns on a panel 298 wide; the disc of a
+ * count as wide as half the smaller edge. The row of options keeps its cells.
+ */
+export const COMPACT: Sizes = {
+  ...SIZES.phone,
+  cube: 22,
+  square: 24,
+  captionLeast: 80,
+  arrow: { ...SIZES.phone.arrow, length: 18 },
+  planSquare: 30,
+  planNumber: 18,
+  countDisc: 5.5,
+  countNumber: 9,
+};
+
+/**
+ * The compact sizes of a scene that looks and paints none: its two views, which take no tap, at
+ * squares of 16, its captions and the arrow's word smaller, so that they and the cubes a showing brings out stand
+ * on the building's line in Russian too.
+ */
+export const COMPACT_LOOK: Sizes = {
+  ...COMPACT,
+  square: 16,
+  caption: 11,
+  outGap: 4,
+  arrow: { ...COMPACT.arrow, size: 11 },
 };
