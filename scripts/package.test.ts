@@ -245,11 +245,11 @@ describe("the form of a key", () => {
     }
   });
 
-  test("a part of the box, a place's number or untold, as the kind logic declares it", () => {
+  test("a part of the box, a place's number, a count of tellers or untold, as the kind logic declares it", () => {
     const schema = tree.json("kinds/logic/logic.schema.json") as { $defs: { key: unknown } };
-    for (const key of [["box-remy"], 3, "untold"])
+    for (const key of [["box-remy"], 3, 0, "untold"])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [0, 5, "unreachable", ["box-remy", "box-kit"], ["remy"]]) {
+    for (const key of [-1, 5, "unreachable", ["box-remy", "box-kit"], ["remy"]]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });
