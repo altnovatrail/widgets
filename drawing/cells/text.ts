@@ -91,6 +91,8 @@ const reasons: Record<Language, Record<string, string>> = {
     overlap: "Another figure lies there.",
     "all-laid": "Every figure is on the sheet already.",
     "one-laid": "One figure is on the board already: lift it to lay another.",
+    "most-laid": "No more figures go on the board: lift one to lay another.",
+    "off-board": "The piece does not fit on the board there.",
     laid: "That figure is on the sheet already.",
     "not-laid": "No figure lies on that cell.",
     "no-figures": "The figures are not on the sheet.",
@@ -141,6 +143,8 @@ const reasons: Record<Language, Record<string, string>> = {
     overlap: "Там уже лежит фигура.",
     "all-laid": "Все фигуры уже на листе.",
     "one-laid": "Одна фигура уже на доске: подними её, чтобы положить другую.",
+    "most-laid": "Больше фигур на доску нельзя: подними одну, чтобы положить другую.",
+    "off-board": "Там фигура не помещается на доске.",
     laid: "Эта фигура уже на листе.",
     "not-laid": "На этой клетке нет фигуры.",
     "no-figures": "Фигур нет на листе.",
@@ -485,7 +489,6 @@ const flat = {
     pieceHow: (turns: boolean) =>
       `${turns ? "tap it again to turn it, " : ""}tap a cell to lay it there.`,
     pieceFirst: "Tap a piece first.",
-    off: "The piece does not fit on the board there.",
     arrows: { up: "up", left: "left", right: "right", down: "down" },
     arrow: (n: number) => `arrow ${n}`,
     framed: (n: number, frame: number) => `arrow ${n} of frame ${frame}`,
@@ -613,7 +616,6 @@ const flat = {
     pieceHow: (turns: boolean) =>
       `${turns ? "коснитесь её ещё раз, чтобы повернуть, " : ""}коснитесь клетки, чтобы положить её туда.`,
     pieceFirst: "Сначала коснитесь фигуры.",
-    off: "Там фигура не помещается на доске.",
     arrows: { up: "вверх", left: "влево", right: "вправо", down: "вниз" },
     arrow: (n: number) => `стрелка ${n}`,
     framed: (n: number, frame: number) => `стрелка ${n} рамки ${frame}`,
@@ -728,7 +730,7 @@ export function flatTapSaid(
   if (tap.said === "piece") return `${label}: ${said.pieceHow(turns)}`;
   if (tap.said === "turned") return label;
   if (tap.said === "piece-first") return said.pieceFirst;
-  if (tap.said === "off") return said.off;
+  if (tap.said === "off") return refusal("off-board", lang);
   return tap.said === "first" ? said.first : "";
 }
 

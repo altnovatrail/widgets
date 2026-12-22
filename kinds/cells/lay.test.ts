@@ -260,6 +260,41 @@ describe("lay_on", () => {
     });
   });
 
+  test("lays the pieces over the hole alone where the scene says so", () => {
+    const scene = read({ ...floor, operations: { ...floor.operations, lay_on: { on: "hole" } } });
+    const start = cells.start(scene);
+    expect(bound(scene).holeOnly).toBe(true);
+    expect(play(scene, start, { piece: "a" })).toMatchObject({ laid_on: { piece: "a" } });
+    expect(play(scene, start, { piece: "a", on: "b" })).toBe("hole-only");
+    // A state from outside that lays one over another lays none.
+    expect(laidOn(bound(scene), { ...start, laid_on: { piece: "a", on: "b" } })).toBeUndefined();
+  });
+
+  test("refuses to lay over anything but a hole the scene has and its pieces reach", () => {
+    const path = "/operations/lay_on/on";
+    const options = [option("a", "A1 A2"), option("b", "A1 A2")];
+    const lay_on = { on: "hole" };
+    expect(errors({ ...floor, operations: { ...floor.operations, lay_on: { on: "a" } } })).toEqual([
+      { path, message: "hole, or left out" },
+    ]);
+    const tiled = { rows: 1, cols: 2, marks: { A1: yellow, A2: yellow } };
+    expect(errors({ sheet: tiled, operations: { lay_on }, options })).toEqual([
+      { path, message: "the sheet has no cell to fill" },
+    ]);
+    const mat = {
+      rows: 1,
+      cols: 2,
+      things: { a: { letter: "A" }, b: { letter: "B" } },
+      holds: { A1: "a", A2: "b" },
+    };
+    expect(errors({ sheet: mat, operations: { cut: {}, lay_on } })).toEqual([
+      {
+        path,
+        message: "the scene lays the parts of its sheet, one over another, never over a hole",
+      },
+    ]);
+  });
+
   test("refuses what names no piece, a move of another shape and a hole the board lacks", () => {
     const scene = read(fork);
     const start = cells.start(scene);

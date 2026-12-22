@@ -240,6 +240,61 @@ bundleInEngines("cells", (on) => {
   );
 
   test(
+    "lays grade 2's pair of six pieces by taps, every piece in two rows on a phone's panel and in one at the test host's width, a lay past the boat's cut corner and a third piece refused in words",
+    slow,
+    async () => {
+      const boat = named("pieces-2-key.json").scene;
+      const pair = [
+        ["A1", "A2", "B1", "B2", "C2"],
+        ["A3", "A4", "B3", "B4", "C3"],
+      ];
+      const rows = async () => {
+        const at = await parts();
+        const six = ["a", "b", "c", "d", "e", "f"].map((id) => at.get(`figure-${id}`) as Box);
+        for (const box of six) expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+        expect((at.get("A1") as Box).width).toBeGreaterThanOrEqual(24);
+        // The slots of a row overlap in height, those of two rows never.
+        const below = (a: Box, b: Box) => b.y >= a.y + a.height;
+        return 1 + Number(six.some((box) => below(six[0] as Box, box)));
+      };
+      await open(boat);
+      expect(await rows()).toBe(1);
+      const wide = await frameWidth(tab, `${PANEL}px`);
+      try {
+        await quiet(tab);
+        expect(await rows()).toBe(2);
+        // C as it is drawn, its first square on B1, would lie over the corner C1 cut off.
+        await tapOn("figure-c");
+        await tapOn("B1");
+        await onBar().toBe("The piece does not fit on the board there.");
+        await tab.keyboard.press("Escape");
+        for (const cells of pair) await layByTaps(tab, boat, cells);
+        expect((await laid(2)).polyomino).toEqual(pair);
+        // Two others that leave cells bare in their place: a third piece is refused.
+        for (const [i, part] of ["figure-c", "figure-f"].entries()) {
+          await tapOn(part);
+          await laid(3 + i);
+        }
+        for (const [i, cells] of [
+          ["A1", "B1"],
+          ["A2", "B2", "B3"],
+        ].entries()) {
+          await layByTaps(tab, boat, cells);
+          await laid(5 + i);
+        }
+        // F keeps the turn it lay in.
+        await tapOn("figure-f");
+        await tapOn("A3");
+        await onBar().toBe("No more figures go on the board: lift one to lay another.");
+        expect(await states()).toBe(6);
+      } finally {
+        await frameWidth(tab, wide);
+        await settled(tab);
+      }
+    },
+  );
+
+  test(
     "keeps a shape in its slot however many of it lie, each laid by taps and none with a letter",
     slow,
     async () => {

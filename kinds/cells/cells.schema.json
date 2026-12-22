@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.36/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.37/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -2552,8 +2552,14 @@
           "unevaluatedProperties": false
         },
         "lay_on": {
-          "description": "Lay a piece over another piece, or over the cells to fill, the board's hole, in the way that covers the most, turned and turned over only as its polyomino lets it: the move of a fork's option, which shows the squares left over and left bare and changes nothing else. The pieces are the figures of the set of the scene's operation polyomino, or, where it gives none, the figures of the scene's options, each of which gives the polyomino one shape; on a scene with no polyomino and no options, the parts of the sheet, each named by a thing that one cell holds, its letter — the cells joined to that cell across sides that no cut, wall or hole parts —, one laid over another, turned by quarters and never turned over; no parameters.",
+          "description": "Lay a piece over another piece, or over the cells to fill, the board's hole, in the way that covers the most, turned and turned over only as its polyomino lets it: the move of a fork's option, which shows the squares left over and left bare and changes nothing else. The pieces are the figures of the set of the scene's operation polyomino, or, where it gives none, the figures of the scene's options, each of which gives the polyomino one shape; on a scene with no polyomino and no options, the parts of the sheet, each named by a thing that one cell holds, its letter — the cells joined to that cell across sides that no cut, wall or hole parts —, one laid over another, turned by quarters and never turned over.",
           "type": "object",
+          "properties": {
+            "on": {
+              "description": "What the pieces are laid over: the hole alone, on a scene that gives pieces and has a hole, so that the panel keeps no room beside a piece for another laid over it. Left out, over the hole and over one another.",
+              "const": "hole"
+            }
+          },
           "unevaluatedProperties": false
         }
       },

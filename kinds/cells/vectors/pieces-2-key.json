@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson of pieces of grade 2, by spec's brief draft/lesson-2-pieces/: Nina's boat, a sheet of 3 by 4 seen flat, its cells C1 and C4 holes, so the boat is ten squares; the set of six pieces, each laid once, turned but never turned over, two at a time — A a corner of three, B six squares, a row of four with two under its left end, C five, a row of three with two under its left end, D four in a line, E two standing, F five, one on top at the right and a block of four under it. The key is C and F, the one pair that makes the boat: C turned a quarter fills the left half, F turned half round the right half. B and D make ten too, but B leaves four squares in steps, never a line. The first sequence lays C and F and meets the goal, a third piece refused; the second lays B along the top, D refused over it, the four squares B leaves, in steps, refused as no shape of the set, and lifts B.",
+  "description": "The key of the lesson of pieces of grade 2, by spec's brief draft/lesson-2-pieces/: Nina's boat, a sheet of 3 by 4 seen flat, its cells C1 and C4 holes, so the boat is ten squares; the set of six pieces, each laid once, turned but never turned over, two at a time — A a corner of three, B six squares, a row of four with two under its left end, C five, a row of three with two under its left end, D four in a line, E two standing, F five, one on top at the right and a block of four under it. The key is C and F, the one pair that makes the boat: C turned a quarter fills the left half, F turned half round the right half. B and D make ten too, but B leaves four squares in steps, never a line. The first sequence lays C and F and meets the goal, a third piece refused; the second lays B along the top, D refused over it, the four squares B leaves, in steps, refused as no shape of the set, and lifts B. The third is refused a lay past the boat's edge, over its cut corner C4, then lays F first, alone on the right half, and C after it, to the state the first reaches: the order of the lays leaves no trace.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -140,6 +140,46 @@
           "polyomino": []
         },
         "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "A4", "B3", "B4", "C4"]
+            }
+          }
+        },
+        "refused": "hole"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "A4", "B3", "B4", "C3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A3", "A4", "B3", "B4", "C3"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "B1", "B2", "C2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "B1", "B2", "C2"], ["A3", "A4", "B3", "B4", "C3"]]
+        },
+        "goal": true
       }
     ]
   ],

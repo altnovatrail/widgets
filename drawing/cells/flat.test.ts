@@ -12,6 +12,7 @@ import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
 import { flat, flatVectors, PANEL, read, stateAfter, within, written } from "./flat.fixture.ts";
 import { cellSide, FLAT_SIZES, flatLayout, flatParts, flatShown, RING, STEP } from "./flat.ts";
+import { leastSide, piecesOf } from "./flatPieces.ts";
 import { arrowLabel, flatThingName, flatWords, framedLabel, itemSaid } from "./text.ts";
 
 /** A bare sheet of a size seen flat. */
@@ -72,7 +73,6 @@ describe("a cell's side", () => {
     for (const [file, width, height] of [
       ["pieces-key", 4, 3],
       ["pieces-riddle", 3, 3],
-      ["pieces-garden-path-hole", 5, 3],
     ] as const) {
       const [phone, wide] = [flatLayout(flat(file), PANEL), flatLayout(flat(file), PAGE_WIDTH)];
       expect([phone.side, phone.sheet.width, phone.sheet.height]).toEqual([
@@ -446,8 +446,12 @@ describe("every scene vector seen flat", () => {
           expect(within(stamp.box, panel), `${file} at ${width}`).toBe(true);
           expect(stamp.figures.length).toBeGreaterThan(0);
         }
-        // A board of pieces has the smaller cells its brief measures, a target's 24 at the least.
-        expect(l.side, file).toBeGreaterThanOrEqual(l.pieces === null ? 40 : 24);
+        // A board of pieces has the smaller cells its brief measures, a target's 24 at the least,
+        // or 20 where only pieces two cells wide are tapped.
+        const pieces = piecesOf(scene);
+        expect(l.side, file).toBeGreaterThanOrEqual(
+          pieces === undefined ? 40 : leastSide(scene, pieces),
+        );
       }
     }
   });

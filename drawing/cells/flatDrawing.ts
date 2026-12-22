@@ -201,7 +201,7 @@ export class FlatDrawing
           ? { ok: false as const, reason: "trail-start" }
           : this.surface.play(next.move);
     const refused =
-      taken === undefined || taken.ok ? undefined : refusalOn(view.scene, taken.reason);
+      taken === undefined || taken.ok ? undefined : refusalOn(view.scene, taken.reason, next.move);
     const chosen =
       next.about ?? next.blank ?? (next.arrow === null ? undefined : arrowPart(next.arrow));
     const part = this.shown(view, l).find((p) => p.id === chosen);

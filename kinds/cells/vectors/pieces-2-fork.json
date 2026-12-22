@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson of pieces of grade 2: the boat and the set of pieces-2-key, two at a time, with lay_on beside the polyomino. Laying B over the boat lies it in the way that covers the most, A1 to A4, B1 and B2, and leaves B3, B4, C2 and C3 bare; laying D next replaces it, A1 to A4, the six squares under it bare. A lay over changes nothing a goal reads: the key is still C and F.",
+  "description": "The fork of the lesson of pieces of grade 2: the boat and the set of pieces-2-key, two at a time, with lay_on beside the polyomino, over the boat alone, so that the set keeps the slots it has in the key. Laying B over the boat lies it in the way that covers the most, A1 to A4, B1 and B2, and leaves B3, B4, C2 and C3 bare; laying D next replaces it, A1 to A4, the six squares under it bare. A lay over changes nothing a goal reads: the key is still C and F.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -38,7 +38,9 @@
         "flip": false,
         "pieces": 2
       },
-      "lay_on": {}
+      "lay_on": {
+        "on": "hole"
+      }
     },
     "goal": {
       "polyomino_fill": {}
@@ -84,6 +86,15 @@
           }
         },
         "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "b",
+            "on": "d"
+          }
+        },
+        "refused": "hole-only"
       },
       {
         "move": {

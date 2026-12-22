@@ -1,0 +1,37 @@
+{
+  "description": "A scene whose lay_on names what the pieces are laid over as anything but the hole is refused there.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 4
+    },
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "A2", "A3"]
+          }
+        ]
+      },
+      "lay_on": {
+        "on": "a"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/lay_on/on",
+        "message": "hole, or left out"
+      }
+    ]
+  }
+}
