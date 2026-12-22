@@ -8,6 +8,7 @@
 // scene vector the kind reads.
 import { describe, expect, test } from "vitest";
 import type { Scene } from "../../kinds/logic/kind.ts";
+import { boxPart } from "../../kinds/logic/scene.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
 import { CELL, LEAST_CELL, NAMED_ROW } from "../line/box.ts";
@@ -23,6 +24,7 @@ import {
   SLOT_CORNER,
   type Written,
 } from "./layout.ts";
+import { markBox } from "./showing.ts";
 import { jsonOf, named, overlap, PANEL, sceneOf, vectors, within } from "./vectors.fixture.ts";
 
 const boxOf = (scene: Scene, l: Layout, id: string): Box => {
@@ -220,7 +222,7 @@ describe("a table", () => {
     expect(name?.at.x).toBe(head.x + 3 + 24 + (name?.room as number) / 2);
     // The box's lines grow to a line's box of names: a picture of 32 with its name under it.
     expect(l.items.map((item) => item.box.height)).toEqual([NAMED_ROW, NAMED_ROW, NAMED_ROW]);
-    const inBox = l.stamps.filter((st) => st.box.width === 32 && st.box.y > 200);
+    const inBox = l.stamps.filter((st) => st.box.width === 28 && st.box.y > 200);
     expect(inBox).toHaveLength(2);
     const remy = writtenOf(l, "Remy")[1];
     const cell = boxOf(scene, l, "box-remy");
@@ -450,6 +452,37 @@ describe("cards of creatures", () => {
     expect(cards.map((item) => item.box.height)).toEqual([NAMED_ROW, NAMED_ROW, NAMED_ROW]);
     expect(writtenOf(l, "Tup")).toHaveLength(2);
     expect(panelParts(scene, l, "en").find((p) => p.id === "box-tup")?.label).toBe("Options: Tup");
+  });
+
+  test("keep their names in the row of options clear of the ring of the one chosen, on every scene vector", {
+    timeout: 60_000,
+  }, () => {
+    let seen = 0;
+    for (const { file, scene } of vectors) {
+      for (const width of [PANEL, 390, PAGE_WIDTH]) {
+        const l = layout(scene, width);
+        for (const { id, box } of l.items) {
+          const pictured = l.stamps.some((stamp) => within(stamp.box, box));
+          const name = l.written.find(
+            (w) => w.look === "name" && within({ ...w.at, width: 0, height: 0 }, box),
+          );
+          if (!pictured || name === undefined) continue;
+          seen += 1;
+          const ring = markBox(boxPart(id), box, "chosen");
+          const { at, room, size } = name;
+          const written = { x: at.x - room / 2, y: at.y - size / 2, width: room, height: size };
+          // Within the ring's stroke of 3.
+          const inner = {
+            x: ring.x + 1.5,
+            y: ring.y + 1.5,
+            width: ring.width - 3,
+            height: ring.height - 3,
+          };
+          expect(within(written, inner), `${file} at ${width}: ${name.text}`).toBe(true);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(20);
   });
 
   test("write under a picture the words of the signs it does not show", () => {

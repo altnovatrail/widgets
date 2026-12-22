@@ -8,9 +8,9 @@
           "id": "lea",
           "label": "Lea",
           "picture": "girl",
-          "text": "Someone to the right of me has the drum.",
+          "text": "I do not have the drum.",
           "says": {
-            "prize": "right"
+            "prize": "not-here"
           }
         },
         {
@@ -56,7 +56,7 @@
     "words": {
       "none": "None of them"
     },
-    "box": ["lea", "olu", "ren", "nia", "none"],
+    "box": ["lea", "nia", "olu", "ren", "none"],
     "goal": {
       "where": "prize"
     }

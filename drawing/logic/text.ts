@@ -62,7 +62,7 @@ const words = {
     fits: "Всё сходится.",
     ruleBroken: "Правило нарушено.",
     notFit: "Не сходится",
-    sign: "табличка",
+    sign: "надпись",
     step: "Шаг",
     place: "Место",
     row: "Строка",
@@ -155,7 +155,7 @@ function tellerWords(truth: Truth | null, id: string): string | undefined {
 type Tellers = Pick<Truth, "look" | "tellers">;
 
 /** Whose the sentence is: a person's by the name, another's by its sign, "sign 3", since a label may be a number. */
-function speaker(truth: Tellers, id: string, lang: Language): string {
+export function speaker(truth: Tellers, id: string, lang: Language): string {
   const label = truth.tellers.find((t) => t.id === id)?.label ?? id;
   return truth.look === "people" ? label : `${words[lang].sign} ${label}`;
 }

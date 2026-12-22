@@ -35,7 +35,6 @@ import {
   CELL,
   cellCentre,
   nameCentre,
-  nameRoom,
   shownBox,
   thingCentre,
   untoldLines,
@@ -65,6 +64,7 @@ import {
   rowLabel,
   said,
   slotLabel,
+  speaker,
   thingWords,
 } from "./text.js";
 
@@ -145,6 +145,12 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
 export const SLOT_EDGE = 4;
 export const SLOT_INSET = 2;
 export const WORDS_EDGE = 3;
+/**
+ * On the row of options, a picture with a name under it: how much less than a line's its side is,
+ * how much higher the name stands, and the name's room at each side of its cell, so that the ring
+ * of the one chosen, 3 within the cell, keeps clear of the name.
+ */
+const NAMED = { less: 4, lift: 3, edge: 5 } as const;
 /** The corners of a slot. */
 export const SLOT_CORNER = 6;
 /** The room between a place's picture and its number, and between the number and the slot. */
@@ -697,13 +703,16 @@ function layBox(
       return;
     }
     if (item.pictured !== undefined) {
-      sheet.stamps.push(stamp(item.pictured, squareAt(thingCentre(box, i), box.size)));
+      const side = item.name === undefined ? box.size : box.size - NAMED.less;
+      sheet.stamps.push(stamp(item.pictured, squareAt(thingCentre(box, i), side)));
     }
     if (item.name === undefined) return;
-    const room = item.pictured === undefined ? cell.width - 2 * WORDS_EDGE : nameRoom(box, i);
+    const pictured = item.pictured !== undefined;
+    const room = cell.width - 2 * (pictured ? NAMED.edge : WORDS_EDGE);
+    const under = nameCentre(box, i);
     sheet.written.push({
       look: "name",
-      at: item.pictured === undefined ? cellCentre(cell) : nameCentre(box, i),
+      at: pictured ? { x: under.x, y: under.y - NAMED.lift } : cellCentre(cell),
       size: nameSize(item.name, room, type),
       text: item.name,
       room,
@@ -818,23 +827,24 @@ function tellersParts(truth: Truth, l: Layout, lang: Language): PanelPart[] {
   const cases = new Map(casesOf(truth).map((c) => [c.id, caseWords(truth, c, lang)]));
   const label = (id: string) => labels.get(id) as string;
   const tried = (id: string) => cases.get(id) as string;
+  const by = (id: string) => speaker(truth, id, lang);
   const { names = [], rows = [], columns = [], cells = [] } = l.table ?? {};
   return [
     { id: RULE_PART, label: truth.rule.text, box: rule },
     ...truth.tellers.flatMap(({ id, text }, i) => [
       { id: tellerPart(id), label: label(id), box: (tellers[i] as LaidMember).box },
-      { id: saysPart(id), label: `${label(id)}: ${text}`, box: (says[i] as LaidMember).box },
+      { id: saysPart(id), label: `${by(id)}: ${text}`, box: (says[i] as LaidMember).box },
     ]),
     ...names.map((m) => ({ id: headPart(m.id), label: tried(m.id), box: m.box })),
     ...rows.map((m) => ({ id: rowId(m.id), label: rowLabel(tried(m.id), lang), box: m.box })),
     ...columns.map((m) => ({
       id: columnId(m.id),
-      label: columnLabel(label(m.id), lang),
+      label: columnLabel(by(m.id), lang),
       box: m.box,
     })),
     ...cells.map((c) => ({
       id: cellId(c.name, c.thing),
-      label: cellLabel(tried(c.name), label(c.thing)),
+      label: cellLabel(tried(c.name), by(c.thing)),
       box: c.box,
     })),
   ];

@@ -52,7 +52,7 @@
     "words": {
       "none": "None of them"
     },
-    "box": ["fay", "none", "ken", "set-k-f", "set-k-r"],
+    "box": ["fay", "ken", "set-k-f", "set-k-r", "none"],
     "goal": {
       "which": "liars"
     }
