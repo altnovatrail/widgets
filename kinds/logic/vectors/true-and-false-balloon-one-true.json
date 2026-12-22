@@ -1,0 +1,142 @@
+{
+  "description": "The task true-and-false-balloon-one-tells-truth: 4 people, exactly one of them tells the truth; the goal asks where the balloon is. A choice of abi meets nothing, of ezi the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "abi",
+          "label": "Abi",
+          "picture": "girl",
+          "text": "Dev has the balloon.",
+          "says": {
+            "prize": "in",
+            "at": "dev"
+          }
+        },
+        {
+          "id": "dev",
+          "label": "Dev",
+          "picture": "boy",
+          "text": "Ezi does not have the balloon.",
+          "says": {
+            "prize": "not-in",
+            "at": "ezi"
+          }
+        },
+        {
+          "id": "ezi",
+          "label": "Ezi",
+          "picture": "girl",
+          "text": "Ugo has the balloon.",
+          "says": {
+            "prize": "in",
+            "at": "ugo"
+          }
+        },
+        {
+          "id": "ugo",
+          "label": "Ugo",
+          "picture": "boy",
+          "text": "Dev does not have the balloon.",
+          "says": {
+            "prize": "not-in",
+            "at": "dev"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "balloon"
+      },
+      "rule": {
+        "is": "one-true",
+        "text": "One of them has the balloon. Exactly one of them tells the truth."
+      }
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["ezi", "abi", "dev", "ugo", "none"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "abi"
+        },
+        "state": {
+          "chosen": "abi"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ezi"
+        },
+        "state": {
+          "chosen": "ezi"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ezi"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-abi",
+          "truths": {
+            "abi": false,
+            "dev": true,
+            "ezi": false,
+            "ugo": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-dev",
+          "truths": {
+            "abi": true,
+            "dev": true,
+            "ezi": false,
+            "ugo": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-ezi",
+          "truths": {
+            "abi": false,
+            "dev": false,
+            "ezi": false,
+            "ugo": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-ugo",
+          "truths": {
+            "abi": false,
+            "dev": true,
+            "ezi": true,
+            "ugo": true
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

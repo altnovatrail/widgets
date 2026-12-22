@@ -43,7 +43,9 @@ export const untoldKeySchema: Json = {
  * - `sum`, the variables' values add up to the total: the two squares of a frame;
  * - `linear`, the values, each times its factor, add up to the total, or with `less` to less
  *   than it: the things on two pans of a balance, a pan's things times one and the other's times
- *   minus one, level or tipped.
+ *   minus one, level or tipped;
+ * - `together`, the variables take, in their order, the values of one of the rows: a sign on a box
+ *   that is true exactly where what it says of the prize holds.
  */
 export type Constraint =
   | { readonly kind: "in" | "out"; readonly variable: number; readonly values: readonly number[] }
@@ -74,6 +76,12 @@ export type Constraint =
       readonly terms: readonly Term[];
       readonly relation: "equal" | "less";
       readonly total: number;
+    }
+  | {
+      readonly kind: "together";
+      readonly variables: readonly number[];
+      /** Each row a value for each variable, in the order of the variables. */
+      readonly rows: readonly (readonly number[])[];
     };
 
 /**
@@ -124,7 +132,7 @@ export type Solved =
 // A constraint as the search checks it: whether the values of the variables up to the one just
 // given, by index, can still meet it, the variables after it free within their domains.
 interface Check {
-  // What the check reads: the count of the constraint's variables.
+  // What the check reads: the count of the constraint's variables, or of its rows.
   readonly work: number;
   holds(values: readonly number[], at: number): boolean;
 }
@@ -133,11 +141,11 @@ interface Check {
  * Every solution of the problem in the order of the search — the variables given values in their
  * order, each variable's values in ascending order —, or the first two where all is false, which
  * tells one solution from many; undecided where the work passes workLimit. The work counts each
- * value tried as one, and each constraint checked as the count of its variables, what its check
- * reads; it is added in full before the value is checked, whichever check refuses it, so the
- * search stops at the same value on every run. Throws where the problem is no problem — a
- * variable out of range, a domain not ascending, a value no safe integer —: a fault of the kind,
- * not of its scene.
+ * value tried as one, and each constraint checked as the count of its variables — of its rows for
+ * `together` —, what its check reads; it is added in full before the value is checked, whichever
+ * check refuses it, so the search stops at the same value on every run. Throws where the problem
+ * is no problem — a variable out of range, a domain not ascending, a value no safe integer —: a
+ * fault of the kind, not of its scene.
  */
 export function solve(problem: Problem, workLimit: number, all = false): Solved {
   if (!(workLimit >= 0)) {
@@ -362,6 +370,36 @@ function watched(problem: Problem): (readonly Check[])[] {
               }
               return relation === "equal" ? low <= total && total <= high : low < total;
             },
+          });
+        }
+        break;
+      }
+      case "together": {
+        const { variables, rows } = constraint;
+        const members = ordered(variables.map(variable));
+        if (members.length === 0) {
+          throw new RangeError("a constraint together has variables");
+        }
+        if (
+          !rows.every(
+            (row) =>
+              row.length === variables.length && row.every((value) => Number.isSafeInteger(value)),
+          )
+        ) {
+          throw new RangeError("a row of together has a safe integer for each of its variables");
+        }
+        for (const at of members) {
+          // The members after the one given are free within their domains.
+          watch[at]?.push({
+            work: rows.length,
+            holds: (values) =>
+              rows.some((row) =>
+                variables.every((member, place) =>
+                  member <= at
+                    ? values[member] === row[place]
+                    : domains[member]?.includes(row[place] as number),
+                ),
+              ),
           });
         }
         break;
@@ -865,6 +903,15 @@ function holds(
         ? reachesLinear(others, rest, domains, budget)
         : lowest(others, domains, budget) < rest;
     }
+    case "together":
+      return constraint.rows.some((row) => {
+        budget.count();
+        return constraint.variables.every((member, place) =>
+          member === variable
+            ? row[place] === value
+            : domains[member]?.includes(row[place] as number),
+        );
+      });
   }
 }
 
@@ -1003,6 +1050,7 @@ function members(constraint: Constraint): readonly number[] {
     case "distinct":
     case "pool":
     case "sum":
+    case "together":
       return constraint.variables;
     case "linear":
       return constraint.terms.map((term) => term.variable);

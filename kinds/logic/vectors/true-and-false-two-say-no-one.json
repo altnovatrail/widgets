@@ -1,0 +1,114 @@
+{
+  "description": "The task true-and-false-two-say-no-one-is-truthful: 3 people, each of them always tells the truth or always lies; the goal asks which are liars. A choice of jun meets nothing, of set-e-l the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "eli",
+          "label": "Eli",
+          "text": "None of us is a knight.",
+          "says": {
+            "knights": 0
+          }
+        },
+        {
+          "id": "liv",
+          "label": "Liv",
+          "text": "None of us is a knight.",
+          "says": {
+            "knights": 0
+          }
+        },
+        {
+          "id": "jun",
+          "label": "Jun",
+          "text": "Liv is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "liv"
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of them always tells the truth or always lies."
+      },
+      "sets": [
+        {
+          "id": "set-e-l",
+          "of": ["eli", "liv"],
+          "words": "Eli and Liv"
+        },
+        {
+          "id": "set-e-l-j",
+          "of": ["eli", "liv", "jun"],
+          "words": "Eli, Liv and Jun"
+        }
+      ]
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["set-e-l", "jun", "set-e-l-j", "none", "eli"],
+    "goal": {
+      "which": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "jun"
+        },
+        "state": {
+          "chosen": "jun"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "set-e-l"
+        },
+        "state": {
+          "chosen": "set-e-l"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-set-e-l"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-eli",
+          "truths": {
+            "eli": true,
+            "liv": false,
+            "jun": true
+          },
+          "breaks": "says:eli"
+        },
+        {
+          "case": "false-eli",
+          "truths": {
+            "eli": false,
+            "liv": false,
+            "jun": true
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

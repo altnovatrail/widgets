@@ -21,7 +21,7 @@ import { SAMPLE } from "./sample.ts";
 type Move =
   | { choose: string }
   | { fill: { at: string; thing: string } }
-  | { suppose: { pairs: Record<string, string> } };
+  | { suppose: { pairs: Record<string, string> } | { case: string } };
 export type Vector = Played<unknown, Move>;
 
 /** The scene vectors of logic with a start, which the panel plays, by their files' names. */

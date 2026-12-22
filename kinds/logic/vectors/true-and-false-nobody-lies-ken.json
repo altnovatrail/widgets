@@ -1,0 +1,115 @@
+{
+  "description": "The task true-and-false-nobody-lies-says-ken: 3 people, each of them always tells the truth or always lies; the goal asks which are liars. A choice of fay meets nothing, of set-k-r the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ken",
+          "label": "Ken",
+          "text": "None of us is a liar.",
+          "says": {
+            "liars": 0
+          }
+        },
+        {
+          "id": "fay",
+          "label": "Fay",
+          "text": "Ken is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "ken"
+          }
+        },
+        {
+          "id": "rae",
+          "label": "Rae",
+          "text": "Ken is a knight.",
+          "says": {
+            "is": "knight",
+            "of": "ken"
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of them always tells the truth or always lies."
+      },
+      "sets": [
+        {
+          "id": "set-k-f",
+          "of": ["ken", "fay"],
+          "words": "Ken and Fay"
+        },
+        {
+          "id": "set-k-r",
+          "of": ["ken", "rae"],
+          "words": "Ken and Rae"
+        }
+      ]
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["fay", "none", "ken", "set-k-f", "set-k-r"],
+    "goal": {
+      "which": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "fay"
+        },
+        "state": {
+          "chosen": "fay"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "set-k-r"
+        },
+        "state": {
+          "chosen": "set-k-r"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-set-k-r"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-ken",
+          "truths": {
+            "ken": true,
+            "fay": true,
+            "rae": true
+          },
+          "breaks": "says:fay"
+        },
+        {
+          "case": "false-ken",
+          "truths": {
+            "ken": false,
+            "fay": true,
+            "rae": false
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

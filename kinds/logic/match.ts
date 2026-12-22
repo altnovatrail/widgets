@@ -69,7 +69,7 @@ export function answerOf(scene: Scene, errors: SceneError[]): Answer | undefined
   const { question } = scene;
   if (question === null) return undefined;
   const match = matchOf(scene);
-  const { holder, name } = askedOf(question);
+  const { holder, name } = askedOf(question as Question);
   const asked =
     holder !== undefined
       ? { holder: scene.what.findIndex((t) => t.id === holder) }

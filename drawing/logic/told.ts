@@ -5,7 +5,8 @@
 // the witness laid faded and each pair of the second ringed where it differs. A step of the
 // derivation the key's witness holds: in the table a cross where the name loses a thing and a tick
 // where one is left to it, a try's own steps faded; on a row with no table, the name crossed under
-// each place it loses and laid under the one left to it; and the line that says why. A showing is
+// each place it loses and laid under the one left to it; and the line that says why. On tellers a
+// step is a case of the table and the answer all of them, laid by tellersShown.ts. A showing is
 // the scene's, so it shows past the kind's limits; it covers what the learner put in a slot, so
 // the panel lets it go once it lays another version.
 import type { Step } from "../../cores/constraints.js";
@@ -22,7 +23,8 @@ import type { Mark } from "../solver.js";
 import { inSlot, type LaidSlot, type Layout, type Written } from "./layout.js";
 import { cross, tick } from "./picture.js";
 import { type Held, pairParts, type StateLaid, slotHolds } from "./showing.js";
-import { type Language, type StepSaid, stepSaid } from "./text.js";
+import { caseShown, type TruthShown, truthLaid, truthShown } from "./tellersShown.js";
+import { caseStepSaid, type Language, type StepSaid, stepSaid } from "./text.js";
 
 /**
  * A pair a showing marks, a name with a member of what: ticked where the name has it, crossed
@@ -44,6 +46,8 @@ export interface Showing {
   readonly box: readonly string[];
   readonly rings: readonly Pair[];
   readonly step?: StepSaid;
+  /** On a scene of tellers, the cases shown, in place of pairs. */
+  readonly truth?: TruthShown;
 }
 
 /** A panel that lays the solver's showings. */
@@ -60,9 +64,14 @@ const idsOf = (members: readonly { readonly id: string }[]): readonly string[] =
  * clues decide it, which may be less than the whole — each name with one member left ticked there,
  * and crossed on every member it has lost. Untold: the option framed, the first match of the two
  * that answer apart ticked faded, and each pair of the second ringed where the two differ.
- * Refused where the scene has no goal.
+ * On tellers, every case tried, with the option that answers framed. Refused where the scene has no
+ * goal.
  */
 export function answerShown(scene: Scene): Showing | "no-goal" {
+  if (scene.truth !== null && scene.truthAnswer !== null) {
+    const box = ["told" in scene.truthAnswer ? scene.truthAnswer.told : UNTOLD];
+    return { pairs: [], box, rings: [], truth: truthShown(scene.truth) };
+  }
   const { answer } = scene;
   if (answer === null) return "no-goal";
   const names = idsOf(scene.who);
@@ -102,7 +111,8 @@ const marksSteps = (scene: Scene): boolean =>
  * crossed on each member it lost and ticked on the one left to it; and why — the clues by their
  * places in the statement's order, never their words, or a try and the name it leaves with
  * nothing. A try is one step, as the witness has it: the pair tried crossed, and its own steps
- * marked faded, a cross over a tick where a later step of the try takes it back. Refused where
+ * marked faded, a cross over a tick where a later step of the try takes it back. On tellers a step
+ * is a case of the table, by its row, whatever the answer. Refused where
  * the scene has no goal; where the answer has no derivation — untold, whose witness is two
  * matches —; where the panel lays nothing to mark a step in; and where no step is numbered n.
  */
@@ -110,6 +120,10 @@ export function stepShown(
   scene: Scene,
   n: number,
 ): Showing | "no-goal" | "no-steps" | "nothing-to-mark" | "no-step" {
+  if (scene.truth !== null && scene.truthAnswer !== null) {
+    const truth = caseShown(scene.truth, n);
+    return truth === undefined ? "no-step" : { pairs: [], box: [], rings: [], truth };
+  }
   const { answer } = scene;
   if (answer === null) return "no-goal";
   if (!("told" in answer) || answer.steps.length === 0) return "no-steps";
@@ -190,6 +204,19 @@ export function toldLaid(
   lang: Language,
 ): ToldLaid {
   if (showing === undefined) return NOTHING;
+  if (scene.truth !== null && showing.truth !== undefined) {
+    const { cases, n } = showing.truth;
+    const laid = truthLaid(scene.truth, l, showing.truth, "shown");
+    const framed = showing.box.map((id) => ({ id: boxPart(id), kind: "answer" }));
+    const [tried] = cases;
+    return {
+      ...NOTHING,
+      ...laid,
+      marks: [...framed, ...laid.marks],
+      line:
+        n === undefined || tried === undefined ? null : caseStepSaid(scene.truth, n, tried, lang),
+    };
+  }
   const figures: Drawn[] = [];
   const stamps: Stamp[] = [];
   const written: Written[] = [];

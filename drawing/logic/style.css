@@ -1,4 +1,4 @@
-/* The panel of logic: the row of places with their numbers, the table with its outline, its
+/* The panel of logic: the row of places with their numbers, or the tellers with their sentences, the table with its outline, its
    hairlines and the ground of its heads, the slots, a slot a tap fills dashed, the names and the
    words of the scene, the hairlines of the row of options; a pair the scene gives in the ink,
    one a fill made in the ink too, a supposition's and what follows from it faded; the bar's line;
@@ -121,6 +121,32 @@ body {
 .slot.place {
   stroke-dasharray: 4 3;
 }
+/* The tellers: the rule in a band of the heads' ground, a sentence on its board, and the round
+   ground of the sign that a sentence is true or false. Lines of a sentence one under another begin
+   at one edge. */
+.rule {
+  fill: var(--heads);
+}
+.rule-words {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.board {
+  fill: var(--sheet);
+  stroke: var(--frame);
+  stroke-width: 1px;
+}
+.says {
+  fill: var(--ink);
+}
+.start {
+  text-anchor: start;
+}
+.badge {
+  fill: var(--sheet);
+  stroke: var(--frame);
+  stroke-width: 1px;
+}
 .number {
   fill: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -159,6 +185,10 @@ body {
   stroke-width: 2.5px;
   stroke-linecap: round;
 }
+.cross.supposed,
+.cross.head {
+  stroke: var(--ink);
+}
 .tick.shown {
   stroke: var(--green);
 }
@@ -176,6 +206,10 @@ body {
 }
 text.bar-said {
   fill: var(--red);
+  font-weight: 600;
+}
+.bar-held {
+  fill: var(--ink);
   font-weight: 600;
 }
 .hair {

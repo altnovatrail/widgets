@@ -1,0 +1,80 @@
+{
+  "description": "A scene of tellers that names what it lacks: a teller of no such ID in a sentence, a set of one teller twice, a case to try beside a prize.",
+  "scene": {
+    "truth": {
+      "look": "chests",
+      "tellers": [
+        {
+          "id": "a",
+          "label": "A",
+          "text": "The medal is here.",
+          "says": {
+            "prize": "here"
+          }
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "text": "The medal is not here.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "text": "The medal is in chest D.",
+          "says": {
+            "prize": "in",
+            "at": "d"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "medal"
+      },
+      "rule": {
+        "is": "one-true",
+        "text": "One chest hides the medal. Exactly one sign is true."
+      },
+      "try": "a",
+      "sets": [
+        {
+          "id": "twice",
+          "of": ["a", "a"],
+          "words": "A and A"
+        }
+      ]
+    },
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["a", "b", "c", "untold"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/truth/tellers/2/says/at",
+        "message": "the ID of a teller"
+      },
+      {
+        "path": "/truth/sets/0/of",
+        "message": "the IDs of tellers, each once"
+      },
+      {
+        "path": "/truth/try",
+        "message": "a teller to try only among knights and liars with no prize"
+      }
+    ]
+  }
+}

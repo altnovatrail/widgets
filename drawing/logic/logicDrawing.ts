@@ -3,7 +3,8 @@
 // lays over them — a member a fill put in a slot, a supposition's pairs and what follows from them
 // faded, the bar's line —; the parts a supposition breaks, the item chosen and the slot chosen,
 // marked over the panel; the learner's taps and keys as moves, and what a tap that plays nothing
-// says, on a line under the panel; the marks of a lesson's step, the
+// says, on a line under the panel; the tellers, their sentences and the table of their cases, with
+// the signs a case gives them; the marks of a lesson's step, the
 // tutor's highlights and the keys' cursor; and the solver's showings — a step of the derivation
 // with its line under the panel, and the answer. What lies where and what a touch means is worked
 // out in layout.ts, picture.ts, gesture.ts, showing.ts and told.ts; the document, its touch, keys
@@ -93,14 +94,21 @@ export class LogicDrawing
 
   // Words of the scene's own, or the bar's line, centred on their point and kept to their room.
   #written(w: Written): SVGElement {
+    if (w.start === true) {
+      const left = words(`${w.look} start`, w.at.x - w.room / 2, w.at.y, w.size, w.text);
+      return this.roomed(left, w.room);
+    }
     return this.roomed(words(w.look, w.at.x, w.at.y, w.size, w.text), w.room);
   }
 
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
     const w = said(this.lang);
     const scene = view.scene;
-    const held = heldOf(scene, view.state);
-    const told = toldLaid(scene, held, l, this.showing(view), this.lang);
+    const showing = this.showing(view);
+    const state = heldOf(scene, view.state);
+    // The solver's cases stand in place of the case supposed: a sentence has one sign.
+    const held = showing?.truth === undefined ? state : { ...state, tried: null };
+    const told = toldLaid(scene, held, l, showing, this.lang);
     const over = stateLaid(scene, held, l, this.lang, told.covered);
     const marks = [
       ...told.marks,
@@ -109,7 +117,7 @@ export class LogicDrawing
     this.#line.textContent = told.line ?? "";
     this.#line.hidden = told.line === null;
     return {
-      label: w.panel,
+      label: scene.truth === null ? w.panel : w.tellers,
       keys: targets(scene, l).some((t) => "slot" in t) ? w.fillKeys : w.keys,
       figures: [
         ...l.figures.map((drawn) => this.figure(drawn)),

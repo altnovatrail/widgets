@@ -1,0 +1,141 @@
+{
+  "description": "The task true-and-false-drum-one-is-lying: 4 people, exactly one of them is lying; the goal asks where the drum is. A choice of nia meets nothing, of ren the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "lea",
+          "label": "Lea",
+          "picture": "girl",
+          "text": "Someone to the right of me has the drum.",
+          "says": {
+            "prize": "right"
+          }
+        },
+        {
+          "id": "olu",
+          "label": "Olu",
+          "picture": "boy",
+          "text": "Lea has the drum.",
+          "says": {
+            "prize": "in",
+            "at": "lea"
+          }
+        },
+        {
+          "id": "ren",
+          "label": "Ren",
+          "picture": "boy",
+          "text": "Lea does not have the drum.",
+          "says": {
+            "prize": "not-in",
+            "at": "lea"
+          }
+        },
+        {
+          "id": "nia",
+          "label": "Nia",
+          "picture": "girl",
+          "text": "Ren has the drum.",
+          "says": {
+            "prize": "in",
+            "at": "ren"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "drum"
+      },
+      "rule": {
+        "is": "one-false",
+        "text": "One of them has the drum. Exactly one of them is lying."
+      }
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["lea", "olu", "ren", "nia", "none"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "nia"
+        },
+        "state": {
+          "chosen": "nia"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ren"
+        },
+        "state": {
+          "chosen": "ren"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ren"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-lea",
+          "truths": {
+            "lea": false,
+            "olu": true,
+            "ren": false,
+            "nia": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-olu",
+          "truths": {
+            "lea": true,
+            "olu": false,
+            "ren": true,
+            "nia": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-ren",
+          "truths": {
+            "lea": true,
+            "olu": false,
+            "ren": true,
+            "nia": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-nia",
+          "truths": {
+            "lea": true,
+            "olu": false,
+            "ren": true,
+            "nia": false
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

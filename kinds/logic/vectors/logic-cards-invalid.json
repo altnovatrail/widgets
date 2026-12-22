@@ -40,7 +40,7 @@
     "errors": [
       {
         "path": "/clues/0",
-        "message": "a clue of one form on a table: \"has\" or \"not\" a thing"
+        "message": "a clue of one form on a table: \"has\" or \"not\" a thing, or \"one-of\" several"
       }
     ]
   }

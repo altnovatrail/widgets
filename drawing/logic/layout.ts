@@ -4,7 +4,8 @@
 // its left side in words, the things along its top as pictures, its cells empty for the pen; the
 // line of pairs where the scene plays fill, a slot under what it stands for — a column of the
 // table, else its member's own tag —; the room of the bar's line where a supposition may leave a
-// name with nothing; and, past a hairline, the row of options, laid as line's box is: an item a lesson's step
+// name with nothing; or, in place of the row, the table and the pairs, the tellers of a scene and
+// the table of their cases, laid by tellers.ts; and, past a hairline, the row of options, laid as line's box is: an item a lesson's step
 // hides leaves its cell empty, and the box hidden whole, or its lines hidden whole at the bottom,
 // take no room, as nothing lies under the box. A pair the scene gives
 // is laid: the member in its slot, a tick in its cell. The state changes nothing here, so no tap
@@ -12,8 +13,17 @@
 // here names the DOM.
 
 import { cellId, columnId, rowId } from "../../kinds/cards/parts.js";
-import { BOX_PART, boxHidden, headPart, slotPart } from "../../kinds/logic/parts.js";
+import {
+  BOX_PART,
+  boxHidden,
+  headPart,
+  RULE_PART,
+  saysPart,
+  slotPart,
+  tellerPart,
+} from "../../kinds/logic/parts.js";
 import { boxPart, type Group, type Scene, type Thing } from "../../kinds/logic/scene.js";
+import { casesOf, type Truth } from "../../kinds/logic/truth.js";
 import { CARD_MARGIN, cardBox, type Device, device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box, Point } from "../frame.js";
@@ -33,8 +43,17 @@ import {
 } from "../line/box.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
 import { LEAST_NAME, NAME, nameSize, UNTOLD, untoldCell, wordsWidth } from "../line/words.js";
-import { cardPictured, namePictured, type Pictured, thingPictured, tick } from "./picture.js";
 import {
+  cardPictured,
+  namePictured,
+  type Pictured,
+  tellerPictured,
+  thingPictured,
+  tick,
+} from "./picture.js";
+import { type LaidTellers, layTellers } from "./tellers.js";
+import {
+  caseWords,
   cellLabel,
   columnLabel,
   creatureWords,
@@ -137,6 +156,8 @@ export interface Written {
   readonly size: number;
   readonly text: string;
   readonly room: number;
+  /** Written from the left of its room, as the lines of a sentence one under another are. */
+  readonly start?: boolean;
 }
 
 /** A place of the row: its picture, its number and its slot. */
@@ -188,7 +209,10 @@ export interface Layout {
   readonly width: number;
   readonly height: number;
   readonly places: readonly LaidPlace[];
+  /** The table of names and things, or of the tellers' cases. */
   readonly table: LaidTable | null;
+  /** The tellers, their sentences and their rule, on a scene of tellers. */
+  readonly tellers: LaidTellers | null;
   /** The slots under the places of a row, or of the line of pairs. */
   readonly slots: readonly LaidSlot[];
   /** Whether a tap fills a slot, so that each is a part: where the scene plays fill. */
@@ -590,15 +614,24 @@ function layPairs(
 /** An item of the row of options as it is laid: the words of an option, or a picture, a name, or both. */
 interface Item {
   readonly id: string;
-  readonly option?: string;
-  readonly pictured?: Pictured;
-  readonly name?: string;
+  readonly option?: string | undefined;
+  readonly pictured?: Pictured | undefined;
+  readonly name?: string | undefined;
+}
+
+/** A teller among the options, by its label, a child's picture over it; or a set of them, in its words. */
+function tellerItem(truth: Truth, id: string): Item {
+  const teller = truth.tellers.find((t) => t.id === id);
+  if (teller === undefined) return { id, option: truth.sets.find((set) => set.id === id)?.words };
+  const pictured = teller.picture === undefined ? undefined : tellerPictured(truth.look, teller);
+  return { id, pictured, name: teller.label };
 }
 
 function itemOf(scene: Scene, id: string): Item {
   const option = [...scene.words].find(([word]) => word === id)?.[1];
   if (option !== undefined) return { id, option };
   if (scene.boxGroup === "card") return { id, pictured: cardPictured(id) };
+  if (scene.truth !== null) return tellerItem(scene.truth, id);
   const name = scene.who.find((m) => m.id === id);
   if (name !== undefined) return { id, pictured: namePictured(name), name: name.name };
   const thing = scene.what.find((m) => m.id === id) as Thing;
@@ -686,6 +719,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   let places: LaidPlace[] = [];
   let slots: LaidSlot[] = [];
   let table: LaidTable | null = null;
+  let tellers: LaidTellers | null = null;
   let top = s.top;
   // What lies above the next section, which a hairline then parts from it.
   let above = false;
@@ -699,7 +733,11 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     slots = row.slots;
     section(row.bottom);
   }
-  if (scene.table) {
+  if (scene.truth !== null) {
+    tellers = layTellers(scene.truth, scene.table, on, width, top, sheet);
+    table = tellers.table;
+    section(tellers.bottom);
+  } else if (scene.table) {
     if (above) {
       sheet.figures.push(rect("hair", s.side, top + s.gap - 0.5, width - 2 * s.side, 1));
       top += 2 * s.gap;
@@ -728,6 +766,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     height: box?.bottom ?? (bar === null ? top : top + BOX_BOTTOM),
     places,
     table,
+    tellers,
     slots,
     fills: scene.fill !== null,
     bar,
@@ -762,15 +801,49 @@ function tableParts(scene: Scene, table: LaidTable, lang: Language): PanelPart[]
   ];
 }
 
+/** The parts of the tellers: the rule, each teller with its sentence, and the table of the cases. */
+function tellersParts(truth: Truth, l: Layout, lang: Language): PanelPart[] {
+  if (l.tellers === null) return [];
+  const { rule, tellers, says } = l.tellers;
+  const labels = new Map(truth.tellers.map((t) => [t.id, t.label]));
+  const cases = new Map(casesOf(truth).map((c) => [c.id, caseWords(truth, c, lang)]));
+  const label = (id: string) => labels.get(id) as string;
+  const tried = (id: string) => cases.get(id) as string;
+  const { names = [], rows = [], columns = [], cells = [] } = l.table ?? {};
+  return [
+    { id: RULE_PART, label: truth.rule.text, box: rule },
+    ...truth.tellers.flatMap(({ id, text }, i) => [
+      { id: tellerPart(id), label: label(id), box: (tellers[i] as LaidMember).box },
+      { id: saysPart(id), label: `${label(id)}: ${text}`, box: (says[i] as LaidMember).box },
+    ]),
+    ...names.map((m) => ({ id: headPart(m.id), label: tried(m.id), box: m.box })),
+    ...rows.map((m) => ({ id: rowId(m.id), label: rowLabel(tried(m.id), lang), box: m.box })),
+    ...columns.map((m) => ({
+      id: columnId(m.id),
+      label: columnLabel(label(m.id), lang),
+      box: m.box,
+    })),
+    ...cells.map((c) => ({
+      id: cellId(c.name, c.thing),
+      label: cellLabel(tried(c.name), label(c.thing)),
+      box: c.box,
+    })),
+  ];
+}
+
 /**
- * Every part in its order, with its label in the text language: the places of the row; the
+ * Every part in its order, with its label in the text language: the tellers' or the places of the row; the
  * table's heads, rows, columns and cells; the slots, where a tap fills them; the row of options and its
  * items.
  */
 export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[] {
   return [
     ...l.places.map((p) => ({ id: p.id, label: placeLabel(p.id, lang), box: p.box })),
-    ...(l.table === null ? [] : tableParts(scene, l.table, lang)),
+    ...(scene.truth !== null
+      ? tellersParts(scene.truth, l, lang)
+      : l.table === null
+        ? []
+        : tableParts(scene, l.table, lang)),
     ...(l.fills ? l.slots : []).map((slot) => ({
       id: slotPart(slot.of),
       label: slotLabel(memberWords(scene, slot.of, lang), lang),

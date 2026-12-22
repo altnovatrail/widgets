@@ -1,0 +1,115 @@
+{
+  "description": "Four children in a row, each a knight or a liar, who say every term of their neighbours but the plain ones: some of each, at least one a knight, all liars, and a count of the liars. The one with one neighbour cannot have some of each beside it. How many are liars is asked: three.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ana",
+          "label": "Ana",
+          "picture": "girl",
+          "text": "My neighbours are a knight and a liar.",
+          "says": {
+            "neighbours": "mixed"
+          }
+        },
+        {
+          "id": "ben",
+          "label": "Ben",
+          "picture": "boy",
+          "text": "At least one of my neighbours is a knight.",
+          "says": {
+            "neighbours": "a-knight"
+          }
+        },
+        {
+          "id": "cy",
+          "label": "Cy",
+          "picture": "boy",
+          "text": "All my neighbours are liars.",
+          "says": {
+            "neighbours": "liars"
+          }
+        },
+        {
+          "id": "dee",
+          "label": "Dee",
+          "picture": "girl",
+          "text": "Exactly 3 of us are liars.",
+          "says": {
+            "liars": 3
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "A knight always tells the truth, a liar always lies."
+      }
+    },
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["1", "2", "3", "untold"],
+    "goal": {
+      "how-many": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-ana",
+          "truths": {
+            "ana": true,
+            "ben": true,
+            "cy": false,
+            "dee": false
+          },
+          "breaks": "says:ana"
+        },
+        {
+          "case": "false-ana",
+          "truths": {
+            "ana": false,
+            "ben": false,
+            "cy": false,
+            "dee": true
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

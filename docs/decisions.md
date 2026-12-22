@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R257.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R258.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5853,3 +5853,21 @@
 - the oranges as orange beads — the panel would say "bead" to a screen reader where the statement says "orange".
 
 — *Consequence:* `kinds/balance/scene.ts`; `kinds/balance/level.ts`; `kinds/balance/weights.ts`; `kinds/balance/kind.ts`; `kinds/balance/parts.ts`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/balance/balance.handles.json`; `kinds/balance/count.test.ts`; `kinds/balance/level.test.ts`; `kinds/balance/vectors/balance-2-*.json`; `drawing/balance/weighGesture.ts`; `drawing/balance/weighRoom.ts`; `drawing/balance/sizes.ts`; `drawing/balance/layout.ts`; `drawing/balance/rows.ts`; `drawing/balance/showing.ts`; `drawing/balance/answer.ts`; `drawing/balance/handles.ts`; `drawing/balance/text.ts`; `drawing/balance/balanceDrawing.ts`; `drawing/balance/style.css`; `drawing/balance/sample.ts`; `drawing/balance/play.engines.ts`; their tests in `drawing/balance/`; `template/balance-2.engines.test.ts`; `kinds/line/things.ts`; `drawing/line/pictures.ts`; `drawing/line/text.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Signs and sentences, true or false, and six clues of `logic`
+
+**R257. `logic` reads, in place of two groups, 2 to 4 tellers, `truth`: boxes, doors, chests or people with one sentence each, its words the scene's and its meaning in the kind's closed terms, a rule of which sentences are true and a prize or none; its table has a row for each case, and `suppose {case}` lays the case's ticks and crosses and rings the first thing it breaks. A table of names and things takes up to six clues and the clue `one-of`. The core of constraints has `together`, variables that take the values of one of the rows given. Schema 1.10.**
+
+— *Why:* spec's map of the lessons of grade 2 builds the lesson of true and false on trying each case and counting the true signs, and the program must decide what a sentence means, so words alone would not do. A sentence is true exactly where what it says holds: that ties two to five variables of two to four values, which rows say whatever the term is, so a new term is a function and not a new constraint. Six clues are what the map asks of its table of four by four, where a "no" is hidden in a story; `one-of` says "the pie or the biscuits" as a task does, where crosses in its place would change the clue a hint names.
+
+— *Rejected:*
+- a kind of its own — the table, the row of options, the supposition, the showings and the core are `logic`'s;
+- the name `signs` — a creature's signs have it;
+- a search of the cases by the kind — a second solver beside the core, whose limit and determinism are measured;
+- auxiliary variables and `linear` for "true exactly where" — a hint's step would name variables no child sees;
+- a rule of its own for chests whose sign is true where they hold gold — it is `knights-liars`, the scene's words apart;
+- a case that breaks laid only as far as the break — a child fills the row and then sees it cannot be;
+- a goal refused beside a supposition, as with pairs — the lesson tries cases on the scene it asks; `graphState` leaves the case out of the graph;
+- the sentences on boards on a phone — a column of 58 breaks them into scraps, so they lie one under another.
+
+— *Consequence:* `cores/constraints.ts`; `kinds/logic/truth.ts`; `kinds/logic/cases.ts`; `kinds/logic/scene.ts`; `kinds/logic/kind.ts`; `kinds/logic/parts.ts`; `kinds/logic/schema.ts`; `kinds/logic/logic.schema.json`; `kinds/logic/logic.handles.json`; the vectors `true-and-false-*`, `logic-tellers-*`, `logic-six-clues` and `logic-one-of-invalid` of `kinds/logic/vectors/`; `drawing/logic/tellers.ts`; `drawing/logic/tellersShown.ts` and the rest of `drawing/logic/`; their tests; `docs/architecture.md`.

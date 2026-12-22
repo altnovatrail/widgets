@@ -1,0 +1,135 @@
+{
+  "description": "The task who-has-what-baking-pie: two clues give a name one of two things, \"Suri bakes the pie or the biscuits\". Hamid's doughnuts leave Liv the biscuits, and so Suri the pie. Liv meets nothing, Suri the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "hamid",
+        "name": "Hamid"
+      },
+      {
+        "id": "liv",
+        "name": "Liv"
+      },
+      {
+        "id": "rafi",
+        "name": "Rafi"
+      },
+      {
+        "id": "suri",
+        "name": "Suri"
+      }
+    ],
+    "what": [
+      {
+        "id": "cupcake",
+        "picture": "cupcake"
+      },
+      {
+        "id": "pie",
+        "picture": "pie"
+      },
+      {
+        "id": "biscuit",
+        "picture": "biscuit"
+      },
+      {
+        "id": "doughnut",
+        "picture": "doughnut"
+      }
+    ],
+    "clues": [
+      {
+        "id": "suri-two",
+        "who": "suri",
+        "one-of": ["pie", "biscuit"]
+      },
+      {
+        "id": "liv-two",
+        "who": "liv",
+        "one-of": ["biscuit", "doughnut"]
+      },
+      {
+        "id": "hamid",
+        "who": "hamid",
+        "has": "doughnut"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["hamid", "suri", "liv", "rafi", "untold"],
+    "goal": {
+      "match": {
+        "whose": "pie"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "liv"
+        },
+        "state": {
+          "chosen": "liv"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "suri"
+        },
+        "state": {
+          "chosen": "suri"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-suri"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "hamid",
+          "lost": ["cupcake", "pie", "biscuit"],
+          "left": ["doughnut"],
+          "by": ["hamid"]
+        },
+        {
+          "name": "liv",
+          "lost": ["cupcake", "pie", "doughnut"],
+          "left": ["biscuit"],
+          "by": ["liv-two", "one-each"]
+        },
+        {
+          "name": "rafi",
+          "lost": ["biscuit", "doughnut"],
+          "left": ["cupcake", "pie"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "suri",
+          "lost": ["cupcake", "biscuit", "doughnut"],
+          "left": ["pie"],
+          "by": ["suri-two", "one-each"]
+        },
+        {
+          "name": "rafi",
+          "lost": ["pie"],
+          "left": ["cupcake"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

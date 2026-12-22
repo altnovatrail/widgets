@@ -233,7 +233,7 @@ describe("cards of creatures", () => {
       {
         path: "/clues/0",
         message:
-          'a clue of one form on cards: "has" or "not" a card, or "signs" a condition its card meets',
+          'a clue of one form on cards: "has" or "not" a card, "one-of" several, or "signs" a condition its card meets',
       },
     ]);
     expect(

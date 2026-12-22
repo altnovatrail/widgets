@@ -1,0 +1,84 @@
+{
+  "description": "Clues of one of several things the kind cannot read: of every thing, of one alone, of a thing it lacks, of one twice.",
+  "scene": {
+    "who": [
+      {
+        "id": "ada",
+        "name": "Ada"
+      },
+      {
+        "id": "bo",
+        "name": "Bo"
+      },
+      {
+        "id": "cy",
+        "name": "Cy"
+      }
+    ],
+    "what": [
+      {
+        "id": "ring",
+        "picture": "ring"
+      },
+      {
+        "id": "book",
+        "picture": "book"
+      },
+      {
+        "id": "cap",
+        "picture": "cap"
+      }
+    ],
+    "clues": [
+      {
+        "id": "all",
+        "who": "ada",
+        "one-of": ["ring", "book", "cap"]
+      },
+      {
+        "id": "one",
+        "who": "bo",
+        "one-of": ["ring"]
+      },
+      {
+        "id": "none",
+        "who": "cy",
+        "one-of": ["ring", "drum"]
+      },
+      {
+        "id": "twice",
+        "who": "cy",
+        "one-of": ["cap", "cap"]
+      }
+    ],
+    "box": ["ada", "bo", "cy"],
+    "goal": {
+      "match": {
+        "whose": "ring"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/clues/0/one-of",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/clues/1/one-of",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/clues/2/one-of/1",
+        "message": "the ID of a thing of what"
+      },
+      {
+        "path": "/clues/3/one-of/1",
+        "message": "a thing named twice"
+      }
+    ]
+  }
+}

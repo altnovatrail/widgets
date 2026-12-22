@@ -1,0 +1,137 @@
+{
+  "description": "The task true-and-false-teddy-boxes-cross-out: 4 boxes, every sign is false; the goal asks where the teddy bear is. A choice of b2 meets nothing, of b4 the goal.",
+  "scene": {
+    "truth": {
+      "look": "boxes",
+      "tellers": [
+        {
+          "id": "b1",
+          "label": "1",
+          "text": "The teddy bear is in box 2.",
+          "says": {
+            "prize": "in",
+            "at": "b2"
+          }
+        },
+        {
+          "id": "b2",
+          "label": "2",
+          "text": "The teddy bear is here.",
+          "says": {
+            "prize": "here"
+          }
+        },
+        {
+          "id": "b3",
+          "label": "3",
+          "text": "The teddy bear is in box 1.",
+          "says": {
+            "prize": "in",
+            "at": "b1"
+          }
+        },
+        {
+          "id": "b4",
+          "label": "4",
+          "text": "The teddy bear is in box 3.",
+          "says": {
+            "prize": "in",
+            "at": "b3"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "teddy-bear"
+      },
+      "rule": {
+        "is": "all-false",
+        "text": "One box hides the teddy bear. Every sign is false."
+      }
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["b1", "b4", "b2", "b3", "none"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "b2"
+        },
+        "state": {
+          "chosen": "b2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b4"
+        },
+        "state": {
+          "chosen": "b4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b4"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-b1",
+          "truths": {
+            "b1": false,
+            "b2": false,
+            "b3": true,
+            "b4": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-b2",
+          "truths": {
+            "b1": true,
+            "b2": true,
+            "b3": false,
+            "b4": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-b3",
+          "truths": {
+            "b1": false,
+            "b2": false,
+            "b3": false,
+            "b4": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-b4",
+          "truths": {
+            "b1": false,
+            "b2": false,
+            "b3": false,
+            "b4": false
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

@@ -9,6 +9,7 @@ import type { Json } from "../../cores/kind.ts";
 import type { Move, Scene, State } from "../../kinds/logic/kind.ts";
 import file from "../../kinds/logic/logic.handles.json" with { type: "json" };
 import schema from "../../kinds/logic/logic.schema.json" with { type: "json" };
+import { casesOf } from "../../kinds/logic/truth.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
 import {
@@ -63,10 +64,14 @@ describe("the arguments of the handles of logic", () => {
     const member = pattern.slice(1, -1);
     expect(props("fill").thing).toMatchObject({ type: "string", pattern, maxLength });
     expect(props("fill").at).toMatchObject({ pattern: `^(${member}|[1-4])$`, maxLength });
-    expect(props("choose").thing).toMatchObject({ pattern: `^(${member}|[1-9])$`, maxLength });
+    expect(props("choose").thing).toMatchObject({ pattern: `^(${member}|[0-9])$`, maxLength });
     const pairs = props("suppose").pairs as { [keyword: string]: Node };
     expect(pairs.propertyNames).toMatchObject({ pattern, maxLength });
     expect(pairs.additionalProperties).toMatchObject({ pattern: props("fill").at?.pattern });
+    expect(props("suppose").case).toMatchObject({
+      pattern: schema.$defs["case-id"].pattern,
+      maxLength: schema.$defs["case-id"].maxLength,
+    });
     expect(new RegExp(schema.$defs.place.pattern).source).toBe("^(1|2|3|4)$");
   });
 
@@ -82,6 +87,9 @@ describe("the arguments of the handles of logic", () => {
           expect(handles.fits("suppose", { pairs: { [who.id]: what.id } }), name).toBe(true);
         }
       }
+      for (const { id } of s.truth === null ? [] : casesOf(s.truth)) {
+        expect(handles.fits("suppose", { case: id }), name).toBe(true);
+      }
       for (const item of s.box) expect(handles.fits("choose", { thing: item }), name).toBe(true);
     }
     const past: [string, Json][] = [
@@ -90,8 +98,11 @@ describe("the arguments of the handles of logic", () => {
       ["fill", { at: "drum", thing: "Kit" }],
       ["fill", { at: "drum", thing: "a-name-too-long" }],
       ["fill", { at: "drum" }],
-      ["choose", { thing: "0" }],
+      ["choose", { thing: "10" }],
       ["choose", { thing: "box-kit", more: 1 }],
+      ["suppose", {}],
+      ["suppose", { case: "a" }],
+      ["suppose", { case: "in-A" }],
       ["suppose", { pairs: {} }],
       ["suppose", { pairs: { Kit: "drum" } }],
       ["suppose", { pairs: { kit: "5" } }],

@@ -24,7 +24,7 @@ const looksOf = (l: Layout, look: string) =>
   l.figures.filter((f) => f.look.split(" ").includes(look));
 const writtenOf = (l: Layout, text: string) => l.written.filter((w) => w.text === text);
 
-/** A table of four names and four things, as no vector of the kind lays. */
+/** A table of four names and four things, a pair of them given. */
 const four = (more: Record<string, unknown> = {}) =>
   sceneOf({
     who: ["ada", "ben", "cal", "dee"].map((id) => ({ id, name: id })),
