@@ -18,6 +18,7 @@ import type { Lesson, Stage } from "../../shell/widget.js";
 import type { SolverShowing } from "../handles.js";
 import { allMarks, type Mark, type Tutor } from "../solver.js";
 import { cellCentre } from "./box.js";
+import { aboveName, placeRingAt, type Ring, runOutline } from "./clear.js";
 import { WAY, WAYS } from "./gears.js";
 import {
   type Box,
@@ -28,8 +29,8 @@ import {
   isOmitted,
   type Layout,
   letterRoom,
-  loop,
   midway,
+  nameOf,
   type Point,
   roundedBox,
   type Spot,
@@ -192,7 +193,7 @@ export function lineMarks(
 export type Laid =
   | {
       readonly kind: string;
-      readonly ring: { readonly at: Point; readonly r: number };
+      readonly ring: Ring;
       readonly label?: { readonly at: Point; readonly text: string };
     }
   | { readonly kind: string; readonly band: string }
@@ -337,7 +338,8 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     for (const [from, to] of splitRuns(runsOf(indices, l.spots.length, line.closed), apart)) {
       const across = placeRing(l, kind);
       const whole = line.closed && from === 0 && to === l.spots.length - 1;
-      const outline = loop(l, from, to, across, whole ? Math.PI * l.radius : across, across);
+      const beyond = whole ? Math.PI * l.radius : across;
+      const outline = runOutline(l, from, to, across, beyond, across);
       if (outline === undefined) continue;
       const run = { outline, drawn: false };
       for (let i = from; ; i = (i + 1) % l.spots.length) {
@@ -367,12 +369,14 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
         laid.push({ kind: mark.kind, frame, ...(shows ? { label } : {}) });
         continue;
       }
-      laid.push({ kind: mark.kind, ring: { at: spot.at, r }, ...(shows ? { label } : {}) });
+      const ring = placeRingAt(l, spot.at, r);
+      laid.push({ kind: mark.kind, ring, ...(shows ? { label } : {}) });
       continue;
     }
     const turned = l.after?.spots[afterIndex(l, mark.id)];
     if (turned !== undefined) {
-      laid.push({ kind: mark.kind, ring: { at: turned.at, r: placeRing(l, mark.kind) } });
+      const ring = placeRingAt(l, turned.at, placeRing(l, mark.kind));
+      laid.push({ kind: mark.kind, ring });
       continue;
     }
     const ways = waysMark(l, mark.kind, mark.id);
@@ -399,7 +403,10 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     }
     const at = inBox < 0 ? undefined : boxCentre(l, inBox);
     if (at !== undefined) {
-      laid.push({ kind: mark.kind, ring: { at, r: ringOf(mark.kind, l.box?.size ?? 0) } });
+      const size = l.box?.size ?? 0;
+      const r = ringOf(mark.kind, size);
+      const named = nameOf(line.things.get(shown.box[inBox] ?? "")) !== undefined;
+      laid.push({ kind: mark.kind, ring: named ? aboveName(at, size, r) : { at, r } });
       continue;
     }
     const gap = shown.gaps.find((g) => gapId(g) === mark.id);
@@ -418,7 +425,7 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     const row = lineRow(shown, l, mark.id);
     if (row !== undefined) {
       const across = placeRing(l, mark.kind);
-      const outline = loop(l, row[0], row[1], across, across, across);
+      const outline = runOutline(l, row[0], row[1], across, across, across);
       if (outline !== undefined) laid.push({ kind: mark.kind, outline });
       continue;
     }

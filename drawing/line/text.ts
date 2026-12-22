@@ -158,6 +158,8 @@ const words = {
     chord: (a: number, b: number) => `A line joins places ${a} and ${b}.`,
     counts: (from: number, clockwise: boolean) =>
       `The count starts on place ${from}, ${clockwise ? "clockwise" : "anticlockwise"}.`,
+    firstPass: (from: number, to: number) =>
+      `The arrow drawn shows the first move: from place ${from} to place ${to}.`,
     start: "the jumper's start",
     agrees: "the part supposed agrees",
     breaks: (name: string) => `the part supposed puts here: ${name}`,
@@ -296,6 +298,8 @@ const words = {
     chord: (a: number, b: number) => `Линия соединяет места ${a} и ${b}.`,
     counts: (from: number, clockwise: boolean) =>
       `Счёт — с места ${from}, ${clockwise ? "по часовой стрелке" : "против часовой стрелки"}.`,
+    firstPass: (from: number, to: number) =>
+      `Нарисованная стрелка показывает первый ход: с места ${from} на место ${to}.`,
     start: "старт прыгуна",
     agrees: "часть-догадка совпадает",
     breaks: (name: string) => `часть-догадка ставит сюда: ${name}`,

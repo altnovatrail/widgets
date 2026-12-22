@@ -324,8 +324,8 @@ describe("the ring after its turn", () => {
 
 describe("the words of a ring for one who does not see it", () => {
   const said = (name: string, lang: "en" | "ru" = "en") => {
-    const { shown, goal } = open(vector(name));
-    return roundSaid(shown, goal, lang);
+    const { shown, l, goal } = open(vector(name));
+    return roundSaid(shown, l, goal, lang);
   };
 
   test("say what it draws beyond its places, and never the count the goal asks", () => {
@@ -336,9 +336,43 @@ describe("the words of a ring for one who does not see it", () => {
     expect(said("farm-animals-every-third")).toEqual(["The count starts on place 1, clockwise."]);
     expect(said("ball-passes-anticlockwise", "ru")).toEqual([
       "Счёт — с места 2, против часовой стрелки.",
+      "Нарисованная стрелка показывает первый ход: с места 2 на место 7.",
     ]);
     // The jumper on the ring says its start itself.
     expect(said("rabbit-stones-three-hops")).toEqual([]);
+  });
+
+  test("name the place the first pass lands on where its arrow is drawn, and there alone", () => {
+    const arrow = "The arrow drawn shows the first move: from place 6 to place 9.";
+    for (const width of [298, 630]) {
+      const { shown, l, goal } = open(vector("2-riddle"), width);
+      expect(roundSaid(shown, l, goal, "en")).toEqual([
+        "The count starts on place 6, clockwise.",
+        arrow,
+      ]);
+    }
+    // Next to the start there is no room for an arrow, nor on a ring too narrow to draw one, and a
+    // place an unseen ring leaves out has none to go to: the picture shows the way alone.
+    const lands = (step: number, places: number, more: object = {}, width = 298) => {
+      const { shown, l, goal } = open(
+        read({
+          line: { places, first: 1, closed: true, ...more },
+          operations: {},
+          goal: { lands: { from: 1, step, jumps: 2 } },
+        }),
+        width,
+      );
+      const drawn = roundLaid(shown, l, goal).way?.path.includes(" A ") === false;
+      const words = roundSaid(shown, l, goal, "en").some((line) =>
+        line.startsWith("The arrow drawn"),
+      );
+      expect(words).toBe(drawn);
+      return words;
+    };
+    expect(lands(4, 12)).toBe(true);
+    expect(lands(1, 30)).toBe(false);
+    expect(lands(4, 12, {}, 0)).toBe(false);
+    expect(lands(4, 30, { unseen: { show: [1, 9] } })).toBe(false);
   });
 
   test("tell what the ring after its turn holds, the place asked too", () => {

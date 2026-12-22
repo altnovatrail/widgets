@@ -249,7 +249,7 @@ describe("a run supposed on the stage", () => {
   const shown = (run: readonly [number, number] | null, hidden: string[] = []) =>
     picture(fork, { posts: [], supposed: run === null ? null : { run: [...run] } }, hidden);
 
-  test("is one ring along the row, a piece a line where it turns, round the names too", () => {
+  test("is one ring along the row, a piece a line where it turns, above the names", () => {
     const wide = layout(fork.line, IPAD);
     const one = runLaid(shown([6, 14]), wide);
     expect(one?.outline.match(/M/g)).toHaveLength(1);
@@ -259,8 +259,7 @@ describe("a run supposed on the stage", () => {
     expect(runLaid(shown([6, 9]), narrow)?.outline.match(/M/g)).toHaveLength(1);
     const ys = [...(one?.outline.matchAll(/[ML] \S+ (\S+)/g) ?? [])].map((m) => Number(m[1]));
     const { at } = wide.spots[6] as { at: { y: number } };
-    expect(Math.max(...ys)).toBeGreaterThan(at.y + (wide.names?.off as number));
-    expect(Math.max(...ys)).toBeLessThanOrEqual(at.y + wide.under);
+    expect(Math.max(...ys)).toBeCloseTo(at.y + wide.thing / 2, 1);
     expect(runLaid(shown(null), wide)).toBeUndefined();
   });
 

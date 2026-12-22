@@ -9,6 +9,7 @@ import type { Line } from "../../kinds/line/line.js";
 import { afterPart } from "../../kinds/line/ring.js";
 import { isRound, type RoundOptions } from "../../kinds/line/round.js";
 import { ASKED, type Held } from "../../kinds/line/things.js";
+import { placeRingAt, type Ring } from "./clear.js";
 import { beside, isOmitted, LABEL, type Layout, nameOf, type Point, type Spot } from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
 import { ANSWER_OUT } from "./rule.js";
@@ -193,6 +194,26 @@ function afterThings(shown: Picture, l: Layout): readonly AfterThing[] {
   });
 }
 
+/**
+ * The arrow of the first pass from where a goal starts and the place it lands on; none where the
+ * goal gives no step, or where the ring does not draw that place or has it next to the start.
+ */
+function firstPass(
+  line: Line,
+  l: Layout,
+  given: NonNullable<RoundOptions["given"]>,
+): { readonly to: number; readonly arrow: Arrow } | undefined {
+  if (given.step === undefined) return undefined;
+  const n = line.places;
+  const from = indexOf(line, given.from);
+  const by = given.way === "clockwise" ? given.step : n - given.step;
+  const at = (from + by) % n;
+  if (isOmitted(l, at)) return undefined;
+  const to = l.spots[at] as Spot;
+  const arrow = passOf(l, l.spots[from] as Spot, to);
+  return arrow === undefined ? undefined : { to: to.number, arrow };
+}
+
 /** What a ring draws of its own at a state, by the scene's goal where it is a ring's. */
 export function roundLaid(shown: Picture, l: Layout, goal: RoundOptions | undefined): RoundLaid {
   const line = shown.line;
@@ -212,18 +233,9 @@ export function roundLaid(shown: Picture, l: Layout, goal: RoundOptions | undefi
   const given = shown.jumper === undefined ? goal?.given : undefined;
   let marks: Pick<RoundLaid, "start" | "way"> = {};
   if (given !== undefined && l.radius > 0) {
-    const from = spotOf(given.from);
-    const clockwise = given.way === "clockwise";
-    const n = line.places;
-    const by = given.step ?? 0;
-    const to = l.spots[(indexOf(line, given.from) + (clockwise ? by : n - by)) % n] as Spot;
-    // A pass goes to where it lands; a ring that does not draw that place, or has it next
-    // to the start, says the way alone.
-    const pass =
-      by === 0 || isOmitted(l, indexOf(line, to.number)) ? undefined : passOf(l, from, to);
     marks = {
-      start: startRing(l, from),
-      way: pass === undefined ? wayRound(l, clockwise) : pass,
+      start: startRing(l, spotOf(given.from)),
+      way: firstPass(line, l, given)?.arrow ?? wayRound(l, given.way === "clockwise"),
     };
   }
   return {
@@ -245,7 +257,7 @@ export function roundLaid(shown: Picture, l: Layout, goal: RoundOptions | undefi
 /** Where the answer of a ring's goal lies on the stage. */
 export interface RoundAnswered {
   readonly chord?: Stroke;
-  readonly rings: readonly { readonly at: Point; readonly r: number }[];
+  readonly rings: readonly Ring[];
   /** The order of the places landed on or taken, each on a disc at its place's corner. */
   readonly numbers: readonly { readonly at: Point; readonly text: string }[];
   /** The thing a turn puts on the "?" of the ring after it, faded. */
@@ -288,7 +300,9 @@ export function roundAnswer(shown: Picture, l: Layout, goal: RoundOptions): Roun
   return {
     ...(chord === undefined ? {} : { chord }),
     rings:
-      spot === undefined ? [] : [{ at: spot.at, r: Math.max(START, l.thing / 2 + ANSWER_OUT + 1) }],
+      spot === undefined
+        ? []
+        : [placeRingAt(l, spot.at, Math.max(START, l.thing / 2 + ANSWER_OUT + 1))],
     numbers: taken.flatMap((one, i) => {
       const on = drawn(one);
       return on === undefined ? [] : [{ at: label(on), text: String(i + 1) }];
@@ -326,21 +340,24 @@ function turnedThing(line: Line, l: Layout, goal: RoundOptions): Pick<RoundAnswe
 /**
  * What a ring draws of its own, in words for one who does not see it: the places an unseen ring
  * shows, and never its count of places, which the goal may ask; the lines through its middle; where
- * a count or a pass starts and its way, where the drawing marks them; and what the ring after its
- * turn is told to hold.
+ * a count or a pass starts and its way, where the drawing marks them, and where the first pass lands,
+ * where its arrow is drawn; and what the ring after its turn is told to hold.
  */
 export function roundSaid(
   shown: Picture,
+  l: Layout,
   goal: RoundOptions | string,
   lang: Language,
 ): readonly string[] {
   const { line } = shown;
   const said = text(lang);
   const given = typeof goal === "string" || shown.jumper !== undefined ? undefined : goal.given;
+  const pass = given === undefined || l.radius === 0 ? undefined : firstPass(line, l, given);
   return [
     ...(line.unseen === null ? [] : [said.unseen(line.unseen.join(", "))]),
     ...line.chords.map(([a, b]) => said.chord(a, b)),
     ...(given === undefined ? [] : [said.counts(given.from, given.way === "clockwise")]),
+    ...(given === undefined || pass === undefined ? [] : [said.firstPass(given.from, pass.to)]),
     ...(line.after === null ? [] : [said.turned]),
     ...(line.after ?? []).flatMap((held, i) =>
       held === null ? [] : [`${said.after(line.first + i, heldName(held, line.things, lang))}.`],

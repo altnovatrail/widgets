@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д100.
+Numbers are not reused: next — Д101.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -48,3 +48,4 @@ Numbers are not reused: next — Д100.
 | Д97 | `line`'s `cross_out` beside the row of options passes the limit of 5,000 states from 10 places with five options (`kinds/line/cross.ts`): each cross is free, so the places crossed double with each place and count again for each option | T900 | none yet: the circles counted out of `olympiad-tasks-2` are of 7 to 9; a scene of 10 with both would be refused at the module's gate | when a lesson counts out a circle of 10 or more with options: the search lists the crosses in the count's order alone, as `dots` lists its copies |
 | Д98 | The frog of `paths-cells-frog-hop-then-frame` leaves no trail: its way of 11 steps on a board of 7 by 7 gives 29,466 states with a trail bounded at 11 (`most` of `kinds/cells/piece.ts`), past the limit of 3 000, though the key is read off the scene and the search meets no goal by moves | T842 | a child who loses the place on that task of Сам sees where the frog stands and not the way it came; the pen on the sheet is the way kept | when a lesson or a task needs a trail on a board larger than 5 by 5: a trail bounded to the strip's own way and one step off it, or a graph that leaves the trail out where no goal reads it |
 | Д99 | A leaf of a pile of `cells` bears no letter (`readLeaf` of `kinds/cells/pile.ts`, `drawing/cells/flatPile.ts`): it is named by its colour and shape alone, so a statement that names its sheets by letters is told by a choice of letters beside the text | T839 | a task of a pile of sheets lettered A to E, or of sheets of one colour and shape, cannot be drawn and acted out on the panel | when a lesson or a task of Сам asks a lettered pile on the panel: a member `letter` of a leaf, drawn where the leaf is in sight, and in its label |
+| Д100 | A pan in the state of `balance` lists its things in the order of the names of the scene's `things` (`kinds/balance/level.ts`), an order JSON gives no meaning, so two equal scenes post different states | E54 | a state kept from a scene and one played from its packaged copy, names sorted, differ though the pans hold the same; the lessons are guarded, as `modules`' gate reads a scene in the package's order | at the next change of `balance`: a pan posted sorted by thing ID in UTF-16 order, which is what packaged scenes give already |

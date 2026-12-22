@@ -36,6 +36,7 @@ import { type Bar, bar } from "./bar.js";
 import { cellCentre, nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
 import { chainAnswer, chainLaid } from "./chain.js";
 import { canChange, changeMove, chosenName, LEAVES, plays } from "./change.js";
+import { aboveName, placeRingAt } from "./clear.js";
 import { endWordsLaid } from "./ends.js";
 import { gearFigures, panelSign, shownGears } from "./gears.js";
 import { enterDoes, itemStep, jumpMove, keyTap, landing, release, type Tapped } from "./gesture.js";
@@ -699,7 +700,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
                 ? [said.line(line.places, line.first, line.first + line.places - 1, l.shape)]
                 : []),
               ...(shown.goesOn ? [said.goesOn] : []),
-              ...roundSaid(shown, roundGoal(this.#view?.scene as Scene), this.#lang),
+              ...roundSaid(shown, l, roundGoal(this.#view?.scene as Scene), this.#lang),
               said.keys,
             ]
           : [said.gears(line.places, l.shape === "upright", shown.gears.gears.apart.length > 0)]),
@@ -861,7 +862,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       if (shown.held === null && l.log === undefined)
         out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
       if (spot.number === this.#picked) {
-        out.push(this.#circle("picked", spot.at, l.thing / 2 + 4));
+        const ring = placeRingAt(l, spot.at, l.thing / 2 + 4);
+        out.push(this.#circle("picked", ring.at, ring.r));
       }
       const held = shown.held?.[i];
       if (held !== undefined) {
@@ -1193,11 +1195,15 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       const thing = shown.line.things.get(id);
       if (thing === undefined) return;
       const at = thingCentre(laid, i);
-      if (shown.chosen === id) out.push(this.#circle("chosen", at, laid.size / 2 + 4));
+      const name = nameOf(thing);
+      if (shown.chosen === id) {
+        const r = laid.size / 2 + 4;
+        const ring = name === undefined ? { at, r } : aboveName(at, laid.size, r);
+        out.push(this.#circle("chosen", ring.at, ring.r));
+      }
       const g = this.#el("g", "thing", { transform: placed(at, laid.size) });
       g.append(...thingFigures(thing).map((drawn) => this.#figure(drawn)));
       out.push(g);
-      const name = nameOf(thing);
       if (name !== undefined)
         out.push(this.#name("thing-name", nameCentre(laid, i), name, nameRoom(laid, i)));
     });
