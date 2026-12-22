@@ -1,0 +1,87 @@
+{
+  "description": "Ключ of grade 2's lesson of coins: a drum of 36, Ravi's coin of 50, a till of 20, 10 and 2 and a tray of five, so 40 and 50 are each reached one way. 2 and 2 count to 40, 10 on to 50, which meets the goal; the trays a step has words for — 2, 10, 20, three of 2, 20 after 2 and 2, Ravi's own coin — meet nothing; the numbers, which a step's tap marks and no tap of the widget chooses; the change 14.",
+  "scene": {
+    "coins": {
+      "holders": [{ "id": "ravi", "look": "hand", "coins": [50] }],
+      "goods": [{ "id": "drum", "picture": "drum", "price": 36 }],
+      "strip": [20, 10, 2],
+      "tray": 5
+    },
+    "options": [
+      { "id": "3", "label": "3" },
+      { "id": "14", "label": "14" },
+      { "id": "26", "label": "26" },
+      { "id": "50", "label": "50" },
+      { "id": "86", "label": "86" }
+    ],
+    "moves": ["take"],
+    "goal": { "coins": { "ask": "change", "good": "drum", "paid": "ravi" } }
+  },
+  "seed": "0",
+  "start": { "state": { "taken": {} }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2] } }, "goal": false },
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2, 2] } }, "goal": false },
+      {
+        "move": { "take": "strip-10" },
+        "state": { "taken": { "strip": [10, 2, 2] } },
+        "goal": true
+      },
+      { "move": { "choose": "14" }, "refused": "op-not-in-scene" }
+    ],
+    [
+      { "move": { "take": "strip-10" }, "state": { "taken": { "strip": [10] } }, "goal": false },
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [10, 2] } }, "goal": false },
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [10, 2, 2] } }, "goal": true }
+    ],
+    [
+      { "move": { "take": "strip-20" }, "state": { "taken": { "strip": [20] } }, "goal": false },
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [20, 2] } }, "goal": false },
+      {
+        "move": { "take": "strip-2" },
+        "state": { "taken": { "strip": [20, 2, 2] } },
+        "goal": false
+      }
+    ],
+    [
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2] } }, "goal": false },
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2, 2] } }, "goal": false },
+      {
+        "move": { "take": "strip-2" },
+        "state": { "taken": { "strip": [2, 2, 2] } },
+        "goal": false
+      },
+      {
+        "move": { "take": "strip-2" },
+        "state": { "taken": { "strip": [2, 2, 2, 2] } },
+        "goal": false
+      },
+      {
+        "move": { "take": "strip-2" },
+        "state": { "taken": { "strip": [2, 2, 2, 2, 2] } },
+        "goal": false
+      },
+      { "move": { "take": "strip-2" }, "refused": "full" }
+    ],
+    [
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2] } }, "goal": false },
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2, 2] } }, "goal": false },
+      {
+        "move": { "take": "ravi.1" },
+        "state": { "taken": { "ravi": [50], "strip": [2, 2] } },
+        "goal": false
+      },
+      { "move": { "take": "ravi.1" }, "refused": "taken" }
+    ],
+    [{ "move": { "take": "ravi.1" }, "state": { "taken": { "ravi": [50] } }, "goal": false }]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "holders": { "ravi": [50] },
+      "counting": [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50]
+    }
+  }
+}

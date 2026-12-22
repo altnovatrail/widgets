@@ -1,0 +1,23 @@
+{
+  "description": "Сам of grade 2's lesson of coins, the twin of coins-two-purses-how-much-more: purse A, 42, holds 15 more than purse B, 27; nothing to take, no tray and no option, since the task's answer is its slot's.",
+  "scene": {
+    "coins": {
+      "holders": [
+        { "id": "A", "look": "purse", "label": "A", "coins": [20, 20, 2] },
+        { "id": "B", "look": "purse", "label": "B", "coins": [10, 10, 5, 2] }
+      ]
+    },
+    "goal": { "coins": { "ask": "difference", "a": "A", "b": "B" } }
+  },
+  "seed": "0",
+  "start": { "state": {}, "goal": false },
+  "sequences": [[{ "move": { "take": "A.1" }, "refused": "op-not-in-scene" }]],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "holders": { "A": [20, 40, 42], "B": [10, 20, 25, 27] },
+      "counting": [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]
+    }
+  }
+}

@@ -4,7 +4,7 @@
    white with a hairline edge —; of coins, the shelf, the goods' tags, the holders' labels and the
    tray with its slots; the options as pills, the one chosen ringed; the solver's showings in
    green; the marks over them — a lesson's parts and its next tap, the tutor's highlights and the
-   keys' cursor —; over a scene of coins the learner moves on, the undo and reset; and the skeleton
+   keys' cursor —; over a scene whose coins the learner moves, the undo and reset; and the skeleton
    the document shows before its first frame. A thing, a name tag and a coin take the shared look of
    a thing, a holder's frame the shared look of holders, the undo and reset the shared look of the
    bar.
@@ -177,7 +177,8 @@ body {
   font-variant-numeric: tabular-nums;
 }
 /* The solver's showings, in green: the tree laid whole, its branches not grown faded; a way's
-   number in a white badge at its leaf; a stroke across a leaf that is no way; the answer ringed. */
+   number in a white badge at its leaf; the money counted on under a coin of the change laid faded;
+   a stroke across a leaf that is no way; the answer ringed. */
 .branch.faded,
 .same.faded {
   opacity: 0.4;
@@ -190,6 +191,9 @@ body {
 .shown-way {
   fill: var(--green);
   font-weight: 700;
+}
+.tray-count.shown {
+  fill: var(--green);
 }
 .shown-strike {
   fill: none;

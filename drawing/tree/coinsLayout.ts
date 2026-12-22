@@ -26,7 +26,7 @@ import { type Device, device, reckon } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import { holderFigures } from "../holders.js";
-import { circle, type Drawn, rect, words } from "../line/shapes.js";
+import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { thingFigures } from "../line/thing.js";
 import { coinFigures } from "./coins.js";
 import { type LaidOption, layOptions, SIZES } from "./layout.js";
@@ -75,7 +75,7 @@ export interface CoinSizes {
 /**
  * The sizes of the lesson's brief: on a phone of 390 CSS px, whose panel is 298 wide, a coin 32 at
  * a pitch of 36, so a hand's six coins take 216 and a purse's line of seven 252; a good's picture
- * 44 with its tag 36 by 24; the strip's kinds 44 apart; the tray's slots 32 at 36, eight of them
+ * 44 with its tag 44 by 24; the strip's kinds 44 apart; the tray's slots 32 at 36, eight of them
  * 288; on an iPad, at the test host's 640, coins 48 at 54, the goods 64, the slots 48.
  */
 export const COIN_SIZES: Readonly<Record<Device, CoinSizes>> = {
@@ -87,7 +87,7 @@ export const COIN_SIZES: Readonly<Record<Device, CoinSizes>> = {
     coin: 32,
     pitch: 36,
     holder: { pad: 4, edge: 3, label: 12, gap: 8, lines: 8 },
-    good: { side: 44, gap: 12, plank: 3, tag: { width: 36, height: 24, size: 15 }, tagGap: 4 },
+    good: { side: 44, gap: 12, plank: 3, tag: { width: 44, height: 24, size: 15 }, tagGap: 4 },
     strip: 44,
     tray: { slot: 32, pitch: 36, pad: 3 },
     count: { size: 12, gap: 3 },
@@ -100,7 +100,7 @@ export const COIN_SIZES: Readonly<Record<Device, CoinSizes>> = {
     coin: 48,
     pitch: 54,
     holder: { pad: 6, edge: 5, label: 16, gap: 12, lines: 12 },
-    good: { side: 64, gap: 16, plank: 4, tag: { width: 52, height: 34, size: 21 }, tagGap: 6 },
+    good: { side: 64, gap: 16, plank: 4, tag: { width: 64, height: 34, size: 21 }, tagGap: 6 },
     strip: 64,
     tray: { slot: 48, pitch: 54, pad: 4 },
     count: { size: 16, gap: 4 },
@@ -358,6 +358,19 @@ function centredLines(
   });
 }
 
+/** The end of a tag its hole is in, of the tag's height; the price is centred in the rest. */
+const TAG_END = 0.4;
+
+/**
+ * A price tag with no price: its left end cut at both corners, as a tag on a string is, and the
+ * hole in that end, so the hole reads as the tag's and never as a sign before the price.
+ */
+function tagFigures({ x, y, width, height }: Box): Drawn[] {
+  const [right, foot, cut] = [x + width, y + height, height / 3];
+  const outline = `M${x + cut} ${y}L${right} ${y}L${right} ${foot}L${x + cut} ${foot}L${x} ${foot - cut}L${x} ${y + cut}Z`;
+  return [path("tag", outline), circle("tag-hole", x + cut, y + height / 2, height / 12)];
+}
+
 /** The shelf from a top: each good its picture on a plank, its tag under it. Its foot. */
 function layShelf(
   goods: readonly Good[],
@@ -386,14 +399,11 @@ function layShelf(
     };
     laid.push({ good, box, tag });
     stamps.push({ look: "thing", box, figures: thingFigures({ picture: good.picture }) });
-    // The tag's hole at its left, the price a little right of its middle to keep clear of it.
-    const hole = g.tag.height / 12;
     figures.push(
-      rect("tag", tag.x, tag.y, tag.width, tag.height, g.tag.height / 6),
-      circle("tag-hole", tag.x + 4 * hole, tag.y + tag.height / 2, hole),
+      ...tagFigures(tag),
       words(
         "tag-face",
-        tag.x + tag.width / 2 + hole,
+        tag.x + (tag.width + TAG_END * tag.height) / 2,
         tag.y + tag.height / 2,
         g.tag.size,
         String(good.price),

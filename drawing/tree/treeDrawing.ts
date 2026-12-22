@@ -10,7 +10,7 @@
 // value and the ways to pay in rows under the options, for which the panel grows at its foot. In
 // both, the marks over them — a lesson's parts and its next tap, the tutor's highlights, a run of
 // neighbouring nodes one outline, and the keys' cursor —; and the learner's taps and keys as moves;
-// over a scene of coins the learner moves on, the learner's undo and reset, PanelDrawing's.
+// over a scene whose coins the learner moves, the learner's undo and reset, PanelDrawing's.
 // A fork's option lays the tree anew in its order, every node where it stays in it. What lies
 // where, what a state and a showing lay and what a touch means are worked out in modes.ts and the
 // modules it names, showings.ts, gesture.ts and marks.ts; the document, its touch, keys, camera,

@@ -48,10 +48,11 @@ export const figuresAt = (
   isCoins(l) ? coinsShownFigures(l, scene, state) : shownFigures(l, scene, state);
 
 /**
- * Whether the panel lays the learner's undo and reset over a scene: one of coins on which the
- * learner moves — takes, guesses or chooses —, by the scene alone, so that the bar neither comes
- * nor goes with the width. A coin taken comes back by no move, and a finger has no key chord. A
- * scene of ways, and one of coins that plays nothing, takes none.
+ * Whether the panel lays the learner's undo and reset over a scene: one of coins whose coins the
+ * learner moves — takes, or tries a value on —, by the scene alone, so that the bar neither comes
+ * nor goes with the width. A coin taken comes back by no move, and a finger has no key chord. An
+ * option alone to choose takes none: a tap on it again lets it go, and the buttons would promise
+ * coins that move. Nor does a scene of ways, or one of coins that plays nothing.
  */
-export const undoes = (scene: Pick<Scene, "coins" | "take" | "guess" | "choose">): boolean =>
-  scene.coins !== null && (scene.take || scene.guess || scene.choose);
+export const undoes = (scene: Pick<Scene, "coins" | "take" | "guess">): boolean =>
+  scene.coins !== null && (scene.take || scene.guess);

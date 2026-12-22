@@ -3,7 +3,8 @@
 // numbers, the key's purse for its first two steps and its payment for the third, the fork's hand
 // and its number with the coin of 2 in the tray, the riddle's hand again as Шкатулка's two steps —,
 // each hint of its data a call of highlight on its step's part; the widget's undo and reset shown
-// where the learner moves — the riddle, step 2 — and hidden, their room kept, where the host takes
+// where the learner moves the coins — step 2 —, none over the riddle, whose number a tap lets go, and
+// hidden, their room kept, where the host takes
 // every touch, none over Шкатулка's hand, which plays nothing; step 2 by taps, 5 and 5 taken back by
 // the widget's undo, to the very tray the lesson expects; the solver's showings — the ways to pay in
 // rows under the options, the fewest ringed, the tray counting the money on, the rest of the fewest
@@ -74,11 +75,11 @@ describe.each(engines())("the lesson of coins on tree in %s", (engine) => {
       });
       expect(ready.result).toMatchObject({ kind: "tree", version: 0 });
 
-      // Загадка: the hint the car's tag; the widget's undo and reset over the hand, the learner
+      // Загадка: the hint the car's tag; no undo and no reset, as no coin moves, the learner
       // guessing a number by a tap.
       expect(await hint(["tag-car"], 0, 1)).toEqual(done(0));
       expect(await drawn("rect.mark.highlight")).toBe(1);
-      expect([await shown("undo"), await shown("reset")]).toEqual([true, true]);
+      expect(await drawn(".bar:not([hidden])")).toBe(0);
       await tapOn("option-3");
       expect(await drawn("rect.option-chosen")).toBe(1);
 

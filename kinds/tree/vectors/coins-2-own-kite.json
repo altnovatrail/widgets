@@ -1,0 +1,52 @@
+{
+  "description": "Сам of grade 2's lesson of coins, the twin of coins-kite-paid-with-three-coins: a kite of 28 paid with 20, 20 and 10, the change 22 counted on in the tray, 2 to 30 and 20 to 50, or by other coins; no option is the scene's, since the task's answer is its slot's.",
+  "scene": {
+    "coins": {
+      "holders": [{ "id": "kai", "look": "hand", "coins": [20, 20, 10] }],
+      "goods": [{ "id": "kite", "picture": "kite", "price": 28 }],
+      "strip": [20, 10, 5, 2, 1],
+      "tray": 6
+    },
+    "moves": ["take"],
+    "goal": { "coins": { "ask": "change", "good": "kite", "paid": "kai" } }
+  },
+  "seed": "0",
+  "start": { "state": { "taken": {} }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2] } }, "goal": false },
+      { "move": { "take": "strip-20" }, "state": { "taken": { "strip": [20, 2] } }, "goal": true }
+    ],
+    [
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2] } }, "goal": false },
+      { "move": { "take": "strip-10" }, "state": { "taken": { "strip": [10, 2] } }, "goal": false },
+      {
+        "move": { "take": "strip-10" },
+        "state": { "taken": { "strip": [10, 10, 2] } },
+        "goal": true
+      }
+    ],
+    [
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2] } }, "goal": false },
+      { "move": { "take": "strip-10" }, "state": { "taken": { "strip": [10, 2] } }, "goal": false }
+    ],
+    [
+      { "move": { "take": "kai.1" }, "state": { "taken": { "kai": [20] } }, "goal": false },
+      {
+        "move": { "take": "strip-2" },
+        "state": { "taken": { "kai": [20], "strip": [2] } },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 22,
+    "asks": "value",
+    "witness": {
+      "holders": { "kai": [20, 40, 50] },
+      "counting": [
+        28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50
+      ]
+    }
+  }
+}

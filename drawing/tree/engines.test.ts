@@ -389,7 +389,7 @@ bundleInEngines("tree", (on) => {
   );
 
   test(
-    "lays the brief's coins on a phone's panel of 298: a coin and a slot 32, a tag 36 by 24, an option 44 by 36",
+    "lays the brief's coins on a phone's panel of 298: a coin and a slot 32, a tag 44 by 24, an option 44 by 36",
     slow,
     async () => {
       await open(named("tree-coins-key.json").scene);
@@ -401,7 +401,7 @@ bundleInEngines("tree", (on) => {
           expect((at.get(id) as Box).width, id).toBeCloseTo(32, 0);
           expect((at.get(id) as Box).height, id).toBeCloseTo(32, 0);
         }
-        expect((at.get("tag-boat") as Box).width).toBeCloseTo(36, 0);
+        expect((at.get("tag-boat") as Box).width).toBeCloseTo(44, 0);
         expect((at.get("tag-boat") as Box).height).toBeCloseTo(24, 0);
         expect((at.get("option-6") as Box).width).toBeCloseTo(44, 0);
         expect((at.get("option-6") as Box).height).toBeCloseTo(36, 0);

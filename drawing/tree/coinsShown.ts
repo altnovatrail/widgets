@@ -20,6 +20,7 @@ import {
 import { chosenOf, guessOf, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
 import { optionPart } from "../../kinds/tree/scene.js";
 import type { Stamp } from "../cells/flatThings.js";
+import type { Box } from "../frame.js";
 import { type Drawn, words } from "../line/shapes.js";
 import { thingName } from "../line/text.js";
 import { chosenRing, type StagePart } from "../panel.js";
@@ -76,6 +77,10 @@ export function trayLaid(
   return { coins, counts: coins.map((coin) => (sum += coin)) };
 }
 
+/** The money counted on to a slot of the tray, under it, in its box of the counts' row. */
+export const countFigure = (at: Box, money: number, look = "tray-count"): Drawn =>
+  words(look, at.x + at.width / 2, at.y + at.height / 2, at.height, String(money));
+
 /** What a state lays of coins: each holder's coin and the holes taken, the tray, a guess, the choice. */
 interface Seen {
   readonly taken: Taken;
@@ -119,12 +124,9 @@ export function coinsShownFigures(
     if (slot !== undefined) stamps.push(coinAt(value, slot));
   });
   const figures: Drawn[] = [];
-  const size = l.counts[0]?.height ?? 0;
   tray.counts.forEach((n, i) => {
     const at = l.counts[i];
-    if (at !== undefined) {
-      figures.push(words("tray-count", at.x + at.width / 2, at.y + size / 2, size, String(n)));
-    }
+    if (at !== undefined) figures.push(countFigure(at, n));
   });
   const option = l.options.find((o) => o.option.id === seen.chosen);
   if (option !== undefined) figures.push(chosenRing(option.box, option.box.height / 2));
