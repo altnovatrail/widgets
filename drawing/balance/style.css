@@ -136,7 +136,8 @@ body {
   fill: var(--ink);
 }
 .row-figure,
-.row-asked {
+.row-asked,
+.asked {
   fill: var(--ink);
   font-weight: 700;
   font-variant-numeric: tabular-nums;

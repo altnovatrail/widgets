@@ -7,7 +7,7 @@
 // and no part moves. On rows of shapes and numbers, what the state shows is rowShowing.ts's.
 import { breaksOf, rowOf, supposedOf } from "../../kinds/balance/chain.js";
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
-import { rowItemsOf } from "../../kinds/balance/parts.js";
+import { ASKED, rowItemsOf, sharePart } from "../../kinds/balance/parts.js";
 import { numberPart, optionPart } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import type { Lesson } from "../../shell/widget.js";
@@ -17,6 +17,7 @@ import { type Layout, type PanelPart, panelParts } from "./layout.js";
 import type { Shown } from "./picture.js";
 import { rowLooks, rowsHeldOf } from "./rowShowing.js";
 import { type Language, said, thingWord } from "./text.js";
+import type { Held as Picked } from "./weighGesture.js";
 
 /** What a state shows on the panel: the option chosen, the row, the thing supposed and its breaks. */
 export interface Held {
@@ -60,6 +61,7 @@ export function shownParts(
   state: State,
   l: Layout,
   lang: Language,
+  picked: Picked | null = null,
 ): readonly ShownPart[] {
   if (l.rows !== null) {
     const looks = rowLooks(scene, l.rows, rowsHeldOf(scene, state), lang);
@@ -74,6 +76,7 @@ export function shownParts(
     looks.set(id, [looks.get(id), w.supposed].filter((x) => x !== undefined).join(", "));
   }
   for (const n of held.breaks) looks.set(`b${n}`, w.breaks);
+  for (const id of heldParts(l, picked)) looks.set(id, w.chosen);
   for (const place of l.row?.places ?? []) looks.set(place.id, w.empty);
   for (const [at, thing] of held.row) {
     looks.set(
@@ -89,13 +92,20 @@ export function shownParts(
  * fills; on rows, the number of the box chosen, or the first copy of a shape and the number written
  * in it. On a fork a tap on a thing's option supposes it, so a choice of a thing there is the pen's
  * circle, no tap's, and marks no part; a take and a supposition on rows are a fork's option's, no
- * tap's, and mark none either.
+ * tap's, and mark none either. On the balances, a move off marks both pans of its balance, a swap
+ * the balance the thing lies on, or the "?", and the balance that weighs it, and a share its
+ * balance's pill: which copy a tap takes is the state's, and a step marks where to tap.
  */
 export const tapped =
   (scene: Scene) =>
   (stage: { readonly move: Move }): readonly string[] => {
     const move = stage.move as Readonly<Record<string, unknown>>;
     if (typeof move.choose === "number") return [numberPart(move.choose)];
+    if (typeof move.off === "string") return [`b${move.balance}-left`, `b${move.balance}-right`];
+    if (typeof move.swap === "string") {
+      return [move.balance === "?" ? ASKED : `b${move.balance}`, `b${move.by}`];
+    }
+    if (typeof move.share === "number") return [sharePart(Number(move.balance))];
     const swap = move.swap as { readonly shape?: unknown; readonly number?: unknown } | undefined;
     if (typeof swap?.shape === "string" && typeof swap.number === "number") {
       const shape = swap.shape;
@@ -111,6 +121,18 @@ export const tapped =
     if (typeof suppose?.thing === "string") return [optionPart(suppose.thing)];
     return [];
   };
+
+/** The copies of the thing chosen on its pan, on a scene of moves, by their parts. */
+export function heldParts(l: Layout, picked: Picked | null): readonly string[] {
+  if (picked === null) return [];
+  const b = l.balances.find((b) => (picked.at === "?" ? b.asked : !b.asked && b.n === picked.at));
+  const pan = b?.pans.find((p) => p.side === picked.side);
+  return (pan?.things ?? []).filter((t) => t.thing === picked.thing).map((t) => t.id);
+}
+
+/** The marks of the thing chosen on a scene of moves, each copy of it on its pan. */
+export const heldMarks = (l: Layout, picked: Picked | null): readonly Mark[] =>
+  heldParts(l, picked).map((id) => ({ id, kind: "picked" }));
 
 /**
  * Every mark on the panel, in the order it lays them, the last over the others: the balances that

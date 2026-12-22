@@ -2,12 +2,14 @@
 // the number chosen in the row of options, the number written inside every copy of a shape, a thing taken
 // off both sides struck where it stands, a thing or a number supposed taken off one side faded, and
 // the beam that supposition tips with its "=" ringed; each part's look in words, and the marks on
-// parts — the shape the panel holds chosen, the number chosen, the "=" of a tipped row. Every item
-// keeps the box the layout gives it, so a mark of the pen never has to follow one; the beam alone
-// tips.
+// parts — the shape the panel holds chosen, the number chosen, the "=" of a tipped row. A shape's
+// number supposed is written in every copy of the shape, which is marked supposed, in place of one
+// written, and the "=" of each row it breaks is ringed. Every item keeps the box the layout gives
+// it, so a mark of the pen never has to follow one; the beam alone tips.
 import {
-  type Supposition,
+  breaksOf,
   supposedOf,
+  type Take,
   type Taken,
   takenOf,
   tipOf,
@@ -29,27 +31,46 @@ export interface RowsHeld {
   readonly chosen: number | null;
   readonly values: Values;
   readonly taken: Taken;
-  readonly supposed: Supposition | null;
+  /** A shape or a number supposed taken off one side of a row. */
+  readonly supposed: Take | null;
+  /** A shape's number supposed, and the rows it breaks, counted from 1. */
+  readonly guess: { readonly shape: string; readonly number: number } | null;
+  readonly breaks: readonly number[];
 }
 
 /** Nothing chosen, written, taken or supposed: a scene of moves on the rows, drawn for the pen. */
-const NOTHING: RowsHeld = { chosen: null, values: {}, taken: {}, supposed: null };
+const NOTHING: RowsHeld = {
+  chosen: null,
+  values: {},
+  taken: {},
+  supposed: null,
+  guess: null,
+  breaks: [],
+};
 
 /** What a state holds on rows: a scene of the box's, read as its rules read it; nothing otherwise. */
 export function rowsHeldOf(scene: Scene, state: State): RowsHeld {
   if (scene.box.length === 0) return NOTHING;
   const chosen = (state as { readonly chosen?: unknown }).chosen;
+  const supposed = supposedOf(scene, state);
+  const guess = supposed !== null && "shape" in supposed ? supposed : null;
   return {
     chosen: typeof chosen === "number" && scene.box.includes(chosen) ? chosen : null,
     values: valuesOf(scene, state),
     taken: takenOf(scene, state),
-    supposed: supposedOf(scene, state),
+    supposed: supposed !== null && "take" in supposed ? supposed : null,
+    guess,
+    breaks: guess === null ? [] : breaksOf(scene, guess, scene.found ?? []),
   };
 }
 
-/** How an item shows the state: the number written in it, struck where taken, faded where supposed. */
+/**
+ * How an item shows the state: the number written in it, or supposed, struck where taken, faded
+ * where supposed taken off.
+ */
 export interface ItemHeld {
   readonly written: number | null;
+  readonly guessed: boolean;
   readonly struck: boolean;
   readonly off: boolean;
 }
@@ -59,6 +80,9 @@ const isOf = (item: LaidItem, what: string | number): boolean =>
   typeof what === "string"
     ? "thing" in item.token && item.token.thing === what
     : "number" in item.token && item.token.number === what;
+
+/** Whether an item is a term its side adds, never one it takes away. */
+const added = (item: LaidItem): boolean => !("minus" in item.token && item.token.minus === true);
 
 /**
  * How each item of the rows shows the state, by its ID: on each side of a row, the last copies of a
@@ -78,25 +102,31 @@ export function itemsHeld(laid: LaidRows, held: RowsHeld): ReadonlyMap<string, I
       }
       const s = held.supposed;
       if (s !== null && s.row === row.n && s.from === side) {
-        const last = on.filter((i) => isOf(i, s.take) && !struck.has(i.id)).at(-1);
+        const last = on.filter((i) => isOf(i, s.take) && added(i) && !struck.has(i.id)).at(-1);
         if (last !== undefined) off.add(last.id);
       }
     }
   }
   return new Map(
     laid.rows.flatMap((row) =>
-      row.items.map((it): [string, ItemHeld] => [
-        it.id,
-        {
-          // A thing's ID may name a member every object has, as "constructor".
-          written:
-            "thing" in it.token && Object.hasOwn(held.values, it.token.thing)
-              ? (held.values[it.token.thing] as number)
-              : null,
-          struck: struck.has(it.id),
-          off: off.has(it.id),
-        },
-      ]),
+      row.items.map((it): [string, ItemHeld] => {
+        const t = it.token;
+        const guessed = "thing" in t && held.guess !== null && held.guess.shape === t.thing;
+        return [
+          it.id,
+          {
+            // A thing's ID may name a member every object has, as "constructor".
+            written: guessed
+              ? (held.guess?.number ?? null)
+              : "thing" in t && Object.hasOwn(held.values, t.thing)
+                ? (held.values[t.thing] as number)
+                : null,
+            guessed,
+            struck: struck.has(it.id),
+            off: off.has(it.id),
+          },
+        ];
+      }),
     ),
   );
 }
@@ -181,25 +211,32 @@ export function rowLooks(
   const looks = new Map<string, string>();
   for (const [id, h] of itemsHeld(laid, held)) {
     const look = [
-      h.written === null ? "" : `${w.written} ${h.written}`,
+      h.written === null ? "" : `${h.guessed ? w.supposed : w.written} ${h.written}`,
       h.struck ? w.taken : "",
       h.off ? w.off : "",
     ].filter((x) => x !== "");
     if (look.length > 0) looks.set(id, look.join(", "));
   }
   for (const [n, side] of lowerOf(scene, laid, held)) looks.set(`row-${n}`, w.tips[side]);
+  for (const n of held.breaks) looks.set(`row-${n}`, w.breaks);
   if (held.chosen !== null) looks.set(numberPart(held.chosen), w.chosen);
   return looks;
 }
 
 /**
  * The marks the state and the panel lay on the rows, in order, the last over the others: the "=" of
- * a row a supposition tips, the number chosen, and every copy of the shape the panel holds chosen.
+ * a row a supposition tips, or that a shape's number supposed breaks, and every copy of that shape;
+ * the number chosen; and every copy of the shape the panel holds chosen.
  */
 export function rowMarks(laid: LaidRows, held: RowsHeld, shape: string | null): readonly Mark[] {
   const items = laid.rows.flatMap((row) => row.items);
+  const guess = held.guess;
   return [
     ...(held.supposed === null ? [] : [{ id: `row-${held.supposed.row}-eq`, kind: "break" }]),
+    ...held.breaks.map((n) => ({ id: `row-${n}-eq`, kind: "break" })),
+    ...(guess === null
+      ? []
+      : items.filter((it) => isOf(it, guess.shape)).map((it) => ({ id: it.id, kind: "supposed" }))),
     ...(held.chosen === null ? [] : [{ id: numberPart(held.chosen), kind: "chosen" }]),
     ...(shape === null
       ? []

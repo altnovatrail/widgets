@@ -78,7 +78,7 @@ describe("numbers on the pans", () => {
     expect(errorsOf(asked)).toEqual([
       { path: "/goal/weight", message: "a thing at least: numbers alone ask nothing" },
     ]);
-    const past = { path: "/goal", message: "things asked that come to at most 99" };
+    const past = { path: "/goal", message: "things asked that come to 1 to 99" };
     // The circle is 7: 7 and 93 are 100, and three circles of 40 are 120, past what a pan holds.
     expect(errorsOf({ ...asked, goal: { weight: [one("circle"), n(93)] } })).toEqual([past]);
     expect(errorsOf({ ...asked, goal: { weight: [one("circle"), n(92)] } })).toEqual([]);
@@ -122,6 +122,9 @@ describe("numbers on the pans", () => {
   test("let a thing weigh up to 99 where numbers lie, past any number of a chain of rows", () => {
     const { moves: _, goal: __, ...look } = rows(level([one("circle")], [one("square")]));
     expect(topOf(read(look))).toBe(maxWeight);
+    // Twenty of a thing on a pan raise the top to twenty, so a melon of twenty pears fits.
+    const { moves: ___, goal: ____, ...many } = rows(level([one("circle")], [one("square", 20)]));
+    expect(topOf(read(many))).toBe(20);
     const heavy = read(rows(level([one("circle")], [n(40), n(55)])));
     expect(topOf(heavy)).toBe(maxNumber);
     expect(balance.asks?.(heavy).key).toBe("measures");

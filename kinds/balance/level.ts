@@ -16,6 +16,7 @@ import type { Played } from "../../cores/kind.js";
 import {
   askedNumbersOf,
   askedOf,
+  countMostOf,
   type Item,
   maxCount,
   maxItems,
@@ -103,12 +104,13 @@ export function startOf(scene: Scene): Weighed {
 /**
  * Whether a state is the scene's balances as moves may leave them: a pan of each balance, and of
  * the "?" where the goal asks a count or a number, 0 to maxItems things of the scene, each once, in
- * the scene's order, with a count from 1 to maxCount, then at most one number, from 1 to maxNumber,
+ * the scene's order, with a count from 1 to the scene's most, then at most one number, from 1 to maxNumber,
  * and never empty. A state reported from outside the kind may be none, and then no move is played
  * from it and no goal is met.
  */
 export function isWeighed(scene: Scene, state: unknown): state is Weighed {
   const ids = [...scene.things.keys()];
+  const most = countMostOf(scene);
   const pan = (value: unknown): boolean => {
     if (!Array.isArray(value) || value.length === 0) return false;
     const last: unknown = value.at(-1);
@@ -131,7 +133,7 @@ export function isWeighed(scene: Scene, state: unknown): state is Weighed {
           (i === 0 || ids.indexOf(item.thing) > ids.indexOf((things[i - 1] as Held).thing)) &&
           Number.isInteger(item.count) &&
           (item.count as number) >= 1 &&
-          (item.count as number) <= maxCount,
+          (item.count as number) <= most,
       )
     );
   };
@@ -150,10 +152,10 @@ export function isWeighed(scene: Scene, state: unknown): state is Weighed {
 const countOn = (pan: Pan, thing: string): number =>
   pan.find((item): item is Held => isHeld(item) && item.thing === thing)?.count ?? 0;
 
-/** Whether a pan keeps within a scene's bounds: maxItems things, maxCount of each, maxNumber. */
-const within = (pan: Pan): boolean =>
+/** Whether a pan keeps within a scene's bounds: maxItems things, its most of each, maxNumber. */
+const within = (scene: Scene, pan: Pan): boolean =>
   pan.filter(isHeld).length <= maxItems &&
-  pan.every((item) => !isHeld(item) || item.count <= maxCount) &&
+  pan.every((item) => !isHeld(item) || item.count <= countMostOf(scene)) &&
   numberOn(pan) <= maxNumber;
 
 /** What lies on the other pan of a level balance, where a thing lies alone, once, on one. */
@@ -232,7 +234,7 @@ function swap(scene: Scene, state: Weighed, thing: string, at: Target, by: numbe
   const weighed = weighsAs(scene, state, by, thing);
   if (weighed === null) return { ok: false, reason: "not-level" };
   const put = orderOf(scene)([...side, { thing, count: -1 }, ...weighed]);
-  if (!within(put)) return { ok: false, reason: "too-many" };
+  if (!within(scene, put)) return { ok: false, reason: "too-many" };
   if (at === "?") return { ok: true, state: { ...state, asked: put } };
   const pans = state.balances[at - 1] as Pans;
   const changed =

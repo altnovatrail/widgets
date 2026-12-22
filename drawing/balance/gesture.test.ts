@@ -8,6 +8,7 @@ import { balance } from "../../kinds/balance/index.ts";
 import type { Scene } from "../../kinds/balance/kind.ts";
 import { hit, type Target, tap, tapOn, targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
+import type { WeighTarget } from "./weighGesture.ts";
 
 const read = (input: unknown): Scene => {
   const r = balance.read(input);
@@ -37,9 +38,10 @@ const chain = read({
   order: { places: 3 },
   goal: { order: "heaviest-first" },
 });
-const target = (scene: Scene, id: string): Target => {
+type Tapped = Exclude<Target, WeighTarget>;
+const target = (scene: Scene, id: string): Tapped => {
   const found = targets(scene, layout(scene, 306, "en")).find((t) => t.id === id);
-  if (found === undefined) throw new Error(id);
+  if (found === undefined || "held" in found || "share" in found) throw new Error(id);
   return found;
 };
 const centre = (t: Target) => ({ x: t.box.x + t.box.width / 2, y: t.box.y + t.box.height / 2 });
@@ -56,13 +58,18 @@ describe("the targets of a tap", () => {
     ]);
   });
 
-  test("are none on a scene of moves on the balances", () => {
+  test("on a scene of moves on the balances are the things on the pans, then the share pills", () => {
     const moves = read({
       things: { x: { bead: "red" }, y: { bead: "blue" } },
       balances: [{ left: [{ thing: "x" }], right: [{ thing: "y", count: 2 }], tilt: "level" }],
-      moves: ["off"],
+      moves: ["off", "share"],
     });
-    expect(targets(moves, layout(moves, 306, "en"))).toEqual([]);
+    expect(targets(moves, layout(moves, 306, "en")).map((t) => t.id)).toEqual([
+      "b1-left-x",
+      "b1-right-y-1",
+      "b1-right-y-2",
+      "b1-share",
+    ]);
   });
 
   test("hits the target under a point, and nothing on a balance or between targets", () => {
@@ -226,21 +233,24 @@ describe("every target on every scene vector", () => {
     });
 
   test.each([306, 640])(
-    "is at least 36 by 36, a shape or a number of rows 28 by 28, past the 24 by 24 a finger needs, and apart, at %i CSS px",
+    "is at least 36 by 36, a shape or a number of rows 28 by 28, a thing on a pan 24 by 24, as a finger needs, and apart, at %i CSS px",
     { timeout: 60_000 },
     (width) => {
       let rows = 0;
+      let weighed = 0;
       for (const { file, scene } of scenes) {
         const l = layout(scene, width, "ru");
-        const least = l.rows === null ? 36 : 28;
         if (l.rows !== null && scene.box.length > 0) rows += 1;
+        if (scene.moves.length > 0 && l.rows === null) weighed += 1;
         for (const t of targets(scene, l)) {
+          const least = "held" in t ? 24 : l.rows === null ? 36 : 28;
           expect(t.box.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
           expect(t.box.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
           expect(hit(scene, l, centre(t))?.id, file).toBe(t.id);
         }
       }
       expect(rows).toBeGreaterThan(4);
+      expect(weighed).toBeGreaterThan(8);
     },
   );
 });

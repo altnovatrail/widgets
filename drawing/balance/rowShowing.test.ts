@@ -48,6 +48,8 @@ describe("what a state holds on rows", () => {
       values: { square: 10 },
       taken: { "1": { square: 1 } },
       supposed: { take: 10, from: "right", row: 1 },
+      guess: null,
+      breaks: [],
     });
     // A number not in the box is no choice.
     expect(rowsHeldOf(fork, state({ chosen: 5, values: {}, taken: {} })).chosen).toBeNull();
@@ -60,7 +62,25 @@ describe("what a state holds on rows", () => {
       values: {},
       taken: {},
       supposed: null,
+      guess: null,
+      breaks: [],
     });
+  });
+
+  test("is a shape's number supposed and the rows it breaks, with the numbers the rows tell", () => {
+    const guess = read("shape-sums-suppose-number");
+    const held = (shape: string, number: number) =>
+      rowsHeldOf(
+        guess,
+        state({ chosen: null, values: {}, taken: {}, supposed: { shape, number } }),
+      );
+    expect(held("square", 1)).toMatchObject({
+      supposed: null,
+      guess: { shape: "square", number: 1 },
+      breaks: [2],
+    });
+    expect(held("square", 17).breaks).toEqual([]);
+    expect(held("circle", 9).breaks).toEqual([1, 2]);
   });
 });
 
@@ -75,7 +95,12 @@ describe("each item", () => {
     expect(held.get("row-2-left-2")?.written).toBe(4);
     expect(held.get("row-1-left-2")?.written).toBeNull();
     expect(held.get("row-3-left-1")?.written).toBeNull();
-    expect(held.get("row-1-right-1")).toEqual({ written: null, struck: false, off: false });
+    expect(held.get("row-1-right-1")).toEqual({
+      written: null,
+      guessed: false,
+      struck: false,
+      off: false,
+    });
   });
 
   test("taken off both sides is struck, the last copy on each side", () => {
@@ -190,6 +215,42 @@ describe("the beams and the strokes", () => {
     );
     const strokes = rowStrokes(fork, rowsOf(fork), held);
     expect(strokes.map((d) => d.look)).toEqual(["row-beam", "strike", "strike", "row-beam"]);
+  });
+});
+
+describe("a shape's number supposed", () => {
+  const guess = read("shape-sums-suppose-number");
+  const s = state({
+    chosen: null,
+    values: {},
+    taken: {},
+    supposed: { shape: "square", number: 1 },
+  });
+
+  test("is written in every copy of the shape, which looks supposed, and rings each row it breaks", () => {
+    const held = rowsHeldOf(guess, s);
+    const items = itemsHeld(rowsOf(guess), held);
+    expect(items.get("row-2-left-1")).toMatchObject({ written: 1, guessed: true });
+    expect(items.get("row-1-left-1")).toMatchObject({ written: null, guessed: false });
+    expect(rowMarks(rowsOf(guess), held, null)).toEqual([
+      { id: "row-2-eq", kind: "break" },
+      { id: "row-2-left-1", kind: "supposed" },
+      { id: "row-3-left-1", kind: "supposed" },
+    ]);
+    const looks = Object.fromEntries(rowLooks(guess, rowsOf(guess), held, "en"));
+    expect(looks["row-2-left-1"]).toBe("supposed 1");
+    expect(looks["row-2"]).toContain("breaks");
+    const ru = Object.fromEntries(rowLooks(guess, rowsOf(guess), held, "ru"));
+    expect(ru["row-2-left-1"]).toContain("1");
+  });
+
+  test("draws a term taken away after a minus", () => {
+    const items = rowsOf(guess).rows[1]?.items ?? [];
+    expect(items.map((it) => ("minus" in it.token ? `-${it.id}` : it.id))).toEqual([
+      "row-2-left-1",
+      "-row-2-left-2",
+      "row-2-right-1",
+    ]);
   });
 });
 

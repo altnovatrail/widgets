@@ -146,9 +146,9 @@
     },
     {
       "name": "swap",
-      "description": "Beside the row of options of numbers, write a number of the box in a shape, as the learner would by a tap on the shape and then on the number: it is written inside every copy of the shape on the rows and on the \"?\", in place of one written before, right or wrong; the number the shape holds already is taken back, the shape empty again. The rows' items stay where they are. Refused on a shape that lies on no row, a number not in the box, and on a scene with no box. The learner can undo it.",
+      "description": "Beside the row of options of numbers, write a number of the box in a shape, as the learner would by a tap on the shape and then on the number: it is written inside every copy of the shape on the rows and on the \"?\", in place of one written before, right or wrong; the number the shape holds already is taken back, the shape empty again. The rows' items stay where they are. On a scene of moves on the balances, put in place of one of a thing on a balance, or on the pan of the \"?\", what balances it on the other pan of balance by, where it lies alone, once, as the learner would by a tap on the thing and then on it on balance by. Refused on a shape that lies on no row, a number not in the box, a thing on no pan or on both pans of its balance, a balance that does not weigh it alone or is the same, a pan past four things or twenty of one, and on a scene with neither a box nor swaps. The learner can undo it.",
       "inputSchema": {
-        "description": "The shape and its number.",
+        "description": "The shape and its number, or the thing, where it lies and the balance that weighs it.",
         "type": "object",
         "properties": {
           "shape": {
@@ -162,9 +162,62 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 99
+          },
+          "thing": {
+            "description": "A thing on a pan, by its ID.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "balance": {
+            "description": "The balance it lies on, by its number from 1, its part \"b<balance>\", or \"?\" for the pan of the \"?\", its part \"asked\".",
+            "oneOf": [
+              {
+                "description": "A balance.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              {
+                "description": "The pan of the \"?\".",
+                "const": "?"
+              }
+            ]
+          },
+          "by": {
+            "description": "The balance that weighs it, by its number from 1: its part is \"b<by>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
           }
         },
-        "required": ["shape", "number"],
+        "oneOf": [
+          {
+            "properties": {
+              "shape": {
+                "description": "A shape."
+              },
+              "number": {
+                "description": "Its number."
+              }
+            },
+            "required": ["shape", "number"]
+          },
+          {
+            "properties": {
+              "thing": {
+                "description": "A thing."
+              },
+              "balance": {
+                "description": "Where it lies."
+              },
+              "by": {
+                "description": "What weighs it."
+              }
+            },
+            "required": ["thing", "balance", "by"]
+          }
+        ],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -195,10 +248,60 @@
       "class": "solve"
     },
     {
-      "name": "suppose",
-      "description": "Suppose, as a lesson's fork does by its option. Beside options: a thing the heaviest, or the lightest, as the question asks: its option is marked supposed and each balance that puts another thing over it, or under it, is ringed as breaking the supposition. Beside the row of options: a shape, or a number, taken off one side of a row alone: it is faded where it stands, the row's beam tips down on the other side and its \"=\" is ringed, since the row no longer stays level. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose; refused on a thing the scene lacks, a row it lacks, and what the side does not hold. The learner can undo it.",
+      "name": "off",
+      "description": "On a scene of moves on the balances, take one of a thing off both pans of a balance, which keeps it level, or tipped as it was, whatever the things weigh, as the learner would by a tap on the thing on one pan and then on the other. Refused on a balance the scene lacks, a thing on no pan or on one pan alone, a take that would leave a pan empty, and on a scene with no move off. The learner can undo it.",
       "inputSchema": {
-        "description": "The thing supposed, or what is supposed taken off a side of a row.",
+        "description": "The thing and the balance.",
+        "type": "object",
+        "properties": {
+          "thing": {
+            "description": "A thing on both pans, by its ID.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "balance": {
+            "description": "A balance, by its number from 1: its part is \"b<balance>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          }
+        },
+        "required": ["thing", "balance"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "share",
+      "description": "On a scene of moves on the balances, share every count on both pans of a balance by a whole number, as \"share the 8 strawberries between the 2 pineapples\", which the learner does by a tap on a thing of that balance and then on its share button, by that thing's count. Refused where a count would leave a part, on a balance the scene lacks, and on a scene with no move share. The learner can undo it.",
+      "inputSchema": {
+        "description": "The whole number and the balance.",
+        "type": "object",
+        "properties": {
+          "into": {
+            "description": "The whole number every count on both pans is shared by.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 20
+          },
+          "balance": {
+            "description": "A balance, by its number from 1: its part is \"b<balance>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          }
+        },
+        "required": ["into", "balance"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "suppose",
+      "description": "Suppose, as a lesson's fork does by its option. Beside options: a thing the heaviest, or the lightest, as the question asks: its option is marked supposed and each balance that puts another thing over it, or under it, is ringed as breaking the supposition. Beside the row of options: a shape, or a number, taken off one side of a row alone: it is faded where it stands, the row's beam tips down on the other side and its \"=\" is ringed, since the row no longer stays level. Beside the row of options where the scene supposes a number: a number of the box supposed in a shape, written in every copy of it, and each row it does not keep level, with every other shape's number as the rows tell it, has its \"=\" ringed. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose; refused on a thing the scene lacks, a row it lacks, and what the side does not hold. The learner can undo it.",
+      "inputSchema": {
+        "description": "The thing supposed, what is supposed taken off a side of a row, or a shape's number.",
         "type": "object",
         "properties": {
           "thing": {
@@ -234,6 +337,18 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 6
+          },
+          "shape": {
+            "description": "A shape of the rows, by its thing's ID.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "number": {
+            "description": "A number of the row of options.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
           }
         },
         "oneOf": [
@@ -258,6 +373,17 @@
               }
             },
             "required": ["take", "from", "row"]
+          },
+          {
+            "properties": {
+              "shape": {
+                "description": "A shape supposed."
+              },
+              "number": {
+                "description": "Its number."
+              }
+            },
+            "required": ["shape", "number"]
           }
         ],
         "unevaluatedProperties": false

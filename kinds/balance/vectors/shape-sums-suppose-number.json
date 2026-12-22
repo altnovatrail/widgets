@@ -1,0 +1,188 @@
+{
+  "description": "Развилка of grade 2 shape sums, a supposed number: circle + circle = 16, square − circle = 9, the \"?\" the square, the row of options 1, 8, 9 and 17, and the square supposed 1, 9 − 8, which breaks row 2, 1 − 8 being no 9. The square supposed 17 breaks nothing, and the circle supposed 9 breaks row 1 and row 2. A number not in the box is not-in-box, a shape on no row no-shape, and a take supposed where the scene supposes a number op-not-in-scene.",
+  "scene": {
+    "things": {
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "square": {
+        "shape": "square",
+        "color": "red"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "circle",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 16
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "square"
+          },
+          {
+            "thing": "circle",
+            "minus": true
+          }
+        ],
+        "right": [
+          {
+            "number": 9
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [1, 8, 9, 17],
+    "suppose": "number",
+    "goal": {
+      "weight": [
+        {
+          "thing": "square"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {},
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "shape": "square",
+            "number": 1
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {},
+          "supposed": {
+            "shape": "square",
+            "number": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "shape": "square",
+            "number": 17
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {},
+          "supposed": {
+            "shape": "square",
+            "number": 17
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "shape": "circle",
+            "number": 9
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {},
+          "supposed": {
+            "shape": "circle",
+            "number": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 17
+        },
+        "state": {
+          "chosen": 17,
+          "values": {},
+          "taken": {},
+          "supposed": {
+            "shape": "circle",
+            "number": 9
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "shape": "square",
+            "number": 5
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "suppose": {
+            "shape": "star",
+            "number": 1
+          }
+        },
+        "refused": "no-shape"
+      },
+      {
+        "move": {
+          "suppose": {
+            "take": 9,
+            "from": "right",
+            "row": 2
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "row": 1,
+          "thing": "circle",
+          "number": 8
+        },
+        {
+          "row": 2,
+          "thing": "square",
+          "number": 17
+        }
+      ]
+    }
+  }
+}

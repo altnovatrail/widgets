@@ -52,6 +52,24 @@ const words = {
     tips: { left: "tips, its left side lower", right: "tips, its right side lower" },
     shape: "Shape chosen: tap a number to write it in every copy.",
     shapeFirst: "Tap a shape first, then its number.",
+    question: "Question",
+    askedPan: { left: "the things asked", right: "how many" },
+    share: "Share",
+    shareOf: "share both pans",
+    held: "Thing chosen: tap it on the other pan to take one off both, or where it lies alone on another balance to put what balances it in its place.",
+    shareFirst: "Tap a thing on this balance first: both pans are shared by its count.",
+    shareTwo: "A thing alone shares nothing: tap one that lies two or more on its pan.",
+    weighKeys:
+      "Arrows move among the things on the pans and the share buttons; Enter or Space taps there, Escape lets a thing go.",
+    why: {
+      "not-level": "The balance would not stay level.",
+      "on-both-pans": "It lies on both pans: take it off both first.",
+      "too-many": "A pan holds at most four things, at most twenty of each.",
+      "empty-pan": "A pan would be left empty.",
+      "same-balance": "Put it by what balances it on another balance.",
+      "no-thing": "That thing does not lie there.",
+    },
+    minus: "minus",
   },
   ru: {
     balance: "Весы",
@@ -85,6 +103,24 @@ const words = {
     tips: { left: "наклонён, левая сторона ниже", right: "наклонён, правая сторона ниже" },
     shape: "Фигура выбрана: коснитесь числа, чтобы вписать его в каждую такую фигуру.",
     shapeFirst: "Сначала коснитесь фигуры, потом числа.",
+    question: "Вопрос",
+    askedPan: { left: "что взвешиваем", right: "сколько" },
+    share: "Поделить",
+    shareOf: "поделить обе чаши",
+    held: "Вещь выбрана: коснитесь её на другой чаше, чтобы снять по одной с обеих, или там, где она лежит одна на других весах, чтобы положить вместо неё то, что её уравновешивает.",
+    shareFirst: "Сначала коснитесь вещи на этих весах: обе чаши делятся на её число.",
+    shareTwo: "Одна вещь ничего не делит: коснитесь той, что лежит на чаше по две или больше.",
+    weighKeys:
+      "Стрелки ведут по вещам на чашах и кнопкам «Поделить»; Enter или пробел касается там, Escape снимает выбор вещи.",
+    why: {
+      "not-level": "Весы не останутся в равновесии.",
+      "on-both-pans": "Она лежит на обеих чашах: сначала снимите её с обеих.",
+      "too-many": "На чаше не больше четырёх разных вещей и не больше двадцати каждой.",
+      "empty-pan": "Чаша осталась бы пустой.",
+      "same-balance": "Положите вместо неё то, что её уравновешивает на других весах.",
+      "no-thing": "Этой вещи там нет.",
+    },
+    minus: "минус",
   },
 } as const;
 
@@ -124,6 +160,17 @@ export const eqLabel = (n: number, lang: Language): string =>
 /** A thing's word: its name where the scene gives one, else what it is in the text language. */
 export const thingWord = (look: Look<Picture>, lang: Language): string => thingName(look, lang);
 
+/** The pan of the "?" a goal of a count asks. */
+export const askedLabel = (lang: Language): string => words[lang].question;
+
+/** A pan of the "?": the things asked, on its left, or the "?" itself, on its right. */
+export const askedPanLabel = (side: Side, lang: Language): string =>
+  `${words[lang].question}, ${words[lang].askedPan[side]}`;
+
+/** The pill under a balance's foot that shares both its pans. */
+export const shareLabel = (n: number, lang: Language): string =>
+  `${balanceLabel(n, lang)}, ${words[lang].shareOf}`;
+
 /** The words of an option that is no thing, where the scene gives none, in the text language. */
 export const optionWords = (word: Word, lang: Language): string => words[lang].option[word];
 
@@ -141,6 +188,20 @@ export function tapSaid(tap: Pick<Tap, "place" | "said">, taken: boolean, lang: 
   if (tap.said === "place") return w.placeFirst;
   if (tap.said === "shapeFirst") return w.shapeFirst;
   return tap.said === "word" ? w.word : "";
+}
+
+/** What the panel says after a tap on a scene of moves that played nothing. */
+export function weighSaid(
+  tap: "held" | "shareFirst" | "shareTwo" | undefined,
+  lang: Language,
+): string {
+  return tap === undefined ? "" : words[lang][tap];
+}
+
+/** Why the rules refused a move on the balances, in words where the panel has them. */
+export function refusedSaid(reason: string, lang: Language): string {
+  const why: Readonly<Record<string, string>> = words[lang].why;
+  return why[reason] ?? words[lang].refused;
 }
 
 /** The panel's words that are no part's label, in a language. */

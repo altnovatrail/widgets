@@ -21,6 +21,7 @@ import {
   type Item,
   maxNumber,
   type Scene,
+  signOf,
 } from "./scene.js";
 
 /**
@@ -31,15 +32,19 @@ import {
 export const maxWeight = 12;
 
 /**
- * The heaviest weight the core gives a thing of a scene: maxWeight, or where the scene's pans hold
- * numbers, maxNumber, the most a pan's numbers come to. A shape of a chain of rows may stand for
- * more than any number of the rows — a triangle of two squares, a square and 3 of 10, is 14 —, and
- * a bound that the rows cannot reach is what lets a row that leaves a shape open, as a triangle of
- * a square and 11, be told from one that fixes it.
+ * The heaviest weight the core gives a thing of a scene: maxWeight, or the most of a thing on a
+ * pan where it is more, so that a melon of twenty pears fits while a scene of a few of each keeps
+ * the bound its keys were proven at; or, where the scene's pans hold numbers, maxNumber, the most
+ * a pan's numbers come to. A shape of a chain of rows may stand for more than any number of the
+ * rows — a triangle of two squares, a square and 3 of 10, is 14 —, and a bound that the rows
+ * cannot reach is what lets a row that leaves a shape open, as a triangle of a square and 11, be
+ * told from one that fixes it.
  */
 export function topOf(scene: Scene): number {
   const numbers = scene.balances.some((b) => b.numbers.left.length + b.numbers.right.length > 0);
-  return numbers ? maxNumber : maxWeight;
+  if (numbers) return maxNumber;
+  const counts = scene.balances.flatMap((b) => [...b.left, ...b.right].map((item) => item.count));
+  return Math.max(maxWeight, ...counts);
 }
 
 /**
@@ -134,9 +139,9 @@ export function toldBy(scene: Scene, steps: readonly Step[], which: Extreme): st
  * weight from 1 to the scene's top; each balance the left pan's things, each times its count, less
  * the right pan's — the right pan's numbers less the left's where it is level, more where the left
  * pan is lower, less where the right is. A thing on both pans counts once, by what it adds less
- * what it takes. Undefined where a balance whose things all come off both pans still does not hang
- * as its numbers do — tips with the same on both pans, or holds unlike numbers level —, which no
- * weights fit.
+ * what it takes; a thing or a number a row takes away, "square − circle", by its own sign.
+ * Undefined where a balance whose things all come off both pans still does not hang as its numbers
+ * do — tips with the same on both pans, or holds unlike numbers level —, which no weights fit.
  */
 export function problemOf(scene: Scene): Problem | undefined {
   const ids = [...scene.things.keys()];
@@ -147,7 +152,7 @@ export function problemOf(scene: Scene): Problem | undefined {
     const add = (items: readonly Item[], sign: number) => {
       for (const item of items) {
         const at = ids.indexOf(item.thing);
-        factors.set(at, (factors.get(at) ?? 0) + sign * item.count);
+        factors.set(at, (factors.get(at) ?? 0) + sign * signOf(item) * item.count);
       }
     };
     // Tipped, the core's "less" reads the higher pan's things less the lower's below 0.
@@ -228,7 +233,10 @@ export function answerOf(
   const ids = [...scene.things.keys()];
   if (asked !== undefined) {
     // The things asked weigh one number where no weights that fit weigh them less, nor more.
-    const terms = asked.map((item) => ({ variable: ids.indexOf(item.thing), factor: item.count }));
+    const terms = asked.map((item) => ({
+      variable: ids.indexOf(item.thing),
+      factor: signOf(item) * item.count,
+    }));
     const value = terms.reduce((sum, t) => sum + t.factor * (any[t.variable] as number), 0);
     const negated = terms.map((t) => ({ variable: t.variable, factor: -t.factor }));
     for (const [side, total] of [
@@ -243,8 +251,8 @@ export function answerOf(
     }
     // A pan holds numbers up to maxNumber, so a "?" that comes to more is a number no move shows.
     const beside = askedNumbersOf(scene.goal).reduce((sum, n) => sum + n, 0);
-    if (value + beside > maxNumber) {
-      return { path: "/goal", message: `things asked that come to at most ${maxNumber}` };
+    if (value + beside > maxNumber || value + beside < 1) {
+      return { path: "/goal", message: `things asked that come to 1 to ${maxNumber}` };
     }
     return null;
   }

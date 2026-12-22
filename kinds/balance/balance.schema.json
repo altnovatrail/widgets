@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.12/balance.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.15/balance.schema.json",
   "title": "A scene of the widget kind balance",
   "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -116,8 +116,17 @@
       "unevaluatedProperties": false
     },
     "suppose": {
-      "description": "Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal, as a fork plays it, where each balance whose step puts another thing over it, or under it, breaks the supposition; beside a box, whether a fork's option supposes a shape or a number taken off one side of a row, which tips it. It changes the state alone; false where left out.",
-      "type": "boolean"
+      "description": "Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal, as a fork plays it, where each balance whose step puts another thing over it, or under it, breaks the supposition; beside a box, whether a fork's option supposes a shape or a number taken off one side of a row, which tips it, or, \"number\", a shape's number, a number of the box, which breaks each row it does not keep level. It changes the state alone; false where left out.",
+      "oneOf": [
+        {
+          "description": "Whether a thing, or a take, is supposed.",
+          "type": "boolean"
+        },
+        {
+          "description": "A shape's number is supposed, beside a box.",
+          "const": "number"
+        }
+      ]
     },
     "goal": {
       "description": "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written.",
@@ -201,6 +210,322 @@
           "properties": {
             "box": {
               "description": "The box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "A term is taken away only on a row beside a box.",
+      "anyOf": [
+        {
+          "description": "The box.",
+          "properties": {
+            "box": {
+              "description": "The box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        },
+        {
+          "description": "No term taken away.",
+          "not": {
+            "description": "A term taken away.",
+            "properties": {
+              "balances": {
+                "description": "The balances.",
+                "contains": {
+                  "description": "A balance with such an item.",
+                  "allOf": [
+                    {
+                      "description": "A balance.",
+                      "$ref": "#/$defs/balance"
+                    }
+                  ],
+                  "anyOf": [
+                    {
+                      "description": "Its left pan holds one.",
+                      "properties": {
+                        "left": {
+                          "description": "The left pan.",
+                          "contains": {
+                            "description": "An item taken away.",
+                            "anyOf": [
+                              {
+                                "description": "A thing.",
+                                "$ref": "#/$defs/item"
+                              },
+                              {
+                                "description": "A number.",
+                                "$ref": "#/$defs/number"
+                              }
+                            ],
+                            "properties": {
+                              "minus": {
+                                "description": "Taken away.",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "minus"
+                            ],
+                            "unevaluatedProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "left"
+                      ]
+                    },
+                    {
+                      "description": "Its right pan holds one.",
+                      "properties": {
+                        "right": {
+                          "description": "The right pan.",
+                          "contains": {
+                            "description": "An item taken away.",
+                            "anyOf": [
+                              {
+                                "description": "A thing.",
+                                "$ref": "#/$defs/item"
+                              },
+                              {
+                                "description": "A number.",
+                                "$ref": "#/$defs/number"
+                              }
+                            ],
+                            "properties": {
+                              "minus": {
+                                "description": "Taken away.",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "minus"
+                            ],
+                            "unevaluatedProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "right"
+                      ]
+                    }
+                  ],
+                  "unevaluatedProperties": false
+                }
+              }
+            },
+            "required": [
+              "balances"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "description": "A row beside a box or of numbers holds at most 12 of a thing.",
+      "anyOf": [
+        {
+          "description": "No box and no number.",
+          "allOf": [
+            {
+              "description": "No box.",
+              "not": {
+                "properties": {
+                  "box": {
+                    "description": "No box."
+                  }
+                },
+                "required": [
+                  "box"
+                ]
+              }
+            },
+            {
+              "description": "No number on a pan.",
+              "not": {
+                "description": "A number on a pan.",
+                "properties": {
+                  "balances": {
+                    "description": "The balances.",
+                    "contains": {
+                      "description": "A balance with such an item.",
+                      "allOf": [
+                        {
+                          "description": "A balance.",
+                          "$ref": "#/$defs/balance"
+                        }
+                      ],
+                      "anyOf": [
+                        {
+                          "description": "Its left pan holds one.",
+                          "properties": {
+                            "left": {
+                              "description": "The left pan.",
+                              "contains": {
+                                "description": "A number.",
+                                "anyOf": [
+                                  {
+                                    "description": "A thing.",
+                                    "$ref": "#/$defs/item"
+                                  },
+                                  {
+                                    "description": "A number.",
+                                    "$ref": "#/$defs/number"
+                                  }
+                                ],
+                                "properties": {
+                                  "number": {
+                                    "description": "Its number."
+                                  }
+                                },
+                                "required": [
+                                  "number"
+                                ],
+                                "unevaluatedProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "left"
+                          ]
+                        },
+                        {
+                          "description": "Its right pan holds one.",
+                          "properties": {
+                            "right": {
+                              "description": "The right pan.",
+                              "contains": {
+                                "description": "A number.",
+                                "anyOf": [
+                                  {
+                                    "description": "A thing.",
+                                    "$ref": "#/$defs/item"
+                                  },
+                                  {
+                                    "description": "A number.",
+                                    "$ref": "#/$defs/number"
+                                  }
+                                ],
+                                "properties": {
+                                  "number": {
+                                    "description": "Its number."
+                                  }
+                                },
+                                "required": [
+                                  "number"
+                                ],
+                                "unevaluatedProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "right"
+                          ]
+                        }
+                      ],
+                      "unevaluatedProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "balances"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "description": "Each pan at most 12 of a thing.",
+          "properties": {
+            "balances": {
+              "description": "The balances.",
+              "items": {
+                "description": "A balance.",
+                "$ref": "#/$defs/balance",
+                "properties": {
+                  "left": {
+                    "description": "The left pan.",
+                    "items": {
+                      "description": "An item.",
+                      "anyOf": [
+                        {
+                          "description": "A thing.",
+                          "$ref": "#/$defs/item"
+                        },
+                        {
+                          "description": "A number.",
+                          "$ref": "#/$defs/number"
+                        }
+                      ],
+                      "properties": {
+                        "count": {
+                          "description": "At most 12.",
+                          "maximum": 12
+                        }
+                      },
+                      "unevaluatedProperties": false
+                    }
+                  },
+                  "right": {
+                    "description": "The right pan.",
+                    "items": {
+                      "description": "An item.",
+                      "anyOf": [
+                        {
+                          "description": "A thing.",
+                          "$ref": "#/$defs/item"
+                        },
+                        {
+                          "description": "A number.",
+                          "$ref": "#/$defs/number"
+                        }
+                      ],
+                      "properties": {
+                        "count": {
+                          "description": "At most 12.",
+                          "maximum": 12
+                        }
+                      },
+                      "unevaluatedProperties": false
+                    }
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "description": "A shape's number is supposed from a box.",
+      "anyOf": [
+        {
+          "description": "No supposition of a number.",
+          "not": {
+            "properties": {
+              "suppose": {
+                "description": "A number supposed.",
+                "const": "number"
+              }
+            },
+            "required": [
+              "suppose"
+            ]
+          }
+        },
+        {
+          "description": "The box the number is supposed from.",
+          "properties": {
+            "box": {
+              "description": "The box the number is supposed from."
             }
           },
           "required": [
@@ -914,7 +1239,7 @@
       ]
     },
     "item": {
-      "description": "A thing on a pan, so many of it.",
+      "description": "A thing on a pan, so many of it, at most 12 on a row beside a box or by numbers; on a row beside a box, taken away where minus.",
       "type": "object",
       "properties": {
         "thing": {
@@ -925,7 +1250,11 @@
           "description": "How many of it lie on the pan; one where left out.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 9
+          "maximum": 20
+        },
+        "minus": {
+          "description": "The thing is taken away, as the circle of square − circle.",
+          "const": true
         }
       },
       "required": [
@@ -933,7 +1262,7 @@
       ]
     },
     "number": {
-      "description": "A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, at most 99. Only a scene of moves or of a box lays them.",
+      "description": "A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, those it adds at most 99. Only a scene of moves or of a box lays them; on a row beside a box, taken away where minus.",
       "type": "object",
       "properties": {
         "number": {
@@ -941,6 +1270,10 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 99
+        },
+        "minus": {
+          "description": "The number is taken away, as the 3 of square − 3.",
+          "const": true
         }
       },
       "required": [
@@ -1189,7 +1522,7 @@
           "description": "How many of it lie on the pan.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 9
+          "maximum": 20
         }
       },
       "required": [
@@ -1357,6 +1690,10 @@
                 {
                   "description": "What is taken off.",
                   "$ref": "#/$defs/supposition"
+                },
+                {
+                  "description": "A shape's number.",
+                  "$ref": "#/$defs/guess"
                 }
               ],
               "unevaluatedProperties": false
@@ -1441,7 +1778,7 @@
               "description": "The whole number every count and number is shared by.",
               "type": "integer",
               "minimum": 2,
-              "maximum": 9
+              "maximum": 20
             },
             "balance": {
               "description": "The balance, counted from 1.",
@@ -1516,7 +1853,7 @@
                   "description": "How many of it.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 9
+                  "maximum": 20
                 },
                 "minProperties": 1,
                 "maxProperties": 4
@@ -1546,6 +1883,10 @@
                 {
                   "description": "What is taken off.",
                   "$ref": "#/$defs/supposition"
+                },
+                {
+                  "description": "A shape's number.",
+                  "$ref": "#/$defs/guess"
                 },
                 {
                   "description": "None.",
@@ -1636,6 +1977,26 @@
         "take",
         "from",
         "row"
+      ]
+    },
+    "guess": {
+      "description": "A shape's number supposed, a number of the box beside the rows: it breaks each row that holds the shape and that, with it and every other shape's number as the rows tell it, is not level.",
+      "type": "object",
+      "properties": {
+        "shape": {
+          "description": "The shape, by its ID.",
+          "$ref": "#/$defs/thing-id"
+        },
+        "number": {
+          "description": "The number supposed.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        }
+      },
+      "required": [
+        "shape",
+        "number"
       ]
     },
     "key": {

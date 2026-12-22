@@ -5,8 +5,10 @@
 // and the gap after it, "order-1-2". A scene that lays a number on a pan or the row of options is drawn as
 // rows of shapes and numbers in place of the balances: a row, "row-1", its sides, "row-1-left", each
 // item by its place on its side, "row-1-left-2", its "=", "row-1-eq", and each number of the box,
-// "number-4". They follow the scene alone, never the layout or the state, so a part keeps its ID on
-// an iPad and on a phone.
+// "number-4". They follow the scene alone, never the layout, so a part keeps its ID on an iPad and
+// on a phone; on a scene of moves the things on the pans follow the state, as the moves leave them,
+// and the pan of the "?" a goal of a count asks is "asked", its things "asked-book", beside its
+// "asked-left" and "asked-right", which holds the "?".
 //
 // A lesson's step may hide the row of the chain, whole, by naming any of its places or gaps, so that
 // the row comes on one scene from a later step with every part above it where it stood; an option,
@@ -15,13 +17,21 @@
 // kind hides.
 import { hiddenSection } from "../hidden.js";
 import type { Scene } from "./kind.js";
-import { askedNumbersOf, askedOf, type Item, numberPart, optionPart } from "./scene.js";
+import { isWeighed, type Pan } from "./level.js";
+import {
+  askedNumbersOf,
+  askedOf,
+  type Scene as Given,
+  type Item,
+  numberPart,
+  optionPart,
+} from "./scene.js";
 
 /** A pan's side, or a row's. */
 export type Side = "left" | "right";
 
 export type Part =
-  | { readonly id: string; readonly of: "balance" | "row"; readonly n: number }
+  | { readonly id: string; readonly of: "balance" | "row" | "share"; readonly n: number }
   | { readonly id: string; readonly of: "pan" | "side"; readonly n: number; readonly side: Side }
   | { readonly id: string; readonly of: "thing"; readonly thing: string }
   | { readonly id: string; readonly of: "option"; readonly option: string }
@@ -31,16 +41,22 @@ export type Part =
   | { readonly id: string; readonly of: "eq"; readonly n: number }
   | { readonly id: string; readonly of: "number"; readonly number: number };
 
+/** The part of the pill under a balance's foot that shares both its pans, the balance from 1. */
+export const sharePart = (n: number): string => `b${n}-share`;
+
 /** The part of a place of the row of the chain, from 1. */
 export const placePart = (place: number): string => `order-${place}`;
 
 /** The part of the gap between a place of the row and the next. */
 export const gapPart = (place: number): string => `order-${place}-${place + 1}`;
 
-/** What an item of a row is: a thing, by its ID, a number, or the "?". */
+/**
+ * What an item of a row is: a thing, by its ID, a number, or the "?"; a thing or a number taken
+ * away where minus, the number itself above 0.
+ */
 export type Token =
-  | { readonly thing: string }
-  | { readonly number: number }
+  | { readonly thing: string; readonly minus?: true }
+  | { readonly number: number; readonly minus?: true }
   | { readonly asked: true };
 
 /** An item of a row, with no place yet: its part, its row and side, and its place on the side from 1. */
@@ -69,17 +85,30 @@ export const isRows = (scene: Pick<Scene, "box" | "balances">): boolean =>
   scene.box.length > 0 ||
   scene.balances.some((b) => b.numbers.left.length > 0 || b.numbers.right.length > 0);
 
-/** The items of a side, each copy of a thing one, then its numbers in the scene's order. */
+/**
+ * The items of a side: what it adds, each copy of a thing one, then its numbers in the scene's
+ * order; then what it takes away, so, as "20 − circle" or "square − circle − 3".
+ */
 function sideItems(
   n: number,
   side: Side,
   things: readonly Item[],
   numbers: readonly number[],
 ): RowItem[] {
-  const tokens: Token[] = [
-    ...things.flatMap((item) => Array.from({ length: item.count }, () => ({ thing: item.thing }))),
-    ...numbers.map((number) => ({ number })),
+  const terms = (minus: boolean): Token[] => [
+    ...things
+      .filter((item) => (item.minus === true) === minus)
+      .flatMap((item) =>
+        Array.from(
+          { length: item.count },
+          (): Token => (minus ? { thing: item.thing, minus: true } : { thing: item.thing }),
+        ),
+      ),
+    ...numbers
+      .filter((number) => number < 0 === minus)
+      .map((number): Token => (minus ? { number: -number, minus: true } : { number })),
   ];
+  const tokens = [...terms(false), ...terms(true)];
   return tokens.map((token, i) => ({
     id: `row-${n}-${side}-${i + 1}`,
     row: n,
@@ -184,24 +213,66 @@ function rowsParts(scene: Scene, hidden: readonly string[]): Part[] {
   ];
 }
 
+/** The things of a pan of a state, as items: its numbers lie on no pan of balances drawn. */
+export const heldItems = (pan: Pan): Item[] =>
+  pan.flatMap((item) => ("thing" in item ? [{ thing: item.thing, count: item.count }] : []));
+
+/**
+ * The pans of the balances, and of the "?" a goal of a count asks, as a state of moves leaves
+ * them, or as the scene lays them where the scene has no moves or the state is none of its own.
+ */
+export function pansOf(
+  scene: Given,
+  state?: unknown,
+): {
+  readonly balances: readonly { readonly left: Item[]; readonly right: Item[] }[];
+  readonly asked: readonly Item[] | null;
+} {
+  const goal = scene.goal;
+  const counts = goal !== null && "count" in goal;
+  if (scene.moves.length > 0 && isWeighed(scene, state)) {
+    return {
+      balances: state.balances.map((b) => ({ left: heldItems(b.left), right: heldItems(b.right) })),
+      asked: counts && state.asked !== undefined ? heldItems(state.asked) : null,
+    };
+  }
+  return {
+    balances: scene.balances.map((b) => ({ left: [...b.left], right: [...b.right] })),
+    asked: counts ? [...goal.as] : null,
+  };
+}
+
+/** The part of the balance-like group of the "?" a goal of a count asks, and of its pans. */
+export const ASKED = "asked";
+
 /**
  * Every part of the scene, in the order the panel reports them: each balance, then its left pan
- * and its things, its right pan and its things; the options but those the step's hidden parts hide;
- * each place of the row followed by the gap after it, none of them where the step's hidden parts
- * hide the row. Rows of shapes and numbers give their own. Any other ID hides nothing.
+ * and its things, its right pan and its things, and after them the "?" of a goal of a count, its
+ * things on its left pan; the options but those the step's hidden parts hide; each place of the row
+ * followed by the gap after it, none of them where the step's hidden parts hide the row. On a scene
+ * of moves the things are those the state holds. Rows of shapes and numbers give their own. Any
+ * other ID hides nothing.
  */
-export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
+export function parts(scene: Scene, hidden: readonly string[] = [], state?: unknown): Part[] {
   if (isRows(scene)) return rowsParts(scene, hidden);
-  const balances = scene.balances.flatMap((balance, i): Part[] => {
-    const n = i + 1;
+  const held = pansOf(scene, state);
+  const shares = scene.moves.includes("share");
+  const group = (id: string, n: number, pans: { left: Item[]; right: Item[] }): Part[] => {
     const pan = (side: Side): Part[] => [
-      { id: `b${n}-${side}`, of: "pan", n, side },
-      ...panThings(`b${n}-${side}`, balance[side]).map(
+      { id: `${id}-${side}`, of: "pan", n, side },
+      ...panThings(`${id}-${side}`, pans[side]).map(
         (t): Part => ({ id: t.id, of: "thing", thing: t.thing }),
       ),
     ];
-    return [{ id: `b${n}`, of: "balance", n }, ...pan("left"), ...pan("right")];
-  });
+    return [{ id, of: "balance", n }, ...pan("left"), ...pan("right")];
+  };
+  const balances = held.balances.flatMap((pans, i): Part[] => [
+    ...group(`b${i + 1}`, i + 1, pans),
+    ...(shares ? [{ id: sharePart(i + 1), of: "share", n: i + 1 } as const] : []),
+  ]);
+  if (held.asked !== null) {
+    balances.push(...group(ASKED, held.balances.length + 1, { left: [...held.asked], right: [] }));
+  }
   const gone = hiddenOptions(scene, hidden);
   const options = scene.options.flatMap((option): Part[] => {
     const id = optionPart(option);

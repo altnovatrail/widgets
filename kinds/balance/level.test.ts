@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { proofJson, prove } from "../../cores/search.ts";
-import { balance } from "./index.ts";
+import { proofJson, prove, stateGraph } from "../../cores/search.ts";
+import { balance, limit } from "./index.ts";
 import type { Scene } from "./kind.ts";
 import { isWeighed, measureOf, startOf, type Weighed, weigh, weighsFrom } from "./level.ts";
 import { oddOf } from "./odd.ts";
@@ -162,8 +162,8 @@ describe("the moves on balances", () => {
     expect(isWeighed(scene, start)).toBe(true);
   });
 
-  test("refuse a share by more than nine as no move, and a count past the weights of the kind", () => {
-    expect(weigh(scene, start, { share: 10, balance: 1 })).toEqual({
+  test("refuse a share by more than twenty as no move, and a count past the weights of the kind", () => {
+    expect(weigh(scene, start, { share: 21, balance: 1 })).toEqual({
       ok: false,
       reason: "not-a-move",
     });
@@ -261,5 +261,40 @@ describe("the ball apart", () => {
       ],
     });
     expect(oddOf(many, "heavier")).toMatchObject({ path: "/balances" });
+  });
+});
+
+describe("pans of grade 2", () => {
+  const one = (thing: string, count = 1) => ({ thing, count });
+  const beads = (ids: readonly string[]) =>
+    Object.fromEntries(ids.map((id) => [id, { bead: "red" }]));
+  const alike = (ids: readonly string[], count: number) => ({
+    left: ids.map((id) => one(id, count)),
+    right: ids.map((id) => one(id, count)),
+    tilt: "level",
+  });
+  const moves = ["off", "swap", "share"];
+  const sizeOf = (scene: unknown) => {
+    const g = stateGraph(balance, scene, "0");
+    return g.ok ? g.graph.nodes.length : g;
+  };
+
+  test("hold twenty of a thing, and the graphs of the course keep within the limits", () => {
+    // Two things of twenty on both pans, taken off one at a time: 21 × 21 states but the empty.
+    expect(sizeOf({ things: beads(["a", "b"]), balances: [alike(["a", "b"], 20)], moves })).toBe(
+      21 * 21 - 1,
+    );
+    // Three of twenty pass the limit of states.
+    expect(
+      sizeOf({ things: beads(["a", "b", "c"]), balances: [alike(["a", "b", "c"], 20)], moves }),
+    ).toMatchObject({ ok: false, undecided: "limit", passes: "states" });
+    // Two pineapples against twenty strawberries, shared by two.
+    const shared = {
+      things: { pineapple: pic("pineapple"), strawberry: pic("strawberry") },
+      balances: [{ left: [one("pineapple", 2)], right: [one("strawberry", 20)], tilt: "level" }],
+      moves,
+    };
+    expect(sizeOf(shared)).toBe(2);
+    expect(sizeOf(shared)).toBeLessThan(limit);
   });
 });

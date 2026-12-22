@@ -7,11 +7,13 @@
 // every item where the scene lays it: a number is written inside its shape and what is taken off
 // stays, struck, so no mark has to follow an item. The shapes' numbers are found row by row, from
 // the row with one shape unknown, as a solution writes them, and that order is the witness a
-// showing lays.
+// showing lays. A row may take a term away, "square − circle = 9", a weight of its own sign; a
+// fork may suppose a shape's number in place of a take, "the square is 1", and the rows it
+// breaks are those its number does not keep level.
 import { isObject } from "../../cores/json.js";
 import type { Played } from "../../cores/kind.js";
 import { paramsOf } from "./chain.js";
-import { askedNumbersOf, askedOf, type Balance, type Item, type Scene } from "./scene.js";
+import { askedNumbersOf, askedOf, type Balance, type Item, type Scene, signOf } from "./scene.js";
 
 /** A side of a row. */
 export type Side = "left" | "right";
@@ -22,12 +24,16 @@ export type Values = { readonly [thing: string]: number };
 /** How many of each thing are taken off both sides, by row from "1", in the scene's order. */
 export type Taken = { readonly [row: string]: { readonly [thing: string]: number } };
 
-/** A shape, by its ID, or a number, taken off one side of a row, counted from 1. */
-export type Supposition = {
-  readonly take: string | number;
-  readonly from: Side;
-  readonly row: number;
-};
+/**
+ * A shape, by its ID, or a number, taken off one side of a row, counted from 1; or a shape's number
+ * supposed, a number of the box.
+ */
+export type Supposition =
+  | { readonly take: string | number; readonly from: Side; readonly row: number }
+  | { readonly shape: string; readonly number: number };
+
+/** A supposition of a take, off one side of a row. */
+export type Take = Extract<Supposition, { readonly take: unknown }>;
 
 /**
  * The state of a scene of the box: the number chosen or null, the numbers written, what is taken
@@ -60,6 +66,13 @@ export interface Found {
 const sum = (numbers: readonly number[]): number => numbers.reduce((total, n) => total + n, 0);
 
 /**
+ * What a state's map holds by a thing's ID, its own member alone: a thing may be named as a member
+ * every object has, "constructor", which a lookup would read in its place.
+ */
+const own = <T>(map: { readonly [id: string]: T }, id: string): T | undefined =>
+  Object.hasOwn(map, id) ? map[id] : undefined;
+
+/**
  * Each shape's number in the order the rows tell them: the first row, in the scene's order, with
  * one shape unknown once the numbers found are put in, then the first again, until no row tells
  * one more. A shape on both sides as many times counts for nothing in its row. The weights that fit
@@ -73,9 +86,9 @@ export function foundOf(scene: Scene): readonly Found[] {
     const next = scene.balances
       .map((b, i): Found | undefined => {
         const factors = new Map<string, number>();
-        for (const item of b.left) factors.set(item.thing, item.count);
+        for (const item of b.left) factors.set(item.thing, signOf(item) * item.count);
         for (const item of b.right) {
-          factors.set(item.thing, (factors.get(item.thing) ?? 0) - item.count);
+          factors.set(item.thing, (factors.get(item.thing) ?? 0) - signOf(item) * item.count);
         }
         let total = sum(b.numbers.right) - sum(b.numbers.left);
         const unknown: [string, number][] = [];
@@ -118,7 +131,7 @@ export function askedValueOf(scene: Scene, found: readonly Found[]): number | un
   for (const item of asked) {
     const number = found.find((f) => f.thing === item.thing)?.number;
     if (number === undefined) return undefined;
-    value += item.count * number;
+    value += signOf(item) * item.count * number;
   }
   return value;
 }
@@ -149,7 +162,7 @@ export function valuesOf(scene: Scene, state: unknown): Values {
   const given = isObject(state) && isObject(state.values) ? state.values : {};
   const values: Record<string, number> = {};
   for (const shape of shapesOf(scene)) {
-    const n = given[shape];
+    const n = own(given, shape);
     if (typeof n === "number" && scene.box.includes(n)) values[shape] = n;
   }
   return values;
@@ -158,6 +171,12 @@ export function valuesOf(scene: Scene, state: unknown): Values {
 /** How many of a thing a row's side holds as the scene lays it. */
 const countOn = (items: readonly Item[], thing: string): number =>
   items.find((item) => item.thing === thing)?.count ?? 0;
+
+/** Whether a thing lies on both sides of a row with one sign, added on both or taken away. */
+const alike = (b: Balance, thing: string): boolean => {
+  const [l, r] = [b.left.find((i) => i.thing === thing), b.right.find((i) => i.thing === thing)];
+  return l !== undefined && r !== undefined && signOf(l) === signOf(r);
+};
 
 /**
  * What a state holds taken off both sides, each row of the scene, then each thing of it in the
@@ -172,8 +191,8 @@ export function takenOf(scene: Scene, state: unknown): Taken {
     if (!isObject(row)) return;
     const things: Record<string, number> = {};
     for (const id of scene.things.keys()) {
-      const n = row[id];
-      const most = Math.min(countOn(b.left, id), countOn(b.right, id));
+      const n = own(row, id);
+      const most = alike(b, id) ? Math.min(countOn(b.left, id), countOn(b.right, id)) : 0;
       if (Number.isSafeInteger(n) && (n as number) >= 1 && (n as number) <= most) {
         things[id] = n as number;
       }
@@ -183,11 +202,23 @@ export function takenOf(scene: Scene, state: unknown): Taken {
   return taken;
 }
 
-/** Whether what is taken off a row leaves both its sides with nothing. */
+/**
+ * Whether what is taken off a row leaves both its sides with nothing, or a side that only takes
+ * away, "− circle", which no row of the scene may be.
+ */
 function emptied(b: Balance, taken: { readonly [thing: string]: number }) {
   const left = (side: readonly Item[], numbers: readonly number[]) =>
-    numbers.length + sum(side.map((item) => item.count - (taken[item.thing] ?? 0)));
-  return left(b.left, b.numbers.left) === 0 && left(b.right, b.numbers.right) === 0;
+    numbers.length + sum(side.map((item) => item.count - (own(taken, item.thing) ?? 0)));
+  const adds = (side: readonly Item[], numbers: readonly number[]) =>
+    numbers.some((n) => n > 0) ||
+    side.some((item) => signOf(item) > 0 && item.count > (own(taken, item.thing) ?? 0));
+  const away = (side: readonly Item[], numbers: readonly number[]) =>
+    left(side, numbers) > 0 && !adds(side, numbers);
+  return (
+    (left(b.left, b.numbers.left) === 0 && left(b.right, b.numbers.right) === 0) ||
+    away(b.left, b.numbers.left) ||
+    away(b.right, b.numbers.right)
+  );
 }
 
 /** A row's side as a state leaves it: its things, so many of each, and its numbers. */
@@ -195,14 +226,29 @@ function sideOf(scene: Scene, taken: Taken, row: number, side: Side) {
   const b = scene.balances[row - 1] as Balance;
   const off = taken[String(row)] ?? {};
   const things = b[side]
-    .map((item) => ({ thing: item.thing, count: item.count - (off[item.thing] ?? 0) }))
+    .map((item) => ({ ...item, count: item.count - (own(off, item.thing) ?? 0) }))
     .filter((item) => item.count > 0);
   return { things, numbers: b.numbers[side] };
 }
 
-/** The supposition a state holds, one the scene's rows allow as the state leaves them, or null. */
+/**
+ * The supposition a state holds, one the scene's rows allow as the state leaves them, or null:
+ * where the scene supposes a shape's number, a shape of the rows with a number of the box; else a
+ * shape or a number the side adds, never one it takes away, whose loss would tip it the other way.
+ */
 export function supposedOf(scene: Scene, state: unknown): Supposition | null {
   const given = isObject(state) ? state.supposed : null;
+  if (scene.supposeNumber) {
+    const n = paramsOf(given, ["shape", "number"]);
+    if (n === undefined) return null;
+    const { shape, number } = n;
+    return typeof shape === "string" &&
+      shapesOf(scene).includes(shape) &&
+      typeof number === "number" &&
+      scene.box.includes(number)
+      ? { shape, number }
+      : null;
+  }
   const s = paramsOf(given, ["take", "from", "row"]);
   if (s === undefined) return null;
   const { take, from, row } = s;
@@ -212,8 +258,8 @@ export function supposedOf(scene: Scene, state: unknown): Supposition | null {
   const on = sideOf(scene, takenOf(scene, state), row as number, from);
   const holds =
     typeof take === "string"
-      ? on.things.some((item) => item.thing === take)
-      : typeof take === "number" && on.numbers.includes(take);
+      ? on.things.some((item) => item.thing === take && item.minus !== true)
+      : typeof take === "number" && take > 0 && on.numbers.includes(take);
   return holds ? { take: take as string | number, from, row: row as number } : null;
 }
 
@@ -221,10 +267,38 @@ export function supposedOf(scene: Scene, state: unknown): Supposition | null {
  * Where a supposition tips its row: the side taken from is lighter, so the other hangs lower,
  * whatever the shapes weigh; its row's "=" is the one ringed.
  */
-export const tipOf = (supposed: Supposition): { readonly row: number; readonly lower: Side } => ({
+export const tipOf = (supposed: Take): { readonly row: number; readonly lower: Side } => ({
   row: supposed.row,
   lower: supposed.from === "left" ? "right" : "left",
 });
+
+/**
+ * The rows, counted from 1, that a shape's number supposed breaks: each that holds the shape and,
+ * with the number supposed in it and every other shape's number as the rows tell it, is not level.
+ * A row with another shape the rows do not tell breaks nothing, since some number may keep it.
+ */
+export function breaksOf(
+  scene: Scene,
+  supposed: { readonly shape: string; readonly number: number },
+  found: readonly Found[],
+): readonly number[] {
+  const numberOf = (thing: string): number | undefined =>
+    thing === supposed.shape ? supposed.number : found.find((f) => f.thing === thing)?.number;
+  const weigh = (items: readonly Item[], numbers: readonly number[]): number | undefined => {
+    let total = sum(numbers);
+    for (const item of items) {
+      const n = numberOf(item.thing);
+      if (n === undefined) return undefined;
+      total += signOf(item) * item.count * n;
+    }
+    return total;
+  };
+  return scene.balances.flatMap((b, i) => {
+    if (![...b.left, ...b.right].some((item) => item.thing === supposed.shape)) return [];
+    const [l, r] = [weigh(b.left, b.numbers.left), weigh(b.right, b.numbers.right)];
+    return l === undefined || r === undefined || l === r ? [] : [i + 1];
+  });
+}
 
 /** A state of the box, its members those the scene lays, in one order. */
 function boxed(
@@ -281,7 +355,8 @@ export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Box
     }
     // Written again, a shape's own number is taken back: with no way to empty a shape, a number
     // written by mistake would leave a step that expects fewer numbers no way to be right.
-    const { [shape]: held, ...others } = values;
+    const held = own(values, shape);
+    const others = Object.fromEntries(Object.entries(values).filter(([id]) => id !== shape));
     const after = held === number ? others : { ...values, [shape]: number };
     const written = valuesOf(scene, { values: after });
     return { ok: true, state: boxed(scene, chosen, written, taken, supposed) };
@@ -292,11 +367,15 @@ export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Box
     if (!isRow(scene, row)) return { ok: false, reason: "no-row" };
     if (typeof thing !== "string") return { ok: false, reason: "no-thing" };
     const on = (side: Side) =>
-      sideOf(scene, taken, row, side).things.some((i) => i.thing === thing);
-    if (!on("left") && !on("right")) return { ok: false, reason: "no-thing" };
-    if (!on("left") || !on("right")) return { ok: false, reason: "not-level" };
+      sideOf(scene, taken, row, side).things.find((i) => i.thing === thing);
+    const [l, r] = [on("left"), on("right")];
+    if (l === undefined && r === undefined) return { ok: false, reason: "no-thing" };
+    // Added on one side and taken away on the other, it would tip the row as it went.
+    if (l === undefined || r === undefined || signOf(l) !== signOf(r)) {
+      return { ok: false, reason: "not-level" };
+    }
     const off = taken[String(row)] ?? {};
-    const more = { ...off, [thing]: (off[thing] ?? 0) + 1 };
+    const more = { ...off, [thing]: (own(off, thing) ?? 0) + 1 };
     if (emptied(scene.balances[row - 1] as Balance, more))
       return { ok: false, reason: "empty-pan" };
     const after = takenOf(scene, { taken: { ...taken, [String(row)]: more } });
@@ -304,9 +383,21 @@ export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Box
     const kept = supposedOf(scene, { taken: after, supposed });
     return { ok: true, state: boxed(scene, chosen, values, after, kept) };
   }
+  const guess = paramsOf(m.suppose, ["shape", "number"]);
+  if (guess !== undefined) {
+    if (!scene.supposeNumber) return { ok: false, reason: "op-not-in-scene" };
+    const { shape, number } = guess;
+    if (typeof shape !== "string" || !shapesOf(scene).includes(shape)) {
+      return { ok: false, reason: "no-shape" };
+    }
+    if (typeof number !== "number" || !scene.box.includes(number)) {
+      return { ok: false, reason: "not-in-box" };
+    }
+    return { ok: true, state: boxed(scene, chosen, values, taken, { shape, number }) };
+  }
   const supposing = paramsOf(m.suppose, ["take", "from", "row"]);
   if (supposing !== undefined) {
-    if (!scene.suppose) return { ok: false, reason: "op-not-in-scene" };
+    if (!scene.suppose || scene.supposeNumber) return { ok: false, reason: "op-not-in-scene" };
     const { from, row } = supposing;
     if (from !== "left" && from !== "right") return { ok: false, reason: "not-a-move" };
     if (!isRow(scene, row)) return { ok: false, reason: "no-row" };
@@ -323,8 +414,8 @@ export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Box
  * the box but its own, then each shape's own taken back, so a path tries the numbers first; each
  * thing taken
  * off both sides of each row, where it lies on both and leaves something; and where the scene lays
- * a supposition, each thing, then each number, of each side of each row, left first, but the one
- * supposed.
+ * a supposition, each thing, then each number, a side adds, of each side of each row, left first,
+ * or each shape with each number of the box, but the one supposed.
  */
 export function boxMoves(scene: Scene, state: unknown): BoxMove[] {
   const [values, taken, supposed] = [
@@ -336,11 +427,11 @@ export function boxMoves(scene: Scene, state: unknown): BoxMove[] {
   const shapes = shapesOf(scene);
   for (const shape of shapes) {
     for (const number of scene.box) {
-      if (values[shape] !== number) moves.push({ swap: { shape, number } });
+      if (own(values, shape) !== number) moves.push({ swap: { shape, number } });
     }
   }
   for (const shape of shapes) {
-    const number = values[shape];
+    const number = own(values, shape);
     if (number !== undefined) moves.push({ swap: { shape, number } });
   }
   const rows = scene.balances.map((_, i) => i + 1);
@@ -354,12 +445,33 @@ export function boxMoves(scene: Scene, state: unknown): BoxMove[] {
     }
   }
   if (!scene.suppose) return moves;
+  if (scene.supposeNumber) {
+    for (const shape of shapes) {
+      for (const number of scene.box) {
+        const same =
+          supposed !== null &&
+          "shape" in supposed &&
+          supposed.shape === shape &&
+          supposed.number === number;
+        if (!same) moves.push({ suppose: { shape, number } });
+      }
+    }
+    return moves;
+  }
   for (const row of rows) {
     for (const from of ["left", "right"] as const) {
       const side = sideOf(scene, taken, row, from);
-      const takes = [...side.things.map((item) => item.thing), ...new Set(side.numbers)];
+      const takes = [
+        ...side.things.filter((item) => item.minus !== true).map((item) => item.thing),
+        ...new Set(side.numbers.filter((n) => n > 0)),
+      ];
       for (const take of takes) {
-        const same = supposed?.take === take && supposed.from === from && supposed.row === row;
+        const same =
+          supposed !== null &&
+          "take" in supposed &&
+          supposed.take === take &&
+          supposed.from === from &&
+          supposed.row === row;
         if (!same) moves.push({ suppose: { take, from, row } });
       }
     }

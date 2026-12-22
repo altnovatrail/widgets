@@ -1,6 +1,7 @@
 // Where the panel of balance lays rows of shapes and numbers, in CSS pixels, from the scene, the width
 // and the device alone, as the task writes them: each row its items in a line — a
-// thing, a number, the "?" — with "+" between two on a side and "=" between its sides, a thin beam
+// thing, a number, the "?" — with "+" between two on a side, "−" before what a side takes away,
+// and "=" between its sides, a thin beam
 // under it with its pivot under the "=", and its number at the left; the "?" of a goal that asks a
 // number its last row; under the rows, past a hairline, the row of options of numbers as pills. A row is a
 // level balance, so it is laid as the balances' panel lays one only where the scene lays numbers on
@@ -160,10 +161,17 @@ const rowWidth = (r: Written, s: { readonly item: number; readonly sign: number 
   return count * s.item + (count - 1) * s.sign;
 };
 
-/** A "+" or an "=" in the room of a sign, as bars, about its middle. */
-function sign(kind: "plus" | "eq", cx: number, cy: number, s: RowSizes, k: number): Drawn[] {
+/** A "+", a "−" or an "=" in the room of a sign, as bars, about its middle. */
+function sign(
+  kind: "plus" | "minus" | "eq",
+  cx: number,
+  cy: number,
+  s: RowSizes,
+  k: number,
+): Drawn[] {
   const arm = (s.arm * k) / 2;
   const w = s.stroke * k;
+  if (kind === "minus") return [bar("row-sign", cx - arm, cy, cx + arm, cy, w)];
   if (kind === "plus") {
     return [
       bar("row-sign", cx - arm, cy, cx + arm, cy, w),
@@ -224,7 +232,8 @@ export function layRows(
     let eq = { id: `row-${r.n}-eq`, box: { x: 0, y: line, width: signRoom, height: item } };
     const lay = (list: readonly RowItem[], first: "eq" | null) =>
       list.forEach((it, j) => {
-        const kind = j > 0 ? "plus" : first;
+        const taken = "minus" in it.token && it.token.minus === true;
+        const kind = j > 0 ? (taken ? "minus" : "plus") : first;
         if (kind !== null && x + item > limit) {
           line += item + s.between;
           x = start + signRoom;
@@ -340,8 +349,9 @@ export function rowParts(scene: Scene, laid: LaidRows, lang: Language): Part[] {
   const w = said(lang);
   const label = (token: Token): string => {
     if ("asked" in token) return w.asked;
-    if ("number" in token) return String(token.number);
-    return thingWord(scene.things.get(token.thing) as Look<Picture>, lang);
+    const minus = token.minus === true ? `${w.minus} ` : "";
+    if ("number" in token) return `${minus}${token.number}`;
+    return `${minus}${thingWord(scene.things.get(token.thing) as Look<Picture>, lang)}`;
   };
   const items = (row: LaidShapeRow, side: Side) =>
     row.items

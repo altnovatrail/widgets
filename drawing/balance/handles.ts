@@ -1,7 +1,9 @@
 // The handles of balance beside the shell's, all of the class solve: the taps of the panel — an
 // option or a number among the options chosen, a thing put on the row of the chain, a number written in
 // a shape — as the learner makes them, and the moves a lesson's fork makes by its options — a thing
-// supposed, a shape taken off both sides of a row, a shape or a number supposed off one side —; and
+// supposed, a shape taken off both sides of a row, a shape or a number supposed off one side, a
+// shape's number supposed —; the moves on the balances, a thing off both pans, put by what weighs
+// it or the pans shared, as the learner makes them by taps; and
 // the solver's showings read off the scene: what the balances tell, the shapes' numbers and the
 // answer. The kind has no handle of the class show of its own: the shell's highlight shows a part.
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
@@ -44,6 +46,7 @@ function namesHidden(hand: Hand<Scene, State, Move, Showings>, move: Move): bool
   if ("choose" in move) return option(move.choose) || number(move.choose);
   if ("order" in move) return option(move.order.thing);
   if ("swap" in move && typeof move.swap !== "string") return number(move.swap.number);
+  if ("suppose" in move && "number" in move.suppose) return number(move.suppose.number);
   if ("suppose" in move && "thing" in move.suppose) return option(move.suppose.thing);
   return false;
 }
@@ -108,24 +111,42 @@ export const balanceHandles: readonly BalanceHandle[] = [
       : { choose: args.number as number },
   ),
   order,
-  tapHandle("swap", (args) => ({
-    swap: { shape: args.shape as string, number: args.number as number },
-  })),
+  tapHandle(
+    "swap",
+    (args): Move =>
+      args.shape === undefined
+        ? {
+            swap: args.thing as string,
+            balance: args.balance as number | "?",
+            by: args.by as number,
+          }
+        : { swap: { shape: args.shape as string, number: args.number as number } },
+  ),
   moveHandle(spec("take"), (args) => ({
     take: { thing: args.thing as string, row: args.row as number },
+  })),
+  moveHandle(spec("off"), (args) => ({
+    off: args.thing as string,
+    balance: args.balance as number,
+  })),
+  moveHandle(spec("share"), (args) => ({
+    share: args.into as number,
+    balance: args.balance as number,
   })),
   tapHandle(
     "suppose",
     (args): Move =>
-      args.thing === undefined
-        ? {
-            suppose: {
-              take: args.take as string | number,
-              from: args.from as "left" | "right",
-              row: args.row as number,
+      args.thing !== undefined
+        ? { suppose: { thing: args.thing as string } }
+        : args.shape !== undefined
+          ? { suppose: { shape: args.shape as string, number: args.number as number } }
+          : {
+              suppose: {
+                take: args.take as string | number,
+                from: args.from as "left" | "right",
+                row: args.row as number,
+              },
             },
-          }
-        : { suppose: { thing: args.thing as string } },
   ),
   showing("show_steps", stepsShown),
   showing("show_values", valuesShown),

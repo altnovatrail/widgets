@@ -4,21 +4,27 @@
 // things on it in lines, so many of each; under them, past a hairline, the options as pills, a
 // thing's by its picture and its word, a word's by its words; and under the options the row of the
 // chain, its places with a ">" between each two. A scene of rows of shapes and numbers is laid by
-// rows.ts in their place. The state changes nothing here, so no tap moves a part and a mark keeps
-// its place; no part has a frame of its own. What a lesson's step hides moves no part shown either:
+// rows.ts in their place. On a scene of options the state changes nothing here, so no tap moves a
+// part and a mark keeps its place; no part has a frame of its own. On a scene of moves on the
+// balances the pans hold what the state holds, so a pan grows and shrinks as the moves change it,
+// the pan of the "?" a goal of a count asks stands after the balances, and a balance the learner may
+// share has a pill under its foot that shares it. What a lesson's step hides moves no part shown either:
 // an option hidden leaves its room empty, and what is hidden at the bottom with nothing shown under
 // it — the row, the last lines of options, every option and the row — takes none, so the panel
 // grows at its bottom alone. Nothing here names the DOM.
 
 import {
+  ASKED,
   gapPart,
   hiddenOptions,
   isRows,
+  pansOf,
   panThings,
   placePart,
   rowHidden,
+  sharePart,
 } from "../../kinds/balance/parts.js";
-import type { Balance, Item, Scene, Word } from "../../kinds/balance/scene.js";
+import type { Item, Scene, Tilt, Word } from "../../kinds/balance/scene.js";
 import { optionPart, words as wordIds } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import { type Device, device, LEADING, reckon, wrap } from "../cards/picture.js";
@@ -27,6 +33,8 @@ import { bar, circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import type { Shown } from "./picture.js";
 import { type LaidRows, layRows, rowParts } from "./rows.js";
 import {
+  askedLabel,
+  askedPanLabel,
   balanceLabel,
   gapLabel,
   type Language,
@@ -34,6 +42,8 @@ import {
   panLabel,
   placeLabel,
   type Side,
+  said,
+  shareLabel,
   thingWord,
 } from "./text.js";
 
@@ -172,6 +182,8 @@ export interface Placed {
   readonly id: string;
   readonly shown: Shown;
   readonly box: Box;
+  /** The thing it is, by its ID, on a pan; none for an option picture. */
+  readonly thing?: string;
 }
 
 export interface LaidPan {
@@ -187,11 +199,15 @@ export interface LaidPan {
 
 export interface LaidBalance {
   readonly id: string;
-  /** Counted from 1, as the scene orders the balances. */
+  /** Counted from 1, as the scene orders the balances; the pan of the "?" one past the last. */
   readonly n: number;
+  /** Whether it is the pan of the "?" a goal of a count asks, its right pan holding the "?". */
+  readonly asked: boolean;
   readonly box: Box;
   readonly pivot: Point;
   readonly pans: readonly [LaidPan, LaidPan];
+  /** The pill under its foot that shares both pans, where the learner may share them. */
+  readonly share: { readonly id: string; readonly box: Box } | null;
   /** The stand, the beam, the strings and the dishes, back to front, in the stage's pixels. */
   readonly figures: readonly Drawn[];
 }
@@ -252,15 +268,23 @@ export function panShown(
   scene: Scene,
   items: readonly Item[],
   prefix: string,
-): { readonly id: string; readonly shown: Shown }[] {
+): { readonly id: string; readonly thing: string; readonly shown: Shown }[] {
   return panThings(prefix, items).map((t) => ({
     id: t.id,
+    thing: t.thing,
     shown: scene.things.get(t.thing) as Look<Picture>,
   }));
 }
 
+/** A balance as the panel hangs it: the things on its pans, as the state holds them, and its tilt. */
+export interface Hung {
+  readonly left: readonly Item[];
+  readonly right: readonly Item[];
+  readonly tilt: Tilt;
+}
+
 /** How many things a pan holds, each copy one. */
-export const panCount = (balance: Balance, side: Side): number =>
+export const panCount = (balance: Pick<Hung, Side>, side: Side): number =>
   balance[side].reduce((sum, item) => sum + item.count, 0);
 
 // A tenth of a pixel is finer than the screen shows, and keeps a path short.
@@ -293,16 +317,26 @@ function aloneShape(s: Sizes, most: number, inner: number): Shape {
   return { beam: beamFor(s, perLine), perLine, lines: Math.max(1, Math.ceil(most / perLine)) };
 }
 
+/** What sets one balance apart as it is laid: its part, its number, and whether it shares. */
+interface Named {
+  readonly id: string;
+  readonly n: number;
+  readonly asked: boolean;
+  readonly shares: boolean;
+}
+
 /** Lays one balance in its column, from its top. */
 function layBalance(
   scene: Scene,
-  balance: Balance,
-  n: number,
+  balance: Hung,
+  named: Named,
   s: Sizes,
   shape: Shape,
   cx: number,
   top: number,
+  lang: Language,
 ): LaidBalance {
+  const { n } = named;
   const { beam, perLine, lines } = shape;
   const pan = panWidth(s, perLine);
   const arm = beam / 2 - pan / 2;
@@ -316,7 +350,7 @@ function layBalance(
   const hang = lines * s.thing + (lines - 1) * s.gap + s.clear + slope;
   const footTop = pivot.y + half + hang + s.dish + s.foot.gap;
   const bottom = footTop + s.foot.height;
-  const id = `b${n}`;
+  const id = named.id;
   const dy = (side: Side) => {
     if (balance.tilt === "level") return 0;
     return balance.tilt === side ? half : -half;
@@ -360,17 +394,39 @@ function layBalance(
     };
   };
   const pans: [LaidPan, LaidPan] = [layPan("left"), layPan("right")];
+  if (named.asked) {
+    // The "?" in the right dish, as tall as two lines of things.
+    const rim = pans[1].rim;
+    const size = Math.min(2 * s.thing, lines * s.thing + (lines - 1) * s.gap + s.clear);
+    figures.push(words("asked", rim.x, rim.y - size / 2, size, "?"));
+  }
   const end = (side: Side) => (dy(side) * beam) / 2 / arm;
+  let share: LaidBalance["share"] = null;
+  const extra: Drawn[] = [];
+  if (named.shares) {
+    const o = s.option;
+    const text = said(lang).share;
+    const width = Math.max(o.least, 2 * o.pad + reckon(text) * o.size);
+    const box = { x: cx - width / 2, y: bottom + s.foot.gap, width, height: o.height };
+    share = { id: sharePart(n), box };
+    extra.push(
+      rect("pill", box.x, box.y, box.width, box.height, o.height / 2),
+      words("option-words", cx, box.y + box.height / 2, o.size, text),
+    );
+  }
   return {
     id,
     n,
+    asked: named.asked,
     box: { x: cx - beam / 2, y: top, width: beam, height: bottom - top },
     pivot,
     pans,
+    share,
     figures: [
       rect("stand", cx - s.post / 2, pivot.y, s.post, footTop - pivot.y),
       rect("stand", cx - s.foot.width / 2, footTop, s.foot.width, s.foot.height, s.foot.height / 2),
-      words("number", cx, footTop + s.foot.height / 2, s.number, String(n)),
+      words("number", cx, footTop + s.foot.height / 2, s.number, named.asked ? "?" : String(n)),
+      ...extra,
       ...figures,
       bar(
         "beam",
@@ -385,11 +441,35 @@ function layBalance(
   };
 }
 
+/**
+ * The balances as the panel hangs them: the scene's, the pans as the state holds them on a scene of
+ * moves; then the pan of the "?" a goal of a count asks, level, its right pan holding the "?".
+ */
+function hungOf(scene: Scene, state: unknown): readonly (Hung & Named)[] {
+  const held = pansOf(scene, state);
+  const shares = scene.moves.includes("share");
+  const balances = held.balances.map((pans, i) => ({
+    ...pans,
+    tilt: scene.balances[i]?.tilt ?? "level",
+    id: `b${i + 1}`,
+    n: i + 1,
+    asked: false,
+    shares,
+  }));
+  if (held.asked === null) return balances;
+  const n = balances.length + 1;
+  return [
+    ...balances,
+    { left: held.asked, right: [], tilt: "level", id: ASKED, n, asked: true, shares: false },
+  ];
+}
+
 /** The balances, side by side where they fit and no pan holds more than two lines of two. */
-function layBalances(scene: Scene, s: Sizes, width: number) {
+function layBalances(scene: Scene, s: Sizes, width: number, state: unknown, lang: Language) {
   const inner = width - 2 * s.side;
-  const count = scene.balances.length;
-  const most = scene.balances.map((b) => Math.max(panCount(b, "left"), panCount(b, "right")));
+  const hung = hungOf(scene, state);
+  const count = hung.length;
+  const most = hung.map((b) => Math.max(panCount(b, "left"), panCount(b, "right")));
   const beside =
     most.every((m) => m <= BESIDE) &&
     count * (s.beam + 2 * s.margin) + (count - 1) * s.between <= inner;
@@ -399,27 +479,32 @@ function layBalances(scene: Scene, s: Sizes, width: number) {
     const x0 = s.side + (inner - total) / 2;
     const lines = Math.max(...most.map((m) => Math.ceil(m / BESIDE_LINE)));
     const shape = { beam: s.beam, perLine: BESIDE_LINE, lines };
-    const balances = scene.balances.map((b, i) =>
-      layBalance(scene, b, i + 1, s, shape, x0 + i * (column + s.between) + column / 2, s.top),
+    const balances = hung.map((b, i) =>
+      layBalance(scene, b, b, s, shape, x0 + i * (column + s.between) + column / 2, s.top, lang),
     );
     return { beside, balances };
   }
   let top = s.top;
-  const balances = scene.balances.map((b, i) => {
+  const balances = hung.map((b, i) => {
     const laid = layBalance(
       scene,
       b,
-      i + 1,
+      b,
       s,
       aloneShape(s, most[i] as number, inner),
       width / 2,
       top,
+      lang,
     );
-    top = laid.box.y + laid.box.height + s.section;
+    top = bottomOf(laid) + s.section;
     return laid;
   });
   return { beside, balances };
 }
+
+/** The bottom of a balance, its share's pill under it where it has one. */
+const bottomOf = (b: LaidBalance): number =>
+  b.share === null ? b.box.y + b.box.height : b.share.box.y + b.share.box.height;
 
 /** An option before it is placed: its size, and where its picture and lines lie within it. */
 interface Pill {
@@ -573,6 +658,7 @@ export function layout(
   width: number,
   lang: Language,
   hidden: readonly string[] = [],
+  state?: unknown,
 ): Layout {
   const on = device(width);
   if (isRows(scene)) {
@@ -590,9 +676,9 @@ export function layout(
     };
   }
   const s = SIZES[on];
-  const { beside, balances } = layBalances(scene, s, width);
+  const { beside, balances } = layBalances(scene, s, width, state, lang);
   const figures: Drawn[] = balances.flatMap((b) => b.figures);
-  let bottom = Math.max(...balances.map((b) => b.box.y + b.box.height));
+  let bottom = Math.max(...balances.map(bottomOf));
   let options: LaidOption[] = [];
   const rowShown = scene.places > 0 && !rowHidden(scene, hidden);
   if (scene.options.length > 0) {
@@ -635,7 +721,8 @@ export const placed = (l: Layout): Placed[] => [
 
 /**
  * Every part in its order, with its label in the text language: each balance, then its left
- * pan and its things, its right pan and its things; the options; the places of the row, each
+ * pan and its things, its right pan and its things, and its share's pill where it has one; the pan
+ * of the "?" after them; the options; the places of the row, each
  * followed by the gap after it. Rows of shapes and numbers are their own parts, as `rowParts` lays
  * them.
  */
@@ -643,13 +730,16 @@ export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[]
   if (l.rows !== null) return rowParts(scene, l.rows, lang);
   const word = (shown: Shown) => thingWord(shown, lang);
   const balances = l.balances.flatMap((b) => {
-    const balance = scene.balances[b.n - 1] as Balance;
+    const tilt = scene.balances[b.n - 1]?.tilt ?? "level";
+    const pan = (p: LaidPan) =>
+      b.asked ? askedPanLabel(p.side, lang) : panLabel(b.n, p.side, tilt, lang);
     return [
-      { id: b.id, label: balanceLabel(b.n, lang), box: b.box },
+      { id: b.id, label: b.asked ? askedLabel(lang) : balanceLabel(b.n, lang), box: b.box },
       ...b.pans.flatMap((p) => [
-        { id: p.id, label: panLabel(b.n, p.side, balance.tilt, lang), box: p.box },
+        { id: p.id, label: pan(p), box: p.box },
         ...p.things.map((t) => ({ id: t.id, label: word(t.shown), box: t.box })),
       ]),
+      ...(b.share === null ? [] : [{ ...b.share, label: shareLabel(b.n, lang) }]),
     ];
   });
   const options = l.options.map((o) => {

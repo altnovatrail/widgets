@@ -1,5 +1,5 @@
 {
-  "description": "A scene the kind refuses by its schema: a row of four places, more than its room; empty words of an option; a supposition that is no true or false; and a goal of the chain lightest first, which is no order the row is asked in.",
+  "description": "A scene the kind refuses by its schema: a row of four places, more than its room; empty words of an option; a supposition that is no true, false or number; and a goal of the chain lightest first, which is no order the row is asked in.",
   "scene": {
     "things": {
       "drum": {
@@ -75,7 +75,7 @@
       },
       {
         "path": "/suppose",
-        "message": "true or false"
+        "message": "true, false or \"number\""
       }
     ]
   }

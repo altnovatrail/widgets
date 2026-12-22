@@ -1,0 +1,263 @@
+{
+  "description": "A pan past nine, as grade 2 weighs: a watermelon against two melons, and a melon against six pears. The goal asks how many pears weigh as much as the watermelon, and the key is 12: each melon of balance 1 put by the six pears of balance 2, one at a time, leaves the watermelon against twelve pears. A melon put on balance 2 by its own balance is refused.",
+  "scene": {
+    "things": {
+      "watermelon": {
+        "picture": "watermelon"
+      },
+      "melon": {
+        "picture": "melon"
+      },
+      "pear": {
+        "picture": "pear"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "watermelon"
+          }
+        ],
+        "right": [
+          {
+            "thing": "melon",
+            "count": 2
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "melon"
+          }
+        ],
+        "right": [
+          {
+            "thing": "pear",
+            "count": 6
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "count": "pear",
+      "as": [
+        {
+          "thing": "watermelon"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "watermelon",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "melon",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "melon",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "pear",
+              "count": 6
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "watermelon",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "melon",
+          "balance": 2,
+          "by": 2
+        },
+        "refused": "same-balance"
+      },
+      {
+        "move": {
+          "swap": "melon",
+          "balance": 1,
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "watermelon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "melon",
+                  "count": 1
+                },
+                {
+                  "thing": "pear",
+                  "count": 6
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "melon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "pear",
+                  "count": 6
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "watermelon",
+              "count": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "melon",
+          "balance": 1,
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "watermelon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "pear",
+                  "count": 12
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "melon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "pear",
+                  "count": 6
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "watermelon",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [12],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "swap": "melon",
+          "balance": 1,
+          "by": 2
+        },
+        {
+          "swap": "melon",
+          "balance": 1,
+          "by": 2
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "watermelon",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "pear",
+                "count": 12
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "melon",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "pear",
+                "count": 6
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "watermelon",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}
