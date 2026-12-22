@@ -50,6 +50,9 @@ export interface ColumnLaid {
 /** The sign as a child reads it: a minus, not a hyphen. */
 const SIGN: Readonly<Record<string, string>> = { "+": "+", "-": "−" };
 
+/** Where a column stands by itself. */
+const ORIGIN: Point = { x: 0, y: 0 };
+
 /**
  * The column laid with the left of its widest row and the top of its carries at a point: each
  * place's box, each column's band, the sign and the rule. Nothing where the scene is no column.
@@ -58,7 +61,7 @@ export function columnLaid(
   scene: Scene,
   s: ColumnSizes,
   type: number,
-  at: Point = { x: 0, y: 0 },
+  at: Point = ORIGIN,
 ): ColumnLaid {
   const column = scene.column;
   if (column === null) {

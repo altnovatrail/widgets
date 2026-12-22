@@ -276,7 +276,7 @@ export function circlesAnswer(
       )
         ? b
         : a;
-    const best = rest.reduce(pick, first);
+    const best = rest.reduce((held, next) => pick(held, next), first);
     return {
       value: best[asked] as number,
       witness: { regions: regionsOf(best.map((n) => [n])), bound: goal.bound },
