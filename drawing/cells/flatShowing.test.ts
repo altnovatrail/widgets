@@ -16,6 +16,7 @@ import { layerOf } from "../solver.ts";
 import { flat, named, PANEL, read, stateAfter, within, written } from "./flat.fixture.ts";
 import { FLAT_SIZES, flatLayout, flatParts } from "./flat.ts";
 import { COUNT_INSET } from "./flatCount.ts";
+import { hit } from "./flatGesture.ts";
 import {
   type FlatAsked,
   type FlatShowing,
@@ -302,10 +303,123 @@ describe("a move's parts on the flat panel", () => {
     expect(moveParts(floor, { polyomino: { lift: { cell: 3 } } })).toEqual([]);
   });
 
+  test("are a pile's leaf or It cannot be told, and the clear card laid", () => {
+    const pile = named("layers-2-key");
+    expect(moveParts(pile, { pile: { lift: "purple" } })).toEqual(["leaf-purple"]);
+    expect(moveParts(pile, { pile: { leaf: "green" } })).toEqual(["leaf-green"]);
+    expect(moveParts(pile, { pile: { row: "green" } })).toEqual(["leaf-green"]);
+    expect(moveParts(pile, { pile: { leaf: "untold" } })).toEqual(["pile-untold"]);
+    expect(moveParts(pile, { pile: { leaf: 3 } } as unknown as Move)).toEqual([]);
+    const cards = named("layers-2-riddle");
+    expect(moveParts(cards, { overlay: { card: 2 } })).toEqual(["card-2"]);
+    expect(moveParts(cards, { overlay: { card: "2" } } as unknown as Move)).toEqual([]);
+  });
+
   test("are the row of the option tapped", () => {
     const strips = named("paths-riddle");
     expect(moveParts(strips, { option: "b" })).toEqual(["option-b"]);
     expect(moveParts(strips, { option: 2 } as unknown as Move)).toEqual([]);
+  });
+});
+
+describe("what the flat panel lays on a pile and on clear cards", () => {
+  const pile = named("layers-2-key");
+  const ways = (drawn: readonly Drawn[], look: string) =>
+    drawn.flatMap((d) => (d.el === "path" && d.look === look ? [d.d] : []));
+
+  test("reads the answer off the pile's goal, a leaf or It cannot be told, and no way", () => {
+    expect(placeShown(pile, "answer")).toEqual({ key: "leaf-green" });
+    expect(placeShown(pile, "way")).toBe("no-position");
+    expect(placeShown(named("layers-2-fork"), "answer")).toEqual({ key: "pile-untold" });
+  });
+
+  test("marks a leaf along what of it is in sight, on a band that parts it from its colour", () => {
+    const answer = figures(pile, { showing: { key: "leaf-green" } });
+    expect(answer.map((d) => d.look)).toEqual(["flat-leaf-halo", "mark answer"]);
+    expect(ways(answer, "mark answer")).toEqual(ways(answer, "flat-leaf-halo"));
+    const hint = figures(pile, {
+      highlights: ["leaf-orange"],
+      lesson: lesson(["leaf-blue"], pile),
+    });
+    expect(ways(hint, "mark highlight")).toHaveLength(1);
+    expect(ways(hint, "mark lesson")).toHaveLength(1);
+    expect(boxes(hint, "mark highlight")).toEqual([]);
+  });
+
+  test("leaves the ring of the leaf chosen in sight round its marks, each once", () => {
+    const looks = figures(pile, {
+      showing: { key: "leaf-green" },
+      highlights: ["leaf-green"],
+      chosen: "leaf-green",
+    }).map((d) => d.look);
+    expect(looks).toEqual([
+      "flat-leaf-halo wide-2",
+      "flat-leaf-chosen wide-2",
+      "flat-leaf-halo wide-1",
+      "mark highlight wide-1",
+      "flat-leaf-halo",
+      "mark answer",
+    ]);
+  });
+
+  test("writes the number of a leaf of the best path on the leaf itself, in sight", () => {
+    const solver = solved(written("layers-2-key"), stateAfter(pile));
+    for (const width of [PANEL, 640]) {
+      const l = flatLayout(pile, width);
+      const drawn = figures(
+        pile,
+        { showing: { solver: { answers: solver, shows: new Set(["best_path"] as const) } } },
+        width,
+      );
+      const numbers = drawn.flatMap((d) =>
+        d.el === "text" && d.look === "step-number" ? [d] : [],
+      );
+      expect(numbers.length).toBeGreaterThan(3);
+      const order = ["purple", "orange", "blue", "green", "yellow"];
+      for (const n of numbers) {
+        expect(hit(pile, l, { x: n.x, y: n.y }, stateAfter(pile))?.id).toBe(
+          `leaf-${order[Number(n.text) - 1]}`,
+        );
+      }
+    }
+  });
+
+  test("rings a leaf in the row in its place, and It cannot be told by its round ends", () => {
+    const l = flatLayout(pile, PANEL);
+    const state = stateAfter(
+      pile,
+      ...["purple", "orange", "blue", "green"].map((id) => ({ pile: { lift: id } })),
+    );
+    const { over } = shownFigures(pile, l, flatParts(pile, state, l, "en"), {
+      ...nothing,
+      showing: { key: "leaf-green" },
+    });
+    const [ring] = boxes(over, "mark answer");
+    expect(within(ring as Box, l.pile?.places[1] as Box)).toBe(true);
+    const [untold] = boxes(
+      figures(named("layers-2-fork"), { showing: { key: "pile-untold" } }),
+      "mark answer",
+    );
+    expect((untold as unknown as { rx: number }).rx).toBe((untold as Box).height / 2);
+  });
+
+  test("marks a square on each clear card still to lay as drawn, and not on one laid or turned", () => {
+    const scene = named("layers-2-riddle");
+    const l = flatLayout(scene, PANEL);
+    const own = l.cards?.copies[0]?.cells[0] as Box;
+    expect(boxes(figures(scene, { highlights: ["A1"] }), "mark highlight")).toEqual([
+      expect.objectContaining({ ...(l.cells[0] as Box) }),
+      expect.objectContaining({ ...own }),
+    ]);
+    const laid = stateAfter(scene, { overlay: { card: 2 } });
+    const { under, over } = shownFigures(scene, l, flatParts(scene, laid, l, "en"), {
+      ...nothing,
+      highlights: ["A1"],
+    });
+    expect(boxes([...under, ...over], "mark highlight")).toHaveLength(1);
+    // Card 3 lies a quarter turned, so a square of it is no square of the pile as drawn.
+    const turned = named("overlay-flat-key");
+    expect(boxes(figures(turned, { highlights: ["A1"] }), "mark highlight")).toHaveLength(2);
   });
 });
 

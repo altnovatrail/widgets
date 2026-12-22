@@ -5,15 +5,24 @@
 // the one that is the answer —, the parts a move acts on, by which the solver's best
 // path is numbered and each move's outcome marked, the tutor's highlights and a lesson's parts,
 // outlined, a run of cells in a row or a column as one, a square's row or column round its run, a
-// piece round its slot, the cells' names, the pieces of the answer ringed and a piece laid faded
+// piece round its slot, a leaf of a pile round what of it is in sight, a square of clear cards on
+// each card laid as drawn, the cells' names, the pieces and the leaf of the answer ringed and a piece laid faded
 // over the hole, and the solver's lines under the panel. Every mark lies inside its part or on its sides, and none changes a box.
 import { isObject } from "../../cores/json.js";
 import { CARD, type Lie } from "../../kinds/cells/card.js";
 import { linesOf } from "../../kinds/cells/fill.js";
 import { graphState, type Move, type Scene } from "../../kinds/cells/kind.js";
 import { OPTION, type Options, optionPart } from "../../kinds/cells/options.js";
-import { MIRROR_PART, TURN_PART } from "../../kinds/cells/parts.js";
+import { OVERLAY } from "../../kinds/cells/overlay.js";
+import {
+  cardPart,
+  leafPart,
+  MIRROR_PART,
+  TURN_PART,
+  UNTOLD_PART,
+} from "../../kinds/cells/parts.js";
 import { directions } from "../../kinds/cells/path.js";
+import { PILE, type PileOptions, UNTOLD } from "../../kinds/cells/pile.js";
 import { cellAt, cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
 import type { StripEndOptions } from "../../kinds/cells/strip.js";
 import { thingPart } from "../../kinds/cells/things.js";
@@ -31,6 +40,8 @@ import { type CutsTold, optionCuts, tintFigures } from "./flatCuts.js";
 import { optionStrips, ROW_PAD } from "./flatOptions.js";
 import { optionPictures, type SheetDrawn } from "./flatPictures.js";
 import { type PiecesTold, piecesOf } from "./flatPieces.js";
+import { LEAF_CHOSEN, leafEdges, leafRings } from "./flatPile.js";
+import { clearest } from "./flatSight.js";
 import { boxThingPart, fillOf, type SquareTold } from "./flatSquare.js";
 import { arrowPart, BOX_PART, boxArrowPart, PLAY_PART } from "./flatStrip.js";
 import { type Language, text } from "./text.js";
@@ -51,7 +62,8 @@ export interface Tried {
 /**
  * What the flat panel keeps of the tutor's showings at a version: the cells of the way of a goal,
  * numbered in turn from 1, and, where the way is that of an option's strip, the option tried; the
- * cells of the goal's answer, or the option that is the answer; the pieces of the answer, by their
+ * cells of the goal's answer, or the option that is the answer, by its ID, or the leaf of a pile or
+ * "It cannot be told", by its part; the pieces of the answer, by their
  * parts, and the pieces laid faded over the hole; the parts of the sheet, tinted; the card as the
  * goal asks it to lie, laid faded beside it; what the tutor shows of a square, the cell of its
  * answer among the cells of the goal's answer; and the solver's answers with the showings asked of
@@ -144,11 +156,18 @@ function wholeThings(sheet: Sheet, cells: readonly number[]): readonly number[] 
   return [...all];
 }
 
+/** What of a pile's goal the panel reads: its module, even its type, would bring the solver here. */
+interface PileGoal {
+  readonly pile: PileOptions;
+  readonly answer: { readonly leaf: number } | { readonly untold: unknown };
+}
+
 /**
  * The way or the answer of the scene's goal, read off the scene with no search, or why there is
  * none to show: the scene lies on the table, where no thing is drawn, `not-seen-flat`; it has no
  * goal, `no-goal`; its goal asks no thing by where it lies and no strip's end, `no-position`; or
- * the goal names no cell to mark — a way of no step, a count of none —, `nothing-to-show`. An
+ * the goal names no cell to mark — a way of no step, a count of none —, `nothing-to-show`. A pile's
+ * goal has an answer, the leaf on the place or "It cannot be told", and no way, `no-position`. An
  * option named, whose strip's way is asked, is one of the scene's options, else `not-an-option`.
  */
 export function placeShown(scene: Scene, shown: Placed, option?: unknown): FlatShowing | string {
@@ -156,6 +175,10 @@ export function placeShown(scene: Scene, shown: Placed, option?: unknown): FlatS
   if (scene.goal === null) return "no-goal";
   if (scene.options !== undefined) return optionShown(scene, scene.options, shown, option);
   if (option !== undefined) return "not-an-option";
+  if (scene.goal.goal.name === "pile_at" && shown === "answer") {
+    const { pile, answer } = scene.goal.options as PileGoal;
+    return { key: "leaf" in answer ? leafPart(pile.leaves[answer.leaf]?.id ?? "") : UNTOLD_PART };
+  }
   const read = PLACES[scene.goal.goal.name];
   if (read === undefined) return "no-position";
   const cells = read(scene.goal.options)[shown];
@@ -184,7 +207,9 @@ export function joined(earlier: FlatShowing, showing: FlatShowing): FlatShowing 
  * next arrow, for an arrow put its place on the strip and the arrow among the options, the row of the
  * option tapped or walked, the cells a figure is laid on or the cell it is lifted from, and the piece laid
  * over another and that piece, or of a part of the sheet laid over another the letter of each, ⟳
- * for a turn of the card and the mirror for a mirror; a count from an end acts on no part.
+ * for a turn of the card and the mirror for a mirror; the leaf of a pile chosen, lifted off, laid
+ * back or put in its row, or "It cannot be told", and the clear card laid; a count from an end acts
+ * on no part.
  */
 export function moveParts(scene: Scene, move: Move): readonly string[] {
   const [name] = Object.keys(move);
@@ -194,6 +219,12 @@ export function moveParts(scene: Scene, move: Move): readonly string[] {
   if (name === WALK_OPTION) {
     return typeof inner.option === "string" ? [optionPart(inner.option)] : [];
   }
+  if (name === PILE) {
+    const id = inner.leaf ?? inner.lift ?? inner.row;
+    if (typeof id !== "string") return [];
+    return [inner.leaf === UNTOLD ? UNTOLD_PART : leafPart(id)];
+  }
+  if (name === OVERLAY) return typeof inner.card === "number" ? [cardPart(inner.card)] : [];
   if (name === CARD) return [inner.mirror === undefined ? TURN_PART : MIRROR_PART];
   if (name === "lay_on" && inner.part !== undefined) {
     const things = scene.sheet.things;
@@ -323,6 +354,8 @@ export interface FlatAsked {
   readonly highlights: readonly string[];
   /** Whether each cell's name is written in it. */
   readonly names: boolean;
+  /** The part of the leaf of a pile the state holds chosen, whose ring its marks leave in sight. */
+  readonly chosen?: string;
 }
 
 /**
@@ -352,9 +385,9 @@ function cellsOf(scene: Scene, id: string): readonly number[] {
  * goal in the ring of a stop, and the goal's answer, a ring inside its cells. Over what the state
  * lays, a piece the tutor lays faded over the hole, over the figures laid there; and the same marks
  * on the strip's parts, ▶, the row of options, the options' rows and the pieces, whose own figures would hide them: an outline on the
- * part's box, the row of options a little out, a piece's on its slot and its letter, the solver's rings, the
+ * part's box, a leaf's round what of it is in sight, a square of clear cards on each card still to lay as drawn too, the row of options a little out, a piece's on its slot and its letter, the solver's rings, the
  * row of the option tried and of the option that is the answer, ringed as the way and the answer
- * are, a piece of the answer, ringed round its slot and its letter, and the thing among the options that
+ * are, the leaf that is the answer, ringed as it lies, a piece of the answer, ringed round its slot and its letter, and the thing among the options that
  * goes on a square's "?", ringed inside its cell. Apart from them, the card
  * as the goal asks it to lie, faded beside the card, where nothing else lies.
  */
@@ -372,6 +405,18 @@ export function shownFigures(
   const { sheet } = scene;
   const size = FLAT_SIZES[l.device].number;
   const boxes = new Map(parts.map((p) => [p.id, p.box] as const));
+  // A leaf lying on the table is marked round what of it is in sight, not round its box, which
+  // takes in the leaves over it and beside it; its marks are drawn together, each seen round the next.
+  const lying = l.pile === null ? new Map<string, never>() : leafEdges(l.pile, parts);
+  const leafMarks = new Map<string, string[]>();
+  const round = (look: string, id: string, box: Box, r: number): readonly Drawn[] => {
+    if (lying.has(id)) {
+      leafMarks.set(id, [...(leafMarks.get(id) ?? []), look]);
+      return [];
+    }
+    // "It cannot be told" is a button round at its ends.
+    return [outline(look, box, id === UNTOLD_PART ? box.height / 2 : r)];
+  };
   // A card's cell lies where the card lies now, the box of its part; any other cell, in its place.
   const card = l.card !== null;
   const cellBox = (i: number): Box | undefined =>
@@ -411,6 +456,15 @@ export function shownFigures(
         outlines.push(outline(`mark ${kind}`, boxRound(a, b), OUTLINE.r));
       }
     }
+    // A square names one place of every clear card: it is marked on those still to lay as drawn.
+    for (const { of, cells: own } of l.cards?.copies ?? []) {
+      const laid = parts.find(({ id }) => id === cardPart(of.n))?.look !== "";
+      if (laid || of.lie.mirrored || of.lie.turn > 0) continue;
+      for (const at of cells) {
+        const box = own[at];
+        if (box !== undefined) over.push(outline(`mark ${kind}`, box, OUTLINE.r));
+      }
+    }
     for (const id of ids) {
       // A piece is marked round its slot and its letter, which a turn does not move.
       const box = slotBox(l, id) ?? boxes.get(id);
@@ -419,12 +473,12 @@ export function shownFigures(
         outlines.push(outline(`mark ${kind}`, box, OUTLINE.r));
         continue;
       }
-      over.push(
-        outline(`mark ${kind}`, grown(box, id === BOX_PART ? OUTLINE.box : 0, l), OUTLINE.r),
-      );
+      const at = grown(box, id === BOX_PART ? OUTLINE.box : 0, l);
+      over.push(...round(`mark ${kind}`, id, at, OUTLINE.r));
     }
   }
   const way = asked.showing?.way ?? [];
+  const leafPills: Drawn[] = [];
   const pill = (look: string, box: Box, label: string, lower: boolean): readonly Drawn[] => {
     const top = cornerPill(box, label, size, "left");
     const at = lower ? { ...top, y: top.y + top.height + 1 } : top;
@@ -435,8 +489,15 @@ export function shownFigures(
     if (box === undefined) return;
     const at = cellAt(sheet, mark.id);
     const to = at === undefined ? over : rings;
-    to.push(outline(`mark ${mark.kind}`, inside(box, SHOWN.solver), SHOWN.r));
-    if (mark.label !== undefined) {
+    to.push(...round(`mark ${mark.kind}`, mark.id, inside(box, SHOWN.solver), SHOWN.r));
+    const clear = clearest(parts.find((p) => p.id === mark.id && lying.has(p.id))?.outline ?? []);
+    if (mark.label !== undefined && clear !== undefined) {
+      // On a leaf the number stands clear of the leaves over it and of the rings, and over them.
+      const label = placesSaid(mark.label);
+      const own = cornerPill(box, label, size, "left");
+      const at = { ...own, x: clear.x - own.width / 2, y: clear.y - own.height / 2 };
+      leafPills.push(...pillFigures("step", at, label, size));
+    } else if (mark.label !== undefined) {
       to.push(...pill("step", box, placesSaid(mark.label), at !== undefined && way.includes(at)));
     }
   };
@@ -470,6 +531,17 @@ export function shownFigures(
     const row = id === undefined ? undefined : boxes.get(optionPart(id));
     if (row !== undefined) over.push(outline(look, inside(row, SHOWN.row), SHOWN.r));
   }
+  // The leaf that is the answer, on the table or in its place of the row, or "It cannot be told".
+  const told = l.pile === null ? undefined : asked.showing?.key;
+  const answered = told === undefined ? undefined : boxes.get(told);
+  if (told !== undefined && answered !== undefined) {
+    over.push(...round("mark answer", told, inside(answered, SHOWN.row), SHOWN.r));
+  }
+  for (const [id, looks] of leafMarks) {
+    const chosen = id === asked.chosen ? [LEAF_CHOSEN] : [];
+    over.push(...leafRings([...chosen, ...looks], lying.get(id) ?? []));
+  }
+  over.push(...leafPills);
   // The thing of the row of options that goes on the "?", ringed as the answer's cells are.
   const boxed = asked.showing?.boxed;
   const inBox = boxed === undefined ? undefined : boxes.get(boxThingPart(boxed));

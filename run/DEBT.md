@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д99.
+Numbers are not reused: next — Д100.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -48,3 +48,4 @@ Numbers are not reused: next — Д99.
 | Д96 | Two pictures of grade 2's topics of `logic` are not in the set of things (`kinds/line/things.ts`, `drawing/line/pictures.ts`): a gem, for which the vector `true-and-false-ring-boxes-right` lays a ring, and a tennis racket of a task of who has what | T898 | Сам of `true-and-false` and of `who-has-what` lays another thing than its task's words name, or leaves the task out | with the lessons `who-has-what` and `true-and-false` of grade 2, if Сам takes these tasks: the two pictures added to the set, and the vector's prize the gem |
 | Д97 | `line`'s `cross_out` beside the row of options passes the limit of 5,000 states from 10 places with five options (`kinds/line/cross.ts`): each cross is free, so the places crossed double with each place and count again for each option | T900 | none yet: the circles counted out of `olympiad-tasks-2` are of 7 to 9; a scene of 10 with both would be refused at the module's gate | when a lesson counts out a circle of 10 or more with options: the search lists the crosses in the count's order alone, as `dots` lists its copies |
 | Д98 | The frog of `paths-cells-frog-hop-then-frame` leaves no trail: its way of 11 steps on a board of 7 by 7 gives 29,466 states with a trail bounded at 11 (`most` of `kinds/cells/piece.ts`), past the limit of 3 000, though the key is read off the scene and the search meets no goal by moves | T842 | a child who loses the place on that task of Сам sees where the frog stands and not the way it came; the pen on the sheet is the way kept | when a lesson or a task needs a trail on a board larger than 5 by 5: a trail bounded to the strip's own way and one step off it, or a graph that leaves the trail out where no goal reads it |
+| Д99 | A leaf of a pile of `cells` bears no letter (`readLeaf` of `kinds/cells/pile.ts`, `drawing/cells/flatPile.ts`): it is named by its colour and shape alone, so a statement that names its sheets by letters is told by a choice of letters beside the text | T839 | a task of a pile of sheets lettered A to E, or of sheets of one colour and shape, cannot be drawn and acted out on the panel | when a lesson or a task of Сам asks a lettered pile on the panel: a member `letter` of a leaf, drawn where the leaf is in sight, and in its label |

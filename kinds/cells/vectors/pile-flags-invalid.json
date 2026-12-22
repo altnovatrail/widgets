@@ -1,5 +1,5 @@
 {
-  "description": "A pile the kind refuses: a lift beside a row, where a tap on a leaf would be two moves, and a leaf named \"untold\" beside \"It cannot be told\".",
+  "description": "A pile the kind refuses: a lift that is no true, and a leaf named \"untold\" beside \"It cannot be told\".",
   "scene": {
     "sheet": {
       "rows": 4,
@@ -24,9 +24,8 @@
           }
         ],
         "on": [["untold", "a"]],
-        "lift": true,
-        "row": true,
-        "untold": true
+        "untold": true,
+        "lift": 1
       }
     },
     "goal": {
@@ -41,8 +40,8 @@
     "undecided": "invalid",
     "errors": [
       {
-        "path": "/operations/pile",
-        "message": "a lift beside a row: a tap on a leaf is one move"
+        "path": "/operations/pile/lift",
+        "message": "true, or left out"
       },
       {
         "path": "/operations/pile/leaves/1/id",

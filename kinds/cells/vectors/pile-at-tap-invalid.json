@@ -1,5 +1,5 @@
 {
-  "description": "The goal pile_at on the pile of pile-flat-choose whose tap lifts a leaf off: no tap chooses a leaf, so the kind refuses the goal, a lesson's step judging such a state.",
+  "description": "The goal pile_at on the pile of pile-flat-choose whose tap lifts a leaf off with no row to go to: no tap chooses a leaf and none has a place, so the kind refuses the goal, a lesson's step judging such a state.",
   "scene": {
     "sheet": {
       "rows": 4,
@@ -67,7 +67,7 @@
     "errors": [
       {
         "path": "/goal/pile_at",
-        "message": "a pile whose tap chooses a leaf: one that lifts it off or puts it in the row chooses none, and a lesson's step judges its state"
+        "message": "a pile whose tap chooses a leaf or lifts it off into the row: one that only lifts it off or only puts it in the row tells no leaf's place, and a lesson's step judges its state"
       }
     ]
   }

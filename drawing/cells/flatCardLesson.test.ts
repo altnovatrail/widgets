@@ -181,7 +181,7 @@ describe("the tasks solved alone", () => {
       "word-in-mirror": 236,
       "word-in-mirror-ru": 236,
       "quarter-back": 236,
-      "clear-card-page": 360,
+      "clear-card-page": 278,
       "two-folds": 572,
     }).map(([slug, height]) => [`mirror-and-turn-cells-${slug}`, height] as const);
     for (const [file, height] of heights) {

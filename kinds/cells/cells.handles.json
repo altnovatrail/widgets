@@ -279,7 +279,7 @@
     },
     {
       "name": "pile",
-      "description": "Choose a leaf of the pile, lift it off or put it in the row of the order, as the learner's tap on it does where the scene asks so. leaf chooses it, the answer to which leaf was put down at the place the statement asks: the leaf chosen is ringed, another takes its place, and the leaf chosen again is let go; \"untold\" chooses \"It cannot be told\", the part pile-untold, where the scene lays it. lift lifts the leaf off, refused while another leaf lies on it. row puts the leaf in the next place of the row from the bottom, or takes the last one put back. Where the scene lifts or rows, a leaf is chosen by this handle alone. Only where the scene has a pile; refused on an ID no leaf has, on a leaf lifted off, on a leaf in the row but the last, and on a lift or a row the scene does not ask. The learner can undo it.",
+      "description": "Choose a leaf of the pile, lift it off or put it in the row of the order, as the learner's tap on it does where the scene asks so. leaf chooses it, the answer to which leaf was put down at the place asked; another takes its place, and the one chosen again is let go; \"untold\" chooses \"It cannot be told\", where the scene lays it and the step does not hide it. lift lifts the leaf off, refused while another lies on it; beside a row the leaf goes to its highest place still free, and lift on the last one lifted lays it back. row, where the scene has a row and no lift, puts the leaf in the next place from the bottom, or takes the last one put back. Where the scene lifts or rows, a leaf is chosen by this handle alone. Only where the scene has a pile; refused on an ID no leaf has, on a leaf lifted off or in the row but the last, and on a lift or a row the scene does not ask. The learner can undo it.",
       "inputSchema": {
         "description": "What is done with which leaf: one of leaf, lift and row, the rules refusing two.",
         "type": "object",
@@ -291,7 +291,7 @@
             "maxLength": 12
           },
           "lift": {
-            "description": "The leaf lifted off, by its ID.",
+            "description": "The leaf lifted off, or, beside a row, the last one lifted laid back, by its ID.",
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "maxLength": 12
@@ -686,7 +686,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, slot and letter; on a task's options of cuts or of pictures of the card, round the copy or the picture of the option the goal asks; on a square of each thing once in every line, in the \"?\" and round its thing in the row of options, the filling faded in each empty cell the lines fix. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
+      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal of where a strip's figure lands, in that cell; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, slot and letter; on options of cuts or of pictures of the card, round that of the option the goal asks; on a square of each thing once in every line, in the \"?\" and round its thing in the row of options, the filling faded in each empty cell the lines fix; on a pile, round the leaf the goal asks or \"It cannot be told\". It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

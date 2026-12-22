@@ -815,6 +815,14 @@ describe("the handles of cells through the shell", () => {
     expect(await strip.call("strip_fill", { at: 1, arrow: "up" }, 0)).toMatchObject({
       outcome: "done",
     });
+    const pile = await step("layers-2-fork.json", ["pile-untold"]);
+    expect(await pile.call("pile", { leaf: "untold" }, 0)).toMatchObject(refused);
+    expect(await pile.call("pile", { lift: "purple" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { pile: null, pile_lifted: ["purple"] },
+    });
+    const told = await step("layers-2-fork.json", ["leaf-red"]);
+    expect(await told.call("pile", { leaf: "untold" }, 0)).toMatchObject({ outcome: "done" });
     const options = await step("cutting-key.json", ["option-b"]);
     expect(await options.call("option", { id: "b" }, 0)).toMatchObject(refused);
     // An option shown is the rules' to judge, as with nothing hidden.

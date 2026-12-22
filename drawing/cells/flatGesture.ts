@@ -17,8 +17,8 @@
 // hands go, and a tap on the mirror shows the card as the mirror does. A tap near a line the paper
 // folds along folds its narrower part over, and a tap on a cell of the paper punches it. A tap on
 // a leaf of a pile, the one on top where it lands, by the leaf's shape and not its box, chooses
-// it, lifts it off or puts it in the row, as the scene asks; on the last place of the row filled
-// it takes the leaf back; on "It cannot be told" it chooses that. A tap on a clear card lays it. A cell no
+// it, lifts it off, into the row where there is one, or puts it in the row, as the scene asks; on
+// the place of the row filled last it takes the leaf back; on "It cannot be told" it chooses that. A tap on a clear card lays it. A cell no
 // move acts on, an arrow the scene gives, a frame of the strip and a frame of a sum take no tap:
 // they are the pen's to mark. The arrows of the keyboard move a cursor along the targets, in
 // order, and Enter or Space taps there. The marks round the arrow, the cell or the piece chosen and
@@ -39,7 +39,8 @@ import { pathOptionsOf, stepOf } from "./flatFigure.js";
 import { overlayOf, overlayTargets } from "./flatOverlay.js";
 import { foldTapped, linesAt, paperAt, punchable, punchTapped } from "./flatPaper.js";
 import { chosenRing, type Held, type PiecesAt, pieceTapped, placeTapped } from "./flatPieces.js";
-import { inShape, pileOf, pileTargets } from "./flatPile.js";
+import { pileOf, pileTargets } from "./flatPile.js";
+import { inShape } from "./flatSight.js";
 import { boxThingPart, fillOf } from "./flatSquare.js";
 import { arrowPart, boxArrowPart, PLAY_PART, stripOf } from "./flatStrip.js";
 import type { TapSaid } from "./text.js";

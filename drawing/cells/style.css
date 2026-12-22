@@ -784,8 +784,14 @@ body {
   pointer-events: none;
 }
 /* A pile of leaves of paper: each leaf in its colour, its edge dark, the leaf chosen ringed round
-   its shape; the places of the row of the order, dashed, each number under its place; and the
-   button of "It cannot be told". */
+   its shape; the bare table under them; the places of the row of the order, dashed, each number
+   under its place, and which end came first under the numbers; and the button of "It cannot be
+   told". */
+.flat-table {
+  fill: var(--flat-cell);
+  stroke: var(--flat-hair);
+  stroke-width: 1px;
+}
 .flat-leaf {
   stroke: var(--leaf-edge);
   stroke-width: 1.5px;
@@ -819,12 +825,35 @@ body {
 .flat-leaf.brown {
   fill: var(--thing-brown);
 }
+/* The table's colour under a ring or a mark of a leaf, so that it reads on a leaf of its own colour. */
+.flat-leaf-halo {
+  fill: none;
+  stroke: var(--flat-cell);
+  stroke-width: 8px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
 .flat-leaf-chosen {
   fill: none;
   stroke: var(--chosen);
   stroke-width: 3px;
   stroke-linejoin: round;
   pointer-events: none;
+}
+/* A ring of a leaf under another shows at both sides of it. */
+.mark.wide-1,
+.flat-leaf-chosen.wide-1 {
+  stroke-width: 12px;
+}
+.flat-leaf-halo.wide-1 {
+  stroke-width: 15px;
+}
+.mark.wide-2,
+.flat-leaf-chosen.wide-2 {
+  stroke-width: 19px;
+}
+.flat-leaf-halo.wide-2 {
+  stroke-width: 22px;
 }
 .flat-place {
   fill: var(--flat-cell);
@@ -835,6 +864,10 @@ body {
 .flat-place-number {
   fill: var(--muted);
   font-weight: 700;
+  pointer-events: none;
+}
+.flat-row-caption {
+  fill: var(--muted);
   pointer-events: none;
 }
 .flat-untold {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.38/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.39/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -969,7 +969,7 @@
           "unevaluatedProperties": false
         },
         "pile_at": {
-          "description": "The leaf put down n-th, 1 the first, at the bottom of the pile: its part is the key, read off the scene by the core of constraints with the derivation that tells it, and a state meets the goal where the leaf chosen is it; or, where two orders that fit the clues put two leaves there, the key is untold, which \"It cannot be told\" chosen alone meets. A pile whose clues fit no order is refused. The scene allows the operation pile.",
+          "description": "The leaf put down n-th, 1 the first, at the bottom of the pile: its part is the key, read off the scene by the core of constraints with the derivation that tells it, and a state meets the goal where the leaf chosen is it, or, on a pile whose lifts fill the row of the order, where the place of the row holds it; or, where two orders that fit the clues put two leaves there, the key is untold, which \"It cannot be told\" chosen alone meets. A pile whose clues fit no order is refused. The scene allows the operation pile.",
           "type": "object",
           "properties": {
             "place": {
@@ -2424,7 +2424,7 @@
           "unevaluatedProperties": false
         },
         "pile": {
-          "description": "A pile of leaves of paper put down on the table one at a time, each over a box of the sheet's cells, covering what lies under it, with which lies on which as the statement's picture shows; a tap chooses a leaf, or, where the scene asks, lifts it off or puts it in the row of the order.",
+          "description": "A pile of leaves of paper put down on the table one at a time, each over a box of the sheet's cells, covering what lies under it, with which lies on which as the statement's picture shows; a tap chooses a leaf, or, where the scene asks, lifts it off, puts it in the row of the order, or, with both, lifts it off into the row.",
           "type": "object",
           "properties": {
             "leaves": {
@@ -2516,11 +2516,11 @@
               "minItems": 1
             },
             "lift": {
-              "description": "Whether a tap on a leaf lifts it off the pile, refused while a leaf lies on it; not beside a row.",
+              "description": "Whether a tap on a leaf lifts it off the pile, refused while a leaf lies on it.",
               "const": true
             },
             "row": {
-              "description": "Whether a tap on a leaf puts it in the next place of the row of the order, the bottom first, and a tap on the last one put takes it back; on a pile of at most 6 leaves.",
+              "description": "Whether a tap on a leaf puts it in the next place of the row of the order, the bottom first, and a tap on the last one put takes it back; or, beside a lift, the leaf lifted off goes to the highest place still free, and a tap on the last one lifted lays it back on the pile; on a pile of at most 6 leaves.",
               "const": true
             },
             "untold": {
@@ -2532,21 +2532,6 @@
             "leaves",
             "on"
           ],
-          "not": {
-            "description": "Not a lift and a row together: a tap on a leaf is one move.",
-            "properties": {
-              "lift": {
-                "description": "The lift."
-              },
-              "row": {
-                "description": "The row."
-              }
-            },
-            "required": [
-              "lift",
-              "row"
-            ]
-          },
           "unevaluatedProperties": false
         },
         "fill": {
@@ -4405,7 +4390,7 @@
           "unevaluatedProperties": false
         },
         "pile": {
-          "description": "One of three: a leaf chosen, the one chosen let go, \"untold\" for \"It cannot be told\"; a leaf lifted off; a leaf put in the row, the last one put taken back.",
+          "description": "One of three: a leaf chosen, the one chosen let go, \"untold\" for \"It cannot be told\"; a leaf lifted off, or, beside a row, the last one lifted laid back; a leaf put in the row, the last one put taken back.",
           "type": "object",
           "properties": {
             "leaf": {
@@ -4415,7 +4400,7 @@
               "maxLength": 12
             },
             "lift": {
-              "description": "The leaf lifted off, by its ID.",
+              "description": "The leaf lifted off or laid back, by its ID.",
               "type": "string",
               "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
               "maxLength": 12
@@ -4809,7 +4794,7 @@
           ]
         },
         "pile_lifted": {
-          "description": "The leaves lifted off, by their IDs in the scene's order; only where the scene's pile lifts.",
+          "description": "The leaves lifted off, by their IDs in the scene's order, or, beside a row, in the order they were lifted, the first in the row's top place; only where the scene's pile lifts.",
           "type": "array",
           "items": {
             "description": "A leaf lifted off.",
@@ -4820,7 +4805,7 @@
           "uniqueItems": true
         },
         "pile_row": {
-          "description": "The leaves in the row of the order, by their IDs, the bottom one first; only where the scene's pile has a row.",
+          "description": "The leaves in the row of the order, by their IDs, the bottom one first; only where the scene's pile has a row and no lift, which fills it.",
           "type": "array",
           "items": {
             "description": "A leaf of the row.",

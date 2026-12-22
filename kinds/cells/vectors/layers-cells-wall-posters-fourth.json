@@ -1,0 +1,238 @@
+{
+  "description": "The task layers-cells-wall-posters-fourth: six posters glued on a wall one at a time, green, yellow on it, blue on yellow, a small red one on blue, purple on yellow and red, orange on yellow and purple; which was glued on fourth? Lifted from the top, red takes place 4, the key.",
+  "scene": {
+    "sheet": {
+      "rows": 8,
+      "cols": 12
+    },
+    "view": "flat",
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "green",
+            "shape": "rectangle",
+            "color": "green",
+            "from": "A1",
+            "to": "D5"
+          },
+          {
+            "id": "yellow",
+            "shape": "rectangle",
+            "color": "yellow",
+            "from": "B4",
+            "to": "E8"
+          },
+          {
+            "id": "blue",
+            "shape": "rectangle",
+            "color": "blue",
+            "from": "A7",
+            "to": "D11"
+          },
+          {
+            "id": "red",
+            "shape": "rectangle",
+            "color": "red",
+            "from": "C9",
+            "to": "E12"
+          },
+          {
+            "id": "purple",
+            "shape": "rectangle",
+            "color": "purple",
+            "from": "E6",
+            "to": "G10"
+          },
+          {
+            "id": "orange",
+            "shape": "rectangle",
+            "color": "orange",
+            "from": "E2",
+            "to": "H7"
+          }
+        ],
+        "on": [
+          ["yellow", "green"],
+          ["blue", "yellow"],
+          ["red", "blue"],
+          ["purple", "yellow"],
+          ["purple", "red"],
+          ["orange", "yellow"],
+          ["orange", "purple"]
+        ],
+        "lift": true,
+        "row": true
+      }
+    },
+    "goal": {
+      "pile_at": {
+        "place": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pile": null,
+      "pile_lifted": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pile": {
+            "lift": "orange"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_lifted": ["orange"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "lift": "red"
+          }
+        },
+        "refused": "covered"
+      },
+      {
+        "move": {
+          "pile": {
+            "lift": "purple"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_lifted": ["orange", "purple"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "lift": "red"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_lifted": ["orange", "purple", "red"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["leaf-red"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "leaf": "green",
+          "lost": [6],
+          "left": [1, 2, 3, 4, 5],
+          "by": ["yellow-on-green"]
+        },
+        {
+          "leaf": "yellow",
+          "lost": [1, 6],
+          "left": [2, 3, 4, 5],
+          "by": ["yellow-on-green", "blue-on-yellow"]
+        },
+        {
+          "leaf": "green",
+          "lost": [5],
+          "left": [1, 2, 3, 4],
+          "by": ["yellow-on-green"]
+        },
+        {
+          "leaf": "blue",
+          "lost": [1, 2, 6],
+          "left": [3, 4, 5],
+          "by": ["blue-on-yellow", "red-on-blue"]
+        },
+        {
+          "leaf": "yellow",
+          "lost": [5],
+          "left": [2, 3, 4],
+          "by": ["blue-on-yellow"]
+        },
+        {
+          "leaf": "green",
+          "lost": [4],
+          "left": [1, 2, 3],
+          "by": ["yellow-on-green"]
+        },
+        {
+          "leaf": "red",
+          "lost": [1, 2, 3, 6],
+          "left": [4, 5],
+          "by": ["red-on-blue", "purple-on-red"]
+        },
+        {
+          "leaf": "blue",
+          "lost": [5],
+          "left": [3, 4],
+          "by": ["red-on-blue"]
+        },
+        {
+          "leaf": "yellow",
+          "lost": [4],
+          "left": [2, 3],
+          "by": ["blue-on-yellow"]
+        },
+        {
+          "leaf": "green",
+          "lost": [3],
+          "left": [1, 2],
+          "by": ["yellow-on-green"]
+        },
+        {
+          "leaf": "purple",
+          "lost": [1, 2, 3, 4, 6],
+          "left": [5],
+          "by": ["purple-on-yellow", "purple-on-red", "orange-on-purple"]
+        },
+        {
+          "leaf": "red",
+          "lost": [5],
+          "left": [4],
+          "by": ["purple-on-red"]
+        },
+        {
+          "leaf": "blue",
+          "lost": [4],
+          "left": [3],
+          "by": ["red-on-blue"]
+        },
+        {
+          "leaf": "yellow",
+          "lost": [3],
+          "left": [2],
+          "by": ["blue-on-yellow"]
+        },
+        {
+          "leaf": "green",
+          "lost": [2],
+          "left": [1],
+          "by": ["yellow-on-green"]
+        },
+        {
+          "leaf": "orange",
+          "lost": [1, 2, 3, 4, 5],
+          "left": [6],
+          "by": ["orange-on-yellow", "orange-on-purple"]
+        }
+      ]
+    }
+  }
+}

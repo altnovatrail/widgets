@@ -16,7 +16,8 @@ import type { Json } from "../../cores/kind.js";
 import { CARD } from "../../kinds/cells/card.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import { OPTION, optionPart } from "../../kinds/cells/options.js";
-import { boxPart, hiddenParts, shapePart, shapesOf } from "../../kinds/cells/parts.js";
+import { boxPart, hiddenParts, shapePart, shapesOf, UNTOLD_PART } from "../../kinds/cells/parts.js";
+import { UNTOLD } from "../../kinds/cells/pile.js";
 import {
   formKey,
   normal,
@@ -132,7 +133,7 @@ export const cellsHandles: readonly CellsHandle[] = [
   move("cut", as("cut")),
   move("choose", as("choose")),
   move("overlay", as("overlay")),
-  move("pile", as("pile")),
+  shownOnly("pile", as("pile"), (args) => [args.leaf === UNTOLD ? UNTOLD_PART : undefined]),
   shownOnly("fill", as("fill"), (args) => [boxPart(String(args.thing))]),
   move("candidates", as("candidates")),
   move("count_from", as("count_from")),

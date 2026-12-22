@@ -7,11 +7,13 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import { cardAs, upright } from "./card.ts";
 import { cells } from "./index.ts";
+import type { Move, Scene } from "./kind.ts";
 import { overlay } from "./overlay.ts";
+import { parts } from "./parts.ts";
 import { pile } from "./pile.ts";
 import { pileAt, pileProblem } from "./pileAt.ts";
 import { paperAs } from "./punch.ts";
-import { readSheet, type Sheet, signShown } from "./sheet.ts";
+import { readSheet, type Sheet, type State, signShown } from "./sheet.ts";
 
 const sheetOf = (value: unknown): Sheet => {
   const found: { path: string; message: string }[] = [];
@@ -127,6 +129,91 @@ describe("a pile", () => {
       ok: false,
       reason: "not-a-move",
     });
+  });
+});
+
+describe("a pile whose lifts fill the row of the order", () => {
+  const vector = (name: string) => {
+    const file = new URL(`./vectors/${name}.json`, import.meta.url);
+    const r = cells.read(JSON.parse(readFileSync(file, "utf8")).scene);
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    return r.scene;
+  };
+  const play = (scene: Scene, state: State, move: Move) =>
+    cells.play(scene, state, move, { version: 0, seed: "0" });
+  const played = (scene: Scene, ...moves: Move[]) =>
+    moves.reduce((state, move) => {
+      const next = play(scene, state, move);
+      if (!next.ok) throw new Error(`${JSON.stringify(move)}: ${next.reason}`);
+      return next.state;
+    }, cells.start(scene));
+  const lifts = (...ids: string[]): Move[] => ids.map((id) => ({ pile: { lift: id } }));
+  const lifted = (state: State) => (state as { pile_lifted?: unknown }).pile_lifted;
+
+  test("goes through the lesson's states one way, each step's and each of its wrong ones", () => {
+    const key = vector("layers-2-key");
+    const down = ["purple", "orange", "blue", "green", "yellow"];
+    for (let n = 0; n <= down.length; n++) {
+      const off = down.slice(0, n);
+      const state = played(key, ...lifts(...off));
+      // The whole state a step of the lesson expects, and no row beside it.
+      expect(state).toEqual({ marks: {}, pile: null, pile_lifted: off });
+      expect(
+        cells
+          .moves(key, state)
+          .map((move) => (move as { pile: { lift: string } }).pile.lift)
+          .sort(),
+      ).toEqual([...down.slice(Math.max(0, n - 1), n + 1)].sort());
+      for (const id of down.slice(n + 1)) {
+        expect(play(key, state, { pile: { lift: id } })).toEqual({ ok: false, reason: "covered" });
+      }
+      for (const id of down.slice(0, Math.max(0, n - 1))) {
+        expect(play(key, state, { pile: { lift: id } })).toEqual({ ok: false, reason: "not-last" });
+      }
+      // The second place from the bottom is filled by the fourth lift.
+      expect(cells.meets(key, state)).toBe(n >= 4);
+    }
+  });
+
+  test("lays the last one back, whose choice went with it, and puts nothing in the row by hand", () => {
+    const key = vector("layers-2-key");
+    const chose = played(key, { pile: { leaf: "purple" } }, ...lifts("purple"));
+    expect(chose).toEqual({ marks: {}, pile: null, pile_lifted: ["purple"] });
+    expect(lifted(played(key, ...lifts("purple", "orange", "orange")))).toEqual(["purple"]);
+    expect(play(key, chose, { pile: { row: "orange" } })).toEqual({ ok: false, reason: "no-row" });
+    expect(play(key, chose, { pile: { leaf: "purple" } })).toEqual({ ok: false, reason: "lifted" });
+  });
+
+  test("is not answered by the row while It cannot be told stands chosen", () => {
+    const { scene } = JSON.parse(
+      readFileSync(new URL("./vectors/layers-2-key.json", import.meta.url), "utf8"),
+    );
+    scene.operations.pile.untold = true;
+    const r = cells.read(scene);
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    const down = lifts("purple", "orange", "blue", "green");
+    expect(cells.meets(r.scene, played(r.scene, ...down))).toBe(true);
+    const untold: Move = { pile: { leaf: "untold" } };
+    expect(cells.meets(r.scene, played(r.scene, untold, ...down))).toBe(false);
+    expect(cells.meets(r.scene, played(r.scene, untold, ...down, untold))).toBe(true);
+  });
+
+  test("lets the fork's two leaves go either way, and It cannot be told answers alone", () => {
+    const fork = vector("layers-2-fork");
+    const bare = played(fork, ...lifts("purple", "green", "red"));
+    for (const id of ["blue", "yellow"]) {
+      const state = played(fork, ...lifts("purple", "green", "red", id));
+      expect(lifted(state)).toEqual(["purple", "green", "red", id]);
+      expect(cells.meets(fork, state)).toBe(false);
+    }
+    expect(cells.moves(fork, bare)).toContainEqual({ pile: { leaf: "untold" } });
+    expect(cells.meets(fork, played(fork, { pile: { leaf: "untold" } }))).toBe(true);
+    expect(parts(fork, ["pile-untold"]).map((p) => p.id)).not.toContain("pile-untold");
+    expect(parts(fork).map((p) => p.id)).toEqual([
+      ...["blue", "yellow", "red", "green", "purple"].map((id) => `leaf-${id}`),
+      ...[1, 2, 3, 4, 5].map((n) => `place-${n}`),
+      "pile-untold",
+    ]);
   });
 });
 

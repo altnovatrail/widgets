@@ -4,8 +4,8 @@
 // one, a band on each side a wall stands on; under it the strip of arrows with ▶ and the row of options,
 // where the scene plays a strip, and the strips of a task's options, one under another, or the
 // small copies of the sheet with an option's cut each, or the pictures of a task's options; a
-// pile's row of places and "It cannot be told", or the clear cards to lay, under the sheet and
-// over the options; a cell the scene paints is a tile, and under a board of pieces the pieces lie apart, each in its slot. A
+// pile's row of places and "It cannot be told", or the clear cards to lay, under the sheet, or the
+// cards in its line, and over the options; a cell the scene paints is a tile, and under a board of pieces the pieces lie apart, each in its slot. A
 // card lies in larger cells, its mirror along its edge and ⟳ beside it. A cell's side follows the
 // sheet and the width; no state moves a part but a walker and the card's squares and marks, so a
 // mark keeps its place and the panel its height. A lesson's step may hide the row of options or a thing of
@@ -24,7 +24,7 @@ import type { Lie } from "../../kinds/cells/card.js";
 import { chosenOf } from "../../kinds/cells/choose.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { optionPart } from "../../kinds/cells/options.js";
-import { boxPart, type Hidden, hiddenParts } from "../../kinds/cells/parts.js";
+import { boxPart, type Hidden, hiddenParts, UNTOLD_PART } from "../../kinds/cells/parts.js";
 import { cellName, type State } from "../../kinds/cells/sheet.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
@@ -82,6 +82,9 @@ import {
   type CardsLaid,
   cardsFigures,
   cardsLayout,
+  cardsLine,
+  lineCell,
+  lineLeft,
   overlayOf,
   overlayParts,
   overlayShown,
@@ -118,12 +121,14 @@ import {
 } from "./flatPieces.js";
 import {
   type PileLaid,
+  pileCell,
   pileFigures,
   pileLayout,
   pileOf,
   pileParts,
   pileRing,
   pileShown,
+  tableFigure,
 } from "./flatPile.js";
 import {
   boxStamps,
@@ -215,6 +220,8 @@ const toFill = (scene: Scene): boolean => scene.operations.some(({ op }) => op.n
  * larger one, a board with pieces its smaller one, at which the pieces are drawn too, so that the
  * slot of the longest of them fits the set's room, one beside a strip's runs one smaller still —; on a sheet too wide for a cell of one step,
  * whatever whole pixels are left. A board and its set that would stand too tall take a smaller one.
+ * No cell of a pile's table is drawn or tapped, so its side is the largest whole one that keeps the
+ * table low enough; and a sheet in one line with its clear cards takes the line's.
  */
 export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)): number {
   const on = device(width);
@@ -226,6 +233,13 @@ export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)):
   const slots =
     pieces === undefined ? width : piecesRoom(width, on) / Math.max(1, ...pieces.pieces.map(span));
   const fits = Math.min(sheet, slots);
+  if (pileOf(scene) !== undefined) {
+    return Math.max(1, Math.min(s.cell, Math.floor(fits), pileCell(scene.sheet.rows, on)));
+  }
+  const cleared = overlayOf(scene);
+  const inLine =
+    cleared === undefined ? undefined : lineCell(cleared, scene.sheet, width - 2 * s.edge, on);
+  if (inLine !== undefined) return inLine;
   const most = card
     ? CARD_SIZES[on].cell
     : toFill(scene)
@@ -384,8 +398,16 @@ export function flatLayout(
   const side = cellSide(scene, width, set);
   const thing = thingSide(side);
   const card = cardOf(scene);
+  const cleared = overlayOf(scene);
+  const heaped = pileOf(scene);
+  // The clear cards in one line with the sheet, where the panel holds them so.
+  const lined =
+    cleared !== undefined && lineCell(cleared, scene.sheet, width - 2 * s.edge, on) !== undefined;
   const sheet: Box = {
-    x: Math.floor((width - cols * side) / 2),
+    x:
+      lined && cleared !== undefined
+        ? lineLeft(cleared, scene.sheet, side, width, on)
+        : Math.floor((width - cols * side) / 2),
     y: s.top + (card === undefined ? 0 : cardMargin(card, on, "top")),
     width: cols * side,
     height: rows * side,
@@ -401,12 +423,13 @@ export function flatLayout(
     }),
   );
   // The card's squares lie as the state says, so the layout lays none of them; nor the colours
-  // seen through clear cards, which the state says too.
-  const cleared = overlayOf(scene);
+  // seen through clear cards, which the state says too. A pile's sheet is a bare table.
   const ground =
-    card === undefined
-      ? cells.flatMap((c, i) => (holes.has(i) ? [] : [rect("flat-cell", c.x, c.y, side, side)]))
-      : [];
+    heaped !== undefined
+      ? [tableFigure(sheet)]
+      : card === undefined
+        ? cells.flatMap((c, i) => (holes.has(i) ? [] : [rect("flat-cell", c.x, c.y, side, side)]))
+        : [];
   const under = sheet.y + sheet.height + (card === undefined ? 0 : cardMargin(card, on, "bottom"));
   const options = stripOf(scene);
   const strip =
@@ -419,13 +442,17 @@ export function flatLayout(
   const atop = strip === null ? (fillBox?.bottom ?? under) : (strip.box?.bottom ?? strip.bottom);
   // A pile's row and "It cannot be told", or the clear cards, lie under the sheet, the options
   // under them.
-  const heaped = pileOf(scene);
+  const untoldHidden = !shows(UNTOLD_PART);
   const pile =
-    heaped === undefined ? null : pileLayout(heaped, cells, cols, width, atop + s.gap, on);
+    heaped === undefined
+      ? null
+      : pileLayout(heaped, cells, cols, width, atop + s.gap, on, untoldHidden);
   const cards =
     cleared === undefined
       ? null
-      : cardsLayout(cleared, scene.sheet, width, atop + s.gap, width - 2 * s.edge, on);
+      : lined
+        ? cardsLine(cleared, scene.sheet, sheet, side, on)
+        : cardsLayout(cleared, scene.sheet, sheet, width, s.gap, width - 2 * s.edge, on);
   // The kind lays a pile and clear cards each alone, so at most one of the two takes room.
   const layered =
     pile !== null && (pile.places.length > 0 || pile.untold !== null) ? pile.bottom : cards?.bottom;
@@ -751,7 +778,13 @@ export function flatParts(
         box,
       };
     });
-  const cells = l.card === null ? sheetParts() : cardParts(scene, state, l.cells, l.card, lang);
+  // A pile's table has no cells to name: its leaves are its parts.
+  const cells =
+    l.pile !== null
+      ? []
+      : l.card === null
+        ? sheetParts()
+        : cardParts(scene, state, l.cells, l.card, lang);
   const lie = told?.result;
   const result = lie === undefined ? undefined : resultAt(scene, l);
   const laidOn = partLaidLook(scene, state, lang);

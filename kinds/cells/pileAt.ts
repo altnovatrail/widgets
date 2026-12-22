@@ -19,7 +19,16 @@ import { ONE_EACH } from "../line/clues.js";
 import { idPattern } from "../line/things.js";
 import type { Goal } from "./operation.js";
 import { leafPart } from "./parts.js";
-import { chosenOf, maxLeaves, PILE, type PileOptions, tapOf, UNTOLD } from "./pile.js";
+import {
+  chosenOf,
+  liftsToRow,
+  maxLeaves,
+  PILE,
+  type PileOptions,
+  rowOf,
+  tapOf,
+  UNTOLD,
+} from "./pile.js";
 import type { State } from "./sheet.js";
 
 /** The ID of the clue that one leaf lies on another. */
@@ -52,6 +61,8 @@ export function pileProblem(pile: PileOptions): { problem: Problem; clues: strin
 
 export interface PileAt {
   readonly pile: PileOptions;
+  /** The place asked, 1 the bottom. */
+  readonly place: number;
   readonly clues: readonly string[];
   /**
    * The leaf put down on the place, by its index, and the derivation that tells it; or two orders
@@ -85,7 +96,7 @@ export const pileAt: Goal<PileAt> = {
   name: "pile_at",
   schema: {
     description:
-      'The leaf put down n-th, 1 the first, at the bottom of the pile: its part is the key, read off the scene by the core of constraints with the derivation that tells it, and a state meets the goal where the leaf chosen is it; or, where two orders that fit the clues put two leaves there, the key is untold, which "It cannot be told" chosen alone meets. A pile whose clues fit no order is refused. The scene allows the operation pile.',
+      'The leaf put down n-th, 1 the first, at the bottom of the pile: its part is the key, read off the scene by the core of constraints with the derivation that tells it, and a state meets the goal where the leaf chosen is it, or, on a pile whose lifts fill the row of the order, where the place of the row holds it; or, where two orders that fit the clues put two leaves there, the key is untold, which "It cannot be told" chosen alone meets. A pile whose clues fit no order is refused. The scene allows the operation pile.',
     type: "object",
     properties: {
       place: {
@@ -125,11 +136,11 @@ export const pileAt: Goal<PileAt> = {
     if (!operations.has(PILE)) {
       errors.push({ path, message: "the scene allows no operation pile, so no leaf is chosen" });
     }
-    if (pileOptions !== undefined && tapOf(pileOptions) !== "leaf") {
+    if (pileOptions !== undefined && tapOf(pileOptions) !== "leaf" && !liftsToRow(pileOptions)) {
       errors.push({
         path,
         message:
-          "a pile whose tap chooses a leaf: one that lifts it off or puts it in the row chooses none, and a lesson's step judges its state",
+          "a pile whose tap chooses a leaf or lifts it off into the row: one that only lifts it off or only puts it in the row tells no leaf's place, and a lesson's step judges its state",
       });
     }
     if (o === undefined || pileOptions === undefined || errors.length > before) return undefined;
@@ -162,6 +173,7 @@ export const pileAt: Goal<PileAt> = {
     }
     return {
       pile: pileOptions,
+      place,
       clues,
       answer:
         told.outcome === "untold"
@@ -172,7 +184,11 @@ export const pileAt: Goal<PileAt> = {
 
   meets: (_sheet, goal, state) =>
     "leaf" in goal.answer
-      ? chosenOf(goal.pile, state) === goal.answer.leaf
+      ? // An answer "It cannot be told" that stands is an answer other than the leaf.
+        state[PILE] !== UNTOLD &&
+        (liftsToRow(goal.pile)
+          ? rowOf(goal.pile, state)[goal.place - 1]
+          : chosenOf(goal.pile, state)) === goal.answer.leaf
       : goal.pile.untold === true && state[PILE] === UNTOLD,
 
   asks: (_sheet, goal): Ask<State> => {

@@ -1,4 +1,4 @@
-// Clear cards on the flat panel of cells: the cards to lay under the sheet, each drawn as given with
+// Clear cards on the flat panel of cells: the cards to lay beside the sheet or under it, each drawn as given with
 // its number and how it is laid; what is seen through the cards laid on the sheet's squares, a
 // quarter in a colour a triangle and a shape in its colour; a tap on the next card lays it; the
 // parts, the cells' labels what is seen; and a sheet's quarters and shapes drawn and said.
@@ -34,7 +34,7 @@ describe("a square's colours", () => {
     expect(quarterFigure("blue", 3, SQUARE)).toMatchObject({ d: "M0 10 L0 0 L5 5 Z" });
   });
 
-  test("are said by the colour, or each quarter's by its side", () => {
+  test("are said by the colour, by each half of one colour, or by each quarter's side", () => {
     expect(quartersSaid(["red", "red", "red", "red"], "en")).toEqual(["red"]);
     expect(quartersSaid(["blue", undefined, undefined, "green"], "en")).toEqual([
       "blue at the top",
@@ -102,7 +102,7 @@ describe("a sheet with quarters and shapes", () => {
 });
 
 describe("clear cards on the flat panel", () => {
-  test("lie under the sheet, each with its number and how it is laid", () => {
+  test("lie beside the sheet at its size where they fit, each with its number and how it is laid", () => {
     expect(lieSigns({ turn: 0, mirrored: false })).toBe("");
     expect(lieSigns({ turn: 1, mirrored: false })).toBe("↻");
     expect(lieSigns({ turn: 2, mirrored: true })).toBe("⇆ ↻↻");
@@ -112,15 +112,20 @@ describe("clear cards on the flat panel", () => {
       const cards = l.cards;
       if (cards === null) throw new Error("no cards");
       expect(cards.copies.map(({ of }) => of.n)).toEqual([2, 3]);
-      for (const { box } of cards.copies) {
-        expect(box.y).toBeGreaterThan(l.sheet.y + l.sheet.height);
-        expect(box.width).toBeGreaterThanOrEqual(24);
+      for (const { box, cells } of cards.copies) {
+        expect(box).toMatchObject({ y: l.sheet.y, width: l.sheet.width });
+        expect(cells[0]).toMatchObject({ y: l.sheet.y, width: l.cells[0]?.width });
+        expect(box.x).toBeGreaterThan(l.sheet.x + l.sheet.width);
         expect(within(box, { x: 0, y: 0, width, height: l.height })).toBe(true);
       }
       // The options' pictures lie under the cards.
       const first = l.pictures?.copies[0]?.box.y ?? 0;
       expect(first).toBeGreaterThan(Math.max(...cards.copies.map((c) => c.box.y + c.box.height)));
-      expect(cardsFigures(cards).map((d) => (d as { text: string }).text)).toEqual(["2", "3 ↻"]);
+      expect(cardsFigures(cards).map((d) => (d as { text: string }).text)).toEqual([
+        "1",
+        "2",
+        "3 ↻",
+      ]);
       // What is seen the state lays: no tile of the sheet lies in the layout.
       const bottom = l.sheet.y + l.sheet.height;
       expect(
@@ -128,6 +133,22 @@ describe("clear cards on the flat panel", () => {
       ).toEqual([]);
       expect(refusesTap(scene, l)).toBe(true);
     }
+  });
+
+  test("lie under a sheet too wide for one line, in their own smaller cells", () => {
+    const wide = (rows: number, cols: number) =>
+      read({
+        sheet: { rows, cols, marks: { A1: { color: "red" } } },
+        view: "flat",
+        operations: { overlay: { cards: [{ marks: { A2: { color: "blue" } } }] } },
+      });
+    const scene = wide(2, 7);
+    const line = flatLayout(scene, PAGE_WIDTH);
+    expect(line.cards?.copies[0]?.box.y).toBe(line.sheet.y);
+    const l = flatLayout(scene, PANEL);
+    const card = l.cards?.copies[0]?.box as Box;
+    expect(card.y).toBeGreaterThan(l.sheet.y + l.sheet.height);
+    expect(within(card, { x: 0, y: 0, width: PANEL, height: l.height })).toBe(true);
   });
 
   test("show what is seen through the cards laid, and each card laid as an empty place", () => {

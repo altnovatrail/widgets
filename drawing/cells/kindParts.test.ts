@@ -29,6 +29,21 @@ describe("the parts of the kind", () => {
     },
   );
 
+  // The host refuses a widget whose part says more, so a picture of many quarters says its halves.
+  test("say themselves within the protocol's 200 characters, in both languages", {
+    timeout: 60_000,
+  }, () => {
+    for (const { file, scene } of flatVectors) {
+      const l = flatLayout(scene, PANEL);
+      for (const lang of ["en", "ru"] as const) {
+        for (const { id, label } of flatParts(scene, kind.start(scene), l, lang)) {
+          expect(label.length, `${file} ${id} ${lang}`).toBeGreaterThan(0);
+          expect(label.length, `${file} ${id} ${lang}`).toBeLessThanOrEqual(200);
+        }
+      }
+    }
+  });
+
   // The tasks the lesson of rows and columns gives to solve alone, which a module sees flat.
   test.each([
     "rows-and-columns-toys-bottom-row",

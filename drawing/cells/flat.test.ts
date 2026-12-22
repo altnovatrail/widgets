@@ -413,10 +413,13 @@ describe("the parts of the panel", () => {
           // A card's squares and signs lie where it lies now, and a line of paper is a part while
           // the paper folds along it.
           const card = scene.operations.some(({ op }) => op.name === "card");
+          // A leaf lifted into the row of the order has the box of its place there.
+          const pile = scene.operations.some(({ op }) => op.name === "pile");
           const still = (id: string) =>
             !id.startsWith("figure") &&
             id !== "step" &&
             !(card && (id.startsWith("sign-") || /^[A-Z]\d+$/.test(id))) &&
+            !(pile && id.startsWith("leaf-")) &&
             !/^[vh]\d+$/.test(id);
           expect(
             now.filter((p) => still(p.id)).map((p) => [p.id, p.box]),
@@ -448,9 +451,12 @@ describe("every scene vector seen flat", () => {
           expect(stamp.figures.length).toBeGreaterThan(0);
         }
         // A board of pieces has the smaller cells its brief measures, a target's 24 at the least,
-        // or 20 where only pieces two cells wide are tapped; one beside a strip's runs, 32.
+        // or 20 where only pieces two cells wide are tapped; one beside a strip's runs, 32. No cell of
+        // a pile's table is tapped, only the leaves over them, whose own tests hold their least; nor
+        // one of the sheet clear cards are laid on, where the cards take the taps.
         const pieces = piecesOf(scene);
-        const least = stripOf(scene)?.runs === true ? 32 : 40;
+        const least =
+          l.pile !== null ? 1 : l.cards !== null ? 24 : stripOf(scene)?.runs === true ? 32 : 40;
         expect(l.side, file).toBeGreaterThanOrEqual(
           pieces === undefined ? least : leastSide(scene, pieces),
         );

@@ -202,8 +202,14 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     const pile = scene.operations.pile as { lift?: true; row?: true };
     const [tap] = Object.keys(inner) as [string];
     const part = at.get(leafPart(String(inner[tap])));
-    const taps = tap === (pile.row === true ? "row" : pile.lift === true ? "lift" : "leaf");
-    return taps && part?.outline !== undefined ? click(page, part) : byHandle(page, op, inner);
+    const taps = tap === (pile.lift === true ? "lift" : pile.row === true ? "row" : "leaf");
+    // A leaf lifted into the row has its place's box and is tapped there, which lays it back.
+    const slotted = [...at].some(
+      ([id, box]) => id.startsWith("place-") && box.x === part?.x && box.y === part.y,
+    );
+    return taps && (part?.outline !== undefined || slotted)
+      ? click(page, part)
+      : byHandle(page, op, inner);
   }
   if (op === "card") {
     if (inner.mirror !== undefined) return click(page, at.get(MIRROR_PART));

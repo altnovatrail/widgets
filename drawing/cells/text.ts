@@ -100,8 +100,9 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-figures": "The figures are not on the sheet.",
     "no-rectangle": "The rectangle is not on the sheet.",
     "rectangle hole": "A rectangle cannot go over a hole.",
-    "pile covered": "Another leaf lies on it: lift that one first.",
-    "pile lifted": "That leaf is lifted off already.",
+    "pile covered": "Something else lies on top. Lift that first.",
+    "pile lifted": "That one is lifted off already.",
+    "pile not-last": "Lay back what you lifted last first.",
     "pile in-row": "That leaf is in the row already.",
     "pile no-lift": "No leaf is lifted off here.",
     "pile no-row": "There is no row of the order here.",
@@ -154,8 +155,9 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-figures": "Фигур нет на листе.",
     "no-rectangle": "Прямоугольника нет на листе.",
     "rectangle hole": "Прямоугольник не может проходить через дырку.",
-    "pile covered": "На нём лежит другой лист: сначала сними тот.",
-    "pile lifted": "Этот лист уже снят.",
+    "pile covered": "Сверху лежит что-то другое. Сначала сними его.",
+    "pile lifted": "Это уже снято.",
+    "pile not-last": "Сначала верни то, что снято последним.",
     "pile in-row": "Этот лист уже в ряду.",
     "pile no-lift": "Здесь листы не снимают.",
     "pile no-row": "Здесь нет ряда порядка.",
@@ -423,6 +425,12 @@ const counted = (n: number, one: string, few: string, many: string): string => {
   return units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? few : many;
 };
 
+/** The first two names of a list, and how many more there are: a label's length has a limit. */
+const few = (names: readonly string[], more: (n: number) => string, and: string): string =>
+  names.length <= 2
+    ? names.join(` ${and} `)
+    : `${names.slice(0, 2).join(", ")} ${more(names.length - 2)}`;
+
 const flat = {
   en: {
     empty: "empty",
@@ -470,7 +478,13 @@ const flat = {
     over: "turned over",
     leaf: (color: string, shape: string) =>
       `${color} ${({ rectangle: "rectangle", square: "square", circle: "circle", diamond: "diamond", hexagon: "hexagon", triangle: "triangle" } as Record<string, string>)[shape] ?? shape}`,
+    liesOn: (leaves: readonly string[]) =>
+      `under it: ${few(leaves, (n) => `and ${n} more`, "and")}`,
+    liesUnder: (leaves: readonly string[]) =>
+      `on top of it: ${few(leaves, (n) => `and ${n} more`, "and")}`,
     lifted: "lifted off",
+    rowCaption: "1 — put down first",
+    pile: (leaves: number) => `A pile of ${leaves} leaves on a table, seen from above.`,
     inRow: (n: number) => `in the row, place ${n}`,
     place: (n: number) => `place ${n} from the bottom`,
     untold: "It cannot be told",
@@ -587,7 +601,11 @@ const flat = {
     over: "перевёрнута",
     leaf: (color: string, shape: string) =>
       `${leafColors[color] ?? color} ${({ rectangle: "прямоугольник", square: "квадрат", circle: "круг", diamond: "ромб", hexagon: "шестиугольник", triangle: "треугольник" } as Record<string, string>)[shape] ?? shape}`,
+    liesOn: (leaves: readonly string[]) => `под ним: ${few(leaves, (n) => `и ещё ${n}`, "и")}`,
+    liesUnder: (leaves: readonly string[]) => `сверху: ${few(leaves, (n) => `и ещё ${n}`, "и")}`,
     lifted: "снят",
+    rowCaption: "1 — положили раньше всех",
+    pile: (leaves: number) => `Стопка из ${leaves} листов на столе, вид сверху.`,
     inRow: (n: number) => `в ряду, место ${n}`,
     place: (n: number) => `место ${n} снизу`,
     untold: "Нельзя сказать",
@@ -684,16 +702,20 @@ export const colorName = (color: string, lang: Language): string => colors[lang]
 
 /**
  * What the flat panel is, for a screen reader: its sheet by its rows and columns, where it lays
- * one, and how many pieces lie under it or, with no sheet, apart.
+ * one, or, where leaves lie on it, the table with its pile; and how many pieces lie under it or,
+ * with no sheet, apart.
  */
 export function flatPanelSaid(
   sheet: { readonly rows: number; readonly cols: number } | null,
   pieces: number,
   lang: Language,
+  leaves = 0,
 ): string {
   const said = flat[lang];
+  const board = sheet === null ? undefined : said.panel(sheet.rows, sheet.cols);
+  const seen = leaves > 0 ? said.pile(leaves) : board;
   return [
-    ...(sheet === null ? [] : [said.panel(sheet.rows, sheet.cols)]),
+    ...(seen === undefined ? [] : [seen]),
     ...(pieces === 0 ? [] : [said.pieces(pieces, sheet !== null)]),
   ].join(" ");
 }

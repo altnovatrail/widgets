@@ -17,6 +17,8 @@
 // marks, which its turn or its mirror lays where they lie now, turning it as a whole in a piece's
 // time first.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
+import { leafPart } from "../../kinds/cells/parts.js";
+import { PILE } from "../../kinds/cells/pile.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Answers, Change, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
@@ -46,7 +48,7 @@ import {
   writes,
 } from "./flatGesture.js";
 import { HELD_NONE, type Held, refusalOn } from "./flatPieces.js";
-import { untoldWords } from "./flatPile.js";
+import { pileWords } from "./flatPile.js";
 import { type FlatShowing, joined, shownFigures, shownLines } from "./flatShowing.js";
 import { arrowPart } from "./flatStrip.js";
 import type { Stamp } from "./flatThings.js";
@@ -246,6 +248,9 @@ export class FlatDrawing
       showing,
       highlights: this.highlights,
       names: this.#names,
+      ...(l.pile !== null && typeof state[PILE] === "string"
+        ? { chosen: leafPart(state[PILE]) }
+        : {}),
     };
     const lines = shownLines(
       scene,
@@ -269,6 +274,7 @@ export class FlatDrawing
         l.cells.length === 0 ? null : scene.sheet,
         l.pieces?.slots.length ?? 0,
         this.lang,
+        l.pile?.leaves.length ?? 0,
       ),
       keys: w.keys(writes(scene, l), l.pieces?.lays === true, fills(scene, l)),
       figures: [
@@ -277,7 +283,7 @@ export class FlatDrawing
         ...l.figures.slice(0, l.ground).map((drawn) => this.figure(drawn)),
         ...shown.tints.map((drawn) => this.figure(drawn)),
         ...l.figures.slice(l.ground).map((drawn) => this.figure(drawn)),
-        ...untoldWords(l.pile, this.lang).map((drawn) => this.figure(drawn)),
+        ...pileWords(l.pile, this.lang).map((drawn) => this.figure(drawn)),
         // the finger's way lies on the cells and the walls, under the things it passes.
         ...over.way.map((drawn) => this.figure(drawn)),
         // A pile's leaves, and what clear cards show, lie on the cells under the marks.
