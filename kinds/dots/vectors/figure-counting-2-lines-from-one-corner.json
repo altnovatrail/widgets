@@ -1,0 +1,69 @@
+{
+  "description": "The task figure-counting-lines-from-one-corner as the second year's lesson of counting figures gives it to a child alone, with no row of options and no move: a rectangle and three lines from its top left corner down to the bottom side. Its triangles are 7: the one at the top right, and on the bottom side 3 of one piece, 2 of two and 1 of three.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [9, 0],
+      "C": [9, 6],
+      "Q": [6, 6],
+      "P": [3, 6],
+      "D": [0, 6]
+    },
+    "lines": [
+      ["A", "B"],
+      ["B", "C"],
+      ["D", "P", "Q", "C"],
+      ["A", "D"],
+      ["A", "P"],
+      ["A", "Q"],
+      ["A", "C"]
+    ],
+    "goal": {
+      "count": {
+        "of": "triangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A", "P", "D"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["A", "Q", "P"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["A", "C", "Q"]
+        },
+        {
+          "pieces": [4],
+          "corners": ["A", "B", "C"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["A", "Q", "D"]
+        },
+        {
+          "pieces": [2, 3],
+          "corners": ["A", "C", "P"]
+        },
+        {
+          "pieces": [1, 2, 3],
+          "corners": ["A", "C", "D"]
+        }
+      ]
+    }
+  }
+}

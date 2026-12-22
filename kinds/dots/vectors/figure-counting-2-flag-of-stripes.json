@@ -1,0 +1,66 @@
+{
+  "description": "The task figure-counting-flag-of-stripes as the second year's lesson of counting figures gives it to a child alone, with no row of options and no move: \"Bram painted a flag with stripes side by side. How many rectangles can you see in it?\" Three stripes: 3 rectangles of one, 2 of two and the whole flag, 6 in all.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [3, 0],
+      "C": [6, 0],
+      "D": [9, 0],
+      "E": [9, 4],
+      "F": [6, 4],
+      "G": [3, 4],
+      "H": [0, 4]
+    },
+    "lines": [
+      ["A", "B", "C", "D"],
+      ["D", "E"],
+      ["H", "G", "F", "E"],
+      ["A", "H"],
+      ["B", "G"],
+      ["C", "F"]
+    ],
+    "goal": {
+      "count": {
+        "of": "rectangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A", "B", "G", "H"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B", "C", "F", "G"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["C", "D", "E", "F"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["A", "C", "F", "H"]
+        },
+        {
+          "pieces": [2, 3],
+          "corners": ["B", "D", "E", "G"]
+        },
+        {
+          "pieces": [1, 2, 3],
+          "corners": ["A", "D", "E", "H"]
+        }
+      ]
+    }
+  }
+}
