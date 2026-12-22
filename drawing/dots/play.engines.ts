@@ -1,11 +1,12 @@
 // What the engines' tests of dots share: the scene vectors with a start that the panel draws, a
 // move made by touch on the parts the widget reports, and the plays of the vectors, split into
 // shares, as every kind's are in `drawing/play.engines.ts`; a check of several bands and a stick
-// laid on a text, which a fork's option plays and no tap makes, by their handles; a stick of a text
-// moved by two taps. The panel has no motion, so each vector is played once, at once.
+// laid on a text and a staircase's steps pushed out, which a fork's option plays and no tap makes,
+// by their handles; a stick of a text moved, and a length written on a side, by two taps. The panel has no motion, so each vector is played once, at once.
 
 import { bandPart } from "../../kinds/dots/bands.ts";
 import { copyPart, newCopyPart } from "../../kinds/dots/copies.ts";
+import { edgePart, PLANE_PART } from "../../kinds/dots/plane.ts";
 import { boxPart, piecePart } from "../../kinds/dots/scene.ts";
 import { parts as partsOf } from "../../template/harness.ts";
 import {
@@ -26,6 +27,8 @@ type Move =
   | { check: string[] }
   | { lay: string }
   | { move: { from: string; to: string } }
+  | { write: { side: number; length: number } }
+  | { push: "across" | "down" }
   | { choose: number | string };
 export type Vector = Played<unknown, Move>;
 
@@ -37,7 +40,8 @@ export const named = namedIn(vectors);
 
 /**
  * The part a move is a tap on: a piece, the empty copy, a copy kept, a band, an empty place of
- * sticks by its name, a stick of a text lifted, a thing among the options.
+ * sticks by its name, a stick of a text lifted, a side a length is written on, the figure whose
+ * steps are pushed, a thing among the options.
  */
 export function partOf(move: Move): string {
   if ("pick" in move) return piecePart(move.pick);
@@ -45,21 +49,26 @@ export function partOf(move: Move): string {
   if ("check" in move) return bandPart(move.check[0] as string);
   if ("lay" in move) return move.lay;
   if ("move" in move) return move.move.from;
+  if ("write" in move) return edgePart(move.write.side);
+  if ("push" in move) return PLANE_PART;
   return "drop" in move ? copyPart(move.drop) : boxPart(move.choose);
 }
 
 /**
  * A move as the learner makes it: one tap on the part it names, within its outline where it has
- * one; a check of several bands, and a stick laid on a text, by its handle; a stick of a text moved by a tap that lifts it and
- * one on the empty place it goes to, which no part moves between.
+ * one; a check of several bands, a stick laid on a text and a push, by its handle; a stick of a
+ * text moved by a tap that lifts it and one on the empty place it goes to, and a length written by
+ * a tap on its side and one on its number, which no part moves between.
  */
 export async function touch(page: Tab, _vector: Vector, move: Move): Promise<void> {
   if ("check" in move && move.check.length > 1)
     return byHandle(page, "check", { bands: move.check });
   if ("lay" in move && move.lay.startsWith("s")) return byHandle(page, "lay", { at: move.lay });
+  if ("push" in move) return byHandle(page, "push", { steps: move.push });
   const parts = await partsOf(page);
   await click(page, parts.get(partOf(move)));
   if ("move" in move) await click(page, parts.get(move.move.to));
+  if ("write" in move) await click(page, parts.get(boxPart(move.write.length)));
 }
 
 /**

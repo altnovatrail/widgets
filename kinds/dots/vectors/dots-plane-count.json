@@ -1,0 +1,34 @@
+{
+  "description": "A count on a plane figure, which has no pieces to count: refused at the goal.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "length": 8
+        },
+        {
+          "length": 4
+        },
+        {},
+        {}
+      ]
+    },
+    "goal": {
+      "count": {
+        "of": "rectangle"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/count",
+        "message": "the perimeter or a side's length: a plane figure has no pieces to count"
+      }
+    ]
+  }
+}

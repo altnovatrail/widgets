@@ -1,6 +1,6 @@
 // The handles of dots through the shell, in Node with a panel that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own, its arguments the kind's schema's; the
-// seven moves play every scene vector as the rules do; the showings give the panel what they read
+// nine moves play every scene vector as the rules do; the showings give the panel what they read
 // off the scene or the solver gives, or are refused; no handle shows a state's distance or a move's
 // outcome; a hint is a highlight of a part the panel lays; and on a task's scene in child mode the
 // shell's handles pass while the kind's, of the class solve, are refused; a thing among the options a
@@ -27,6 +27,7 @@ import { heldOf, shownParts, stateLaid } from "./showing.ts";
 import { answerShown, figuresShown, type Showing } from "./shown.ts";
 import { answerOf, sharedShown, squaresShown } from "./stickShown.ts";
 import {
+  allVectors,
   bandVectors,
   jsonOf,
   named,
@@ -62,6 +63,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("check" in move) return { name: "check", args: { bands: move.check as unknown as Json } };
   if ("lay" in move) return { name: "lay", args: { at: move.lay } };
   if ("move" in move) return { name: "move", args: move.move as unknown as Json };
+  if ("write" in move) return { name: "write", args: move.write as unknown as Json };
+  if ("push" in move) return { name: "push", args: { steps: move.push } };
   if ("choose" in move) return { name: "choose", args: { thing: move.choose } };
   return { name: "", args: {} };
 }
@@ -128,6 +131,14 @@ describe("the arguments of the handles of dots", () => {
       for (const n of s.box) expect(handles.fits("choose", { thing: n }), name).toBe(true);
       for (const sum of s.sums) expect(handles.fits("choose", { thing: sum.id }), name).toBe(true);
     }
+    for (const { file: name, scene: s } of allVectors.filter((v) => v.scene.plane !== null)) {
+      for (const side of s.plane?.sides ?? []) {
+        for (const length of s.box) {
+          expect(handles.fits("write", { side: side.number, length }), name).toBe(true);
+        }
+      }
+      for (const n of s.box) expect(handles.fits("choose", { thing: n }), name).toBe(true);
+    }
     for (const { file: name, scene: s } of bandVectors) {
       for (const b of s.bands) expect(handles.fits("check", { bands: [b.id] }), name).toBe(true);
     }
@@ -167,7 +178,14 @@ describe("the arguments of the handles of dots", () => {
       ["move", { from: "s1:top", to: "0.0-1.0" }],
       ["move", { from: "s1:top", to: "s1:side" }],
       ["move", { from: "s1:top", to: "s1:middle", by: 1 }],
-      ["choose", { thing: 21 }],
+      ["write", { side: 0, length: 9 }],
+      ["write", { side: 13, length: 9 }],
+      ["write", { side: 1, length: 0 }],
+      ["write", { side: 1, length: 101 }],
+      ["write", { side: 1 }],
+      ["push", { steps: "up" }],
+      ["push", {}],
+      ["choose", { thing: 101 }],
       ["choose", { thing: -1 }],
       ["choose", { thing: "Sum" }],
       ["choose", { thing: "a-sum-far-too-long" }],
@@ -176,7 +194,7 @@ describe("the arguments of the handles of dots", () => {
       ["show_figures", { size: 2.5 }],
       ["show_shared", { stick: "1.0-1.1" }],
       ["show_squares", { square: 0 }],
-      ["show_squares", { square: 21 }],
+      ["show_squares", { square: 101 }],
       ["show_move", { from: "s1:top" }],
       ["show_answer", { size: 1 }],
     ];
@@ -185,7 +203,7 @@ describe("the arguments of the handles of dots", () => {
     }
   });
 
-  test("are seven moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
+  test("are nine moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
     expect(dotsHandles.map((h) => [h.name, h.class])).toEqual([
       ["pick", "solve"],
       ["keep", "solve"],
@@ -193,6 +211,8 @@ describe("the arguments of the handles of dots", () => {
       ["check", "solve"],
       ["lay", "solve"],
       ["move", "solve"],
+      ["write", "solve"],
+      ["push", "solve"],
       ["choose", "solve"],
       ["show_figures", "solve"],
       ["show_shared", "solve"],
@@ -426,6 +446,8 @@ describe("the handles of dots through the shell", () => {
       check: { bands: ["a"] },
       lay: { at: "0.0-1.0" },
       move: { from: "s1:top", to: "s1:middle" },
+      write: { side: 1, length: 9 },
+      push: { steps: "across" },
       choose: { thing: 3 },
       show_figures: { size: 1 },
       show_squares: { square: 1 },

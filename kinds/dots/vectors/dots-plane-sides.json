@@ -1,0 +1,20 @@
+{
+  "description": "Sides a plane figure cannot have: fewer than its corners.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [{}, {}, {}]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/sides",
+        "message": "a side for each corner, 4"
+      }
+    ]
+  }
+}

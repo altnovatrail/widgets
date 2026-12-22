@@ -1,0 +1,35 @@
+{
+  "description": "A perimeter the sides cannot make: a triangle of 9 cm and 7 cm sides beside a perimeter of 16 would leave its third side 0.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 8], [5, 0], [10, 8]],
+      "sides": [
+        {
+          "length": 9
+        },
+        {
+          "length": 7
+        },
+        {
+          "length": "?"
+        }
+      ]
+    },
+    "goal": {
+      "side-length": {
+        "perimeter": 16
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/side-length/perimeter",
+        "message": "a perimeter the sides fit: side 3 would be 0"
+      }
+    ]
+  }
+}

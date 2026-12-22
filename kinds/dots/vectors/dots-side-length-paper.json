@@ -1,0 +1,23 @@
+{
+  "description": "A side's length on a sheet of squared paper, which asks no side: refused at the goal.",
+  "scene": {
+    "paper": {
+      "across": 2,
+      "down": 1
+    },
+    "goal": {
+      "side-length": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/side-length",
+        "message": "a plane figure, the length of whose side it asks"
+      }
+    ]
+  }
+}

@@ -1,8 +1,9 @@
 // The marks of the panel of dots, worked out with no DOM: which parts are marked — the number of
-// the row of options chosen, the answer the tutor shows, a lesson's parts and its next tap, the tutor's
+// the row of options chosen, the side of a plane figure chosen to write on, the answer the tutor shows, a lesson's parts and its next tap, the tutor's
 // highlights, the keys' cursor — and the figure each mark is drawn as. A piece or a band is marked
 // along its shape, since the boxes of a triangle's pieces overlap, and the keys' cursor on either
-// is the square a finger taps; a stretch of a line and a band's side are marked along their band;
+// is the square a finger taps; a stretch of a line, a band's side and a figure's side are marked
+// along their band;
 // every other part by a rectangle round its box or within it, kept within the panel.
 
 import { bandPart } from "../../kinds/dots/bands.js";
@@ -18,8 +19,8 @@ import { type Layout, pathOf } from "./layout.js";
 import type { Held } from "./showing.js";
 
 /**
- * Every mark on the panel, in the order it lays them, the last over the others: the number chosen,
- * the marks of the answer the tutor shows, a lesson's parts and its next tap where the step shows
+ * Every mark on the panel, in the order it lays them, the last over the others: the number chosen
+ * and the side chosen to write a length on, the marks of the answer the tutor shows, a lesson's parts and its next tap where the step shows
  * the best path, the tutor's highlights and the keys' cursor.
  */
 export function panelMarks(
@@ -28,9 +29,11 @@ export function panelMarks(
   lesson: Lesson<State, Move> | undefined,
   highlights: readonly string[],
   cursor: string | undefined,
+  side?: string,
 ): readonly Mark[] {
   return [
     ...(held.chosen === null ? [] : [{ id: boxPart(held.chosen), kind: "chosen" }]),
+    ...(side === undefined ? [] : [{ id: side, kind: "chosen" }]),
     ...answer,
     ...allMarks(movedParts, lesson, undefined, highlights, cursor),
   ];

@@ -1,15 +1,18 @@
 // A scene of the kind dots: a drawing of points and straight lines, or a sheet of squared paper
 // read into one, with the pieces the lines cut, or in their place a lattice of pegs with the bands
-// stretched on it, a lattice of points with sticks on its sides, or a text of digits and signs laid
-// with sticks; the row of options of whole numbers, or of sums beside a sum; the operations it plays, by
-// their names — pick, a tap on a piece that shades it, keep, a tap on the empty copy that keeps the
-// pieces shaded as a copy, check, which lays the sides and the square corners of bands, lay, a tap
-// on an empty place that lays a stick there, move, which lifts a stick of a digit and puts it on
-// another place of its number, and choose, a tap on a thing of the box —; and the goal: how many
-// triangles or squares the drawing holds, how many of the bands are one, how many sticks lie, how
-// many a row of squares takes and how many squares the sticks make, which thing of the box one
-// stick moved makes, or the fewest moves to another text. The reading finds no answer: the count
-// and the thing are the kind's.
+// stretched on it, a lattice of points with sticks on its sides, a text of digits and signs laid
+// with sticks, or a plane figure with the lengths of its sides; the row of options of whole numbers,
+// or of sums beside a sum; the operations it plays, by their names — pick, a tap on a piece that
+// shades it, keep, a tap on the empty copy that keeps the pieces shaded as a copy, check, which lays
+// the sides and the square corners of bands, lay, a tap on an empty place that lays a stick there,
+// move, which lifts a stick of a digit and puts it on another place of its number, write, which
+// writes a length of the box on a side of a plane figure, push, which pushes a staircase's steps
+// out to the sides of its box, and choose, a tap on a thing of the box —; and the goal: how many
+// triangles, squares or rectangles the drawing holds, how many of the bands are one, how many
+// sticks lie, how many a row of squares takes and how many squares the sticks make, which thing of
+// the box one stick moved makes, the fewest moves to another text, the perimeter of a plane figure
+// or of a sheet, or the length of a figure's side asked. The reading finds no answer: the count,
+// the thing and the length are the kind's.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
@@ -25,14 +28,15 @@ import {
 } from "./digits.js";
 import { readPaper } from "./paper.js";
 import { type Drawing, maxPieces, readDrawing, type Shape, shapes } from "./pieces.js";
+import { maxTotal, type Plane, pushes, readPlane } from "./plane.js";
 import { growsTo, maxRow, minRow, readSticks, rowOf, type Sticks } from "./sticks.js";
 
 /**
- * The least and the greatest number of the row of options: the numbers of a first year, which the answers
- * and the traps of the tasks of sticks reach and do not pass.
+ * The least and the greatest number of the row of options: the numbers of a second year, which the
+ * answers and the traps of the tasks reach and do not pass.
  */
 export const minNumber = 0;
-export const maxNumber = 20;
+export const maxNumber = 100;
 
 /** The fewest and the most things of the row of options. */
 export const minBox = 2;
@@ -42,32 +46,46 @@ export const maxBox = 6;
  * The operations a scene may play, in the order of the state's members; the solver tries the
  * moves of each in this order, and none of check.
  */
-export const operationNames = ["pick", "keep", "check", "lay", "move", "choose"] as const;
+export const operationNames = [
+  "pick",
+  "keep",
+  "check",
+  "lay",
+  "move",
+  "write",
+  "push",
+  "choose",
+] as const;
 export type OperationName = (typeof operationNames)[number];
 
 /** What a goal counts: figures of a shape, or sticks. */
 export const counts = [...shapes, "sticks"] as const;
 
 /** What a goal asks, by the name of its one member. */
-export const goalNames = ["count", "move-one", "reach"] as const;
+export const goalNames = ["count", "move-one", "reach", "perimeter", "side-length"] as const;
 
 /**
  * A count: how many figures of a shape the drawing holds, or with sizes only those made of so many
- * pieces, how many of the bands are one, or how many squares the sticks make; or how many sticks
+ * pieces, or with first only those whose first piece, the least of their numbers, is one named;
+ * how many of the bands are one, or how many squares the sticks make; or how many sticks
  * lie, or with a row how many sticks a row of that many squares side by side takes.
  */
 export type Count =
-  | { readonly of: Shape; readonly sizes?: readonly number[] }
+  | { readonly of: Shape; readonly sizes?: readonly number[]; readonly first?: readonly number[] }
   | { readonly of: "sticks"; readonly row: number | null };
 
 /**
  * The goal: a count; or, on a text, which thing of the box one stick moved makes; or the layout
- * of another text, reached in the fewest moves.
+ * of another text, reached in the fewest moves; or the perimeter of a plane figure or of a sheet of
+ * squared paper; or the length of the side of a plane figure the scene asks, with the perimeter
+ * where the goal gives it.
  */
 export type Goal =
   | Count
   | { readonly of?: undefined; readonly moveOne: true }
-  | { readonly of?: undefined; readonly reach: Layout };
+  | { readonly of?: undefined; readonly reach: Layout }
+  | { readonly of?: undefined; readonly perimeter: true }
+  | { readonly of?: undefined; readonly sideLength: { readonly perimeter: number | null } };
 
 /** A sum of the row of options: a thing by its ID, and its text. */
 export interface Sum {
@@ -86,6 +104,8 @@ export interface Scene {
   readonly sticks: Sticks | null;
   /** The text of a scene of digits with its symbols, and null on any other. */
   readonly digits: Digits | null;
+  /** The plane figure of a scene of lengths, and null on any other. */
+  readonly plane: Plane | null;
   /** The row of options, its numbers in the order it shows them; empty where the scene has none, or sums. */
   readonly box: readonly number[];
   /** The row of options of sums, in the order it shows them; empty where the scene has none, or numbers. */
@@ -193,7 +213,7 @@ function readOperations(value: unknown, errors: SceneError[]): Set<OperationName
  * which is refused as such and told nothing that holds of one of the two alone, a text of digits
  * and signs, or a drawing of pieces.
  */
-type Ground = "bands" | "sticks" | "lattice" | "text" | "drawing";
+type Ground = "bands" | "sticks" | "lattice" | "text" | "plane" | "drawing";
 
 /** A scene with no piece, as an operation of pieces is told of it. */
 const noPieces = {
@@ -201,20 +221,23 @@ const noPieces = {
   sticks: "a scene of sticks",
   lattice: "a scene on a lattice",
   text: "a scene of digits",
+  plane: "a plane figure",
 } as const;
 
 /**
- * The sizes of a count of figures: how many pieces each figure counted is made of, one number or
- * more, each once, in the order given. They count the figures of a drawing of lines or of a sheet
- * of paper alone, whose figures are sets of pieces.
+ * The sizes of a count of figures — how many pieces each figure counted is made of — or its first
+ * pieces — the least piece of each figure counted, as a strip's rectangles are listed by the line
+ * they start from —: one number or more, each once, in the order given. They count the figures of a
+ * drawing of lines or of a sheet of paper alone, whose figures are sets of pieces.
  */
-function readSizes(
+function readPieces(
+  name: "sizes" | "first",
   value: unknown,
   of: string | undefined,
   ground: Ground,
   errors: SceneError[],
 ): readonly number[] | undefined {
-  const path = "/goal/count/sizes";
+  const path = pointer("/goal/count", name);
   if (of === "sticks") {
     errors.push({ path, message: "a count of figures, whose pieces it counts" });
     return undefined;
@@ -233,7 +256,8 @@ function readSizes(
     const size = integer(item, pointer(path, i), errors, 1, maxPieces);
     if (size === undefined) return undefined;
     if (sizes.includes(size)) {
-      errors.push({ path: pointer(path, i), message: "a size the list holds once" });
+      const what = name === "sizes" ? "a size" : "a piece";
+      errors.push({ path: pointer(path, i), message: `${what} the list holds once` });
       return undefined;
     }
     sizes.push(size);
@@ -245,11 +269,11 @@ function readSizes(
  * A count of a scene: on a scene of bands it names them, `"in": "bands"`, and on any other it
  * names nothing to count in; sticks are counted on a scene of sticks or of digits alone, the first
  * of which counts no triangle and the second no figure, and a row is of a count of sticks on a
- * lattice; sizes are of a count of the figures of a drawing.
+ * lattice; sizes and first pieces are of a count of the figures of a drawing.
  */
 function readCount(value: unknown, ground: Ground, errors: SceneError[]): Count | undefined {
   const before = errors.length;
-  const count = object(value, "/goal/count", errors, ["of"], ["in", "row", "sizes"]);
+  const count = object(value, "/goal/count", errors, ["of"], ["in", "row", "sizes", "first"]);
   if (count === undefined) return undefined;
   const of = string(count.of, "/goal/count/of", errors, counts, `one of ${counts.join(", ")}`);
   const named = Object.hasOwn(count, "in");
@@ -268,10 +292,15 @@ function readCount(value: unknown, ground: Ground, errors: SceneError[]): Count 
       path: "/goal/count/of",
       message: "the scene's sticks, which a lattice or a text holds",
     });
-  } else if (of === "triangle" && ground === "sticks") {
+  } else if ((of === "triangle" || of === "rectangle") && ground === "sticks") {
     errors.push({
       path: "/goal/count/of",
-      message: "sticks or square: sticks on the sides of a lattice make no triangle",
+      message: "sticks or square: the count of sticks reads their squares alone",
+    });
+  } else if (of !== undefined && of !== "sticks" && ground === "plane") {
+    errors.push({
+      path: "/goal/count",
+      message: "the perimeter or a side's length: a plane figure has no pieces to count",
     });
   } else if (of !== undefined && of !== "sticks" && ground === "text") {
     errors.push({
@@ -283,17 +312,30 @@ function readCount(value: unknown, ground: Ground, errors: SceneError[]): Count 
   if (Object.hasOwn(count, "row") && of !== undefined && of !== "sticks") {
     // No number makes a row of a count of figures, so the row is told that alone.
     errors.push({ path: "/goal/count/row", message: "a count of sticks, whose row it is" });
-  } else if (Object.hasOwn(count, "row") && ground === "text") {
+  } else if (Object.hasOwn(count, "row") && (ground === "text" || ground === "plane")) {
     errors.push({ path: "/goal/count/row", message: "a lattice, whose squares make a row" });
   } else if (Object.hasOwn(count, "row")) {
     row = integer(count.row, "/goal/count/row", errors, minRow, maxRow);
   }
-  const sizes = Object.hasOwn(count, "sizes") ? readSizes(count.sizes, of, ground, errors) : null;
-  if (of === undefined || row === undefined || sizes === undefined || errors.length > before) {
+  const listed = (name: "sizes" | "first") =>
+    Object.hasOwn(count, name) ? readPieces(name, count[name], of, ground, errors) : null;
+  const sizes = listed("sizes");
+  const first = listed("first");
+  if (
+    of === undefined ||
+    row === undefined ||
+    sizes === undefined ||
+    first === undefined ||
+    errors.length > before
+  ) {
     return undefined;
   }
   if (of === "sticks") return { of, row };
-  return sizes === null ? { of: of as Shape } : { of: of as Shape, sizes };
+  return {
+    of: of as Shape,
+    ...(sizes === null ? {} : { sizes }),
+    ...(first === null ? {} : { first }),
+  };
 }
 
 /**
@@ -304,6 +346,7 @@ function readCount(value: unknown, ground: Ground, errors: SceneError[]): Count 
 function readGoal(
   value: unknown,
   ground: Ground,
+  paper: boolean,
   digits: Digits | null | undefined,
   errors: SceneError[],
 ): Goal | undefined {
@@ -318,6 +361,9 @@ function readGoal(
     return undefined;
   }
   if (name === "count") return readCount(goal.count, ground, errors);
+  if (name === "perimeter" || name === "side-length") {
+    return readLength(name, goal[name], ground, paper, errors);
+  }
   const path = pointer("/goal", name);
   const members = object(goal[name], path, errors, name === "reach" ? ["text"] : []);
   if (ground !== "text") {
@@ -328,6 +374,37 @@ function readGoal(
   if (name === "move-one") return Object.keys(members).length === 0 ? { moveOne: true } : undefined;
   const reach = readTarget(digits, members.text, pointer(path, "text"), errors);
   return reach === undefined ? undefined : { reach };
+}
+
+/**
+ * A goal of lengths: the perimeter, of a plane figure or of a sheet of squared paper, with no
+ * member; or the length of the plane figure's side asked, with the perimeter where it gives it.
+ */
+function readLength(
+  name: "perimeter" | "side-length",
+  value: unknown,
+  ground: Ground,
+  paper: boolean,
+  errors: SceneError[],
+): Goal | undefined {
+  const path = pointer("/goal", name);
+  const members = object(value, path, errors, [], name === "perimeter" ? [] : ["perimeter"]);
+  if (members === undefined) return undefined;
+  if (name === "perimeter") {
+    if (ground === "plane" || (ground === "drawing" && paper)) return { perimeter: true };
+    errors.push({
+      path,
+      message: "a plane figure or a sheet of squared paper, whose sides it adds",
+    });
+    return undefined;
+  }
+  if (ground !== "plane") {
+    errors.push({ path, message: "a plane figure, the length of whose side it asks" });
+    return undefined;
+  }
+  if (!Object.hasOwn(members, "perimeter")) return { sideLength: { perimeter: null } };
+  const total = integer(members.perimeter, pointer(path, "perimeter"), errors, 1, maxTotal);
+  return total === undefined ? undefined : { sideLength: { perimeter: total } };
 }
 
 /** The members a scene draws by, unless a sheet of squared paper, a lattice or a text stands in their place. */
@@ -349,16 +426,24 @@ function groundOf(root: Readonly<Record<string, unknown>>): Ground {
   if (has("bands")) return "bands";
   if (has("sticks") || has("empty")) return "sticks";
   if (has("lattice")) return "lattice";
+  if (has("plane")) return "plane";
   return has("text") ? "text" : "drawing";
 }
 
 /** The drawing of a scene on a lattice or of a text: no point, no line and no piece. */
 const noDrawing: Drawing = { points: [], byName: new Map(), lines: [], stretches: [], pieces: [] };
 
-type Drawn = Pick<Scene, "drawing" | "lattice" | "bands" | "sticks" | "digits">;
+type Drawn = Pick<Scene, "drawing" | "lattice" | "bands" | "sticks" | "digits" | "plane">;
 
-/** What a scene of no drawing, no bands, no sticks and no text holds of each. */
-const undrawn: Drawn = { drawing: noDrawing, lattice: null, bands: [], sticks: null, digits: null };
+/** What a scene of no drawing, no bands, no sticks, no text and no figure holds of each. */
+const undrawn: Drawn = {
+  drawing: noDrawing,
+  lattice: null,
+  bands: [],
+  sticks: null,
+  digits: null,
+  plane: null,
+};
 
 /** Whether the scene has every member of a group, each one it lacks named missing at the scene. */
 function present(
@@ -395,7 +480,7 @@ function readDrawn(
   errors: SceneError[],
 ): Drawn | undefined {
   const ground = groundOf(root);
-  const others = [...drawn, "paper", "text"];
+  const others = [...drawn, "paper", "text", "plane"];
   if (ground === "lattice") {
     alone(root, others, "no member beside a lattice and its bands or sticks", errors);
     errors.push({ path: "", message: 'the member "bands" or "sticks" is missing' });
@@ -415,6 +500,11 @@ function readDrawn(
       : undefined;
     return sticks === undefined ? undefined : { ...undrawn, sticks };
   }
+  if (ground === "plane") {
+    alone(root, [...drawn, "paper", "text"], "no member beside a plane figure", errors);
+    const plane = readPlane(root.plane, errors);
+    return plane === undefined ? undefined : { ...undrawn, plane };
+  }
   if (ground === "text") {
     alone(root, [...drawn, "paper"], "no member beside a text", errors);
     const digits = readText(root.text, "/text", errors);
@@ -430,14 +520,47 @@ function readDrawn(
   return drawing === undefined ? undefined : { ...undrawn, drawing };
 }
 
+/**
+ * What write and push need: a plane figure, a side to write on and a box of lengths for write, which
+ * a tap on the box serves alone, so the scene plays no choose beside it; a staircase whose steps
+ * push out to the sides of its box for push.
+ */
+function checkLengths(
+  ground: Ground,
+  plays: ReadonlySet<OperationName>,
+  plane: Plane | null | undefined,
+  boxed: boolean,
+  refuse: (name: OperationName, message: string) => void,
+): void {
+  if (plays.has("write")) {
+    if (ground !== "plane") refuse("write", "a plane figure, on whose sides it writes");
+    else if (!boxed) refuse("write", "the scene's box, whose lengths it writes");
+    else if (plays.has("choose")) {
+      refuse("write", "no choose beside it: a tap on the box writes a length on the side tapped");
+    } else if (plane?.sides.every((side) => typeof side.length === "number")) {
+      refuse("write", "a side of the figure whose length is not given");
+    }
+  }
+  if (plays.has("push")) {
+    if (ground !== "plane") refuse("push", "a plane figure, whose steps it pushes out");
+    else if (plane !== undefined && plane !== null && !pushes(plane)) {
+      refuse(
+        "push",
+        "a staircase: every side across or down, and the sides that face each side of its box end to end",
+      );
+    }
+  }
+}
+
 /** What an operation needs of the scene, which the reading names at the operation where it lacks it. */
 function checkOperations(
   root: Readonly<Record<string, unknown>>,
   plays: ReadonlySet<OperationName>,
-  drawing: Drawing | undefined,
+  read: Drawn | undefined,
   goal: Goal | null | undefined,
   errors: SceneError[],
 ): void {
+  const drawing = read?.drawing;
   const refuse = (name: OperationName, message: string) =>
     errors.push({ path: pointer("/operations", name), message });
   const ground = groundOf(root);
@@ -473,6 +596,13 @@ function checkOperations(
   if (plays.has("choose") && root.box === undefined) {
     refuse("choose", "the scene's box, whose things the operation takes");
   }
+  checkLengths(
+    ground,
+    plays,
+    read === undefined ? undefined : read.plane,
+    root.box !== undefined,
+    refuse,
+  );
   // A text to reach with no stick to move or lay is a goal no tap meets.
   if (goal && "reach" in goal && !plays.has("move") && !plays.has("lay")) {
     errors.push({
@@ -522,9 +652,10 @@ function checkThings(
   errors: SceneError[],
 ): void {
   const sum = digits?.text.includes("=") ?? false;
+  const counts = goal !== undefined && goal !== null && !("moveOne" in goal) && !("reach" in goal);
   if (things !== undefined && things.sums.length > 0 && !sum) {
     errors.push({ path: "/box", message: "numbers: sums stand beside a text that is a sum" });
-  } else if (things !== undefined && things.sums.length > 0 && goal?.of !== undefined) {
+  } else if (things !== undefined && things.sums.length > 0 && counts) {
     errors.push({ path: "/box", message: "numbers: a count is a number of the box" });
   }
   if (digits === null || !goal || !("moveOne" in goal)) return;
@@ -585,7 +716,19 @@ export function readScene(input: unknown): Read<Scene> {
     "",
     errors,
     [],
-    [...drawn, "paper", ...banded, "sticks", "empty", "text", "box", "operations", "goal", "tally"],
+    [
+      ...drawn,
+      "paper",
+      ...banded,
+      "sticks",
+      "empty",
+      "text",
+      "plane",
+      "box",
+      "operations",
+      "goal",
+      "tally",
+    ],
   );
   if (root === undefined) return { ok: false, errors };
   const read = readDrawn(root, errors);
@@ -595,9 +738,15 @@ export function readScene(input: unknown): Read<Scene> {
     root.operations === undefined
       ? new Set<OperationName>()
       : readOperations(root.operations, errors);
+  const paper = Object.hasOwn(root, "paper");
   const goal =
-    root.goal === undefined ? null : readGoal(root.goal, groundOf(root), read?.digits, errors);
-  if (plays !== undefined) checkOperations(root, plays, read?.drawing, goal, errors);
+    root.goal === undefined
+      ? null
+      : readGoal(root.goal, groundOf(root), paper, read?.digits, errors);
+  if (plays !== undefined) checkOperations(root, plays, read, goal, errors);
+  if (read?.plane && goal && "sideLength" in goal && read.plane.asked === null) {
+    errors.push({ path: "/goal/side-length", message: 'a figure with a side whose length is "?"' });
+  }
   if (read !== undefined && goal !== undefined) checkRow(read.sticks, goal, plays, errors);
   if (read !== undefined) checkThings(read.digits, goal, things, errors);
   const tally = readTally(root, goal, errors);

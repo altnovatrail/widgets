@@ -5,7 +5,9 @@
 // are kept, a band checked and its sides' steps, an empty place and the stick laid there —; on a
 // lattice of sticks, a stick on each place laid, the others dashed, and the tally's numbers; on a
 // text, a stick on each place that holds one, the stick the learner lifted and the empty places of
-// its number dashed, and each symbol by what it reads as; and, while the tutor shows the solver's work,
+// its number dashed, and each symbol by what it reads as; on a plane figure, the lengths the learner
+// wrote, the side chosen to write on and the steps pushed out, and each side by its length; and,
+// while the tutor shows the solver's work,
 // what that showing tells of it: the figures shown, the answer framed or ringed, the sticks
 // shared, the squares shaded and the places a move puts a stick on or takes it from.
 
@@ -17,11 +19,14 @@ import {
   keptOf,
   laidPlaces,
   pickedOf,
+  pushedOf,
   type Scene,
   type State,
   symbolsAt,
   tallyAt,
+  writtenOf,
 } from "../../kinds/dots/kind.js";
+import { edgePart, PLANE_PART, type Way } from "../../kinds/dots/plane.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import type { Tallied } from "../../kinds/dots/sticks.js";
 import { type Drawn, path } from "../line/shapes.js";
@@ -29,15 +34,18 @@ import type { StagePart } from "../panel.js";
 import { type ChecksLaid, checksLaid } from "./checked.js";
 import { type CopiesLaid, copiesLaid } from "./copies.js";
 import { type Layout, panelParts, pathOf, SIZES } from "./layout.js";
+import { lengthWords, planeLaid } from "./plane.js";
 import { SHOWN_PART, type Showing, type ShownLaid, shownLaid } from "./shown.js";
 import { placeFigures, tallyWords } from "./sticks.js";
 import { textFigures } from "./symbols.js";
 import {
   checkedLook,
   copyLabel,
+  edgeLook,
   keptLook,
   type Language,
   placeLook,
+  planeLook,
   said,
   shownLook,
   sideLook,
@@ -59,6 +67,9 @@ export interface Held {
   /** Each symbol of a text: the places that hold a stick, and what they read as. */
   readonly text: readonly { readonly held: readonly string[]; readonly reads: string | null }[];
   readonly chosen: number | string | null;
+  /** The lengths written on a plane figure's sides, one for each side, null where none is. */
+  readonly written: readonly (number | null)[];
+  readonly pushed: readonly Way[];
 }
 
 export const heldOf = (scene: Scene, state: State): Held => ({
@@ -69,6 +80,8 @@ export const heldOf = (scene: Scene, state: State): Held => ({
   tally: tallyAt(scene, state),
   text: symbolsAt(scene, state),
   chosen: chosenOf(scene, state),
+  written: writtenOf(scene, state),
+  pushed: pushedOf(scene, state),
 });
 
 export interface StateLaid {
@@ -81,6 +94,10 @@ export interface StateLaid {
   readonly sticks: readonly Drawn[];
   /** The place of a text whose stick the learner lifted for the next tap; none while undefined. */
   readonly lifted: string | undefined;
+  /** The lengths written on a plane figure's sides and the "?" still asked, and the steps pushed out. */
+  readonly lengths: readonly Drawn[];
+  /** The side of a plane figure the learner chose to write a length on next; none while undefined. */
+  readonly side: string | undefined;
   /** The line of copies; null where the scene keeps none. */
   readonly copies: CopiesLaid | null;
   /** What the bands checked lay. */
@@ -112,13 +129,17 @@ function sticksLaid(l: Layout, held: Held, lifted: string | undefined): Drawn[] 
 }
 
 /**
- * What a state lays over the layout, with the stick of a text the learner lifted: none where no tap
- * moves a stick at this width, so a panel narrowed under a lifted stick shows none it cannot put.
+ * What a state lays over the layout, with the stick of a text the learner lifted or the side of a
+ * plane figure chosen: none where no tap moves a stick or writes a length at this width, so a panel
+ * narrowed under one shows none it cannot act on.
  */
 export function stateLaid(l: Layout, held: Held, chosen?: string): StateLaid {
   const copies = copiesLaid(l, held.kept);
   const lifted = l.moves ? chosen : undefined;
+  const plane = l.plane;
   return {
+    lengths: plane === null ? [] : planeLaid(plane, held.written, held.pushed),
+    side: plane?.writes === true ? chosen : undefined,
     shaded: l.pieces
       .filter((piece) => held.picked.includes(piece.number))
       .map((piece) => path("shaded", pathOf(piece.shape, true))),
@@ -197,6 +218,26 @@ export function shownParts(
       ];
     }),
     ...(held.chosen === null ? [] : [[boxPart(held.chosen), w.chosen] as [string, string]]),
+    ...(l.plane === null
+      ? []
+      : [
+          [PLANE_PART, planeLook(held.pushed, lang)] as [string, string],
+          ...l.plane.edges.map((edge, i): [string, string] => {
+            const written = held.written[i] ?? null;
+            const unit = l.plane?.unit ?? null;
+            const look = edgeLook(
+              {
+                given: typeof edge.length === "number" ? lengthWords(edge.length, unit) : null,
+                asked: edge.length === "?",
+                written: written === null ? null : lengthWords(written, unit),
+              },
+              edge.ticks,
+              laid.side === edgePart(edge.number),
+              lang,
+            );
+            return [edgePart(edge.number), look];
+          }),
+        ]),
     ...held.checked.flatMap((laid): [string, string][] => [
       [bandPart(laid.band), checkedLook(laid, lang)],
       ...laid.sides.map((side, i): [string, string] => {

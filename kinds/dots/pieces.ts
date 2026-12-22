@@ -3,7 +3,8 @@
 // out in whole numbers with no rounding. A piece is numbered from 1 by its middle, the centre of
 // its area, from the left and then from the top, which the core of exact arithmetic compares. A
 // set of pieces makes a figure where their outline is one polygon that touches itself nowhere,
-// and the figure is a triangle or a square by its corners, a square on its corner too. The module
+// and the figure is a triangle, a square or a rectangle by its corners, a square on its corner too
+// and a square a rectangle as well. The module
 // finds no answer: what a goal counts is counted beside it.
 import { compare, type Fraction, fraction } from "../../cores/arith.js";
 import { array, integer, map, pointer } from "../../cores/json.js";
@@ -26,8 +27,8 @@ export const maxPieces = 24;
 /** A point's name: a capital letter and up to two digits. */
 export const namePattern = "^[A-Z][0-9]{0,2}$";
 
-/** The figures a set of pieces may make. */
-export const shapes = ["triangle", "square"] as const;
+/** The figures a set of pieces may make: a square is a rectangle too. */
+export const shapes = ["triangle", "square", "rectangle"] as const;
 export type Shape = (typeof shapes)[number];
 
 export interface Point {
@@ -499,16 +500,29 @@ export function cornersOf(outline: readonly Point[]): Point[] {
   });
 }
 
-/** The figure its corners make: a triangle, a square — four equal sides and a square corner —, or none. */
+/**
+ * The narrowest figure its corners make: a triangle; a square — four equal sides and a square
+ * corner —; a rectangle — four square corners, its sides not all equal —; or none.
+ */
 export function shapeOf(corners: readonly Place[]): Shape | null {
   if (corners.length === 3) return "triangle";
   if (corners.length !== 4) return null;
   const [a, b, c, d] = corners as [Place, Place, Place, Place];
   const square = (p: Place, q: Place) => (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
+  const right = (o: Place, p: Place, q: Place) =>
+    (p.x - o.x) * (q.x - p.x) + (p.y - o.y) * (q.y - p.y) === 0;
+  // The corners of one outline of four add up to four square corners, so three square make the
+  // fourth square too.
+  if (!right(a, b, c) || !right(b, c, d) || !right(c, d, a)) return null;
   const side = square(a, b);
-  const equal = square(b, c) === side && square(c, d) === side && square(d, a) === side;
-  return equal && (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y) === 0 ? "square" : null;
+  return square(b, c) === side ? "square" : "rectangle";
 }
+
+/** Whether corners make a figure of the shape asked: a square is a rectangle as well. */
+export const fits = (corners: readonly Place[], of: Shape): boolean => {
+  const shape = shapeOf(corners);
+  return shape === of || (of === "rectangle" && shape === "square");
+};
 
 /**
  * The corners of the figure a set of pieces makes, by their names, where their outline is one
@@ -522,5 +536,5 @@ export function figureOf(
   const outline = outlineOf(drawing, pieces);
   if (outline === undefined) return undefined;
   const corners = cornersOf(outline);
-  return shapeOf(corners) === of ? corners.map((p) => p.name) : undefined;
+  return fits(corners, of) ? corners.map((p) => p.name) : undefined;
 }

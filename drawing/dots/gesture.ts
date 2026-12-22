@@ -7,12 +7,16 @@
 // lay, where the layout lets a finger tap every place, and a place laid says why it is refused; a
 // stick of a digit lifts, where the scene plays move and the layout lets a finger tap every place,
 // a tap on it again puts it back with no move, and while it is lifted an empty place of its number
-// plays move; a thing among the options plays choose, where the scene plays it; the empty copy plays keep, and a copy kept plays drop, which lets it go. A point, a
+// plays move; a side of a plane figure whose length the picture does not give is chosen, where the
+// scene plays write and the layout lets a finger tap every side, a tap on it again lets it go, and
+// a number among the options then plays write of that number on the side chosen, or says that a
+// side comes first while none is; a thing among the options plays choose, where the scene plays
+// it; the empty copy plays keep, and a copy kept plays drop, which lets it go. A point, a
 // stretch of a line, a band's side, a stick the scene gives, a cell, the row of options and the line of
 // copies take no tap: they are the pen's, and so are a sign's sticks and a text's empty places but
 // those of the number of the stick lifted. The arrows move a cursor along the targets in the
 // panel's order, top to bottom — the pieces, the bands, the empty places or the text's places, the
-// box, the copies —,
+// sides, the box, the copies —,
 // and Enter or Space taps there. What the panel says
 // after a tap is the part it acted on as it stands, or, where the rules refuse the move, why.
 
@@ -21,6 +25,7 @@ import { copiesPart, copyPart, newCopyPart } from "../../kinds/dots/copies.js";
 import type { Layout as Lying } from "../../kinds/dots/digits.js";
 import type { Move, Scene } from "../../kinds/dots/kind.js";
 import { inside } from "../../kinds/dots/pieces.js";
+import { edgePart, PLANE_PART } from "../../kinds/dots/plane.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import type { Box, Point } from "../frame.js";
 import { cursorSaid, inBox, type StagePart, tappedOn } from "../panel.js";
@@ -33,7 +38,8 @@ import { type Language, refusal } from "./text.js";
  * What a tap lands on: its part, the box the keys' cursor and the tests take it by — a piece's or
  * a band's largest upright square, a place's band's box, a number's cell, a copy's place —, a
  * piece's or a band's shape, or a place's band, which a touch lands in, and the move it plays, or
- * the stick of a text it lifts or puts back, which is no move.
+ * the stick of a text it lifts or puts back or the side of a plane figure it chooses or lets go,
+ * which is no move, or why it acts on nothing yet, as the rules' refusal is said.
  */
 export interface Target {
   readonly id: string;
@@ -41,6 +47,7 @@ export interface Target {
   readonly shape?: readonly Point[];
   readonly move?: Move;
   readonly lift?: string;
+  readonly refused?: string;
 }
 
 /**
@@ -48,8 +55,10 @@ export interface Target {
  * the bands, where it lets a finger tap them; the empty places of sticks, laid or not, top to
  * bottom and left to right, where it lets a finger tap them; the sticks of a text's digits and,
  * while one is lifted, the empty places of its number, symbol by symbol, where it lets a finger
- * tap them; the things among the options, where the scene plays choose; and the places of the line of
- * copies, the empty copy first. A text's targets read where its sticks lie at the state.
+ * tap them; the sides of a plane figure whose length the picture leaves to the learner, where it
+ * lets a finger tap them; the things among the options, where the scene plays choose or, by those
+ * sides, write; and the places of the line of copies, the empty copy first. A text's targets read
+ * where its sticks lie at the state; the things' write, the side chosen.
  */
 export function targets(
   scene: Scene,
@@ -87,6 +96,16 @@ export function targets(
           }))
       : []),
     ...(l.moves ? textTargets(scene, l.text, lying, lifted) : []),
+    ...(l.plane?.writes === true
+      ? l.plane.edges
+          .filter((edge) => typeof edge.length !== "number")
+          .map((edge) => ({
+            id: edgePart(edge.number),
+            box: edge.box,
+            shape: edge.band,
+            lift: edgePart(edge.number),
+          }))
+      : []),
     ...(scene.plays.has("choose")
       ? l.items.map((item) => ({
           id: boxPart(item.thing),
@@ -94,12 +113,29 @@ export function targets(
           move: { choose: item.thing },
         }))
       : []),
+    ...(l.plane?.writes === true ? l.items.map((item) => writeTarget(item, lifted)) : []),
     ...(copies?.places ?? []).map((place) => ({
       id: place.id,
       box: place.box,
       move: place.copy === null ? { keep: {} } : { drop: place.copy },
     })),
   ];
+}
+
+/** The number of the side a part names, `side-2`; undefined for any other part. */
+const sideOf = (part: string | undefined): number | undefined =>
+  part?.startsWith("side-") === true ? Number(part.slice("side-".length)) : undefined;
+
+/** A number among the options that writes its length on the side chosen, or says a side comes first. */
+function writeTarget(
+  item: { readonly thing: number | string; readonly box: Box },
+  lifted: string | undefined,
+): Target {
+  const side = sideOf(lifted);
+  const id = boxPart(item.thing);
+  return side === undefined
+    ? { id, box: item.box, refused: "no-side" }
+    : { id, box: item.box, move: { write: { side, length: item.thing as number } } };
 }
 
 /**
@@ -126,6 +162,8 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
   if ("check" in move) return move.check.map(bandPart);
   if ("lay" in move) return [move.lay];
   if ("move" in move) return [move.move.from, move.move.to];
+  if ("write" in move) return [edgePart(move.write.side), boxPart(move.write.length)];
+  if ("push" in move) return [PLANE_PART];
   return "drop" in move ? [copyPart(move.drop)] : [];
 }
 
@@ -152,12 +190,14 @@ const symbolOf = (place: string): string => place.slice(0, place.indexOf(":"));
 
 /**
  * The parts whose words follow a tap: the line of copies; the symbol a stick was moved to, and the
- * one it was lifted from where that is another digit of its number; or the part tapped.
+ * one it was lifted from where that is another digit of its number; the side a length was written
+ * on; or the part tapped.
  */
 function saidOf(target: Target): string[] {
   const { move } = target;
   if (move === undefined) return [target.id];
   if ("keep" in move || "drop" in move) return [copiesPart];
+  if ("write" in move) return [edgePart(move.write.side)];
   if (!("move" in move)) return [target.id];
   const [to, from] = [symbolOf(move.move.to), symbolOf(move.move.from)];
   return from === to ? [to] : [to, from];

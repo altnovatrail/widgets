@@ -210,6 +210,48 @@
       "class": "solve"
     },
     {
+      "name": "write",
+      "description": "Write a length on a side of a plane figure, as the learner does by a tap on the side and then on the length among the options: in place of the length written there, and the very length written there, written again, let go. Refused on a side the figure does not have, on a side whose length the picture gives, on a length the box does not hold, and on a scene that does not play write. The learner can undo it.",
+      "inputSchema": {
+        "description": "The side and the length to write on it.",
+        "type": "object",
+        "properties": {
+          "side": {
+            "description": "The side, by its number from 1, the first from the figure's first corner to the second: its part is \"side-<n>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "length": {
+            "description": "A length of the row of options: its part is \"box-<number>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": ["side", "length"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "push",
+      "description": "Push a staircase's steps of one way out to the sides of its box, as a fork's option does and no tap does: the steps across to the top or the foot they face, where they lie end to end as long as the long side, or the steps up and down to the side they face, as tall as the tall side; the same way again brings them back. It changes no length. Refused on a scene that does not play push. The learner can undo it.",
+      "inputSchema": {
+        "description": "The way whose steps to push.",
+        "type": "object",
+        "properties": {
+          "steps": {
+            "description": "The way: \"across\", the steps that run across, or \"down\", those that run up and down.",
+            "enum": ["across", "down"]
+          }
+        },
+        "required": ["steps"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "choose",
       "description": "Choose a thing among the options, as the learner would by a tap on it: a number, or a sum by its ID; the very thing chosen, chosen again, is let go. Refused on a thing the box does not hold, and on a scene that does not play choose. The learner can undo it.",
       "inputSchema": {
@@ -223,7 +265,7 @@
                 "description": "A number of the box.",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 20
+                "maximum": 100
               },
               {
                 "description": "A sum's ID: kebab-case, at most 12 characters.",
@@ -278,7 +320,7 @@
             "description": "The square's number, from 1, small squares first, in rows from the top.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 20
+            "maximum": 100
           }
         },
         "unevaluatedProperties": false

@@ -1,0 +1,186 @@
+{
+  "description": "The key of the lesson on lengths, a house of five sides: its roof's two sides of one tick, the left one 7 cm, and its walls of two ticks, the right one 9 cm, on a floor of 12 cm. The perimeter is 44, each side once, the sides of ticks taking their twins' lengths; the box holds the lengths to write. In the first sequence the learner writes 7 on the right side of the roof and 9 on the left wall, which meets the goal; 9 written there again lets it go. In the second the moves the kind refuses: a side whose length is given, a side the figure lacks, a length the box lacks, a move of another form, a push and a choice the scene does not play; and a length written in place of another.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 4], [4, 0], [8, 4], [8, 10], [0, 10]],
+      "sides": [
+        {
+          "length": 7,
+          "ticks": 1
+        },
+        {
+          "ticks": 1
+        },
+        {
+          "length": 9,
+          "ticks": 2
+        },
+        {
+          "length": 12
+        },
+        {
+          "ticks": 2
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [7, 9, 12, 44],
+    "operations": {
+      "write": {}
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": [null, null, null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": {
+            "side": 2,
+            "length": 7
+          }
+        },
+        "state": {
+          "written": [null, 7, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": {
+            "side": 5,
+            "length": 9
+          }
+        },
+        "state": {
+          "written": [null, 7, null, null, 9]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": {
+            "side": 5,
+            "length": 9
+          }
+        },
+        "state": {
+          "written": [null, 7, null, null, null]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": {
+            "side": 1,
+            "length": 7
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "write": {
+            "side": 6,
+            "length": 7
+          }
+        },
+        "refused": "no-side"
+      },
+      {
+        "move": {
+          "write": {
+            "side": 2,
+            "length": 8
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "write": {
+            "side": 2
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "write": {
+            "side": 2,
+            "length": 7,
+            "more": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "push": "across"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": 44
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "write": {
+            "side": 2,
+            "length": 9
+          }
+        },
+        "state": {
+          "written": [null, 9, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": {
+            "side": 2,
+            "length": 7
+          }
+        },
+        "state": {
+          "written": [null, 7, null, null, null]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 44,
+    "asks": "value",
+    "witness": {
+      "sides": [7, 7, 9, 12, 9],
+      "steps": [
+        {
+          "side": 2,
+          "length": 7,
+          "by": "ticks",
+          "from": [1]
+        },
+        {
+          "side": 5,
+          "length": 9,
+          "by": "ticks",
+          "from": [3]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "description": "A staircase whose steps are written, though no length the figure gives tells a step: refused at write, as no lengths written could meet the perimeter.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 3], [8, 3], [8, 6], [12, 6], [12, 9], [0, 9]],
+      "sides": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "length": 12
+        },
+        {
+          "length": 9
+        }
+      ],
+      "unit": "m"
+    },
+    "box": [3, 4, 5, 6],
+    "operations": {
+      "write": {}
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/write",
+        "message": "sides whose lengths the figure tells: side 1 is not told"
+      }
+    ]
+  }
+}

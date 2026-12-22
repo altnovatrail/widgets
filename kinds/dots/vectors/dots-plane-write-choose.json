@@ -1,0 +1,37 @@
+{
+  "description": "A tap on the box writes a length or chooses, never both: write beside choose is refused at write.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "length": 8
+        },
+        {
+          "length": 4
+        },
+        {},
+        {}
+      ]
+    },
+    "box": [4, 8, 24],
+    "operations": {
+      "write": {},
+      "choose": {}
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/write",
+        "message": "no choose beside it: a tap on the box writes a length on the side tapped"
+      }
+    ]
+  }
+}

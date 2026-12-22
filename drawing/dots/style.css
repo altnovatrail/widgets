@@ -1,7 +1,7 @@
 /* The panel of dots: the lines of a drawing, 2 CSS px in the ink, with no frame, no dot and no
    letter; a piece shaded on a tint under them; the pegs or dots of a lattice, its bands and what a
    check lays on them; sticks, empty places and the tally; a text's sticks, the one lifted on the
-   marks' violet disc; the hairlines of the row of options, and its sums; the line of copies, each a small
+   marks' violet disc; a plane figure, its ticks, its lengths and the steps pushed out; the hairlines of the row of options, and its sums; the line of copies, each a small
    drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded as the drawing's
    are; the figures the tutor shows, copies in the solver's green, and the squares, the sticks put
    and the places left it shows of sticks; the marks over them — the number among the options chosen,
@@ -102,6 +102,35 @@ body {
 .shaded,
 .copy-shade {
   fill: var(--shade);
+}
+/* A plane figure: its outline in the ink, the ticks of its equal sides, the lengths the picture
+   gives in the ink and those the learner writes in violet, as a learner's hand; the steps pushed
+   out to the sides of its box in violet, over the outline. */
+.plane {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.tick {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+}
+.length,
+.written {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.written {
+  fill: var(--violet);
+}
+.pushed {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 4px;
+  stroke-linecap: round;
 }
 /* A lattice: pegs a board holds, or the dots of dot paper; each band a closed line of its colour,
    a thing's colour of the shared look, 3 CSS px wide. */

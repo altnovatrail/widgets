@@ -5,6 +5,7 @@ import { colors as lineColors, maxIdLength } from "../line/things.ts";
 import {
   type Band,
   bandColors,
+  bandIs,
   bandPart,
   bandShape,
   laidOf,
@@ -13,6 +14,8 @@ import {
   readBands,
   sidePart,
 } from "./bands.ts";
+import { dots } from "./index.ts";
+import { checks } from "./kind.ts";
 
 type Corner = readonly [number, number];
 
@@ -226,8 +229,17 @@ describe("a band's shape", () => {
     expect(bandShape(one([0, 0], [0, 2], [2, 2], [2, 0]))).toBe("square");
   });
 
-  test("is neither where a band is long, has equal sides and no square corner, or other corners", () => {
-    expect(bandShape(one([3, 0], [6, 0], [6, 1], [3, 1]))).toBeNull();
+  test("is a rectangle where its four corners are square and its sides not all equal", () => {
+    expect(bandShape(one([3, 0], [6, 0], [6, 1], [3, 1]))).toBe("rectangle");
+    expect(bandShape(one([1, 0], [3, 2], [2, 3], [0, 1]))).toBe("rectangle");
+    expect(bandIs(one([3, 0], [6, 0], [6, 1], [3, 1]), "rectangle")).toBe(true);
+    expect(bandIs(one([0, 0], [2, 0], [2, 2], [0, 2]), "rectangle")).toBe(true);
+    expect(bandIs(one([0, 0], [2, 0], [2, 2], [0, 2]), "square")).toBe(true);
+    expect(bandIs(one([3, 0], [6, 0], [6, 1], [3, 1]), "square")).toBe(false);
+    expect(bandIs(one([1, 0], [2, 2], [0, 2]), "rectangle")).toBe(false);
+  });
+
+  test("is none where a band has equal sides and no square corner, or other corners", () => {
     expect(bandShape(one([9, 0], [10, 2], [9, 4], [8, 2]))).toBeNull();
     expect(bandShape(one([1, 3], [2, 3], [3, 5], [0, 5]))).toBeNull();
     expect(bandShape(one([1, 0], [2, 1], [2, 3], [0, 3], [0, 1]))).toBeNull();
@@ -331,5 +343,27 @@ describe("what a band checked lays", () => {
       }
     }
     expect(bands).toBeGreaterThan(20);
+  });
+});
+
+describe("what a band checked lays beside a count of rectangles", () => {
+  test("breaks at the first corner that is not square, the sides' lengths breaking nothing", () => {
+    expect(laidOf(one([3, 0], [6, 0], [6, 1], [3, 1]), "rectangle").breaks).toBeNull();
+    expect(laidOf(one([0, 0], [2, 0], [2, 2], [0, 2]), "rectangle").breaks).toBeNull();
+    expect(laidOf(one([1, 0], [2, 2], [0, 2]), "rectangle").breaks).toEqual({ corner: 1 });
+    expect(laidOf(one([0, 0], [4, 0], [4, 4], [0, 3]), "rectangle").breaks).toEqual({ corner: 3 });
+    // Beside a count of squares the long band breaks at its second side.
+    expect(laidOf(one([3, 0], [6, 0], [6, 1], [3, 1]), "square").breaks).toEqual({ side: 2 });
+  });
+
+  test("is what the kind's checks lay on a scene that counts rectangles", () => {
+    const file = new URL("./vectors/dots-bands-rectangles.json", import.meta.url);
+    const { scene } = JSON.parse(readFileSync(file, "utf8")) as { scene: unknown };
+    const read = dots.read(scene);
+    if (!read.ok) throw new Error("unread");
+    expect(checks(read.scene, { checked: ["a", "d"], chosen: null })).toMatchObject([
+      { band: "a", breaks: null },
+      { band: "d", breaks: { corner: 1 } },
+    ]);
   });
 });

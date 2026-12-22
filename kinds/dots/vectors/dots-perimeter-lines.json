@@ -1,0 +1,26 @@
+{
+  "description": "A perimeter on a drawing of lines, whose lengths are unknown: refused at the goal.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [4, 4],
+      "D": [0, 4]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"]],
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/perimeter",
+        "message": "a plane figure or a sheet of squared paper, whose sides it adds"
+      }
+    ]
+  }
+}

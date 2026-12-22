@@ -1,0 +1,31 @@
+{
+  "description": "A \"?\" the lengths given do not tell: a triangle of one side given and no perimeter.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 8], [5, 0], [10, 8]],
+      "sides": [
+        {
+          "length": 9
+        },
+        {},
+        {
+          "length": "?"
+        }
+      ]
+    },
+    "goal": {
+      "side-length": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/side-length",
+        "message": "a \"?\" the lengths given tell"
+      }
+    ]
+  }
+}

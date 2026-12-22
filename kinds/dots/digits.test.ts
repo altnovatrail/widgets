@@ -661,8 +661,9 @@ describe("a scene of digits", () => {
       { path: "/box", message: "a box that holds the count" },
     ]);
     expect(errorsOf({ ...counted, text: "8+8=16", box: [20, 19] })).toEqual([
-      { path: "/box", message: "no box beside a count past 20, the greatest number a box holds" },
+      { path: "/box", message: "a box that holds the count" },
     ]);
+
     expect(errorsOf({ ...counted, text: "1+1=2", box: sums("1+1=2", "1+1=3") })).toEqual([
       { path: "/box", message: "numbers: a count is a number of the box" },
     ]);
@@ -727,7 +728,7 @@ describe("a scene of digits", () => {
     expect(errorsOf({ ...lattice, goal: { reach: { text: "5" } } })).toEqual([
       { path: "/goal/reach", message: text },
     ]);
-    const one = 'one member: "count", "move-one", "reach"';
+    const one = 'one member: "count", "move-one", "reach", "perimeter", "side-length"';
     expect(errorsOf({ text: "8", goal: {} })).toEqual([{ path: "/goal", message: one }]);
     expect(errorsOf({ ...zero, goal: { ...moveOne, reach: { text: "6" } } })).toEqual([
       { path: "/goal", message: one },
@@ -917,11 +918,20 @@ describe("the schema of digits", () => {
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
-    for (const key of [1, "unreachable", ["box-9"], ["box-0"], ["box-20"], ["box-s2"]] as Json[]) {
+    for (const key of [
+      1,
+      "unreachable",
+      ["box-9"],
+      ["box-0"],
+      ["box-20"],
+      ["box-47"],
+      ["box-100"],
+      ["box-s2"],
+    ] as Json[]) {
       expect(keyValid(key), JSON.stringify(key)).toBe(true);
     }
     for (const key of [
-      ["box-21"],
+      ["box-101"],
       ["box-01"],
       ["s2"],
       ["box-9", "box-6"],

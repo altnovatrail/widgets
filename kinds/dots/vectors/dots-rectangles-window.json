@@ -1,0 +1,115 @@
+{
+  "description": "A 2 × 2 window of squared paper holds 9 rectangles: the four cells, four of two cells and the whole, a square among them. A pick shades a rectangle of two cells, which changes no count; the choice of 4, the squares alone, meets nothing, and of 9 meets the goal.",
+  "scene": {
+    "paper": {
+      "across": 2,
+      "down": 2
+    },
+    "box": [4, 5, 8, 9],
+    "operations": {
+      "pick": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "rectangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [1, 3],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "picked": [1, 3],
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "picked": [1, 3],
+          "chosen": 9
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A0", "A1", "B1", "B0"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B0", "B1", "C1", "C0"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["A1", "A2", "B2", "B1"]
+        },
+        {
+          "pieces": [4],
+          "corners": ["B1", "B2", "C2", "C1"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["A0", "A1", "C1", "C0"]
+        },
+        {
+          "pieces": [1, 3],
+          "corners": ["A0", "A2", "B2", "B0"]
+        },
+        {
+          "pieces": [2, 4],
+          "corners": ["B0", "B2", "C2", "C0"]
+        },
+        {
+          "pieces": [3, 4],
+          "corners": ["A1", "A2", "C2", "C1"]
+        },
+        {
+          "pieces": [1, 2, 3, 4],
+          "corners": ["A0", "A2", "C2", "C0"]
+        }
+      ]
+    }
+  }
+}

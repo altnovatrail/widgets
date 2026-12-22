@@ -1,0 +1,75 @@
+{
+  "description": "A garden of six sides, a step cut from its top right corner: its top left side 12 m, its floor 30 m and the side of the step's top asked. The sides going right add up to the floor, so the \"?\" is 30 − 12 = 18; the choice of 42, the two added, is a wrong operation, and of 18 meets the goal.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 3], [10, 3], [10, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 12
+        },
+        {},
+        {
+          "length": "?"
+        },
+        {},
+        {
+          "length": 30
+        },
+        {}
+      ],
+      "unit": "m"
+    },
+    "box": [18, 42, 12, 15],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "side-length": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 42
+        },
+        "state": {
+          "chosen": 42
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "chosen": 18
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "side": 3,
+      "sides": [12, null, 18, null, 30, null],
+      "steps": [
+        {
+          "side": 3,
+          "length": 18,
+          "by": "across",
+          "from": [1, 5]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "description": "A second \"?\" is refused at its length.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "length": "?"
+        },
+        {},
+        {
+          "length": "?"
+        },
+        {}
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/sides/2/length",
+        "message": "one \"?\" at most"
+      }
+    ]
+  }
+}

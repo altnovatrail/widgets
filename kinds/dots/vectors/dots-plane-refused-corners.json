@@ -1,0 +1,20 @@
+{
+  "description": "A corner a straight side passes is no corner: refused at it.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [{}, {}, {}, {}, {}]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/corners/1",
+        "message": "a corner the figure turns at: a straight side passes it"
+      }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "description": "The fork of the lesson on lengths, a staircase of three steps with only its long and tall sides marked, 12 m and 9 m: its steps going across push up to a top as long as its floor, and its steps going down push out to a side as tall as its left one, so the perimeter is 12 + 12 + 9 + 9 = 42, though no step's own length is told. A push of each way lays the steps out and again brings them back, the ways kept across before down; a push of another way is refused. The choice of 21, the two marked sides alone, is the trap of stopping early; of 42 meets the goal.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 3], [8, 3], [8, 6], [12, 6], [12, 9], [0, 9]],
+      "sides": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "length": 12
+        },
+        {
+          "length": 9
+        }
+      ],
+      "unit": "m"
+    },
+    "box": [21, 42, 30, 36],
+    "operations": {
+      "push": {},
+      "choose": {}
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pushed": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "push": "down"
+        },
+        "state": {
+          "pushed": ["down"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "push": "across"
+        },
+        "state": {
+          "pushed": ["across", "down"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "push": "down"
+        },
+        "state": {
+          "pushed": ["across"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "push": "sideways"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": 21
+        },
+        "state": {
+          "pushed": ["across"],
+          "chosen": 21
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 42
+        },
+        "state": {
+          "pushed": ["across"],
+          "chosen": 42
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 42,
+    "asks": "value",
+    "witness": {
+      "sides": [null, null, null, null, null, null, 12, 9],
+      "steps": [],
+      "across": 24,
+      "down": 18
+    }
+  }
+}

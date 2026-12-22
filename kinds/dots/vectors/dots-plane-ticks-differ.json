@@ -1,0 +1,31 @@
+{
+  "description": "Two sides of one set of ticks given two lengths: refused at the second length.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "length": 8,
+          "ticks": 1
+        },
+        {},
+        {
+          "length": 9,
+          "ticks": 1
+        },
+        {}
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/sides/2/length",
+        "message": "the length of the sides of its ticks, 8"
+      }
+    ]
+  }
+}

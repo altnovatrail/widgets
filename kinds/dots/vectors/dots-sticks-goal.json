@@ -24,7 +24,7 @@
       },
       {
         "path": "/goal/count/of",
-        "message": "sticks or square: sticks on the sides of a lattice make no triangle"
+        "message": "sticks or square: the count of sticks reads their squares alone"
       }
     ]
   }

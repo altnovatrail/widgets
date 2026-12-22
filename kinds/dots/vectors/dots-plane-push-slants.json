@@ -1,0 +1,23 @@
+{
+  "description": "A push on a figure that slants, a triangle: no side of it runs across or down, so it is refused at push.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 8], [5, 0], [10, 8]],
+      "sides": [{}, {}, {}]
+    },
+    "operations": {
+      "push": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/push",
+        "message": "a staircase: every side across or down, and the sides that face each side of its box end to end"
+      }
+    ]
+  }
+}

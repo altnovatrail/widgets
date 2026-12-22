@@ -117,6 +117,8 @@ describe("the key's drawing with its copies and a choice", () => {
       tally: [],
       text: [],
       chosen: null,
+      written: [],
+      pushed: [],
     });
   });
 });
@@ -130,6 +132,8 @@ describe("a scene that keeps no copies", () => {
     expect(laid).toEqual({
       shaded: [],
       sticks: [],
+      lengths: [],
+      side: undefined,
       copies: null,
       checks: { figures: [], steps: [] },
       height: l.height,

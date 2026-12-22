@@ -1,0 +1,89 @@
+{
+  "description": "A triangle of wire whose perimeter the statement gives, 25 cm, with two sides of 9 cm and 7 cm and the third asked: it is 25 − 9 − 7 = 9 cm. The learner writes 9 on the \"?\", which meets the goal, and a length on a given side is refused.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 8], [5, 0], [10, 8]],
+      "sides": [
+        {
+          "length": 9
+        },
+        {
+          "length": 7
+        },
+        {
+          "length": "?"
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [9, 16, 25],
+    "operations": {
+      "write": {}
+    },
+    "goal": {
+      "side-length": {
+        "perimeter": 25
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": [null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": {
+            "side": 1,
+            "length": 9
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "write": {
+            "side": 3,
+            "length": 16
+          }
+        },
+        "state": {
+          "written": [null, null, 16]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": {
+            "side": 3,
+            "length": 9
+          }
+        },
+        "state": {
+          "written": [null, null, 9]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "side": 3,
+      "sides": [9, 7, 9],
+      "steps": [
+        {
+          "side": 3,
+          "length": 9,
+          "by": "perimeter",
+          "from": [1, 2]
+        }
+      ]
+    }
+  }
+}

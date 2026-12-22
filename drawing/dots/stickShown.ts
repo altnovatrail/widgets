@@ -147,8 +147,20 @@ export function sticksAnswer(scene: Scene, state: State, solver: Solver): Showin
   return { ...NOTHING, framed, put, squares };
 }
 
-/** The answer of any scene: of sticks or digits their own, else of a drawing or of bands. */
-export const answerOf = (scene: Scene, state: State, solver: Solver): Showing | string =>
-  scene.sticks !== null || scene.digits !== null
-    ? sticksAnswer(scene, state, solver)
-    : answerShown(scene);
+/**
+ * The answer of a goal of lengths, a perimeter or a side's length: the length framed where the row
+ * of options holds it and a tap on it chooses it; `no-answer` where it does not, as nothing would
+ * be laid, and on a scene that writes lengths, whose numbers are written on the sides, not chosen.
+ */
+function lengthsAnswer(scene: Scene): Showing | string {
+  const value = scene.lengths?.value ?? -1;
+  return scene.box.includes(value) && !scene.plays.has("write")
+    ? { ...NOTHING, framed: value }
+    : "no-answer";
+}
+
+/** The answer of any scene: of sticks or digits their own, of lengths theirs, else of a drawing or of bands. */
+export function answerOf(scene: Scene, state: State, solver: Solver): Showing | string {
+  if (scene.sticks !== null || scene.digits !== null) return sticksAnswer(scene, state, solver);
+  return scene.goal !== null && scene.lengths !== null ? lengthsAnswer(scene) : answerShown(scene);
+}
