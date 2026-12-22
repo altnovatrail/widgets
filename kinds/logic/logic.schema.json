@@ -718,7 +718,8 @@
                 "medal",
                 "magnet",
                 "die",
-                "scissors"
+                "scissors",
+                "orange"
               ]
             }
           },
@@ -1861,7 +1862,8 @@
             "medal",
             "magnet",
             "die",
-            "scissors"
+            "scissors",
+            "orange"
           ]
         },
         "text": {
