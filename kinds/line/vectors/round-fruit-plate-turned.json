@@ -1,0 +1,79 @@
+{
+  "description": "The task round-fruit-plate-turned: a plate of six fruits, and beside it the same plate after a turn, of which the scene tells the pear alone, on place 4. The pear moved two places clockwise, so did every fruit, and the kiwi is at the top, the key. The banana, the way back, does not meet the goal.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "closed": true,
+      "numbers": "none",
+      "things": {
+        "apple": {
+          "picture": "apple"
+        },
+        "pear": {
+          "picture": "pear"
+        },
+        "banana": {
+          "picture": "banana"
+        },
+        "strawberry": {
+          "picture": "strawberry"
+        },
+        "kiwi": {
+          "picture": "kiwi"
+        },
+        "cherries": {
+          "picture": "cherries"
+        }
+      },
+      "holds": ["apple", "pear", "banana", "strawberry", "kiwi", "cherries"],
+      "box": ["banana", "strawberry", "cherries", "kiwi", "apple"],
+      "after": ["?", null, null, "pear", null, null]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "turned": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "banana"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "banana"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "kiwi"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "kiwi"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-kiwi"],
+    "asks": "parts",
+    "witness": {
+      "turn": [2]
+    }
+  }
+}

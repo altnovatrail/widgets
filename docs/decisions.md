@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R260.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R261.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5928,3 +5928,20 @@
 - a pack opened to even boxes out — a row of [run/DEBT.md](../run/DEBT.md).
 
 — *Consequence:* `kinds/bars/scene.ts`; `kinds/bars/pairing.ts`; `kinds/bars/kind.ts`; `kinds/bars/parts.ts`; `kinds/bars/schema.ts`; `kinds/bars/bars.schema.json`; `kinds/bars/bars.handles.json`; `kinds/bars/pairing.test.ts`; `kinds/bars/shares.test.ts`; `kinds/bars/rows.test.ts`; the vectors `compare-groups-2-…`, `compare-groups-birds-fly-across`, `-stones-for-a-path`, `-lemon-box-given` and `-strawberry-boxes-even`; `drawing/bars/rows.ts`; `drawing/bars/layout.ts`; `drawing/bars/gesture.ts`; `drawing/bars/shown.ts`; `drawing/bars/showings.ts`; `drawing/bars/text.ts`; `drawing/bars/barsDrawing.ts`; `drawing/bars/sample.ts`; `drawing/bars/style.css`; their tests; `template/bars-compare-2.engines.test.ts`; `docs/architecture.md`.
+
+## Who sits where round a ring of `line`
+
+**R260. The questions of a circle are goals of `line`'s ring, schema 1.25: `opposite`, by a place or by a pair that tells the ring's count, `next_to`, `lands`, `counted_out` and `turned`, each answer read off the scene, its key a place's number or the option that holds the thing there. Beside them the operation `cross_out`, a place's cross put and taken back, on a ring of at most 12 places; the ring's members `unseen`, the places shown of a ring too long to draw, `chords`, lines through its middle, and `after`, the ring again after its turn; and names round a ring by clues, each hidden name on any place the scene leaves to fill, with the forms `next-to`, `not-next-to`, `opposite` and `not-opposite` and without `before`. The core of constraints takes `around`, a value so many places on from another round a ring. An unseen ring and a ring after its turn play `choose` alone.**
+
+— *Why:* spec's map of the lessons of grade 2 builds the lesson of circles on `line`'s ring: its key asks who is opposite seat 9 of 12, by half the ring, by the hops past 12 and by the seat. The ring already counts past its last place, holds things and names and plays a jumper, so the lesson needs its questions alone. An answer read off the scene stays the key at any size, as a lake of 30 boats asks, where a search of moves would not reach.
+
+— *Rejected:*
+- a circle of n places in `cycle` — its circles are the clock's hours and the days, a place there is a name of time, and it holds no children, chairs or animals;
+- one goal `round` with a form inside — the schema's refusals and the drawing's answer would branch on it, and the registry's goals are told apart by their names already;
+- `who` of the goal `order` stretched to "who is opposite" — `order` asks a place, and the clue already tells it from the other names;
+- one `distinct` list of the pairs that sit opposite in place of `around` in the core — a constraint for each place would hide the clue a step of the derivation names;
+- a count's order kept in the state, so that a cross out of turn is wrong — the learner may cross first and check after, and the states would be as many as the orders;
+- the unseen ring's hidden places left as empty ones — the learner would count dots, where the task is made so that counting round is no way;
+- a row of things turned by a move — the task tells the turn by one thing and asks another, so the turn is what the learner finds.
+
+— *Consequence:* `kinds/line/round.ts`, `kinds/line/ring.ts` and `kinds/line/cross.ts`, new, with `kinds/line/round.test.ts`; `kinds/line/clues.ts`, `kinds/line/queue.ts`, `kinds/line/suppose.ts`, `kinds/line/line.ts`, `kinds/line/schema.ts`, `kinds/line/kind.ts`, `kinds/line/parts.ts`, `kinds/line/ends.ts`, `kinds/line/registry.ts`, `kinds/line/line.schema.json`, `kinds/line/line.handles.json` and `kinds/line/vectors/round-*.json`; `cores/constraints.ts`; `drawing/line/ring.ts` and `drawing/line/round.ts`, new, with `drawing/line/round.test.ts`; the layout, the picture, the gestures, the showings, the handles, the words and the look of `drawing/line/`; `docs/architecture.md`.

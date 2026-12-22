@@ -1,0 +1,97 @@
+{
+  "description": "The task round-ball-passes-anticlockwise: eight friends pass a ball three places on, anticlockwise, from Bisi. After five passes it is Cai's: Jada, Esra, Arlo and Femi have it on the way. Femi, a pass short, does not meet the goal.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "arlo": {
+          "picture": "boy",
+          "name": "Arlo"
+        },
+        "bisi": {
+          "picture": "girl",
+          "name": "Bisi"
+        },
+        "cai": {
+          "picture": "boy",
+          "name": "Cai"
+        },
+        "esra": {
+          "picture": "girl",
+          "name": "Esra"
+        },
+        "hana": {
+          "picture": "girl",
+          "name": "Hana"
+        },
+        "femi": {
+          "picture": "boy",
+          "name": "Femi"
+        },
+        "jada": {
+          "picture": "girl",
+          "name": "Jada"
+        },
+        "ilya": {
+          "picture": "boy",
+          "name": "Ilya"
+        }
+      },
+      "holds": ["arlo", "bisi", "cai", "esra", "hana", "femi", "jada", "ilya"],
+      "box": ["femi", "cai", "arlo", "ilya", "esra"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "lands": {
+        "from": 2,
+        "step": 3,
+        "jumps": 5,
+        "way": "anticlockwise",
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "femi"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "femi"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "cai"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "cai"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-cai"],
+    "asks": "parts",
+    "witness": {
+      "landed": [7, 4, 1, 6, 3]
+    }
+  }
+}

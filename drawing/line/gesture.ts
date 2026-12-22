@@ -1,11 +1,12 @@
 // What the learner's touches and keys on the line mean, as moves of the kind: a tap on a place
-// puts a post there where the scene allows posts, else cuts there, else, where the jumper would
-// land on it, jumps there; a stroke across the line at a place cuts it; the jumps' buttons jump;
-// the arrows move the keys' cursor along the places; Shift with Enter cuts. On a line with the row of options
-// a tap on a place to fill chooses it, and a tap on a thing of the box then puts the thing there,
-// or with no place chosen is the choice of the thing. On a queue that changes, the taps on its
-// places and its box are the changes', as change.ts has them; on a line of gears, the taps on its
-// gears and its panel of ways are the marks', as turn.ts has them. Nothing here names the DOM.
+// puts a post there where the scene allows posts, else cuts there, else crosses it out, else, where
+// the jumper would land on it, jumps there; a stroke across the line at a place cuts it; the jumps'
+// buttons jump; the arrows move the keys' cursor along the places; Shift with Enter cuts. On a line
+// with the row of options a tap on a place to fill chooses it, and a tap on a thing of the box then
+// puts the thing there, or with no place chosen is the choice of the thing. On a queue that
+// changes, the taps on its places and its box are the changes', as change.ts has them; on a line of
+// gears, the taps on its gears and its panel of ways are the marks', as turn.ts has them. Nothing
+// here names the DOM.
 import { toFill } from "../../kinds/line/box.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { lastPlace, placeOn } from "../../kinds/line/line.js";
@@ -32,12 +33,13 @@ export const cutMove = (place: number): Move => ({ cut: { at: place } });
 
 /**
  * The move a tap on a place makes: a post where the scene allows posts, else a cut where it
- * allows cuts, else a jump of the jumper that lands there, forward first; none on a line only to
- * look at.
+ * allows cuts, else its cross, put or taken back, where it lets places be crossed out, else a jump
+ * of the jumper that lands there, forward first; none on a line only to look at.
  */
 export function tapMove(shown: Picture, place: number): Move | undefined {
   if (shown.post) return { post: { at: place } };
   if (shown.cut) return cutMove(place);
+  if (shown.cross) return { cross_out: { at: place } };
   if (shown.jumper === undefined) return undefined;
   if (landing(shown, "forward") === place) return jumpMove("forward");
   if (shown.jumper.back && landing(shown, "back") === place) return jumpMove("back");
@@ -45,14 +47,15 @@ export function tapMove(shown: Picture, place: number): Move | undefined {
 }
 
 /**
- * What Enter does on a place, for the canvas's words: a post, a cut, or a jump where the jumper
- * lands there; none on a line only to look at, or on a queue that changes.
+ * What Enter does on a place, for the canvas's words: a post, a cut, a cross, or a jump where the
+ * jumper lands there; none on a line only to look at, or on a queue that changes.
  */
-export function enterDoes(shown: Picture): "post" | "cut" | "jump" | undefined {
+export function enterDoes(shown: Picture): "post" | "cut" | "cross" | "jump" | undefined {
   // On a queue that changes, Enter on a place is a change's, as a tap there is.
   if (shown.queue !== null) return undefined;
   if (shown.post) return "post";
   if (shown.cut) return "cut";
+  if (shown.cross) return "cross";
   return shown.jumper === undefined ? undefined : "jump";
 }
 
@@ -85,14 +88,14 @@ export function cursorStep(
 export const DRIFT = 10;
 
 /**
- * The item the keys' cursor goes to on a line with the row of options, its things counted past the places —
- * or under gears the panel of ways, its ways counted so —: on the line as `cursorStep` has it — but
- * a row's or a ring's Down and an upright line's Right go down to the box, a ring's Up nowhere, and
- * a row's Right goes on from its last place into it —; in the box Left and Right
- * along it, Up back to the place the cursor left, `back`; Home and End to the ends of the line or
- * of the box, where the cursor is. On a row laid in lines, `rows`, each by the indices of its first
- * place and its last, Down and Up go a line shown on or back, to the place under or over, the line's
- * last where it is shorter, and Down from the last line to the box. Undefined for another key.
+ * The item the keys' cursor goes to on a line with the row of options, its things counted past the
+ * places — or under gears the panel of ways, its ways counted so —: on the line as `cursorStep` has
+ * it — but a row's or a ring's Down and an upright line's Right go down to the box, a ring's Up
+ * nowhere, and a row's Right goes on from its last place into it —; in the box Left and Right along
+ * it, Up back to the place the cursor left, `back`; Home and End to the ends of the line or of the
+ * box, where the cursor is. On a row laid in lines, `rows`, each by the indices of its first place
+ * and its last, Down and Up go a line shown on or back, to the place under or over, the line's last
+ * where it is shorter, and Down from the last line to the box. Undefined for another key.
  */
 export function itemStep(
   shape: Shape,
@@ -141,8 +144,8 @@ export interface Tapped {
  * plays fills is chosen, and tapped again, let go, with the move a tap makes there; a thing of the
  * box goes on the place chosen, or with none is the choice of it where the scene plays choices;
  * any other place makes the move a tap makes. On a queue that changes, a tap is the changes' alone,
- * so a fill there is its handle's; on a line of gears, the marks', the items past the gears the ways
- * of the panel.
+ * so a fill there is its handle's; on a line of gears, the marks', the items past the gears the
+ * ways of the panel.
  */
 export function tapItem(shown: Picture, index: number, picked: number | undefined): Tapped {
   const places = shown.line.places;

@@ -1,0 +1,77 @@
+{
+  "description": "The task round-big-wheel-cabins: cabin 7 of a big wheel is opposite cabin 25, a line through the middle joining the two, and the picture shows no other. The goal asks how many cabins the wheel has: 25 - 7 = 18 from one to the other is half, so the key is 36. The card 18, half the wheel, does not meet it.",
+  "scene": {
+    "line": {
+      "places": 36,
+      "first": 1,
+      "closed": true,
+      "unseen": {
+        "show": [7, 25]
+      },
+      "chords": [[7, 25]],
+      "things": {
+        "c18": {
+          "card": 18
+        },
+        "c32": {
+          "card": 32
+        },
+        "c36": {
+          "card": 36
+        },
+        "c37": {
+          "card": 37
+        }
+      },
+      "box": ["c18", "c32", "c36", "c37"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "opposite": {
+        "pair": [7, 25]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c18"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c18"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c36"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c36"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 36,
+    "asks": "value",
+    "witness": {
+      "half": 18,
+      "across": [7, 25]
+    }
+  }
+}

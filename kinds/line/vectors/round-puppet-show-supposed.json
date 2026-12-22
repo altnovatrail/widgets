@@ -1,0 +1,101 @@
+{
+  "description": "The puppet show with no goal and a ring of names supposed on its empty cushions, clockwise from the first: Hoa, Nadia, Kian and Ezra break the clue of Kian, who would sit on the fifth cushion and not opposite Tariq; Hoa, Nadia, Ezra and Kian keep every clue.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "lupe": {
+          "picture": "girl",
+          "name": "Lupe"
+        },
+        "tariq": {
+          "picture": "boy",
+          "name": "Tariq"
+        },
+        "hoa": {
+          "picture": "girl",
+          "name": "Hoa"
+        },
+        "kian": {
+          "picture": "boy",
+          "name": "Kian"
+        },
+        "ezra": {
+          "picture": "boy",
+          "name": "Ezra"
+        },
+        "nadia": {
+          "picture": "girl",
+          "name": "Nadia"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["lupe", null, "tariq", "?", null, null],
+      "box": ["nadia", "ezra", "kian", "hoa", "untold"],
+      "clues": [
+        {
+          "id": "hoa",
+          "next-to": ["hoa", "lupe"]
+        },
+        {
+          "id": "kian",
+          "opposite": ["kian", "tariq"]
+        },
+        {
+          "id": "ezra",
+          "not-next-to": ["ezra", "tariq"]
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "queue": ["hoa", "nadia", "kian", "ezra"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "queue": ["hoa", "nadia", "kian", "ezra"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "queue": ["hoa", "nadia", "ezra", "kian"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "queue": ["hoa", "nadia", "ezra", "kian"]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

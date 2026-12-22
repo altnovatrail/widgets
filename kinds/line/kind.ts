@@ -12,10 +12,12 @@ import {
   takeName,
 } from "../../cores/registry.js";
 import type { ChangeOptions } from "./change.js";
+import type { Jumper } from "./jump.js";
 import { type Line, lastPlace, readLine, type State } from "./line.js";
 import { type Count, countersOf, type Goal, type Operation, type Registry } from "./operation.js";
 import type { PatternOptions } from "./pattern.js";
 import { lineCounters, ownCounters } from "./posts.js";
+import type { RoundOptions } from "./round.js";
 
 export interface Scene {
   readonly line: Line;
@@ -26,6 +28,12 @@ export interface Scene {
 
 /** The operations a row laid in lines plays: no post, cut, jumper, queue or gear stands on it. */
 const inLines = new Set(["fill", "choose", "suppose"]);
+
+/**
+ * The one operation a ring not drawn whole, or drawn again after its turn, plays: nothing is put on
+ * its places, which a state would then hold on a ring the learner does not see change.
+ */
+const besideRing = "choose";
 
 /** A move: one member, named by its operation, holding what the operation's move holds. */
 export type Move = { readonly [operation: string]: Json };
@@ -154,6 +162,30 @@ export function lineKind(
           errors.push({
             path: pointer("/operations", named),
             message: "an operation a row laid in lines plays: fill, choose or suppose",
+          });
+        }
+      }
+
+      if (line != null && (line.unseen !== null || line.after !== null)) {
+        for (const named of chosen.keys()) {
+          if (named === besideRing) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "choose alone, on an unseen ring or one drawn again after its turn",
+          });
+        }
+      }
+
+      // The jumper's place answers where a goal asks its landing: one that started elsewhere, or
+      // jumps by another step, could stand on the answer before it jumps, or on its way there.
+      const jumper = chosen.get("jump") as Jumper | undefined;
+      const given = goal?.goal.name === "lands" ? (goal.options as RoundOptions).given : undefined;
+      if (jumper !== undefined && given !== undefined) {
+        for (const name of ["from", "step"] as const) {
+          if (jumper[name] === given[name]) continue;
+          errors.push({
+            path: pointer("/operations/jump", name),
+            message: `the ${name} of the goal lands, ${given[name]}, whose jumps it makes`,
           });
         }
       }

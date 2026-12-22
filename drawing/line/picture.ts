@@ -3,15 +3,16 @@
 // posts on, the counters with the values a goal asks of them, what each place holds where the
 // line has things — on a queue that changes, the queue the state keeps —, the part, the queue,
 // the gears' ways or the rails supposed with what it gives; and the parts the stage lays — each
-// place, each gap and the jumper —, their IDs, labels, looks and boxes, a line of things its gaps between
-// neighbouring places and the row of options with each of its things too, a line of gears its panel of ways
-// with each way, a row of a notebook's letters its row of them. A lesson's step that hides the end
-// of a row shows the row up to its first place hidden, as the kind's parts read it; one that hides
-// things of the row of options or ways of the panel shows the others alone, so that no tap, key or part
-// reaches what it hides. Nothing here names the DOM.
+// place, each gap and the jumper —, their IDs, labels, looks and boxes, a line of things its gaps
+// between neighbouring places and the row of options with each of its things too, a line of gears
+// its panel of ways with each way, a row of a notebook's letters its row of them. A lesson's step
+// that hides the end of a row shows the row up to its first place hidden, as the kind's parts read
+// it; one that hides things of the row of options or ways of the panel shows the others alone, so
+// that no tap, key or part reaches what it hides. Nothing here names the DOM.
 
 import { chosenOf, filledOf, thingAt } from "../../kinds/line/box.js";
 import { type ChangeOptions, queueIn } from "../../kinds/line/change.js";
+import { crossedOf } from "../../kinds/line/cross.js";
 import type { Each } from "../../kinds/line/each.js";
 import { type Gears, type Way, wayPart } from "../../kinds/line/gears.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
@@ -33,6 +34,7 @@ import {
 } from "../../kinds/line/parts.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
 import { lineCounters } from "../../kinds/line/posts.js";
+import { afterPart } from "../../kinds/line/ring.js";
 import { type Change, type Run, rowOf, runOf } from "../../kinds/line/story.js";
 import {
   type PlaceSupposition,
@@ -64,6 +66,7 @@ import {
   type Layout,
   perch,
   placeBox,
+  REACH,
   type Spot,
   shownNumber,
   stretchPoints,
@@ -106,6 +109,9 @@ export interface Picture {
   readonly jumper?: Jumper & { readonly at: number };
   readonly posts: readonly number[];
   readonly cuts: readonly number[];
+  /** Whether the scene lets the learner cross places out, and the places crossed out. */
+  readonly cross: boolean;
+  readonly out: readonly number[];
   /** The gaps between neighbouring posts, each by its two posts, forward; on a ring a lone post's to itself. */
   readonly gaps: readonly (readonly [number, number])[];
   /** The stretch a goal asks a post on every place of. */
@@ -127,8 +133,8 @@ export interface Picture {
   readonly fill: boolean;
   readonly choose: boolean;
   /**
-   * The things of the row of options a lesson's step shows, by their IDs, in its order; none where the line
-   * has no box. The layout's cells of the box are theirs, index for index.
+   * The things of the row of options a lesson's step shows, by their IDs, in its order; none where
+   * the line has no box. The layout's cells of the box are theirs, index for index.
    */
   readonly box: readonly string[];
   /**
@@ -293,6 +299,8 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
     ...(jumper === undefined ? {} : { jumper }),
     posts,
     cuts,
+    cross: named.has("cross_out"),
+    out: named.has("cross_out") ? crossedOf(line, state) : [],
     gaps,
     ...(stretch === undefined ? {} : { stretch }),
     counters,
@@ -390,6 +398,7 @@ export function placeLabel(shown: Picture, place: number, lang: Language): strin
       : [heldName(held[indexOf(shown.line, place)] ?? null, shown.line.things, lang)]),
     ...(shown.posts.includes(place) ? [postName(shown, lang)] : []),
     ...(shown.cuts.includes(place) ? [said.cutAt] : []),
+    ...(shown.out.includes(place) ? [said.crossedOut] : []),
     ...(shown.jumper?.from === place ? [said.start] : []),
     ...(shown.railed?.past === place ? [said.railsPast] : []),
     ...supposedSaid(shown, place, lang),
@@ -474,6 +483,7 @@ function placeLook(shown: Picture, place: number): string {
   const shows = [
     shown.posts.includes(place) ? "post" : "",
     shown.cuts.includes(place) ? "cut" : "",
+    shown.out.includes(place) ? "out" : "",
     shown.supposed?.breaks === place ||
     shown.tried?.breaks?.places.includes(place) === true ||
     shown.railed?.past === place
@@ -498,14 +508,20 @@ function partBox(l: Layout, i: number): Box {
   return placeBox(l, i);
 }
 
+/** The square a place of the ring after its turn takes, as large as a place's target on a ring. */
+function squareOf(l: Layout, { at }: Spot): Box {
+  const side = Math.min(l.pitch, REACH);
+  return { x: at.x - side / 2, y: at.y - side / 2, width: side, height: side };
+}
+
 /**
  * The parts the stage lays, by their stage boxes: each place; on a line of things each gap between
- * neighbouring places, round a ring the last's to the first; each gap between posts, one part with a
- * gap between places of the same ID, its box round both; the row of a notebook's letters, where a
- * step does not hide it; each line of a row laid in lines; the jumper; and the row of options with
- * each of its things. A place a row laid in lines leaves out, and a gap beside one, is none. Their
- * IDs are those of `parts` of `kinds/line/parts.ts`, but for the gaps between posts, which come
- * with the state.
+ * neighbouring places, round a ring the last's to the first; each gap between posts, one part with
+ * a gap between places of the same ID, its box round both; each place of the ring after its turn;
+ * the row of a notebook's letters, where a step does not hide it; each line of a row laid in lines;
+ * the jumper; and the row of options with each of its things. A place a row laid in lines leaves
+ * out, and a gap beside one, is none. Their IDs are those of `parts` of `kinds/line/parts.ts`, but
+ * for the gaps between posts, which come with the state.
  */
 export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart[] {
   const said = text(lang);
@@ -569,6 +585,12 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       between.set(part.id, { ...part, label: `${part.label}: ${word}`, look: "break" });
   }
   parts.push(...between.values());
+  l.after?.spots.forEach((spot, i) => {
+    const held = heldName(line.after?.[i] ?? null, line.things, lang);
+    const label =
+      line.after?.[i] === null ? said.afterUntold(spot.number) : said.after(spot.number, held);
+    parts.push({ id: afterPart(spot.number), label, look: "", box: squareOf(l, spot) });
+  });
   const letters = lettersBox(shown, l);
   if (letters !== undefined) {
     parts.push({ id: LETTERS, label: said.letters, look: "", box: letters });

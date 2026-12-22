@@ -1,0 +1,100 @@
+{
+  "description": "The garden table with the clues of Zeki and Tia alone: Rumi and Yusuf may sit either way in the two seats left, so who sits in the seat with the question mark cannot be told, and that option meets the goal.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "sven": {
+          "picture": "boy",
+          "name": "Sven"
+        },
+        "pia": {
+          "picture": "girl",
+          "name": "Pia"
+        },
+        "rumi": {
+          "picture": "girl",
+          "name": "Rumi"
+        },
+        "zeki": {
+          "picture": "boy",
+          "name": "Zeki"
+        },
+        "tia": {
+          "picture": "girl",
+          "name": "Tia"
+        },
+        "yusuf": {
+          "picture": "boy",
+          "name": "Yusuf"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": [null, "sven", "pia", "?", null, null],
+      "box": ["yusuf", "tia", "zeki", "untold", "rumi"],
+      "clues": [
+        {
+          "id": "zeki",
+          "opposite": ["zeki", "sven"]
+        },
+        {
+          "id": "tia",
+          "just-before": ["zeki", "tia"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "rumi"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "rumi"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "untold"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "rows": [
+        ["yusuf", "sven", "pia", "rumi", "zeki", "tia"],
+        ["rumi", "sven", "pia", "yusuf", "zeki", "tia"]
+      ]
+    }
+  }
+}

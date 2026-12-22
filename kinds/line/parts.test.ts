@@ -75,6 +75,31 @@ describe("the parts of a scene of line", () => {
   });
 });
 
+describe("the parts of a ring", () => {
+  test("not drawn whole are the places it shows alone, with no gap to one it does not", () => {
+    expect(ids(vector("round-lake-boats-opposite-22"))).toEqual([
+      "1",
+      "22",
+      "box",
+      ...["box-c37", "box-c6", "box-c23", "box-c15", "box-c7"],
+    ]);
+  });
+
+  test("drawn again after its turn are its places after it too, past the first ring's", () => {
+    const plate = vector("round-fruit-plate-turned");
+    expect(ids(plate).slice(6, 18)).toEqual([
+      ...gaps(1, 6),
+      "6-1",
+      ...run(1, 6).map((place) => `after-${place}`),
+    ]);
+    expect(parts(plate).find((part) => part.id === "after-4")).toEqual({
+      id: "after-4",
+      of: "after",
+      place: 4,
+    });
+  });
+});
+
 describe("the parts a lesson's step hides", () => {
   test("are the end of a row of things, from the first place or gap named on, and the row of letters", () => {
     const shown = [...run(1, 9), ...gaps(1, 9), ...box];

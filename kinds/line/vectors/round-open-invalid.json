@@ -1,0 +1,22 @@
+{
+  "description": "An open row with a line through the middle, which a ring alone has.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "chords": [[1, 5]]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/chords",
+        "message": "chords only of a round ring, a closed line with no sides"
+      }
+    ]
+  }
+}

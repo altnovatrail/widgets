@@ -163,8 +163,19 @@ describe("the clues", () => {
     expect(clues([{ id: "a", at: [1] }])).toEqual([
       { path: "/line/clues/0", message: 'the member "name" is missing' },
     ]);
-    expect(clues([{ id: "a", name: "max", at: [1] }], { closed: true, holds: undefined })).toEqual([
-      { path: "/line/clues", message: "names on an open line, never a ring" },
+    const open = drumLine.holds.map((held, i) => (i === 0 ? null : held));
+    expect(clues([{ id: "a", name: "max", at: [1] }], { closed: true, holds: open })).toEqual([
+      {
+        path: "/line/clues",
+        message:
+          'one "?" or empty place of the ring for each name among the options that no place holds: 3 for 2',
+      },
+    ]);
+    expect(clues([{ id: "a", before: ["max", "ida"] }], { closed: true })).toEqual([
+      {
+        path: "/line/clues/0/before",
+        message: "a clue of an open line: round a ring no name stands in front of another",
+      },
     ]);
     expect(clues([{ id: "a", name: "max", at: [1] }], { box: ["max"] })).toEqual([
       {
@@ -220,8 +231,11 @@ describe("the goal of a queue", () => {
     expect(errorsOf(clued([{ id: "a", name: "max", at: [3] }]))).toEqual([
       { path: "/goal/order", message: "clues that some queue fits" },
     ]);
-    expect(errorsOf(clued(null, { clues: undefined, closed: true, holds: undefined }))).toEqual([
-      { path: "/goal/order", message: "names on an open line, never a ring" },
+    expect(errorsOf(clued(null, { clues: undefined, holds: undefined }))).toEqual([
+      {
+        path: "/goal/order",
+        message: 'one "?" on the line for each name among the options that no place holds: 0 for 4',
+      },
     ]);
   });
 
@@ -343,7 +357,20 @@ describe("the schema of a queue", () => {
     ],
     ["a clue named given", clued([{ id: GIVEN, name: "max", at: [2] }]), false, false],
     ["a clue of three names", clued([{ id: "a", before: ["max", "ida", "tam"] }]), false, false],
-    ["clues on a ring", clued([{ id: "a", name: "max", at: [2] }], { closed: true }), false, false],
+    ["clues on a ring", clued([{ id: "a", name: "max", at: [2] }], { closed: true }), true, true],
+    [
+      "a clue of who stands in front on a ring",
+      clued([{ id: "a", before: ["max", "ida"] }], { closed: true }),
+      false,
+      false,
+    ],
+    ["a clue of neighbours on a row", clued([{ id: "a", "next-to": ["ida", "tam"] }]), true, true],
+    [
+      "a clue of who is apart on a row",
+      clued([{ id: "a", "not-next-to": ["max", "tam"] }]),
+      true,
+      true,
+    ],
     ["a name the queue lacks", clued([{ id: "a", before: ["max", "drum"] }]), true, false],
     [
       "clues no queue fits",

@@ -1,0 +1,82 @@
+{
+  "description": "The task round-vegetable-tray-spin: a tray of seven vegetables, the tomato after the spin on place 5, so three places anticlockwise, four clockwise, and the broccoli on place 2.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "closed": true,
+      "numbers": "none",
+      "things": {
+        "tomato": {
+          "picture": "tomato"
+        },
+        "carrot": {
+          "picture": "carrot"
+        },
+        "potato": {
+          "picture": "potato"
+        },
+        "cucumber": {
+          "picture": "cucumber"
+        },
+        "broccoli": {
+          "picture": "broccoli"
+        },
+        "pepper": {
+          "picture": "pepper"
+        },
+        "mushroom": {
+          "picture": "mushroom"
+        }
+      },
+      "holds": ["tomato", "carrot", "potato", "cucumber", "broccoli", "pepper", "mushroom"],
+      "box": ["pepper", "carrot", "broccoli", "cucumber", "tomato"],
+      "after": [null, "?", null, null, "tomato", null, null]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "turned": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "carrot"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "carrot"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "broccoli"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "broccoli"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-broccoli"],
+    "asks": "parts",
+    "witness": {
+      "turn": [4]
+    }
+  }
+}

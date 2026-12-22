@@ -46,6 +46,13 @@ export const SAMPLE: readonly string[] = [
   "queue-changes.json",
   "ring-every.json",
   "ring-jump.json",
+  "round-ball-passes-anticlockwise.json",
+  "round-big-wheel-cabins-seven-and-25.json",
+  "round-dance-ring-opposite-chen.json",
+  "round-fruit-plate-turned.json",
+  "round-kite-game-fifth-to-go.json",
+  "round-picnic-table-clockwise.json",
+  "round-story-time-anticlockwise.json",
   "sorted-any-two.json",
 ];
 

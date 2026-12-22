@@ -95,12 +95,12 @@ function toFill(scene: Vector["scene"], place: number): boolean {
 /**
  * A move of the kind as the learner makes it on the widget: a place tapped for a post, or for a cut
  * where the scene has no posts to put, else a stroke across the line there; a jump's button
- * pressed; a fill as a place tapped and then the thing among the options; a choice as the thing in the
- * box tapped; a mark of a gear's way as the gear tapped and then the way on the panel. Where the
- * scene plays fills, a tap on a place to fill chooses it, so a post there is
- * a second tap. A supposition has no gesture — a lesson's fork plays it by its option, the tutor by
- * its handle —, so it is the handle's call, at the version the widget last reported. A change of a
- * queue as `change` sets it out.
+ * pressed; a fill as a place tapped and then the thing among the options; a choice as the thing in
+ * the box tapped; a place crossed out as it tapped; a mark of a gear's way as the gear tapped and
+ * then the way on the panel. Where the scene plays fills, a tap on a place to fill chooses it, so a
+ * post there is a second tap. A supposition has no gesture — a lesson's fork plays it by its
+ * option, the tutor by its handle —, so it is the handle's call, at the version the widget last
+ * reported. A change of a queue as `change` sets it out.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];

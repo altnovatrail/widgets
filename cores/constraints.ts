@@ -40,6 +40,8 @@ export const untoldKeySchema: Json = {
  * - `less`, a takes a smaller value than b: older, taller, stands in front;
  * - `next`, b takes a's value and one more: Leo stands just in front of Eva;
  * - `adjacent`, a's and b's values differ by one, `apart`, by anything else: neighbours and not;
+ * - `around`, on a ring of so many places, the values the numbers of its places, b stands one of the
+ *   counts of places on from a: next to it, half the ring away, or, by every other count, neither;
  * - `sum`, the variables' values add up to the total: the two squares of a frame;
  * - `linear`, the values, each times its factor, add up to the total, or with `less` to less
  *   than it: the things on two pans of a balance, a pan's things times one and the other's times
@@ -69,6 +71,15 @@ export type Constraint =
       readonly kind: "less" | "next" | "adjacent" | "apart";
       readonly a: number;
       readonly b: number;
+    }
+  | {
+      readonly kind: "around";
+      readonly a: number;
+      readonly b: number;
+      /** The ring's count of places. */
+      readonly places: number;
+      /** How many places on, the way the numbers grow, b may stand from a: each 0 to places - 1. */
+      readonly by: readonly number[];
     }
   | { readonly kind: "sum"; readonly variables: readonly number[]; readonly total: number }
   | {
@@ -298,6 +309,21 @@ function watched(problem: Problem): (readonly Check[])[] {
         });
         break;
       }
+      case "around": {
+        const { a, b, places, by } = constraint;
+        const [, later] = ordered([variable(a), variable(b)]);
+        if (!Number.isSafeInteger(places) || places < 1) {
+          throw new RangeError("a ring's places are a whole number from 1");
+        }
+        if (!by.every((on) => Number.isInteger(on) && on >= 0 && on < places)) {
+          throw new RangeError("the counts of around are places of its ring");
+        }
+        watch[later as number]?.push({
+          work: 2,
+          holds: (values) => around(constraint, values[a] as number, values[b] as number),
+        });
+        break;
+      }
       case "sum": {
         const members = ordered(constraint.variables.map(variable));
         if (members.length === 0) {
@@ -418,6 +444,17 @@ const pairs: Readonly<
   adjacent: (a, b) => Math.abs(a - b) === 1,
   apart: (a, b) => Math.abs(a - b) !== 1,
 };
+
+// Whether b's value stands one of the constraint's counts of places on from a's round its ring. The
+// remainder is worked out here, not by arith.ts: Node loads this source as it is for its
+// measurement, and an import of another module's code would not resolve there.
+function around(
+  { places, by }: Extract<Constraint, { kind: "around" }>,
+  a: number,
+  b: number,
+): boolean {
+  return by.includes((((b - a) % places) + places) % places);
+}
 
 // How often a pool holds each of its values; a value that is no safe integer is a fault.
 function countsOf(values: readonly number[]): Map<number, number> {
@@ -867,6 +904,13 @@ function holds(
       return (domains[first ? constraint.b : constraint.a] as readonly number[]).some((other) => {
         budget.count();
         return first ? pair(value, other) : pair(other, value);
+      });
+    }
+    case "around": {
+      const first = constraint.a === variable;
+      return (domains[first ? constraint.b : constraint.a] as readonly number[]).some((other) => {
+        budget.count();
+        return first ? around(constraint, value, other) : around(constraint, other, value);
       });
     }
     case "distinct":

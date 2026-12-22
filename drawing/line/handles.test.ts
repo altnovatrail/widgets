@@ -12,6 +12,7 @@ import file from "../../kinds/line/line.handles.json" with { type: "json" };
 import { maxPlaces, type State } from "../../kinds/line/line.ts";
 import { maxPart, type PatternOptions } from "../../kinds/line/pattern.ts";
 import { registry } from "../../kinds/line/registry.ts";
+import type { RoundOptions } from "../../kinds/line/round.ts";
 import { changeForms } from "../../kinds/line/story.ts";
 import { maxBox } from "../../kinds/line/things.ts";
 import type { GearsOptions } from "../../kinds/line/turn.ts";
@@ -57,6 +58,7 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   readonly answered: { goal: PatternOptions; version: number }[] = [];
   readonly shownTold: { told: Told; version: number }[] = [];
   readonly chained: { goal: GearsOptions; version: number }[] = [];
+  readonly rounded: { goal: RoundOptions; version: number }[] = [];
   start(view: View<Scene, State, Move>): void {
     this.view = view;
   }
@@ -98,6 +100,9 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   }
   chain(goal: GearsOptions, version: number): void {
     this.chained.push({ goal, version });
+  }
+  round(goal: RoundOptions, version: number): void {
+    this.rounded.push({ goal, version });
   }
   solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
     this.solved.push({ shown, answers, version });
@@ -320,6 +325,7 @@ describe("the handles of line through the shell", () => {
       suppose: { part: ["red"] },
       change: { passes: "red" },
       turn: { at: 2, way: "clockwise" },
+      cross_out: { at: 2 },
       show_count: { of: "gaps" },
       show_step: { n: 1 },
     };
@@ -478,6 +484,15 @@ describe("the handles of line through the shell", () => {
       reason: "no-goal",
     });
     expect(fork.stand().chained).toEqual([]);
+  });
+
+  test("show the answer of a goal of a ring", async () => {
+    const widget = await opened({ scene: sceneOf("round-twelve-seats-opposite-nine") });
+    expect(await widget.call("show_answer", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
+    expect(widget.stand().rounded).toEqual([
+      { goal: { answer: { place: 3 }, witness: { half: 6, across: [9, 3] } }, version: 0 },
+    ]);
+    expect(widget.stand().shownTold).toEqual([]);
   });
 
   test("show a queue's answer: the names the clues decide, the queue a story makes, and two queues that fit", async () => {

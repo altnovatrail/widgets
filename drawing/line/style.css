@@ -212,6 +212,40 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* An unseen ring: dots where its places go on undrawn. */
+.track.unseen {
+  stroke-dasharray: 0.1 9;
+}
+/* A ring's own: a line through its middle to the opposite place; the place a count or a pass starts
+   on ringed and the way it goes; the arrow to the ring after its turn; and a cross over a place
+   that has left the circle. */
+.chord {
+  stroke: var(--track);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 7 5;
+}
+.round-start {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.5;
+}
+.round-way,
+.round-turn {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.round-way-head,
+.round-turn-head {
+  fill: var(--muted);
+}
+.cross-out {
+  stroke: var(--cut);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
 .tick {
   stroke: var(--track);
   stroke-width: 2;
@@ -349,6 +383,11 @@ body {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.order-disc {
+  fill: var(--surface);
+  stroke: var(--green);
+  stroke-width: 1.5;
+}
 /* A notebook's letters under a row of things, in the ink of a pen, and the bars between the copies
    of its part. */
 .letter {
@@ -378,6 +417,13 @@ body {
 .untold {
   fill: var(--ink);
   pointer-events: none;
+}
+/* A name on a ring lies over its line and a mark on its place: the stage shows round its letters. */
+svg[data-shape="round"] .thing-name {
+  paint-order: stroke;
+  stroke: var(--stage);
+  stroke-width: 4;
+  stroke-linejoin: round;
 }
 .tried-ground {
   fill: var(--stage);

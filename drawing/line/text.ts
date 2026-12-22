@@ -132,18 +132,27 @@ const words = {
       `${shape === "upright" ? "An upright line" : shape === "row" ? "A line" : "A ring"} of ${places} places, from ${first} to ${last}.`,
     goesOn: "The row goes on past them.",
     keys: "Arrows move along the places.",
-    enter: (what: "post" | "cut" | "jump"): string =>
-      what === "post"
-        ? "Enter puts a post on the place."
-        : what === "cut"
-          ? "Enter cuts the line at the place."
-          : "Enter on a place the jumper lands on jumps there.",
+    enter: (what: "post" | "cut" | "cross" | "jump"): string =>
+      ({
+        post: "Enter puts a post on the place.",
+        cut: "Enter cuts the line at the place.",
+        cross: "Enter crosses the place out, or takes its cross back.",
+        jump: "Enter on a place the jumper lands on jumps there.",
+      })[what],
     shiftCut: "Shift and Enter cut the line at the place.",
     cutHow: "To cut the line, draw across it at a place.",
     place: (n: number) => `Place ${n}`,
     placeBack: (n: number) => `Place ${n} from the back`,
     post: "a post",
     cutAt: "cut",
+    crossedOut: "crossed out",
+    after: (n: number, held: string) => `After the turn, place ${n}: ${held}`,
+    afterUntold: (n: number) => `After the turn, place ${n}: not told`,
+    turned: "Beside it stands the same ring after a turn.",
+    unseen: (places: string) => `A ring too long to draw: only these places are shown: ${places}.`,
+    chord: (a: number, b: number) => `A line joins places ${a} and ${b}.`,
+    counts: (from: number, clockwise: boolean) =>
+      `The count starts on place ${from}, ${clockwise ? "clockwise" : "anticlockwise"}.`,
     start: "the jumper's start",
     agrees: "the part supposed agrees",
     breaks: (name: string) => `the part supposed puts here: ${name}`,
@@ -236,18 +245,27 @@ const words = {
       `${shape === "upright" ? "Вертикальная линия" : shape === "row" ? "Линия" : "Кольцо"} из ${places} мест, от ${first} до ${last}.`,
     goesOn: "Ряд продолжается дальше.",
     keys: "Стрелки ведут по местам.",
-    enter: (what: "post" | "cut" | "jump"): string =>
-      what === "post"
-        ? "Enter ставит столб на место."
-        : what === "cut"
-          ? "Enter пилит линию у места."
-          : "Enter на месте, куда прыгун попадает, — прыжок туда.",
+    enter: (what: "post" | "cut" | "cross" | "jump"): string =>
+      ({
+        post: "Enter ставит столб на место.",
+        cut: "Enter пилит линию у места.",
+        cross: "Enter зачёркивает место или убирает крест.",
+        jump: "Enter на месте, куда прыгун попадает, — прыжок туда.",
+      })[what],
     shiftCut: "Shift и Enter пилят линию у места.",
     cutHow: "Чтобы распилить линию, проведите поперёк неё у места.",
     place: (n: number) => `Место ${n}`,
     placeBack: (n: number) => `Место ${n} с конца`,
     post: "столб",
     cutAt: "распил",
+    crossedOut: "зачёркнуто",
+    after: (n: number, held: string) => `После поворота, место ${n}: ${held}`,
+    afterUntold: (n: number) => `После поворота, место ${n}: не сказано`,
+    turned: "Рядом — то же кольцо после поворота.",
+    unseen: (places: string) => `Кольцо нарисовано не целиком, видны только места: ${places}.`,
+    chord: (a: number, b: number) => `Линия соединяет места ${a} и ${b}.`,
+    counts: (from: number, clockwise: boolean) =>
+      `Счёт — с места ${from}, ${clockwise ? "по часовой стрелке" : "против часовой стрелки"}.`,
     start: "старт прыгуна",
     agrees: "часть-догадка совпадает",
     breaks: (name: string) => `часть-догадка ставит сюда: ${name}`,

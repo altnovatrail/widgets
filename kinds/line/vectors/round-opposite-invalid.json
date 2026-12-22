@@ -1,0 +1,27 @@
+{
+  "description": "A ring of nine places, an odd count, asked the place opposite one: none is half the ring away. The goal is refused.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "closed": true
+    },
+    "operations": {},
+    "goal": {
+      "opposite": {
+        "of": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/opposite",
+        "message": "a ring of an even count of places, which has opposite ones"
+      }
+    ]
+  }
+}

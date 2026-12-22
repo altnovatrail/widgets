@@ -1,30 +1,34 @@
-// The parts of a scene of line that every state of it lays on the stage, each with its ID, which the
-// widget's parts carry and a handle, a mark and a lesson's step name: a place by its number, "3"; a
-// gap between two neighbouring places of a line of things, "3-4", round a ring "8-1"; the row of a
-// notebook's letters, "letters"; a line of a row laid in lines, "line-25-27"; the jumper; the row of
-// options, "box", and each of its things, "box-<id>"; the panel of ways under a line of gears and
-// each of its ways. A row laid in lines that leaves lines out has no part of a place left out, nor
-// of a gap beside one, nor of a line left out. They follow the scene
-// alone, never the layout. What comes and goes with the state — a gap between posts that stand
-// apart, the counters, the buttons of the jumps and of leaving a queue — is the drawing's alone.
+// The parts of a scene of line that every state of it lays on the stage, each with its ID, which
+// the widget's parts carry and a handle, a mark and a lesson's step name: a place by its number,
+// "3"; a gap between two neighbouring places of a line of things, "3-4", round a ring "8-1"; a
+// place of a ring drawn again after its turn, "after-5"; the row of a notebook's letters,
+// "letters"; a line of a row laid in lines, "line-25-27"; the jumper; the row of options, "box",
+// and each of its things, "box-<id>"; the panel of ways under a line of gears and each of its ways.
+// A row laid in lines that leaves lines out has no part of a place left out, nor of a gap beside
+// one, nor of a line left out; an unseen ring has none of a place it does not show. They follow the
+// scene alone, never the layout. What comes and goes with the state — a gap between posts that
+// stand apart, the counters, the buttons of the jumps and of leaving a queue — is the drawing's
+// alone.
 //
 // A lesson's step may hide the end of an open row of things that a learner fills, chooses from or
 // supposes on, so that the row grows on one scene: a place hides with every place after it and
 // the gaps between them, a gap with the place after it, never the first place; and the row of a
 // notebook's letters hides by itself, since the bars between its copies tell the part that repeats.
-// It may hide the row of options, "box", with its things, or a thing by its own name; and the panel of ways,
-// "ways", with its ways, or a way by its own name: a thing or a way hidden keeps its cell, and the
-// box or the panel goes whole, its own part with it, where every member of it is hidden. Nothing
-// else of the kind hides.
+// It may hide the row of options, "box", with its things, or a thing by its own name; and the panel
+// of ways, "ways", with its ways, or a way by its own name: a thing or a way hidden keeps its cell,
+// and the box or the panel goes whole, its own part with it, where every member of it is hidden.
+// Nothing else of the kind hides.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { type Way, wayPart, ways } from "./gears.js";
 import type { Scene } from "./kind.js";
 import type { Line } from "./line.js";
 import { linePart, linesOf, omitted } from "./lines.js";
+import { afterPart, unseenAt } from "./ring.js";
 
 export type Part =
   | { readonly id: string; readonly of: "place"; readonly place: number }
   | { readonly id: string; readonly of: "gap"; readonly places: readonly [number, number] }
+  | { readonly id: string; readonly of: "after"; readonly place: number }
   | { readonly id: string; readonly of: "letters" }
   | { readonly id: string; readonly of: "line"; readonly places: readonly [number, number] }
   | { readonly id: string; readonly of: "jumper" }
@@ -47,9 +51,9 @@ export const holdsThings = (line: Line): boolean => line.things.size > 0 || line
 
 /**
  * Whether a scene's line of things is drawn as posts — a fence, a row of flags —, not as a row of
- * things: it gives posts and no thing on its places, its things those of the row of options alone, and the
- * scene puts none on a place. Its gaps between neighbouring places are parts all the same, as a
- * line of things has them.
+ * things: it gives posts and no thing on its places, its things those of the row of options alone,
+ * and the scene puts none on a place. Its gaps between neighbouring places are parts all the same,
+ * as a line of things has them.
  */
 export const drawnAsPosts = (scene: Scene): boolean =>
   scene.line.holds === null &&
@@ -166,10 +170,12 @@ export function shownLine(scene: Scene, hidden: readonly string[]): Line {
 /**
  * Every part of the scene a step shows, in the order the drawing reports them: the places; the
  * panel of ways and its ways, under a line of gears; the gaps between neighbouring places of a line
- * of things, round a ring the last to the first; the row of letters; the lines of a row laid in
- * lines, each whose first place shows; the jumper; the row of options and its things. `hidden` is the step's hidden parts, by their IDs, as `hiddenFrom`, `lettersHidden`,
- * `boxShown` and `waysShown` read them; an ID of any other part, or of none, is left out of the
- * reckoning, and that part stays. With nothing hidden it is every part of the scene.
+ * of things, round a ring the last to the first; the places of the ring after its turn; the row of
+ * letters; the lines of a row laid in lines, each whose first place shows; the jumper; the row of
+ * options and its things. `hidden` is the step's hidden parts, by their IDs, as `hiddenFrom`,
+ * `lettersHidden`, `boxShown` and `waysShown` read them; an ID of any other part, or of none, is
+ * left out of the reckoning, and that part stays. With nothing hidden it is every part of the
+ * scene.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const line = scene.line;
@@ -178,7 +184,9 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const lines = line.lines;
   for (let i = 0; i < shown.places; i++) {
     const place = line.first + i;
-    if (!omitted(lines, place)) all.push({ id: String(place), of: "place", place });
+    if (!omitted(lines, place) && !unseenAt(line, place)) {
+      all.push({ id: String(place), of: "place", place });
+    }
   }
   const gears = line.gears !== null && !line.closed;
   const panel = waysShown(hidden);
@@ -192,9 +200,14 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
       const a = line.first + i;
       const b = line.first + ((i + 1) % shown.places);
       if (omitted(lines, a) || omitted(lines, b)) continue;
+      if (unseenAt(line, a) || unseenAt(line, b)) continue;
       all.push({ id: gapId([a, b]), of: "gap", places: [a, b] });
     }
   }
+  line.after?.forEach((_, i) => {
+    const place = line.first + i;
+    all.push({ id: afterPart(place), of: "after", place });
+  });
   if (hasLetters(scene) && !lettersHidden(scene, hidden)) all.push({ id: LETTERS, of: "letters" });
   for (const [from, to] of lines === null ? [] : linesOf(line, lines)) {
     if (from - line.first < shown.places && !omitted(lines, from)) {

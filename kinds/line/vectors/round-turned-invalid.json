@@ -1,0 +1,50 @@
+{
+  "description": "A plate of six fruits whose pear and banana stand after the turn the other way round: no turn of the plate changes who is clockwise of whom.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "apple": {
+          "picture": "apple"
+        },
+        "pear": {
+          "picture": "pear"
+        },
+        "banana": {
+          "picture": "banana"
+        },
+        "strawberry": {
+          "picture": "strawberry"
+        },
+        "kiwi": {
+          "picture": "kiwi"
+        },
+        "cherries": {
+          "picture": "cherries"
+        }
+      },
+      "holds": ["apple", "pear", "banana", "strawberry", "kiwi", "cherries"],
+      "box": ["kiwi"],
+      "after": ["?", null, "banana", "pear", null, null]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "turned": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/turned",
+        "message": "things after the turn that one turn of the ring puts there"
+      }
+    ]
+  }
+}

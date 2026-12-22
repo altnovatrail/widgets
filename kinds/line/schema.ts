@@ -15,6 +15,7 @@ import { linesSchema } from "./lines.js";
 import { lookSchema } from "./look.js";
 import { allows, type Registry, type Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
+import { ringRules, ringSchema } from "./ring.js";
 import { storySchema } from "./story.js";
 import { idPattern, thingsSchema, UNTOLD } from "./things.js";
 
@@ -28,6 +29,19 @@ const places = (description: string): Schema => ({
   type: "array",
   items: { description: "A place, by its number.", $ref: "#/$defs/place" },
   uniqueItems: true,
+});
+
+// A member's own members are named under a not of a not: a schema at a place is closed, and
+// closing one here would take the scene's other members out of what the pair refuses.
+const holding = (description: string, member: string, inner: Schema): Schema => ({
+  description,
+  not: { not: { properties: { [member]: inner }, required: [member] } },
+});
+
+/** Clues of which one is of a form, by the member that names it. */
+const oneClue = (member: string): Schema => ({
+  description: "Clues of which one is of the form.",
+  contains: holding("A clue of the form.", member, { description: "Its names." }),
 });
 
 export function lineSchema(registry: Registry): Schema {
@@ -61,12 +75,6 @@ export function lineSchema(registry: Registry): Schema {
       counters.push(`${name}, where the scene allows ${op.name}: ${c.description}`);
     }
   }
-  // A member's own members are named under a not of a not: a schema at a place is closed, and
-  // closing one here would take the scene's other members out of what the pair refuses.
-  const holding = (description: string, member: string, inner: Schema): Schema => ({
-    description,
-    not: { not: { properties: { [member]: inner }, required: [member] } },
-  });
   scene.push(
     {
       description: "A value of each cut only where the scene allows cut.",
@@ -85,6 +93,21 @@ export function lineSchema(registry: Registry): Schema {
         required: ["line", "operations"],
       },
     },
+    ...["unseen", "after"].map(
+      (member): Json => ({
+        description: `Choose alone where the line has ${member}.`,
+        not: {
+          properties: {
+            line: holding(`A line with ${member}.`, member, { description: "Given." }),
+            operations: {
+              description: "Allowing another operation.",
+              not: { propertyNames: { description: "Choose.", const: "choose" } },
+            },
+          },
+          required: ["line", "operations"],
+        },
+      }),
+    ),
     {
       description: "An order asked only where the scene plays change by passes or swaps alone.",
       not: {
@@ -219,10 +242,12 @@ export function lineSchema(registry: Registry): Schema {
           lines: linesSchema(),
           each: eachSchema(),
           ...lookSchema(),
+          ...ringSchema(maxPlaces),
         },
         required: ["places"],
-        dependentRequired: { sides: ["closed"], lines: ["holds"] },
+        dependentRequired: { sides: ["closed"], lines: ["holds"], after: ["holds"] },
         allOf: [
+          ...ringRules(),
           {
             not: {
               properties: {
@@ -260,12 +285,45 @@ export function lineSchema(registry: Registry): Schema {
             },
           },
           {
+            description: "Round a ring no clue of a name in front of another.",
             not: {
               properties: {
                 closed: { description: "A ring.", const: true },
-                clues: { description: "Clues given." },
+                clues: oneClue("before"),
               },
               required: ["closed", "clues"],
+            },
+          },
+          ...(["opposite", "not-opposite"] as const).flatMap((member): Json[] => [
+            {
+              description: "A clue of half the ring on a ring alone.",
+              not: {
+                properties: {
+                  closed: { description: "An open line.", const: false },
+                  clues: oneClue(member),
+                },
+                required: ["clues"],
+              },
+            },
+            {
+              description: "A clue of half the ring where the ring's count of places is even.",
+              not: {
+                properties: {
+                  places: { description: "An odd count.", not: { multipleOf: 2 } },
+                  clues: oneClue(member),
+                },
+                required: ["places", "clues"],
+              },
+            },
+          ]),
+          {
+            description: "No clue of names on a ring with corners.",
+            not: {
+              properties: {
+                sides: { description: "Sides given." },
+                clues: { description: "Clues given." },
+              },
+              required: ["sides", "clues"],
             },
           },
           {

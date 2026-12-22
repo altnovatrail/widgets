@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.24/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.25/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -95,6 +95,11 @@
         },
         "turn": {
           "description": "Mark the way a gear of the line turns, in place of the way marked before: clockwise, anticlockwise or still; never the driver whose way the scene gives. The line has gears; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "cross_out": {
+          "description": "Cross out a place of a ring of at most 12 places, as who leaves a circle counted out; a place crossed and tapped again is in the circle again; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         }
@@ -445,6 +450,171 @@
             ]
           },
           "unevaluatedProperties": false
+        },
+        "opposite": {
+          "description": "Which place of a ring, or whose, is opposite a place, half the ring's places away; or, by \"pair\", how many places a ring has whose two places named are opposite each other: twice the places from one to the other. Read off the scene with no search; a ring of an odd count of places has no opposite place, and one of another count than the pair's is refused. A state meets it where the thing among the options chosen is the answer — a card of the number, or the thing.",
+          "type": "object",
+          "oneOf": [
+            {
+              "description": "The place opposite one.",
+              "type": "object",
+              "properties": {
+                "of": {
+                  "description": "The place whose opposite the goal asks, one the ring shows.",
+                  "$ref": "#/$defs/place"
+                },
+                "ask": {
+                  "description": "What the goal asks of the place that answers: place, its number, the key a whole number, which a card of the options answers; or thing, the thing the ring gives on it, the key its part of the row of options, which holds it. Place where left out.",
+                  "enum": [
+                    "place",
+                    "thing"
+                  ]
+                }
+              },
+              "required": [
+                "of"
+              ]
+            },
+            {
+              "description": "The count of the ring's places.",
+              "type": "object",
+              "properties": {
+                "pair": {
+                  "description": "Two opposite places, each one the ring shows.",
+                  "type": "array",
+                  "items": {
+                    "description": "A place, by its number.",
+                    "$ref": "#/$defs/place"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "pair"
+              ]
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "next_to": {
+          "description": "Which place of a ring, or whose, is next to a place, clockwise or anticlockwise, past the last place the first: read off the scene with no search. A state meets it where the thing among the options chosen is the answer — a card of the number, or the thing.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "The place whose neighbour the goal asks.",
+              "$ref": "#/$defs/place"
+            },
+            "way": {
+              "description": "Which neighbour: clockwise, as the places are numbered, or anticlockwise.",
+              "enum": [
+                "clockwise",
+                "anticlockwise"
+              ]
+            },
+            "ask": {
+              "description": "What the goal asks of the place that answers: place, its number, the key a whole number, which a card of the options answers; or thing, the thing the ring gives on it, the key its part of the row of options, which holds it. Place where left out.",
+              "enum": [
+                "place",
+                "thing"
+              ]
+            }
+          },
+          "required": [
+            "of",
+            "way"
+          ],
+          "unevaluatedProperties": false
+        },
+        "lands": {
+          "description": "Where round a ring a jumper lands, or whose place, after so many jumps of a step of places, a ball passed so many times: each jump counts the places after the one it leaves, never that one, and goes on past the last place to the first. Read off the scene with no search, its witness the places landed on, in order. A state meets it where the thing among the options chosen is the answer — a card of the number, or the thing —, or, with nothing chosen, where the jumper of the scene stands on the place, away from its start.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The place it starts on.",
+              "$ref": "#/$defs/place"
+            },
+            "step": {
+              "description": "The places one jump spans, fewer than the ring's, the place it leaves not counted.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "jumps": {
+              "description": "The count of jumps.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "way": {
+              "description": "The way it jumps: clockwise where left out, or anticlockwise.",
+              "enum": [
+                "clockwise",
+                "anticlockwise"
+              ]
+            },
+            "ask": {
+              "description": "What the goal asks of the place that answers: place, its number, the key a whole number, which a card of the options answers; or thing, the thing the ring gives on it, the key its part of the row of options, which holds it. Place where left out.",
+              "enum": [
+                "place",
+                "thing"
+              ]
+            }
+          },
+          "required": [
+            "from",
+            "step",
+            "jumps"
+          ],
+          "unevaluatedProperties": false
+        },
+        "counted_out": {
+          "description": "Which place of a ring, or whose, leaves a circle counted out: the count starts on a place, said \"one\", each place on which it says the step leaves, and it goes on from the next place still in with \"one\" again; the one who leaves by \"nth\", or the last left where it is left out. Read off the scene with no search, its witness the places in the order they leave. A state meets it where the thing among the options chosen is the answer — a card of the number, or the thing —, or, with nothing chosen, where the places crossed out are those who left up to the answer, the last one left never among them.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The place the count starts on, said \"one\".",
+              "$ref": "#/$defs/place"
+            },
+            "step": {
+              "description": "The number on which a place leaves: 3, every third leaves.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 100
+            },
+            "way": {
+              "description": "The way the count goes: clockwise where left out, or anticlockwise.",
+              "enum": [
+                "clockwise",
+                "anticlockwise"
+              ]
+            },
+            "nth": {
+              "description": "Which to leave the goal asks, 1 the first, fewer than the ring's places; the last left where left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "ask": {
+              "description": "What the goal asks of the place that answers: place, its number, the key a whole number, which a card of the options answers; or thing, the thing the ring gives on it, the key its part of the row of options, which holds it. Place where left out.",
+              "enum": [
+                "place",
+                "thing"
+              ]
+            }
+          },
+          "required": [
+            "from",
+            "step"
+          ],
+          "unevaluatedProperties": false
+        },
+        "turned": {
+          "description": "Which thing a ring turned as a whole puts on the \"?\" of the line's \"after\": every thing keeps its neighbours and moves on by the same count of places, which the things told after the turn give. Read off the scene with no search, its witness the count of places the ring turned, clockwise; a scene the things told fit no turn, or turns that put two things there, is refused, and so is one whose row of options lacks the thing. A state meets it where the thing among the options chosen is that thing.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -458,7 +628,7 @@
   ],
   "allOf": [
     {
-      "description": "A supposition only where the line gives a thing on a place to hold a part against, a \"?\" for a name of a queue, gears, or posts for rails.",
+      "description": "A supposition only where the line gives a thing on a place to hold a part against, a \"?\" for a name of a queue, a ring of names by clues, gears, or posts for rails.",
       "not": {
         "properties": {
           "operations": {
@@ -490,6 +660,22 @@
                   },
                   "required": [
                     "holds"
+                  ]
+                },
+                {
+                  "description": "A ring whose clues place names on its empty places.",
+                  "properties": {
+                    "closed": {
+                      "description": "A ring.",
+                      "const": true
+                    },
+                    "clues": {
+                      "description": "Clues given."
+                    }
+                  },
+                  "required": [
+                    "closed",
+                    "clues"
                   ]
                 },
                 {
@@ -552,6 +738,46 @@
       }
     },
     {
+      "description": "Places crossed out on a ring of at most 12 places alone.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing cross_out.",
+            "not": {
+              "properties": {
+                "cross_out": {
+                  "description": "cross_out left out.",
+                  "not": {}
+                }
+              }
+            }
+          },
+          "line": {
+            "description": "An open line, or a longer ring.",
+            "not": {
+              "properties": {
+                "closed": {
+                  "description": "A ring.",
+                  "const": true
+                },
+                "places": {
+                  "description": "Few enough.",
+                  "maximum": 12
+                }
+              },
+              "required": [
+                "closed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "line"
+        ]
+      }
+    },
+    {
       "description": "A value of each cut only where the scene allows cut.",
       "not": {
         "properties": {
@@ -593,6 +819,76 @@
               "required": [
                 "cut"
               ]
+            }
+          }
+        },
+        "required": [
+          "line",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "Choose alone where the line has unseen.",
+      "not": {
+        "properties": {
+          "line": {
+            "description": "A line with unseen.",
+            "not": {
+              "not": {
+                "properties": {
+                  "unseen": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "unseen"
+                ]
+              }
+            }
+          },
+          "operations": {
+            "description": "Allowing another operation.",
+            "not": {
+              "propertyNames": {
+                "description": "Choose.",
+                "const": "choose"
+              }
+            }
+          }
+        },
+        "required": [
+          "line",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "Choose alone where the line has after.",
+      "not": {
+        "properties": {
+          "line": {
+            "description": "A line with after.",
+            "not": {
+              "not": {
+                "properties": {
+                  "after": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "after"
+                ]
+              }
+            }
+          },
+          "operations": {
+            "description": "Allowing another operation.",
+            "not": {
+              "propertyNames": {
+                "description": "Choose.",
+                "const": "choose"
+              }
             }
           }
         },
@@ -806,7 +1102,7 @@
           "type": "boolean"
         },
         "clues": {
-          "description": "The clues of the statement that place the names of a queue, in its order, on an open line: each name given on a place or hidden in the row of options, as many hidden as the line has \"?\", each standing on a \"?\". A queue no clue fits, or one the core of constraints does not decide within its limit of work, is refused; so are a name on two places and a clue that names no name of the queue.",
+          "description": "The clues of the statement that place the names of a queue, in its order: each name given on a place or hidden in the row of options, as many hidden as the line has \"?\", each standing on a \"?\"; round a ring as many hidden as it has places to fill, the \"?\" and the empty places alike, each name sitting on one. No name of a ring stands before another, and an opposite place is a ring's alone, one of an even count of places. A queue no clue fits, or one the core of constraints does not decide within its limit of work, is refused; so are a name on two places and a clue that names no name of the queue.",
           "type": "array",
           "items": {
             "description": "A clue.",
@@ -1239,6 +1535,72 @@
             "back",
             "none"
           ]
+        },
+        "unseen": {
+          "description": "An unseen ring, too long to count round: only the places named are drawn, each where it stands on the ring and with its number, and the ring between them is dotted, as a wheel of cabins of which the picture shows two. The other places are no parts of the scene, hold nothing, and only choose is played on it. Every place is drawn where left out; a round ring's alone, with no posts and no clues.",
+          "type": "object",
+          "properties": {
+            "show": {
+              "description": "The places drawn, by their numbers.",
+              "type": "array",
+              "items": {
+                "description": "A place, by its number.",
+                "$ref": "#/$defs/place"
+              },
+              "minItems": 1,
+              "maxItems": 6,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "show"
+          ],
+          "unevaluatedProperties": false
+        },
+        "chords": {
+          "description": "Lines through the ring's middle, each joining two opposite places, half the ring's places apart, by their numbers; on an unseen ring two places it shows. A round ring's alone; it changes no rule.",
+          "type": "array",
+          "items": {
+            "description": "The two opposite places.",
+            "type": "array",
+            "items": {
+              "description": "A place, by its number.",
+              "$ref": "#/$defs/place"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "after": {
+          "description": "The ring again after a turn, drawn beside it: what each place holds once the ring has turned, in the order of the places, as many items as places, at most 12 — a thing by its ID, \"?\" for the place asked, one at most, or null for a place the scene does not tell. The goal turned asks the thing on the \"?\", which the turn the things told agree on puts there. A round ring's alone, one that holds things, with no posts and no clues and not unseen; only choose is played on it.",
+          "type": "array",
+          "items": {
+            "description": "A thing by its ID, \"?\", or null.",
+            "oneOf": [
+              {
+                "description": "A thing on the place after the turn.",
+                "$ref": "#/$defs/thing-id",
+                "not": {
+                  "description": "The option \"It cannot be told\".",
+                  "const": "untold"
+                }
+              },
+              {
+                "description": "The place asked after the turn.",
+                "const": "?"
+              },
+              {
+                "description": "A place not told.",
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 12
         }
       },
       "required": [
@@ -1250,9 +1612,191 @@
         ],
         "lines": [
           "holds"
+        ],
+        "after": [
+          "holds"
         ]
       },
       "allOf": [
+        {
+          "description": "A ring's own member on a closed line alone.",
+          "not": {
+            "properties": {
+              "unseen": {
+                "description": "Given."
+              },
+              "closed": {
+                "description": "An open line.",
+                "const": false
+              }
+            },
+            "required": [
+              "unseen"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "unseen": {
+                "description": "Given."
+              },
+              "sides": {
+                "description": "Given."
+              }
+            },
+            "required": [
+              "unseen",
+              "sides"
+            ]
+          }
+        },
+        {
+          "description": "A ring's own member on a closed line alone.",
+          "not": {
+            "properties": {
+              "chords": {
+                "description": "Given."
+              },
+              "closed": {
+                "description": "An open line.",
+                "const": false
+              }
+            },
+            "required": [
+              "chords"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "chords": {
+                "description": "Given."
+              },
+              "sides": {
+                "description": "Given."
+              }
+            },
+            "required": [
+              "chords",
+              "sides"
+            ]
+          }
+        },
+        {
+          "description": "A ring's own member on a closed line alone.",
+          "not": {
+            "properties": {
+              "after": {
+                "description": "Given."
+              },
+              "closed": {
+                "description": "An open line.",
+                "const": false
+              }
+            },
+            "required": [
+              "after"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "after": {
+                "description": "Given."
+              },
+              "sides": {
+                "description": "Given."
+              }
+            },
+            "required": [
+              "after",
+              "sides"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "unseen": {
+                "description": "Given."
+              },
+              "posts": {
+                "description": "Given."
+              }
+            },
+            "required": [
+              "unseen",
+              "posts"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "after": {
+                "description": "Given."
+              },
+              "posts": {
+                "description": "Given."
+              }
+            },
+            "required": [
+              "after",
+              "posts"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "unseen": {
+                "description": "Given."
+              },
+              "clues": {
+                "description": "Given."
+              }
+            },
+            "required": [
+              "unseen",
+              "clues"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "after": {
+                "description": "Given."
+              },
+              "clues": {
+                "description": "Given."
+              }
+            },
+            "required": [
+              "after",
+              "clues"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "unseen": {
+                "description": "Given."
+              },
+              "after": {
+                "description": "Given."
+              }
+            },
+            "required": [
+              "unseen",
+              "after"
+            ]
+          }
+        },
         {
           "not": {
             "properties": {
@@ -1323,6 +1867,7 @@
           }
         },
         {
+          "description": "Round a ring no clue of a name in front of another.",
           "not": {
             "properties": {
               "closed": {
@@ -1330,11 +1875,177 @@
                 "const": true
               },
               "clues": {
-                "description": "Clues given."
+                "description": "Clues of which one is of the form.",
+                "contains": {
+                  "description": "A clue of the form.",
+                  "not": {
+                    "not": {
+                      "properties": {
+                        "before": {
+                          "description": "Its names."
+                        }
+                      },
+                      "required": [
+                        "before"
+                      ]
+                    }
+                  }
+                }
               }
             },
             "required": [
               "closed",
+              "clues"
+            ]
+          }
+        },
+        {
+          "description": "A clue of half the ring on a ring alone.",
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "An open line.",
+                "const": false
+              },
+              "clues": {
+                "description": "Clues of which one is of the form.",
+                "contains": {
+                  "description": "A clue of the form.",
+                  "not": {
+                    "not": {
+                      "properties": {
+                        "opposite": {
+                          "description": "Its names."
+                        }
+                      },
+                      "required": [
+                        "opposite"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "clues"
+            ]
+          }
+        },
+        {
+          "description": "A clue of half the ring where the ring's count of places is even.",
+          "not": {
+            "properties": {
+              "places": {
+                "description": "An odd count.",
+                "not": {
+                  "multipleOf": 2
+                }
+              },
+              "clues": {
+                "description": "Clues of which one is of the form.",
+                "contains": {
+                  "description": "A clue of the form.",
+                  "not": {
+                    "not": {
+                      "properties": {
+                        "opposite": {
+                          "description": "Its names."
+                        }
+                      },
+                      "required": [
+                        "opposite"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "places",
+              "clues"
+            ]
+          }
+        },
+        {
+          "description": "A clue of half the ring on a ring alone.",
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "An open line.",
+                "const": false
+              },
+              "clues": {
+                "description": "Clues of which one is of the form.",
+                "contains": {
+                  "description": "A clue of the form.",
+                  "not": {
+                    "not": {
+                      "properties": {
+                        "not-opposite": {
+                          "description": "Its names."
+                        }
+                      },
+                      "required": [
+                        "not-opposite"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "clues"
+            ]
+          }
+        },
+        {
+          "description": "A clue of half the ring where the ring's count of places is even.",
+          "not": {
+            "properties": {
+              "places": {
+                "description": "An odd count.",
+                "not": {
+                  "multipleOf": 2
+                }
+              },
+              "clues": {
+                "description": "Clues of which one is of the form.",
+                "contains": {
+                  "description": "A clue of the form.",
+                  "not": {
+                    "not": {
+                      "properties": {
+                        "not-opposite": {
+                          "description": "Its names."
+                        }
+                      },
+                      "required": [
+                        "not-opposite"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "places",
+              "clues"
+            ]
+          }
+        },
+        {
+          "description": "No clue of names on a ring with corners.",
+          "not": {
+            "properties": {
+              "sides": {
+                "description": "Sides given."
+              },
+              "clues": {
+                "description": "Clues given."
+              }
+            },
+            "required": [
+              "sides",
               "clues"
             ]
           }
@@ -1867,7 +2578,7 @@
       ]
     },
     "clue": {
-      "description": "A clue of the statement that places names of the queue, each name a thing with a name given on a place or hidden in the row of options; the front of the queue is the line's first place.",
+      "description": "A clue of the statement that places names of the queue, each name a thing with a name given on a place or hidden in the row of options; the front of the queue is the line's first place, and a ring has none, its places going on clockwise.",
       "oneOf": [
         {
           "description": "The name stands on one of the places: Abi is first.",
@@ -1987,7 +2698,7 @@
           ]
         },
         {
-          "description": "The first name stands on the place just in front of the second: Leo stands just in front of Eva.",
+          "description": "The first name stands on the place just in front of the second: Leo stands just in front of Eva; round a ring the second sits next to the first, clockwise.",
           "type": "object",
           "properties": {
             "id": {
@@ -2023,6 +2734,162 @@
           "required": [
             "id",
             "just-before"
+          ]
+        },
+        {
+          "description": "The two names stand on places next to each other: Hoa sits next to Lupe.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "next-to": {
+              "description": "The two names, in either order.",
+              "type": "array",
+              "prefixItems": [
+                {
+                  "description": "A name.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                {
+                  "description": "The other name.",
+                  "$ref": "#/$defs/thing-id"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "id",
+            "next-to"
+          ]
+        },
+        {
+          "description": "The two names stand on no places next to each other.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "not-next-to": {
+              "description": "The two names, in either order.",
+              "type": "array",
+              "prefixItems": [
+                {
+                  "description": "A name.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                {
+                  "description": "The other name.",
+                  "$ref": "#/$defs/thing-id"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "id",
+            "not-next-to"
+          ]
+        },
+        {
+          "description": "The two names sit half the ring apart, round a ring of an even count of places: Kian sits opposite Tariq.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "opposite": {
+              "description": "The two names, in either order.",
+              "type": "array",
+              "prefixItems": [
+                {
+                  "description": "A name.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                {
+                  "description": "The other name.",
+                  "$ref": "#/$defs/thing-id"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "id",
+            "opposite"
+          ]
+        },
+        {
+          "description": "The two names sit anywhere but half the ring apart, round a ring of an even count of places.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "not-opposite": {
+              "description": "The two names, in either order.",
+              "type": "array",
+              "prefixItems": [
+                {
+                  "description": "A name.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                {
+                  "description": "The other name.",
+                  "$ref": "#/$defs/thing-id"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "id",
+            "not-opposite"
           ]
         }
       ]
@@ -2193,7 +3060,7 @@
               "type": "object",
               "properties": {
                 "queue": {
-                  "description": "The names hidden in the row of options, each once, as many as the line's \"?\", in the order they stand on them, front first.",
+                  "description": "The names hidden in the row of options, each once, as many as the line's \"?\" — round a ring its \"?\" and its empty places —, in the order they stand on them, front first.",
                   "type": "array",
                   "items": {
                     "description": "A name hidden in the row of options, by its thing's ID.",
@@ -2276,6 +3143,20 @@
           "required": [
             "at",
             "way"
+          ],
+          "unevaluatedProperties": false
+        },
+        "cross_out": {
+          "description": "Cross out a place, or take its cross back.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "description": "The place, by its number.",
+              "$ref": "#/$defs/place"
+            }
+          },
+          "required": [
+            "at"
           ],
           "unevaluatedProperties": false
         }
@@ -2462,6 +3343,16 @@
               "still"
             ]
           }
+        },
+        "out": {
+          "description": "The places crossed out, by their numbers, in ascending order.",
+          "type": "array",
+          "items": {
+            "description": "A place, by its number.",
+            "$ref": "#/$defs/place"
+          },
+          "maxItems": 12,
+          "uniqueItems": true
         }
       },
       "required": [

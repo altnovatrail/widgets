@@ -1,0 +1,67 @@
+{
+  "description": "An unseen ring with a thing on a place it does not show and a line to one, where the learner would see neither.",
+  "scene": {
+    "line": {
+      "places": 30,
+      "first": 1,
+      "closed": true,
+      "unseen": {
+        "show": [1, 22]
+      },
+      "chords": [[7, 22]],
+      "things": {
+        "boat": {
+          "picture": "boat"
+        }
+      },
+      "holds": [
+        null,
+        null,
+        null,
+        "boat",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/holds",
+        "message": "a thing or a \"?\" of an unseen ring on a place it shows alone"
+      },
+      {
+        "path": "/line/chords/0",
+        "message": "two places the unseen ring shows"
+      }
+    ]
+  }
+}

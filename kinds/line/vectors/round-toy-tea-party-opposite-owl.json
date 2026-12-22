@@ -1,0 +1,88 @@
+{
+  "description": "The task round-toy-tea-party-opposite-owl: eight toys round a table, the owl third. The goal asks the toy opposite the owl, four places on: the lion, whose part of the row of options is the key. The dog, next to the owl, does not meet it.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "closed": true,
+      "numbers": "none",
+      "things": {
+        "cat": {
+          "picture": "cat"
+        },
+        "dog": {
+          "picture": "dog"
+        },
+        "owl": {
+          "picture": "owl"
+        },
+        "pig": {
+          "picture": "pig"
+        },
+        "koala": {
+          "picture": "koala"
+        },
+        "monkey": {
+          "picture": "monkey"
+        },
+        "lion": {
+          "picture": "lion"
+        },
+        "giraffe": {
+          "picture": "giraffe"
+        }
+      },
+      "holds": ["cat", "dog", "owl", "pig", "koala", "monkey", "lion", "giraffe"],
+      "box": ["pig", "dog", "lion", "monkey", "giraffe"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "opposite": {
+        "of": 3,
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "dog"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "dog"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "lion"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "lion"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-lion"],
+    "asks": "parts",
+    "witness": {
+      "half": 4,
+      "across": [3, 7]
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "description": "The task round-lake-boats-opposite-22: thirty boats round a lake, of which the picture shows boats 1 and 22, each where it stands, the shore between them dotted. The goal asks the boat opposite boat 22: 22 + 15 passes 30, so the key is 7, and 37, the ring read as a line, does not meet it.",
+  "scene": {
+    "line": {
+      "places": 30,
+      "first": 1,
+      "closed": true,
+      "unseen": {
+        "show": [1, 22]
+      },
+      "things": {
+        "boat": {
+          "picture": "boat"
+        },
+        "c37": {
+          "card": 37
+        },
+        "c6": {
+          "card": 6
+        },
+        "c23": {
+          "card": 23
+        },
+        "c15": {
+          "card": 15
+        },
+        "c7": {
+          "card": 7
+        }
+      },
+      "holds": [
+        "boat",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "boat",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "box": ["c37", "c6", "c23", "c15", "c7"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "opposite": {
+        "of": 22
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c37"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c37"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c7"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c7"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "half": 15,
+      "across": [22, 7]
+    }
+  }
+}

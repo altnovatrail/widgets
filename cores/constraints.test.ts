@@ -291,6 +291,59 @@ describe("solve", () => {
     ]);
   });
 
+  test("stands a value so many places on round a ring, past its last place the first", () => {
+    const all = (by: readonly number[], places = 4): readonly Solution[] =>
+      found(
+        solve(
+          {
+            domains: [
+              [1, 2, 3, 4],
+              [1, 2, 3, 4],
+            ],
+            constraints: [{ kind: "around", a: 0, b: 1, places, by }],
+          },
+          LIMIT,
+          true,
+        ),
+      ).solutions;
+    expect(all([1])).toEqual([
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 1],
+    ]);
+    // Half the ring on is half the ring back, so the two read either way round.
+    expect(all([2])).toEqual([
+      [1, 3],
+      [2, 4],
+      [3, 1],
+      [4, 2],
+    ]);
+    expect(all([1, 3])).toHaveLength(8);
+    expect(all([])).toEqual([]);
+    expect(() => all([1], 0)).toThrow("a ring's places are a whole number from 1");
+    expect(() => all([4])).toThrow("the counts of around are places of its ring");
+    expect(() => all([-1])).toThrow("the counts of around are places of its ring");
+  });
+
+  test("takes values off a ring's neighbours from either of the two, as a child does", () => {
+    const derived = derive(
+      {
+        domains: [[2], [1, 2, 3, 4], [1, 3]],
+        constraints: [
+          { kind: "around", a: 0, b: 1, places: 4, by: [2] },
+          { kind: "around", a: 2, b: 1, places: 4, by: [3] },
+        ],
+      },
+      LIMIT,
+    );
+    if ("undecided" in derived) throw new Error("the problem passed the limit");
+    expect(derived.steps.map(({ variable, lost }) => [variable, lost])).toEqual([
+      [1, [1, 2, 3]],
+      [2, [3]],
+    ]);
+  });
+
   test("keeps a value in or out of a set", () => {
     const all = (constraint: Constraint): readonly Solution[] =>
       found(solve({ domains: [[1, 2, 3, 4]], constraints: [constraint] }, LIMIT, true)).solutions;

@@ -381,6 +381,25 @@
       "class": "solve"
     },
     {
+      "name": "cross_out",
+      "description": "Cross out a place of the ring, as the learner would by a tap: a child counted out of a circle, who leaves it; on a place crossed out already it takes the cross back. Only where the scene lets places be crossed out; refused where the ring has no such place. The learner can undo it.",
+      "inputSchema": {
+        "description": "The place to cross out.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The place, by its number, as the line numbers its places from its first number on.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_best_path",
       "description": "Show on the line the solver's best path from the state now to the goal — on a maximum or a minimum, to its best —: the places each move acts on, numbered in turn, a jump's on the place it lands on, and the jump's button. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
@@ -450,7 +469,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene. Of a row's rule: the thing the rule puts on the \"?\", or on every place to fill for the row continued or a count, framed on its place, and the thing among the options that answers; a count's things numbered. Of a queue: the queue the clues decide, or the story makes, laid faded, the answer framed in the row of options; where the clues cannot tell, \"It cannot be told\" framed, one queue that fits laid faded and each place ringed where another differs. Of gears: each gear's way laid faded on it, where not marked so already; the gears that turn like the one asked ringed, numbered on a count, or the way of the panel that answers framed, none where the statement cannot tell it. A place or gear already right is framed alone. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, or where its goal asks neither a row's rule, a queue nor gears.",
+      "description": "Show the answer of the scene's question, read off the scene. Of a row's rule: the thing on the \"?\", or on every place to fill, its place framed, and the thing among the options that answers; a count's things numbered. Of a queue: the queue the clues decide, or the story makes, laid faded, the answer framed in the row of options; where the clues cannot tell, \"It cannot be told\" framed, one queue that fits laid faded, each place ringed where another differs. Of gears: each gear's way faded on it, the gears that turn like the one asked ringed, numbered on a count, or the way of the panel that answers framed. Of a ring: the place that answers ringed, a line to it from the opposite one, the places a jumper lands on or a count takes numbered in order, or the thing a turn puts on the \"?\" faded, and the option that answers framed. A place or gear already right is framed alone. It stays while the state is this one, until clear or your next reply. Refused with no goal, or one of another kind.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

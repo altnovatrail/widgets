@@ -30,7 +30,7 @@ export function orderGoal(scene: Scene): OrderOptions | "no-goal" | "no-rule" {
 }
 
 /** The things of the row of options that answer a told answer: the name, or the cards of the place's number. */
-function boxOf(line: Line, told: string | number): readonly string[] {
+export function boxOf(line: Line, told: string | number): readonly string[] {
   return line.box.filter((id) => {
     if (typeof told === "string") return id === told;
     const thing = line.things.get(id);
@@ -228,7 +228,16 @@ export function toldLaid(shown: Picture, l: Layout, told: Told): ToldLaid {
       : [];
     names.push({ ...laid, cross });
   }
-  const frames = told.box.flatMap((id) => {
+  const rings = told.rings.flatMap((place) => {
+    const spot = l.spots[indexOf(line, place)];
+    return spot === undefined ? [] : [{ at: spot.at, r: l.thing / 2 + BREAK_OUT }];
+  });
+  return { names, bare, frames: boxFrames(shown, l, told.box), rings };
+}
+
+/** The frames round things among the options, by their IDs, the option "It cannot be told" framed whole. */
+export function boxFrames(shown: Picture, l: Layout, box: readonly string[]): readonly string[] {
+  return box.flatMap((id) => {
     const index = shown.box.indexOf(id);
     const cell = l.box?.cells[index];
     if (l.box === undefined || cell === undefined) return [];
@@ -249,9 +258,4 @@ export function toldLaid(shown: Picture, l: Layout, told: Told): ToldLaid {
     const half = l.box.size / 2 + ANSWER_OUT;
     return [roundedBox({ x: at.x - half, y: at.y - half, width: 2 * half, height: 2 * half }, 4)];
   });
-  const rings = told.rings.flatMap((place) => {
-    const spot = l.spots[indexOf(line, place)];
-    return spot === undefined ? [] : [{ at: spot.at, r: l.thing / 2 + BREAK_OUT }];
-  });
-  return { names, bare, frames, rings };
 }

@@ -1,20 +1,21 @@
 // A supposition, the move of a fork whose options are guesses rather than acts on the scene: one
-// operation, `suppose`, whose form the scene decides — `{part}`, which part a row repeats, on a line
-// that gives things on its places, or `{at}`, which of the row's places is the one asked, on a line
-// whose things repeat a part; `{queue}`, which names stand on the "?", on a line whose names
-// make a queue with names hidden; `{ways}`, which way each gear turns, on a line of gears; `{gaps}`,
-// how many rails join the posts, on a line that gives posts and no things on its places. It keeps
-// the supposition under "supposed" and changes nothing else, and the panel lays what it gives: the
-// part along the line from its first place, against each thing the scene gives, up to the first
-// that differs; the part the row itself repeats, faded on each place to fill before the place
-// supposed, and that place ringed; the names on the "?" and the first clue they break; each gear's
-// way and the first gear that breaks the rule, which ways.ts finds; or the rails from the first post
-// forward, the first gap left bare or laid twice, or the last post a rail goes past. A learner makes
-// no supposition by a tap: the lesson's fork plays it by its option, and the tutor by its handle.
+// operation, `suppose`, whose form the scene decides — `{part}`, which part a row repeats, on a
+// line that gives things on its places, or `{at}`, which of the row's places is the one asked, on a
+// line whose things repeat a part; `{queue}`, which names stand on the "?", on a line whose names
+// make a queue with names hidden; `{ways}`, which way each gear turns, on a line of gears;
+// `{gaps}`, how many rails join the posts, on a line that gives posts and no things on its places.
+// It keeps the supposition under "supposed" and changes nothing else, and the panel lays what it
+// gives: the part along the line from its first place, against each thing the scene gives, up to
+// the first that differs; the part the row itself repeats, faded on each place to fill before the
+// place supposed, and that place ringed; the names on the "?" and the first clue they break; each
+// gear's way and the first gear that breaks the rule, which ways.ts finds; or the rails from the
+// first post forward, the first gap left bare or laid twice, or the last post a rail goes past. A
+// learner makes no supposition by a tap: the lesson's fork plays it by its option, and the tutor by
+// its handle.
 import { isObject } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { givenAt, thingAt } from "./box.js";
-import { clueHeld, namesOf, queueFault } from "./clues.js";
+import { clueHeld, hidingPlaces, namesOf, queueFault } from "./clues.js";
 import { ways } from "./gears.js";
 import { type Line, maxPlaces, moveAt, placesOf, type State } from "./line.js";
 import { omitted } from "./lines.js";
@@ -274,7 +275,7 @@ function lcm(a: number, b: number): number {
 
 /** What a supposed queue gives: the names on the "?" and the first clue they break. */
 export interface QueueSupposition {
-  /** Each "?" of the line, front first, with the name supposed on it. */
+  /** Each place that hides a name, front first, with the name supposed on it. */
   readonly laid: readonly { readonly place: number; readonly name: string }[];
   /**
    * The first clue, in the statement's order, that the queue breaks, by its ID, with the places it
@@ -285,17 +286,20 @@ export interface QueueSupposition {
 }
 
 /**
- * The names of a supposed queue laid on the "?", front first, with the names the line gives on
- * their places, held against the clues in the statement's order up to the first the queue breaks.
- * The queue is one the kind took, as many names hidden as "?".
+ * The names of a supposed queue laid on the places that hide them, front first, with the names
+ * given on their places, held against the clues in the statement's order up to the first the queue
+ * breaks. The queue is one the kind took, as many names hidden as places that hide them.
  */
 export function queueSupposition(line: Line, queue: readonly string[]): QueueSupposition {
-  const asked = (line.holds ?? []).flatMap((item, i) => (item === ASKED ? [line.first + i] : []));
-  const laid = asked.map((place, i) => ({ place, name: queue[i] as string }));
+  const laid = hidingPlaces(line).map((place, i) => ({ place, name: queue[i] as string }));
   const at = new Map<string, number>(namesOf(line).given);
   for (const { place, name } of laid) at.set(name, place);
   for (const clue of line.clues) {
-    const [kept, places] = clueHeld(clue, (name) => at.get(name) as number);
+    const [kept, places] = clueHeld(
+      clue,
+      (name) => at.get(name) as number,
+      line.closed ? line.places : undefined,
+    );
     if (!kept) return { laid, breaks: { clue: clue.id, places } };
   }
   return { laid, breaks: null };
@@ -339,7 +343,7 @@ export const suppose: Operation<Form> = {
           type: "object",
           properties: {
             queue: queueSchema(
-              'The names hidden in the row of options, each once, as many as the line\'s "?", in the order they stand on them, front first.',
+              'The names hidden in the row of options, each once, as many as the line\'s "?" — round a ring its "?" and its empty places —, in the order they stand on them, front first.',
             ),
           },
           required: ["queue"],
@@ -429,7 +433,7 @@ export const suppose: Operation<Form> = {
   scene: [
     {
       description:
-        'A supposition only where the line gives a thing on a place to hold a part against, a "?" for a name of a queue, gears, or posts for rails.',
+        'A supposition only where the line gives a thing on a place to hold a part against, a "?" for a name of a queue, a ring of names by clues, gears, or posts for rails.',
       not: {
         properties: {
           operations: allows("suppose"),
@@ -451,6 +455,14 @@ export const suppose: Operation<Form> = {
                     },
                   },
                   required: ["holds"],
+                },
+                {
+                  description: "A ring whose clues place names on its empty places.",
+                  properties: {
+                    closed: { description: "A ring.", const: true },
+                    clues: { description: "Clues given." },
+                  },
+                  required: ["closed", "clues"],
                 },
                 {
                   description: "A line of gears.",

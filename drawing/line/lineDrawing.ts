@@ -16,6 +16,7 @@ import type { Way } from "../../kinds/line/gears.js";
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
+import type { RoundOptions } from "../../kinds/line/round.js";
 import { UNTOLD } from "../../kinds/line/things.js";
 import type { GearsOptions } from "../../kinds/line/turn.js";
 import type { Size } from "../../shell/messages.js";
@@ -44,6 +45,7 @@ import {
   beside,
   type Fit,
   type View as Framed,
+  firstItem,
   firstPlaces,
   fitOf,
   framing,
@@ -88,6 +90,7 @@ import {
   stillPosts,
 } from "./picture.js";
 import { postsLaid } from "./posts.js";
+import { ORDER, roundAnswer, roundGoal, roundLaid, roundSaid } from "./round.js";
 import { answerOf, type Copy, copiesOf, ruleGoal, ruleLaid } from "./rule.js";
 import { attributes, type Drawn } from "./shapes.js";
 import {
@@ -103,7 +106,7 @@ import {
 import { type Faded, placedLaid, supposedLaid, triedLaid, waysBreak } from "./suppose.js";
 import { type Language, language, refusal, stepLine, text } from "./text.js";
 import { heldFigures, placed, thingFigures } from "./thing.js";
-import { toldLaid } from "./told.js";
+import { boxFrames, boxOf, toldLaid } from "./told.js";
 import { nameSize } from "./words.js";
 
 /** A box drawn a distance in from each side. */
@@ -148,6 +151,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #told?: { readonly told: Told; readonly version: number };
   /** The answer of the goal of gears the tutor showed, at the version it showed it for. */
   #chain?: { readonly goal: GearsOptions; readonly version: number };
+  /** The answer of the goal of a ring the tutor showed, at the version it showed it for. */
+  #round?: { readonly goal: RoundOptions; readonly version: number };
   readonly #layer = layerKeeper<State>();
   #framed?: Framed;
   /** The parts the camera frames, so a new width frames them again on its layout. */
@@ -229,6 +234,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#hidden = hiddenOf(view);
     this.#shown = picture(view.scene, view.state, this.#hidden);
     this.#layout = this.#layoutAt(this.#width());
+    this.#focus = firstItem(this.#layout);
+    this.#back = this.#focus;
     this.settings(settings);
     this.#asked = this.size().height ?? -1;
     new ResizeObserver(() => {
@@ -259,6 +266,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     if (this.#answer?.version !== view.version) this.#answer = undefined;
     if (this.#told?.version !== view.version) this.#told = undefined;
     if (this.#chain?.version !== view.version) this.#chain = undefined;
+    if (this.#round?.version !== view.version) this.#round = undefined;
     if (scene) this.#copies = [];
     this.#view = view;
     this.#shown = picture(view.scene, view.state, hidden);
@@ -267,15 +275,15 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     // A place chosen for a fill is let go by every new state: the fill made, undone or reset.
     this.#picked = undefined;
     if (scene) {
-      this.#focus = 0;
-      this.#back = 0;
       this.#framed = undefined;
       this.#cameraParts = [];
       this.#layout = this.#layoutAt(this.#width());
+      this.#focus = firstItem(this.#layout);
+      this.#back = this.#focus;
     } else if (hides) {
-      this.#focus = 0;
-      this.#back = 0;
       this.#layout = this.#layoutAt(this.#width());
+      this.#focus = firstItem(this.#layout);
+      this.#back = this.#focus;
       this.#framed = this.#frameOf(this.#cameraParts);
       this.#owed = true;
     }
@@ -392,6 +400,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#answer = undefined;
     this.#told = undefined;
     this.#chain = undefined;
+    this.#round = undefined;
     if (this.#framed !== undefined) this.#owed = true;
     this.#framed = undefined;
     this.#cameraParts = [];
@@ -420,6 +429,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
 
   chain(goal: GearsOptions, version: number): void {
     this.#chain = { goal, version };
+    this.#lay();
+  }
+
+  round(goal: RoundOptions, version: number): void {
+    this.#round = { goal, version };
     this.#lay();
   }
 
@@ -561,7 +575,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
           l.lines?.rows,
         )
       : undefined;
-    const to = step === undefined ? undefined : pastOmitted(l, this.#focus, step);
+    const to = step === undefined ? undefined : pastOmitted(l, this.#focus, step, event.key);
     if (to !== undefined) {
       event.preventDefault();
       this.#cursor?.keyed();
@@ -668,8 +682,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       [
         ...(shown.gears === null
           ? [
-              said.line(line.places, line.first, line.first + line.places - 1, l.shape),
+              ...(line.unseen === null
+                ? [said.line(line.places, line.first, line.first + line.places - 1, l.shape)]
+                : []),
               ...(shown.goesOn ? [said.goesOn] : []),
+              ...roundSaid(shown, roundGoal(this.#view?.scene as Scene), this.#lang),
               said.keys,
             ]
           : [said.gears(line.places, l.shape === "upright", shown.gears.gears.apart.length > 0)]),
@@ -773,7 +790,31 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         }),
       );
     }
-    out.push(this.#el("path", l.under > 0 ? "track hair" : "track", { d: track(l) }));
+    const way = l.under > 0 ? "track hair" : l.unseen === undefined ? "track" : "track unseen";
+    out.push(this.#el("path", way, { d: track(l) }));
+    const goal = roundGoal(view.scene);
+    const round = roundLaid(shown, l, typeof goal === "string" ? undefined : goal);
+    for (const [from, to] of round.chords) out.push(this.#line("chord", from, to));
+    if (round.way !== undefined) {
+      out.push(this.#el("path", "round-way", { d: round.way.path }));
+      out.push(this.#el("path", "round-way-head", { d: round.way.head }));
+    }
+    if (round.start !== undefined) {
+      out.push(this.#circle("round-start", round.start.at, round.start.r));
+    }
+    if (round.after !== undefined) {
+      const { centre, arrow, things } = round.after;
+      out.push(this.#circle("track", centre, l.radius));
+      out.push(this.#el("path", "round-turn", { d: arrow.path }));
+      out.push(this.#el("path", "round-turn-head", { d: arrow.head }));
+      for (const { at, held, name, number } of things) {
+        const g = this.#el("g", "thing", { transform: placed(at, l.thing) });
+        g.append(...heldFigures(held, line.things).map((drawn) => this.#figure(drawn)));
+        out.push(g);
+        if (name !== undefined) out.push(this.#name("thing-name", name.at, name.text, name.room));
+        if (number !== undefined) out.push(this.#text("label", number.at, number.text));
+      }
+    }
     const posts = postsLaid(shown, l);
     for (const d of posts.rails) out.push(this.#el("path", "gap", { d }));
     for (const d of posts.supposed) out.push(this.#el("path", "gap supposed", { d }));
@@ -831,6 +872,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         out.push(label);
       }
     });
+    for (const [from, to] of round.crosses) out.push(this.#line("cross-out", from, to));
     out.push(...this.#letters(shown, l));
     out.push(...this.#supposed(shown, l));
     for (const place of shown.cuts) {
@@ -882,6 +924,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     }
     for (const number of rule.numbers) out.push(this.#text("counted", number.at, number.text));
     out.push(...this.#toldOn(shown, l));
+    out.push(...this.#rounded(shown, l));
     out.push(...this.#rings(laid));
     for (const counted of counts(shown, l, this.#counting)) {
       out.push(this.#text(`count ${counted.what}`, counted.at, counted.text));
@@ -1030,6 +1073,29 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     }
     for (const d of laid.frames) out.push(this.#el("path", "answer right", { d }));
     for (const ring of laid.rings) out.push(this.#circle("told-ring", ring.at, ring.r));
+    return out;
+  }
+
+  // The answer of a ring's goal: the line to the opposite place, the place that answers ringed, the
+  // order of those landed on or taken on discs at their corners, the thing a turn puts on the "?",
+  // and the thing among the options that answers framed.
+  #rounded(shown: Picture, l: Layout): SVGElement[] {
+    if (this.#round === undefined) return [];
+    const { goal } = this.#round;
+    const { answer } = goal;
+    const laid = roundAnswer(shown, l, goal);
+    const out: SVGElement[] = [];
+    if (laid.chord !== undefined) out.push(this.#line("answer", ...laid.chord));
+    if (laid.thing !== undefined) out.push(...this.#faded(laid.thing));
+    for (const ring of laid.rings) out.push(this.#circle("answer", ring.at, ring.r));
+    for (const number of laid.numbers) {
+      out.push(this.#circle("order-disc", number.at, ORDER));
+      out.push(this.#text("counted", number.at, number.text));
+    }
+    const told = "thing" in answer ? answer.thing : "count" in answer ? answer.count : answer.place;
+    for (const d of boxFrames(shown, l, boxOf(shown.line, told))) {
+      out.push(this.#el("path", "answer right", { d }));
+    }
     return out;
   }
 

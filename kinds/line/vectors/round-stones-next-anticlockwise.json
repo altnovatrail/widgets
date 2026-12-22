@@ -1,0 +1,70 @@
+{
+  "description": "Nine numbered stones in a ring, and the goal asks which is next to stone 1 anticlockwise: the last, 9, the ring having no end there. The card 2, clockwise, does not meet it.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "c2": {
+          "card": 2
+        },
+        "c8": {
+          "card": 8
+        },
+        "c9": {
+          "card": 9
+        }
+      },
+      "box": ["c2", "c8", "c9"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "next_to": {
+        "of": 1,
+        "way": "anticlockwise"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c2"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c9"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c9"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "next": [1, 9]
+    }
+  }
+}

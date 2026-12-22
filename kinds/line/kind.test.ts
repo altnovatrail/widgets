@@ -69,6 +69,9 @@ describe("the line", () => {
       post: null,
       rails: true,
       numbers: null,
+      unseen: null,
+      chords: [],
+      after: null,
     });
     expect(readLine({ places: 3, posts: [2, 0] }, "/line", errors)?.posts).toEqual([0, 2]);
     expect(readLine({ places: 8, closed: true, sides: [2, 2, 2, 2] }, "/line", errors)).toEqual({
@@ -95,6 +98,9 @@ describe("the line", () => {
       post: null,
       rails: true,
       numbers: null,
+      unseen: null,
+      chords: [],
+      after: null,
     });
     expect(errors).toEqual([]);
   });

@@ -4,8 +4,11 @@
 // in front of Eva. The line's front is its first place, so in front is a smaller number. What the
 // clues read is the line's alone: queue.ts makes them a problem of the core of constraints, which
 // a module of show handles, reading the line, must not reach, and the goal of a queue finds that
-// some queue fits them. The kind logic reads the clues of its row of places into the same clues,
-// with the two of neighbours more, so that one code makes them constraints and holds them.
+// some queue fits them. Round a ring the names sit on its places, none of them first: a name hidden
+// sits on any place the scene leaves to fill, the "?" the one it asks about, and the clues tell who
+// sits next to whom and who opposite. The kind logic reads the clues of its row of places into the
+// same clues, so that one code makes them constraints and holds them.
+import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import type { Schema } from "./operation.js";
@@ -29,15 +32,28 @@ export const ONE_EACH = "one-each";
  * Abi is first, Kim is not first —; `before`, the first name stands nearer the front than the
  * second, anywhere — Ike stands behind Fay, Zak is older than Ren where the oldest stands first —;
  * `just-before`, the first stands on the place just in front of the second — Leo stands just in
- * front of Eva.
+ * front of Eva —, round a ring the second the next clockwise; `next-to` and `not-next-to`, the
+ * name on a place next to the other's, and on none; `opposite` and `not-opposite`, half the ring
+ * from the other's place, and not.
  */
-export const forms = ["at", "not", "before", "just-before"] as const;
+export const forms = [
+  ...["at", "not", "before", "just-before"],
+  ...["next-to", "not-next-to", "opposite", "not-opposite"],
+] as readonly Form[];
+
+/** The form of a clue, by the member a scene names it by. */
+export type Form = Clue["form"];
+
+/** The forms of two names of which neither stands in front, the clue read either way round. */
+const mutual: readonly Form[] = ["next-to", "not-next-to", "opposite", "not-opposite"];
+
+/** The forms of names half a ring apart, or not, which a ring of an even count of places alone has. */
+const halfway: readonly Form[] = ["opposite", "not-opposite"];
 
 /**
  * A clue of the statement, by its ID, which the bar and a hint name it by. Its places are the name's
  * values to the core of constraints: a line's places by their numbers, logic's members of what by
- * their index. The two of neighbours, `next-to` and `not-next-to`, the name on a place next to the
- * other's and on none, are logic's: a line reads neither yet.
+ * their index.
  */
 export type Clue =
   | {
@@ -54,16 +70,21 @@ export type Clue =
     }
   | {
       readonly id: string;
-      readonly form: "next-to" | "not-next-to";
+      readonly form: "next-to" | "not-next-to" | "opposite" | "not-opposite";
       readonly name: string;
       readonly other: string;
     };
 
 /**
  * Whether a clue holds of names on places, each name's place given by `at`, and the places it
- * names, ascending: the name's for a clue of places, both names' for a pair.
+ * names, ascending: the name's for a clue of places, both names' for a pair. `ring` is the count of
+ * places of a ring, whose last is next to its first; left out, the places are a row's.
  */
-export function clueHeld(clue: Clue, at: (name: string) => number): [boolean, number[]] {
+export function clueHeld(
+  clue: Clue,
+  at: (name: string) => number,
+  ring?: number,
+): [boolean, number[]] {
   let a: number;
   let b: number;
   switch (clue.form) {
@@ -79,11 +100,16 @@ export function clueHeld(clue: Clue, at: (name: string) => number): [boolean, nu
     default:
       [a, b] = [at(clue.name), at(clue.other)];
   }
+  // How many places on the second stands from the first, round a ring the way its numbers grow.
+  const on = ring === undefined ? b - a : divideWithRemainder(b - a, ring).remainder;
+  const near = Math.abs(on) === 1 || (ring !== undefined && on === ring - 1);
   const kept = {
     before: a < b,
-    "just-before": a + 1 === b,
-    "next-to": Math.abs(a - b) === 1,
-    "not-next-to": Math.abs(a - b) !== 1,
+    "just-before": on === 1,
+    "next-to": near,
+    "not-next-to": !near,
+    opposite: ring !== undefined && 2 * on === ring,
+    "not-opposite": ring === undefined || 2 * on !== ring,
   }[clue.form];
   return [kept, [a, b].sort((x, y) => x - y)];
 }
@@ -124,6 +150,8 @@ export interface Frame {
   readonly places: number;
   readonly first: number;
   readonly closed: boolean;
+  /** A ring's sides, where it has corners; none where left out or null. */
+  readonly sides?: readonly number[] | null;
   readonly things: ReadonlyMap<string, Thing>;
   readonly holds: readonly Held[] | null;
   readonly box: readonly string[];
@@ -160,21 +188,36 @@ export function namesOf(frame: Frame): { given: [string, number][]; hidden: stri
 }
 
 /**
- * Why a line's names make no queue, or undefined where they make one: names round a ring, a name on
- * two places, no name hidden in the box, or not one hidden name in the box for each "?" — a named
- * thing of the box that no place holds stands on a "?".
+ * The places the names hidden stand on, by their numbers: the "?" of an open line, whose empty
+ * places are no one's; round a ring every place the scene leaves to fill, the "?" among them.
+ */
+export function hidingPlaces(
+  frame: Pick<Frame, "places" | "first" | "closed" | "holds">,
+): number[] {
+  const { first, closed, holds } = frame;
+  return Array.from(holds ?? { length: closed ? frame.places : 0 }, (held, i) =>
+    held === ASKED || (closed && held == null) ? [first + i] : [],
+  ).flat();
+}
+
+/**
+ * Why a line's names make no queue, or undefined where they make one: a ring with corners, a name on two places, no name
+ * hidden in the box, or not one hidden name in the box for each place that hides one — a named
+ * thing of the box that no place holds stands on such a place.
  */
 export function queueFault(frame: Frame): string | undefined {
-  if (frame.closed) {
-    return "names on an open line, never a ring";
-  }
+  // The drawing writes a name under its picture on a row and a round ring alone.
+  if (frame.sides != null) return "names on an open line or a round ring, one with no sides";
   const { given, hidden } = namesOf(frame);
   if (new Set(given.map(([id]) => id)).size < given.length) {
     return "a name on one place of the line at most";
   }
-  const asked = (frame.holds ?? []).filter((held) => held === ASKED).length;
+  const asked = hidingPlaces(frame).length;
   if (hidden.length === 0) {
     return 'a name hidden in the row of options, which a "?" of the line stands for';
+  }
+  if (hidden.length !== asked && frame.closed) {
+    return `one "?" or empty place of the ring for each name among the options that no place holds: ${asked} for ${hidden.length}`;
   }
   if (hidden.length !== asked) {
     return `one "?" on the line for each name among the options that no place holds: ${asked} for ${hidden.length}`;
@@ -190,10 +233,6 @@ export function readClues(
   errors: SceneError[],
 ): Clue[] | undefined {
   const before = errors.length;
-  if (frame.closed) {
-    errors.push({ path, message: "names on an open line, never a ring" });
-    return undefined;
-  }
   const { given, hidden } = namesOf(frame);
   const names = new Set([...given.map(([id]) => id), ...hidden]);
   const nameAt = (item: unknown, at: string): string | undefined => {
@@ -216,7 +255,7 @@ export function readClues(
       errors.push({ path: at, message: `a clue of one form: ${forms.join(", ")}` });
       return;
     }
-    const f = form[0] as (typeof forms)[number];
+    const f = form[0] as Form;
     const o = object(item, at, errors, f === "at" || f === "not" ? ["id", "name", f] : ["id", f]);
     if (o === undefined) return;
     const id = readClueId(o.id, pointer(at, "id"), errors, ids);
@@ -237,6 +276,17 @@ export function readClues(
       }
       return;
     }
+    if (f === "before" && frame.closed) {
+      errors.push({
+        path: pointer(at, f),
+        message: "a clue of an open line: round a ring no name stands in front of another",
+      });
+    } else if (halfway.includes(f) && (!frame.closed || frame.places % 2 !== 0)) {
+      errors.push({
+        path: pointer(at, f),
+        message: "a clue of a ring of an even count of places, where each has one opposite",
+      });
+    }
     const p = pointer(at, f);
     const pair = array(o[f], p, errors, 2, 2);
     const front = pair === undefined ? undefined : nameAt(pair[0], pointer(p, 0));
@@ -244,7 +294,11 @@ export function readClues(
     if (front !== undefined && front === back) {
       errors.push({ path: p, message: "two names, not one twice" });
     } else if (id !== undefined && front !== undefined && back !== undefined) {
-      clues.push({ id, form: f, front, back });
+      clues.push(
+        mutual.includes(f)
+          ? { id, form: f as "next-to", name: front, other: back }
+          : { id, form: f as "before", front, back },
+      );
     }
   });
   const fault = errors.length > before ? undefined : queueFault(frame);
@@ -269,10 +323,14 @@ export function cluesSchema(maxPlaces: number): {
     maxItems: maxPlaces,
     uniqueItems: true,
   });
-  const pair = (description: string): Schema => ({
+  const pair = (
+    description: string,
+    one = "The name in front.",
+    other = "The name behind.",
+  ): Schema => ({
     description,
     type: "array",
-    prefixItems: [name("The name in front."), name("The name behind.")],
+    prefixItems: [name(one), name(other)],
     minItems: 2,
     maxItems: 2,
   });
@@ -282,11 +340,15 @@ export function cluesSchema(maxPlaces: number): {
     properties: { id, ...properties },
     required: ["id", ...Object.keys(properties)],
   });
+  const either = (member: Form, description: string) =>
+    form(description, {
+      [member]: pair("The two names, in either order.", "A name.", "The other name."),
+    });
   return {
     defs: {
       clue: {
         description:
-          "A clue of the statement that places names of the queue, each name a thing with a name given on a place or hidden in the row of options; the front of the queue is the line's first place.",
+          "A clue of the statement that places names of the queue, each name a thing with a name given on a place or hidden in the row of options; the front of the queue is the line's first place, and a ring has none, its places going on clockwise.",
         oneOf: [
           form("The name stands on one of the places: Abi is first.", {
             name: name("The name."),
@@ -301,14 +363,27 @@ export function cluesSchema(maxPlaces: number): {
             { before: pair("The two names, the one in front first.") },
           ),
           form(
-            "The first name stands on the place just in front of the second: Leo stands just in front of Eva.",
+            "The first name stands on the place just in front of the second: Leo stands just in front of Eva; round a ring the second sits next to the first, clockwise.",
             { "just-before": pair("The two names, the one in front first.") },
+          ),
+          either(
+            "next-to",
+            "The two names stand on places next to each other: Hoa sits next to Lupe.",
+          ),
+          either("not-next-to", "The two names stand on no places next to each other."),
+          either(
+            "opposite",
+            "The two names sit half the ring apart, round a ring of an even count of places: Kian sits opposite Tariq.",
+          ),
+          either(
+            "not-opposite",
+            "The two names sit anywhere but half the ring apart, round a ring of an even count of places.",
           ),
         ],
       },
     },
     member: {
-      description: `The clues of the statement that place the names of a queue, in its order, on an open line: each name given on a place or hidden in the row of options, as many hidden as the line has "?", each standing on a "?". A queue no clue fits, or one the core of constraints does not decide within its limit of work, is refused; so are a name on two places and a clue that names no name of the queue.`,
+      description: `The clues of the statement that place the names of a queue, in its order: each name given on a place or hidden in the row of options, as many hidden as the line has "?", each standing on a "?"; round a ring as many hidden as it has places to fill, the "?" and the empty places alike, each name sitting on one. No name of a ring stands before another, and an opposite place is a ring's alone, one of an even count of places. A queue no clue fits, or one the core of constraints does not decide within its limit of work, is refused; so are a name on two places and a clue that names no name of the queue.`,
       type: "array",
       items: { description: "A clue.", $ref: "#/$defs/clue", unevaluatedProperties: false },
       minItems: 1,

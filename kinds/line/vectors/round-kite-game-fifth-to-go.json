@@ -1,0 +1,132 @@
+{
+  "description": "The task round-kite-game-fifth-to-go: seven friends count one, two from Gaby, and each who says two leaves. Ike, Lola, Ben, Gaby and then Asha leave: Asha is the fifth. The five crossed meet the goal, four do not.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "asha": {
+          "picture": "girl",
+          "name": "Asha"
+        },
+        "ben": {
+          "picture": "boy",
+          "name": "Ben"
+        },
+        "dev": {
+          "picture": "boy",
+          "name": "Dev"
+        },
+        "gaby": {
+          "picture": "girl",
+          "name": "Gaby"
+        },
+        "ike": {
+          "picture": "boy",
+          "name": "Ike"
+        },
+        "jin": {
+          "picture": "boy",
+          "name": "Jin"
+        },
+        "lola": {
+          "picture": "girl",
+          "name": "Lola"
+        }
+      },
+      "holds": ["asha", "ben", "dev", "gaby", "ike", "jin", "lola"],
+      "box": ["dev", "lola", "gaby", "ben", "asha"]
+    },
+    "operations": {
+      "cross_out": {}
+    },
+    "goal": {
+      "counted_out": {
+        "from": 4,
+        "step": 2,
+        "nth": 5,
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "out": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross_out": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "out": [5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross_out": {
+            "at": 7
+          }
+        },
+        "state": {
+          "posts": [],
+          "out": [5, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross_out": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "out": [2, 5, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross_out": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "out": [2, 4, 5, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross_out": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "out": [1, 2, 4, 5, 7]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-asha"],
+    "asks": "parts",
+    "witness": {
+      "left": [5, 7, 2, 4, 1]
+    }
+  }
+}

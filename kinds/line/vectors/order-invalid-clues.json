@@ -66,7 +66,7 @@
     "errors": [
       {
         "path": "/line/clues/0",
-        "message": "a clue of one form: at, not, before, just-before"
+        "message": "a clue of one form: at, not, before, just-before, next-to, not-next-to, opposite, not-opposite"
       },
       {
         "path": "/line/clues/1/id",

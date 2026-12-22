@@ -117,7 +117,7 @@ export function countedFrom(line: Line, place: number, from: CountedOptions["fro
 }
 
 /** Whether the thing chosen among the options is a card of a number. */
-function chosenCard(line: Line, state: State, value: number): boolean {
+export function chosenCard(line: Line, state: State, value: number): boolean {
   const chosen = chosenOf(line, state);
   const card = chosen === null ? undefined : line.things.get(chosen);
   return card !== undefined && "card" in card && card.card === value;

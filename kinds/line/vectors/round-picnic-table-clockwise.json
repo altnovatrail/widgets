@@ -1,0 +1,95 @@
+{
+  "description": "The task round-picnic-table-clockwise: eight friends round a table, Tam last. The next after Tam clockwise is past the ring's last place, Ivo on the first. Lars, on Tam's other side, does not meet the goal.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "ivo": {
+          "picture": "boy",
+          "name": "Ivo"
+        },
+        "mei": {
+          "picture": "girl",
+          "name": "Mei"
+        },
+        "ugo": {
+          "picture": "boy",
+          "name": "Ugo"
+        },
+        "ada": {
+          "picture": "girl",
+          "name": "Ada"
+        },
+        "kit": {
+          "picture": "boy",
+          "name": "Kit"
+        },
+        "fen": {
+          "picture": "girl",
+          "name": "Fen"
+        },
+        "lars": {
+          "picture": "boy",
+          "name": "Lars"
+        },
+        "tam": {
+          "picture": "boy",
+          "name": "Tam"
+        }
+      },
+      "holds": ["ivo", "mei", "ugo", "ada", "kit", "fen", "lars", "tam"],
+      "box": ["lars", "ada", "mei", "fen", "ivo"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "next_to": {
+        "of": 8,
+        "way": "clockwise",
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "lars"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "lars"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ivo"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "ivo"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ivo"],
+    "asks": "parts",
+    "witness": {
+      "next": [8, 1]
+    }
+  }
+}

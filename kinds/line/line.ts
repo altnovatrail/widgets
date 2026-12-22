@@ -7,7 +7,8 @@
 // the places hold and the row of options are the line's too, read by things.ts, and so are the clues that
 // place names on them, read by clues.ts, the story that changes their queue, read by story.ts, and
 // the gears that stand on them, read by gears.ts; and how the line looks, which no rule reads, by
-// look.ts, a long row laid in lines, by lines.ts, and what each cut or gap takes, by each.ts.
+// look.ts, a long row laid in lines, by lines.ts, what a ring alone has, by ring.ts, and what each
+// cut or gap takes, by each.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
@@ -16,6 +17,7 @@ import { type Each, readEach } from "./each.js";
 import { type Gears, readGears } from "./gears.js";
 import { type Lines, readLines } from "./lines.js";
 import { type LineLook, lookMembers, readLineLook } from "./look.js";
+import { noRing, type Ring, readRing, ringMembers } from "./ring.js";
 import { type Change, readStory } from "./story.js";
 import { readThings, type Things } from "./things.js";
 
@@ -28,7 +30,7 @@ export const maxNumber = 10_000;
 /** The greatest spacing between two neighbouring places. */
 export const maxSpacing = 10_000;
 
-export interface Line extends Things, LineLook {
+export interface Line extends Things, LineLook, Ring {
   /** The count of places. */
   readonly places: number;
   /** The number of the first place; each next place has the next number. */
@@ -175,7 +177,17 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     ["places"],
     [
       ...["first", "spacing", "vertical", "closed", "sides", "posts", "things", "holds", "box"],
-      ...["room", "notebook", "clues", "story", "gears", "lines", "each", ...lookMembers],
+      ...[
+        "room",
+        "notebook",
+        "clues",
+        "story",
+        "gears",
+        "lines",
+        "each",
+        ...lookMembers,
+        ...ringMembers,
+      ],
     ],
   );
   if (o === undefined) {
@@ -221,7 +233,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
   if (things === undefined || look === undefined || each === undefined) {
     return undefined;
   }
-  const bare: Frame = { places, first, closed, ...things };
+  const bare: Frame = { places, first, closed, sides, ...things };
   const story =
     o.story === undefined ? [] : readStory(o.story, bare, pointer(path, "story"), errors);
   const frame: Frame = { ...bare, story: story ?? [] };
@@ -246,7 +258,9 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     each,
     ...things,
     ...look,
+    ...noRing,
   };
+  const ring = readRing(o, line, path, errors);
   const posts =
     o.posts === undefined ? [] : readPlaces(line, o.posts, pointer(path, "posts"), errors);
   const gears =
@@ -267,9 +281,10 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     story === undefined ||
     gears === undefined ||
     lines === undefined ||
+    ring === undefined ||
     errors.length > before
     ? undefined
-    : { ...line, posts, clues, story, gears, lines };
+    : { ...line, posts, clues, story, gears, lines, ...ring };
 }
 
 /**
