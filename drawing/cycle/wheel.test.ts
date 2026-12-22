@@ -35,6 +35,7 @@ import {
   pegAround,
   ringOf,
   STRIP_CELLS,
+  sheetSize,
   WHEEL,
   WHEEL_SIZES,
   type WheelLayout,
@@ -407,12 +408,80 @@ describe("a sheet with no date", () => {
     expect(within(l.sheets[0]?.box as Box, { x: 0, y: 0, width: PANEL, height: l.height })).toBe(
       true,
     );
-    expect(l.scale).toBeGreaterThan(0.5);
+    expect(l.scale).toBeGreaterThan(0.45);
+    // The days stay a finger's targets on the smaller wheel, clear of each other.
+    for (const [i, { box }] of l.days.entries()) {
+      expect(box.height).toBeCloseTo(TARGET);
+      expect(overlap(box, l.days[(i + 1) % 7]?.box as Box)).toBe(false);
+    }
     // "yesterday" by Wednesday, at the wheel's side: the wheel at 0.81 on a phone's panel.
     const dad = wheelLayout(namedWheel("calendar-dad-home-sixteen-days"), PANEL);
     expect(dad.sheets[0]?.tagSize).toBe(10);
     expect(dad.scale).toBeCloseTo(0.81, 2);
   });
+});
+
+describe("a sheet with a Russian tag", () => {
+  const RUSSIAN: Readonly<Record<string, string>> = {
+    today: "сегодня",
+    yesterday: "вчера",
+    tomorrow: "завтра",
+    October: "октябрь",
+  };
+  const inRussian = (file: string) => {
+    const json = jsonIn(folder, file) as { wheel: { sheets: { tag: string }[] } };
+    const sheets = json.wheel.sheets.map((s) => ({ ...s, tag: RUSSIAN[s.tag] }));
+    return wheelOf({ ...json, wheel: { ...json.wheel, sheets } });
+  };
+
+  test("takes the width its word needs, so that the lessons' wheels keep a phone's full size", () => {
+    for (const file of [
+      "cycle-wheel-key",
+      "cycle-wheel-fork",
+      "cycle-wheel-riddle",
+      "cycle-wheel-weeks-key",
+      "cycle-wheel-weeks-fork",
+      "cycle-wheel-weeks-riddle",
+      "calendar-kite-show-tomorrow-sheet",
+      "calendar-bike-ride-nine-days-before",
+      "calendar-dad-home-sixteen-days",
+    ]) {
+      const l = wheelLayout(inRussian(file), PANEL);
+      expect(l.scale, file).toBe(WHEEL_SIZES.phone.scale);
+      expect(l.sheets[0]?.tagSize, file).toBe(10);
+      expect(l.sheets[0]?.box.width, file).toBeLessThan(52);
+    }
+  });
+
+  test("keeps a letter wider than the plain ones at its own class", () => {
+    const wide = (tag: string) => sheetSize(tag, null, 1).width;
+    expect(wide("октябрь")).toBeCloseTo(7 * 0.65 * 10 + 6);
+    expect(wide("июнь")).toBe(wide("июль"));
+    expect(wide("экзамен") - wide("экзанен")).toBeCloseTo(10 * (0.95 - 0.65));
+  });
+
+  test("writes a month's name over its date at 6 or more on a phone's panel", () => {
+    const sheet = wheelLayout(inRussian("calendar-swim-badge-five-months"), PANEL).sheets[0];
+    expect(sheet?.tagSize).toBeGreaterThan(6);
+    expect((sheet?.tagSize ?? 0) * 7 * 0.65).toBeLessThan(sheet?.box.width ?? 0);
+  });
+});
+
+test("keeps the days and the months apart on a panel narrower than a phone's, each a finger high where they can be", {
+  timeout: 60_000,
+}, () => {
+  for (const { file, scene } of wheels) {
+    for (const width of [160, 228, 270]) {
+      const { days, scale } = wheelLayout(scene, width);
+      for (const [i, { box }] of days.entries()) {
+        const next = days[(i + 1) % days.length]?.box as Box;
+        expect(overlap(box, next), `${file} at ${width}: ${i}`).toBe(false);
+      }
+      const high = days[0]?.box.height ?? 0;
+      const least = scene.wheel.unit === "month" ? 0.8 : 0.46;
+      if (scale >= least) expect(high, `${file} at ${width}`).toBeGreaterThanOrEqual(TARGET);
+    }
+  }
 });
 
 describe("the sheet asked", () => {

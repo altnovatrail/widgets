@@ -101,7 +101,7 @@ describe("the fork", () => {
   test("takes its right option alone, and the second step stands on it", () => {
     const options: readonly (readonly [Move, boolean])[] = [
       [{ suppose: { clock: "T", by: -6, hour: "kept" } }, false],
-      [hop("T", -7), false],
+      [hop("T", -5), false],
       [hop("T", -6), true],
     ];
     for (const [move, right] of options) {

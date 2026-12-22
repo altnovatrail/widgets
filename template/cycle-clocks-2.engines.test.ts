@@ -22,10 +22,10 @@ const read = (name: keyof typeof given): Scene => sceneOf(cycle, given[name]);
 
 const choose = (clock: string): Move => ({ choose: clock });
 const hop = (clock: string, by: number): Move => ({ hop: { clock, by } });
-// The fork's options: six hops back with the hour kept, seven back, six back.
+// The fork's options: six hops back with the hour kept, five back, six back.
 const options: readonly Move[] = [
   { suppose: { clock: "T", by: -6, hour: "kept" } },
-  hop("T", -7),
+  hop("T", -5),
   hop("T", -6),
 ];
 const toChoose = ["x", "y", "z"];
@@ -100,7 +100,7 @@ describe.each(engines())("grade 2's lesson of clock times on cycle in %s", (engi
       expect(await words("text.off-text")).toBe("doesn’t fit");
       await view({ step: 5, option: 1 });
       expect(await drawn("circle.off-rim, text.off-text")).toBe(0);
-      expect(await drawn("text.hop")).toBe(7);
+      expect(await drawn("text.hop")).toBe(5);
       await view({ step: 5, option: 2 });
       expect(await drawn("text.hop")).toBe(6);
       // Its second step on T turned back: the state is the option's, the hint the short hand.

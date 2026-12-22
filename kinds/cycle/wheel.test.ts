@@ -651,6 +651,7 @@ describe("the tasks of the topic", () => {
   // The key of each task's answer slot in the module, as its option is written.
   const tasks: Readonly<Record<string, string>> = {
     "calendar-kite-show-tomorrow-sheet": "Thursday",
+    "calendar-bike-ride-nine-days-before": "Tuesday",
     "calendar-swim-badge-five-months": "March",
     "calendar-boat-seventeen-months": "September",
     "calendar-bulbs-flower-four-months": "June",

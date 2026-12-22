@@ -120,7 +120,7 @@ bundleInEngines("cycle", (on) => {
       expect(strip.get("count-25")?.label).toBe("Day 25 on, Tuesday");
       expect(strip.has("count-13")).toBe(false);
       await tapOn("week");
-      await expect.poll(said).toBe("31 days from the start is as far as the peg goes.");
+      await expect.poll(said).toBe("No further than 31 days from the start.");
       await tapOn("back");
       expect(await stateAt(9)).toEqual({ hops: 25 });
     },

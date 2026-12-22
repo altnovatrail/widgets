@@ -164,11 +164,9 @@ describe("a wheel that hops the peg and chooses a day, the key's scene with a ta
     );
     const month = reachIn(namedWheel("cycle-wheel-weeks-key"));
     expect(tapSaid(week, hopped, "too-far", "en", month)).toBe(
-      "31 days from the start is as far as the peg goes.",
+      "No further than 31 days from the start.",
     );
-    expect(tapSaid(week, hopped, "too-far", "ru", month)).toBe(
-      "Дальше 31 дня от начала прищепка не идёт.",
-    );
+    expect(tapSaid(week, hopped, "too-far", "ru", month)).toBe("Дальше 31 дня от начала нельзя.");
     const year = reachIn(namedWheel("calendar-boat-seventeen-months"));
     expect(year).toEqual({ months: 20 });
     expect(tapSaid(week, hopped, "too-far", "en", year)).toBe(

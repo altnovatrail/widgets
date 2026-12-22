@@ -595,7 +595,8 @@ describe("the tasks of the topic", () => {
     "calendar-letter-nine-days": "17",
     "calendar-chicks-hatch-four-days": "16",
     "calendar-kite-fair-date": "17",
-    // Of grade 2: how many times a day comes in the month.
+    // Of grade 2: under a hidden name, and how many times a day comes in the month.
+    "calendar-farm-visit-hidden-names": "Wednesday",
     "calendar-drum-lessons-fridays": "4",
     "calendar-duck-pond-wednesdays": "5",
   };

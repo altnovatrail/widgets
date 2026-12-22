@@ -29,7 +29,7 @@ import {
   weekDays,
 } from "../../kinds/cycle/wheel.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
-import { type Device, device, reckon } from "../cards/picture.js";
+import { advance, type Device, device, reckon } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { GAP_LEAST, turnedFrame } from "../line/layout.js";
 import { circle, type Drawn, rect, words } from "../line/shapes.js";
@@ -89,7 +89,7 @@ const placesOf = ({ wheel }: WheelScene) =>
     ? { ring: MONTHS.ring, pill: MONTHS.pill, first: MONTHS.hops.first, rings: MONTHS.hops.rings }
     : { ring: WHEEL.ring, pill: WHEEL.pill, first: WHEEL.hops.first, rings: WHEEL.hops.rings };
 
-/** The wheel on a phone, its pills 24 high: the least a finger's target is. */
+/** The wheel on a phone, its pills 24 high: the least a finger's target is, kept on a smaller wheel. */
 const WHEEL_PHONE = 0.86;
 
 /**
@@ -208,6 +208,22 @@ const boxAt = (at: Point, width: number, height: number): Box => ({
 const dayAngle = (place: number, count: number): number => (place * 2 * Math.PI) / count;
 const unitAt = (angle: number): Point => ({ x: Math.sin(angle), y: -Math.cos(angle) });
 
+/** The room left between two neighbours' pills where they are kept a finger high. */
+const PILL_GAP = 2;
+
+/**
+ * How high a place's pill is at a scale: its share of the brief's, and on a wheel laid small still
+ * a finger's target, as far as neighbours that stand one over the other keep apart.
+ */
+function pillHeight({ ring, pill }: ReturnType<typeof placesOf>, count: number, s: number): number {
+  const drops = Array.from({ length: count }, (_, place) => {
+    const [a, b] = [unitAt(dayAngle(place, count)), unitAt(dayAngle(place + 1, count))];
+    const beside = Math.abs(a.x - b.x) * ring >= pill.width;
+    return beside ? Number.POSITIVE_INFINITY : Math.abs(a.y - b.y) * ring * s;
+  });
+  return Math.max(pill.height * s, Math.min(TARGET, Math.min(...drops) - PILL_GAP));
+}
+
 /** Whether two boxes meet. */
 const meet = (a: Box, b: Box): boolean =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -219,6 +235,20 @@ const widest = (scene: WheelScene): string => String((folds(scene) ? maxHops : n
 export const keepsRoom = (scene: WheelScene): boolean => scene.hop !== null || scene.goal !== null;
 
 /**
+ * The Russian small letters none of which is wider than 0.65 of its size at the tag's weight, in
+ * the faces the engines draw it in. Reckoned as the widest of the alphabet, "сегодня" would take a
+ * sheet half as wide again as the word, and by a day's side a phone's wheel would pay for it.
+ */
+const PLAIN = { letters: "абвгдеёзийклнопрстухцчьэя", advance: 0.65 } as const;
+
+/** How wide a sheet's tag is reckoned, in its type's size. */
+const tagWide = (tag: string): number =>
+  Array.from(tag).reduce(
+    (sum, letter) => sum + (PLAIN.letters.includes(letter) ? PLAIN.advance : advance(letter)),
+    0,
+  );
+
+/**
  * A sheet's size and its tag's at a scale. A dated sheet shrinks its tag to its width, as the date
  * under it is what the child reads; a sheet with no date shows its tag alone, which the kind's 9
  * times a phone's scale would write at about 6 for "yesterday", so it keeps the tag readable and
@@ -228,10 +258,14 @@ export function sheetSize(tag: string, date: number | null, s: number) {
   const height = WHEEL.sheet.height * s;
   if (date !== null) {
     const width = WHEEL.sheet.width * s;
-    return { width, height, tagSize: Math.min(WHEEL.sheet.tag * s, (width - 4 * s) / reckon(tag)) };
+    return {
+      width,
+      height,
+      tagSize: Math.min(WHEEL.sheet.tag * s, (width - 4 * s) / tagWide(tag)),
+    };
   }
   const tagSize = Math.max(WHEEL.sheet.least, WHEEL.sheet.tag * s);
-  const width = Math.max(WHEEL.sheet.width * s, reckon(tag) * tagSize + 2 * WHEEL.sheet.spare * s);
+  const width = Math.max(WHEEL.sheet.width * s, tagWide(tag) * tagSize + 2 * WHEEL.sheet.spare * s);
   return { width, height, tagSize };
 }
 
@@ -243,7 +277,7 @@ function wheelAt(scene: WheelScene, centre: Point, s: number) {
   const { wheel } = scene;
   const places = placesOf(scene);
   const count = wheel.days.length;
-  const pill = { width: places.pill.width * s, height: places.pill.height * s };
+  const pill = { width: places.pill.width * s, height: pillHeight(places, count, s) };
   const r = places.ring * s;
   const dated = wheel.dates;
   const pegR = ((dated ? WHEEL.peg.dated : WHEEL.peg.across) * s) / 2;

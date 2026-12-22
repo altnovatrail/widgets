@@ -180,7 +180,7 @@ const wheelWords = {
     chosen: "chosen",
     panel: "Days of the week.",
     tooFar: "Twenty days from the start is as far as the peg goes.",
-    tooFarMonth: "31 days from the start is as far as the peg goes.",
+    tooFarMonth: "No further than 31 days from the start.",
     weeks: "Week",
   },
   ru: {
@@ -195,7 +195,7 @@ const wheelWords = {
     chosen: "выбран",
     panel: "Дни недели.",
     tooFar: "Дальше двадцати дней от начала прищепка не идёт.",
-    tooFarMonth: "Дальше 31 дня от начала прищепка не идёт.",
+    tooFarMonth: "Дальше 31 дня от начала нельзя.",
     weeks: "Неделя",
   },
 } as const;

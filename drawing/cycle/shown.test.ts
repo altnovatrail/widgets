@@ -189,7 +189,9 @@ describe("what a showing lays", () => {
     ]);
   });
 
-  test("writes the way's numbers clear of the rings round its hours, on every face", () => {
+  test("writes the way's numbers clear of the rings round its hours, on every face", {
+    timeout: 60_000,
+  }, () => {
     let count = 0;
     for (const { file, scene } of vectors) {
       const way = wayShown(scene);

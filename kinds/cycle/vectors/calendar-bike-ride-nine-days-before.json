@@ -1,0 +1,49 @@
+{
+  "description": "The task calendar-bike-ride-nine-days-before: the sheet today stands by Thursday and Nadia learnt to ride her bike 9 days before today. The key is Tuesday: a week back is Thursday again, then two days more, nine hops back. A week alone is the trap stopped-early, eight hops, to Wednesday, the trap off-by-one, and nine hops on, to Saturday, the trap reversed-relation.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "thu",
+      "sheets": [{ "at": "thu", "tag": "today" }]
+    },
+    "operations": { "hop": {} },
+    "goal": { "before": { "days": 9 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -1 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -2 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -3 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -4 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -5 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -6 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -7 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -8 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -9 }, "goal": true }
+    ],
+    [{ "move": { "hop": { "by": -7 } }, "state": { "hops": -7 }, "goal": false }],
+    [{ "move": { "hop": { "by": 9 } }, "state": { "hops": 9 }, "goal": false }]
+  ],
+  "proof": {
+    "key": ["tue"],
+    "asks": "parts",
+    "witness": {
+      "from": "thu",
+      "by": -9,
+      "lands": ["wed", "tue", "mon", "sun", "sat", "fri", "thu", "wed", "tue"],
+      "day": "tue",
+      "start": "thu",
+      "hops": -9
+    }
+  }
+}
