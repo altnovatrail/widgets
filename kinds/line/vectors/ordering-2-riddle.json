@@ -1,0 +1,126 @@
+{
+  "description": "The riddle of grade 2's lesson of ordering: the tent on place 0 and eighteen children behind it, no place numbered and no name, the row's front and back named by words. Kai is sixth from the front, a boy on place 6; the goal asks his place counted from the back, and the key is 13, Kai and the twelve behind him: 18 - 6 + 1. The guess is a tap on a card among the options; 12 leaves Kai out, 24 adds the two numbers, 6 is his place from the front.",
+  "scene": {
+    "line": {
+      "places": 19,
+      "numbers": "none",
+      "end_words": true,
+      "things": {
+        "tent": {
+          "picture": "tent"
+        },
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        },
+        "six": {
+          "card": 6
+        },
+        "twelve": {
+          "card": 12
+        },
+        "thirteen": {
+          "card": 13
+        },
+        "twentyfour": {
+          "card": 24
+        }
+      },
+      "holds": [
+        "tent",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy"
+      ],
+      "box": ["six", "twelve", "thirteen", "twentyfour"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "counted": {
+        "at": 6,
+        "from": "back"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "twelve"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "twelve"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "thirteen"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "thirteen"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "six"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "six"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "twentyfour"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "twentyfour"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "front": 7,
+      "back": 13
+    }
+  }
+}

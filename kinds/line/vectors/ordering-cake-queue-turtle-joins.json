@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-cake-queue-turtle-joins: the cake at the front, place 0, then the duck, the swan, the frog, the beaver — a mouse, which the set of pictures has for it — and the penguin; the turtle joins the end, then the swan and the turtle swap. The goal asks who is second, and the key is the turtle, the task's. Played by the same changes, the queue meets it.",
+  "description": "The task ordering-cake-queue-turtle-joins, a hedgehog in the beaver's place, which the set of pictures lacks: the cake at the front, place 0, then the duck, the swan, the frog, the hedgehog and the penguin, and the task's five names among the options in the alphabet's order. The turtle joins the end, then the swan and the turtle swap. The goal asks who is second, and the key is the turtle. The learner only chooses, as six names and five options change through more states than the kind takes.",
   "scene": {
     "line": {
       "places": 7,
@@ -19,9 +19,9 @@
           "picture": "frog",
           "name": "Frog"
         },
-        "mouse": {
-          "picture": "mouse",
-          "name": "Mouse"
+        "hedgehog": {
+          "picture": "hedgehog",
+          "name": "Hedgehog"
         },
         "penguin": {
           "picture": "penguin",
@@ -32,8 +32,8 @@
           "name": "Turtle"
         }
       },
-      "holds": ["cake", "duck", "swan", "frog", "mouse", "penguin", null],
-      "box": ["swan", "duck", "turtle"],
+      "holds": ["cake", "duck", "swan", "frog", "hedgehog", "penguin", null],
+      "box": ["duck", "hedgehog", "penguin", "swan", "turtle"],
       "story": [
         {
           "joins": "turtle"
@@ -44,10 +44,7 @@
       ]
     },
     "operations": {
-      "choose": {},
-      "change": {
-        "forms": ["joins", "swaps"]
-      }
+      "choose": {}
     },
     "goal": {
       "order": {
@@ -59,8 +56,7 @@
   "start": {
     "state": {
       "posts": [],
-      "chosen": null,
-      "queue": ["duck", "swan", "frog", "mouse", "penguin"]
+      "chosen": null
     },
     "goal": false
   },
@@ -68,29 +64,31 @@
     [
       {
         "move": {
-          "change": {
-            "joins": "turtle"
-          }
+          "choose": "swan"
         },
         "state": {
           "posts": [],
-          "chosen": null,
-          "queue": ["duck", "swan", "frog", "mouse", "penguin", "turtle"]
+          "chosen": "swan"
         },
         "goal": false
       },
       {
         "move": {
-          "change": {
-            "swaps": ["swan", "turtle"]
-          }
+          "choose": "turtle"
         },
         "state": {
           "posts": [],
-          "chosen": null,
-          "queue": ["duck", "turtle", "frog", "mouse", "penguin", "swan"]
+          "chosen": "turtle"
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "frog"
+        },
+        "refused": "not-in-box"
       }
     ]
   ],
@@ -99,8 +97,8 @@
     "asks": "parts",
     "witness": {
       "story": [
-        ["cake", "duck", "swan", "frog", "mouse", "penguin", "turtle"],
-        ["cake", "duck", "turtle", "frog", "mouse", "penguin", "swan"]
+        ["cake", "duck", "swan", "frog", "hedgehog", "penguin", "turtle"],
+        ["cake", "duck", "turtle", "frog", "hedgehog", "penguin", "swan"]
       ]
     }
   }

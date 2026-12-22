@@ -1,11 +1,14 @@
 {
-  "description": "The task ordering-park-walk-crossed-between: nineteen children walk to the park, Ana thirteenth from the front and Ali twelfth from the back, so eighth from the front, no place numbered. The goal asks how many walk between them, Ana's place and Ali's in the statement's order, and the key is 4, the task's: places 9 to 12.",
+  "description": "The task ordering-park-walk-crossed-between: nineteen children walk behind the park's tree, on place 0, Ana thirteenth from the front and Ali twelfth from the back, so eighth from the front and ahead of her; no place numbered, the row's front and back named by words, and no row of options, as the answer is tapped beside the sheet. The key is 4, places 9 to 12.",
   "scene": {
     "line": {
-      "places": 19,
-      "first": 1,
+      "places": 20,
       "numbers": "none",
+      "end_words": true,
       "things": {
+        "tree": {
+          "picture": "tree"
+        },
         "girl": {
           "picture": "girl"
         },
@@ -19,18 +22,10 @@
         "ali": {
           "picture": "boy",
           "name": "Ali"
-        },
-        "c4": {
-          "card": 4
-        },
-        "c5": {
-          "card": 5
-        },
-        "c6": {
-          "card": 6
         }
       },
       "holds": [
+        "tree",
         "girl",
         "boy",
         "girl",
@@ -39,10 +34,10 @@
         "boy",
         "girl",
         "ali",
-        "boy",
         "girl",
         "boy",
         "girl",
+        "boy",
         "ana",
         "boy",
         "girl",
@@ -50,12 +45,9 @@
         "girl",
         "boy",
         "girl"
-      ],
-      "box": ["c4", "c5", "c6"]
+      ]
     },
-    "operations": {
-      "choose": {}
-    },
+    "operations": {},
     "goal": {
       "between": {
         "places": [13, 8]
@@ -65,25 +57,11 @@
   "seed": "0",
   "start": {
     "state": {
-      "posts": [],
-      "chosen": null
+      "posts": []
     },
     "goal": false
   },
-  "sequences": [
-    [
-      {
-        "move": {
-          "choose": "c4"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "c4"
-        },
-        "goal": true
-      }
-    ]
-  ],
+  "sequences": [],
   "proof": {
     "key": 4,
     "asks": "value",

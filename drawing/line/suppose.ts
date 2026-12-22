@@ -6,7 +6,9 @@
 // the "?", each a whole thing with its name under it, and rings each place of the first clue it
 // breaks; the solver's showings of a queue lay names faded the same way. The ways supposed of a
 // line of gears ring the first gear that breaks the rule. A place supposed to be the one asked lays
-// the part faded on the places to fill before it, and rings the place with its number.
+// the part faded on the places to fill before it, and rings the place with its number. A run
+// supposed is one dashed ring along the line, a piece on each line it takes, and a ring round each
+// named thing on it.
 import type { Thing } from "../../kinds/line/things.js";
 import {
   type Box,
@@ -14,6 +16,8 @@ import {
   isOmitted,
   type Layout,
   labelRoom,
+  loop,
+  named,
   nameOf,
   type Point,
   shownNumber,
@@ -150,7 +154,7 @@ export function placedLaid(shown: Picture, l: Layout): PlacedLaid | undefined {
   const { placed, line } = shown;
   const spot = placed === null ? undefined : l.spots[indexOf(line, placed.place)];
   if (placed === null || spot === undefined) return undefined;
-  const written = line.numbers !== "none" && l.names === undefined;
+  const written = line.numbers !== "none" && (l.names === undefined || !named(line));
   return {
     things: placed.laid.flatMap(({ place, thing }) => faded(shown, l, place, thing) ?? []),
     ring: { at: spot.at, r: l.thing / 2 + BREAK_OUT },
@@ -164,6 +168,40 @@ export function placedLaid(shown: Picture, l: Layout): PlacedLaid | undefined {
         }
       : {}),
   };
+}
+
+/** How far a run's ring lies out from its things, clear of the rings round those with names. */
+export const RUN_OUT = BREAK_OUT + 3;
+/** How far a ring round a named thing on a run is lifted, so that it stays off the name under it. */
+const LIFT = 2;
+
+export interface RunLaid {
+  /** The ring round the run, as an SVG path's data. */
+  readonly outline: string;
+  /** The rings round the named things on it. */
+  readonly rings: readonly { readonly at: Point; readonly r: number }[];
+}
+
+/** Where a run supposed lies on the stage; undefined where none is, or the step hides its places. */
+export function runLaid(shown: Picture, l: Layout): RunLaid | undefined {
+  const { run, line } = shown;
+  if (run === null) return undefined;
+  const last = Math.min(indexOf(line, run.to), l.spots.length - 1);
+  const from = indexOf(line, run.from);
+  if (from > last) return undefined;
+  const out = l.thing / 2 + RUN_OUT;
+  // Under a row with names the ring goes round them too, down to its hairline.
+  const under = l.names === undefined ? out : l.names.off + NAME / 2 + 1;
+  const [across, down] = [(out + under) / 2, (under - out) / 2];
+  const spots = l.spots.map((spot) => ({ ...spot, at: beside(spot, -down) }));
+  // Along the row the ring ends short of the next thing's middle, so that who is out of it is seen.
+  const beyond = Math.min(out, Math.max(l.thing / 2, l.pitch / 2) + 1);
+  const outline = loop({ ...l, spots }, from, last, across, beyond, 8);
+  const rings = run.named.flatMap((place) => {
+    const spot = l.spots[indexOf(line, place)];
+    return spot === undefined ? [] : [{ at: beside(spot, LIFT), r: l.thing / 2 + BREAK_OUT - 1 }];
+  });
+  return outline === undefined ? undefined : { outline, rings };
 }
 
 /** Where a queue tried lies on the stage: nothing where none is tried. */

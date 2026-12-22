@@ -57,6 +57,7 @@ const line = (places: number, more: Partial<Line> = {}): Line => ({
   post: null,
   rails: true,
   numbers: null,
+  endWords: false,
   unseen: null,
   chords: [],
   after: null,

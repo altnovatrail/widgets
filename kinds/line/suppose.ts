@@ -1,17 +1,18 @@
 // A supposition, the move of a fork whose options are guesses rather than acts on the scene: one
 // operation, `suppose`, whose form the scene decides — `{part}`, which part a row repeats, on a
 // line that gives things on its places, or `{at}`, which of the row's places is the one asked, on a
-// line whose things repeat a part; `{queue}`, which names stand on the "?", on a line whose names
-// make a queue with names hidden; `{ways}`, which way each gear turns, on a line of gears;
-// `{gaps}`, how many rails join the posts, on a line that gives posts and no things on its places.
+// line whose things repeat a part, or `{run}`, which places in a row the question counts, on an
+// open line of things; `{queue}`, which names stand on the "?", on a line whose names make a queue
+// with names hidden; `{ways}`, which way each gear turns, on a line of gears; `{gaps}`, how many
+// rails join the posts, on a line that gives posts and no things on its places.
 // It keeps the supposition under "supposed" and changes nothing else, and the panel lays what it
 // gives: the part along the line from its first place, against each thing the scene gives, up to
 // the first that differs; the part the row itself repeats, faded on each place to fill before the
 // place supposed, and that place ringed; the names on the "?" and the first clue they break; each
-// gear's way and the first gear that breaks the rule, which ways.ts finds; or the rails from the
-// first post forward, the first gap left bare or laid twice, or the last post a rail goes past. A
-// learner makes no supposition by a tap: the lesson's fork plays it by its option, and the tutor by
-// its handle.
+// gear's way and the first gear that breaks the rule, which ways.ts finds; the run ringed whole and
+// each named thing on it, as run.ts reads it; or the rails from the first post forward, the first gap
+// left bare or laid twice, or the last post a rail goes past. A learner makes no supposition by a
+// tap: the lesson's fork plays it by its option, and the tutor by its handle.
 import { isObject } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { givenAt, thingAt } from "./box.js";
@@ -22,6 +23,7 @@ import { omitted } from "./lines.js";
 import { allows, type Operation } from "./operation.js";
 import { maxPart, type Pattern, patternOf, ruleAt } from "./pattern.js";
 import { noOptions, readNone } from "./posts.js";
+import { runIn, runNamed, type Span } from "./run.js";
 import { ASKED, idPattern, maxBox } from "./things.js";
 import { supposedWaysOf, waysOf } from "./ways.js";
 
@@ -124,6 +126,14 @@ const queueSchema = (description: string) => ({
   minItems: 1,
   maxItems: maxBox,
   uniqueItems: true,
+});
+
+const runSchema = (description: string) => ({
+  description,
+  type: "array",
+  items: { description: "A place, by its number.", $ref: "#/$defs/place" },
+  minItems: 2,
+  maxItems: 2,
 });
 
 const waysSchema = (description: string) => ({
@@ -244,6 +254,10 @@ export function supposedAtOf(line: Line, state: State): number | null {
   return typeof at === "string" ? null : at;
 }
 
+/** The run of places supposed in a state, by its first and last, or null. */
+export const supposedRunOf = (line: Line, state: State): Span | null =>
+  formOf(line) === "part" ? runIn(line, state) : null;
+
 /** What a place supposed gives along the line. */
 export interface PlaceSupposition {
   readonly place: number;
@@ -309,11 +323,11 @@ export const suppose: Operation<Form> = {
   name: "suppose",
   schema: {
     options: noOptions(
-      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part, which place is the one asked, the part laid on every place to fill before it and that place ringed; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.',
+      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part, which place is the one asked, the part laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.',
     ),
     move: {
       description:
-        'Suppose a part that repeats, the place asked, the names on the "?" of a queue, the ways of the gears, or the rails that join the posts.',
+        'Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the "?" of a queue, the ways of the gears, or the rails that join the posts.',
       oneOf: [
         {
           description: "A part that repeats, where the line gives things on its places.",
@@ -337,6 +351,17 @@ export const suppose: Operation<Form> = {
             },
           },
           required: ["at"],
+        },
+        {
+          description:
+            "The places in a row the question counts, as those between two, where an open line gives things on its places.",
+          type: "object",
+          properties: {
+            run: runSchema(
+              "The first place and the last of the run, by their numbers, the first no later than the last; one place where both are one. Neither is a place the lines leave out.",
+            ),
+          },
+          required: ["run"],
         },
         {
           description: 'A queue, where the line\'s names make one with names hidden on its "?".',
@@ -390,6 +415,12 @@ export const suppose: Operation<Form> = {
               at: { description: "The place, by its number.", $ref: "#/$defs/place" },
             },
             required: ["at"],
+          },
+          {
+            description: "The places in a row the question counts, supposed.",
+            type: "object",
+            properties: { run: runSchema("The run's first place and its last.") },
+            required: ["run"],
           },
           {
             description: 'A queue supposed on the "?".',
@@ -491,6 +522,12 @@ export const suppose: Operation<Form> = {
       if (typeof rails === "string") return refuse(rails);
       if (supposedRailsOf(line, state) === rails) return { ok: true, state };
       return { ok: true, state: { ...state, supposed: { gaps: rails } } };
+    }
+    if (form === "part" && isObject(move) && "run" in move && !("part" in move)) {
+      const run = runNamed(line, move);
+      if (typeof run === "string") return refuse(run);
+      if (supposedRunOf(line, state)?.join() === run.join()) return { ok: true, state };
+      return { ok: true, state: { ...state, supposed: { run: [...run] } } };
     }
     if (form === "part" && isObject(move) && "at" in move && !("part" in move)) {
       const at = supposableAt(line, move);

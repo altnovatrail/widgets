@@ -29,6 +29,7 @@ export const SAMPLE: readonly string[] = [
   "line-lesson-alternation-fork.json",
   "line-lesson-posts-fork.json",
   "line-lesson-posts-key.json",
+  "ordering-2-fork.json",
   "ordering-box.json",
   "ordering-brick-tower-both-ends.json",
   "ordering-fork.json",

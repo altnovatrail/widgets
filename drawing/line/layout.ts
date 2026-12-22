@@ -14,7 +14,8 @@
 // room, so the stage grows at its bottom alone. A long row laid in lines puts its lines one under
 // another, each as a row of things is laid, a half slot past each line's end for the gap to the
 // next line, its last place numbered, and the lines it leaves out one mark of three dots between
-// those shown. Nothing here names the DOM.
+// those shown. A row that writes no numbers and would lay its places closer than a target takes on
+// a narrow stage turns ten a line, each place where the row has it. Nothing here names the DOM.
 import type { Line } from "../../kinds/line/line.js";
 import { linesOf, omitted } from "../../kinds/line/lines.js";
 import { boxHidden, boxPart, holdsThings, lettered, waysShown } from "../../kinds/line/parts.js";
@@ -102,7 +103,7 @@ export interface Layout {
   readonly gear?: GearSize;
   /** The panel of ways under a line of gears, where a lesson's step shows a way of it. */
   readonly ways?: WaysLaid;
-  /** A long row of things laid in lines, where the scene lays it so. */
+  /** A long row of things laid in lines, where the scene lays it so or a narrow stage turns it. */
   readonly lines?: LinesLaid;
   /** The middle of the sign that a row of things goes on past its last place, where it does. */
   readonly onward?: Point;
@@ -118,6 +119,8 @@ export interface LinesLaid {
   readonly slot: number;
   /** The lines laid, each by the indices of its first place and its last, in order. */
   readonly rows: readonly (readonly [number, number])[];
+  /** How many places of the first line stand before the slot the next lines start at. */
+  readonly lead: number;
   /** The places left out, by their indices, and the middle of the mark laid for them; null where none are. */
   readonly omitted: { readonly from: number; readonly to: number; readonly at: Point } | null;
 }
@@ -151,6 +154,8 @@ export const UNIT_OFF = 10;
  * plays them —, and how far under its things the hairline lies.
  */
 export const SLOT = 64;
+/** The places a line holds of a row a narrow stage turns: a child counts them in tens. */
+export const TURNED = 10;
 /** The widest slot of a long row laid in lines, less, so that its lines stay close under each other. */
 export const LINES_SLOT = 52;
 export const SLOT_EDGE = 5;
@@ -364,6 +369,25 @@ export function labels(line: Line, pitch: number, room: number): boolean[] {
 export const nameOf = (thing: Thing | undefined): string | undefined =>
   thing !== undefined && "picture" in thing ? thing.name : undefined;
 
+/** Whether a row writes words under its things: its things' names, or those of its ends. */
+const wordsUnder = (line: Line): boolean => line.endWords || named(line);
+
+/**
+ * Whether a row of things turns on a stage of a width, ten places a line: where it writes no numbers
+ * of its places and one line of them would lie closer than a target takes. A row with numbers keeps
+ * one line, as each line's end would need its own, and so does one with a notebook's letters.
+ */
+export function turns(line: Line, width: number): boolean {
+  const numbered = line.numbers !== "none" && (line.numbers !== null || !named(line));
+  if (numbered || line.notebook || lettered(line)) return false;
+  // The room counts as places do, so a row that grows into it keeps each place where it was.
+  const slots = Math.max(line.places, line.room);
+  return Math.max(0, width - 2 * SLOT_EDGE) / slots < TARGET && slots > TURNED + before(line);
+}
+
+/** The places before a turned row's tens: the thing its queue stands before, on place 0, is none of them. */
+const before = (line: Line): number => (line.first === 0 ? 1 : 0);
+
 /** Whether a line is a queue for the drawing: a thing of it has a name. */
 export const named = (line: Line): boolean =>
   [...line.things.values()].some((thing) => nameOf(thing) !== undefined);
@@ -404,7 +428,11 @@ export function layout(
   let names: Layout["names"];
   let onward: Point | undefined;
   let after: AfterLaid | undefined;
-  if (shape === "row" && holds && line.lines !== null) {
+  if (
+    shape === "row" &&
+    holds &&
+    (line.lines !== null || (!raised && !goesOn && turns(line, width)))
+  ) {
     return linesLayout(line, width, hidden, goesOn);
   }
   if (shape === "row" && holds) {
@@ -422,7 +450,7 @@ export function layout(
     }));
     under = thing / 2 + HAIR;
     // A queue writes each name under its picture, and its hairline under the names.
-    if (named(line)) {
+    if (wordsUnder(line)) {
       names = { off: thing / 2 + NAME_GAP + NAME / 2, room: s - 2 };
       under = thing / 2 + NAME_GAP + NAME + NAME_AFTER;
     }
@@ -544,7 +572,7 @@ export function layout(
     labelled:
       unseen !== undefined
         ? unseen.map((off) => !off && line.numbers !== "none")
-        : names === undefined || line.numbers !== null
+        : names === undefined || line.numbers !== null || !named(line)
           ? labels(line, inner, labelRoom(line, shape))
           : Array.from({ length: n }, () => false),
     out: side / 2,
@@ -566,7 +594,8 @@ export function layout(
  * lines one under another, a path's numbers under each and the marks' rings of the next in one
  * room; the lines left out one mark between those shown; each line's last place numbered; the row
  * of options under the last line. The sign that the row goes on stands in the half slot past its
- * last place.
+ * last place. A row a narrow stage turns is laid so too, ten a line, the thing on place 0 before the
+ * first and the next lines under its ten, its words under their things and no number written.
  */
 function linesLayout(
   line: Line,
@@ -574,20 +603,29 @@ function linesLayout(
   hidden: readonly string[],
   goesOn: boolean,
 ): Layout {
-  const lines = line.lines as NonNullable<Line["lines"]>;
+  const lines = line.lines ?? { each: TURNED, omit: null };
+  const lead = line.lines === null ? before(line) : 0;
   const each = lines.each;
-  const s = Math.min(LINES_SLOT, Math.max(0, width - 2 * SLOT_EDGE) / (each + 0.5));
+  // A turned row keeps its slots as wide as the stage has them, for the targets of its places.
+  const all = lead + each + (line.lines === null ? 0 : 0.5);
+  const s = Math.min(LINES_SLOT, Math.max(0, width - 2 * SLOT_EDGE) / all);
   const thing = thingSize(s);
-  const x0 = (width - (each + 0.5) * s) / 2;
-  const under = thing / 2 + HAIR;
-  const high = thing / 2 + under + 4 + LABEL + PATH_ROOM;
+  const x0 = (width - all * s) / 2;
+  const words = line.lines === null && wordsUnder(line);
+  const under = thing / 2 + (words ? NAME_GAP + NAME + NAME_AFTER : HAIR);
+  // A turned row writes no number, so a path's stand straight under its hairline.
+  const numberOff = line.lines === null ? under - 5 : under + 4 + LABEL / 2;
+  const high = thing / 2 + numberOff + LABEL / 2 + PATH_ROOM;
   const index = (place: number) => place - line.first;
   const rows: (readonly [number, number])[] = [];
   const spots: Spot[] = [];
   const labelled: boolean[] = [];
   let top = ABOVE;
   let mark: Point | undefined;
-  for (const [from, to] of linesOf(line, lines)) {
+  const row = { places: line.places - lead, first: line.first + lead };
+  for (const [tenth, to] of linesOf(row, lines)) {
+    // The place before the tens opens the first line, its ten one slot on, as every line's.
+    const from = tenth === row.first ? line.first : tenth;
     if (omitted(lines, from)) {
       if (mark === undefined) {
         mark = { x: x0 + (each * s) / 2, y: top + (OMITTED.room - PATH_ROOM) / 2 };
@@ -601,13 +639,16 @@ function linesLayout(
     }
     const y = top + thing / 2;
     for (let place = from; place <= to; place++) {
-      const at = { x: x0 + (place - from + 0.5) * s, y };
+      const at = { x: x0 + (lead + place - tenth + 0.5) * s, y };
       spots.push({ number: place, at, normal: { x: 0, y: -1 } });
-      labelled.push(place === to && line.numbers !== "none");
+      labelled.push(place === to && line.lines !== null && line.numbers !== "none");
     }
     rows.push([index(from), index(to)]);
     top += high;
   }
+  // The lines the row may grow into keep their height, so the row of options stands still.
+  const grown = { ...row, places: Math.max(line.places, line.room) - lead };
+  if (line.lines === null) top += (linesOf(grown, lines).length - rows.length) * high;
   const off = lines.omit;
   const end = spots.at(-1) as Spot;
   const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, top), hidden) : undefined;
@@ -620,7 +661,7 @@ function linesLayout(
     radius: 0,
     pitch: s,
     thing,
-    numberOff: under + 4 + LABEL / 2,
+    numberOff,
     labelled,
     out: thing / 2,
     picture: 0,
@@ -629,11 +670,13 @@ function linesLayout(
     lines: {
       slot: s,
       rows,
+      lead,
       omitted:
         off === null || mark === undefined
           ? null
           : { from: index(off.from), to: index(off.to), at: mark },
     },
+    ...(words ? { names: { off: thing / 2 + NAME_GAP + NAME / 2, room: s - 2 } } : {}),
     ...(box === undefined ? {} : { box }),
     ...(goesOn ? { onward: { x: end.at.x + 0.75 * s, y: end.at.y } } : {}),
   };
@@ -1008,8 +1051,10 @@ export function gapFrame(l: Layout, index: number): Frame {
   const b = l.spots[(index + 1) % l.spots.length] as Spot;
   // The gap from a line's last place to the next line's first lies in the half slot past its end.
   const end = l.lines?.rows.some(([, last]) => last === index) === true;
+  // A turned row's lines end at the stage's edge, so there the frame stands as far in as it needs.
   if (end && l.lines !== undefined) {
-    return frameBetween(a.at, { x: a.at.x + l.lines.slot, y: a.at.y }, l.thing);
+    const edge = 2 * (l.width - GAP_LEAST / 2 - 1) - a.at.x;
+    return frameBetween(a.at, { x: Math.min(a.at.x + l.lines.slot, edge), y: a.at.y }, l.thing);
   }
   if (l.thing > 0) return frameBetween(a.at, b.at, l.thing);
   const d = sub(b.at, a.at);

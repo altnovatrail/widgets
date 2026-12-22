@@ -1,0 +1,134 @@
+{
+  "description": "The key of grade 2's lesson of ordering: the boat on place 0 and fifteen children behind it, no place numbered and no name, the row's front and back named by words. Ari is third from the front, a boy on place 3, Lou fifth from the back, a girl on place 11; the four steps ring Ari, Lou, those between them and the count by the lesson's own marks. The goal asks how many stand between the two, and the key is 7: 15 - 3 - 5. 8 counts one of the two, 9 both, and 11 is Lou's place from the front.",
+  "scene": {
+    "line": {
+      "places": 16,
+      "numbers": "none",
+      "end_words": true,
+      "things": {
+        "boat": {
+          "picture": "boat"
+        },
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        },
+        "six": {
+          "card": 6
+        },
+        "seven": {
+          "card": 7
+        },
+        "eight": {
+          "card": 8
+        },
+        "nine": {
+          "card": 9
+        },
+        "eleven": {
+          "card": 11
+        }
+      },
+      "holds": [
+        "boat",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl"
+      ],
+      "box": ["six", "seven", "eight", "nine", "eleven"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "between": {
+        "places": [3, 11]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "eight"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "eight"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "seven"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "seven"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "nine"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "nine"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "eleven"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "eleven"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "six"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "six"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "apart": 8
+    }
+  }
+}

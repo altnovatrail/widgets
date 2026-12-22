@@ -179,9 +179,9 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose, as a lesson's fork does by its option. On gears, each gear's way, the driver's too: laid faded, the first gear out from the driver that breaks the rule ringed. On a queue with names hidden on its \"?\", those names: laid faded on the \"?\", the first clue they break ringed. On things the row gives, the part it repeats: laid small at the corner of each thing given, the first that differs ringed, or where none does, round to the place to fill, left empty; or the place asked: the row's part laid faded on each place to fill before it, that place ringed and left empty. On posts and no things, how many rails join them: laid faded from the first post forward, the first gap left bare ringed where they are fewer than the gaps; where more, round a ring the first gap, laid twice, on an open line the last post, past which a rail goes. Refused otherwise. It changes nothing else; the next supposition takes its place. Only where the scene allows it. The learner can undo it.",
+      "description": "Suppose, as a lesson's fork does by its option. On gears, each gear's way, the driver's too, faded; the first out from the driver that breaks the rule ringed. On a queue with names hidden on its \"?\", those names, faded on the \"?\", the first clue they break ringed. On things the row gives, the part it repeats, small at each thing's corner, the first that differs ringed, the place to fill left empty; or the place asked, ringed, the row's part faded on each place to fill before it; or, on an open row, the run of places the question counts, as those between two: one dashed ring, each named thing in it ringed red. On posts and no things, how many rails join them, faded from the first post on, the first gap left bare ringed; or, where they are too many, round a ring the first gap, laid twice, on an open line the last post. Refused otherwise. It changes nothing else; the next supposition takes its place. Only where the scene allows it. The learner can undo it.",
       "inputSchema": {
-        "description": "The part supposed, the place asked, the queue, the gears' ways, or the rails.",
+        "description": "The part supposed, the place asked, the run of places counted, the queue, the gears' ways, or the rails.",
         "type": "object",
         "properties": {
           "part": {
@@ -201,6 +201,18 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 10000
+          },
+          "run": {
+            "description": "The first place and the last of the places in a row the question counts, by their numbers, the first no later than the last, neither left out by the row's lines.",
+            "type": "array",
+            "items": {
+              "description": "A place, by its number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "minItems": 2,
+            "maxItems": 2
           },
           "queue": {
             "description": "The names hidden in the row of options, each once, as many as the line's \"?\", in the order they stand on the \"?\" from the front, each by its thing's ID.",
@@ -249,6 +261,14 @@
               }
             },
             "required": ["at"]
+          },
+          {
+            "properties": {
+              "run": {
+                "description": "A run of places supposed."
+              }
+            },
+            "required": ["run"]
           },
           {
             "properties": {

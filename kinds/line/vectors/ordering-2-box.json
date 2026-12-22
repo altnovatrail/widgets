@@ -1,0 +1,104 @@
+{
+  "description": "The box of grade 2's lesson of ordering: the riddle's line again, eighteen children behind the tent. The learner taps Kai, on place 6, and every child behind him, places 6 to 18, by the lesson's own marks, then his place from the back among the options: 13, Kai counted once.",
+  "scene": {
+    "line": {
+      "places": 19,
+      "numbers": "none",
+      "end_words": true,
+      "things": {
+        "tent": {
+          "picture": "tent"
+        },
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        },
+        "six": {
+          "card": 6
+        },
+        "twelve": {
+          "card": 12
+        },
+        "thirteen": {
+          "card": 13
+        },
+        "twentyfour": {
+          "card": 24
+        }
+      },
+      "holds": [
+        "tent",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy"
+      ],
+      "box": ["six", "twelve", "thirteen", "twentyfour"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "counted": {
+        "at": 6,
+        "from": "back"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "six"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "six"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "thirteen"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "thirteen"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "front": 7,
+      "back": 13
+    }
+  }
+}

@@ -245,7 +245,12 @@ export function lineSchema(registry: Registry): Schema {
           ...ringSchema(maxPlaces),
         },
         required: ["places"],
-        dependentRequired: { sides: ["closed"], lines: ["holds"], after: ["holds"] },
+        dependentRequired: {
+          sides: ["closed"],
+          lines: ["holds"],
+          after: ["holds"],
+          end_words: ["holds"],
+        },
         allOf: [
           ...ringRules(),
           {
@@ -375,7 +380,25 @@ export function lineSchema(registry: Registry): Schema {
               required: [member, "lines"],
             },
           })),
-
+          ...(
+            [
+              ["closed", { description: "A ring.", const: true }],
+              ["vertical", { description: "Upright.", const: true }],
+              ["posts", { description: "Posts given.", type: "array", minItems: 1 }],
+              ["gears", { description: "Gears given." }],
+              ["story", { description: "A story given." }],
+              ["lines", { description: "Lines given." }],
+            ] as const
+          ).map(([member, given]) => ({
+            description: "Words under the ends of an open row of things alone.",
+            not: {
+              properties: {
+                [member]: given,
+                end_words: { description: "Words under the ends.", const: true },
+              },
+              required: [member, "end_words"],
+            },
+          })),
           {
             description: `The option "It cannot be told" in the row of options where the line's things name it.`,
             not: {

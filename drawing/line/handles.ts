@@ -63,7 +63,7 @@ const fill: LineHandle = {
 /**
  * A move of a tap as its handle plays it, refused as `bad-arguments` where it names a part the
  * lesson's step hides, by `named`: a thing of the box chosen or joining a queue, a way of the panel
- * marked on a gear, a place supposed. A lesson's own moves on it still play.
+ * marked on a gear, a place supposed, the last of a run. A lesson's own moves on it still play.
  */
 const tapped = (
   name: string,
@@ -148,7 +148,8 @@ export const lineHandles: readonly LineHandle[] = [
   tapped(
     "suppose",
     (args) => ({ suppose: args }),
-    (args) => String(args.at),
+    // A run whose last place shows shows whole, as a step hides a row's end alone.
+    (args) => String(Array.isArray(args.run) ? args.run[1] : args.at),
   ),
   tapped(
     "change",

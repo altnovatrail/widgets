@@ -35,6 +35,7 @@ import {
 import type { PatternOptions } from "../../kinds/line/pattern.js";
 import { lineCounters } from "../../kinds/line/posts.js";
 import { afterPart } from "../../kinds/line/ring.js";
+import { type RunSupposition, runSupposition } from "../../kinds/line/run.js";
 import { type Change, type Run, rowOf, runOf } from "../../kinds/line/story.js";
 import {
   type PlaceSupposition,
@@ -48,6 +49,7 @@ import {
   supposedOf,
   supposedQueueOf,
   supposedRailsOf,
+  supposedRunOf,
   supposition,
 } from "../../kinds/line/suppose.js";
 import type { Held } from "../../kinds/line/things.js";
@@ -55,6 +57,7 @@ import { type GearsOptions, marksOf } from "../../kinds/line/turn.js";
 import { supposedWaysOf, type WaysSupposition, waysSupposition } from "../../kinds/line/ways.js";
 import { boxRound } from "../frame.js";
 import { thingCentre } from "./box.js";
+import { endSaid } from "./ends.js";
 import { WAYS } from "./gears.js";
 import {
   type Box,
@@ -148,6 +151,8 @@ export interface Picture {
   readonly supposed: (Supposition & { readonly part: readonly string[] }) | null;
   /** The place supposed last to be the one asked, with the part laid before it, or null where none is. */
   readonly placed: PlaceSupposition | null;
+  /** The run of places supposed last, with the named things on it, or null where none is. */
+  readonly run: RunSupposition | null;
   /** The queue supposed last, its names on the "?" and the first clue it breaks, or null where none is. */
   readonly tried: QueueSupposition | null;
   /** The rails supposed last, with what they give along the posts, or null where none are. */
@@ -257,6 +262,7 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
   const names = run === undefined ? undefined : queueIn(line, run, state);
   const part = named.has("suppose") ? supposedOf(line, state) : null;
   const at = named.has("suppose") ? supposedAtOf(scene.line, state) : null;
+  const span = named.has("suppose") ? supposedRunOf(scene.line, state) : null;
   const queue = named.has("suppose") ? supposedQueueOf(line, state) : null;
   const rails = named.has("suppose") ? supposedRailsOf(line, state) : null;
   // The counters the line shows, where it names them; every one where it does not.
@@ -319,6 +325,7 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
     chosen: chosenOf(line, state),
     supposed: part === null ? null : { part, ...supposition(line, part) },
     placed: at === null ? null : placeSupposition(scene.line, state, at),
+    run: span === null ? null : runSupposition(scene.line, span),
     tried: queue === null ? null : queueSupposition(line, queue),
     railed: rails === null ? null : railsSupposition(line, state, rails),
     queue:
@@ -401,6 +408,7 @@ export function placeLabel(shown: Picture, place: number, lang: Language): strin
     ...(shown.out.includes(place) ? [said.crossedOut] : []),
     ...(shown.jumper?.from === place ? [said.start] : []),
     ...(shown.railed?.past === place ? [said.railsPast] : []),
+    ...endSaid(shown.line, place, lang),
     ...supposedSaid(shown, place, lang),
   ];
   const called =
@@ -447,7 +455,7 @@ export function gearLabel(shown: GearsShown, first: number, place: number, lang:
 /**
  * What a supposition says of a place: of a queue tried, the name it puts on a "?" and whether the
  * first clue it breaks names the place; of a place, that it is the one tried, or what the part laid
- * before it puts there; of a part, that it agrees with the place's thing, or, where it breaks, what
+ * before it puts there; of a run, that it takes the place, and a named thing there; of a part, that it agrees with the place's thing, or, where it breaks, what
  * it puts there; nothing where it lays nothing.
  */
 function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
@@ -466,12 +474,21 @@ function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
     const laid = placed.laid.find((on) => on.place === place);
     return laid === undefined ? [] : [said.laidOn(heldName(laid.thing, shown.line.things, lang))];
   }
+  const run = shown.run;
+  if (run !== null) {
+    if (place < run.from || place > run.to) return [];
+    return [run.named.includes(place) ? said.runTakes : said.inRun];
+  }
   const supposed = shown.supposed;
   if (supposed === null) return [];
   if (supposed.breaks === place)
     return [said.breaks(heldName(supposed.puts, shown.line.things, lang))];
   return supposed.laid.some((laid) => laid.place === place) ? [said.agrees] : [];
 }
+
+/** Whether a place stands on the run supposed. */
+const inRun = ({ run }: Picture, place: number): boolean =>
+  run !== null && place >= run.from && place <= run.to;
 
 /** What a place shows, as text: a part changed where it differs. */
 function placeLook(shown: Picture, place: number): string {
@@ -486,10 +503,11 @@ function placeLook(shown: Picture, place: number): string {
     shown.out.includes(place) ? "out" : "",
     shown.supposed?.breaks === place ||
     shown.tried?.breaks?.places.includes(place) === true ||
-    shown.railed?.past === place
+    shown.railed?.past === place ||
+    shown.run?.named.includes(place) === true
       ? "break"
       : "",
-    shown.placed?.place === place ? "supposed" : "",
+    shown.placed?.place === place || inRun(shown, place) ? "supposed" : "",
   ];
   return shows.filter((what) => what !== "").join(" ");
 }
@@ -595,7 +613,8 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
   if (letters !== undefined) {
     parts.push({ id: LETTERS, label: said.letters, look: "", box: letters });
   }
-  for (const [first, last] of l.lines?.rows ?? []) {
+  // A row a narrow stage turns has no line of its own for a part: the scene lays it in one.
+  for (const [first, last] of line.lines === null ? [] : (l.lines?.rows ?? [])) {
     const [a, b] = [l.spots[first] as Spot, l.spots[last] as Spot];
     const [from, to] = [a.number, line.first + lineEnd(line, first)];
     const things = boxAround([a.at, b.at], l.thing / 2);

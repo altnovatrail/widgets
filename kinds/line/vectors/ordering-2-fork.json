@@ -1,0 +1,174 @@
+{
+  "description": "The fork of grade 2's lesson of ordering: the bus on place 0 and twenty children behind it, Ema fifth from the front and Bo sixth from the back, on place 15, the two named under their pictures. Its three options are suppositions of a run of places, those the option counts as between, each ringed whole along the row, the names a run takes in marked: 6 to 15 takes in Bo, 5 to 15 both, and 6 to 14 neither, the right one. The same run again leaves the state as it is; a run with an end off the line, the wrong way round, of one place, or beside a place, is refused. With no goal, since a supposition is no move the search tries; the count, among the options the fork's first step hides, is proved on the same line by ordering-2-fork-answer.",
+  "scene": {
+    "line": {
+      "places": 21,
+      "numbers": "none",
+      "end_words": true,
+      "things": {
+        "bus": {
+          "picture": "bus"
+        },
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        },
+        "ema": {
+          "picture": "girl",
+          "name": "Ema"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        },
+        "nine": {
+          "card": 9
+        },
+        "ten": {
+          "card": 10
+        },
+        "eleven": {
+          "card": 11
+        },
+        "fifteen": {
+          "card": 15
+        }
+      },
+      "holds": [
+        "bus",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "ema",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "bo",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl"
+      ],
+      "box": ["nine", "ten", "eleven", "fifteen"]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "run": [6, 15]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "run": [6, 15]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "run": [5, 15]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "run": [5, 15]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "run": [6, 14]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "run": [6, 14]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "run": [6, 14]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "run": [6, 14]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "run": [6, 21]
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "suppose": {
+            "run": [14, 6]
+          }
+        },
+        "refused": "no-run"
+      },
+      {
+        "move": {
+          "suppose": {
+            "run": [6]
+          }
+        },
+        "refused": "no-run"
+      },
+      {
+        "move": {
+          "suppose": {
+            "run": [6, 14],
+            "at": 6
+          }
+        },
+        "refused": "no-run"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

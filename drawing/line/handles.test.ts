@@ -183,6 +183,14 @@ describe("the arguments of the handles of line", () => {
       uniqueItems: true,
     });
     expect(queue.items).toMatchObject({ pattern: id.pattern, maxLength: id.maxLength });
+    // A run supposed, a pair of places by the bounds the kind's move takes them in.
+    const run = argument("suppose", "run") as Node;
+    expect(run).toMatchObject({ type: "array", minItems: 2, maxItems: 2 });
+    expect(run.items).toMatchObject({
+      type: "integer",
+      minimum: defs.place.minimum,
+      maximum: defs.place.maximum,
+    });
     // A gear's way marked and the gears' ways supposed, by the ways the kind's gears turn, a way for
     // each of at most the line's places.
     const way = { type: "string", enum: [...gearWays] };
@@ -250,6 +258,22 @@ describe("the arguments of the handles of line", () => {
       reason: "left-out",
     });
     expect(await widget.call("suppose", { at: 52, part: ["star"] }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+  });
+
+  test("takes a run supposed, the rules refusing one out of order", async () => {
+    const widget = await opened({ scene: sceneOf("ordering-2-fork"), mode: "grown_up" });
+    expect(await widget.call("suppose", { run: [6, 14] }, 0)).toMatchObject({
+      outcome: "done",
+      state: { posts: [], supposed: { run: [6, 14] } },
+    });
+    expect(await widget.call("suppose", { run: [14, 6] }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "no-run",
+    });
+    expect(await widget.call("suppose", { run: [6] }, 1)).toMatchObject({
       outcome: "refused",
       reason: "bad-arguments",
     });
@@ -671,6 +695,22 @@ describe("the handles of line through the shell", () => {
     expect(
       await widget.call("suppose", { part: ["star", "moon", "moon", "heart"] }, 1),
     ).toMatchObject({ outcome: "done" });
+  });
+
+  test("refuses a run supposed up to a place the step hides, and plays one shown whole", async () => {
+    const fork = sceneOf("ordering-2-fork");
+    const widget = await opened({
+      mode: "child",
+      segment: { scenes: { fork }, steps: [{ scene: "fork", moves: [], hidden: ["12"] }] },
+    });
+    expect(await widget.call("suppose", { run: [6, 14] }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await widget.call("suppose", { run: [6, 11] }, 0)).toMatchObject({
+      outcome: "done",
+      state: { supposed: { run: [6, 11] } },
+    });
   });
 
   test("refuses a thing joining a queue that the step hides in the row of options", async () => {

@@ -19,7 +19,7 @@ import { type Lines, readLines } from "./lines.js";
 import { type LineLook, lookMembers, readLineLook } from "./look.js";
 import { noRing, type Ring, readRing, ringMembers } from "./ring.js";
 import { type Change, readStory } from "./story.js";
-import { readThings, type Things } from "./things.js";
+import { readThings, type Thing, type Things } from "./things.js";
 
 /** The most places a line holds: the numbers from 0 to 100 among them. */
 export const maxPlaces = 101;
@@ -273,6 +273,9 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
       message: "numbers from the back of an open line with no gears",
     });
   }
+  if (look.endWords) {
+    endsBare({ ...line, posts: posts ?? [] }, o, pointer(path, "end_words"), errors);
+  }
   if (lines != null) {
     alone({ ...line, posts: posts ?? [], gears: gears ?? null }, o, pointer(path, "lines"), errors);
   }
@@ -311,6 +314,34 @@ function alone(
         "lines only of a row of things with no posts, gears, clues, story, names, letters, notebook or room past its places",
     });
   }
+}
+
+/**
+ * Adds the error of a row whose ends are named by words where it has no two ends to name — a ring —,
+ * is not laid as a row of things side by side, changes its last by a story, grows past it, or gives a named thing
+ * on an end place, or leaves an end place open to one.
+ */
+function endsBare(
+  line: Line,
+  o: { readonly [member: string]: unknown },
+  path: string,
+  errors: SceneError[],
+): void {
+  const hasName = (thing: Thing) => "name" in thing && thing.name !== undefined;
+  const queue = [...line.things.values()].some(hasName);
+  const named = [line.holds?.[0], line.holds?.at(-1)].some((held) => {
+    const thing = line.things.get(held ?? "");
+    return thing === undefined ? queue : hasName(thing);
+  });
+  const other = [o.gears, o.story, o.lines].some((member) => member !== undefined);
+  const grows = line.room > line.places;
+  const row = !line.closed && !line.vertical && line.holds !== null && line.posts.length === 0;
+  if (row && !other && !named && !grows) return;
+  errors.push({
+    path,
+    message:
+      "words under the ends only of an open row of things, not upright, with no posts, gears, story, lines or room past its places, no name on its end places or open to them",
+  });
 }
 
 /**

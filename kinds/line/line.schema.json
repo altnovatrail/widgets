@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.25/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.26/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -66,7 +66,7 @@
           "unevaluatedProperties": false
         },
         "suppose": {
-          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part, which place is the one asked, the part laid on every place to fill before it and that place ringed; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.",
+          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part, which place is the one asked, the part laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -1536,6 +1536,10 @@
             "none"
           ]
         },
+        "end_words": {
+          "description": "Whether the panel names the ends of an open row of things in its own words, front under the first place — the thing the row stands before, where it stands on place 0 — and back under the last, so that a learner counts a place from either end. Not upright, nor with posts, gears or a story, nor laid in lines by the scene, and neither end's place holds a name or, with nothing given on it, may take one of the line's, whose room the word has. False where left out; it changes no rule.",
+          "type": "boolean"
+        },
         "unseen": {
           "description": "An unseen ring, too long to count round: only the places named are drawn, each where it stands on the ring and with its number, and the ring between them is dotted, as a wheel of cabins of which the picture shows two. The other places are no parts of the scene, hold nothing, and only choose is played on it. Every place is drawn where left out; a round ring's alone, with no posts and no clues.",
           "type": "object",
@@ -1614,6 +1618,9 @@
           "holds"
         ],
         "after": [
+          "holds"
+        ],
+        "end_words": [
           "holds"
         ]
       },
@@ -2180,6 +2187,118 @@
             "required": [
               "notebook",
               "lines"
+            ]
+          }
+        },
+        {
+          "description": "Words under the ends of an open row of things alone.",
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "end_words": {
+                "description": "Words under the ends.",
+                "const": true
+              }
+            },
+            "required": [
+              "closed",
+              "end_words"
+            ]
+          }
+        },
+        {
+          "description": "Words under the ends of an open row of things alone.",
+          "not": {
+            "properties": {
+              "vertical": {
+                "description": "Upright.",
+                "const": true
+              },
+              "end_words": {
+                "description": "Words under the ends.",
+                "const": true
+              }
+            },
+            "required": [
+              "vertical",
+              "end_words"
+            ]
+          }
+        },
+        {
+          "description": "Words under the ends of an open row of things alone.",
+          "not": {
+            "properties": {
+              "posts": {
+                "description": "Posts given.",
+                "type": "array",
+                "minItems": 1
+              },
+              "end_words": {
+                "description": "Words under the ends.",
+                "const": true
+              }
+            },
+            "required": [
+              "posts",
+              "end_words"
+            ]
+          }
+        },
+        {
+          "description": "Words under the ends of an open row of things alone.",
+          "not": {
+            "properties": {
+              "gears": {
+                "description": "Gears given."
+              },
+              "end_words": {
+                "description": "Words under the ends.",
+                "const": true
+              }
+            },
+            "required": [
+              "gears",
+              "end_words"
+            ]
+          }
+        },
+        {
+          "description": "Words under the ends of an open row of things alone.",
+          "not": {
+            "properties": {
+              "story": {
+                "description": "A story given."
+              },
+              "end_words": {
+                "description": "Words under the ends.",
+                "const": true
+              }
+            },
+            "required": [
+              "story",
+              "end_words"
+            ]
+          }
+        },
+        {
+          "description": "Words under the ends of an open row of things alone.",
+          "not": {
+            "properties": {
+              "lines": {
+                "description": "Lines given."
+              },
+              "end_words": {
+                "description": "Words under the ends.",
+                "const": true
+              }
+            },
+            "required": [
+              "lines",
+              "end_words"
             ]
           }
         },
@@ -3021,7 +3140,7 @@
           "$ref": "#/$defs/thing-id"
         },
         "suppose": {
-          "description": "Suppose a part that repeats, the place asked, the names on the \"?\" of a queue, the ways of the gears, or the rails that join the posts.",
+          "description": "Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the \"?\" of a queue, the ways of the gears, or the rails that join the posts.",
           "oneOf": [
             {
               "description": "A part that repeats, where the line gives things on its places.",
@@ -3053,6 +3172,25 @@
               },
               "required": [
                 "at"
+              ]
+            },
+            {
+              "description": "The places in a row the question counts, as those between two, where an open line gives things on its places.",
+              "type": "object",
+              "properties": {
+                "run": {
+                  "description": "The first place and the last of the run, by their numbers, the first no later than the last; one place where both are one. Neither is a place the lines leave out.",
+                  "type": "array",
+                  "items": {
+                    "description": "A place, by its number.",
+                    "$ref": "#/$defs/place"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "run"
               ]
             },
             {
@@ -3249,6 +3387,25 @@
               },
               "required": [
                 "at"
+              ]
+            },
+            {
+              "description": "The places in a row the question counts, supposed.",
+              "type": "object",
+              "properties": {
+                "run": {
+                  "description": "The run's first place and its last.",
+                  "type": "array",
+                  "items": {
+                    "description": "A place, by its number.",
+                    "$ref": "#/$defs/place"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "run"
               ]
             },
             {

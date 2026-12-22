@@ -36,6 +36,7 @@ import { type Bar, bar } from "./bar.js";
 import { cellCentre, nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
 import { chainAnswer, chainLaid } from "./chain.js";
 import { canChange, changeMove, chosenName, LEAVES, plays } from "./change.js";
+import { endWordsLaid } from "./ends.js";
 import { gearFigures, panelSign, shownGears } from "./gears.js";
 import { enterDoes, itemStep, jumpMove, keyTap, landing, release, type Tapped } from "./gesture.js";
 import {
@@ -103,7 +104,7 @@ import {
   stageMarks,
   type Told,
 } from "./showing.js";
-import { type Faded, placedLaid, supposedLaid, triedLaid, waysBreak } from "./suppose.js";
+import { type Faded, placedLaid, runLaid, supposedLaid, triedLaid, waysBreak } from "./suppose.js";
 import { type Language, language, refusal, stepLine, text } from "./text.js";
 import { heldFigures, placed, thingFigures } from "./thing.js";
 import { boxFrames, boxOf, toldLaid } from "./told.js";
@@ -573,6 +574,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
           event.key,
           this.#back,
           l.lines?.rows,
+          l.lines?.lead,
         )
       : undefined;
     const to = step === undefined ? undefined : pastOmitted(l, this.#focus, step, event.key);
@@ -872,6 +874,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         out.push(label);
       }
     });
+    for (const word of endWordsLaid(shown.line, l, this.#lang)) {
+      const element = this.#name("end-word", word.at, word.text, word.room);
+      element.setAttribute("font-size", String(word.size));
+      out.push(element);
+    }
     for (const [from, to] of round.crosses) out.push(this.#line("cross-out", from, to));
     out.push(...this.#letters(shown, l));
     out.push(...this.#supposed(shown, l));
@@ -1031,6 +1038,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       if (at.number !== undefined) {
         out.push(this.#text("supposed-number", at.number.at, at.number.text));
       }
+    }
+    const run = runLaid(shown, l);
+    if (run !== undefined) {
+      out.push(this.#el("path", "supposed-run", { d: run.outline }));
+      for (const ring of run.rings) out.push(this.#circle("break", ring.at, ring.r));
     }
     const tried = triedLaid(shown, l);
     for (const name of tried.names) out.push(...this.#faded(name));

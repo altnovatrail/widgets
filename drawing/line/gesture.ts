@@ -95,7 +95,8 @@ export const DRIFT = 10;
  * it, Up back to the place the cursor left, `back`; Home and End to the ends of the line or of the
  * box, where the cursor is. On a row laid in lines, `rows`, each by the indices of its first place
  * and its last, Down and Up go a line shown on or back, to the place under or over, the line's last
- * where it is shorter, and Down from the last line to the box. Undefined for another key.
+ * where it is shorter, and Down from the last line to the box; the first line has `lead` places
+ * before the slot the next lines start at. Undefined for another key.
  */
 export function itemStep(
   shape: Shape,
@@ -105,12 +106,15 @@ export function itemStep(
   key: string,
   back: number,
   rows: readonly (readonly [number, number])[] = [],
+  lead = 0,
 ): number | undefined {
   const by = key === "ArrowDown" ? 1 : key === "ArrowUp" ? -1 : 0;
   const on = by === 0 ? -1 : rows.findIndex(([first, last]) => index >= first && index <= last);
   const next = on < 0 ? undefined : rows[on + by];
   if (next !== undefined) {
-    return Math.min(next[1], next[0] + index - (rows[on] as readonly [number, number])[0]);
+    // The place of a line that stands in its first slot under the line before it.
+    const start = (i: number) => (rows[i] as readonly [number, number])[0] + (i === 0 ? lead : 0);
+    return Math.min(next[1], Math.max(next[0], start(on + by) + index - start(on)));
   }
   if (box === 0) return cursorStep(shape, places, index, key);
   if (index < places) {
