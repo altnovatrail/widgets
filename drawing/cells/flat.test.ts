@@ -446,8 +446,8 @@ describe("every scene vector seen flat", () => {
           expect(within(stamp.box, panel), `${file} at ${width}`).toBe(true);
           expect(stamp.figures.length).toBeGreaterThan(0);
         }
-        // A board of pieces has the smaller cells its brief measures.
-        expect(l.side, file).toBeGreaterThanOrEqual(l.pieces === null ? 40 : 32);
+        // A board of pieces has the smaller cells its brief measures, a target's 24 at the least.
+        expect(l.side, file).toBeGreaterThanOrEqual(l.pieces === null ? 40 : 24);
       }
     }
   });

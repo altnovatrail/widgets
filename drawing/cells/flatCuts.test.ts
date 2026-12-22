@@ -84,6 +84,37 @@ describe("the copies of the options' cuts", () => {
     expect(l.height).toBe((laid?.bottom ?? 0) + 8);
   });
 
+  test("lie in one line on a phone's panel for grade 2's cake of 4 by 4, each copy 62 by 78 and a target", () => {
+    const scene = named("cutting-2-key");
+    const l = flatLayout(scene, PANEL);
+    const laid = l.copies;
+    expect(laid?.cell).toBe(14);
+    const boxes = (laid?.copies ?? []).map((copy) => copy.box);
+    expect(boxes.map((box) => [box.width, box.height])).toEqual(
+      Array.from({ length: 4 }, () => [62, 78]),
+    );
+    expect(new Set(boxes.map((box) => box.y)).size).toBe(1);
+    expect((boxes[3]?.x ?? 0) + (boxes[3]?.width ?? 0) - (boxes[0]?.x ?? 0)).toBe(278);
+    const panel = { x: 0, y: 0, width: PANEL, height: l.height };
+    const state = kind.start(scene);
+    const options = flatParts(scene, state, l, "en").filter((part) =>
+      part.id.startsWith("option-"),
+    );
+    expect(options.map((part) => part.id)).toEqual([
+      "option-a",
+      "option-b",
+      "option-c",
+      "option-d",
+    ]);
+    for (const { box } of options) {
+      expect(within(box, panel)).toBe(true);
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+    }
+    // The cake, its four copies under it and their letters: a panel of 262 on the phone.
+    expect([l.sheet.width, l.sheet.height]).toEqual([160, 160]);
+    expect(l.height).toBe(262);
+  });
+
   test("lie in one line at the test host's width, cells of 28, the riddle's three in one line on a phone, the arch's five three and two", () => {
     const wide = flatLayout(named("cutting-key"), PAGE_WIDTH).copies;
     expect(wide?.cell).toBe(28);

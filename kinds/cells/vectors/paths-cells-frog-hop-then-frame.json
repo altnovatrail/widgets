@@ -1,0 +1,222 @@
+{
+  "description": "The task paths-cells-frog-hop-then-frame of the lesson of paths of grade 2, the twin of paths-frog-hop-then-frame seen flat: a board of 7 by 7, the frog the walker of step from C1, with no trail, the letters A on E5, B on F7, C on G7, D on D3 and E on E7; the strip up, a frame of right, down and right three times, then down, only shown, its three runs laid under the frame. The sequence walks the frog by step along the way, B1, then each run, on to E7, and down to F7. The key is B, read off the scene.",
+  "scene": {
+    "sheet": {
+      "rows": 7,
+      "cols": 7,
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "b": {
+          "letter": "B"
+        },
+        "c": {
+          "letter": "C"
+        },
+        "d": {
+          "letter": "D"
+        },
+        "e": {
+          "letter": "E"
+        }
+      },
+      "holds": {
+        "E5": "a",
+        "F7": "b",
+        "G7": "c",
+        "D3": "d",
+        "E7": "e"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "step": {
+        "cell": "C1",
+        "figure": {
+          "picture": "frog"
+        }
+      },
+      "strip": {
+        "from": "C1",
+        "arrows": [
+          "up",
+          {
+            "repeat": 3,
+            "arrows": ["right", "down", "right"]
+          },
+          "down"
+        ],
+        "shown": true,
+        "runs": true
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "C1",
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B1",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B2",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C2",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C3",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C4",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D4",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D5",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D6"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D6",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E6"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E6",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E7"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E7",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "F7"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "F7",
+          "strip_at": 0
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-b"],
+    "asks": "parts",
+    "witness": {
+      "at": "F7",
+      "way": ["C1", "B1", "B2", "C2", "C3", "C4", "D4", "D5", "D6", "E6", "E7"]
+    }
+  }
+}

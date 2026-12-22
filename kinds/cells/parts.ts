@@ -4,8 +4,8 @@
 // cut may part, "v2:B"; the frames of a square to fill, "frame-<id>", its rows from the top,
 // "row-A", and its columns from the left, "column-1", as the goal's derivation names its lines,
 // and the row of options of things, "box" and "box-<id>"; the strip's items, "arrow-3", the arrows of a
-// frame, "arrow-3-2", ▶, "strip-play", and the row of options of arrows, "box" and "box-<arrow>"; a
-// card's dots, bands and signs, "sign-<n>", the scene's mirror, "mirror", and ⟳, "turn"; the
+// frame, "arrow-3-2", the runs of a frame where the strip lays them, "run-3-1", ▶, "strip-play", and the row of options of arrows, "box" and "box-<arrow>"; a
+// card's dots, bands, signs and letters, "sign-<n>", the scene's mirror, "mirror", and ⟳, "turn"; the
 // leaves of a pile, "leaf-<id>", the places of its row from the bottom, "place-1", and "It cannot
 // be told", "pile-untold"; the clear cards laid on the sheet, "card-2" the first; a task's
 // options, "option-<id>"; the walkers, "figure", and "step" for the piece that steps beside a
@@ -18,7 +18,7 @@
 // later step with every other part where it stood. A box whose every thing is hidden goes whole. No
 // other part of cells hides.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
-import { CARD, type CardOptions } from "./card.js";
+import { CARD, type CardOptions, laidPlace, upright } from "./card.js";
 import { cut } from "./cut.js";
 import { linesOf } from "./fill.js";
 import type { Scene } from "./kind.js";
@@ -30,7 +30,7 @@ import type { Start } from "./piece.js";
 import { PILE, type PileOptions } from "./pile.js";
 import { bareCells, formKey, forms, type PolyominoOptions, type Square } from "./polyomino.js";
 import { figurePart } from "./set.js";
-import { cellName, wallKey } from "./sheet.js";
+import { cellName, type PlaceMark, type Sheet, wallKey } from "./sheet.js";
 import { gridSides, sideCells, sideName } from "./side.js";
 import { framePart } from "./square.js";
 import type { StripOptions } from "./strip.js";
@@ -39,16 +39,35 @@ import { thingPart } from "./things.js";
 export type Part =
   | { readonly id: string; readonly of: "cell" | "thing" | "side" | "frame" | "option" }
   | { readonly id: string; readonly of: "row" | "column" }
-  | { readonly id: string; readonly of: "arrow" | "play" | "box" | "walker" | "piece" }
+  | { readonly id: string; readonly of: "arrow" | "run" | "play" | "box" | "walker" | "piece" }
   | { readonly id: string; readonly of: "sign" | "mirror" | "turn" }
   | { readonly id: string; readonly of: "leaf" | "place" | "untold" | "card" };
 
 /**
- * The part of a dot, a band or a sign of the card, by its place from 1 among every mark of the
- * sheet's nodes and then its sides, in the scene's order: a mark of a number alone takes its place
- * and is no part.
+ * The part of a dot, a band, a sign or a letter of the card, by its place from 1: every mark but a
+ * letter's, of the sheet's nodes and then its sides, in the scene's order, a mark of a number alone
+ * taking its place as no part; then the letters, as they read on the card upright, row by row from
+ * the top, each from the left.
  */
 export const signPart = (n: number): string => `sign-${n}`;
+
+/** A mark of a node or a side and its place among the card's signs, from 1. */
+export interface SignAt {
+  readonly name: string;
+  readonly mark: PlaceMark;
+  readonly n: number;
+}
+
+/** Every mark of a sheet's nodes and sides with its place among the signs, as signPart counts. */
+export function signMarks(sheet: Sheet): readonly SignAt[] {
+  const all = [...(sheet.nodeMarks ?? []), ...(sheet.sideMarks ?? [])];
+  const others = all.filter(([, mark]) => mark.letter === undefined);
+  const point = (name: string) => laidPlace(sheet.cols, upright, name);
+  const lettered = all
+    .filter(([, mark]) => mark.letter !== undefined)
+    .sort(([a], [b]) => point(a)[1] - point(b)[1] || point(a)[0] - point(b)[0]);
+  return [...others, ...lettered].map(([name, mark], i) => ({ name, mark, n: i + 1 }));
+}
 
 /** The part of the scene's mirror, and of ⟳, by the names a lesson's hints give them. */
 export const MIRROR_PART = "mirror";
@@ -58,13 +77,11 @@ export const TURN_PART = "turn";
 function cardParts(scene: Scene): Part[] {
   const card = optionsOf(scene, CARD) as CardOptions | undefined;
   if (card === undefined) return [];
-  const { sheet } = scene;
-  const marks = [...(sheet.nodeMarks ?? []), ...(sheet.sideMarks ?? [])];
   return [
-    ...marks.flatMap(([, mark], i): Part[] =>
-      mark.color === undefined && mark.sign === undefined
+    ...signMarks(scene.sheet).flatMap(({ mark, n }): Part[] =>
+      mark.color === undefined && mark.sign === undefined && mark.letter === undefined
         ? []
-        : [{ id: signPart(i + 1), of: "sign" }],
+        : [{ id: signPart(n), of: "sign" }],
     ),
     ...(card.mirror === undefined ? [] : [{ id: MIRROR_PART, of: "mirror" } as const]),
     { id: TURN_PART, of: "turn" },
@@ -74,6 +91,8 @@ function cardParts(scene: Scene): Part[] {
 /** The parts of the strip: an item by its place from 1, an arrow of a frame by both, ▶, the box. */
 export const arrowPart = (at: number): string => `arrow-${at}`;
 export const framedPart = (at: number, own: number): string => `arrow-${at}-${own}`;
+/** The part of a run of a frame, by the frame's place on the strip and the run, from 1. */
+export const runPart = (at: number, run: number): string => `run-${at}-${run}`;
 export const PLAY_PART = "strip-play";
 export const BOX_PART = "box";
 
@@ -363,6 +382,9 @@ function allParts(scene: Scene): Part[] {
       if (item !== null && typeof item === "object") {
         for (let k = 1; k <= item.arrows.length; k++) {
           all.push({ id: framedPart(i + 1, k), of: "arrow" });
+        }
+        if (strip.runs === true) {
+          for (let k = 1; k <= item.repeat; k++) all.push({ id: runPart(i + 1, k), of: "run" });
         }
       }
     });

@@ -48,6 +48,7 @@ import { HELD_NONE, type Held, refusalOn } from "./flatPieces.js";
 import { untoldWords } from "./flatPile.js";
 import { type FlatShowing, joined, shownFigures, shownLines } from "./flatShowing.js";
 import { arrowPart } from "./flatStrip.js";
+import type { Stamp } from "./flatThings.js";
 import { layerKeeper, type Showings, type Shown } from "./showing.js";
 import { flatPanelSaid, flatTapRefused, flatTapSaid, flatWords } from "./text.js";
 
@@ -103,6 +104,15 @@ export class FlatDrawing
     this.#names = false;
     this.owed = true;
     super.clear();
+  }
+
+  /** A stamp as the panel lays any, its figures mirrored and turned within it where it asks. */
+  protected override stamp(stamp: Stamp): SVGElement {
+    const group = super.stamp(stamp);
+    if (stamp.within !== undefined) {
+      group.setAttribute("transform", `${group.getAttribute("transform") ?? ""} ${stamp.within}`);
+    }
+    return group;
   }
 
   // A board of pieces, a walker and a strip keep a line under the panel for why a tap is refused.

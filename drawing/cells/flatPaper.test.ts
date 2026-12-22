@@ -1,10 +1,11 @@
 // Paper on the flat panel of cells: its lines and their bands, a tap on a line folding the narrower
 // part over and on a cell punching it, the holes' shapes, what the paper lays and says at a state,
-// and the task of folding a star's hole played by taps alone to the picture it meets.
+// the task of folding a star's hole played by taps alone to the picture it meets, and a tall sheet
+// folded twice measured on a phone.
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
-import { flat, middle, named, PANEL, read, stateAfter } from "./flat.fixture.ts";
+import { flat, middle, named, PANEL, read, stateAfter, within } from "./flat.fixture.ts";
 import { flatLayout, flatParts, flatShown } from "./flat.ts";
 import { tap, targets } from "./flatGesture.ts";
 import {
@@ -163,5 +164,31 @@ describe("the task of a star's hole", () => {
     expect(flatShown(scene, state, l).figures.some((f) => f.look === "flat-paper-off")).toBe(false);
     tapOn("option-c");
     expect(kind.meets(scene, state)).toBe(true);
+  });
+});
+
+describe("a tall sheet folded twice on a phone", () => {
+  test("lays the sheet of 6 by 4 and its five pictures within a phone's panel, at each fold, targets 24 by 24", () => {
+    const scene = named("mirror-and-turn-cells-two-folds");
+    const l = flatLayout(scene, PANEL);
+    expect([l.sheet.width, l.sheet.height]).toEqual([160, 240]);
+    // Five pictures of 6 by 4 at a picture's cell of 28 lie two to a line, in three lines: the
+    // panel passes a phone's screen of 844, and the sheet scrolls to the last line.
+    expect(l.height).toBe(858);
+    const panel = { x: 0, y: 0, width: PANEL, height: l.height };
+    const folds: Move[] = [
+      { paper: { fold: { line: "h3", lay: "top" } } },
+      { paper: { fold: { line: "v2", lay: "left" } } },
+      { paper: { punch: { cell: "D3" } } },
+    ];
+    for (let n = 0; n <= folds.length; n++) {
+      const state = stateAfter(scene, ...folds.slice(0, n));
+      for (const part of flatParts(scene, state, l, "en")) {
+        expect(within(part.box, panel), `${part.id} after ${n}`).toBe(true);
+      }
+      for (const target of targets(scene, l, state)) {
+        expect(Math.min(target.box.width, target.box.height), target.id).toBeGreaterThanOrEqual(24);
+      }
+    }
   });
 });

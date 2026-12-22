@@ -403,6 +403,12 @@ body {
   stroke: var(--track);
   stroke-width: 1.5px;
 }
+/* A run of a frame under it, a box a lesson's step crosses out. */
+.strip-run {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
 .strip-count {
   fill: var(--ink);
   font-weight: 700;
@@ -690,6 +696,15 @@ body {
 .flat-sign,
 .flat-hole {
   pointer-events: none;
+}
+/* A letter on a card, in the ink that reads on the paper in either theme. */
+.flat-letter {
+  pointer-events: none;
+}
+.flat-letter .letter {
+  fill: var(--paper-ink);
+  font-family: var(--display);
+  font-weight: 800;
 }
 .flat-sign .sun,
 .flat-sign .sun-ray {

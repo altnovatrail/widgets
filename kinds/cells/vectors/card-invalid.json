@@ -43,7 +43,7 @@
       },
       {
         "path": "/sheet/node_marks/v1:h0/turned",
-        "message": "only a sign is turned or mirrored"
+        "message": "only a sign or a letter is turned or mirrored"
       },
       {
         "path": "/sheet/node_marks/v2:h0/turned",
@@ -55,7 +55,7 @@
       },
       {
         "path": "/sheet/node_marks/v0:h1",
-        "message": "a colour, a number, a sign, or more than one"
+        "message": "a colour, a number, a sign or a letter, or more than one"
       }
     ]
   }

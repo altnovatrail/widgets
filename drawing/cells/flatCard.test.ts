@@ -12,6 +12,7 @@ import { flat, middle, named, PANEL, read, stateAfter, within, written } from ".
 import { flatLayout, flatParts, flatShown } from "./flat.ts";
 import { CARD_MS, CARD_SIZES, cardMotion, cardTransform, lieIn, MIRROR_REACH } from "./flatCard.ts";
 import { tap, targets } from "./flatGesture.ts";
+import { wordSaid } from "./flatPictures.ts";
 import { SLIDE } from "./tablePieces.ts";
 
 /** A card of the key's sheet with its mirror at an edge, seen flat. */
@@ -294,6 +295,154 @@ describe("the tasks the lesson gives for practice", () => {
         expect(tap(scene, l, middle(answer.box), middle(answer.box), null)?.move).toEqual({
           option: answer.id.slice("option-".length),
         });
+      }
+    }
+  });
+});
+
+describe("letters on a card", () => {
+  const key = named("mirror-and-turn-2-key");
+  const letters = (scene: Scene, moves: readonly Move[], width = PANEL) =>
+    flatShown(scene, stateAfter(scene, ...moves), flatLayout(scene, width)).card.stamps.filter(
+      (s) => s.look === "flat-letter",
+    );
+  const text = (s: { figures: readonly { el: string; text?: string }[] }) =>
+    s.figures.map((f) => (f.el === "text" ? f.text : "")).join("");
+
+  test("lays the word along the middle line, each letter in from the card's edge", () => {
+    const l = flatLayout(key, PANEL);
+    const laid = letters(key, []);
+    expect(laid.map(text)).toEqual(["T", "O", "Y"]);
+    const side = l.side;
+    const middles = laid.map((s) => [s.box.x + s.box.width / 2, s.box.y + s.box.height / 2]);
+    const round = (v: number) => Math.round(v * 100) / 100;
+    expect(middles.map(([x]) => round((x ?? 0) - l.sheet.x))).toEqual(
+      [0.35 * side, side, 1.65 * side].map(round),
+    );
+    for (const [, y] of middles) expect(y).toBe(l.sheet.y + side);
+    // Upright, a letter is written as it is.
+    expect(laid.every((s) => s.within === undefined)).toBe(true);
+  });
+
+  test("goes across in the mirror, each letter mirrored, and stands on its side once turned", () => {
+    const mirroredWord = letters(key, [{ card: { mirror: "right" } }]);
+    const byX = [...mirroredWord].sort((a, b) => a.box.x - b.box.x);
+    expect(byX.map(text)).toEqual(["Y", "O", "T"]);
+    expect(byX.every((s) => s.within === "translate(100 0) scale(-1 1)")).toBe(true);
+    const onSide = letters(key, [turn]);
+    expect(new Set(onSide.map((s) => s.box.x)).size).toBe(1);
+    expect(onSide.every((s) => s.within === "rotate(90 50 50)")).toBe(true);
+    const below = letters(key, [
+      { card: { turn: "clockwise", quarters: 2 } },
+      { card: { mirror: "right" } },
+    ]);
+    expect(below.every((s) => s.within === "rotate(180 50 50) translate(100 0) scale(-1 1)")).toBe(
+      true,
+    );
+  });
+
+  test("numbers the letters after the dot, from the left, each labelled by its letter", () => {
+    const l = flatLayout(key, PANEL);
+    const parts = flatParts(key, kind.start(key), l, "en");
+    const signs = parts.filter((p) => p.id.startsWith("sign-"));
+    expect(signs.map((p) => [p.id, p.label])).toEqual([
+      ["sign-1", "red dot"],
+      ["sign-2", "letter T"],
+      ["sign-3", "letter O"],
+      ["sign-4", "letter Y"],
+    ]);
+    const ru = named("mirror-and-turn-2-key-ru");
+    expect(
+      flatParts(ru, kind.start(ru), flatLayout(ru, PANEL), "ru")
+        .filter((p) => p.id.startsWith("sign-"))
+        .map((p) => p.label),
+    ).toEqual(["красная точка", "буква М", "буква О", "буква Х"]);
+    // Each letter's part follows it as the card lies.
+    const after = flatParts(key, stateAfter(key, { card: { mirror: "right" } }), l, "en");
+    expect(after.find((p) => p.id === "sign-2")?.box.x).toBeGreaterThan(
+      after.find((p) => p.id === "sign-4")?.box.x ?? 0,
+    );
+  });
+
+  test("says each picture's word as it reads, and how it stands", () => {
+    const l = flatLayout(key, PANEL);
+    const labels = flatParts(key, kind.start(key), l, "en")
+      .filter((p) => p.id.startsWith("option-"))
+      .map((p) => p.label);
+    expect(labels[2]).toContain("the word Y O T");
+    expect(labels[3]).toContain("the word T O Y");
+    const solo = named("mirror-and-turn-cells-word-in-mirror");
+    const ru = flatParts(solo, kind.start(solo), flatLayout(solo, PANEL), "ru")
+      .filter((p) => p.id.startsWith("option-"))
+      .map((p) => p.label);
+    expect(ru[0]).toContain("слово T U H, вверх ногами");
+    expect(ru[3]).toContain("слово H U T, повёрнуто на четверть");
+    expect(ru[4]).toContain("слово T U H");
+  });
+
+  test("says a word turned three quarters apart from one turned a quarter, and each letter where they differ", () => {
+    const said = (marks: Record<string, unknown>, lang: "en" | "ru" = "en") =>
+      wordSaid(
+        read({
+          sheet: { rows: 2, cols: 2, node_marks: marks },
+          view: "flat",
+          operations: { card: {} },
+        }).sheet,
+        lang,
+      );
+    const word = (turned: number) => ({
+      "v1:h0": { letter: "H", turned },
+      "v1:h1": { letter: "U", turned },
+      "v1:h2": { letter: "T", turned },
+    });
+    expect(said(word(1))).toEqual(["the word H U T, turned a quarter"]);
+    expect(said(word(3))).toEqual(["the word H U T, turned three quarters"]);
+    expect(said({ "v0:h1": { letter: "T" }, "v1:h1": { letter: "O", turned: 2 } })).toEqual([
+      "the word T, O upside down",
+    ]);
+    expect(said({ "v0:h1": { letter: "Т" }, "v1:h1": { letter: "О", turned: 1 } }, "ru")).toEqual([
+      "слово Т, О повёрнута на четверть",
+    ]);
+    expect(said({ "v1:h1": { color: "red" } })).toEqual([]);
+  });
+
+  test("keeps a dot on its node where a letter beside it stands in from the edge", () => {
+    const scene = read({
+      sheet: { rows: 2, cols: 2, node_marks: { "v0:h1": { color: "red", letter: "T" } } },
+      view: "flat",
+      operations: { card: {} },
+    });
+    const l = flatLayout(scene, PANEL);
+    const shown = flatShown(scene, kind.start(scene), l).card;
+    const dot = shown.figures.find((f) => f.el === "circle");
+    const letter = shown.stamps.find((s) => s.look === "flat-letter");
+    if (dot?.el !== "circle" || letter === undefined) throw new Error("a dot and a letter");
+    expect(dot.cx).toBe(l.sheet.x);
+    expect(letter.box.x + letter.box.width / 2).toBeCloseTo(l.sheet.x + 0.35 * l.side, 5);
+  });
+
+  test("lays the key, the riddle and the word in the mirror within their panel, targets 24 by 24", () => {
+    for (const file of [
+      "mirror-and-turn-2-key",
+      "mirror-and-turn-2-key-ru",
+      "mirror-and-turn-2-riddle",
+      "mirror-and-turn-cells-word-in-mirror",
+    ]) {
+      const scene = named(file);
+      for (const width of [PANEL, PHONE_WIDTH, PAGE_WIDTH]) {
+        const l = flatLayout(scene, width);
+        const panel = { x: 0, y: 0, width, height: l.height };
+        for (const moves of [[], [turn]]) {
+          const state = stateAfter(scene, ...moves);
+          for (const part of flatParts(scene, state, l, "en")) {
+            expect(within(part.box, panel), `${file} ${part.id} at ${width}`).toBe(true);
+          }
+        }
+        for (const target of targets(scene, l, kind.start(scene))) {
+          expect(Math.min(target.box.width, target.box.height), target.id).toBeGreaterThanOrEqual(
+            24,
+          );
+        }
       }
     }
   });

@@ -19,6 +19,7 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "beside-grid-56-d2-3.json",
   "bishop-grid-56-d1-1.json",
+  "card-letters-cases.json",
   "counter-div-56-d2-1.json",
   "counter-div-56-d4-2.json",
   "cut-cases.json",
@@ -37,6 +38,7 @@ export const SAMPLE: readonly string[] = [
   "goal-some-cells.json",
   "knight-par-56-d2-2.json",
   "maze-enum-34-d3-8.json",
+  "mirror-and-turn-cells-two-folds.json",
   "mirror-and-turn-key.json",
   "mirror-grid-56-d3-5.json",
   "mosaic-grid-56-d2-2.json",
@@ -45,16 +47,14 @@ export const SAMPLE: readonly string[] = [
   "overlay-flat-key.json",
   "overlay-flat-turned-over.json",
   "paper-as-alone.json",
-  "paper-flat-star.json",
   "paper-grid-56-d1-2.json",
   "path-enum-12-d3-5.json",
   "path-maze.json",
+  "paths-2-key.json",
   "paths-bear-honey-up-then-frame.json",
   "paths-fork.json",
   "paths-frog-toy-rooms.json",
   "paths-horse-walls-program.json",
-  "paths-key.json",
-  "paths-robot-frame-three-times.json",
   "perimeter-grid-56-d2-1.json",
   "pile-flat-choose.json",
   "pieces-corner-tiles-rug.json",
@@ -163,9 +163,11 @@ const CELL_TAPS: readonly string[] = ["choose", "step", "fill", "path"];
 /** Whether a scene is seen flat, and so lies on the flat panel. */
 export const isFlat = (scene: unknown): boolean => members(scene).view === "flat";
 
-/** Whether marks of nodes or sides hold a sign, which the table does not draw. */
+/** Whether marks of nodes or sides hold a sign or a letter, which the table does not draw. */
 const signed = (marks: unknown): boolean =>
-  Object.values(members(marks)).some((mark) => members(mark).sign !== undefined);
+  Object.values(members(marks)).some(
+    (mark) => members(mark).sign !== undefined || members(mark).letter !== undefined,
+  );
 
 /** Whether a strip is only shown, laid with no ▶ in the room it keeps. */
 const shown = (strip: unknown): boolean => members(strip).shown === true;
@@ -365,6 +367,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   for (const name of operations) found.add(`operation ${name}`);
   if (framed(members(scene.operations).strip)) found.add("strip frame");
   if (shown(members(scene.operations).strip)) found.add("strip shown");
+  if (members(members(scene.operations).strip).runs === true) found.add("strip runs");
   for (const option of optionsOf(scene) ?? []) {
     for (const [name, value] of Object.entries(members(option.sheet)))
       if (name !== "rows" && name !== "cols" && !empty(value)) found.add(`option sheet ${name}`);

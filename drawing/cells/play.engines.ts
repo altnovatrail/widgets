@@ -283,7 +283,17 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     if (punch !== undefined) return click(page, at.get(punch.cell));
     const fold = inner.fold as { line: string; lay: string };
     // On the flat panel a line is a part of its own, tapped: its narrower part folds over.
-    if (isFlat(scene)) return click(page, at.get(fold.line));
+    if (isFlat(scene)) {
+      // A line may cross another at its middle, where that one takes the tap: a quarter along
+      // the line is its own.
+      const band = at.get(fold.line);
+      if (band === undefined) throw new Error(`the widget reports no line ${fold.line}`);
+      const across = band.width >= band.height;
+      return page.mouse.click(
+        band.x + band.width * (across ? 0.25 : 0.5),
+        band.y + band.height * (across ? 0.5 : 0.25),
+      );
+    }
     const k = Number(fold.line.slice(1));
     const [near, far] = fold.lay === "left" || fold.lay === "top" ? [k - 1, k] : [k, k - 1];
     if (fold.line.startsWith("v")) {

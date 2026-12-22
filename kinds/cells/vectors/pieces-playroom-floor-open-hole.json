@@ -1,0 +1,364 @@
+{
+  "description": "The task pieces-cells-playroom-floor-open-hole of the lesson of pieces of grade 2, the twin of pieces-playroom-floor-open-hole seen flat: Kwame's floor of 4 by 6, red and yellow tiles in turn but on the hole B3, B5, C3, C4 and C5, a row of three with one more up from each end; five pieces, each an option that gives the polyomino one shape, turned but never turned over — A five in steps, B a long corner of five, C five in a zigzag, D a cup of six, E a cup of five. The scene allows no operation of its own; E turned a quarter fills the hole, the key. The sequence chooses D, then E.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 6,
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "A2": {
+          "color": "yellow"
+        },
+        "A3": {
+          "color": "red"
+        },
+        "A4": {
+          "color": "yellow"
+        },
+        "A5": {
+          "color": "red"
+        },
+        "A6": {
+          "color": "yellow"
+        },
+        "B1": {
+          "color": "yellow"
+        },
+        "B2": {
+          "color": "red"
+        },
+        "B4": {
+          "color": "red"
+        },
+        "B6": {
+          "color": "red"
+        },
+        "C1": {
+          "color": "red"
+        },
+        "C2": {
+          "color": "yellow"
+        },
+        "C6": {
+          "color": "yellow"
+        },
+        "D1": {
+          "color": "yellow"
+        },
+        "D2": {
+          "color": "red"
+        },
+        "D3": {
+          "color": "yellow"
+        },
+        "D4": {
+          "color": "red"
+        },
+        "D5": {
+          "color": "yellow"
+        },
+        "D6": {
+          "color": "red"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "B1", "B2", "C2", "C3"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "B1", "C1", "C2", "C3"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "B2", "B3", "B4"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A4", "B1", "B2", "B3", "B4"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "B1", "C1", "C2"]],
+            "flip": false
+          }
+        }
+      }
+    ],
+    "goal": {
+      "shape_fills": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "A2": {
+          "color": "yellow"
+        },
+        "A3": {
+          "color": "red"
+        },
+        "A4": {
+          "color": "yellow"
+        },
+        "A5": {
+          "color": "red"
+        },
+        "A6": {
+          "color": "yellow"
+        },
+        "B1": {
+          "color": "yellow"
+        },
+        "B2": {
+          "color": "red"
+        },
+        "B4": {
+          "color": "red"
+        },
+        "B6": {
+          "color": "red"
+        },
+        "C1": {
+          "color": "red"
+        },
+        "C2": {
+          "color": "yellow"
+        },
+        "C6": {
+          "color": "yellow"
+        },
+        "D1": {
+          "color": "yellow"
+        },
+        "D2": {
+          "color": "red"
+        },
+        "D3": {
+          "color": "yellow"
+        },
+        "D4": {
+          "color": "red"
+        },
+        "D5": {
+          "color": "yellow"
+        },
+        "D6": {
+          "color": "red"
+        }
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "yellow"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "A5": {
+              "color": "red"
+            },
+            "A6": {
+              "color": "yellow"
+            },
+            "B1": {
+              "color": "yellow"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "B4": {
+              "color": "red"
+            },
+            "B6": {
+              "color": "red"
+            },
+            "C1": {
+              "color": "red"
+            },
+            "C2": {
+              "color": "yellow"
+            },
+            "C6": {
+              "color": "yellow"
+            },
+            "D1": {
+              "color": "yellow"
+            },
+            "D2": {
+              "color": "red"
+            },
+            "D3": {
+              "color": "yellow"
+            },
+            "D4": {
+              "color": "red"
+            },
+            "D5": {
+              "color": "yellow"
+            },
+            "D6": {
+              "color": "red"
+            }
+          },
+          "option": "d"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "yellow"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "A5": {
+              "color": "red"
+            },
+            "A6": {
+              "color": "yellow"
+            },
+            "B1": {
+              "color": "yellow"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "B4": {
+              "color": "red"
+            },
+            "B6": {
+              "color": "red"
+            },
+            "C1": {
+              "color": "red"
+            },
+            "C2": {
+              "color": "yellow"
+            },
+            "C6": {
+              "color": "yellow"
+            },
+            "D1": {
+              "color": "yellow"
+            },
+            "D2": {
+              "color": "red"
+            },
+            "D3": {
+              "color": "yellow"
+            },
+            "D4": {
+              "color": "red"
+            },
+            "D5": {
+              "color": "yellow"
+            },
+            "D6": {
+              "color": "red"
+            }
+          },
+          "option": "e"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-e"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "over": 2,
+          "bare": 2
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "over": 1,
+          "bare": 1
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "over": 1,
+          "bare": 1
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "over": 2,
+          "bare": 1
+        },
+        {
+          "option": "e",
+          "fits": true,
+          "over": 0,
+          "bare": 0
+        }
+      ]
+    }
+  }
+}

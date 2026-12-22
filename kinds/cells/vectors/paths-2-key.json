@@ -1,0 +1,191 @@
+{
+  "description": "The key of the lesson of paths of grade 2, by spec's brief draft/lesson-2-paths/: a board of 5 by 5 seen flat, the mouse the walker of step from E1 — with no trail, which on a board of 5 by 5 would reach 153 745 states, past the limit —, a lemon on A4, a pear on A5, a banana on B4, an apple on B5 and grapes on C3; under the board the strip right, a frame of up and right three times, then up, only shown, with no ▶, and the frame's three runs laid under it, each a part, run-2-1 to run-2-3, for step 4 to cross out. The sequence walks the mouse by step along the strip's way, E2, D2 and D3 for the first arrow and the frame's first run, on to B5 for the other two runs, and A5 for the last arrow: the step beside a strip with a frame. The key is the pear, read off the scene.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5,
+      "things": {
+        "lemon": {
+          "picture": "lemon"
+        },
+        "pear": {
+          "picture": "pear"
+        },
+        "banana": {
+          "picture": "banana"
+        },
+        "apple": {
+          "picture": "apple"
+        },
+        "grapes": {
+          "picture": "grapes"
+        }
+      },
+      "holds": {
+        "A4": "lemon",
+        "A5": "pear",
+        "B4": "banana",
+        "B5": "apple",
+        "C3": "grapes"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "step": {
+        "cell": "E1",
+        "figure": {
+          "picture": "mouse"
+        }
+      },
+      "strip": {
+        "from": "E1",
+        "arrows": [
+          "right",
+          {
+            "repeat": 3,
+            "arrows": ["up", "right"]
+          },
+          "up"
+        ],
+        "shown": true,
+        "runs": true
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "E1",
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "E2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E2",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D2",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D3",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C3",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C4",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B4",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B5",
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A5",
+          "strip_at": 0
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "shown"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-pear"],
+    "asks": "parts",
+    "witness": {
+      "at": "A5",
+      "way": ["E1", "E2", "D2", "D3", "C3", "C4", "B4", "B5"]
+    }
+  }
+}

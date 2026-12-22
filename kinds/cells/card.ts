@@ -76,11 +76,11 @@ export function afterMove(lie: Lie, move: CardMove): Lie {
 }
 
 /**
- * A sign's mark as the card lies, or as a layer of paper folded so lies: its own mirror and turn
- * after the card's.
+ * A sign's or a letter's mark as the card lies, or as a layer of paper folded so lies: its own
+ * mirror and turn after the card's.
  */
 export function laidMark<M extends PlaceMark>(lie: Lie, mark: M): M {
-  if (mark.sign === undefined) return mark;
+  if (mark.sign === undefined && mark.letter === undefined) return mark;
   const turned = (lie.turn + (lie.mirrored ? 4 - (mark.turned ?? 0) : (mark.turned ?? 0))) % 4;
   const mirrored = lie.mirrored !== (mark.mirrored === true);
   const { turned: _t, mirrored: _m, ...rest } = mark;

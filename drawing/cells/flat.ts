@@ -96,6 +96,7 @@ import {
   HELD_NONE,
   type Held,
   PIECE_SIZES,
+  type Pieces,
   type PiecesLaid,
   type PiecesTold,
   piecesFigures,
@@ -104,6 +105,7 @@ import {
   piecesParts,
   piecesRoom,
   piecesShown,
+  SLOT_GAP,
   shownOver,
   span,
 } from "./flatPieces.js";
@@ -130,6 +132,7 @@ import {
   toldIn,
 } from "./flatSquare.js";
 import {
+  inLines,
   type StripLaid,
   stripAt,
   stripFigures,
@@ -193,7 +196,9 @@ const toFill = (scene: Scene): boolean => scene.operations.some(({ op }) => op.n
  * between the panel's edges, a multiple of the step, at most the device's — a square to fill its
  * larger one, a board with pieces its smaller one, at which the pieces are drawn too, so that the
  * slot of the longest of them fits the set's room —; on a sheet too wide for a cell of one step,
- * whatever whole pixels are left.
+ * whatever whole pixels are left. A set that would lie in more than two lines takes a step smaller,
+ * down to a target's 24, while that lays it in fewer: six pieces of up to six squares lie in two
+ * rows on a phone, as the brief of the lesson of pieces of grade 2 lays them.
  */
 export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)): number {
   const on = device(width);
@@ -213,7 +218,32 @@ export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)):
         ? s.cell
         : PIECE_SIZES[on].cell;
   const side = Math.min(most, Math.floor(fits / STEP) * STEP);
-  return side >= STEP ? side : Math.max(1, Math.floor(fits));
+  if (side < STEP) return Math.max(1, Math.floor(fits));
+  return pieces === undefined ? side : setSide(pieces, side, width, on);
+}
+
+/** The least side a cell of a set's pieces takes to lie in fewer lines: a target's 24. */
+export const LEAST_PIECE_SIDE = 24;
+
+/** How many lines a set's pieces lie in at a cell's side, on a panel of a width. */
+const setLines = (pieces: Pieces, side: number, width: number, on: Device): number =>
+  (inLines(
+    pieces.pieces.map((piece) => ({ width: span(piece) * side, gap: SLOT_GAP })),
+    piecesRoom(width, on),
+  ).at(-1)?.line ?? 0) + 1;
+
+/**
+ * A cell's side for a set: the side given, or a step smaller, down to the least, while the set
+ * lies in more than two lines and the smaller side lays it in fewer.
+ */
+function setSide(pieces: Pieces, side: number, width: number, on: Device): number {
+  let best = side;
+  let lines = setLines(pieces, side, width, on);
+  for (let smaller = side - STEP; lines > 2 && smaller >= LEAST_PIECE_SIDE; smaller -= STEP) {
+    const fewer = setLines(pieces, smaller, width, on);
+    if (fewer < lines) [best, lines] = [smaller, fewer];
+  }
+  return best;
 }
 
 /** The square of each cell the scene paints, a tile of its colour. */

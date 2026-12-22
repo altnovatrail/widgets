@@ -267,6 +267,24 @@ describe("the slots of the pieces", () => {
     expect(laid.slots[0]?.slot.width).toBe(192);
   });
 
+  test("take cells of 24 on a phone where six pieces would lie in three lines, so they lie in two", () => {
+    const { l, laid } = laidOf(named("pieces-2-key"), PANEL);
+    expect(l.side).toBe(24);
+    // Two rows of three: 48, 96 and 72, then 96, 48 and 72, each box a target's size.
+    expect(laid.slots.map(({ slot }) => slot.width)).toEqual([48, 96, 72, 96, 48, 72]);
+    for (const { box } of laid.slots)
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+    for (const file of ["pieces-2-key", "pieces-desk-two-of-six", "pieces-2-riddle"]) {
+      const set = laidOf(named(file), PANEL);
+      expect(set.l.side, file).toBe(24);
+      const lines = new Set(set.laid.slots.map(({ slot }) => slot.y + slot.height));
+      expect(lines.size, file).toBe(2);
+    }
+    // Where two lines hold the set at the device's cell, the cell stays.
+    expect(laidOf(key, PANEL).l.side).toBe(PIECE_SIZES.phone.cell);
+    expect(laidOf(named("pieces-2-key"), PAGE_WIDTH).l.side).toBe(48);
+  });
+
   test("write each letter under its slot, and none under a shape", () => {
     const { laid } = laidOf(key, PANEL);
     const letters = piecesFigures(laid);

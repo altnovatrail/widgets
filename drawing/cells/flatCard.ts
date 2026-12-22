@@ -18,7 +18,7 @@ import {
   upright,
 } from "../../kinds/cells/card.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
-import { MIRROR_PART, signPart, TURN_PART } from "../../kinds/cells/parts.js";
+import { MIRROR_PART, signMarks, signPart, TURN_PART } from "../../kinds/cells/parts.js";
 import { cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
@@ -28,9 +28,8 @@ import {
   aboutPoint,
   cellAt,
   isNode,
+  markOn,
   PICTURE_SIZES,
-  placeMarks,
-  placeOn,
   type SheetDrawn,
   SIGN_SHARE,
   sheetFigures,
@@ -199,19 +198,20 @@ export function cardParts(
   });
   const side = cells[0]?.width ?? 0;
   const reach = signReach(side);
-  // A mark of a number alone is no dot and no sign, and takes no part.
-  const signs = placeMarks(sheet).flatMap(([name, mark], i): StagePart[] => {
+  // A mark of a number alone is no dot, no sign and no letter, and takes no part.
+  const signs = signMarks(sheet).flatMap(({ name, mark, n }): StagePart[] => {
     const label = [
       ...(mark.color === undefined ? [] : [w.mark(colorName(mark.color, lang), isNode(name))]),
       ...(mark.sign === undefined ? [] : [w.signs[mark.sign]]),
+      ...(mark.letter === undefined ? [] : [w.letter(mark.letter)]),
     ].join(", ");
     if (label === "") return [];
     return [
       {
-        id: signPart(i + 1),
+        id: signPart(n),
         label,
         look: "",
-        box: aboutPoint(placeOn(sheet, lie, name, cells), reach),
+        box: aboutPoint(markOn(sheet, lie, name, mark, cells), reach),
       },
     ];
   });

@@ -1,0 +1,192 @@
+{
+  "description": "The key of the lesson of cutting of grade 2, by the map of grade 2's lessons: a cake of 4 by 4 seen flat, strawberries on A1, A4, C1 and D4, and four cuts into four parts as its options, each a copy of 4 by 4 under the cake — A the four rows, B the four columns, C rows A and B and the two squares of 2 by 2 under them, D the four squares of 2 by 2. The goal asks four parts of one shape with a strawberry each: A's row A holds two, B's column 1 two, C's parts differ in shape; D, a strawberry in each square, is the key. On a phone's panel the four copies lie in one line, each a target, as the lesson's options of 4 × 4 sheets want. The sequence taps A, then D, which meets the goal, then D again, which takes the choice back.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "strawberry": {
+          "picture": "strawberry"
+        }
+      },
+      "holds": {
+        "A1": "strawberry",
+        "A4": "strawberry",
+        "C1": "strawberry",
+        "D4": "strawberry"
+      }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": [
+              "h1:1",
+              "h1:2",
+              "h1:3",
+              "h1:4",
+              "h2:1",
+              "h2:2",
+              "h2:3",
+              "h2:4",
+              "h3:1",
+              "h3:2",
+              "h3:3",
+              "h3:4"
+            ]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v1:A",
+              "v1:B",
+              "v1:C",
+              "v1:D",
+              "v2:A",
+              "v2:B",
+              "v2:C",
+              "v2:D",
+              "v3:A",
+              "v3:B",
+              "v3:C",
+              "v3:D"
+            ]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": [
+              "h1:1",
+              "h1:2",
+              "h1:3",
+              "h1:4",
+              "h2:1",
+              "h2:2",
+              "h2:3",
+              "h2:4",
+              "v2:C",
+              "v2:D"
+            ]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": ["h2:1", "h2:2", "h2:3", "h2:4", "v2:A", "v2:B", "v2:C", "v2:D"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "parts_alike": {
+        "parts": 4,
+        "things": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {},
+          "option": "d"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "A3", "A4"],
+            ["B1", "B2", "B3", "B4"],
+            ["C1", "C2", "C3", "C4"],
+            ["D1", "D2", "D3", "D4"]
+          ],
+          "unlike": "things"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [
+            ["A1", "B1", "C1", "D1"],
+            ["A2", "B2", "C2", "D2"],
+            ["A3", "B3", "C3", "D3"],
+            ["A4", "B4", "C4", "D4"]
+          ],
+          "unlike": "things"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "A3", "A4"],
+            ["B1", "B2", "B3", "B4"],
+            ["C1", "C2", "D1", "D2"],
+            ["C3", "C4", "D3", "D4"]
+          ],
+          "unlike": "shape"
+        },
+        {
+          "option": "d",
+          "fits": true,
+          "parts": [
+            ["A1", "A2", "B1", "B2"],
+            ["A3", "A4", "B3", "B4"],
+            ["C1", "C2", "D1", "D2"],
+            ["C3", "C4", "D3", "D4"]
+          ]
+        }
+      ]
+    }
+  }
+}

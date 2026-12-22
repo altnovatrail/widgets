@@ -69,6 +69,32 @@ export function placeOn(
   return [(cells[0]?.x ?? 0) + (x / 2) * side, (cells[0]?.y ?? 0) + (y / 2) * side];
 }
 
+/**
+ * How far a letter at the sheet's edge stands in from it, as a share of a cell's side: a word laid
+ * along the middle line of a card of 2 by 2 reads at its left, its middle and its right, on the
+ * card, as the brief of the lesson of mirrors and turns of grade 2 lays it.
+ */
+export const LETTER_IN = 0.35;
+
+/**
+ * Where a mark of a node or a side is drawn on the stage as the sheet lies: at its point, but a
+ * letter on the sheet's edge stands in from the edge, so that it is written on the sheet.
+ */
+export function markOn(
+  sheet: Sheet,
+  lie: Lie,
+  name: string,
+  mark: PlaceMark,
+  cells: readonly Box[],
+): readonly [number, number] {
+  const [x, y] = placeOn(sheet, lie, name, cells);
+  if (mark.letter === undefined) return [x, y];
+  const [px, py] = laidPlace(sheet.cols, lie, name);
+  const step = LETTER_IN * (cells[0]?.width ?? 0);
+  const inward = (p: number, n: number): number => (p === 0 ? step : p === 2 * n ? -step : 0);
+  return [x + inward(px, sheet.cols), y + inward(py, sheet.rows)];
+}
+
 /** Each mark of a node, then of a side, in the sheet's order, by its place's name. */
 export const placeMarks = (sheet: Sheet): readonly (readonly [string, PlaceMark])[] => [
   ...(sheet.nodeMarks ?? []),
@@ -113,6 +139,8 @@ export function marksFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upr
     name,
     mark: laidMark(lie, mark),
     point: placeOn(sheet, lie, name, cells),
+    // A letter stands in from the sheet's edge; a dot or a band beside it stays on its place.
+    at: markOn(sheet, lie, name, mark, cells),
   }));
   const bands = marks.flatMap(({ name, mark, point }) =>
     mark.color === undefined || isNode(name)
@@ -122,8 +150,10 @@ export function marksFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upr
   const dots = marks.flatMap(({ name, mark, point: [x, y] }) =>
     mark.color === undefined || !isNode(name) ? [] : [dotFigure(mark.color, x, y, side)],
   );
-  const signs = marks.flatMap(({ mark, point }) =>
-    mark.sign === undefined ? [] : [signStamp(mark, aboutPoint(point, side * SIGN_SHARE))],
+  const signs = marks.flatMap(({ mark, at }) =>
+    mark.sign === undefined && mark.letter === undefined
+      ? []
+      : [signStamp(mark, aboutPoint(at, side * SIGN_SHARE))],
   );
   return { figures: [...bands, ...dots], stamps: signs };
 }
@@ -379,7 +409,33 @@ export function sheetSaid(sheet: Sheet, lang: Language): readonly string[] {
   const holes = [...(sheet.punches ?? [])].map(([cell, mark]) =>
     w.hole(mark.sign === undefined ? undefined : w.signs[mark.sign], cellName(sheet, cell)),
   );
-  return [...squares, ...quartered, ...shapes, ...marks, ...holes];
+  return [...squares, ...quartered, ...shapes, ...marks, ...wordSaid(sheet, lang), ...holes];
+}
+
+/**
+ * The letters of a sheet as a word, in words: as they read on the sheet as it is drawn, row by row
+ * from the top, each from the left, and how they stand — the word's turn where all stand one way,
+ * each letter's where they do not; none where the sheet has no letter.
+ */
+export function wordSaid(sheet: Sheet, lang: Language): readonly string[] {
+  const point = (name: string) => laidPlace(sheet.cols, upright, name);
+  const lettered = placeMarks(sheet)
+    .filter(([, mark]) => mark.letter !== undefined)
+    .sort(([a], [b]) => point(a)[1] - point(b)[1] || point(a)[0] - point(b)[0]);
+  if (lettered.length === 0) return [];
+  const w = flatWords(lang);
+  const turnOf = (mark: PlaceMark): number => (mark.turned ?? 0) % 4;
+  const turns = new Set(lettered.map(([, mark]) => turnOf(mark)));
+  if (turns.size === 1) {
+    const letters = lettered.map(([, mark]) => mark.letter as string).join(" ");
+    return [w.word(letters, turnOf(lettered[0]?.[1] ?? {}))];
+  }
+  return [
+    w.word(
+      lettered.map(([, mark]) => w.letterTurned(mark.letter as string, turnOf(mark))).join(", "),
+      0,
+    ),
+  ];
 }
 
 /**

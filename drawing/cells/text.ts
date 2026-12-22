@@ -423,6 +423,12 @@ const flat = {
     square: (color: string) => `${color} square`,
     mark: (color: string, dot: boolean) => `${color} ${dot ? "dot" : "band"}`,
     signs: { sun: "sun", star: "star", heart: "heart", diamond: "diamond" },
+    letter: (letter: string) => `letter ${letter}`,
+    // A word on a picture, its letters as they read, row by row from the top, and how they stand.
+    word: (letters: string, turn: number) =>
+      `the word ${letters}${["", ", turned a quarter", ", upside down", ", turned three quarters"][turn] ?? ""}`,
+    letterTurned: (letter: string, turn: number) =>
+      `${letter}${["", " turned a quarter", " upside down", " turned three quarters"][turn] ?? ""}`,
     hole: (shape: string | undefined, cell: string) =>
       `${shape === undefined ? "" : `${shape} `}hole at ${cell}`,
     where: {
@@ -483,6 +489,7 @@ const flat = {
     arrows: { up: "up", left: "left", right: "right", down: "down" },
     arrow: (n: number) => `arrow ${n}`,
     framed: (n: number, frame: number) => `arrow ${n} of frame ${frame}`,
+    run: (k: number, repeat: number, frame: number) => `run ${k} of ${repeat} of frame ${frame}`,
     times: (n: number, arrows: string) => `${n} times: ${arrows}`,
     option: (letter: string, arrows: string) => `option ${letter}: ${arrows}`,
     cutOption: (letter: string, parts: number) =>
@@ -531,6 +538,11 @@ const flat = {
     square: (color: string) => `${color} клетка`,
     mark: (color: string, dot: boolean) => `${color} ${dot ? "точка" : "полоса"}`,
     signs: { sun: "солнце", star: "звезда", heart: "сердце", diamond: "ромб" },
+    letter: (letter: string) => `буква ${letter}`,
+    word: (letters: string, turn: number) =>
+      `слово ${letters}${["", ", повёрнуто на четверть", ", вверх ногами", ", повёрнуто на три четверти"][turn] ?? ""}`,
+    letterTurned: (letter: string, turn: number) =>
+      `${letter}${["", " повёрнута на четверть", " вверх ногами", " повёрнута на три четверти"][turn] ?? ""}`,
     hole: (shape: string | undefined, cell: string) =>
       `дырка${shape === undefined ? "" : ` «${shape}»`} в ${cell}`,
     where: {
@@ -605,6 +617,7 @@ const flat = {
     arrows: { up: "вверх", left: "влево", right: "вправо", down: "вниз" },
     arrow: (n: number) => `стрелка ${n}`,
     framed: (n: number, frame: number) => `стрелка ${n} рамки ${frame}`,
+    run: (k: number, repeat: number, frame: number) => `круг ${k} из ${repeat} рамки ${frame}`,
     // A frame repeats its arrows 2 to 9 times: 2–4 раза, 5–9 раз.
     times: (n: number, arrows: string) => `${n} ${n < 5 ? "раза" : "раз"}: ${arrows}`,
     option: (letter: string, arrows: string) => `вариант ${letter}: ${arrows}`,

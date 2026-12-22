@@ -359,6 +359,19 @@ The limit of work of 6 000 000:
 - A lift's states are the sets of leaves lifted that no leaf still lying covers: a chain of leaves lifts one way, 7 states for six, and ten leaves with one clue are the most, 2^10 less the 2^8 sets with the lower leaf lifted and the upper not, 768.
 - A choice beside a lift or a row is the tutor's alone, by the handle, and the search tries none: with it, each state of a row of six leaves would be seven, past the limit.
 
+### 2.10. A step with its trail on the boards of the lessons of paths of `cells`
+
+**The measurement.** Every way a walker of `step` with its trail can stand on a board with no walls and no rocks — a state of the trail for each self-avoiding walk from its first cell, the empty walk too —, counted by a depth-first search written for the measurement and not kept, in Node v24.21.0 in the devcontainer, on an AMD Ryzen AI 9 365 laptop, 2026-12-22. The kind's limit, `kinds/cells/index.ts`, is 3 000 states; the vectors' proofs agree: `paths-step-trail-beside-frame` on 4 × 4 decides, a board of 5 by 5 with a trail ends `undecided: limit`.
+
+| Board, first cell | States of the trail |
+|---|---|
+| 3 × 4, a corner | 309 |
+| 4 × 4, a corner | 2,111 |
+| 4 × 5, a corner | 13,591 |
+| 5 × 5, a corner | 153,745 |
+
+- A trail is within the limit on a board of 16 cells at most; the lessons' boards of 5 by 5 and 7 by 7 walk their walker with no trail, each state a cell, 25 or 49.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame

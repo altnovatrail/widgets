@@ -107,13 +107,14 @@ bundleInEngines("cells", (on) => {
       const aimed = targets(read.scene, flatLayout(read.scene, PLAYED_AT));
       // A count from an end, a lay of one piece or part over another and a cell's candidates are
       // the moves no tap makes, and a strip only shown has no move at all: a scene that plays
-      // these alone, as the mat of the lesson of cutting, has no target.
+      // these alone, as the mat of the lesson of cutting, has no target. The paper takes a tap at
+      // a state alone, and options that take no tap are pictures.
       const tapped = Object.entries(vector.scene.operations).filter(
         ([op, set]) =>
-          !["count_from", "lay_on", "candidates"].includes(op) &&
+          !["count_from", "lay_on", "candidates", "paper"].includes(op) &&
           (set as { shown?: boolean }).shown !== true,
       );
-      const offered = read.scene.options?.ids ?? [];
+      const offered = read.scene.options?.untapped === true ? [] : (read.scene.options?.ids ?? []);
       expect(aimed.length > 0, file).toBe(tapped.length + offered.length > 0);
       for (const t of aimed) {
         const box = at.get(t.id);

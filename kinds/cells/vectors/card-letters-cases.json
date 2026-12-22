@@ -1,0 +1,119 @@
+{
+  "description": "Letters on a card of 2 by 2 with the scene's mirror at its top: Ш at the left of its middle line, turned a quarter, О in the middle, mirrored, and Т at the right, each a letter a mirror leaves as it is, and a green band on the side between A1 and A2. The sequence lays the card in the mirror, which meets the goal, turns it a quarter, and mirrors it again. A letter is laid as a sign is: the mirror at the top lays the card mirrored and turned half round, the letters upside down with their order kept; a quarter turn lays them down the middle line, on their side; a letter turned or mirrored in the scene keeps its own lie after the card's.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "node_marks": {
+        "v0:h1": {
+          "letter": "Ш",
+          "turned": 1
+        },
+        "v1:h1": {
+          "letter": "О",
+          "mirrored": true
+        },
+        "v2:h1": {
+          "letter": "Т"
+        }
+      },
+      "side_marks": {
+        "v1:A": {
+          "color": "green"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "card": {
+        "mirror": "top"
+      }
+    },
+    "goal": {
+      "card_as": {
+        "mirror": "top"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "card": {
+        "turn": 0,
+        "mirrored": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "card": {
+            "mirror": "top"
+          }
+        },
+        "state": {
+          "marks": {},
+          "card": {
+            "turn": 2,
+            "mirrored": true
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise"
+          }
+        },
+        "state": {
+          "marks": {},
+          "card": {
+            "turn": 3,
+            "mirrored": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "card": {
+            "mirror": "top"
+          }
+        },
+        "state": {
+          "marks": {},
+          "card": {
+            "turn": 3,
+            "mirrored": false
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "card": {
+            "mirror": "top"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "card": {
+          "turn": 2,
+          "mirrored": true
+        }
+      }
+    ]
+  }
+}

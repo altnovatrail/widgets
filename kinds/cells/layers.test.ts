@@ -40,6 +40,16 @@ describe("signs as a child sees them", () => {
     expect(signShown({ sign: "sun", mirrored: true })).not.toBe(signShown({ sign: "sun" }));
   });
 
+  test("a letter is the same in a mirror, H after a half turn too, a Cyrillic O as a Latin one", () => {
+    expect(signShown({ letter: "T", mirrored: true })).toBe(signShown({ letter: "T" }));
+    expect(signShown({ letter: "T", turned: 2 })).not.toBe(signShown({ letter: "T" }));
+    expect(signShown({ letter: "H", turned: 2 })).toBe(signShown({ letter: "H" }));
+    expect(signShown({ letter: "Ж", turned: 3 })).toBe(signShown({ letter: "Ж", turned: 1 }));
+    expect(signShown({ letter: "О" })).toBe(signShown({ letter: "O" }));
+    expect(signShown({ letter: "Т", turned: 1 })).toBe(signShown({ letter: "T", turned: 1 }));
+    expect(signShown({ letter: "П" })).not.toBe(signShown({ letter: "T" }));
+  });
+
   test("a card refuses a picture with holes punched", () => {
     const card = sheetOf({ rows: 1, cols: 1 });
     const shown = sheetOf({ rows: 1, cols: 1, punches: { A1: {} } });

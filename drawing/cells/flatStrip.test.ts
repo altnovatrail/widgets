@@ -541,3 +541,120 @@ describe("the strip's parts", () => {
     expect(ids).toEqual(["arrow-1", "arrow-2", "arrow-3", "arrow-4", "arrow-5", "strip-play"]);
   });
 });
+
+describe("the runs of a frame", () => {
+  const key = named("paths-2-key");
+  const runParts = (scene: Scene, width: number, lang: "en" | "ru" = "en") => {
+    const l = flatLayout(scene, width);
+    const options = stripOf(scene) as StripOptions;
+    if (l.strip === null) throw new Error("no strip");
+    return {
+      l,
+      parts: stripParts(options, stripAt(scene.sheet, options, stateAfter(scene)), l.strip, lang),
+    };
+  };
+
+  test("lays each run under its frame, a part of 24 by 24 with its number", () => {
+    for (const width of [PANEL, 390, 640]) {
+      const { l, parts } = runParts(key, width);
+      const runs = parts.filter((p) => p.id.startsWith("run-"));
+      expect(runs.map((p) => p.id)).toEqual(["run-2-1", "run-2-2", "run-2-3"]);
+      const frame = l.strip?.items[1];
+      if (frame === undefined) throw new Error("no frame");
+      for (const run of runs) {
+        expect(run.box.width).toBe(24);
+        expect(run.box.height).toBe(24);
+        expect(run.box.y).toBeGreaterThanOrEqual(frame.box.y + frame.box.height);
+        expect(within(run.box, { x: 0, y: 0, width, height: l.height })).toBe(true);
+      }
+      // The runs lie apart, left to right, and centred under the frame.
+      const xs = runs.map((p) => p.box.x);
+      expect(xs).toEqual([...xs].sort((a, b) => a - b));
+      expect((xs[1] ?? 0) - (xs[0] ?? 0)).toBeGreaterThan(24);
+      const mid = (b: { x: number; width: number }) => b.x + b.width / 2;
+      const first = runs[0]?.box;
+      const last = runs[2]?.box;
+      if (first === undefined || last === undefined) throw new Error("no runs");
+      expect(Math.abs((first.x + last.x + last.width) / 2 - mid(frame.box))).toBeLessThanOrEqual(1);
+      // The strip's room ends under the runs.
+      expect(l.strip?.bottom).toBeGreaterThanOrEqual(last.y + last.height);
+      const numbers = stripFigures(stripOf(key) as StripOptions, l.strip ?? (undefined as never))
+        .filter((f) => f.el === "text")
+        .map((f) => (f.el === "text" ? f.text : ""));
+      expect(numbers).toEqual(["×3", "1", "2", "3"]);
+    }
+  });
+
+  test("says each run in English and in Russian", () => {
+    expect(
+      runParts(key, PANEL)
+        .parts.filter((p) => p.id.startsWith("run-"))
+        .map((p) => p.label),
+    ).toEqual(["run 1 of 3 of frame 2", "run 2 of 3 of frame 2", "run 3 of 3 of frame 2"]);
+    expect(runParts(key, PANEL, "ru").parts.find((p) => p.id === "run-2-2")?.label).toBe(
+      "круг 2 из 3 рамки 2",
+    );
+  });
+
+  test("keeps a frame of many runs within the panel, the frame centred in their room", () => {
+    const scene = read({
+      sheet: { rows: 3, cols: 3 },
+      view: "flat",
+      operations: {
+        strip: { from: "A1", arrows: ["right", { repeat: 9, arrows: ["down"] }, "up"], runs: true },
+      },
+    });
+    for (const width of [PANEL, 390, 640]) {
+      const { l, parts } = runParts(scene, width);
+      const panel = { x: 0, y: 0, width, height: l.height };
+      for (const part of parts)
+        expect(within(part.box, panel), `${part.id} at ${width}`).toBe(true);
+      const runs = parts.filter((p) => p.id.startsWith("run-"));
+      expect(runs).toHaveLength(9);
+      const frame = l.strip?.items[1]?.box;
+      const after = l.strip?.items[2]?.box;
+      // The arrow after the frame stands past its runs, not over them.
+      const lastRun = runs[8]?.box;
+      if (frame === undefined || after === undefined || lastRun === undefined) throw new Error("");
+      expect(after.y > lastRun.y || after.x >= lastRun.x + lastRun.width).toBe(true);
+    }
+  });
+
+  test("keeps the runs of two frames side by side a run's gap apart, each said by its frame", () => {
+    const scene = read({
+      sheet: { rows: 4, cols: 4 },
+      view: "flat",
+      operations: {
+        strip: {
+          from: "A1",
+          arrows: [
+            { repeat: 3, arrows: ["right"] },
+            { repeat: 3, arrows: ["down"] },
+          ],
+          runs: true,
+        },
+      },
+    });
+    const { parts } = runParts(scene, 640);
+    const last = parts.find((p) => p.id === "run-1-3");
+    const first = parts.find((p) => p.id === "run-2-1");
+    if (last === undefined || first === undefined) throw new Error("no runs");
+    expect(first.box.y).toBe(last.box.y);
+    expect(first.box.x - (last.box.x + last.box.width)).toBeGreaterThanOrEqual(6);
+    expect(first.label).toBe("run 1 of 3 of frame 2");
+  });
+
+  test("lays no run where the strip does not ask its runs", () => {
+    const scene = named("paths-robot-frame-three-times");
+    const l = flatLayout(scene, PANEL);
+    const options = stripOf(scene) as StripOptions;
+    const parts = stripParts(
+      options,
+      stripAt(scene.sheet, options, stateAfter(scene)),
+      l.strip ?? (undefined as never),
+      "en",
+    );
+    expect(parts.some((p) => p.id.startsWith("run-"))).toBe(false);
+    expect(l.strip?.items.every((item) => item.runs === undefined)).toBe(true);
+  });
+});

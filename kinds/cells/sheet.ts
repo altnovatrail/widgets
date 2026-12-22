@@ -59,9 +59,30 @@ const symmetric: Readonly<Record<Sign, { readonly mirror: boolean; readonly half
   diamond: { mirror: true, half: true },
 };
 
+/**
+ * The letters a node or a side may carry, a sign of their own written in the scene's language:
+ * each one a mirror at its side leaves as it is, so that a picture's letters never differ only in
+ * their facing — in Latin A H I M O T U V W X Y, in Cyrillic А Ж М Н О П Т Ф Х Ш.
+ */
+export const signLetters = [..."AHIMOTUVWXY", ..."АЖМНОПТФХШ"] as const;
+
+/** The letters that look the same after a half turn too: H I O X, and Ж Н О Ф Х. */
+const halfSame: ReadonlySet<string> = new Set([..."HIOX", ..."ЖНОФХ"]);
+/** A Cyrillic letter that looks as a Latin one does, which a picture compares as that letter. */
+const lookalike: Readonly<Record<string, string>> = {
+  А: "A",
+  Н: "H",
+  М: "M",
+  О: "O",
+  Т: "T",
+  Х: "X",
+};
+
 /** A sign drawn upright but where it is mirrored, then turned by quarters clockwise. */
 export interface SignMark {
   readonly sign?: Sign;
+  /** A letter in place of a sign, one of `signLetters`, laid as a sign is. */
+  readonly letter?: string;
   /** Quarter turns clockwise, 1 to 3; upright where absent. */
   readonly turned?: number;
   /** Whether the sign is mirrored before it is turned; never false, left out instead. */
@@ -73,6 +94,11 @@ export interface SignMark {
  * signs as a child sees them; "" where there is none.
  */
 export function signShown(mark: SignMark): string {
+  // A mirror at its side leaves every letter as it is, so only its turn shows.
+  if (mark.letter !== undefined) {
+    const letter = lookalike[mark.letter] ?? mark.letter;
+    return `letter ${letter}|${(mark.turned ?? 0) % (halfSame.has(letter) ? 2 : 4)}`;
+  }
   if (mark.sign === undefined) return "";
   const same = symmetric[mark.sign];
   const turned = (mark.turned ?? 0) % (same.half ? 2 : 4);
@@ -293,24 +319,43 @@ export function readPlaceMark(
   errors: SceneError[],
 ): PlaceMark | undefined {
   const before = errors.length;
-  const o = object(value, path, errors, [], ["color", "number", "sign", "turned", "mirrored"]);
+  const o = object(
+    value,
+    path,
+    errors,
+    [],
+    ["color", "number", "sign", "letter", "turned", "mirrored"],
+  );
   if (o === undefined) {
     return undefined;
   }
-  if (o.color === undefined && o.number === undefined && o.sign === undefined) {
-    errors.push({ path, message: "a colour, a number, a sign, or more than one" });
+  if (
+    o.color === undefined &&
+    o.number === undefined &&
+    o.sign === undefined &&
+    o.letter === undefined
+  ) {
+    errors.push({ path, message: "a colour, a number, a sign or a letter, or more than one" });
     return undefined;
   }
-  const sign = readSign(o, path, errors);
+  if (o.sign !== undefined && o.letter !== undefined) {
+    errors.push({ path: pointer(path, "letter"), message: "a sign or a letter, not both" });
+    return undefined;
+  }
+  const sign = readSign(o, path, errors, true);
   const mark = readColorNumber(o, path, errors, before);
   return mark === undefined || sign === undefined ? undefined : { ...mark, ...sign };
 }
 
-/** The sign of a mark read as an object, with its turn and its mirror; {} where it has none. */
+/**
+ * The sign of a mark read as an object, or its letter where a letter may stand in its place, with
+ * its turn and its mirror; {} where it has none.
+ */
 export function readSign(
   o: Readonly<Record<string, unknown>>,
   path: string,
   errors: SceneError[],
+  lettered = false,
 ): SignMark | undefined {
   const before = errors.length;
   const sign =
@@ -319,14 +364,29 @@ export function readSign(
       : (string(o.sign, pointer(path, "sign"), errors, signs, `one of ${signs.join(", ")}`) as
           | Sign
           | undefined);
+  const letter =
+    !lettered || o.letter === undefined
+      ? undefined
+      : string(
+          o.letter,
+          pointer(path, "letter"),
+          errors,
+          signLetters,
+          `a letter a mirror leaves as it is, one of ${signLetters.join(" ")}`,
+        );
   const turned =
     o.turned === undefined ? 0 : integer(o.turned, pointer(path, "turned"), errors, 0, 3);
   if (o.mirrored !== undefined && typeof o.mirrored !== "boolean") {
     errors.push({ path: pointer(path, "mirrored"), message: "true or false" });
   }
   for (const member of ["turned", "mirrored"]) {
-    if (o[member] !== undefined && o.sign === undefined) {
-      errors.push({ path: pointer(path, member), message: "only a sign is turned or mirrored" });
+    if (o[member] !== undefined && o.sign === undefined && (!lettered || o.letter === undefined)) {
+      errors.push({
+        path: pointer(path, member),
+        message: lettered
+          ? "only a sign or a letter is turned or mirrored"
+          : "only a sign is turned or mirrored",
+      });
     }
   }
   if (errors.length > before) {
@@ -334,6 +394,7 @@ export function readSign(
   }
   return {
     ...(sign === undefined ? {} : { sign }),
+    ...(letter === undefined ? {} : { letter }),
     ...(turned === 0 || turned === undefined ? {} : { turned }),
     ...(o.mirrored === true ? { mirrored: true as const } : {}),
   };

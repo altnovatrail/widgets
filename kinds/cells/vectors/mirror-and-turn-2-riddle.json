@@ -1,0 +1,224 @@
+{
+  "description": "The riddle of the lesson of mirrors and turns of grade 2, which its last stage lays again: Ada's card of 2 by 2 seen flat, B1 green, a blue dot at its top left corner and the word HAT across its middle line, the scene's mirror at its left. Three pictures a tap chooses: A the card turned half round, the word upside down; B the card in the mirror, the key, the word reading TAH; C mirrored with the word left reading HAT. The sequence chooses A, then B, then plays the mirror.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "B1": {
+          "color": "green"
+        }
+      },
+      "node_marks": {
+        "v0:h0": {
+          "color": "blue"
+        },
+        "v0:h1": {
+          "letter": "H"
+        },
+        "v1:h1": {
+          "letter": "A"
+        },
+        "v2:h1": {
+          "letter": "T"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "card": {
+        "mirror": "left"
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A2": {
+              "color": "green"
+            }
+          },
+          "node_marks": {
+            "v2:h2": {
+              "color": "blue"
+            },
+            "v2:h1": {
+              "letter": "H",
+              "turned": 2
+            },
+            "v1:h1": {
+              "letter": "A",
+              "turned": 2
+            },
+            "v0:h1": {
+              "letter": "T",
+              "turned": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "B2": {
+              "color": "green"
+            }
+          },
+          "node_marks": {
+            "v2:h0": {
+              "color": "blue"
+            },
+            "v2:h1": {
+              "letter": "H",
+              "mirrored": true
+            },
+            "v1:h1": {
+              "letter": "A",
+              "mirrored": true
+            },
+            "v0:h1": {
+              "letter": "T",
+              "mirrored": true
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "B2": {
+              "color": "green"
+            }
+          },
+          "node_marks": {
+            "v2:h0": {
+              "color": "blue"
+            },
+            "v0:h1": {
+              "letter": "H"
+            },
+            "v1:h1": {
+              "letter": "A"
+            },
+            "v2:h1": {
+              "letter": "T"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "card_as": {
+        "mirror": "left"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "B1": {
+          "color": "green"
+        }
+      },
+      "card": {
+        "turn": 0,
+        "mirrored": false
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {
+            "B1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": false
+          },
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {
+            "B1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": false
+          },
+          "option": "b"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "card": {
+            "mirror": "left"
+          }
+        },
+        "state": {
+          "marks": {
+            "B1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          },
+          "option": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A2", "B2", "v2:h0", "v0:h1", "v1:h1", "v2:h2"]
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["v0:h1", "v2:h1"]
+        }
+      ]
+    }
+  }
+}
