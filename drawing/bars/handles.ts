@@ -6,7 +6,7 @@
 // search, of the class solve too; and a row's things numbered, of the class show, from the module
 // of show handles. The shell's highlight shows a part.
 import type { Move, Scene, State } from "../../kinds/bars/kind.js";
-import { DEAL_PART, growPart, optionPart, PACK_PART } from "../../kinds/bars/parts.js";
+import { DEAL_PART, growPart, optionPart, PACK_PART, YEAR_PART } from "../../kinds/bars/parts.js";
 import { headsGroup } from "../../kinds/bars/scene.js";
 import { moveHandle, sceneHandle } from "../handles.js";
 import { type BarsHandle, showCount, spec } from "./show.js";
@@ -108,7 +108,11 @@ export const barsHandles: readonly BarsHandle[] = [
   ),
   rounds("deal", DEAL_PART),
   rounds("pack", PACK_PART),
-  moveHandle(spec("year"), (args): Move => ({ year: { count: args.count as number } })),
+  byButton(
+    moveHandle(spec("year"), (args): Move => ({ year: { count: args.count as number } })),
+    (scene) => scene.year !== null,
+    () => YEAR_PART,
+  ),
   choose,
   sceneHandle(spec("show_steps"), (scene: Scene) => stepsShown(scene)),
   sceneHandle(spec("show_answer"), (scene: Scene, _args, state: State) =>

@@ -1,0 +1,105 @@
+{
+  "description": "Grade 2's task of On your own: Rafe is 40, four packs of ten, and Eli 10; how many years ago did their ages add up to 36? 7, two years fewer in all for each year back.",
+  "scene": {
+    "bars": {
+      "things": {
+        "candle": {
+          "picture": "candle",
+          "packs": true
+        }
+      },
+      "groups": [
+        {
+          "id": "rafe",
+          "label": "Rafe",
+          "items": {
+            "candle": 40
+          }
+        },
+        {
+          "id": "eli",
+          "label": "Eli",
+          "items": {
+            "candle": 10
+          }
+        }
+      ],
+      "rows": "bands"
+    },
+    "operations": {
+      "year": {
+        "most": 9
+      }
+    },
+    "goal": {
+      "years-ago": {
+        "sum": ["rafe", "eli"],
+        "is": 36
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "years": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "year": {
+            "count": -1
+          }
+        },
+        "state": {
+          "years": -1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": -6
+          }
+        },
+        "state": {
+          "years": -7
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "year": {
+            "count": -9
+          }
+        },
+        "state": {
+          "years": -9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": -1
+          }
+        },
+        "refused": "not-born"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "people": ["rafe", "eli"],
+      "ages": [40, 10],
+      "years": -7,
+      "reached": [33, 3]
+    }
+  }
+}

@@ -390,7 +390,7 @@ describe("ages", () => {
     expect(said(4)).toBe("In 4 years. Mia, things: 15. Tom, things: 9.");
     expect(said(-1, undefined, "ru")).toBe("1 год назад. Mia, вещей: 10. Tom, вещей: 4.");
     expect(said(10, "too-many")).toBe("This button goes no further than 10 years on.");
-    expect(said(10, "too-many", "ru")).toBe("Эта кнопка ведёт вперёд не дальше чем на 10 лет.");
+    expect(said(10, "too-many", "ru")).toBe("Вперёд можно только на 10 лет.");
     expect(said(-4, "not-born")).toBe("Someone would not be born yet.");
     expect(said(-4, "not-born", "ru")).toBe("Тогда кто-то ещё не родился.");
     // Past what the rows hold, where the scene names no most.
@@ -414,7 +414,7 @@ describe("ages", () => {
     };
     expect(end("year", 50, "en")).toBe("This button goes no further than 50 years on.");
     expect(end("year-back", -50, "en")).toBe("This button goes no further than 50 years back.");
-    expect(end("year-back", -50, "ru")).toBe("Эта кнопка ведёт назад не дальше чем на 50 лет.");
+    expect(end("year-back", -50, "ru")).toBe("Назад можно только на 50 лет.");
   });
 });
 

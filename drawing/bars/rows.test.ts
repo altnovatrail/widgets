@@ -913,6 +913,35 @@ describe("rows that are ages", () => {
     expect(laid(namedRows("bars-compare-key"), PANEL).time).toBeNull();
   });
 
+  test("keep the time where a step hides the buttons, on a low line with no option under it", () => {
+    const fork = namedRows("ages-2-fork");
+    const key = namedRows("ages-2-key-years");
+    const without = (scene: Scene, width: number, hidden: readonly string[], years: number) =>
+      rowsLayout(scene, width, countsOf(scene, { years }), [], [], hidden);
+    for (const width of WIDTHS) {
+      const full = without(fork, width, [], 3);
+      const low = without(fork, width, ["year"], 3);
+      expect(controls(low)).toEqual([]);
+      expect(low.targets).toEqual([]);
+      expect(looks(low.figures)).not.toContain("button");
+      expect(low.things).toEqual(full.things);
+      expect(low.height).toBeLessThan(full.height);
+      const { years, y, size } = low.time ?? { years: 0, y: 0, size: 0 };
+      expect(years).toBe(3);
+      // Under the rows and within the panel, and at one place as the years pass.
+      expect(y - size / 2).toBeGreaterThan(
+        Math.max(...low.groups.map((g) => g.box.y + g.box.height)),
+      );
+      expect(y + size / 2).toBeLessThan(low.height);
+      expect(without(fork, width, ["year"], 0).time).toEqual({ ...low.time, years: 0 });
+      // An option shown under the line keeps its place, and the line its height.
+      const shown = without(key, width, ["year"], 4);
+      const whole = without(key, width, [], 4);
+      expect(controls(shown)).toEqual(controls(whole).slice(2));
+      expect([shown.height, shown.time]).toEqual([whole.height, whole.time]);
+    }
+  });
+
   test("lay an old age in packs of ten, the tenth of its ones a pack more", () => {
     const parts = (years: number) =>
       laid(gran, PANEL, { years })

@@ -501,6 +501,22 @@ describe("the handles of bars through the shell", () => {
         state,
       });
     }
+    // So with the button that passes a year.
+    const ages = (hidden: object) =>
+      opened({
+        mode: "child",
+        segment: {
+          scenes: { s: scene("ages-2-fork") },
+          steps: [{ scene: "s", moves: [], ...hidden }],
+        },
+      });
+    const aged = await ages({ hidden: ["year"] });
+    expect(await aged.call("year", { count: 3 }, 0)).toMatchObject({ reason: "bad-arguments" });
+    const passing = await ages({});
+    expect(await passing.call("year", { count: 3 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { years: 3 },
+    });
     // A scene that plays neither says so, as before.
     const none = await opened({
       mode: "child",

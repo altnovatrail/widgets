@@ -1,0 +1,126 @@
+{
+  "description": "Grade 2's task of On your own: Ama is 13 and Ravi 6; how many years older was Ama 4 years ago? 7, as now.",
+  "scene": {
+    "bars": {
+      "things": {
+        "candle": {
+          "picture": "candle"
+        }
+      },
+      "groups": [
+        {
+          "id": "ama",
+          "label": "Ama",
+          "items": {
+            "candle": 13
+          }
+        },
+        {
+          "id": "ravi",
+          "label": "Ravi",
+          "items": {
+            "candle": 6
+          }
+        }
+      ],
+      "rows": "bands"
+    },
+    "operations": {
+      "year": {
+        "most": 4
+      }
+    },
+    "goal": {
+      "age-gap": {
+        "a": "ama",
+        "b": "ravi",
+        "ago": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "years": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "year": {
+            "count": -1
+          }
+        },
+        "state": {
+          "years": -1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": -3
+          }
+        },
+        "state": {
+          "years": -4
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "year": {
+            "count": 4
+          }
+        },
+        "state": {
+          "years": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "refused": "too-many"
+      }
+    ],
+    [
+      {
+        "move": {
+          "year": {
+            "count": -5
+          }
+        },
+        "state": {
+          "years": -5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": -1
+          }
+        },
+        "refused": "not-born"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "people": ["ama", "ravi"],
+      "ages": [13, 6],
+      "years": -4,
+      "reached": [9, 2]
+    }
+  }
+}

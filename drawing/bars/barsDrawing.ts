@@ -17,6 +17,7 @@
 import { countsOf, packedOf } from "../../kinds/bars/counts.js";
 import { chosenOf, type Move, type Scene, type State } from "../../kinds/bars/kind.js";
 import { pairsJson, pairsOf } from "../../kinds/bars/pairing.js";
+import { hidesYears } from "../../kinds/bars/parts.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import { hiddenOf, inAimed, markBox, type StagePart } from "../panel.js";
@@ -96,7 +97,7 @@ export class BarsDrawing extends ShowingPanelDrawing<
   // A thing added or moved past what a group lays, or moved along no way, or taken back past those
   // added, a head past those left plain or grown, a pair of one row or across another, a round or a box past
   // the things left, or a box taken back where none is packed, a year past the rows' room or before
-  // someone is born.
+  // someone is born, but on a step that hides the buttons of a year.
   protected override refuses(scene: Scene): boolean {
     return (
       scene.adds.length > 0 ||
@@ -105,7 +106,8 @@ export class BarsDrawing extends ShowingPanelDrawing<
       scene.ways.length > 0 ||
       scene.deal !== null ||
       scene.pack !== null ||
-      scene.year !== null
+      (scene.year !== null &&
+        !hidesYears(scene, this.view === undefined ? [] : hiddenOf(this.view)))
     );
   }
 

@@ -1,0 +1,218 @@
+{
+  "description": "The box of grade 2's lesson ages: the riddle's rows, whose years pass until Max is 13. Five years meet the goal, and so does the option 18; four do not, nor seven, the button's most.",
+  "scene": {
+    "bars": {
+      "things": {
+        "candle": {
+          "picture": "candle"
+        }
+      },
+      "groups": [
+        {
+          "id": "nora",
+          "label": "Nora",
+          "items": {
+            "candle": 13
+          },
+          "room": 20
+        },
+        {
+          "id": "max",
+          "label": "Max",
+          "items": {
+            "candle": 8
+          },
+          "room": 15
+        }
+      ],
+      "rows": "bands",
+      "options": [
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "13",
+          "label": "13"
+        },
+        {
+          "id": "18",
+          "label": "18"
+        },
+        {
+          "id": "21",
+          "label": "21"
+        }
+      ]
+    },
+    "operations": {
+      "year": {
+        "most": 7
+      }
+    },
+    "goal": {
+      "age": {
+        "who": "nora",
+        "in": 5
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "years": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 3,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 4,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 5,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "13"
+        },
+        "state": {
+          "years": 5,
+          "chosen": "13"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "18"
+        },
+        "state": {
+          "years": 5,
+          "chosen": "18"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "year": {
+            "count": 7
+          }
+        },
+        "state": {
+          "years": 7,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "year": {
+            "count": -2
+          }
+        },
+        "state": {
+          "years": 5,
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "year": {
+            "count": -7
+          }
+        },
+        "state": {
+          "years": -7,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": -1
+          }
+        },
+        "refused": "not-born"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "people": ["nora"],
+      "ages": [13],
+      "years": 5,
+      "reached": [18]
+    }
+  }
+}

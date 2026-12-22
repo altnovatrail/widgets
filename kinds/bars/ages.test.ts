@@ -1,10 +1,13 @@
 // The rows of bars as people's ages: the operation year, one more in every row at once and one
 // fewer gone back, its bounds, its state and its count of states; the goals age, age-gap,
 // sum-of-ages, years-until and years-ago, their answers, their witnesses and the states that meet
-// them; and what the reading refuses of both, held to the schema where a schema can say it.
+// them; what the reading refuses of both, held to the schema where a schema can say it; and the
+// lesson of ages of grade 2: the state each of its steps awaits and those it has words for, the
+// parts its taps mark and its hints name, the parts its views hide, and the keys of its tasks.
+import { readdirSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
-import { stateGraph } from "../../cores/search.ts";
+import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { countsJson, countsOf, yearsOf, yearsRange } from "./counts.ts";
 import { bars, limit, workLimit } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
@@ -335,5 +338,101 @@ describe("the reading and the schema", () => {
     for (const count of [0, 51, -51, 0.5]) expect(move({ year: { count } })).toBe(false);
     expect(state({ years: -4, chosen: null })).toBe(true);
     expect(state({ years: 51 })).toBe(false);
+  });
+});
+
+describe("the lesson of ages of grade 2", () => {
+  const vectors = new URL("./vectors/", import.meta.url);
+  const vector = (name: string) =>
+    JSON.parse(readFileSync(new URL(`${name}.json`, vectors), "utf8")) as {
+      readonly scene: unknown;
+      readonly proof: unknown;
+    };
+  const lesson = (name: string) => read(vector(`ages-2-${name}`).scene);
+  const some = (who: string, from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => `${who}-${from + i}`);
+  const options = (...labels: readonly number[]) => labels.map((label) => `option-${label}`);
+
+  test("awaits years that meet its goals, and has words for every other year", () => {
+    for (const [name, back, awaited, most] of [
+      ["key-years", -4, 4, 5],
+      ["box", -7, 5, 7],
+    ] as const) {
+      const scene = lesson(name);
+      expect(yearsRange(scene)).toEqual({ back, on: most });
+      const reached = Array.from({ length: most - back + 1 }, (_, i) => back + i).filter(
+        (count) => count !== 0,
+      );
+      for (const count of reached) {
+        const state = played(scene, [year(count)]);
+        expect(state).toEqual({ years: count, chosen: null });
+        expect(bars.meets(scene, state as State), `${name}: ${count}`).toBe(count === awaited);
+      }
+      expect(bars.meets(scene, bars.start(scene))).toBe(false);
+    }
+  });
+
+  test("marks the candles and the numbers of its steps, all of them parts", () => {
+    const ids = (name: string, hidden: readonly string[] = []) =>
+      new Set(parts(lesson(name), hidden).map((p) => p.id));
+    const numbers = options(2, 6, 10, 15);
+    // Mia's candle with one of Tom's right under it, now, then in four years.
+    const now = ids("key", numbers);
+    for (const id of [...some("mia", 1, 11), ...some("tom", 1, 5)]) expect(now).toContain(id);
+    const then = ids("key-years", numbers);
+    for (const id of [...some("mia", 1, 15), ...some("tom", 1, 9), "year", "year-back"]) {
+      expect(then).toContain(id);
+    }
+    expect([...numbers].some((id) => now.has(id) || then.has(id))).toBe(false);
+    for (const id of numbers) expect(ids("key-years")).toContain(id);
+    for (const id of ["rosa", ...options(4, 5, 8, 12)]) expect(ids("fork-until")).toContain(id);
+    for (const id of ["nora-11", "year", ...options(5, 13, 18, 21)]) {
+      expect(ids("box")).toContain(id);
+    }
+  });
+
+  test("plays every option of its fork as the same three years, the buttons hidden", () => {
+    const fork = lesson("fork");
+    expect(played(fork, [year(3)])).toEqual({ years: 3 });
+    expect(bars.meets(fork, { years: 3 })).toBe(true);
+    const buttons = (hidden: readonly string[]) =>
+      parts(fork, hidden)
+        .filter((p) => p.of === "button")
+        .map((p) => p.id);
+    expect(buttons([])).toEqual(["year-back", "year"]);
+    // The button back goes with the one on, and hides nothing by itself.
+    expect(buttons(["year"])).toEqual([]);
+    expect(buttons(["year-back"])).toEqual(["year-back", "year"]);
+    // A scene that plays no year has none to hide.
+    expect(parts(lesson("key"), ["year"])).toEqual(parts(lesson("key")));
+  });
+
+  // Each task of On your own by its name, with the option its task answers by.
+  const tasks: Readonly<Record<string, number>> = {
+    "ages-ama-ravi-gap-back-then": 7,
+    "ages-rafe-eli-sum-years-ago": 7,
+    "ages-three-children-sum-back": 21,
+    "ages-tortoise-tup-six-years": 29,
+  };
+
+  test("proves the keys of its scenes and of its tasks", { timeout: 60_000 }, () => {
+    const own: Readonly<Record<string, number>> = {
+      "ages-2-riddle": 18,
+      "ages-2-key": 6,
+      "ages-2-key-years": 6,
+      "ages-2-fork": 17,
+      "ages-2-fork-until": 4,
+      "ages-2-box": 18,
+    };
+    for (const [name, key] of Object.entries({ ...own, ...tasks })) {
+      const { scene, proof } = vector(name);
+      const proved = proofJson(prove(bars, scene, "0"));
+      expect(proved, name).toEqual(proof);
+      expect(proved, name).toMatchObject({ key });
+    }
+    const files = readdirSync(vectors)
+      .filter((file) => file.startsWith("ages-"))
+      .map((file) => file.replace(/\.json$/, ""));
+    expect(new Set(files)).toEqual(new Set(Object.keys({ ...own, ...tasks })));
   });
 });

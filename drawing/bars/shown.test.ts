@@ -269,6 +269,21 @@ describe("the parts", () => {
     expect(partsSaid(6, "leg", "ru")).toBe("6 ног");
   });
 
+  test("of the rows whose buttons of a year a step hides: the time it is", () => {
+    const fork = namedRows("ages-2-fork");
+    const looks = (hidden: readonly string[]) =>
+      partsOf(
+        rowsLayout(fork, PANEL, countsOf(fork, { years: 3 }), [], [], hidden),
+        fork,
+        null,
+        "en",
+      )
+        .filter((p) => ["rosa", "ned"].includes(p.id))
+        .map((p) => p.look);
+    expect(looks(["year"])).toEqual(["in 3 years", "in 3 years"]);
+    expect(looks([])).toEqual(["", ""]);
+  });
+
   test("of the buttons of a year: what each does, and the time it is", () => {
     const gap = namedRows("bars-ages-gap");
     const l = rowsLayout(gap, PANEL, countsOf(gap, { years: 4 }));

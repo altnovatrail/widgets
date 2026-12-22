@@ -29,7 +29,7 @@ import {
   yearsRange,
 } from "../../kinds/bars/counts.js";
 import { choosing } from "../../kinds/bars/kind.js";
-import { hidesRounds } from "../../kinds/bars/parts.js";
+import { hidesRounds, hidesYears } from "../../kinds/bars/parts.js";
 import type { Group, Scene, Thing } from "../../kinds/bars/scene.js";
 import { packOf, thingPart } from "../../kinds/bars/scene.js";
 import { type Device, device, reckon } from "../cards/picture.js";
@@ -174,9 +174,11 @@ const RUN = { height: 1.5, inset: 2 };
  * The time the years reach, written between the buttons of year: its type, and the room it takes,
  * the longest, "22 года назад", within it as the widest of the devices' faces writes it.
  */
-export const TIME: Readonly<Record<Device, { readonly size: number; readonly width: number }>> = {
-  phone: { size: 14, width: 154 },
-  ipad: { size: 17, width: 186 },
+export const TIME: Readonly<
+  Record<Device, { readonly size: number; readonly width: number; readonly line: number }>
+> = {
+  phone: { size: 14, width: 154, line: 20 },
+  ipad: { size: 17, width: 186, line: 24 },
 };
 
 /** How wide the button that takes a box back is, beside pack's: a sign alone. */
@@ -782,7 +784,8 @@ interface Under {
  * The buttons under the rows and the options: in lines of their own, or, where the scene deals or
  * packs, whose options no tap chooses, in one line with the buttons where they fit, so that both
  * stand in sight of the things on a phone. A button or an option a step hides leaves its room to
- * the others in place, and a line with nothing shown takes none.
+ * the others in place, and a line with nothing shown takes none; the time the years reach stays
+ * written where its buttons are hidden, as a fork's option passes the years.
  */
 function buttonsUnder(
   scene: Scene,
@@ -809,11 +812,12 @@ function buttonsUnder(
   const rounds = scene.deal !== null || scene.pack !== null;
   const lead = total + sizes.option.gap;
   const level = y - sizes.option.above;
-  const line = rounds ? optionsUnder(scene, width, level, sizes, [], lead).laid : [];
-  const [first, last] = [line[0], line.at(-1)];
+  const pills = rounds ? optionsUnder(scene, width, level, sizes, [], lead).laid : [];
+  const [first, last] = [pills[0], pills.at(-1)];
   const beside = first !== undefined && first.box.y === last?.box.y;
   const start = beside ? first.box.x - lead : (width - total) / 2;
-  const gone = hidesRounds(scene, hidden);
+  const aged = hidesYears(scene, hidden);
+  const gone = aged || hidesRounds(scene, hidden);
   const figures: Figure[] = [];
   if (!gone) {
     let x = start;
@@ -825,6 +829,13 @@ function buttonsUnder(
       x += box.width + gap;
     }
   }
+  const foot = y + b.height;
+  const options = beside
+    ? optionsUnder(scene, width, level, sizes, hidden, lead)
+    : optionsUnder(scene, width, foot, sizes, hidden);
+  // The time stays where it is written while an option shown keeps the line; with its buttons and
+  // the options hidden it takes a line of its own, a low one.
+  const line = aged && options.laid.length === 0 ? TIME[on].line : b.height;
   let time: Layout["time"] = null;
   if (scene.year !== null) {
     // Every row holds one more a year, so the first tells how many have passed.
@@ -834,15 +845,12 @@ function buttonsUnder(
     time = {
       years: (age ?? 0) - (given ?? 0),
       x: width / 2,
-      y: y + b.height / 2,
+      y: y + line / 2,
       size: TIME[on].size,
     };
   }
-  const foot = y + b.height;
-  const options = beside
-    ? optionsUnder(scene, width, level, sizes, hidden, lead)
-    : optionsUnder(scene, width, foot, sizes, hidden);
-  const bottom = Math.max(gone ? top : foot, options.laid.length > 0 ? options.bottom : top);
+  const under = gone && !aged ? top : y + line;
+  const bottom = Math.max(under, options.laid.length > 0 ? options.bottom : top);
   return { buttons, time, figures, options: { ...options, bottom } };
 }
 

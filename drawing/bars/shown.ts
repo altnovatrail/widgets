@@ -198,6 +198,9 @@ export function partsOf(
     return t.standing.hidden ? said(lang).hidden : pictureName(t.thing.picture, lang);
   };
   const bar = l.bar;
+  // The buttons of a year say the time they reach; where a step hides them, every row does.
+  const time = l.time === null ? "" : timeSaid(l.time.years, lang);
+  const timed = l.groups.some((g) => g.buttons.some((b) => "year" in b.move));
   const paired = new Set(l.pairs.flat());
   const thing = (t: LaidThing): StagePart => ({
     id: t.standing.part,
@@ -223,7 +226,7 @@ export function partsOf(
     ...l.groups.map((g) => ({
       id: g.group.id,
       label: groupLabel(g.group, lang),
-      look: "",
+      look: timed ? "" : time,
       box: g.box,
     })),
     ...(l.left.length === 0
@@ -261,7 +264,7 @@ export function partsOf(
       g.buttons.map((b) => ({
         id: b.id,
         label: buttonLabel(scene, b.move, lang),
-        look: "year" in b.move && l.time !== null ? timeSaid(l.time.years, lang) : "",
+        look: "year" in b.move ? time : "",
         box: b.box,
       })),
     ),

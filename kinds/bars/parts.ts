@@ -12,7 +12,7 @@
 // put on the thing stands on its place. The cells past the bar's end and the lines of pairs come
 // with the state and are the panel's alone. A lesson's step may hide an option, by its ID, every
 // option once each is named, the button of deal or of pack, "undo" with it, and the button that
-// grows a fence's heads; nothing else of the kind hides.
+// grows a fence's heads or passes a year, "year-back" with it; nothing else of the kind hides.
 import { hiddenSection } from "../hidden.js";
 import { kindsOf, mostRounds, yearsRange } from "./counts.js";
 import type { Scene } from "./kind.js";
@@ -60,6 +60,10 @@ export const hiddenOptions = (
     (scene.options ?? []).map((o) => optionPart(o.id)),
     hidden,
   ).members;
+
+/** Whether a lesson's step hides the button that passes a year, the one that goes back with it. */
+export const hidesYears = (scene: Pick<Scene, "year">, hidden: readonly string[]): boolean =>
+  scene.year !== null && hidden.includes(YEAR_PART);
 
 /** Whether a lesson's step hides the button of deal or of pack, the one that undoes with it. */
 export const hidesRounds = (
@@ -140,7 +144,7 @@ function thingsOf(scene: Scene, group: Group): Part[] {
 
 /**
  * The buttons the scene plays, group by group: each thing it lets join, and the heads' growing;
- * then deal's, pack's two or the two of year, but those of heads, deal and pack a step hides.
+ * then deal's, pack's two or the two of year, but those of heads, deal, pack and year a step hides.
  */
 function buttonsOf(scene: Scene, hidden: readonly string[]): Part[] {
   const shown = !hidesRounds(scene, hidden);
@@ -149,7 +153,7 @@ function buttonsOf(scene: Scene, hidden: readonly string[]): Part[] {
     ...(scene.pack === null || !shown
       ? []
       : [PACK_PART, UNDO_PART].map((id): Part => ({ id, of: "button" }))),
-    ...(scene.year === null
+    ...(scene.year === null || hidesYears(scene, hidden)
       ? []
       : [YEAR_BACK_PART, YEAR_PART].map((id): Part => ({ id, of: "button" }))),
   ];
