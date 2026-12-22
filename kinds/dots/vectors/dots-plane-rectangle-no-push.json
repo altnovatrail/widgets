@@ -1,0 +1,37 @@
+{
+  "description": "The rectangle of the steps asked on a scene that plays no push, which no tap could meet: refused at the goal.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 3], [8, 3], [8, 6], [12, 6], [12, 9], [0, 9]],
+      "sides": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "length": 16
+        },
+        {
+          "length": 12
+        }
+      ],
+      "unit": "cm"
+    },
+    "goal": {
+      "rectangle": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/rectangle",
+        "message": "the operation push, which pushes the steps out"
+      }
+    ]
+  }
+}

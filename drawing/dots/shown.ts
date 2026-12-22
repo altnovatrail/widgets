@@ -6,11 +6,13 @@
 // no part above moves: the panel asks the line's height while the showing stands. The showings of
 // sticks and of digits, read in stickShown.ts, are laid here too, within the drawing: the squares
 // shaded under the sticks, the sticks shared ringed, and a stick in green on each place one goes
-// to, with a ghost on each place one leaves.
+// to, with a ghost on each place one leaves; and so are those of a plane figure, a length on its
+// side and a staircase's steps pushed.
 
 import { bandPart } from "../../kinds/dots/bands.js";
 import type { Copy } from "../../kinds/dots/copies.js";
 import type { Scene } from "../../kinds/dots/kind.js";
+import type { Way } from "../../kinds/dots/plane.js";
 import { boxPart } from "../../kinds/dots/scene.js";
 import type { Square } from "../../kinds/dots/sticks.js";
 import { type Box, boxAround } from "../frame.js";
@@ -19,11 +21,13 @@ import { type Drawn, rect } from "../line/shapes.js";
 import type { Mark } from "../solver.js";
 import { bySize, placesLaid } from "./copies.js";
 import { copiesRoom, type Layout, SIZES } from "./layout.js";
+import { planeShown } from "./plane.js";
 import { placeFigures, type Span } from "./sticks.js";
 
 /**
  * What the tutor shows: figures by their pieces, the thing of the box framed, bands ringed; on
- * sticks and digits the sticks shared, the squares shaded and the sticks a move or a row lays.
+ * sticks and digits the sticks shared, the squares shaded and the sticks a move or a row lays; on
+ * a plane figure lengths of its sides and its steps pushed.
  */
 export interface Showing {
   /** The figures shown, each by its pieces, in the count's order. */
@@ -40,6 +44,10 @@ export interface Showing {
   readonly put: readonly string[];
   /** The places a stick leaves, laid as a ghost. */
   readonly left: readonly string[];
+  /** Lengths written on the sides of a plane figure, each by its side's number, in their order. */
+  readonly lengths: readonly { readonly side: number; readonly length: number }[];
+  /** The ways whose steps a staircase shows pushed out. */
+  readonly pushed: readonly Way[];
 }
 
 /** A showing that lays nothing, which each showing fills in. */
@@ -51,6 +59,8 @@ export const NOTHING: Showing = {
   squares: [],
   put: [],
   left: [],
+  lengths: [],
+  pushed: [],
 };
 
 /** The part of the line of figures shown. */
@@ -104,6 +114,8 @@ export function joined(before: Showing, showing: Showing): Showing {
     squares: both(before.squares, showing.squares, byJoin).sort((a, b) => a.length - b.length),
     put: both(before.put, showing.put),
     left: both(before.left, showing.left),
+    lengths: both(before.lengths, showing.lengths, ({ side }) => String(side)),
+    pushed: both(before.pushed, showing.pushed),
   };
 }
 
@@ -113,7 +125,10 @@ export interface ShownLaid {
   readonly figures: readonly Drawn[];
   /** The squares shaded, laid under the sticks. */
   readonly under: readonly Drawn[];
-  /** The sticks a showing puts, in green, and the ghosts of those it moves, laid over the sticks. */
+  /**
+   * The sticks a showing puts, in green, and the ghosts of those it moves, laid over the sticks; or
+   * the lengths and the steps pushed, over a plane figure.
+   */
   readonly over: readonly Drawn[];
   /** The box round the line of figures; null where none is shown. */
   readonly box: Box | null;
@@ -184,7 +199,10 @@ export function shownLaid(l: Layout, height: number, showing: Showing): ShownLai
     ...showing.bands.map((band) => ({ id: bandPart(band), kind: "answer" })),
     ...showing.shared.map((place) => ({ id: place, kind: "shared" })),
   ];
-  const { under, over } = sticksShown(l, showing);
+  const { under, over } =
+    l.plane === null
+      ? sticksShown(l, showing)
+      : { under: [], over: planeShown(l.plane, showing.lengths, showing.pushed) };
   const s = SIZES[l.device];
   const room = copiesRoom(s, l.width, height + BOX_GAP);
   const line = showing.figures.length === 0 ? null : placesLaid(l, room, showing.figures, "shown");

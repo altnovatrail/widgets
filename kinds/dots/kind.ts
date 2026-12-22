@@ -5,24 +5,28 @@
 // shaded as a copy and lets them go, and a copy, drop, which lets it go, as a notebook draws the
 // figure again for each one found; taps an empty place of sticks, lay, which lays a stick there;
 // lifts a stick of a digit and puts it on another place of its number, move; and taps a thing of
-// the row of options, choose, the guess of a riddle or the answer of a task. On a scene of bands, check lays
-// the sides and the square corners of the bands it names, as a fork's option plays it. On a plane
-// figure a learner taps a side and then a length of the box, write, which writes it on the side,
-// and a fork's option pushes a staircase's steps out to the sides of its box, push. The goal
-// asks how many triangles, squares or rectangles the drawing holds, the big ones made of several pieces too,
-// or only those made of so many pieces, as a lesson's step asks the small ones or the halves:
-// its answer is the count of count.ts, read as the scene is read, on a graph of picks alone, so
-// that the key is the same whatever the scene plays, with every figure in the order a child counts
-// them as its witness; or how many of the bands are the shape, read off their corners; or, of
-// sticks, how many lie, how many a row of squares takes or how many squares they make, read off
-// the sticks the scene gives, whatever is laid since; or, of digits, which thing of the box one
-// stick moved makes, read off the text; or the fewest moves to another text, which the search
-// finds; or the perimeter of a plane figure, or the length of its side asked, from the lengths
-// the scene writes on it, as plane.ts tells them, or the perimeter of a sheet of squared paper, its
-// cells' sides all round it. A state meets a goal where the thing chosen is the answer, where the
-// copies kept are every figure the goal counts and nothing else, where the sticks laid have grown
-// the row asked, where the sticks read as the text to reach, or where the lengths written are
-// every side's the figure tells, or the side's asked.
+// the row of options, choose, the guess of a riddle or the answer of a task. On a scene of bands,
+// check lays the sides and the square corners of the bands it names, as a fork's option plays it.
+// On a plane figure a learner taps the side that leads on from the ladybird, walk, which takes her
+// along it to its far corner, till she is back where she began; taps a side and then a length of
+// the box, write, which writes it on the side; and taps a step of a staircase, push, which pushes
+// every step of its way out to the side of the figure's box they face, as a fork's option does too.
+// The goal asks how many triangles, squares or rectangles the drawing holds, the big ones made of
+// several pieces too, or only those made of so many pieces, as a lesson's step asks the small ones
+// or the halves: its answer is the count of count.ts, read as the scene is read, on a graph of
+// picks alone, so that the key is the same whatever the scene plays, with every figure in the order
+// a child counts them as its witness; or how many of the bands are the shape, read off their
+// corners; or, of sticks, how many lie, how many a row of squares takes or how many squares they
+// make, read off the sticks the scene gives, whatever is laid since; or, of digits, which thing of
+// the box one stick moved makes, read off the text; or the fewest moves to another text, which the
+// search finds; or the perimeter of a plane figure, or the length of its side asked, from the
+// lengths the scene writes on it, as plane.ts tells them, or the perimeter of a sheet of squared
+// paper, its cells' sides all round it. A state meets a goal where the thing chosen is the answer,
+// where the copies kept are every figure the goal counts and nothing else, where the sticks laid
+// have grown the row asked, where the sticks read as the text to reach, or where the lengths
+// written are every side's the figure tells, or the side's asked. Two goals ask for the moves
+// themselves, their key the fewest: every side of a plane figure walked, round, and the steps of
+// both ways pushed out, rectangle.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import { bandIs, type Laid, laidOf } from "./bands.js";
@@ -120,8 +124,10 @@ export interface Measured {
  * their order, where it plays keep; the bands checked, by their IDs in the scene's order, where it
  * plays check; the places a stick was laid on, by their names in the order of their code units,
  * where it plays lay on a lattice; where it plays lay or move on a text, each symbol's places that
- * hold a stick, in that order too, and the count of sticks moved and laid; and the thing of the
- * box chosen, a number or a sum by its ID, or null, where it plays choose.
+ * hold a stick, in that order too, and the count of sticks moved and laid; the sides of a plane
+ * figure walked, by their numbers in the order walked, where it plays walk; the lengths written,
+ * one for each side, and the ways pushed, where it plays write and push; and the thing of the box
+ * chosen, a number or a sum by its ID, or null, where it plays choose.
  */
 export type State = {
   readonly picked?: readonly number[];
@@ -130,6 +136,7 @@ export type State = {
   readonly laid?: readonly string[];
   readonly symbols?: { readonly [symbol: string]: readonly string[] };
   readonly moves?: number;
+  readonly walked?: readonly number[];
   readonly written?: readonly (number | null)[];
   readonly pushed?: readonly Way[];
   readonly chosen?: number | string | null;
@@ -138,7 +145,9 @@ export type State = {
 /**
  * A tap on a piece, by its number; a tap on the empty copy; a tap on a copy, by its pieces as the
  * state holds them; bands checked, by their IDs; a tap on an empty place, by its name; a stick
- * lifted from one place of a text and put on another; a tap on a thing of the box.
+ * lifted from one place of a text and put on another; a side of a plane figure walked, by its
+ * number, a length written on one, a staircase's steps of a way pushed out; a tap on a thing of the
+ * box.
  */
 export type Move =
   | { readonly pick: number }
@@ -147,6 +156,7 @@ export type Move =
   | { readonly check: readonly string[] }
   | { readonly lay: string }
   | { readonly move: { readonly from: string; readonly to: string } }
+  | { readonly walk: number }
   | { readonly write: { readonly side: number; readonly length: number } }
   | { readonly push: Way }
   | { readonly choose: number | string };
@@ -277,14 +287,40 @@ export function symbolsAt(
 }
 
 /**
+ * The sides of a plane figure a state holds walked, by their numbers in the order walked: the walk
+ * begins at the first corner and goes on side by side in the scene's order, so from outside the
+ * kind the sides count as far as they go so, and none after.
+ */
+export function walkedOf(scene: Scene, state: State): number[] {
+  const value: unknown = isObject(state) ? state.walked : undefined;
+  if (scene.plane === null || !scene.plays.has("walk") || !Array.isArray(value)) return [];
+  const off = scene.plane.sides.findIndex((side, i) => value[i] !== side.number);
+  const walked = off === -1 ? scene.plane.sides : scene.plane.sides.slice(0, off);
+  return walked.map((side) => side.number);
+}
+
+/** Whether every side of the plane figure is walked, the ladybird back at the corner she began at. */
+export const isRound = (scene: Scene, walked: readonly number[]): boolean =>
+  scene.plane !== null && walked.length === scene.plane.sides.length;
+
+/**
+ * Whether the scene waits for the walk all round before a length is written: it plays walk, and a
+ * side is still to walk.
+ */
+export const walkFirst = (scene: Scene, walked: readonly number[]): boolean =>
+  scene.plays.has("walk") && !isRound(scene, walked);
+
+/**
  * The lengths a state holds written on the sides of a plane figure, one for each side in order,
  * null where none is. From outside the kind, a length is read only on a side whose length the
- * scene does not give, and only where it is a number of the box; any other counts as none.
+ * scene does not give, only where it is a number of the box, and on a scene that plays walk only
+ * once every side is walked; any other counts as none.
  */
 export function writtenOf(scene: Scene, state: State): (number | null)[] {
   const { plane } = scene;
   if (plane === null || !scene.plays.has("write")) return [];
-  const value: unknown = isObject(state) ? state.written : undefined;
+  const waits = walkFirst(scene, walkedOf(scene, state));
+  const value: unknown = isObject(state) && !waits ? state.written : undefined;
   return plane.sides.map((side, i) => {
     const length: unknown = Array.isArray(value) ? value[i] : null;
     return typeof side.length !== "number" && isLength(length) && scene.box.includes(length)
@@ -330,6 +366,7 @@ interface Held {
   readonly laid: readonly string[];
   readonly layout: Layout;
   readonly moves: number;
+  readonly walked: readonly number[];
   readonly written: readonly (number | null)[];
   readonly pushed: readonly Way[];
   readonly chosen: number | string | null;
@@ -342,6 +379,7 @@ const heldOf = (scene: Scene, state: State): Held => ({
   laid: laidPlaces(scene, state),
   layout: layoutAt(scene, state),
   moves: movesOf(scene, state),
+  walked: walkedOf(scene, state),
   written: writtenOf(scene, state),
   pushed: pushedOf(scene, state),
   chosen: chosenOf(scene, state),
@@ -356,6 +394,7 @@ function stateOf(scene: Scene, held: Held): State {
     ...(scene.plays.has("check") ? { checked: held.checked } : {}),
     ...(scene.plays.has("lay") && scene.digits === null ? { laid: held.laid } : {}),
     ...(shifts(scene) ? { symbols: Object.fromEntries(symbols), moves: held.moves } : {}),
+    ...(scene.plays.has("walk") ? { walked: held.walked } : {}),
     ...(scene.plays.has("write") ? { written: held.written } : {}),
     ...(scene.plays.has("push") ? { pushed: held.pushed } : {}),
     ...(scene.plays.has("choose") ? { chosen: held.chosen } : {}),
@@ -431,12 +470,26 @@ function writtenMeets(scene: Scene, state: State): boolean {
 function nextWrite(scene: Scene, state: State): Move[] {
   const { lengths } = scene;
   if (lengths === null || !scene.plays.has("write")) return [];
+  if (walkFirst(scene, walkedOf(scene, state))) return [];
   const written = writtenOf(scene, state);
   const side = toWrite(scene).find((one) => written[one - 1] !== lengths.told[one - 1]);
   const length = side === undefined ? null : (lengths.told[side - 1] ?? null);
   return side === undefined || length === null || !scene.box.includes(length)
     ? []
     : [{ write: { side, length } }];
+}
+
+/** The side that leads on from the ladybird, the one walk of a state; none once she is back. */
+function nextWalk(scene: Scene, state: State): Move[] {
+  const walked = walkedOf(scene, state);
+  return walkFirst(scene, walked) ? [{ walk: walked.length + 1 }] : [];
+}
+
+/** The steps not pushed yet, a way a move, under the goal of the rectangle they make, and else none. */
+function nextPushes(scene: Scene, state: State): Move[] {
+  if (scene.goal === null || !("rectangle" in scene.goal)) return [];
+  const pushed = pushedOf(scene, state);
+  return ways.filter((way) => !pushed.includes(way)).map((push): Move => ({ push }));
 }
 
 /**
@@ -476,10 +529,26 @@ function keepsNext(scene: Scene, state: State): boolean {
 }
 
 /**
+ * The ladybird led along a side, by its number: the side that leads on from her in the scene's
+ * order, which begins at the first corner. Refused at what is no side of the figure, no-side; once
+ * she is back at the corner she began at, walked-round; and along any other side, not-next. A side
+ * walked stays walked.
+ */
+function walk(scene: Scene, held: Held, value: unknown): Played<State> {
+  // A scene plays walk on a plane figure alone, as it is read.
+  const side = (scene.plane as Plane).sides.find((one) => one.number === value);
+  if (side === undefined) return refuse("no-side");
+  if (isRound(scene, held.walked)) return refuse("walked-round");
+  if (side.number !== held.walked.length + 1) return refuse("not-next");
+  return { ok: true, state: stateOf(scene, { ...held, walked: [...held.walked, side.number] }) };
+}
+
+/**
  * A length written on a side of a plane figure, `{side, length}`: in place of the one written
  * there, and the very length written there let go. Refused where the move has another form, at a
  * side the figure lacks, no-side, on a side whose length the scene gives, given, and with a length
- * the box lacks, not-in-box.
+ * the box lacks, not-in-box; and, on a scene that plays walk, before every side is walked,
+ * walk-first.
  */
 function write(scene: Scene, held: Held, value: unknown): Played<State> {
   const named = isObject(value) ? Object.keys(value) : [];
@@ -497,6 +566,7 @@ function write(scene: Scene, held: Held, value: unknown): Played<State> {
   if (at === undefined || !Number.isInteger(side)) return refuse("no-side");
   if (typeof at.length === "number") return refuse("given");
   if (!isLength(length) || !scene.box.includes(length)) return refuse("not-in-box");
+  if (walkFirst(scene, held.walked)) return refuse("walk-first");
   const written = [...held.written];
   written[at.number - 1] = written[at.number - 1] === length ? null : length;
   return { ok: true, state: stateOf(scene, { ...held, written }) };
@@ -583,6 +653,7 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
       : shifted(scene, held, layStick(scene.digits, held.layout, m.lay));
   }
   if ("move" in m) return move(scene, held, m.move);
+  if ("walk" in m) return walk(scene, held, m.walk);
   if ("write" in m) return write(scene, held, m.write);
   if ("push" in m) return push(scene, held, m.push);
   if ("pick" in m) {
@@ -800,7 +871,7 @@ function countedOf(
   errors: SceneError[],
 ): Counted | undefined {
   const { goal } = scene;
-  if (goal === null || "reach" in goal) return nothing;
+  if (goal === null || "reach" in goal || "round" in goal || "rectangle" in goal) return nothing;
   if ("perimeter" in goal || "sideLength" in goal) {
     const lengths =
       scene.plane === null
@@ -874,8 +945,10 @@ function stickMoves(scene: Scene, state: State): readonly Move[] {
 /**
  * The kind dots with its limits of states and of work, which hold the scene's own graph and the
  * graph of picks the count reads alike. It refuses what is no move, not-a-move — a push of no way
- * and a length written in another form among them —; a length written on a side the figure lacks,
- * no-side, or on a side whose length is given, given; a move of an
+ * and a length written in another form among them —; a side walked, or a length written on one, that
+ * the figure lacks, no-side; a side walked that does not lead on from the ladybird, not-next, or
+ * once she has gone all round, walked-round; a length written before she has, walk-first, or on a
+ * side whose length is given, given; a move of an
  * operation the scene does not play, op-not-in-scene, a copy let go being of the operation keep;
  * a pick of no piece of the drawing, no-piece; a copy kept of no piece shaded, none-picked, or of
  * the pieces of a copy kept already, kept; a copy let go that the state does not hold, no-copy;
@@ -924,6 +997,7 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
         laid: [],
         layout: scene.digits === null ? [] : given(scene.digits),
         moves: 0,
+        walked: [],
         written: scene.plane?.sides.map(() => null) ?? [],
         pushed: [],
         chosen: null,
@@ -934,10 +1008,11 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
 
     // Each piece in the order of the numbers; the copy of the next figure of the count in order,
     // where the pieces shaded are it; each empty place with no stick laid, in the order of the
-    // names' code units; the moves of a text's sticks towards the text to reach; the length of the
-    // next side to write in order; then each thing of the box in its order. No copy is let go, no
-    // band is checked and no step pushed: a check and a push lay what a figure is and bring no
-    // state to the goal.
+    // names' code units; the moves of a text's sticks towards the text to reach; the side that
+    // leads on from the ladybird; the length of the next side to write in order; the steps not
+    // pushed yet, where the goal is their rectangle; then each thing of the box in its order. No
+    // copy is let go, no band is checked and under any other goal no step pushed: a check and a
+    // push lay what a figure is and bring no state to the goal.
     moves(scene: Scene, state: State): readonly Move[] {
       const laid = laidPlaces(scene, state);
       return [
@@ -952,7 +1027,9 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
               .map((place): Move => ({ lay: place }))
           : []),
         ...stickMoves(scene, state),
+        ...nextWalk(scene, state),
         ...nextWrite(scene, state),
+        ...nextPushes(scene, state),
         ...(scene.plays.has("choose")
           ? [...scene.box, ...scene.sums.map((sum) => sum.id)].map(
               (thing): Move => ({ choose: thing }),
@@ -966,6 +1043,10 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
     meets(scene: Scene, state: State): boolean {
       const { goal } = scene;
       if (goal !== null && "reach" in goal) return sameLayout(layoutAt(scene, state), goal.reach);
+      if (goal !== null && "round" in goal) return isRound(scene, walkedOf(scene, state));
+      if (goal !== null && "rectangle" in goal) {
+        return pushedOf(scene, state).length === ways.length;
+      }
       const answer = scene.made?.thing ?? countOf(scene);
       if (answer === null) return false;
       return (

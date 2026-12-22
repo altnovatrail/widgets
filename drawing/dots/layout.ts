@@ -342,7 +342,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     width,
     s.top,
   );
-  const plane = layPlane(scene, on, { room: s.room, edge: EDGE, target: TARGET }, width, s.top);
+  const plane = layPlane(scene, on, { edge: EDGE, target: TARGET }, width, s.top);
   if (plane !== null) figures.push(...plane.figures);
   let bottom =
     lattice?.bottom ??

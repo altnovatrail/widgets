@@ -1,0 +1,26 @@
+{
+  "description": "The rectangle of the steps asked of a rectangle, which has no step to push out, so that every tap would be refused: refused at the goal.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 5], [0, 5]],
+      "sides": [{}, {}, {}, {}]
+    },
+    "operations": {
+      "push": {}
+    },
+    "goal": {
+      "rectangle": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/rectangle",
+        "message": "steps of both ways, across and down, to push out"
+      }
+    ]
+  }
+}

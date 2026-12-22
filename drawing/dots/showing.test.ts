@@ -117,6 +117,7 @@ describe("the key's drawing with its copies and a choice", () => {
       tally: [],
       text: [],
       chosen: null,
+      walked: [],
       written: [],
       pushed: [],
     });

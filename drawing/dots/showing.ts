@@ -5,8 +5,9 @@
 // are kept, a band checked and its sides' steps, an empty place and the stick laid there —; on a
 // lattice of sticks, a stick on each place laid, the others dashed, and the tally's numbers; on a
 // text, a stick on each place that holds one, the stick the learner lifted and the empty places of
-// its number dashed, and each symbol by what it reads as; on a plane figure, the lengths the learner
-// wrote, the side chosen to write on and the steps pushed out, and each side by its length; and,
+// its number dashed, and each symbol by what it reads as; on a plane figure, the sides walked and
+// the ladybird, the lengths the learner wrote, the side chosen to write on and the steps pushed out,
+// and each side by its length; and,
 // while the tutor shows the solver's work,
 // what that showing tells of it: the figures shown, the answer framed or ringed, the sticks
 // shared, the squares shaded and the places a move puts a stick on or takes it from.
@@ -24,6 +25,7 @@ import {
   type State,
   symbolsAt,
   tallyAt,
+  walkedOf,
   writtenOf,
 } from "../../kinds/dots/kind.js";
 import { edgePart, PLANE_PART, type Way } from "../../kinds/dots/plane.js";
@@ -67,6 +69,8 @@ export interface Held {
   /** Each symbol of a text: the places that hold a stick, and what they read as. */
   readonly text: readonly { readonly held: readonly string[]; readonly reads: string | null }[];
   readonly chosen: number | string | null;
+  /** The sides of a plane figure walked, by their numbers. */
+  readonly walked: readonly number[];
   /** The lengths written on a plane figure's sides, one for each side, null where none is. */
   readonly written: readonly (number | null)[];
   readonly pushed: readonly Way[];
@@ -80,12 +84,16 @@ export const heldOf = (scene: Scene, state: State): Held => ({
   tally: tallyAt(scene, state),
   text: symbolsAt(scene, state),
   chosen: chosenOf(scene, state),
+  walked: walkedOf(scene, state),
   written: writtenOf(scene, state),
   pushed: pushedOf(scene, state),
 });
 
 export interface StateLaid {
-  /** The pieces shaded, each its shape, which the drawing lays under the lines. */
+  /**
+   * What the drawing lays under the lines: the pieces shaded, each its shape; under a plane figure,
+   * the trail along the sides walked and the rectangle its steps make.
+   */
   readonly shaded: readonly Drawn[];
   /**
    * Each empty place, a stick where one is laid and dashed where none is, and the tally's numbers;
@@ -94,7 +102,10 @@ export interface StateLaid {
   readonly sticks: readonly Drawn[];
   /** The place of a text whose stick the learner lifted for the next tap; none while undefined. */
   readonly lifted: string | undefined;
-  /** The lengths written on a plane figure's sides and the "?" still asked, and the steps pushed out. */
+  /**
+   * Over a plane figure, the lengths written on its sides, the places for them and the "?" still
+   * asked, the steps pushed out and the ladybird.
+   */
   readonly lengths: readonly Drawn[];
   /** The side of a plane figure the learner chose to write a length on next; none while undefined. */
   readonly side: string | undefined;
@@ -136,13 +147,18 @@ function sticksLaid(l: Layout, held: Held, lifted: string | undefined): Drawn[] 
 export function stateLaid(l: Layout, held: Held, chosen?: string): StateLaid {
   const copies = copiesLaid(l, held.kept);
   const lifted = l.moves ? chosen : undefined;
-  const plane = l.plane;
+  const side = l.plane?.taps.has("write") === true ? chosen : undefined;
+  const number = l.plane?.edges.find((edge) => edgePart(edge.number) === side)?.number;
+  const plane = l.plane === null ? null : planeLaid(l.plane, { ...held, chosen: number });
   return {
-    lengths: plane === null ? [] : planeLaid(plane, held.written, held.pushed),
-    side: plane?.writes === true ? chosen : undefined,
-    shaded: l.pieces
-      .filter((piece) => held.picked.includes(piece.number))
-      .map((piece) => path("shaded", pathOf(piece.shape, true))),
+    lengths: plane?.over ?? [],
+    side,
+    shaded: [
+      ...l.pieces
+        .filter((piece) => held.picked.includes(piece.number))
+        .map((piece) => path("shaded", pathOf(piece.shape, true))),
+      ...(plane?.under ?? []),
+    ],
     sticks: sticksLaid(l, held, lifted),
     lifted,
     copies,
@@ -164,16 +180,25 @@ export function sized(l: Layout, scene: Scene, state: State, showing?: Showing):
 
 /**
  * What the tutor's showing says on the parts under it, each part once: the thing framed and the
- * bands ringed "answer", a stick ringed "shared", each cell of a square shaded, and each place a
- * stick goes to or leaves.
+ * bands ringed "answer", a stick ringed "shared", each cell of a square shaded, each place a stick
+ * goes to or leaves, a side by the length shown on it, and the figure by the steps shown pushed.
  */
-function toldLooks(told: ShownLaid | undefined, w: ReturnType<typeof said>): Map<string, string> {
+function toldLooks(
+  told: ShownLaid | undefined,
+  unit: string | null,
+  lang: Language,
+): Map<string, string> {
+  const w = said(lang);
   const says = new Map<string, string>();
   if (told === undefined) return says;
   for (const { id, kind } of told.marks) says.set(id, kind === "shared" ? w.shared : w.answer);
   for (const cell of told.showing.squares.flat()) says.set(cell, w.inSquare);
   for (const place of told.showing.left) says.set(place, w.leaves);
   for (const place of told.showing.put) says.set(place, w.goes);
+  for (const { side, length } of told.showing.lengths) {
+    says.set(edgePart(side), `${w.answer}: ${lengthWords(length, unit)}`);
+  }
+  if (told.showing.pushed.length > 0) says.set(PLANE_PART, planeLook(told.showing.pushed, lang));
   return says;
 }
 
@@ -232,7 +257,10 @@ export function shownParts(
                 written: written === null ? null : lengthWords(written, unit),
               },
               edge.ticks,
-              laid.side === edgePart(edge.number),
+              {
+                walked: held.walked.includes(edge.number),
+                chosen: laid.side === edgePart(edge.number),
+              },
               lang,
             );
             return [edgePart(edge.number), look];
@@ -246,7 +274,7 @@ export function shownParts(
       }),
     ]),
   ]);
-  for (const [id, says] of toldLooks(told, w)) {
+  for (const [id, says] of toldLooks(told, l.plane?.unit ?? null, lang)) {
     const look = looks.get(id);
     looks.set(id, look === undefined || look === "" ? says : `${look}; ${says}`);
   }

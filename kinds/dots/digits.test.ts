@@ -728,7 +728,8 @@ describe("a scene of digits", () => {
     expect(errorsOf({ ...lattice, goal: { reach: { text: "5" } } })).toEqual([
       { path: "/goal/reach", message: text },
     ]);
-    const one = 'one member: "count", "move-one", "reach", "perimeter", "side-length"';
+    const one =
+      'one member: "count", "move-one", "reach", "perimeter", "side-length", "round", "rectangle"';
     expect(errorsOf({ text: "8", goal: {} })).toEqual([{ path: "/goal", message: one }]);
     expect(errorsOf({ ...zero, goal: { ...moveOne, reach: { text: "6" } } })).toEqual([
       { path: "/goal", message: one },

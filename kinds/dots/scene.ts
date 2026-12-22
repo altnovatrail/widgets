@@ -5,13 +5,15 @@
 // or of sums beside a sum; the operations it plays, by their names — pick, a tap on a piece that
 // shades it, keep, a tap on the empty copy that keeps the pieces shaded as a copy, check, which lays
 // the sides and the square corners of bands, lay, a tap on an empty place that lays a stick there,
-// move, which lifts a stick of a digit and puts it on another place of its number, write, which
+// move, which lifts a stick of a digit and puts it on another place of its number, walk, which leads
+// a ladybird from a plane figure's first corner along its sides in turn, write, which
 // writes a length of the box on a side of a plane figure, push, which pushes a staircase's steps
 // out to the sides of its box, and choose, a tap on a thing of the box —; and the goal: how many
 // triangles, squares or rectangles the drawing holds, how many of the bands are one, how many
 // sticks lie, how many a row of squares takes and how many squares the sticks make, which thing of
 // the box one stick moved makes, the fewest moves to another text, the perimeter of a plane figure
-// or of a sheet, or the length of a figure's side asked. The reading finds no answer: the count,
+// or of a sheet, the length of a figure's side asked, the walk all round a figure, or a staircase's
+// steps pushed out to a rectangle. The reading finds no answer: the count,
 // the thing and the length are the kind's.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
@@ -28,7 +30,7 @@ import {
 } from "./digits.js";
 import { readPaper } from "./paper.js";
 import { type Drawing, maxPieces, readDrawing, type Shape, shapes } from "./pieces.js";
-import { maxTotal, type Plane, pushes, readPlane } from "./plane.js";
+import { maxTotal, type Plane, pushes, readPlane, stepsOf, ways } from "./plane.js";
 import { growsTo, maxRow, minRow, readSticks, rowOf, type Sticks } from "./sticks.js";
 
 /**
@@ -52,6 +54,7 @@ export const operationNames = [
   "check",
   "lay",
   "move",
+  "walk",
   "write",
   "push",
   "choose",
@@ -62,7 +65,15 @@ export type OperationName = (typeof operationNames)[number];
 export const counts = [...shapes, "sticks"] as const;
 
 /** What a goal asks, by the name of its one member. */
-export const goalNames = ["count", "move-one", "reach", "perimeter", "side-length"] as const;
+export const goalNames = [
+  "count",
+  "move-one",
+  "reach",
+  "perimeter",
+  "side-length",
+  "round",
+  "rectangle",
+] as const;
 
 /**
  * A count: how many figures of a shape the drawing holds, or with sizes only those made of so many
@@ -78,14 +89,17 @@ export type Count =
  * The goal: a count; or, on a text, which thing of the box one stick moved makes; or the layout
  * of another text, reached in the fewest moves; or the perimeter of a plane figure or of a sheet of
  * squared paper; or the length of the side of a plane figure the scene asks, with the perimeter
- * where the goal gives it.
+ * where the goal gives it; or the ladybird walked all round the figure, every side once; or a
+ * staircase's steps of both ways pushed out, which make a rectangle.
  */
 export type Goal =
   | Count
   | { readonly of?: undefined; readonly moveOne: true }
   | { readonly of?: undefined; readonly reach: Layout }
   | { readonly of?: undefined; readonly perimeter: true }
-  | { readonly of?: undefined; readonly sideLength: { readonly perimeter: number | null } };
+  | { readonly of?: undefined; readonly sideLength: { readonly perimeter: number | null } }
+  | { readonly of?: undefined; readonly round: true }
+  | { readonly of?: undefined; readonly rectangle: true };
 
 /** A sum of the row of options: a thing by its ID, and its text. */
 export interface Sum {
@@ -366,6 +380,14 @@ function readGoal(
   }
   const path = pointer("/goal", name);
   const members = object(goal[name], path, errors, name === "reach" ? ["text"] : []);
+  if (name === "round" || name === "rectangle") {
+    if (ground !== "plane") {
+      errors.push({ path, message: "a plane figure, which its moves go round or push out" });
+      return undefined;
+    }
+    if (members === undefined) return undefined;
+    return name === "round" ? { round: true } : { rectangle: true };
+  }
   if (ground !== "text") {
     errors.push({ path, message: "the scene's text, a stick of which the goal moves" });
     return undefined;
@@ -521,9 +543,9 @@ function readDrawn(
 }
 
 /**
- * What write and push need: a plane figure, a side to write on and a box of lengths for write, which
- * a tap on the box serves alone, so the scene plays no choose beside it; a staircase whose steps
- * push out to the sides of its box for push.
+ * What walk, write and push need: a plane figure, whose sides a walk goes along; a side to write on
+ * and a box of lengths for write, which a tap on the box serves alone, so the scene plays no choose
+ * beside it; a staircase whose steps push out to the sides of its box for push.
  */
 function checkLengths(
   ground: Ground,
@@ -532,6 +554,9 @@ function checkLengths(
   boxed: boolean,
   refuse: (name: OperationName, message: string) => void,
 ): void {
+  if (plays.has("walk") && ground !== "plane") {
+    refuse("walk", "a plane figure, along whose sides it goes");
+  }
   if (plays.has("write")) {
     if (ground !== "plane") refuse("write", "a plane figure, on whose sides it writes");
     else if (!boxed) refuse("write", "the scene's box, whose lengths it writes");
@@ -610,6 +635,32 @@ function checkOperations(
       message: "the operation move or lay, by which the sticks come to read as the text",
     });
   }
+  // So is a walk all round with no walk, and a rectangle with no push.
+  if (goal && "round" in goal && !plays.has("walk")) {
+    errors.push({
+      path: "/goal/round",
+      message: "the operation walk, which goes round the figure",
+    });
+  }
+  const unmet = goal && "rectangle" in goal ? noRectangle(plays, read?.plane) : undefined;
+  if (unmet !== undefined) errors.push({ path: "/goal/rectangle", message: unmet });
+}
+
+/** What the goal of a staircase's rectangle lacks for the learner's taps to meet it, if anything. */
+function noRectangle(
+  plays: ReadonlySet<OperationName>,
+  plane: Plane | null | undefined,
+): string | undefined {
+  if (!plays.has("push")) return "the operation push, which pushes the steps out";
+  if (plays.has("walk") || plays.has("write")) {
+    return "no walk and no write beside it, which take the taps that push the steps out";
+  }
+  // A figure that pushes nothing out is refused at the operation.
+  if (plane === undefined || plane === null || !pushes(plane)) return undefined;
+  const steps = stepsOf(plane);
+  return ways.every((way) => steps.includes(way))
+    ? undefined
+    : "steps of both ways, across and down, to push out";
 }
 
 /**
@@ -642,8 +693,9 @@ function checkRow(
 
 /**
  * What a box of sums and the goal of one stick moved need of the scene. Sums stand beside a sum
- * alone, a text with its =, and beside no count, whose answer is a number. One stick moved makes a number of a text of digits alone, and a sum of
- * a sum, so the goal is of one of the two, beside a box, of sums beside a sum.
+ * alone, a text with its =, and beside no count, whose answer is a number. One stick moved makes a
+ * number of a text of digits alone, and a sum of a sum, so the goal is of one of the two, beside a
+ * box, of sums beside a sum.
  */
 function checkThings(
   digits: Digits | null,

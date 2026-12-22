@@ -4,7 +4,16 @@ import { describe, expect, test } from "vitest";
 import type { SceneError } from "../../cores/kind.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { dots, limit, workLimit } from "./index.ts";
-import { type Move, pushedOf, type Scene, type State, writtenOf } from "./kind.ts";
+import {
+  isRound,
+  type Move,
+  pushedOf,
+  type Scene,
+  type State,
+  walkedOf,
+  walkFirst,
+  writtenOf,
+} from "./kind.ts";
 import { parts } from "./parts.ts";
 import {
   edgePart,
@@ -14,6 +23,7 @@ import {
   pushedSide,
   pushes,
   readPlane,
+  stepsOf,
   told,
   wayOf,
 } from "./plane.ts";
@@ -326,6 +336,134 @@ describe("a staircase pushed out", () => {
         { x: 0, y: 0 },
       ],
     ]);
+  });
+});
+
+describe("the steps of a staircase", () => {
+  const waysOf = (name: string) => stepsOf(plane(vector(name).scene.plane));
+
+  test("are its short sides, by the way a push takes each, and no long or tall one", () => {
+    const [a, d] = ["across", "down"];
+    expect(stepsOf(plane(stairs))).toEqual([a, d, a, d, a, d, null, null]);
+    expect(waysOf("lengths-2-fork")).toEqual([a, null, null, d, a, d, a, d]);
+    expect(waysOf("lengths-2-riddle")).toEqual([a, d, a, d, a, d, null, null]);
+  });
+
+  test("are none on a rectangle, and no slanting side is one", () => {
+    expect(waysOf("lengths-2-key").slice(1, 3)).toEqual([null, null]);
+    expect(stepsOf(plane(rectangle([{}, {}, {}, {}]))).every((way) => way === null)).toBe(true);
+  });
+});
+
+describe("the walk round a plane figure", () => {
+  const key = read(vector("lengths-2-key").scene);
+  const none = [null, null, null, null, null];
+  const round = [1, 2, 3, 4, 5];
+  const walks = (count: number): Move[] => round.slice(0, count).map((walk) => ({ walk }));
+  const refused = (state: State, move: unknown) => {
+    const played = dots.play(key, state, move as Move, at);
+    return played.ok ? undefined : played.reason;
+  };
+
+  test("starts at the first corner and takes the side that leads on, until every side is walked", () => {
+    const start = dots.start(key);
+    expect(start).toEqual({ walked: [], written: none });
+    expect(refused(start, { walk: 2 })).toBe("not-next");
+    expect(refused(start, { walk: 6 })).toBe("no-side");
+    expect(refused(start, { walk: "1" })).toBeDefined();
+    const two = play(key, start, ...walks(2));
+    expect(two).toEqual({ walked: [1, 2], written: none });
+    expect(refused(two, { walk: 2 })).toBe("not-next");
+    const all = play(key, two, ...walks(5).slice(2));
+    expect(refused(all, { walk: 1 })).toBe("walked-round");
+    expect(walkFirst(key, walkedOf(key, two))).toBe(true);
+    expect(walkFirst(key, walkedOf(key, all))).toBe(false);
+    expect(isRound(key, round)).toBe(true);
+    expect(isRound(read({ paper: { across: 1, down: 1 } }), [])).toBe(false);
+  });
+
+  test("goes before every length: none is written until she is back, nor read from outside", () => {
+    const write = { write: { side: 3, length: 7 } };
+    expect(refused(dots.start(key), write)).toBe("walk-first");
+    expect(refused(play(key, dots.start(key), ...walks(4)), write)).toBe("walk-first");
+    expect(play(key, dots.start(key), ...walks(5), write)).toEqual({
+      walked: round,
+      written: [null, null, 7, null, null],
+    });
+    const early = { walked: [1, 2], written: [null, null, 7, 15, null] };
+    expect(writtenOf(key, early)).toEqual(none);
+    expect(dots.meets(key, early)).toBe(false);
+    // A scene without the walk waits for none.
+    expect(walkFirst(read(vector("dots-plane-key").scene), [])).toBe(false);
+  });
+
+  test("reads a state from outside as far as its sides follow one another from the first", () => {
+    expect(walkedOf(key, { walked: round })).toEqual(round);
+    expect(walkedOf(key, { walked: [1, 2, 4] })).toEqual([1, 2]);
+    expect(walkedOf(key, { walked: [2, 3] })).toEqual([]);
+    expect(walkedOf(key, { walked: [...round, 1] })).toEqual(round);
+    expect(walkedOf(key, { walked: "12" } as never)).toEqual([]);
+    expect(walkedOf(key, null as never)).toEqual([]);
+    expect(walkedOf(read(vector("dots-plane-key").scene), { walked: [1] })).toEqual([]);
+  });
+
+  test("leads the solver to the goal round, and then to the lengths", () => {
+    const own = read(vector("lengths-2-key-round").scene);
+    expect(dots.moves(own, dots.start(own))).toEqual([{ walk: 1 }]);
+    const graph = stateGraph(dots, vector("lengths-2-key-round").scene, "0");
+    // The start and a state for each side walked: no length is one of the walk's.
+    expect(graph.ok && graph.graph.nodes.length).toBe(6);
+    const all = play(key, dots.start(key), ...walks(5));
+    expect(dots.moves(key, all)).toEqual([{ write: { side: 3, length: 7 } }]);
+  });
+});
+
+describe("the wrong states of the lesson's steps", () => {
+  const round = [1, 2, 3, 4, 5];
+  const cases: [string, State, readonly State[]][] = [
+    [
+      "lengths-2-key-round",
+      { walked: round, written: [null, null, null, null, null] },
+      [{ walked: [] }, { walked: [1, 2, 3] }, { walked: [1, 2, 3, 4] }],
+    ],
+    [
+      "lengths-2-key",
+      { walked: round, written: [null, null, 7, 15, null] },
+      [
+        { walked: round, written: [null, null, null, null, null] },
+        { walked: round, written: [null, null, 15, 7, null] },
+        { walked: round, written: [null, null, 7, null, null] },
+        { walked: round, written: [null, null, null, 15, null] },
+      ],
+    ],
+    [
+      "lengths-2-box-rectangle",
+      { pushed: ["across", "down"] },
+      [{ pushed: [] }, { pushed: ["across"] }, { pushed: ["down"] }],
+    ],
+    ["lengths-2-riddle", { chosen: 56 }, [{}, { chosen: 28 }, { chosen: 44 }]],
+  ];
+
+  test.each(cases)(
+    "%s: none of them meets its goal, and the step's own state does",
+    (name, right, wrong) => {
+      const scene = read(vector(name).scene);
+      expect(dots.meets(scene, right)).toBe(true);
+      for (const state of wrong) {
+        expect(dots.meets(scene, state), JSON.stringify(state)).toBe(false);
+      }
+    },
+  );
+
+  test("push the steps of the solver by the fewest ways, whichever first", () => {
+    const scene = read(vector("lengths-2-box-rectangle").scene);
+    const start = dots.start(scene);
+    expect(dots.moves(scene, start)).toEqual([{ push: "across" }, { push: "down" }]);
+    const down = play(scene, start, { push: "down" });
+    expect(dots.moves(scene, down)).toEqual([{ push: "across" }]);
+    // Where the goal is the perimeter, the pushes are the learner's alone and no search lists them.
+    const box = read(vector("lengths-2-box").scene);
+    expect(dots.moves(box, dots.start(box))).toEqual([]);
   });
 });
 
@@ -649,6 +787,57 @@ describe("the schema of a plane figure", () => {
     ],
     ["a push", { plane: figure, operations: { push: {} } }, true, true],
     [
+      "a walk with its goal",
+      { plane: figure, operations: { walk: {} }, goal: { round: {} } },
+      true,
+      true,
+    ],
+    [
+      "a walk before a write",
+      { plane: figure, box: [4, 8], operations: { walk: {}, write: {} }, goal: { perimeter: {} } },
+      true,
+      true,
+    ],
+    ["a walk's member", { plane: figure, operations: { walk: { from: 1 } } }, false, false],
+    [
+      "a walk on a sheet",
+      { paper: { across: 2, down: 1 }, operations: { walk: {} } },
+      false,
+      false,
+    ],
+    ["round with no walk", { plane: figure, goal: { round: {} } }, false, false],
+    [
+      "round by a side",
+      { plane: figure, operations: { walk: {} }, goal: { round: { from: 1 } } },
+      false,
+      false,
+    ],
+    [
+      "the rectangle of the steps",
+      { plane: stairs, operations: { push: {} }, goal: { rectangle: {} } },
+      true,
+      true,
+    ],
+    [
+      "the rectangle of a figure with no step",
+      { plane: figure, operations: { push: {} }, goal: { rectangle: {} } },
+      true,
+      false,
+    ],
+    [
+      "the rectangle beside a walk",
+      { plane: stairs, operations: { push: {}, walk: {} }, goal: { rectangle: {} } },
+      false,
+      false,
+    ],
+    [
+      "the rectangle beside a write",
+      { plane: stairs, box: [4, 8], operations: { push: {}, write: {} }, goal: { rectangle: {} } },
+      false,
+      false,
+    ],
+    ["the rectangle with no push", { plane: stairs, goal: { rectangle: {} } }, false, false],
+    [
       "a push on a sheet",
       { paper: { across: 2, down: 1 }, operations: { push: {} } },
       false,
@@ -724,6 +913,8 @@ describe("the schema of a plane figure", () => {
     for (const move of [
       { write: { side: 1, length: 1 } },
       { write: { side: 12, length: 100 } },
+      { walk: 1 },
+      { walk: 12 },
       { push: "across" },
       { push: "down" },
       { choose: 100 },
@@ -738,6 +929,10 @@ describe("the schema of a plane figure", () => {
       { write: { side: 1 } },
       { write: { side: 1, length: 2, more: 1 } },
       { write: [1, 2] },
+      { walk: 0 },
+      { walk: 13 },
+      { walk: "1" },
+      { walk: 1, push: "down" },
       { push: "up" },
       { push: ["across"] },
       { push: "across", choose: 2 },
@@ -747,6 +942,8 @@ describe("the schema of a plane figure", () => {
     for (const state of [
       { written: [null, null, null] },
       { written: [null, 7, null, null, 9] },
+      { walked: [] },
+      { walked: [1, 2, 3], written: [null, null, null] },
       { pushed: [] },
       { pushed: ["across", "down"], chosen: 42 },
     ]) {
@@ -757,6 +954,9 @@ describe("the schema of a plane figure", () => {
       { written: [0, null, null] },
       { written: [101, null, null] },
       { written: ["7", null, null] },
+      { walked: [0] },
+      { walked: [13] },
+      { walked: 3 },
       { pushed: ["up"] },
       { pushed: ["down", "down"] },
       { pushed: "down" },

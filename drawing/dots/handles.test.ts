@@ -1,6 +1,6 @@
 // The handles of dots through the shell, in Node with a panel that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own, its arguments the kind's schema's; the
-// nine moves play every scene vector as the rules do; the showings give the panel what they read
+// ten moves play every scene vector as the rules do; the showings give the panel what they read
 // off the scene or the solver gives, or are refused; no handle shows a state's distance or a move's
 // outcome; a hint is a highlight of a part the panel lays; and on a task's scene in child mode the
 // shell's handles pass while the kind's, of the class solve, are refused; a thing among the options a
@@ -63,6 +63,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("check" in move) return { name: "check", args: { bands: move.check as unknown as Json } };
   if ("lay" in move) return { name: "lay", args: { at: move.lay } };
   if ("move" in move) return { name: "move", args: move.move as unknown as Json };
+  if ("walk" in move) return { name: "walk", args: { side: move.walk } };
   if ("write" in move) return { name: "write", args: move.write as unknown as Json };
   if ("push" in move) return { name: "push", args: { steps: move.push } };
   if ("choose" in move) return { name: "choose", args: { thing: move.choose } };
@@ -133,6 +134,7 @@ describe("the arguments of the handles of dots", () => {
     }
     for (const { file: name, scene: s } of allVectors.filter((v) => v.scene.plane !== null)) {
       for (const side of s.plane?.sides ?? []) {
+        expect(handles.fits("walk", { side: side.number }), name).toBe(true);
         for (const length of s.box) {
           expect(handles.fits("write", { side: side.number, length }), name).toBe(true);
         }
@@ -178,6 +180,9 @@ describe("the arguments of the handles of dots", () => {
       ["move", { from: "s1:top", to: "0.0-1.0" }],
       ["move", { from: "s1:top", to: "s1:side" }],
       ["move", { from: "s1:top", to: "s1:middle", by: 1 }],
+      ["walk", { side: 0 }],
+      ["walk", { side: 13 }],
+      ["walk", {}],
       ["write", { side: 0, length: 9 }],
       ["write", { side: 13, length: 9 }],
       ["write", { side: 1, length: 0 }],
@@ -203,7 +208,7 @@ describe("the arguments of the handles of dots", () => {
     }
   });
 
-  test("are nine moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
+  test("are ten moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
     expect(dotsHandles.map((h) => [h.name, h.class])).toEqual([
       ["pick", "solve"],
       ["keep", "solve"],
@@ -211,6 +216,7 @@ describe("the arguments of the handles of dots", () => {
       ["check", "solve"],
       ["lay", "solve"],
       ["move", "solve"],
+      ["walk", "solve"],
       ["write", "solve"],
       ["push", "solve"],
       ["choose", "solve"],
@@ -429,6 +435,9 @@ describe("the handles of dots through the shell", () => {
       ["matchsticks-lesson-key-notebook", ["cell-3.0"]],
       ["matchsticks-lesson-fork", ["s1:lower-left"]],
       ["matchsticks-lesson-riddle", ["1.0-1.1"]],
+      ["lengths-2-key", ["side-1", "side-4"]],
+      ["lengths-2-key", ["side-2", "side-3"]],
+      ["lengths-2-box", ["plane"]],
     ] as const) {
       const w = await opened({ scene: scene(name) });
       expect(await w.call("highlight", { parts: [...parts] }, 0), name).toMatchObject({
@@ -446,6 +455,7 @@ describe("the handles of dots through the shell", () => {
       check: { bands: ["a"] },
       lay: { at: "0.0-1.0" },
       move: { from: "s1:top", to: "s1:middle" },
+      walk: { side: 1 },
       write: { side: 1, length: 9 },
       push: { steps: "across" },
       choose: { thing: 3 },

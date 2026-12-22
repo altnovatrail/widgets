@@ -34,6 +34,11 @@
   --head: #c8432b;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
+  --plane: rgba(217, 136, 26, 0.13);
+  --trail: rgba(0, 113, 227, 0.5);
+  --lady: #d8362a;
+  --lady-dark: #2a2422;
+  --lady-head: #2a2422;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -56,6 +61,11 @@
   --head: #ff7a5f;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
+  --plane: rgba(255, 176, 74, 0.13);
+  --trail: rgba(79, 155, 255, 0.55);
+  --lady: #f05a48;
+  --lady-dark: #100c0b;
+  --lady-head: #c9c0b4;
   color-scheme: dark;
 }
 * {
@@ -103,11 +113,14 @@ body {
 .copy-shade {
   fill: var(--shade);
 }
-/* A plane figure: its outline in the ink, the ticks of its equal sides, the lengths the picture
-   gives in the ink and those the learner writes in violet, as a learner's hand; the steps pushed
-   out to the sides of its box in violet, over the outline. */
+/* A plane figure: its outline in the ink over a pale fill, the ticks of its equal sides, the lengths
+   the picture gives in the ink and those the learner writes in violet, as a learner's hand, in a
+   place dashed while it is empty and blue while it is chosen; the trail along the sides walked, and
+   the ladybird; the steps pushed out to the sides of its box, those across in orange and those down
+   in violet, a dashed ghost where each stood, and the rectangle they make in a tint; and, in the
+   solver's green, the lengths and the steps the tutor shows. */
 .plane {
-  fill: none;
+  fill: var(--plane);
   stroke: var(--ink);
   stroke-width: 2px;
   stroke-linejoin: round;
@@ -126,11 +139,78 @@ body {
 .written {
   fill: var(--violet);
 }
+.place-length {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+.place-length.written-in {
+  stroke: var(--violet);
+  stroke-dasharray: none;
+}
+.place-length.chosen {
+  stroke: var(--blue);
+  stroke-width: 2.5px;
+}
+.trail {
+  fill: none;
+  stroke: var(--trail);
+  stroke-width: 9px;
+  stroke-linecap: round;
+}
+.lady-head {
+  fill: var(--lady-head);
+}
+.lady-spot {
+  fill: var(--lady-dark);
+}
+.lady-back {
+  fill: var(--lady);
+  stroke: var(--surface);
+  stroke-width: 1.5px;
+}
+.lady-seam {
+  fill: none;
+  stroke: var(--lady-dark);
+  stroke-width: 1.5px;
+}
+.made {
+  fill: var(--violet-tint);
+}
+.step-cover {
+  fill: none;
+  stroke: var(--stage);
+  stroke-width: 4px;
+}
+.step-was {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 2px;
+  stroke-dasharray: 5 5;
+}
 .pushed {
   fill: none;
-  stroke: var(--violet);
-  stroke-width: 4px;
+  stroke-width: 5px;
   stroke-linecap: round;
+}
+.pushed.across {
+  stroke: var(--amber);
+}
+.pushed.down {
+  stroke: var(--violet);
+}
+.pushed.shown {
+  stroke: var(--green);
+}
+.told {
+  fill: var(--green);
+  font-weight: 700;
+}
+.told-room {
+  fill: var(--surface);
+  stroke: var(--green);
+  stroke-width: 2px;
 }
 /* A lattice: pegs a board holds, or the dots of dot paper; each band a closed line of its colour,
    a thing's colour of the shared look, 3 CSS px wide. */

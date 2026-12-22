@@ -423,6 +423,26 @@ export function pushes(plane: Plane): boolean {
   return true;
 }
 
+/**
+ * The steps of a staircase, each by its way in the sides' order: a side across shorter than the
+ * figure's box is wide, or one up or down shorter than it is tall. Null for a long or a tall side,
+ * as long as the box, which stays as the steps come to lie as long as it, and for a side that
+ * slants.
+ */
+export function stepsOf(plane: Plane): readonly (Way | null)[] {
+  const spread = (values: readonly number[]) => Math.max(...values) - Math.min(...values);
+  const box = {
+    across: spread(plane.corners.map((c) => c.x)),
+    down: spread(plane.corners.map((c) => c.y)),
+  };
+  return plane.sides.map((side) => {
+    const way = wayOf(side);
+    if (way === null) return null;
+    const long = way === "across" ? side.to.x - side.from.x : side.to.y - side.from.y;
+    return Math.abs(long) < box[way] ? way : null;
+  });
+}
+
 /** A side as the push lays it: its ends moved out to the side of the figure's box it faces. */
 export function pushedSide(plane: Plane, side: PlaneSide, facing: Facing): [Place, Place] {
   const xs = plane.corners.map((c) => c.x);

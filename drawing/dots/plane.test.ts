@@ -1,10 +1,12 @@
 // Where the panel of dots lays a plane figure, and what a state and a tap do on it: on every scene
 // vector of a plane figure, at a phone's panel, a phone's width, the test host's and an iPad's, the
 // figure, its words and every part within the panel, each outline one the protocol takes, the
-// sides' bands parted, and a side a target a finger's size wherever the scene plays write; the
-// lengths given, asked, written and their ticks; the steps pushed out; a length written by a tap on
-// a side and one on its number, and refused while no side is chosen; the answer framed; the words
-// in both languages; and a strip of six cells, whose twenty copies take four lines of a phone.
+// sides' bands parted, a side a target a finger's size wherever the scene plays a move on it, and
+// each length's words clear of every ring the sheet lays and of one another; the lengths given,
+// asked, written and their ticks; the ladybird and her trail; the steps pushed out, by a tap on one;
+// a length written by a tap on a side and one on its number, and refused while no side is chosen or
+// the walk waits; the answer on the figure and framed; the words in both languages; and a strip of
+// six cells, whose twenty copies take four lines of a phone.
 import { describe, expect, test } from "vitest";
 import { dots } from "../../kinds/dots/index.ts";
 import type { Move, Scene, State } from "../../kinds/dots/kind.ts";
@@ -12,14 +14,23 @@ import { overlap as overlapping } from "../../template/outline.ts";
 import type { Box } from "../frame.ts";
 import { bounds, type Drawn } from "../line/shapes.ts";
 import { copiesLaid } from "./copies.ts";
-import { movedParts, tapSaid, targets } from "./gesture.ts";
+import { hit, movedParts, tapSaid, targets } from "./gesture.ts";
 import { layout, panelParts, TARGET } from "./layout.ts";
 import { markFigures, panelMarks } from "./marks.ts";
-import { lengthWords } from "./plane.ts";
+import { type LaidEdge, lengthWords } from "./plane.ts";
 import { heldOf, shownParts, stateLaid } from "./showing.ts";
+import { shownLaid } from "./shown.ts";
 import { answerOf } from "./stickShown.ts";
 import { edgeLabel, edgeLook, planeLook, refusal, said } from "./text.ts";
-import { allVectors, expectOutlines, PANEL, sceneOf, WIDTHS, within } from "./vectors.fixture.ts";
+import {
+  allVectors,
+  expectOutlines,
+  jsonOf,
+  PANEL,
+  sceneOf,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
 
 const planes = allVectors.filter(({ scene }) => scene.plane !== null);
 const named = (file: string): Scene =>
@@ -33,6 +44,23 @@ const boxOf = (figure: Drawn): Box => {
 };
 
 const at = { version: 0, seed: "0" };
+
+/** How far a box stands from a side's line, by the nearest of the box's edge points. */
+const clearOf = (box: Box, edge: LaidEdge): number => {
+  let nearest = Number.POSITIVE_INFINITY;
+  const steps = 60;
+  for (let i = 0; i <= steps; i++) {
+    const x = edge.from.x + ((edge.to.x - edge.from.x) * i) / steps;
+    const y = edge.from.y + ((edge.to.y - edge.from.y) * i) / steps;
+    const dx = Math.max(box.x - x, 0, x - box.x - box.width);
+    const dy = Math.max(box.y - y, 0, y - box.y - box.height);
+    nearest = Math.min(nearest, Math.hypot(dx, dy));
+  }
+  return nearest;
+};
+
+const meet = (a: Box, b: Box): boolean =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 const play = (scene: Scene, state: State, move: Move): State => {
   const played = dots.play(scene, state, move, at);
@@ -68,7 +96,7 @@ describe("a plane figure laid", () => {
     }
   });
 
-  test("parts the sides' bands, and lets a finger tap each side wherever the scene plays write", {
+  test("parts the sides' bands, and lets a finger tap each side wherever the scene plays a move there", {
     timeout: 60_000,
   }, () => {
     for (const { file, scene } of planes) {
@@ -82,13 +110,81 @@ describe("a plane figure laid", () => {
             );
           }
         }
-        expect(plane?.writes, `${file} ${width}`).toBe(scene.plays.has("write"));
-        if (plane?.writes !== true) continue;
+        const plays = (["walk", "write", "push"] as const).filter((name) => scene.plays.has(name));
+        expect([...(plane?.taps ?? [])], `${file} ${width}`).toEqual(plays);
+        if (plays.length === 0) continue;
         for (const edge of edges) {
           expect(
             Math.min(edge.box.width, edge.box.height),
             `${file} ${width}`,
           ).toBeGreaterThanOrEqual(TARGET);
+        }
+      }
+    }
+  });
+
+  test("stands each length clear of every side's ring, of the other lengths and of the ladybird", {
+    timeout: 60_000,
+  }, () => {
+    // The sheet's widest ring runs along a side's band, twelve pixels off the line, five and a
+    // quarter to its outer edge.
+    const ring = 17.25;
+    for (const { file, scene } of planes) {
+      for (const width of widths) {
+        const l = layout(scene, width);
+        const edges = (l.plane?.edges ?? []).filter((edge) => edge.label.width > 0);
+        for (const [i, a] of edges.entries()) {
+          const at = `${file} ${width} ${a.number}`;
+          expect(clearOf(a.label, a), at).toBeGreaterThan(ring);
+          for (const b of l.plane?.edges ?? []) {
+            expect(clearOf(a.label, b), `${at} by ${b.number}`).toBeGreaterThan(ring);
+          }
+          for (const b of edges.slice(i + 1)) {
+            expect(meet(a.label, b.label), `${at} and ${b.number}`).toBe(false);
+          }
+        }
+      }
+    }
+  });
+
+  test("lays the lengths of a notch clear of each other, inside the figure where the notch is full", () => {
+    const notch = (sides: object[], corners: number[][], more: object = {}) =>
+      sceneOf({ plane: { corners, sides, unit: "cm" }, goal: { perimeter: {} }, ...more });
+    const written = notch(
+      [{ length: 4 }, { length: 3 }, {}, {}, { length: 7 }, { length: 8 }],
+      [
+        [0, 0],
+        [4, 0],
+        [4, 3],
+        [7, 3],
+        [7, 8],
+        [0, 8],
+      ],
+      { box: [3, 5], operations: { write: {} } },
+    );
+    const given = notch(
+      [{ length: 6 }, { length: 3 }, { length: 3 }, { length: 4 }, { length: 9 }, { length: 7 }],
+      [
+        [0, 0],
+        [6, 0],
+        [6, 3],
+        [9, 3],
+        [9, 7],
+        [0, 7],
+      ],
+    );
+    for (const scene of [written, given]) {
+      for (const width of widths) {
+        const l = layout(scene, width);
+        const edges = l.plane?.edges ?? [];
+        for (const [i, a] of edges.entries()) {
+          expect(within(a.label, { x: 0, y: 0, width, height: l.height }), `${width}`).toBe(true);
+          for (const b of edges) {
+            expect(clearOf(a.label, b), `${width} ${a.number} ${b.number}`).toBeGreaterThan(17.25);
+          }
+          for (const b of edges.slice(i + 1)) {
+            expect(meet(a.label, b.label), `${width} ${a.number} ${b.number}`).toBe(false);
+          }
         }
       }
     }
@@ -195,7 +291,7 @@ describe("a length written on a side", () => {
 
   test("leaves no side chosen on a figure too small for a finger", () => {
     const narrow = layout(key, 60);
-    expect(narrow.plane?.writes).toBe(false);
+    expect(narrow.plane?.taps.size).toBe(0);
     expect(stateLaid(narrow, heldOf(key, start), "side-2").side).toBeUndefined();
     expect(targets(key, narrow, null, [], "side-2").some((t) => t.id.startsWith("side-"))).toBe(
       false,
@@ -203,21 +299,119 @@ describe("a length written on a side", () => {
   });
 });
 
+describe("the ladybird's walk", () => {
+  const key = named("lengths-2-key");
+  const l = layout(key, PANEL);
+  const start = dots.start(key);
+  const walked = (count: number): State =>
+    [1, 2, 3, 4, 5]
+      .slice(0, count)
+      .reduce((state: State, walk) => play(key, state, { walk }), start);
+  const sides = (state: State, lifted?: string) =>
+    targets(key, l, null, [], lifted, heldOf(key, state).walked).filter((t) =>
+      t.id.startsWith("side-"),
+    );
+
+  test("takes a tap on any side until she is back, and then the sides to write on", () => {
+    expect(sides(start).map((t) => t.move)).toEqual([1, 2, 3, 4, 5].map((walk) => ({ walk })));
+    expect(sides(walked(4)).map((t) => t.move)).toEqual([1, 2, 3, 4, 5].map((walk) => ({ walk })));
+    expect(sides(walked(5)).map((t) => t.lift ?? t.refused)).toEqual([
+      "given",
+      "given",
+      "side-3",
+      "side-4",
+      "given",
+    ]);
+    // On a scene of the walk alone, a tap once she is back is refused by the rules, in its words.
+    const alone = sceneOf({
+      ...(jsonOf("lengths-2-key") as object),
+      box: undefined,
+      goal: undefined,
+      operations: { walk: {} },
+    });
+    const lone = layout(alone, PANEL);
+    const round = targets(alone, lone, null, [], undefined, [1, 2, 3, 4, 5]);
+    expect(round.filter((t) => t.move !== undefined)).toHaveLength(5);
+  });
+
+  test("holds a number back until she is back, and says why", () => {
+    const item = (state: State) =>
+      targets(key, l, null, [], "side-3", heldOf(key, state).walked).find((t) => t.id === "box-7");
+    expect(item(walked(4))?.refused).toBe("walk-first");
+    expect(item(walked(5))?.move).toEqual({ write: { side: 3, length: 7 } });
+    for (const lang of ["en", "ru"] as const) {
+      const w = said(lang);
+      expect(refusal("walk-first", lang)).toBe(w.walkFirst);
+      expect(refusal("not-next", lang)).toBe(w.notNext);
+      expect(refusal("walked-round", lang)).toBe(w.walkedRound);
+      expect(refusal("no-step", lang)).toBe(w.noStep);
+    }
+  });
+
+  test("lays her trail along the sides walked and stands her at the corner she has come to", () => {
+    const at = (count: number) => {
+      const laid = stateLaid(l, heldOf(key, walked(count)));
+      const back = laid.lengths.find((f) => f.look === "lady-back");
+      const corner = l.plane?.corners[count % 5] as { x: number; y: number };
+      const box = boxOf(back as Drawn);
+      return {
+        trail: laid.shaded.filter((f) => f.look === "trail").length,
+        off: Math.hypot(box.x + box.width / 2 - corner.x, box.y + box.height / 2 - corner.y),
+      };
+    };
+    for (let count = 0; count <= 5; count++) {
+      expect(at(count).trail).toBe(count);
+      // Her back is a little behind the corner her middle stands on.
+      expect(at(count).off).toBeLessThan(3);
+    }
+    const parts = shownParts(l, heldOf(key, walked(2)), stateLaid(l, heldOf(key, walked(2))), "ru");
+    expect(parts.find((p) => p.id === "side-2")?.look).toContain(said("ru").walked);
+    expect(parts.find((p) => p.id === "side-3")?.look).not.toContain(said("ru").walked);
+    expect(movedParts({ move: { walk: 2 } })).toEqual(["side-2"]);
+  });
+});
+
 describe("a side asked and the steps pushed", () => {
+  test("take a tap on a step or its length, which pushes its way, and on a long side say a step is wanted", () => {
+    const fork = named("lengths-2-fork");
+    const l = layout(fork, PANEL);
+    const all = targets(fork, l, null);
+    expect(all.map((t) => t.move ?? t.refused)).toEqual([
+      { push: "across" },
+      "no-step",
+      "no-step",
+      { push: "down" },
+      { push: "across" },
+      { push: "down" },
+      { push: "across" },
+      { push: "down" },
+    ]);
+    const step = l.plane?.edges[4] as LaidEdge;
+    const middle = { x: (step.from.x + step.to.x) / 2, y: (step.from.y + step.to.y) / 2 };
+    expect(hit(all, middle)?.move).toEqual({ push: "across" });
+    // The length of the floor, 13 cm, stands off its side and takes the same tap.
+    const floor = l.plane?.edges[2] as LaidEdge;
+    expect(hit(all, { x: floor.label.x + 2, y: floor.label.y + 2 })?.refused).toBe("no-step");
+  });
+
   test("show the asked side's ?, until a length is written there", () => {
     const total = named("dots-plane-total");
     const l = layout(total, PANEL);
     const asked = total.plane?.asked as number;
     const start = dots.start(total);
-    expect(stateLaid(l, heldOf(total, start)).lengths).toEqual([
+    const asks = stateLaid(l, heldOf(total, start)).lengths;
+    expect(asks.filter((f) => f.look === "length")).toEqual([
       expect.objectContaining({ look: "length", text: "?" }),
     ]);
+    expect(asks.some((f) => f.look === "place-length")).toBe(true);
     const parts = shownParts(l, heldOf(total, start), stateLaid(l, heldOf(total, start)), "en");
     expect(parts.find((p) => p.id === `side-${asked}`)?.look).toContain("asked");
     const length = total.box.find((n) => n > 0) as number;
     const written = play(total, start, { write: { side: asked, length } });
     const laid = stateLaid(l, heldOf(total, written));
-    expect(laid.lengths.map((f) => f.look)).toEqual(["written"]);
+    expect(laid.lengths.map((f) => f.look)).toContain("place-length written-in");
+    expect(laid.lengths.filter((f) => f.look === "written")).toHaveLength(1);
+    expect(laid.lengths.some((f) => f.look === "length")).toBe(false);
   });
 
   test("lay the staircase's steps of each way on the sides of its box, and say so", () => {
@@ -232,13 +426,24 @@ describe("a side asked and the steps pushed", () => {
     const tall = l.plane?.pushed.down.length ?? 0;
     expect(across).toBeGreaterThan(1);
     expect(tall).toBeGreaterThan(1);
-    expect(laid.lengths.filter((f) => f.look === "pushed")).toHaveLength(across + tall);
+    const looks = laid.lengths.map((f) => f.look);
+    expect(looks.filter((look) => look.startsWith("pushed "))).toHaveLength(across + tall);
+    // A ghost where each step that moved stood, over a cover of its old line.
+    const moved = [...(l.plane?.pushed.across ?? []), ...(l.plane?.pushed.down ?? [])].filter(
+      (step) => step.moved,
+    ).length;
+    expect(looks.filter((look) => look === "step-was")).toHaveLength(moved);
+    expect(looks.filter((look) => look === "step-cover")).toHaveLength(moved);
+    // The rectangle stands once both ways are out, and not after one.
+    expect(laid.shaded.map((f) => f.look)).toContain("made");
+    const one = stateLaid(l, heldOf(stairs, down));
+    expect(one.shaded.map((f) => f.look)).not.toContain("made");
     const parts = shownParts(l, heldOf(stairs, both), laid, "en");
     expect(parts.find((p) => p.id === "plane")?.look).toBe("steps pushed: across, down");
     expect(movedParts({ move: { push: "down" } })).toEqual(["plane"]);
   });
 
-  test("frame the length asked where the box holds it and a tap chooses it, and refuse to elsewhere", () => {
+  test("frame the length asked where the box holds it and a tap chooses it, and show the lengths told and the steps on the figure", () => {
     for (const [file, framed] of [
       ["dots-plane-choose", 44],
       ["dots-plane-garden", 18],
@@ -249,29 +454,111 @@ describe("a side asked and the steps pushed", () => {
     }
     const choose = named("dots-plane-choose");
     const unboxed = { ...choose, box: choose.box.filter((n) => n !== 44) };
-    expect(answerOf(unboxed, dots.start(choose), unasked)).toBe("no-answer");
-    // A tap on a number of a scene that writes lengths writes it on a side: none is the answer.
-    for (const file of ["dots-plane-key", "dots-plane-total"]) {
-      expect(answerOf(named(file), dots.start(named(file)), unasked), file).toBe("no-answer");
+    expect(answerOf(unboxed, dots.start(choose), unasked)).toMatchObject({
+      framed: null,
+      lengths: [
+        { side: 2, length: 7 },
+        { side: 5, length: 9 },
+      ],
+    });
+    // A tap on a number of a scene that writes lengths writes it on a side: none is framed, and
+    // the lengths the figure tells stand on their sides.
+    expect(
+      answerOf(named("lengths-2-key"), dots.start(named("lengths-2-key")), unasked),
+    ).toMatchObject({
+      framed: null,
+      lengths: [
+        { side: 3, length: 7 },
+        { side: 4, length: 15 },
+      ],
+      pushed: [],
+    });
+    const box = named("lengths-2-box");
+    expect(answerOf(box, dots.start(box), unasked)).toMatchObject({
+      lengths: [],
+      pushed: ["across", "down"],
+    });
+    const own = named("lengths-2-box-rectangle");
+    expect(answerOf(own, dots.start(own), unasked)).toMatchObject({ pushed: ["across", "down"] });
+    // The steps are shown on a scene that plays no push too.
+    for (const file of ["lengths-2-stepped-playground", "lengths-2-riddle"]) {
+      const scene = named(file);
+      const showing = answerOf(scene, dots.start(scene), unasked);
+      if (typeof showing === "string") throw new Error(showing);
+      const laid = layout(scene, PANEL);
+      const drawn = shownLaid(laid, laid.height, showing).over.map((f) => f.look);
+      expect(drawn, file).toContain("pushed across shown");
+      expect(drawn, file).toContain("pushed down shown");
     }
+    // Steps that would lie over one another when pushed are no staircase's: a length told is shown alone.
+    const { corners } = (jsonOf("dots-plane-push-u") as { plane: { corners: number[][] } }).plane;
+    const sides = [
+      { length: 3 },
+      { length: 6 },
+      { length: 3 },
+      {},
+      { length: 3 },
+      { length: 9 },
+      {},
+      {},
+    ];
+    const u = sceneOf({ plane: { corners, sides }, goal: { perimeter: {} } });
+    expect(answerOf(u, dots.start(u), unasked)).toMatchObject({
+      lengths: [{ side: 7, length: 9 }],
+      pushed: [],
+    });
+    // A walk is the learner's own: nothing on the figure is its answer.
+    const round = named("lengths-2-key-round");
+    expect(answerOf(round, dots.start(round), unasked)).toBe("no-answer");
     expect(answerOf(named("dots-plane-no-goal"), {} as State, unasked)).toBe("no-goal");
   });
 });
 
+describe("the answer on a plane figure", () => {
+  test("stands in green over what the learner wrote, and on the parts in words", () => {
+    const key = named("lengths-2-key");
+    const l = layout(key, PANEL);
+    const start = dots.start(key);
+    const showing = answerOf(key, start, unasked);
+    if (typeof showing === "string") throw new Error(showing);
+    const told = shownLaid(l, l.height, showing);
+    const looks = told.over.map((f) => f.look);
+    expect(looks).toEqual(["told-room", "told", "told-room", "told"]);
+    for (const figure of told.over) {
+      expect(within(boxOf(figure), { x: 0, y: 0, width: PANEL, height: l.height })).toBe(true);
+    }
+    const held = heldOf(key, start);
+    const parts = shownParts(l, held, stateLaid(l, held), "en", told);
+    expect(parts.find((p) => p.id === "side-4")?.look).toContain("15 cm");
+    const box = named("lengths-2-box");
+    const boxed = layout(box, PANEL);
+    const pushed = answerOf(box, dots.start(box), unasked);
+    if (typeof pushed === "string") throw new Error(pushed);
+    const shown = shownLaid(boxed, boxed.height, pushed);
+    expect(shown.over.some((f) => f.look === "pushed across shown")).toBe(true);
+    const at = heldOf(box, dots.start(box));
+    expect(
+      shownParts(boxed, at, stateLaid(boxed, at), "en", shown).find((p) => p.id === "plane")?.look,
+    ).toBe("steps pushed: across, down");
+  });
+});
+
 describe("the words of a plane figure", () => {
+  const idle = { walked: false, chosen: false };
+
   test("say a side's length, asked or written, its ticks and its choice, in both languages", () => {
     expect(edgeLabel(3, "en")).toBe("Side 3");
     expect(edgeLabel(3, "ru")).toBe("Сторона 3");
-    expect(edgeLook({ given: "9 cm", asked: false, written: null }, 2, false, "en")).toBe(
+    expect(edgeLook({ given: "9 cm", asked: false, written: null }, 2, idle, "en")).toBe(
       "9 cm; ticks: 2",
     );
-    expect(edgeLook({ given: null, asked: true, written: null }, 0, true, "en")).toBe(
-      "asked; chosen",
-    );
-    expect(edgeLook({ given: null, asked: true, written: "5 cm" }, 0, false, "ru")).toBe(
+    expect(
+      edgeLook({ given: null, asked: true, written: null }, 0, { ...idle, chosen: true }, "en"),
+    ).toBe("asked; chosen");
+    expect(edgeLook({ given: null, asked: true, written: "5 cm" }, 0, idle, "ru")).toBe(
       "написано: 5 cm",
     );
-    expect(edgeLook({ given: null, asked: false, written: null }, 1, false, "ru")).toBe(
+    expect(edgeLook({ given: null, asked: false, written: null }, 1, idle, "ru")).toBe(
       "засечки: 1",
     );
     expect(planeLook([], "en")).toBe("");

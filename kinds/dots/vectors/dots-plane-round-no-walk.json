@@ -1,0 +1,42 @@
+{
+  "description": "The walk all round asked on a scene that plays no walk, which no tap could meet: refused at the goal.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [15, 0], [20, 5], [15, 10], [0, 10]],
+      "sides": [
+        {
+          "length": 15,
+          "ticks": 1
+        },
+        {
+          "length": 7,
+          "ticks": 2
+        },
+        {
+          "ticks": 2
+        },
+        {
+          "ticks": 1
+        },
+        {
+          "length": 9
+        }
+      ],
+      "unit": "cm"
+    },
+    "goal": {
+      "round": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/round",
+        "message": "the operation walk, which goes round the figure"
+      }
+    ]
+  }
+}

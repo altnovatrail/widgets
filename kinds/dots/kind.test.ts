@@ -285,7 +285,8 @@ describe("the reading", () => {
     expect(errorsOf({ ...key, goal: {} })).toEqual([
       {
         path: "/goal",
-        message: 'one member: "count", "move-one", "reach", "perimeter", "side-length"',
+        message:
+          'one member: "count", "move-one", "reach", "perimeter", "side-length", "round", "rectangle"',
       },
     ]);
     expect(errorsOf({ ...key, goal: { count: {} } })).toEqual([

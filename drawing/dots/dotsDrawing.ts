@@ -2,7 +2,8 @@
 // the pieces a state shades under its lines, or the pegs of a lattice with its bands and what the
 // bands checked lay, or sticks on a lattice with its empty places and the tally, or a text of
 // digits and signs laid with sticks, the stick the learner lifted on its disc and the empty places
-// of its number dashed, or a plane figure with its sides' lengths, ticks and the steps pushed out;
+// of its number dashed, or a plane figure with its sides' lengths, ticks, the sides walked with the
+// ladybird and the steps pushed out;
 // the row of options of numbers or of sums; the line of copies; the line of figures
 // the tutor shows under it, the squares it shades under the sticks, the sticks it puts in green
 // and their ghosts, and the answer framed or ringed; the marks over them — the number
@@ -59,12 +60,13 @@ export class DotsDrawing extends ShowingPanelDrawing<
   }
 
   // The copies refuse a tap, and so does a place a stick is laid on already, where a tap lays one,
-  // and a length with no side chosen: a lattice or a figure too small for a finger keeps no line.
+  // and a side or a length of a plane figure whose sides take taps: a lattice or a figure too small
+  // for a finger keeps no line.
   protected override refuses(scene: Scene): boolean {
     return (
       scene.plays.has("keep") ||
       (this.layout?.lays ?? false) ||
-      (this.layout?.plane?.writes ?? false)
+      (this.layout?.plane?.taps.size ?? 0) > 0
     );
   }
 
@@ -92,7 +94,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
   protected reach(view: Seen, l: Layout): readonly Target[] {
     const held = heldOf(view.scene, view.state);
     const lying = held.text.map((symbol) => symbol.held);
-    return targets(view.scene, l, copiesLaid(l, held.kept), lying, this.chosen);
+    return targets(view.scene, l, copiesLaid(l, held.kept), lying, this.chosen, held.walked);
   }
 
   // A piece or a band takes a touch within its shape, not its box.
