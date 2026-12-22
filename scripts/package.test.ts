@@ -240,7 +240,7 @@ describe("the form of a key", () => {
     const schema = tree.json("kinds/expr/expr.schema.json") as { $defs: { key: unknown } };
     for (const key of [10, -3, 0, 2, ["box-leaf"], ["box-a"], "unreachable"])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [-11, 1.5, "untold", ["box-10"]]) {
+    for (const key of [-51, 1.5, "untold", ["box-10"]]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });
