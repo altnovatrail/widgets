@@ -1,0 +1,171 @@
+{
+  "description": "A task of grade 2's lesson of cutting solved alone, the twin of the task pizza-tomato-each: Ivy's pizza of 3 by 4 with tomatoes on A1, B4, C1 and C4 for four, and five ways to cut it. The goal asks four parts of one shape, turned but not turned over, a tomato on each: B's columns are one shape, two tomatoes on the first and none on the second, C mixes strips and corners, D's parts have unlike squares, E leaves two parts; A's four corners of three squares are the key. The scene is seen flat with a sketch, the learner's own cuts, which change no key, and its options take no tap: the answer is told beside the panel. The sequence cuts the first corner of A and holds a tap on A refused, no-tap.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "things": {
+        "tomato": {
+          "picture": "tomato"
+        }
+      },
+      "holds": {
+        "A1": "tomato",
+        "B4": "tomato",
+        "C1": "tomato",
+        "C4": "tomato"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["v1:B", "v2:A", "v2:B", "v2:C", "v3:B", "h1:2", "h1:3", "h2:1", "h2:4"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v1:A", "v1:B", "v1:C", "v2:A", "v2:B", "v2:C", "v3:A", "v3:B", "v3:C"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["v1:C", "v2:B", "v3:A", "h1:1", "h1:2", "h1:3", "h2:2", "h2:3", "h2:4"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": ["v1:B", "v2:A", "v2:B", "v2:C", "h1:2", "h2:1", "h2:3", "h2:4"]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "cut": {
+            "sides": ["v2:A", "v2:B", "v2:C"]
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "parts_alike": {
+        "parts": 4,
+        "flip": false,
+        "things": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": [],
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "h1:2"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:B"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v2:A", "h1:2"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "parts": [["A1", "A2", "B1"], ["A3", "A4", "B4"], ["B2", "C1", "C2"], ["B3", "C3", "C4"]]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [["A1", "B1", "C1"], ["A2", "B2", "C2"], ["A3", "B3", "C3"], ["A4", "B4", "C4"]],
+          "unlike": "things"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [["A1", "A2", "A3"], ["A4", "B3", "B4"], ["B1", "B2", "C1"], ["C2", "C3", "C4"]],
+          "unlike": "shape"
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "parts": [["A1", "A2", "B1"], ["A3", "A4", "B3", "B4"], ["B2", "C1", "C2"], ["C3", "C4"]],
+          "unlike": "cells"
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "parts": [["A1", "A2", "B1", "B2", "C1", "C2"], ["A3", "A4", "B3", "B4", "C3", "C4"]],
+          "unlike": "count"
+        }
+      ]
+    }
+  }
+}

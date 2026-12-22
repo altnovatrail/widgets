@@ -48,6 +48,7 @@ import { countedAt, countFigures } from "./flatCount.js";
 import {
   type CopiesLaid,
   type CutsTold,
+  copiesBeside,
   copiesFigures,
   copiesLayout,
   copiesParts,
@@ -400,6 +401,21 @@ export function flatLayout(
   const card = cardOf(scene);
   const cleared = overlayOf(scene);
   const heaped = pileOf(scene);
+  // The copies of an option's cut lie under the sheet, or beside it where that stands too tall,
+  // where the options set cuts, not strips; a scene that plays more than a cut keeps them under it.
+  const cut = optionCuts(scene);
+  const beside =
+    cut === undefined || !scene.operations.every(({ op }) => op.name === "cut")
+      ? undefined
+      : copiesBeside(
+          cut,
+          scene.sheet,
+          { side, top: s.top, under: s.top + rows * side + s.gap },
+          width,
+          width - 2 * s.edge,
+          s.bottom,
+          on,
+        );
   // The clear cards in one line with the sheet, where the panel holds them so.
   const lined =
     cleared !== undefined && lineCell(cleared, scene.sheet, width - 2 * s.edge, on) !== undefined;
@@ -407,7 +423,7 @@ export function flatLayout(
     x:
       lined && cleared !== undefined
         ? lineLeft(cleared, scene.sheet, side, width, on)
-        : Math.floor((width - cols * side) / 2),
+        : (beside?.left ?? Math.floor((width - cols * side) / 2)),
     y: s.top + (card === undefined ? 0 : cardMargin(card, on, "top")),
     width: cols * side,
     height: rows * side,
@@ -461,12 +477,11 @@ export function flatLayout(
     offered === undefined
       ? undefined
       : { offered, laid: optionsLayout(offered, width, above + s.gap, s.option, s.edge) };
-  // The copies of an option's cut lie under the sheet, where the options set cuts, not strips.
-  const cut = optionCuts(scene);
   const copies =
     cut === undefined
       ? null
-      : copiesLayout(cut, scene.sheet, width, above + s.gap, width - 2 * s.edge, on);
+      : (beside?.laid ??
+        copiesLayout(cut, scene.sheet, width, above + s.gap, width - 2 * s.edge, on));
   // The pictures of the options, cards under the card, where the options show sheets.
   const shown = optionPictures(scene);
   const pictures =
@@ -524,7 +539,8 @@ export function flatLayout(
     piecesEnd !== null
       ? piecesEnd + s.bottom
       : optionsEnd !== null
-        ? optionsEnd + s.bottom
+        ? // Copies beside the sheet may end above its foot.
+          Math.max(under, optionsEnd) + s.bottom
         : (boxShown?.bottom ?? bare);
   const stripShown = strip === null ? null : { ...strip, box: boxShown };
   const fillShown = strip === null ? boxShown : null;

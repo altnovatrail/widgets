@@ -34,6 +34,7 @@ import {
   cardTransform,
   lieIn,
 } from "./flatCard.js";
+import { bounced, type SideTapped } from "./flatCuts.js";
 import { belowFloor, walkedOut, walkMs } from "./flatFigure.js";
 import {
   fills,
@@ -73,6 +74,8 @@ export class FlatDrawing
 {
   /** How each piece lies in its slot, until a new scene: the panel's own, which no state keeps. */
   #ways: Held["ways"] = HELD_NONE.ways;
+  /** The side the last tap cut or mended, whose bounce plays nothing. */
+  #sideTapped: SideTapped | undefined;
   /** Whether each cell's name is written in it, until clear. */
   #names = false;
   /** The solver's lines, said under the panel, where a lesson's step or the tutor asks them. */
@@ -163,7 +166,9 @@ export class FlatDrawing
 
   // A new scene lays its pieces again as it draws them.
   protected turned(scene: boolean): void {
-    if (scene) this.#ways = HELD_NONE.ways;
+    if (!scene) return;
+    this.#ways = HELD_NONE.ways;
+    this.#sideTapped = undefined;
   }
 
   // The labels are the interface's; the boxes stay where they were.
@@ -180,6 +185,9 @@ export class FlatDrawing
   // in its slot — the shell is owed the piece's part, its look and its box —, and what the panel
   // says of it.
   protected entered(view: Seen, l: FlatLayout, target: Target): void {
+    const now = performance.now();
+    if ("side" in target && bounced(this.#sideTapped, target.side, now)) return;
+    this.#sideTapped = undefined;
     const holding = { state: view.state, held: this.#held() };
     const next = tapOn(
       target,
@@ -208,6 +216,7 @@ export class FlatDrawing
         : floored
           ? { ok: false as const, reason: "trail-start" }
           : this.surface.play(next.move);
+    if ("side" in target && taken?.ok === true) this.#sideTapped = { side: target.side, at: now };
     // Where the step's walk is the whole trail, a step on and a step back would send to each other.
     const ended =
       taken !== undefined &&

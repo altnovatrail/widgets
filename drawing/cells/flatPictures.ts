@@ -28,7 +28,7 @@ import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { type Drawn, path, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
-import { type Copies, copiesOf } from "./flatCuts.js";
+import { type Copies, copiesOf, fewestLines } from "./flatCuts.js";
 import { optionLetters } from "./flatOptions.js";
 import { LETTER_TYPE } from "./flatPieces.js";
 import { dotFigure, holeStamp, signStamp } from "./flatSigns.js";
@@ -331,16 +331,8 @@ const TARGET = 24;
  * two lines, not three.
  */
 export function pictureCell(n: number, cols: number, room: number, on: Device): number {
-  const { cell, least, gap } = PICTURE_SIZES[on];
-  const fits = Math.max(1, Math.floor((room + gap) / (cols * cell + gap)));
-  const lines = Math.ceil(n / fits);
-  const floor = Math.max(least, Math.ceil(TARGET / cols));
-  for (let fewer = 1; fewer < lines; fewer++) {
-    const each = Math.ceil(n / fewer);
-    const side = Math.floor((room - (each - 1) * gap) / (each * cols));
-    if (side >= floor) return side;
-  }
-  return cell;
+  const sizes = PICTURE_SIZES[on];
+  return fewestLines(n, cols, room, sizes, Math.max(sizes.least, Math.ceil(TARGET / cols)));
 }
 
 /** The pictures laid on a panel of a width from a height down, within a room. */

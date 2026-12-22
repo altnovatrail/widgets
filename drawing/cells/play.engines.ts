@@ -39,6 +39,7 @@ import {
   stood,
   type Tab,
 } from "../play.engines.ts";
+import { SIDE_REST } from "./flatCuts.ts";
 import { layTaps, piecesOf, turnSaid } from "./flatPieces.ts";
 import { boxThingPart } from "./flatSquare.ts";
 import { arrowPart, boxArrowPart, PLAY_PART } from "./flatStrip.ts";
@@ -249,7 +250,14 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   }
   if (op === "cut") {
     // On the flat panel a side is a part of its own, tapped.
-    if (isFlat(scene)) return click(page, at.get(inner.side as string));
+    if (isFlat(scene)) {
+      // A second tap on a side at once is the bounce of the first, which the panel leaves out.
+      const side = inner.side as string;
+      const last = (await sentBy(page)).filter((m) => m.method === "state").at(-1)?.params;
+      const cut = (last?.state as { cut?: readonly string[] } | undefined)?.cut ?? [];
+      if (cut.includes(side)) await page.waitForTimeout(SIDE_REST);
+      return click(page, at.get(side));
+    }
     // "v2:B" lies between B2 and B3, "h1:3" between A3 and B3.
     const [line, place] = (inner.side as string).split(":") as [string, string];
     const k = Number(line.slice(1));

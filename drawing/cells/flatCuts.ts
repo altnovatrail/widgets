@@ -21,7 +21,7 @@ import { type Drawn, path, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { optionLetters } from "./flatOptions.js";
 import { chosenRing, LETTER_TYPE, overFigures } from "./flatPieces.js";
-import { type Stamp, thingSide, thingStamps } from "./flatThings.js";
+import { type Stamp, THING_INSET, thingStamps } from "./flatThings.js";
 import { wallFigures } from "./flatWalls.js";
 import { flatThingName, flatWords, type Language } from "./text.js";
 
@@ -60,14 +60,24 @@ export function optionCuts(scene: Scene): readonly OptionCut[] | undefined {
  * The sizes of the copies in CSS px, on one device, by the brief of the lesson of cutting: on a
  * phone a cell of 14, so the key's bar, its four cuts in one line 278 wide, each 62 by 64 with its
  * letter, and a statement of four lines fit the sheet above the tutor's panel, and five copies lie three
- * and two; on an iPad a cell of 28 at most, every copy in one line, its cell smaller where they
+ * and two; a cell smaller, down to `least`, where that lays them in fewer lines; on an iPad a cell of 28 at most, every copy in one line, its cell smaller where they
  * would pass the room. A program's mark rings a copy, never the pen, so the gaps only keep the
  * copies apart to the eye.
  */
-export const COPY_SIZES: Readonly<Record<Device, CopySpacing>> = {
-  phone: { cell: 14, letter: 16, pad: 3, gap: 10, line: 10 },
-  ipad: { cell: 28, letter: 20, pad: 8, gap: 20, line: 14, row: true },
+export const COPY_SIZES: Readonly<Record<Device, CopySpacing & { readonly least: number }>> = {
+  phone: { cell: 14, least: 11, letter: 16, pad: 3, gap: 10, line: 10 },
+  ipad: { cell: 28, least: 28, letter: 20, pad: 8, gap: 20, line: 14, row: true },
 };
+
+/**
+ * On a phone, the tallest a sheet stands with its copies under it: about what the sheet of paper
+ * shows below a statement, so the cuts to choose among are seen with no scroll. Taller, the copies
+ * lie beside the sheet, in `columns`, `apart` from it and from each other by `gap`, the two within
+ * the panel's sides by `edge`, a copy's cell no smaller than `least`. So a cake of 4 by 4 in
+ * cells of 40 has its cuts beside it on a panel of 270 and wider: `app` gives the panel the
+ * screen's width less 100, 290 on a phone of 390 and 275 on one of 375.
+ */
+export const BESIDE = { tall: 230, columns: 2, edge: 4, apart: 6, gap: 4, least: 10 } as const;
 
 /** The width of a copy's cut, its thick line, as a share of its cell, and the least it is. */
 export const CUT_LINE = { share: 0.15, least: 3 } as const;
@@ -101,6 +111,8 @@ export interface CopySpacing {
   readonly line: number;
   /** Every copy in one line, a copy's cell made smaller where they would pass the room. */
   readonly row?: true;
+  /** At least so many copies on a line, one where left out, a copy's cell made smaller for them. */
+  readonly columns?: number;
 }
 
 /** A copy of the sheet where it lies: what it shows, its own box, each cell's square, its part's box. */
@@ -120,11 +132,43 @@ export interface Copies<T> {
   readonly bottom: number;
 }
 
+/** The side of a cell at which so many copies fill a line of the room. */
+const cellAcross = (
+  each: number,
+  cols: number,
+  room: number,
+  { pad, gap }: Pick<CopySpacing, "pad" | "gap">,
+): number => Math.floor((room - each * 2 * pad - (each - 1) * gap) / (each * cols));
+
+/**
+ * The side of a cell of so many copies of a sheet within a room: the spacing's, or a smaller one
+ * where that lays them in fewer lines — the largest that gives the fewest lines a cell no smaller
+ * than a floor can give —, so that the copies and the sheet they are told from stand in sight
+ * together.
+ */
+export function fewestLines(
+  n: number,
+  cols: number,
+  room: number,
+  spacing: Pick<CopySpacing, "cell" | "pad" | "gap">,
+  floor: number,
+): number {
+  const { cell, pad, gap } = spacing;
+  const fits = Math.max(1, Math.floor((room + gap) / (cols * cell + 2 * pad + gap)));
+  const lines = Math.ceil(n / fits);
+  for (let fewer = 1; fewer < lines; fewer++) {
+    const side = cellAcross(Math.ceil(n / fewer), cols, room, spacing);
+    if (side >= floor) return side;
+  }
+  return cell;
+}
+
 /**
  * Small copies of the sheet laid on a panel of a width from a height down, within a room: as many
  * on a line as the room holds, the lines as even as that many lines allow — four copies two and
  * two, five three and two —, each line centred; a copy's cell smaller than the spacing's only
- * where one copy would pass the room, or, where the spacing lays them in one line, where they would.
+ * where one copy would pass the room, or, where the spacing lays them in one line or asks as many
+ * columns, where they would.
  */
 export function copiesOf<T>(
   items: readonly T[],
@@ -136,11 +180,8 @@ export function copiesOf<T>(
 ): Copies<T> {
   const { letter, pad, gap } = spacing;
   const n = Math.max(1, items.length);
-  const across =
-    spacing.row === true
-      ? Math.floor((room - n * 2 * pad - (n - 1) * gap) / (n * sheet.cols))
-      : Math.floor((room - 2 * pad) / sheet.cols);
-  const cell = Math.max(1, Math.min(spacing.cell, across));
+  const least = spacing.row === true ? n : (spacing.columns ?? 1);
+  const cell = Math.max(1, Math.min(spacing.cell, cellAcross(least, sheet.cols, room, spacing)));
   const [wide, tall] = [sheet.cols * cell, sheet.rows * cell];
   const boxWidth = wide + 2 * pad;
   const boxHeight = tall + letter + 2 * pad;
@@ -185,8 +226,65 @@ export function copiesLayout(
   room: number,
   on: Device,
 ): CopiesLaid {
-  const laid = copiesOf(cuts, sheet, width, top, room, COPY_SIZES[on]);
-  return { ...laid, copies: laid.copies.map(({ of, ...rest }) => ({ cut: of, ...rest })) };
+  const sizes = COPY_SIZES[on];
+  const cell =
+    sizes.row === true
+      ? sizes.cell
+      : fewestLines(cuts.length, sheet.cols, room, sizes, sizes.least);
+  return ofCuts(copiesOf(cuts, sheet, width, top, room, { ...sizes, cell }));
+}
+
+/** Copies laid as the options' cuts keep them. */
+const ofCuts = (laid: Copies<OptionCut>): CopiesLaid => ({
+  ...laid,
+  copies: laid.copies.map(({ of, ...rest }) => ({ cut: of, ...rest })),
+});
+
+/** The copies beside the sheet: how far from the panel's left the sheet then stands, and they. */
+export interface CopiesBeside {
+  readonly left: number;
+  readonly laid: CopiesLaid;
+}
+
+/**
+ * The copies of the options' cuts laid beside the sheet, at its right, the two centred on the
+ * panel, where the sheet as it lies and the copies under it would stand taller than a phone shows
+ * under a statement; none on an iPad, where the copies under the sheet stand low enough, and where
+ * no cell of the least side fits beside it or the panel would be no lower for it. `under` is the
+ * height the copies under the sheet would begin at, and `bottom` the room below them.
+ */
+export function copiesBeside(
+  cuts: readonly OptionCut[],
+  sheet: Pick<Sheet, "rows" | "cols">,
+  laid: { readonly side: number; readonly top: number; readonly under: number },
+  width: number,
+  room: number,
+  bottom: number,
+  on: Device,
+): CopiesBeside | undefined {
+  if (on !== "phone") return undefined;
+  const below = copiesLayout(cuts, sheet, width, laid.under, room, on).bottom;
+  if (below + bottom <= BESIDE.tall) return undefined;
+  const wide = sheet.cols * laid.side;
+  const sizes = COPY_SIZES[on];
+  const { columns, edge, gap, apart, least } = BESIDE;
+  const spacing = { ...sizes, columns, gap };
+  const free = width - 2 * edge - wide - apart;
+  const cell = Math.min(sizes.cell, cellAcross(columns, sheet.cols, free, spacing));
+  if (cell < least) return undefined;
+  const across = columns * (sheet.cols * cell + 2 * sizes.pad) + (columns - 1) * gap;
+  const beside = copiesOf(cuts, sheet, across, laid.top, across, spacing);
+  if (beside.bottom >= below) return undefined;
+  const left = Math.floor((width - (wide + apart + across)) / 2);
+  const shift = left + wide + apart;
+  const right = (box: Box): Box => ({ ...box, x: box.x + shift });
+  const copies = beside.copies.map((copy) => ({
+    ...copy,
+    copy: right(copy.copy),
+    cells: copy.cells.map(right),
+    box: right(copy.box),
+  }));
+  return { left, laid: ofCuts({ ...beside, copies }) };
 }
 
 /** How many tones tell a copy's parts apart; a part takes the tone of its place, over again. */
@@ -272,9 +370,16 @@ export function copiesFigures(sheet: Sheet, laid: CopiesLaid): readonly Drawn[] 
   ]);
 }
 
+/**
+ * The side a thing is drawn at in a copy's cell: a seventh of the cell clear on each side, no more
+ * than a thing keeps on the sheet, so that on a phone's small copy a strawberry is still told.
+ */
+export const copyThing = (cell: number): number =>
+  Math.max(0, cell - 2 * Math.min(THING_INSET, Math.ceil(cell / 7)));
+
 /** The things of each copy, small in their cells. */
 export function copiesStamps(sheet: Sheet, laid: CopiesLaid): readonly Stamp[] {
-  return laid.copies.flatMap(({ cells }) => thingStamps(sheet, cells, thingSide(laid.cell)));
+  return laid.copies.flatMap(({ cells }) => thingStamps(sheet, cells, copyThing(laid.cell)));
 }
 
 /** The ring of the option a state has chosen, round its box among the options' boxes. */
@@ -388,6 +493,22 @@ export function sidesAt(scene: Scene, cells: readonly Box[]): readonly SideAt[] 
     return [{ name: sideName(side), cells: [cellName(sheet, a), cellName(sheet, b)], box }];
   });
 }
+
+/** A side a tap has just cut or mended, and when, by a clock in ms. */
+export interface SideTapped {
+  readonly side: string;
+  readonly at: number;
+}
+
+/**
+ * How long after a tap on a side a second one there is taken for the same touch, in ms: a finger
+ * that bounces, or a child's double tap, would cut the side and mend it at once.
+ */
+export const SIDE_REST = 300;
+
+/** Whether a tap on a side is the bounce of the tap before, on the same side just now. */
+export const bounced = (last: SideTapped | undefined, side: string, now: number): boolean =>
+  last?.side === side && now - last.at < SIDE_REST;
 
 /** The sides a state has cut, by their names; none where its cuts are none the rules make. */
 export function sidesCut(sheet: Sheet, state: State): readonly string[] {

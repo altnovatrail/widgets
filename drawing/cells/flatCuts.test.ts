@@ -13,15 +13,19 @@ import type { Box } from "../frame.ts";
 import { middle, named, PANEL, read, stateAfter, tapped, within, written } from "./flat.fixture.ts";
 import { flatLayout, flatParts, flatShown } from "./flat.ts";
 import {
+  bounced,
   COPY_SIZES,
   copiesFigures,
   copiesParts,
   copiesShown,
   copiesStamps,
+  copyThing,
+  fewestLines,
   optionCuts,
   partLaidLook,
   partOverFigures,
   SIDE_REACH,
+  SIDE_REST,
   sidesAt,
   sidesParts,
   slitFigures,
@@ -84,37 +88,6 @@ describe("the copies of the options' cuts", () => {
     expect(l.height).toBe((laid?.bottom ?? 0) + 8);
   });
 
-  test("lie in one line on a phone's panel for grade 2's cake of 4 by 4, each copy 62 by 78 and a target", () => {
-    const scene = named("cutting-2-key");
-    const l = flatLayout(scene, PANEL);
-    const laid = l.copies;
-    expect(laid?.cell).toBe(14);
-    const boxes = (laid?.copies ?? []).map((copy) => copy.box);
-    expect(boxes.map((box) => [box.width, box.height])).toEqual(
-      Array.from({ length: 4 }, () => [62, 78]),
-    );
-    expect(new Set(boxes.map((box) => box.y)).size).toBe(1);
-    expect((boxes[3]?.x ?? 0) + (boxes[3]?.width ?? 0) - (boxes[0]?.x ?? 0)).toBe(278);
-    const panel = { x: 0, y: 0, width: PANEL, height: l.height };
-    const state = kind.start(scene);
-    const options = flatParts(scene, state, l, "en").filter((part) =>
-      part.id.startsWith("option-"),
-    );
-    expect(options.map((part) => part.id)).toEqual([
-      "option-a",
-      "option-b",
-      "option-c",
-      "option-d",
-    ]);
-    for (const { box } of options) {
-      expect(within(box, panel)).toBe(true);
-      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
-    }
-    // The cake, its four copies under it and their letters: a panel of 262 on the phone.
-    expect([l.sheet.width, l.sheet.height]).toEqual([160, 160]);
-    expect(l.height).toBe(262);
-  });
-
   test("lie in one line at the test host's width, cells of 28, the riddle's three in one line on a phone, the arch's five three and two", () => {
     const wide = flatLayout(named("cutting-key"), PAGE_WIDTH).copies;
     expect(wide?.cell).toBe(28);
@@ -163,7 +136,76 @@ describe("the copies of the options' cuts", () => {
     expect(squares).toHaveLength(5 * 6);
     // The things are drawn small in their cells, in every copy.
     expect(copiesStamps(scene.sheet, laid)).toHaveLength(4 * 2);
-    for (const stamp of copiesStamps(scene.sheet, laid)) expect(stamp.box.width).toBe(6);
+    for (const stamp of copiesStamps(scene.sheet, laid)) expect(stamp.box.width).toBe(10);
+    // An iPad's copy keeps the room a thing has on the sheet; none is drawn in no room.
+    expect([28, 21, 12, 1].map(copyThing)).toEqual([20, 15, 8, 0]);
+  });
+
+  test("lie beside the sheet on a phone where the panel would stand taller under it, two on a line", () => {
+    const cake = named("cutting-2-key");
+    const l = flatLayout(cake, PANEL);
+    expect([l.sheet.x, l.sheet.y, l.sheet.width, l.sheet.height]).toEqual([6, 6, 160, 160]);
+    expect(l.copies?.cell).toBe(13);
+    const boxes = (l.copies?.copies ?? []).map((copy) => copy.box);
+    expect(boxes.map((b) => [b.x, b.y, b.width, b.height])).toEqual([
+      [172, 6, 58, 74],
+      [234, 6, 58, 74],
+      [172, 90, 58, 74],
+      [234, 90, 58, 74],
+    ]);
+    // The cake, its cuts and their letters: a panel no taller than the cake asks.
+    expect(l.height).toBe(174);
+    // Each copy's squares and letter lie in its box.
+    for (const { cells, copy, box } of l.copies?.copies ?? []) {
+      for (const cell of cells) expect(within(cell, copy)).toBe(true);
+      expect(within(copy, box)).toBe(true);
+    }
+    // Five cuts of a lower sheet end under its foot, and the panel with them.
+    const pizza = flatLayout(named("cutting-cells-pizza-tomato-each"), PANEL);
+    expect(pizza.sheet.height).toBe(120);
+    expect(pizza.height).toBe((pizza.copies?.bottom ?? 0) + 8);
+    expect(pizza.height).toBe(217);
+    // A bar that stands low enough with its copies keeps them under it, and so does every iPad.
+    const bar = flatLayout(named("cutting-key"), PANEL);
+    expect(bar.copies?.copies[0]?.box.y).toBeGreaterThan(bar.sheet.y + bar.sheet.height);
+    const wide = flatLayout(cake, PAGE_WIDTH);
+    expect(wide.copies?.copies[0]?.box.y).toBeGreaterThan(wide.sheet.y + wide.sheet.height);
+  });
+
+  test("take a smaller cell on a narrower panel, beside the sheet or in fewer lines under it", () => {
+    const cake = named("cutting-2-key");
+    const at = (width: number) => flatLayout(cake, width);
+    // The panels app lays on phones of 390 and 375, and the narrowest that holds two beside it.
+    for (const [width, cell] of [
+      [290, 12],
+      [275, 10],
+      [270, 10],
+    ] as const) {
+      expect([at(width).copies?.cell, at(width).height], String(width)).toEqual([cell, 174]);
+    }
+    // Too narrow for two beside the cake: under it, in one line.
+    const under = at(260);
+    expect(under.copies?.cell).toBe(11);
+    expect(under.height).toBe(250);
+    expect(new Set(under.copies?.copies.map((copy) => copy.box.y)).size).toBe(1);
+    expect(under.copies?.copies[0]?.box.y).toBe(under.sheet.y + under.sheet.height + 10);
+    // Six columns lie three and two at 13, where cells of 14 would take three lines.
+    const tags = flatLayout(named("cutting-cells-gift-tags-four-friends"), PANEL).copies;
+    expect(tags?.cell).toBe(13);
+    expect(new Set(tags?.copies.map((copy) => copy.box.y)).size).toBe(2);
+    // Where no smaller cell saves a line, the cell is the device's.
+    expect(fewestLines(5, 4, 280, COPY_SIZES.phone, 11)).toBe(14);
+  });
+
+  test("keep the sheet and the copies shown where they lie while a step hides some or all", () => {
+    const cake = named("cutting-2-key");
+    const whole = flatLayout(cake, PANEL);
+    const none = flatLayout(cake, PANEL, ["option-a", "option-b", "option-c", "option-d"]);
+    expect(none.copies?.copies).toEqual([]);
+    expect([none.sheet, none.height]).toEqual([whole.sheet, whole.height]);
+    const top = flatLayout(cake, PANEL, ["option-c", "option-d"]);
+    expect(top.copies?.copies).toEqual(whole.copies?.copies.slice(0, 2));
+    expect(top.height).toBe(whole.height);
   });
 
   test("are the options' parts, each its letter and its count of parts, the one chosen ringed and said so", () => {
@@ -272,6 +314,14 @@ describe("the sides a tap cuts", () => {
     // The middle of a cell lies on no side.
     const cell = l.cells[0] as Box;
     expect(tap(scene, l, middle(cell), middle(cell), null)).toBeUndefined();
+  });
+
+  test("leave out the bounce of a finger: the same side again at once, no other side and none later", () => {
+    const last = { side: "v2:B", at: 1000 };
+    expect(bounced(last, "v2:B", 1000 + SIDE_REST - 1)).toBe(true);
+    expect(bounced(last, "v2:B", 1000 + SIDE_REST)).toBe(false);
+    expect(bounced(last, "h1:3", 1001)).toBe(false);
+    expect(bounced(undefined, "v2:B", 1000)).toBe(false);
   });
 
   test("play step 4 of the lesson's key by taps to the brief's state, at a phone's panel and at the test host's width", () => {

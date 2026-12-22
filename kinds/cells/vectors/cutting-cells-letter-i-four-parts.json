@@ -1,0 +1,161 @@
+{
+  "description": "A task of grade 2's lesson of cutting solved alone, the twin of the task letter-i-four-parts: a big letter I of 32 squares, a sheet of 6 by 6 with columns 1 and 6 of rows C and D cut out, shared by four. The goal asks how many squares each of four parts of one shape has, turned but not turned over: 8, read off the scene by parting its cells, its witness one way to cut them. The scene is seen flat with a sketch, the learner's own cuts, which no goal reads: the sequence cuts the letter down the middle and across it, side by side, into four like parts, and meets nothing, the answer being told beside the panel.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 6,
+      "holes": ["C1", "C6", "D1", "D6"]
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "goal": {
+      "parts_alike_cells": {
+        "parts": 4,
+        "flip": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v3:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v3:B"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A", "v3:B"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v3:C"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A", "v3:B", "v3:C"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v3:D"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A", "v3:B", "v3:C", "v3:D"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v3:E"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A", "v3:B", "v3:C", "v3:D", "v3:E"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v3:F"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A", "v3:B", "v3:C", "v3:D", "v3:E", "v3:F"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h3:2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A", "v3:B", "v3:C", "v3:D", "v3:E", "v3:F", "h3:2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h3:3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A", "v3:B", "v3:C", "v3:D", "v3:E", "v3:F", "h3:2", "h3:3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h3:4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A", "v3:B", "v3:C", "v3:D", "v3:E", "v3:F", "h3:2", "h3:3", "h3:4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h3:5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A", "v3:B", "v3:C", "v3:D", "v3:E", "v3:F", "h3:2", "h3:3", "h3:4", "h3:5"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "cut": ["v3:A", "v3:B", "v3:C", "v3:D", "v3:E", "v3:F", "h3:2", "h3:3", "h3:4", "h3:5"]
+    }
+  }
+}

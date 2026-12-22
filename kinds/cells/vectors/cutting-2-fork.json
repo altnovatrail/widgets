@@ -1,0 +1,130 @@
+{
+  "description": "The fork of grade 2's lesson of cutting, by spec's brief draft/lesson-2-cutting/: Nadia's mat, a sheet of 4 by 4 seen flat, cut along its thick lines, walls of the sheet, into four parts of four squares, each with its letter, a thing on its first cell — A column 1, B on A2, A3, B3 and C3, C column 4, D on B2, C2, D2 and D3: two strips and two corners. Two options of the fork are the move lay_on: D over B, which it covers turned half round, then A over B in its place, which lies along B's three squares of column 3 with one square left over and A2 left bare. C over A, the other strip, covers it. A part the mat lacks and a part over itself are refused. The scene has no goal: its other options are words alone.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "walls": [
+        ["A1", "A2"],
+        ["A2", "B2"],
+        ["A3", "A4"],
+        ["B1", "B2"],
+        ["B2", "B3"],
+        ["B3", "B4"],
+        ["C1", "C2"],
+        ["C2", "C3"],
+        ["C3", "C4"],
+        ["C3", "D3"],
+        ["D1", "D2"],
+        ["D3", "D4"]
+      ],
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "b": {
+          "letter": "B"
+        },
+        "c": {
+          "letter": "C"
+        },
+        "d": {
+          "letter": "D"
+        }
+      },
+      "holds": {
+        "A1": "a",
+        "A2": "b",
+        "A4": "c",
+        "B2": "d"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "lay_on": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "laid_on": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay_on": {
+            "part": "d",
+            "on": "b"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "part": "d",
+            "on": "b"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "a",
+            "on": "b"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "part": "a",
+            "on": "b"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "c",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "part": "c",
+            "on": "a"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay_on": {
+            "part": "e",
+            "on": "b"
+          }
+        },
+        "refused": "not-a-part"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "b",
+            "on": "b"
+          }
+        },
+        "refused": "same-part"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
