@@ -306,14 +306,17 @@ describe("things that came and places left", () => {
     const back = laid(fork, PANEL, tries.back);
     expect(cameIn(back)).toEqual({ "a-7": "moved", "a-8": "moved" });
     const b3 = groupIn(back, "b").slots[2] as Box;
-    expect(back.left.map((ring) => ring.x)).toEqual([b3.x + 1, b3.x + 27]);
+    expect(back.left.map((ring) => ring.box.x)).toEqual([b3.x + 1, b3.x + 27]);
     const across = laid(fork, PANEL, tries.across);
     expect(cameIn(across)).toEqual({ "b-5": "moved", "b-6": "moved" });
     // A's two places left as faint rings where its fifth and sixth birds stood.
-    expect(across.left).toEqual([
-      { ...thingIn(laid(fork, PANEL), "a-5").picture },
-      { ...thingIn(laid(fork, PANEL), "a-6").picture },
-    ]);
+    expect(across.left).toEqual(
+      ["a-5", "a-6"].map((part) => ({
+        part,
+        group: "a",
+        box: thingIn(laid(fork, PANEL), part).picture,
+      })),
+    );
     expect(looks(across.figures).filter((look) => look === "place-left")).toHaveLength(2);
     expect(looks(across.figures).filter((look) => look === "came moved")).toHaveLength(2);
   });
@@ -460,7 +463,7 @@ describe("every scene vector of the mode of rows", () => {
         });
       };
       apart(
-        [...l.things.map((t) => t.box), ...l.left, ...l.boxes.map((b) => b.box)],
+        [...l.things.map((t) => t.box), ...l.left.map((p) => p.box), ...l.boxes.map((b) => b.box)],
         "things, places left and boxes",
       );
       for (const b of l.boxes) {
@@ -472,12 +475,14 @@ describe("every scene vector of the mode of rows", () => {
       );
       if (scene.by === "group") {
         apart(
-          l.groups.map((g) => g.box),
+          l.groups.flatMap((g) => [g.box, ...g.lines]),
           "rows",
         );
       }
       for (const t of l.things) {
-        expect(within(t.box, groupIn(l, t.standing.group).box), t.standing.part).toBe(true);
+        const row = groupIn(l, t.standing.group);
+        const inRow = [row.box, ...row.lines].some((box) => within(t.box, box));
+        expect(inRow, t.standing.part).toBe(true);
         // A thing's box is the link's place: 24 by 24 at least on a phone and on an iPad.
         expect(t.box.width >= TARGET && t.box.height >= TARGET, t.standing.part).toBe(true);
       }
@@ -747,5 +752,74 @@ describe("rows of the new limits", () => {
       );
       for (const t of l.things) expect(t.box.x + t.box.width).toBeLessThanOrEqual(width);
     }
+  });
+});
+
+describe("rows in bands", () => {
+  const key = namedRows("compare-groups-2-key");
+  const give = namedRows("compare-groups-2-give");
+  const fork = namedRows("compare-groups-2-fork");
+
+  test("lay ten things a line, every row's first line, then the lines past ten under a hairline", () => {
+    for (const width of [PANEL, 640]) {
+      const l = laid(key, width);
+      const y = (part: string) => thingIn(l, part).picture.y;
+      const x = (part: string) => thingIn(l, part).picture.x;
+      expect(y("ann-10")).toBe(y("ann-1"));
+      expect(y("ben-1")).toBeGreaterThan(y("ann-10"));
+      expect(y("ann-11")).toBeGreaterThan(y("ben-1"));
+      expect([x("ben-6"), x("ann-11")]).toEqual([x("ann-6"), x("ann-1")]);
+      expect(looks(l.figures).filter((look) => look === "band")).toHaveLength(1);
+      expect(texts(l.figures, "group-label")).toEqual(["Ann", "Ben"]);
+      expect(texts(l.figures, "group-label again")).toEqual(["Ann"]);
+      // A row's part is its first line, its other lines boxes a tap lands in.
+      expect(groupIn(l, "ann").box.y).toBeLessThan(y("ann-1"));
+      expect(groupIn(l, "ann").lines).toHaveLength(1);
+      expect(groupIn(l, "ben").lines).toEqual([]);
+    }
+  });
+
+  test("lay the steps that pair and that give alike, the place a shell left keeping its part and box", () => {
+    const before = laid(key, PANEL);
+    const l = laid(give, PANEL, { counts: { ann: { shell: 13 }, ben: { shell: 7 } } });
+    expect(l.left).toEqual([
+      { part: "ann-14", group: "ann", box: thingIn(before, "ann-14").picture },
+    ]);
+    const parts = partsOf(l, give, null, "en");
+    expect(parts.find((p) => p.id === "ann-14")).toMatchObject({
+      label: "empty place",
+      box: thingIn(before, "ann-14").box,
+    });
+    expect(parts.map((p) => p.id).indexOf("ben-1")).toBe(
+      parts.map((p) => p.id).indexOf("ann-14") + 1,
+    );
+    expect(partsOf(l, give, null, "ru").find((p) => p.id === "ann-14")?.label).toBe("пустое место");
+    expect(l.options.map((o) => o.box)).toEqual(before.options.map((o) => o.box));
+  });
+
+  test("lay packs of ten over packs and ones over ones, whatever the packs moved", () => {
+    const at = (raj: number, eva: number) =>
+      laid(fork, PANEL, { counts: { raj: { crayon: raj }, eva: { crayon: eva } } });
+    const l = at(36, 16);
+    expect(thingIn(l, "raj-p1").picture.width).toBe(50);
+    expect(thingIn(l, "raj-p2").picture.x - thingIn(l, "raj-p1").picture.x).toBe(52);
+    expect(thingIn(l, "eva-1").picture.x).toBe(thingIn(l, "raj-1").picture.x);
+    for (const [raj, eva] of [
+      [26, 26],
+      [16, 36],
+      [46, 6],
+    ] as const) {
+      const next = at(raj, eva);
+      expect(next.height).toBe(l.height);
+      for (const part of ["raj-1", "eva-6"]) {
+        expect(thingIn(next, part).box).toEqual(thingIn(l, part).box);
+      }
+    }
+    // Six packs go on in a second line, the ones of every row under it.
+    const six = laid(namedRows("compare-groups-lemon-box-given"), PANEL, {
+      counts: { lila: { lemon: 18 }, jonas: { lemon: 63 } },
+    });
+    expect(thingIn(six, "jonas-p6").picture.x).toBe(thingIn(six, "jonas-p1").picture.x);
+    expect(thingIn(six, "lila-1").picture.y).toBeGreaterThan(thingIn(six, "jonas-p6").picture.y);
   });
 });

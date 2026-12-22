@@ -110,6 +110,9 @@ body {
   fill: var(--ink);
   font-weight: 600;
 }
+.group-label.again {
+  opacity: 0.55;
+}
 /* The buttons under a group. */
 .button {
   fill: var(--button);
@@ -174,7 +177,7 @@ body {
   font-weight: 700;
 }
 /* Rows: a thing added or moved on its tint, the places things left, a group's run in a row by
-   kind, the thing a tap has chosen to move or to pair, the line of a pair. */
+   kind, the hairline between two bands, the thing a tap has chosen to move or to pair, the line of a pair. */
 .came.added {
   fill: var(--added);
 }
@@ -199,6 +202,12 @@ body {
   stroke-width: 1.25px;
   stroke-dasharray: 3 3;
   opacity: 0.7;
+}
+.band {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1px;
+  stroke-dasharray: 4 4;
 }
 .run {
   fill: var(--muted);
@@ -286,7 +295,7 @@ body {
 }
 /* Why the rules refused a tap, under the panel, in a line whose room stays while nothing is said. */
 .bar-said {
-  min-height: 1.6em;
+  min-height: calc(1.3em + 6px);
   margin: 0;
   padding: 0 12px 6px;
   color: var(--red);

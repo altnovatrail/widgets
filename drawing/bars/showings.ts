@@ -20,7 +20,7 @@ import { packOf, thingPart } from "../../kinds/bars/scene.js";
 import { reckon } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { path, rect, words } from "../line/shapes.js";
-import { inBox, type StagePart } from "../panel.js";
+import type { StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
 import {
   cellPart,
@@ -265,10 +265,6 @@ function pairLine(a: Box, b: Box): string {
   return `M${r(left.x + left.width)} ${r(y)} L${r(right.x)} ${r(right.y + right.height / 2)}`;
 }
 
-/** Whether a box's centre lies within another. */
-const centredIn = (b: Box, around: Box): boolean =>
-  inBox({ x: b.x + b.width / 2, y: b.y + b.height / 2 }, around);
-
 /**
  * The figures of the things a showing lays faded, in their groups' slots past those the group's
  * things stand in and, in a row, past the places things left it: a picture and its strip of parts,
@@ -283,7 +279,7 @@ function fadedFigures(l: Layout, scene: Scene, faded: readonly Faded[]): Figure[
     if (g === undefined || thing === undefined) continue;
     const held =
       l.things.filter((t) => t.standing.group === one.group).length +
-      l.left.filter((b) => centredIn(b, g.box)).length +
+      l.left.filter((place) => place.group === g.group.id).length +
       (laid.get(one.group) ?? 0);
     laid.set(one.group, (laid.get(one.group) ?? 0) + one.count);
     for (const slot of g.slots.slice(held, held + one.count)) {

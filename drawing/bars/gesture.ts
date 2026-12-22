@@ -4,7 +4,8 @@
 // one chosen again lets it go, `choose`. In rows a thing moves by two taps: a tap on a thing of a
 // row things may leave chooses it — no move —, a tap on another thing of its row chooses that one
 // and on itself lets it go; while it is chosen, a tap anywhere on a row a way leads to from its own
-// moves one thing of its kind there, `move`. Where the rows pair, a tap on a thing of either row
+// moves one thing of its kind there, `move`; on a row no way leads to, the panel says so and lets
+// the thing go. Where the rows pair, a tap on a thing of either row
 // chooses it the same way, and a tap on a thing of the other row joins the two, or parts them where
 // they are a pair, `pair`. Where nothing moves, a tap on a thing added — of a row, in the added
 // tint, or past what the scene gives its group in the mode of parts — takes the last added of its
@@ -51,6 +52,8 @@ export interface Target {
   readonly box: Box;
   readonly move?: Move;
   readonly pick?: string;
+  /** More boxes a tap on it lands in: a row's lines past its first, in bands. */
+  readonly more?: readonly Box[];
 }
 
 /** Whether things may leave a group's row: a way of move leads from it. */
@@ -73,8 +76,9 @@ function pairTarget(t: LaidThing, chosen: LaidThing | undefined): Target {
  * The targets of the rows, or of the groups in the mode of parts, top down: where the rows pair,
  * every thing of both, but those a fence hides; where things are added and none moves, each thing
  * added, a tap taking the last added of its kind back; while a thing is chosen to move, each row a
- * way leads to from its own as a whole, a tap there moving one thing of its kind; and the things of
- * every other row things may leave, but those a fence hides, a tap choosing one.
+ * other row as a whole, a tap there moving one thing of its kind where a way leads to it, and
+ * refused where none does; and the things of its own row, or of every row things may leave while
+ * none is chosen, but those a fence hides, a tap choosing one.
  */
 function rowTargets(l: Layout, scene: Scene, picked: string | null): Target[] {
   const chosen = l.things.find((t) => t.standing.part === picked);
@@ -96,16 +100,21 @@ function rowTargets(l: Layout, scene: Scene, picked: string | null): Target[] {
           move: { take: { from: id, thing: t.standing.thing, count: 1 } },
         }));
     }
-    if (chosen !== undefined && scene.ways.some((way) => way.from === from && way.to === id)) {
+    if (chosen !== undefined && from !== id) {
       const thing = chosen.standing.thing;
       // A pack of ten chosen moves its ten at a tap.
       const count = chosen.standing.ten ? packOf : 1;
-      return [{ id, box: g.box, move: { move: { from: from as string, to: id, count, thing } } }];
+      const move = { move: { from: from as string, to: id, count, thing } };
+      return [{ id, box: g.box, move, more: g.lines }];
     }
     if (!leaves(scene, id)) return [];
     return own.map((t) => ({ id: t.standing.part, box: t.box, pick: t.standing.part }));
   });
 }
+
+/** Whether a tap was refused because no way leads to its row from the thing's chosen. */
+export const noWay = (target: Target, refused: string | undefined): boolean =>
+  refused === "not-in-scene" && target.move !== undefined && "move" in target.move;
 
 /** The move a tap on a button plays: one thing, one head, one round, one box or one year. */
 function buttonMove(move: ButtonMove): Move {
@@ -196,7 +205,7 @@ function mostOf(
 /**
  * What the panel says after a tap, on the layout of the state it played to: why, where the rules
  * refused its move — a button that has put the most its scene lets it, or passed the most years,
- * saying that most —; after a
+ * saying that most, a row no way leads to saying so —; after a
  * choice, or a thing chosen to move or let go, the part as it stands; after a thing added or taken
  * back or a head grown, what the group holds — its things, or its heads grown — and how far the bar
  * is filled where the scene fills it; after a thing moved, what the row it left and the row it
@@ -214,6 +223,7 @@ export function tapSaid(
 ): string {
   const { move } = target;
   if (refused !== undefined) {
+    if (noWay(target, refused)) return refusal("no-way", lang);
     const most =
       refused === "too-many" && move !== undefined && "add" in move
         ? mostOf(scene, l, move.add)

@@ -283,7 +283,7 @@ describe("what a showing lays over rows", () => {
     );
     expect(faded).toHaveLength(2);
     for (const f of faded) {
-      for (const b of [...l.left, ...l.things.map((t) => t.box)]) {
+      for (const b of [...l.left.map((p) => p.box), ...l.things.map((t) => t.box)]) {
         expect(overlap(boxOf(f), b)).toBe(false);
       }
     }

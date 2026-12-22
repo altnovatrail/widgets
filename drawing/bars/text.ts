@@ -39,6 +39,8 @@ const words = {
     "none-added": "Only a thing added can be taken back.",
     "same-row": "Join a thing to one of the other row.",
     crossing: "Lines may not cross: join them in order from the left.",
+    place: "Join two things in the same place.",
+    "no-way": "Things can't go that way here.",
     joined: "Joined",
     parted: "Parted",
     row: "Row",
@@ -68,6 +70,7 @@ const words = {
     answer: "answer",
     paired: "paired",
     leftOver: "left over",
+    placeLeft: "empty place",
     came: { added: "added", moved: "moved" } satisfies Record<Came, string>,
     more: "{n} more",
     parts: {
@@ -109,6 +112,8 @@ const words = {
     "none-added": "Убрать можно только добавленную вещь.",
     "same-row": "Соедините вещь с вещью другого ряда.",
     crossing: "Линии не должны пересекаться: соединяйте по порядку слева.",
+    place: "Соедините вещи на одном месте.",
+    "no-way": "Туда отсюда перекладывать нельзя.",
     joined: "Соединены",
     parted: "Разъединены",
     row: "Ряд",
@@ -138,6 +143,7 @@ const words = {
     answer: "ответ",
     paired: "в паре",
     leftOver: "без пары",
+    placeLeft: "пустое место",
     came: { added: "из добавленных", moved: "из перенесённых" } satisfies Record<Came, string>,
     more: "ещё {n}",
     parts: {
@@ -294,7 +300,8 @@ export const mostSaid = (most: number, lang: Language): string =>
 /**
  * Why the rules refused a tap, by their short code: past the things a group or the panel holds,
  * fewer things left than the move takes, every head grown, a thing the scene gave taken back, two
- * things of one row paired, a pair's line across another's, a year before someone is born.
+ * things of one row paired, a pair's line across another's or of two places, a row no way leads to,
+ * a year before someone is born.
  */
 export function refusal(reason: string, lang: Language): string {
   const codes = [
@@ -304,6 +311,8 @@ export function refusal(reason: string, lang: Language): string {
     "none-added",
     "same-row",
     "crossing",
+    "place",
+    "no-way",
     "not-born",
   ] as const;
   for (const code of codes) {

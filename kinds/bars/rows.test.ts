@@ -80,9 +80,9 @@ describe("the mode of rows", () => {
     }
   });
 
-  test("refuses a bar, a thing with parts, rows of kinds spread or past six, and a span not spread", () => {
+  test("refuses a bar, a thing with parts, rows of kinds not aligned or past six, and a span not spread", () => {
     expect(errorsOf(withRows({ rows: "across" }))).toEqual([
-      { path: "/bars/rows", message: "one of aligned, spread" },
+      { path: "/bars/rows", message: "one of aligned, spread, bands" },
     ]);
     expect(errorsOf(withRows({ by: "colour" }))).toEqual([
       { path: "/bars/by", message: "one of group, kind" },
@@ -94,9 +94,11 @@ describe("the mode of rows", () => {
     expect(errorsOf(withRows({ things: { ...ponds.bars.things, duck: legs } }))).toEqual([
       { path: "/bars/things/duck", message: "a thing of a row, no parts" },
     ]);
-    expect(errorsOf(withRows({ rows: "spread", by: "kind" }))).toEqual([
-      { path: "/bars/rows", message: "rows of kinds aligned" },
-    ]);
+    for (const rows of ["spread", "bands"]) {
+      expect(errorsOf(withRows({ rows, by: "kind" }))).toEqual([
+        { path: "/bars/rows", message: "rows of kinds aligned" },
+      ]);
+    }
     const five = Object.fromEntries(
       ["a", "b", "c", "d", "e"].map((id) => [id, { picture: "duck" }]),
     );

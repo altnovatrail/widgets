@@ -1,0 +1,321 @@
+{
+  "description": "Steps 1 and 2 of the key of grade 2's lesson compare-groups: Ann's fourteen shells over Ben's six in bands of ten, a shell of Ben's joined to Ann's in the same place by a tap on each; a shell in another place is refused, place, and the same two again part. How many more Ann has is 8. An option chosen on the way stays in the state.",
+  "scene": {
+    "bars": {
+      "things": {
+        "shell": {
+          "picture": "shell"
+        }
+      },
+      "groups": [
+        {
+          "id": "ann",
+          "label": "Ann",
+          "items": {
+            "shell": 14
+          }
+        },
+        {
+          "id": "ben",
+          "label": "Ben",
+          "items": {
+            "shell": 6
+          }
+        }
+      ],
+      "rows": "bands",
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        }
+      ]
+    },
+    "operations": {
+      "pair": {
+        "by": "place"
+      }
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "ann"
+        },
+        "b": {
+          "in": "ben"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-1", "ann-1"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben-1": "ann-1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-2", "ann-2"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben-1": "ann-1",
+            "ben-2": "ann-2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-3", "ann-3"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben-1": "ann-1",
+            "ben-2": "ann-2",
+            "ben-3": "ann-3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-4", "ann-4"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben-1": "ann-1",
+            "ben-2": "ann-2",
+            "ben-3": "ann-3",
+            "ben-4": "ann-4"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-5", "ann-5"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben-1": "ann-1",
+            "ben-2": "ann-2",
+            "ben-3": "ann-3",
+            "ben-4": "ann-4",
+            "ben-5": "ann-5"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-6", "ann-6"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben-1": "ann-1",
+            "ben-2": "ann-2",
+            "ben-3": "ann-3",
+            "ben-4": "ann-4",
+            "ben-5": "ann-5",
+            "ben-6": "ann-6"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "pairs": {
+            "ben-1": "ann-1",
+            "ben-2": "ann-2",
+            "ben-3": "ann-3",
+            "ben-4": "ann-4",
+            "ben-5": "ann-5",
+            "ben-6": "ann-6"
+          },
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "pairs": {
+            "ben-1": "ann-1",
+            "ben-2": "ann-2",
+            "ben-3": "ann-3",
+            "ben-4": "ann-4",
+            "ben-5": "ann-5",
+            "ben-6": "ann-6"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "pairs": {
+            "ben-1": "ann-1",
+            "ben-2": "ann-2",
+            "ben-3": "ann-3",
+            "ben-4": "ann-4",
+            "ben-5": "ann-5",
+            "ben-6": "ann-6"
+          },
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-1", "ann-2"]
+          }
+        },
+        "refused": "place"
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-6", "ann-14"]
+          }
+        },
+        "refused": "place"
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-1", "ann-1"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben-1": "ann-1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-1", "ann-1"]
+          }
+        },
+        "state": {
+          "pairs": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["ann-1", "ann-2"]
+          }
+        },
+        "refused": "same-row"
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-7", "ann-7"]
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "pair": {
+            "things": ["ben-2", "ann-2"]
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben-2": "ann-2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "a": [
+        "ann-1",
+        "ann-2",
+        "ann-3",
+        "ann-4",
+        "ann-5",
+        "ann-6",
+        "ann-7",
+        "ann-8",
+        "ann-9",
+        "ann-10",
+        "ann-11",
+        "ann-12",
+        "ann-13",
+        "ann-14"
+      ],
+      "b": ["ben-1", "ben-2", "ben-3", "ben-4", "ben-5", "ben-6"]
+    }
+  }
+}

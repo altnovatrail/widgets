@@ -46,6 +46,58 @@ const table = (members: object = {}, goal?: unknown, operations: object = { pair
   ...(goal === undefined ? {} : { goal }),
 });
 
+// Fourteen shells over six, a shell paired only with the one in its place.
+const shells = (options = 4, by: unknown = "place", lower = 6) => ({
+  bars: {
+    things: { shell: { picture: "shell" } },
+    groups: [
+      { id: "ann", items: { shell: 14 } },
+      { id: "ben", items: { shell: lower } },
+    ],
+    rows: "bands",
+    options: Array.from({ length: options }, (_, i) => ({ id: String(i), label: String(i) })),
+  },
+  operations: { pair: { by } },
+});
+
+describe("pair by place", () => {
+  test("joins the two of one place in either order and parts them, and refuses two of two places", () => {
+    const scene = read(shells());
+    const one = play(scene, bars.start(scene), pair("ben-2", "ann-2"));
+    expect(one).toEqual({ pairs: { "ben-2": "ann-2" }, chosen: null });
+    expect(play(scene, one, pair("ann-2", "ben-2"))).toEqual({ pairs: {}, chosen: null });
+    expect(refusal(scene, one, pair("ben-1", "ann-2"))).toBe("place");
+    expect(refusal(scene, one, pair("ann-14", "ben-6"))).toBe("place");
+    expect(refusal(scene, one, pair("ann-7", "ben-7"))).toBe("not-in-scene");
+    expect(refusal(scene, one, pair("ann-1", "ann-2"))).toBe("same-row");
+  });
+
+  test("lists a move for each thing of the shorter row, and counts none of two places from outside", () => {
+    const scene = read(shells());
+    expect(pairMoves(scene, [])).toEqual([1, 2, 3, 4, 5, 6].map((n) => [`ann-${n}`, `ben-${n}`]));
+    expect(pairsOf(scene, { pairs: { "ben-1": "ann-2", "ben-3": "ann-3" } })).toEqual([
+      { upper: 3, lower: 3 },
+    ]);
+  });
+
+  test("is proved where lines that never cross are too many, and refused past the same limit", () => {
+    const graph = stateGraph(bars, shells(), "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(2 ** 6 * 5);
+    expect(graph.ok && graph.graph.work).toBeLessThan(workLimit);
+    const crossing = shells();
+    expect(errorsOf({ ...crossing, operations: { pair: {} } })).toMatchObject([
+      { path: "/operations/pair" },
+    ]);
+    // Nine of the shorter row and two options are 1,536 states; four options pass the limit.
+    expect(errorsOf(shells(2, "place", 9))).toEqual([]);
+    expect(errorsOf(shells(4, "place", 9))).toMatchObject([{ path: "/operations/pair" }]);
+    expect(errorsOf(shells(4, "column"))).toContainEqual({
+      path: "/operations/pair/by",
+      message: "place",
+    });
+  });
+});
+
 describe("pair", () => {
   test("joins a thing of one row to one of the other in either order, and parts them by the same two", () => {
     const scene = read(table());

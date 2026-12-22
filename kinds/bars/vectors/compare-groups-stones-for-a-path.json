@@ -1,0 +1,72 @@
+{
+  "description": "Grade 2's task of On your own: Ama has 16 stones and Femi 7, Ama gives Femi 6, and Femi wants 22; how many more does he need? 9.",
+  "scene": {
+    "bars": {
+      "things": {
+        "stone": {
+          "picture": "rock"
+        }
+      },
+      "groups": [
+        {
+          "id": "ama",
+          "label": "Ama",
+          "items": {
+            "stone": 16
+          }
+        },
+        {
+          "id": "femi",
+          "label": "Femi",
+          "items": {
+            "stone": 7
+          }
+        }
+      ],
+      "rows": "bands"
+    },
+    "goal": {
+      "to-reach": {
+        "in": "femi",
+        "target": 22,
+        "after": [
+          {
+            "move": {
+              "from": "ama",
+              "to": "femi",
+              "count": 6
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "things": [
+        "femi-1",
+        "femi-2",
+        "femi-3",
+        "femi-4",
+        "femi-5",
+        "femi-6",
+        "femi-7",
+        "femi-8",
+        "femi-9",
+        "femi-10",
+        "femi-11",
+        "femi-12",
+        "femi-13"
+      ],
+      "target": 22
+    }
+  }
+}

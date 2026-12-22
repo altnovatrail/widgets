@@ -1089,6 +1089,11 @@ describe("the tasks of the topic", () => {
     "compare-groups-frogs-hop-ponds": "A",
     "compare-groups-ines-gives-fruit": "4",
     "compare-groups-lollipop-jars": "4",
+    // Grade 2, whose task lays its options beside the sheet.
+    "compare-groups-birds-fly-across": "6",
+    "compare-groups-stones-for-a-path": "9",
+    "compare-groups-lemon-box-given": "15",
+    "compare-groups-strawberry-boxes-even": "12",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -1109,6 +1114,8 @@ describe("the tasks of the topic", () => {
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
       .filter((file) => file.startsWith("legs-and-ears-") || file.startsWith("compare-groups-"))
+      // The lesson of grade 2 names its own vectors by the topic and the grade.
+      .filter((file) => !file.startsWith("compare-groups-2-"))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });

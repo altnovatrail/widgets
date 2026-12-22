@@ -2,17 +2,19 @@
 // width and the counts of a state: top down, a row for each group, or for each kind where the
 // scene's rows are by kind, its holder's small figure and its label in a column at its left, its
 // things side by side, every row breaking into lines alike so that a thing of one row stands over
-// its pair in the next; aligned rows in the same columns from the left, a spread row's things
-// spread over its span of the width; a pack of ten as a box five places wide, its ten small in two
-// rows of five, a group's packs before its ones, so that a pack starts a line or its half; a thing
-// that came past what the scene gives its group in the tint of how it came, added or moved, and the
-// places things have left as faint rings, but for a kind in packs; a group standing for copies with
-// "×5" in its column; in rows by kind a stroke under each group's run with its label; a line in the
-// marks' violet between the two things of each pair a state joins, under their pictures; under the
-// rows the boxes pack has filled, in a row of their own with room kept for the most it fills; under
-// them the buttons that add, deal, pack or pass a year, the room of the time the years reach
-// between the two of year, and the options as pills. What a state chooses is shown.ts's. Nothing
-// here names the DOM.
+// its pair in the next; aligned rows in the same columns from the left, rows in bands so too, ten
+// things a line, each band the next line of every row that reaches it under a dashed hairline, its
+// row's label again and lighter; a spread row's things spread over its span of the width; a pack of
+// ten as a box five places wide, its ten small in two rows of five, a group's packs before its
+// ones, so that a pack starts a line or its half, or, in bands, two places wide, the packs in the
+// first band and every row's ones in the next; a thing that came past what the scene gives its
+// group in the tint of how it came, added or moved, and the places things have left as faint rings,
+// but for a kind in packs; a group standing for copies with "×5" in its column; in rows by kind a
+// stroke under each group's run with its label; a line in the marks' violet between the two things
+// of each pair a state joins, under their pictures; under the rows the boxes pack has filled, in a
+// row of their own with room kept for the most it fills; under them the buttons that add, deal,
+// pack or pass a year, the room of the time the years reach between the two of year, and the
+// options as pills. What a state chooses is shown.ts's. Nothing here names the DOM.
 
 import {
   boxesOf,
@@ -25,7 +27,7 @@ import {
   yearsRange,
 } from "../../kinds/bars/counts.js";
 import type { Group, Scene, Thing } from "../../kinds/bars/scene.js";
-import { packOf } from "../../kinds/bars/scene.js";
+import { packOf, thingPart } from "../../kinds/bars/scene.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import { type Box, boxAround } from "../frame.js";
 import { type Holder, holderFigures } from "../holders.js";
@@ -39,6 +41,7 @@ import {
   type LaidBox,
   type LaidButton,
   type LaidGroup,
+  type LaidPlace,
   type LaidRow,
   type LaidThing,
   type Layout,
@@ -108,6 +111,23 @@ export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
   },
 };
 
+/**
+ * The sizes of rows in bands: a line holds ten things on an iPad too, larger and further apart, so
+ * that a band is a ten on either; and the room a band keeps past the one before it.
+ */
+const BAND_SIZES: Readonly<Record<Device, RowSizes & { readonly apart: number }>> = {
+  phone: { ...ROW_SIZES.phone, apart: 8 },
+  ipad: {
+    ...ROW_SIZES.ipad,
+    column: 52,
+    thing: 36,
+    pitch: 44,
+    perLine: 10,
+    row: 46,
+    apart: 14,
+  },
+};
+
 /** The stroke under a group's run in a row by kind: its height, and how far in from the run's ends. */
 const RUN = { height: 1.5, inset: 2 };
 
@@ -126,8 +146,48 @@ const LEFT_RING = 0.42;
 /** The places a pack of ten takes in a row: half a phone's line, a quarter of an iPad's. */
 export const PACK_PLACES = 5;
 
+/** The places a pack of ten takes in bands: a fifth of a line. */
+const BAND_PACK = 2;
+
+/** How a kind in packs of ten lies in its row. */
+interface Packing {
+  /** The places a pack takes. */
+  readonly wide: number;
+  /** The place the ones start at in every row, in bands; null where they follow the packs. */
+  readonly ones: number | null;
+}
+
+/**
+ * How the packs of ten lie: five places wide, the ones after them; or, in bands, two places wide,
+ * the ones of every row in the band under the most packs a row holds now, is given or grows to, so
+ * that packs stand over packs and ones over ones.
+ */
+function packingOf(scene: Scene, counts: Counts): Packing {
+  if (scene.rows !== "bands") return { wide: PACK_PLACES, ones: null };
+  const { on } = yearsRange(scene);
+  const most = Math.max(
+    0,
+    ...counts.flatMap(([id, kinds]) =>
+      kinds
+        .filter(([thing]) => packed(scene, thing))
+        .map(([thing, n]) => {
+          const given = givenOf(
+            scene.groups.find((g) => g.id === id),
+            thing,
+          );
+          return Math.floor(Math.max(n, given + on) / packOf);
+        }),
+    ),
+  );
+  const { perLine } = BAND_SIZES.phone;
+  return {
+    wide: BAND_PACK,
+    ones: Math.max(1, Math.ceil((most * BAND_PACK) / perLine)) * perLine,
+  };
+}
+
 /** The places a thing as it stands takes in a row. */
-const placesOf = (st: Standing): number => (st.ten ? PACK_PLACES : 1);
+const placesOf = (st: Standing, packing: Packing): number => (st.ten ? packing.wide : 1);
 
 /** The places a box pack fills takes in a row: its things in two rows. */
 const boxPlaces = (size: number): number => Math.ceil(size / 2);
@@ -145,13 +205,13 @@ const givenOf = (group: Group | undefined, thing: string): number =>
 /** How many things the scene gives a group, of every kind. */
 const givenTotal = (group: Group): number => group.items.reduce((sum, [, n]) => sum + n, 0);
 
-/** The places so many of a kind take, a pack of ten five. */
-const placesFor = (scene: Scene, thing: string, n: number): number =>
-  packed(scene, thing) ? Math.floor(n / packOf) * PACK_PLACES + (n % packOf) : n;
+/** The places so many of a kind take, its packs of ten as they lie. */
+const placesFor = (scene: Scene, thing: string, n: number, packing: Packing): number =>
+  packed(scene, thing) ? (packing.ones ?? Math.floor(n / packOf) * packing.wide) + (n % packOf) : n;
 
 /** The places what the scene gives a group takes. */
-const givenPlaces = (scene: Scene, group: Group): number =>
-  group.items.reduce((sum, [thing, n]) => sum + placesFor(scene, thing, n), 0);
+const givenPlaces = (scene: Scene, group: Group, packing: Packing): number =>
+  group.items.reduce((sum, [thing, n]) => sum + placesFor(scene, thing, n, packing), 0);
 
 /**
  * The most places an age in packs of ten takes over the years the scene lets pass: its ones take
@@ -159,12 +219,12 @@ const givenPlaces = (scene: Scene, group: Group): number =>
  * buttons down and up again under the finger that taps the years. An age in ones only grows, and
  * the scene's room keeps its lines.
  */
-function agedPlaces(scene: Scene, group: Group): number {
+function agedPlaces(scene: Scene, group: Group, packing: Packing): number {
   const [thing, age] = group.items[0] ?? ["", 0];
   if (scene.year === null || !packed(scene, thing)) return 0;
   const { back, on } = yearsRange(scene);
   const ages = Array.from({ length: on - back + 1 }, (_, i) => age + back + i);
-  return Math.max(...ages.map((n) => placesFor(scene, thing, n)));
+  return Math.max(...ages.map((n) => placesFor(scene, thing, n, packing)));
 }
 
 /** How many of each kind a group holds fewer than the scene gives it, by group, then by kind. */
@@ -256,7 +316,7 @@ interface Row {
   readonly things: readonly Standing[];
   /** The places it lays: its things, the places they left, and the room its group keeps. */
   readonly places: number;
-  /** Where each thing starts, by its place from 0: a pack of ten takes five. */
+  /** Where each thing starts, by its place from 0, a pack of ten taking several. */
   readonly at: readonly number[];
   /** The places its things take. */
   readonly used: number;
@@ -267,12 +327,18 @@ interface Row {
 }
 
 /** Where each thing starts in its row, and the places they take. */
-function startsOf(things: readonly Standing[]): { at: number[]; used: number } {
+function startsOf(
+  things: readonly Standing[],
+  packing: Packing,
+  packs: (st: Standing) => boolean,
+): { at: number[]; used: number } {
   const at: number[] = [];
   let used = 0;
   for (const st of things) {
+    // In bands the ones of a kind in packs start their own band, whether or not the row has a pack.
+    if (!st.ten && packs(st) && packing.ones !== null) used = Math.max(used, packing.ones);
     at.push(used);
-    used += placesOf(st);
+    used += placesOf(st, packing);
   }
   return { at, used };
 }
@@ -286,11 +352,12 @@ function groupRows(
   counts: Counts,
   stood: readonly Standing[],
   spares: readonly Spare[],
+  packing: Packing,
 ): Row[] {
   return scene.groups.map((group) => {
     const things = stood.filter((st) => st.group === group.id);
     const left = leftOf(scene, counts, group.id);
-    const { at, used } = startsOf(things);
+    const { at, used } = startsOf(things, packing, (st) => packed(scene, st.thing));
     const copies = group.copies > 1 ? `×${group.copies}` : null;
     return {
       group,
@@ -303,8 +370,8 @@ function groupRows(
       things,
       places: Math.max(
         group.room,
-        givenPlaces(scene, group),
-        agedPlaces(scene, group),
+        givenPlaces(scene, group, packing),
+        agedPlaces(scene, group, packing),
         used + left + spareIn(spares, group.id),
         1,
       ),
@@ -355,9 +422,9 @@ interface Grid {
   readonly area: number;
 }
 
-function gridOf(width: number): Grid {
+function gridOf(width: number, bands: boolean): Grid {
   const on = device(width);
-  const s = ROW_SIZES[on];
+  const s = (bands ? BAND_SIZES : ROW_SIZES)[on];
   // A panel narrower than the brief's lays the things closer and smaller.
   const pitch = Math.min(s.pitch, (width - 2 * s.edge - s.column) / s.perLine);
   const area = s.perLine * pitch;
@@ -585,6 +652,37 @@ function pairLine(upper: Box, lower: Box): Drawn {
 }
 
 /**
+ * Where each line of each row starts, and the middle of the room between two bands: a row's lines
+ * together, one row under another, or, in bands, the first line of every row, then the second of
+ * those that have one, and on.
+ */
+function linesAt(
+  counts: readonly number[],
+  g: Grid,
+  apart: number | null,
+): { readonly tops: readonly (readonly number[])[]; readonly between: readonly number[] } {
+  const tops = counts.map((): number[] => []);
+  const between: number[] = [];
+  let y = g.s.top;
+  const lay = (row: number) => {
+    tops[row]?.push(y);
+    y += g.s.row;
+  };
+  if (apart === null) {
+    for (const [row, lines] of counts.entries()) for (let k = 0; k < lines; k++) lay(row);
+    return { tops, between };
+  }
+  for (let k = 0; k < Math.max(...counts); k++) {
+    if (k > 0) {
+      between.push((y - g.s.row + g.thing + y + apart) / 2);
+      y += apart;
+    }
+    for (const [row, lines] of counts.entries()) if (lines > k) lay(row);
+  }
+  return { tops, between };
+}
+
+/**
  * The panel laid for a scene of the mode of rows at a width and the counts and the pairs of a
  * state: the rows top down, a line of buttons under them where kept, and the options but those a
  * lesson's step hides, by `hidden`; a row of a group keeps slots past its things and the places
@@ -598,27 +696,43 @@ export function rowsLayout(
   pairs: readonly (readonly [upper: string, lower: string])[] = [],
   hidden: readonly string[] = [],
 ): Layout {
-  const g = gridOf(width);
+  const bands = scene.rows === "bands";
+  const g = gridOf(width, bands);
   const { s, on } = g;
   const stood = standing(scene, counts);
   const came = cameOf(scene, counts, stood);
   const byKind = scene.by === "kind";
-  const rows = byKind ? kindRows(scene, counts, stood) : groupRows(scene, counts, stood, spares);
+  const packing = packingOf(scene, counts);
+  const rows = byKind
+    ? kindRows(scene, counts, stood)
+    : groupRows(scene, counts, stood, spares, packing);
   const back: Figure[] = [];
   const pictures: Figure[] = [];
   const front: Figure[] = [];
   const things: LaidThing[] = [];
-  const left: Box[] = [];
+  const left: LaidPlace[] = [];
   const laidRows: LaidRow[] = [];
-  const laidGroups = new Map<string, { box: Box; label: LaidGroup["label"]; slots: Box[] }>();
-  let top = s.top;
-  let bottom = top;
-  for (const row of rows) {
+  const laidGroups = new Map<string, Pick<LaidGroup, "box" | "label" | "slots" | "lines">>();
+  const { tops, between } = linesAt(
+    rows.map((row) => Math.ceil(row.places / s.perLine)),
+    g,
+    bands ? BAND_SIZES[on].apart : null,
+  );
+  const last = Math.max(...tops.flat());
+  let bottom = byKind ? last + s.row : last + g.thing + s.pad;
+  for (const y of between) {
+    const x = g.left + s.pad;
+    const to = g.left + s.column + g.area - s.pad;
+    back.push(path("band", `M${r2(x)} ${r2(y)} L${r2(to)} ${r2(y)}`));
+  }
+  for (const [n, row] of rows.entries()) {
+    const own = tops[n] as readonly number[];
+    const top = own[0] as number;
     const across = Math.min(row.places, s.perLine);
     const step = row.span === null ? g.pitch : Math.max(g.pitch, (row.span * g.area) / across);
     const slot = (i: number): Box => ({
       x: g.left + s.column + (i % s.perLine) * step,
-      y: top + Math.floor(i / s.perLine) * s.row,
+      y: own[Math.floor(i / s.perLine)] as number,
       width: step,
       height: g.thing,
     });
@@ -626,10 +740,9 @@ export function rowsLayout(
       const b = slot(i);
       return { x: b.x + (step - g.thing) / 2, y: b.y, width: g.thing, height: g.thing };
     };
-    const lines = Math.ceil(row.places / s.perLine);
     const column = columnOf(row, g, top);
     back.push(...column.figures);
-    // A pack of ten spans its five places, all in one line, as packs start the group's row.
+    // A pack of ten spans its places, all in one line, as packs start the group's row.
     const spanning = (i: number, n: number): Box => {
       const first = picture(i);
       const last = picture(i + n - 1);
@@ -637,7 +750,7 @@ export function rowsLayout(
     };
     const laid = row.things.map((st, i): LaidThing => {
       const thing = scene.things.get(st.thing) as Thing;
-      const box = spanning(row.at[i] ?? i, placesOf(st));
+      const box = spanning(row.at[i] ?? i, placesOf(st, packing));
       return { standing: st, thing, picture: box, strip: [], box, came: came.get(st.part) ?? null };
     });
     for (const t of laid) {
@@ -649,7 +762,9 @@ export function rowsLayout(
     }
     for (let i = row.used; i < row.used + row.left; i++) {
       const ring = picture(i);
-      left.push(ring);
+      // The thing that stood there last was the row's next, past those that stand.
+      const part = thingPart(row.group?.id ?? "", laid.length + i - row.used + 1);
+      left.push({ part, group: row.group?.id ?? "", box: ring });
       back.push(
         circle(
           "place-left",
@@ -660,33 +775,37 @@ export function rowsLayout(
       );
     }
     things.push(...laid);
+    // The row's box round so many of its lines, from one of them on.
+    const round = (from: number, count: number): Box => ({
+      x: g.left,
+      y: (own[from] as number) - s.pad,
+      width: s.column + g.area,
+      height: (count - 1) * s.row + g.thing + 2 * s.pad,
+    });
     if (row.group !== null) {
-      const box: Box = {
-        x: g.left,
-        y: top - s.pad,
-        width: s.column + g.area,
-        height: (lines - 1) * s.row + g.thing + 2 * s.pad,
-      };
+      const box = round(0, bands ? 1 : own.length);
+      const lines = bands ? own.slice(1).map((_, i) => round(i + 1, 1)) : [];
       const slots = Array.from({ length: row.places }, (_, i) => slot(i));
-      laidGroups.set(row.group.id, { box, label: column.label, slots });
+      laidGroups.set(row.group.id, { box, label: column.label, slots, lines });
       if (column.label !== null && row.label !== null) {
         front.push(
           words("group-label", column.label.x, column.label.y, column.label.size, row.label),
+          ...lines.map((line) =>
+            words(
+              "group-label again",
+              column.label?.x ?? 0,
+              line.y + line.height / 2,
+              column.label?.size ?? 0,
+              row.label ?? "",
+            ),
+          ),
         );
       }
     } else {
-      const box: Box = {
-        x: g.left,
-        y: top - s.pad,
-        width: s.column + g.area,
-        height: (lines - 1) * s.row + g.thing + 2 * s.pad,
-      };
-      laidRows.push({ id: row.thing as string, thing: row.thing as string, box });
+      const id = row.thing as string;
+      laidRows.push({ id, thing: id, box: round(0, own.length) });
       if (scene.groups.length > 1) back.push(...runFigures(scene, laid, g));
     }
-    const last = top + (lines - 1) * s.row;
-    bottom = byKind ? last + s.row : last + g.thing + s.pad;
-    top += lines * s.row;
   }
   if (byKind) {
     // A group's part in rows by kind is the box round its things, which may span several rows; a
@@ -703,6 +822,7 @@ export function rowsLayout(
         box: own.length === 0 ? column : around(own.map((t) => t.box)),
         label: null,
         slots: own.map((t) => t.box),
+        lines: [],
       });
     }
   }
@@ -754,6 +874,7 @@ export function rowsLayout(
       label: laid?.label ?? null,
       buttons: buttons.get(group.id) ?? [],
       slots: laid?.slots ?? [],
+      lines: laid?.lines ?? [],
     };
   });
   const options = optionsUnder(scene, width, y, SIZES[on], hidden);
@@ -803,13 +924,13 @@ export const panelLayout = (
  * over the disc; a pack of ten laid again under a veil of that violet; nothing where no thing of
  * the layout is chosen or a fence hides it.
  */
-export function pickedFigures(l: Layout, part: string | null): Figure[] {
+export function pickedFigures(l: Layout, part: string | null, bands = false): Figure[] {
   const t = l.things.find((one) => one.standing.part === part);
   if (t === undefined || t.standing.hidden) return [];
   const { x, y, width: w, height: h } = t.picture;
   if (t.standing.ten) {
     return [...packFigures(t.picture, t.thing.picture, packOf), rect("picked", x, y, w, h, 4)];
   }
-  const r = Math.min(w * 0.62, gridOf(l.width).pitch / 2);
+  const r = Math.min(w * 0.62, gridOf(l.width, bands).pitch / 2);
   return [circle("picked", x + w / 2, y + h / 2, r), pictureFigure(t)];
 }

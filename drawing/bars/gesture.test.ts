@@ -6,7 +6,7 @@
 import { describe, expect, test } from "vitest";
 import { countsOf } from "../../kinds/bars/counts.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
-import { movedParts, type Target, tapSaid, targets } from "./gesture.ts";
+import { movedParts, noWay, type Target, tapSaid, targets } from "./gesture.ts";
 import { type Layout, TARGET } from "./layout.ts";
 import { panelLayout } from "./rows.ts";
 import { partsOf } from "./shown.ts";
@@ -105,6 +105,31 @@ describe("the targets in rows", () => {
     const frogs = namedRows("compare-groups-frogs-hop-ponds");
     const frogTaps = targets(laid(frogs), frogs).filter((t) => !t.id.startsWith("option-"));
     expect(frogTaps.map((t) => t.id)).toEqual(Array.from({ length: 7 }, (_, i) => `a-${i + 1}`));
+  });
+
+  test("in bands take a tap on any line of a row, and refuse a row no way leads to", () => {
+    const box = namedRows("compare-groups-2-box");
+    const l = laid(box);
+    const rows = (picked: string) =>
+      targets(l, box, picked).filter((t) => t.move && "move" in t.move);
+    expect(rows("a-3").map((t) => t.id)).toEqual(["b", "c"]);
+    expect(rows("b-3").map((t) => t.id)).toEqual(["a", "c"]);
+    const [a, c] = rows("b-3");
+    // Plate A's row goes on in the second band.
+    expect(a?.more).toHaveLength(1);
+    expect(a?.more?.[0]?.y).toBeGreaterThan(c?.box.y ?? 0);
+    expect(c?.more).toEqual([]);
+    expect(noWay(c as Target, "not-in-scene")).toBe(true);
+    expect(noWay(c as Target, "too-many")).toBe(false);
+    expect(noWay({ id: "option-7", box: l.groups[0]?.box as Target["box"] }, "not-in-scene")).toBe(
+      false,
+    );
+    expect(tapSaid(c as Target, box, l, [], "not-in-scene", "en")).toBe(
+      "Things can't go that way here.",
+    );
+    expect(tapSaid(c as Target, box, l, [], "not-in-scene", "ru")).toBe(
+      "Туда отсюда перекладывать нельзя.",
+    );
   });
 
   test("are none of the things of a scene that moves none", () => {
@@ -284,6 +309,10 @@ describe("what the panel says after a tap", () => {
     expect(tapSaid(pair, key, parted, [], "crossing", "en")).toBe(
       "Lines may not cross: join them in order from the left.",
     );
+    expect(tapSaid(pair, key, parted, [], "place", "en")).toBe(
+      "Join two things in the same place.",
+    );
+    expect(tapSaid(pair, key, parted, [], "place", "ru")).toBe("Соедините вещи на одном месте.");
     const stray: Target = { ...pair, move: { pair: { things: ["cupcakes-9", "guests-1"] } } };
     expect(tapSaid(stray, key, parted, [], undefined, "en")).toBe("");
   });

@@ -223,7 +223,7 @@
     },
     {
       "name": "pair",
-      "description": "Join a thing of one row to a thing of the other with a line, as the learner does by a tap on one and a tap on the other: a thing already paired leaves its pair for the new one, and the same two again are parted. Refused for a thing the scene does not lay, for two things of one row, for a pair whose line would cross another's, and on a scene that does not play pair. The learner can undo it.",
+      "description": "Join a thing of one row to a thing of the other with a line, as the learner does by a tap on one and a tap on the other: a thing already paired leaves its pair for the new one, and the same two again are parted. Refused for a thing the scene does not lay, for two things of one row, for a pair whose line would cross another's, for two things of different places where the scene pairs by place, and on a scene that does not play pair. The learner can undo it.",
       "inputSchema": {
         "description": "The two things.",
         "type": "object",

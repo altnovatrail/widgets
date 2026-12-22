@@ -697,9 +697,9 @@ function mostOf(
  * a time from the group of more to the other, half the difference, where the scene lets them go
  * that way and the difference is even, one added to the group of fewer first where it is odd and
  * the scene lets a thing join; else one added at a time, the whole difference; each within maxItems
- * things in all, the add's most and what a group lays, a pack of ten moved whole. The witness gives the things each holds, in the order they
- * stand, and the moves that make them as many, in turn and of the kind's form, so that a showing
- * plays them.
+ * things in all, the add's most and what a group lays, a pack of ten moved whole. The witness gives
+ * the things each holds, in the order they stand, and the moves that make them as many, in turn and
+ * of the kind's form, so that a showing plays them.
  */
 function sameOf(scene: SceneRead, a: string, b: string): Answered {
   const path = "/goal/same";
@@ -954,22 +954,26 @@ function chainOf(scene: SceneRead, from: string, to: string): [string, string][]
 
 /**
  * The fewest things passed that make every group hold as many of the kind, or of every thing: those
- * past the share each group holds; refused of things in packs of ten. The witness gives each group
- * with its count, the share, and the moves that make them even: where the scene's ways pass them
- * all, along chains of its ways, giver by giver in the scene's order, with the counts they reach;
- * else each group past the share giving to each one short of it in turn.
+ * past the share each group holds; refused of things in packs of ten where the scene moves things.
+ * The witness gives each group with its count, the share, and the moves that make them even: where
+ * the scene's ways pass them all, along chains of its ways, giver by giver in the scene's order,
+ * with the counts they reach; else each group past the share giving to each one short of it in
+ * turn.
  */
 function evenOutAnswer(scene: SceneRead, of: string | null): Answered {
   const path = "/goal/even-out";
   if (scene.groups.length < 2) return refused(path, "two groups or more");
   const read = perGroup(scene, of, path);
   if ("error" in read) return { ok: false, error: read.error };
+  // Things passed a few at a time would open a pack: only a question of rows that move nothing.
   const packs = countsOf(scene, {}).some(([, kinds]) =>
     kinds.some(
       ([id, n]) => n > 0 && (of === null || of === id) && scene.things.get(id)?.packs === true,
     ),
   );
-  if (packs) return refused(path, "things not in packs of ten");
+  if (packs && scene.ways.length > 0) {
+    return refused(path, "things not in packs of ten, where the scene moves them");
+  }
   const { groups, counts } = read;
   const things = sum(counts);
   if (things % groups.length !== 0) return refused(path, "things that share out evenly");
@@ -1174,26 +1178,27 @@ function asks(scene: Scene): Ask<State> {
  * years the scene lets pass or maxYears either way, too-many; a year gone back past the youngest's
  * first, not-born; more heads grown than are plain, no-heads; more things moved than the group
  * holds, a pack of ten opened, or a round or a box past the things left, none-left; more taken back
- * than were added, none-added; two things of one row paired, same-row, and a pair whose line would
- * cross another's, crossing. As it reads, it refuses a goal whose selection takes no thing or a
- * thing with no parts; most-parts over fewer than two groups, over a thing with no parts, or with a
- * tie; reach of a thing with no parts, with no bar, of a whole that no count of the thing makes,
- * one or more, within maxItems things in all and the most the scene's add puts, on a scene that
- * shows heads, or into a group that would hold a kind too many; parts of a selection that takes a
- * head, and most-parts over a scene that shows heads; heads of a group that shows none, of a kind
- * not its heads', with no bar, or of a whole that heads of both kinds do not make; difference where
- * a selection takes no thing or a head, where the two share a thing, or where a does not outnumber
- * b; most and fewest over fewer than two groups, over a scene that shows heads, or with a tie; a
- * move the statement tells of more things than the group then holds, of a kind too many for the
- * group they join, or past what it lays; same of two groups that hold as many, or that no way the
- * scene gives makes as many — an odd difference to move, past maxItems things or the add's most to
- * add, past what a group lays or by a pack of ten opened, or neither; paired on a scene that plays
- * no pair or of two rows that hold as many; even-out over one group, of things that do not share
- * out evenly, of groups that already hold as many or of things in packs of ten; to-reach of a
- * target the group already holds; total that takes no thing; in-each of fewer things than holders;
- * groups of things that fill no box; a goal of ages at a time when someone of the scene is not
- * born, a gap where a is not older than b, and a number no whole years reach; a number answer past
- * maxItems; and, with a goal but paired, options none of which is the answer.
+ * than were added, none-added; two things of one row paired, same-row, a pair whose line would
+ * cross another's, crossing, and, by place, one of two places, place. As it reads, it refuses a
+ * goal whose selection takes no thing or a thing with no parts; most-parts over fewer than two
+ * groups, over a thing with no parts, or with a tie; reach of a thing with no parts, with no bar,
+ * of a whole that no count of the thing makes, one or more, within maxItems things in all and the
+ * most the scene's add puts, on a scene that shows heads, or into a group that would hold a kind
+ * too many; parts of a selection that takes a head, and most-parts over a scene that shows heads;
+ * heads of a group that shows none, of a kind not its heads', with no bar, or of a whole that heads
+ * of both kinds do not make; difference where a selection takes no thing or a head, where the two
+ * share a thing, or where a does not outnumber b; most and fewest over fewer than two groups, over
+ * a scene that shows heads, or with a tie; a move the statement tells of more things than the group
+ * then holds, of a kind too many for the group they join, or past what it lays; same of two groups
+ * that hold as many, or that no way the scene gives makes as many — an odd difference to move, past
+ * maxItems things or the add's most to add, past what a group lays or by a pack of ten opened, or
+ * neither; paired on a scene that plays no pair or of two rows that hold as many; even-out over one
+ * group, of things that do not share out evenly, of groups that already hold as many or, on a scene
+ * that moves things, of things in packs of ten; to-reach of a target the group already holds; total
+ * that takes no thing; in-each of fewer things than holders; groups of things that fill no box; a
+ * goal of ages at a time when someone of the scene is not born, a gap where a is not older than b,
+ * and a number no whole years reach; a number answer past maxItems; and, with a goal but paired,
+ * options none of which is the answer.
  */
 export function barsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -1247,8 +1252,8 @@ export function barsKind(limit: number, workLimit: number): Kind<Scene, State, M
 
     // One thing of each pair the scene lets join, in its order, and, where nothing moves, one
     // taken back where one was added; one head grown; one thing of each kind along each way, and a
-    // pack of a kind in packs of ten, as a tap on it and on the other row moves it; each pair a learner can join or part, as two taps make it; then each
-    // option, in its order.
+    // pack of a kind in packs of ten, as a tap on it and on the other row moves it; each pair a
+    // learner can join or part, as two taps make it; then each option, in its order.
     moves: (scene: Scene, state: State): readonly Move[] => [
       ...scene.adds.map((one): Move => ({ add: { to: one.to, thing: one.thing, count: 1 } })),
       ...(scene.ways.length > 0 ? [] : scene.adds)

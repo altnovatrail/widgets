@@ -38,9 +38,9 @@ export const SAMPLE: readonly string[] = [
   "bars-lesson-fork.json",
   "bars-lesson-key.json",
   "bars-pack-eggs.json",
-  "bars-packs-move.json",
   "bars-rows-kinds.json",
   "bars-to-reach-shells.json",
+  "compare-groups-2-fork.json",
   "compare-groups-fewest-toys.json",
   "compare-groups-lollipop-jars.json",
   "legs-and-ears-bikes-at-gate.json",
@@ -89,8 +89,8 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
 }
 
 /**
- * What a scene lays, each thing a few words: its rows, aligned or spread, by kind, their things a
- * tap chooses to move or to pair; its holders, the fence's way, the parts, the bar.
+ * What a scene lays, each thing a few words: its rows, aligned, spread or in bands, by kind, their
+ * things a tap chooses to move or to pair; its holders, the fence's way, the parts, the bar.
  */
 function laid(scene: Scene, found: Set<string>): void {
   if (scene.rows !== null) found.add(`rows ${scene.rows}`);
@@ -107,7 +107,7 @@ function laid(scene: Scene, found: Set<string>): void {
   }
   for (const thing of scene.things.values()) {
     found.add(thing.part === null ? "a thing with no parts" : `part ${thing.part}`);
-    if (thing.packs) found.add("packs of ten");
+    if (thing.packs) found.add(scene.rows === "bands" ? "packs of ten in bands" : "packs of ten");
     if (stripLines(thing.parts ?? 0) > 1) found.add("a strip in two lines");
   }
   if (scene.groups.some((group) => group.copies > 1)) found.add("copies");
@@ -125,10 +125,10 @@ function laid(scene: Scene, found: Set<string>): void {
  * What a vector draws and plays, each thing a few words: each holder, a label, a fence closed,
  * open or over heads, each part and a thing with none, packs of ten, copies, the bar plain or
  * filling, the buttons, the options and the goal by what it asks; and each tap it plays to a state
- * — a thing added, taken back or moved, a pack of ten moved, a head grown, a round dealt, a box packed or a year passed
- * or gone back, one or several at once, a pair joined or parted, a choice, one in place of another
- * and one let go — and a thing past the bar's end. A vector the kind does not take, or with no
- * start, draws nothing.
+ * — a thing added, taken back or moved, a pack of ten moved, a head grown, a round dealt, a box
+ * packed or a year passed or gone back, one or several at once, a pair joined or parted, a choice,
+ * one in place of another and one let go — and a thing past the bar's end. A vector the kind does
+ * not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();

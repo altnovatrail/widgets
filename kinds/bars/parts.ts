@@ -8,9 +8,10 @@
 // or year may bring a group — of a kind in packs of ten its packs, "basket-p1", then its ones —;
 // the boxes pack fills, "packed-1"; the buttons, "deal", "pack", "year" and "year-back" among them;
 // the options. They follow the scene alone, never the layout, so a part keeps its ID on an iPad and
-// on a phone. The cells past the bar's end, the places things have left and the lines of pairs come
-// with the state and are the panel's alone. A lesson's step may hide an option, by its ID, and
-// every option once each is named; nothing else of the kind hides.
+// on a phone. A place a thing has left keeps the thing's ID, "ann-14", so that a mark put on the
+// thing stands on its place. The cells past the bar's end and the lines of pairs come with the
+// state and are the panel's alone. A lesson's step may hide an option, by its ID, and every option
+// once each is named; nothing else of the kind hides.
 import { hiddenSection } from "../hidden.js";
 import { kindsOf, mostRounds, yearsRange } from "./counts.js";
 import type { Scene } from "./kind.js";
@@ -68,11 +69,11 @@ const packed = (scene: Scene, group: Group): boolean =>
 /**
  * The most things a group may hold in the scene: what it is given or its room, whichever is more;
  * a holder deal gives to, the most rounds it deals; an age, what it is given and the most years on;
- * where add or move may bring it more, what it is
- * given and what the groups a way leads from to it are given, with what add may put into any of
- * them within maxItems things in all, never more than the things the groups that send none to it
- * leave of maxItems, nor, where each pair of add into it names its most, than what it is given and
- * those mosts, nor than maxHeld but for a kind in packs of ten.
+ * where add or move may bring it more, what it is given and what the groups a way leads from to it
+ * are given, with what add may put into any of them within maxItems things in all, never more than
+ * the things the groups that send none to it leave of maxItems, nor, where each pair of add into it
+ * names its most, than what it is given and those mosts, nor than maxHeld but for a kind in packs
+ * of ten.
  */
 export function mostIn(scene: Scene, group: Group): number {
   if (scene.deal?.to.includes(group.id) === true) return Math.max(group.room, mostRounds(scene));

@@ -1,0 +1,151 @@
+{
+  "description": "Grade 2's task of On your own: Lila has 58 lemons and Jonas 23, in boxes of ten; Lila gives Jonas one full box, and how many more has she now? 15, as 48 and 33 stand then: a box given makes the gap 20 smaller.",
+  "scene": {
+    "bars": {
+      "things": {
+        "lemon": {
+          "picture": "lemon",
+          "packs": true
+        }
+      },
+      "groups": [
+        {
+          "id": "lila",
+          "label": "Lila",
+          "items": {
+            "lemon": 58
+          }
+        },
+        {
+          "id": "jonas",
+          "label": "Jonas",
+          "items": {
+            "lemon": 23
+          }
+        }
+      ],
+      "rows": "bands"
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "lila",
+          "to": "jonas"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "lila"
+        },
+        "b": {
+          "in": "jonas"
+        },
+        "after": [
+          {
+            "move": {
+              "from": "lila",
+              "to": "jonas",
+              "count": 10
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "lila": {
+          "lemon": 58
+        },
+        "jonas": {
+          "lemon": 23
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "lila",
+            "to": "jonas",
+            "count": 10,
+            "thing": "lemon"
+          }
+        },
+        "state": {
+          "counts": {
+            "lila": {
+              "lemon": 48
+            },
+            "jonas": {
+              "lemon": 33
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "lila",
+            "to": "jonas",
+            "count": 1,
+            "thing": "lemon"
+          }
+        },
+        "state": {
+          "counts": {
+            "lila": {
+              "lemon": 57
+            },
+            "jonas": {
+              "lemon": 24
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "jonas",
+            "to": "lila",
+            "count": 1,
+            "thing": "lemon"
+          }
+        },
+        "refused": "not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "a": [
+        "lila-p1",
+        "lila-p2",
+        "lila-p3",
+        "lila-p4",
+        "lila-1",
+        "lila-2",
+        "lila-3",
+        "lila-4",
+        "lila-5",
+        "lila-6",
+        "lila-7",
+        "lila-8"
+      ],
+      "b": ["jonas-p1", "jonas-p2", "jonas-p3", "jonas-1", "jonas-2", "jonas-3"]
+    }
+  }
+}

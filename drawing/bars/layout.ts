@@ -226,6 +226,15 @@ export interface LaidGroup {
   readonly buttons: readonly LaidButton[];
   /** Each slot it keeps for a thing, from its left and down, those its things stand in first. */
   readonly slots: readonly Box[];
+  /** In bands, its row's lines past the first, each a box a tap on the row lands in too. */
+  readonly lines: readonly Box[];
+}
+
+/** A place in a row that a thing has left, under the part of the thing that stood there last. */
+export interface LaidPlace {
+  readonly part: string;
+  readonly group: string;
+  readonly box: Box;
 }
 
 /** Slots a group keeps past its things for as many more, while the solver lays them faded. */
@@ -288,8 +297,8 @@ export interface Layout {
   readonly groups: readonly LaidGroup[];
   /** Every thing as it stands, group by group, each group's from its left. */
   readonly things: readonly LaidThing[];
-  /** The places in rows that things have left, laid as faint rings and no part; none in parts. */
-  readonly left: readonly Box[];
+  /** The places in rows that things have left, laid as faint rings; none in parts. */
+  readonly left: readonly LaidPlace[];
   /** The boxes pack has filled, in their order, in a row under the groups'; none elsewhere. */
   readonly boxes: readonly LaidBox[];
   /** The years passed, back below 0, and where they are written, between the buttons of year. */
@@ -734,7 +743,7 @@ export function layout(
           height: slotHeight,
         }),
       );
-      groups.push({ group: p.group, n: p.n, box, label, buttons, slots });
+      groups.push({ group: p.group, n: p.n, box, label, buttons, slots, lines: [] });
       const way = fenceWay(scene, p.group);
       const given = new Map(p.group.items);
       const seen = new Map<string, number>();

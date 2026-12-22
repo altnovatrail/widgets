@@ -402,6 +402,29 @@ describe("even-out and to-reach", () => {
     expect(meets({ counts: { a: { duck: 13 }, b: { duck: 11 }, c: { duck: 12 } } })).toBe(false);
   });
 
+  test("even-out asks of things in packs of ten where nothing moves, and refuses them where they do", () => {
+    const boxes = {
+      bars: {
+        things: { lemon: { picture: "lemon", packs: true } },
+        groups: [
+          { id: "a", items: { lemon: 45 } },
+          { id: "b", items: { lemon: 25 } },
+          { id: "c", items: { lemon: 29 } },
+        ],
+        rows: "bands",
+      },
+      goal: { "even-out": {} },
+    };
+    expect(proofJson(prove(bars, boxes, "0"))).toMatchObject({ key: 12, witness: { each: 33 } });
+    const operations = { move: [{ from: "a", to: "b" }] };
+    expect(errorsOf({ ...boxes, operations })).toEqual([
+      {
+        path: "/goal/even-out",
+        message: "things not in packs of ten, where the scene moves them",
+      },
+    ]);
+  });
+
   test("even-out refuses one group, things that share out unevenly, or groups already even", () => {
     const groups = (...counts: number[]) => ({
       bars: {
@@ -590,7 +613,7 @@ describe("what touch makes, the kind makes", () => {
     ]);
   });
 
-  test("even-out passes things along chains of ways, and refuses things in packs", () => {
+  test("even-out passes things along chains of ways", () => {
     const ponded = (counts: Record<string, number>, move: object[]) => ({
       bars: {
         ...ponds.bars,
@@ -641,18 +664,6 @@ describe("what touch makes, the kind makes", () => {
       c: { duck: 3 },
       d: { duck: 3 },
     });
-    expect(
-      errorsOf({
-        bars: {
-          ...lemons.bars,
-          groups: [
-            { id: "a", items: { lemon: 30 } },
-            { id: "b", items: { lemon: 10 } },
-          ],
-        },
-        goal: { "even-out": {} },
-      }),
-    ).toEqual([{ path: "/goal/even-out", message: "things not in packs of ten" }]);
   });
 
   test("adds of things in packs name their most, and their counts keep within 5000 states", () => {

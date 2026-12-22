@@ -3,12 +3,17 @@
 // of its two things in their rows, and no two pairs' lines cross: a pair whose line would cross
 // another's is refused, so that the pairings a learner can make are as many as the ways of
 // choosing as many things of each row, in order, which keeps every scene of the lesson within the
-// kind's limit of states. A state names each pair under the part of its lower thing, its upper's
-// part the value, the pairs in the order of the lower row, so that one pairing is one JSON
-// whatever order the taps came in.
+// kind's limit of states. Where the scene pairs by place, a thing pairs only with the one in its
+// place in the other row, so that the pairings are as many as the choices of the shorter row's
+// things, and rows of fourteen and six stay within that limit. A state names each pair under the
+// part of its lower thing, its upper's part the value, the pairs in the order of the lower row, so
+// that one pairing is one JSON whatever order the taps came in.
 import { isObject } from "../../cores/json.js";
 import type { Group, Scene } from "./scene.js";
 import { thingPart } from "./scene.js";
+
+/** What the pairs of a scene are read off. */
+type Rows = Pick<Scene, "pair" | "byPlace" | "groups">;
 
 /** A pair, by the places from 1 of its two things: the upper row's and the lower row's. */
 export interface Pair {
@@ -44,10 +49,11 @@ const ordered = (pairs: readonly Pair[]): Pair[] => [...pairs].sort((a, b) => a.
 
 /**
  * The pairs a state holds. From outside, an entry that is no pair of the two rows, or whose upper
- * thing an entry before it took, or whose line crosses one before it, counts as none, the entries
- * read in the order of the lower row. None where the scene plays no pair.
+ * thing an entry before it took, whose line crosses one before it, or, by place, of two places,
+ * counts as none, the entries read in the order of the lower row. None where the scene plays no
+ * pair.
  */
-export function pairsOf(scene: Pick<Scene, "pair" | "groups">, state: unknown): readonly Pair[] {
+export function pairsOf(scene: Rows, state: unknown): readonly Pair[] {
   const rows = pairRows(scene);
   const held: unknown = isObject(state) ? state.pairs : undefined;
   if (rows === null || !isObject(held)) return [];
@@ -55,7 +61,8 @@ export function pairsOf(scene: Pick<Scene, "pair" | "groups">, state: unknown): 
   for (const [part, value] of Object.entries(held)) {
     const lower = placeIn(rows.lower, part);
     const upper = placeIn(rows.upper, value);
-    if (lower !== null && upper !== null) read.push({ upper, lower });
+    if (lower === null || upper === null || (scene.byPlace && lower !== upper)) continue;
+    read.push({ upper, lower });
   }
   const kept: Pair[] = [];
   for (const pair of ordered(read)) {
@@ -82,11 +89,12 @@ export function pairsJson(
 
 /**
  * The pairs once two things are joined, in either order: the same two again part them; a thing
- * already paired leaves its pair for the new one. Refused for a thing the scene lacks, not-in-scene;
- * two of one row, same-row; and a new pair whose line would cross another's, crossing.
+ * already paired leaves its pair for the new one. Refused for a thing the scene lacks,
+ * not-in-scene; two of one row, same-row; two of two places where the scene pairs by place, place;
+ * and a new pair whose line would cross another's, crossing.
  */
 export function joined(
-  scene: Pick<Scene, "pair" | "groups">,
+  scene: Rows,
   pairs: readonly Pair[],
   things: readonly [unknown, unknown],
 ):
@@ -105,6 +113,7 @@ export function joined(
   if (pairs.some((one) => one.upper === upper && one.lower === lower)) {
     return { ok: true, pairs: pairs.filter((one) => one.upper !== upper || one.lower !== lower) };
   }
+  if (scene.byPlace && upper !== lower) return { ok: false, reason: "place" };
   const pair = { upper, lower };
   const rest = pairs.filter((one) => one.upper !== upper && one.lower !== lower);
   if (rest.some((one) => crosses(one, pair))) return { ok: false, reason: "crossing" };
@@ -147,10 +156,10 @@ export function inColumns(scene: Pick<Scene, "pair" | "groups">, pairs: readonly
 /**
  * Every pair move a learner can make from the pairs, the upper thing's part first: for each thing
  * of the lower row, each of the upper, but those whose line would cross another's once the two
- * leave their pairs.
+ * leave their pairs, or, by place, that of its place alone.
  */
 export function pairMoves(
-  scene: Pick<Scene, "pair" | "groups">,
+  scene: Rows,
   pairs: readonly Pair[],
 ): readonly (readonly [string, string])[] {
   const rows = pairRows(scene);
@@ -158,6 +167,7 @@ export function pairMoves(
   const moves: (readonly [string, string])[] = [];
   for (let lower = 1; lower <= sizeOf(rows.lower); lower++) {
     for (let upper = 1; upper <= sizeOf(rows.upper); upper++) {
+      if (scene.byPlace && upper !== lower) continue;
       const pair = { upper, lower };
       const rest = pairs.filter((one) => one.upper !== upper && one.lower !== lower);
       const same = pairs.some((one) => one.upper === upper && one.lower === lower);

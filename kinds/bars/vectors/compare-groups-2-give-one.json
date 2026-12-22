@@ -1,0 +1,226 @@
+{
+  "description": "Step 3 of the key of grade 2's lesson compare-groups by its own goal: once Ann gives Ben one shell, she has 6 more, 13 and 7. The state of that one move alone meets it, not the start, two moved, nor one from Ben.",
+  "scene": {
+    "bars": {
+      "things": {
+        "shell": {
+          "picture": "shell"
+        }
+      },
+      "groups": [
+        {
+          "id": "ann",
+          "label": "Ann",
+          "items": {
+            "shell": 14
+          }
+        },
+        {
+          "id": "ben",
+          "label": "Ben",
+          "items": {
+            "shell": 6
+          }
+        }
+      ],
+      "rows": "bands",
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        }
+      ]
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "ann",
+          "to": "ben"
+        },
+        {
+          "from": "ben",
+          "to": "ann"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "ann"
+        },
+        "b": {
+          "in": "ben"
+        },
+        "after": [
+          {
+            "move": {
+              "from": "ann",
+              "to": "ben",
+              "count": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "ann": {
+          "shell": 14
+        },
+        "ben": {
+          "shell": 6
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "ann",
+            "to": "ben",
+            "count": 1,
+            "thing": "shell"
+          }
+        },
+        "state": {
+          "counts": {
+            "ann": {
+              "shell": 13
+            },
+            "ben": {
+              "shell": 7
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "move": {
+            "from": "ann",
+            "to": "ben",
+            "count": 1,
+            "thing": "shell"
+          }
+        },
+        "state": {
+          "counts": {
+            "ann": {
+              "shell": 12
+            },
+            "ben": {
+              "shell": 8
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "ben",
+            "to": "ann",
+            "count": 1,
+            "thing": "shell"
+          }
+        },
+        "state": {
+          "counts": {
+            "ann": {
+              "shell": 13
+            },
+            "ben": {
+              "shell": 7
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "counts": {
+            "ann": {
+              "shell": 13
+            },
+            "ben": {
+              "shell": 7
+            }
+          },
+          "chosen": "4"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "ben",
+            "to": "ann",
+            "count": 1,
+            "thing": "shell"
+          }
+        },
+        "state": {
+          "counts": {
+            "ann": {
+              "shell": 15
+            },
+            "ben": {
+              "shell": 5
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "a": [
+        "ann-1",
+        "ann-2",
+        "ann-3",
+        "ann-4",
+        "ann-5",
+        "ann-6",
+        "ann-7",
+        "ann-8",
+        "ann-9",
+        "ann-10",
+        "ann-11",
+        "ann-12",
+        "ann-13"
+      ],
+      "b": ["ben-1", "ben-2", "ben-3", "ben-4", "ben-5", "ben-6", "ben-7"]
+    }
+  }
+}

@@ -154,7 +154,8 @@ function buttonLabel(scene: Scene, move: ButtonMove, lang: Language): string {
 
 /**
  * Every part the panel reports at a state, in the keys' order: the rows of kinds, the groups, their
- * things — the one a tap chose to move or to pair "chosen", one a line joins "paired" —, the boxes
+ * things — the one a tap chose to move or to pair "chosen", one a line joins "paired" —, each
+ * group's followed by the places things have left there, "empty place", the boxes
  * pack filled, the bar and its cells, those past its end, the gaps, the buttons and the options.
  */
 export function partsOf(
@@ -174,6 +175,19 @@ export function partsOf(
   };
   const bar = l.bar;
   const paired = new Set(l.pairs.flat());
+  const thing = (t: LaidThing): StagePart => ({
+    id: t.standing.part,
+    // A thing added in the mode of parts keeps the words of its parts, which its strip shows.
+    label: thingLabel(
+      t.thing,
+      t.standing,
+      lang,
+      ofParts ? null : t.came,
+      paired.has(t.standing.part),
+    ),
+    look: t.standing.part === picked ? said(lang).chosen : "",
+    box: t.box,
+  });
   return [
     ...l.rows.map((r) => ({
       id: r.id,
@@ -187,19 +201,14 @@ export function partsOf(
       look: "",
       box: g.box,
     })),
-    ...l.things.map((t) => ({
-      id: t.standing.part,
-      // A thing added in the mode of parts keeps the words of its parts, which its strip shows.
-      label: thingLabel(
-        t.thing,
-        t.standing,
-        lang,
-        ofParts ? null : t.came,
-        paired.has(t.standing.part),
-      ),
-      look: t.standing.part === picked ? said(lang).chosen : "",
-      box: t.box,
-    })),
+    ...(l.left.length === 0
+      ? l.things.map(thing)
+      : l.groups.flatMap(({ group }) => [
+          ...l.things.filter((t) => t.standing.group === group.id).map(thing),
+          ...l.left
+            .filter((place) => place.group === group.id)
+            .map(({ part: id, box }) => ({ id, label: said(lang).placeLeft, look: "", box })),
+        ])),
     ...l.boxes.map((b) => ({
       id: boxPart(b.n),
       label: boxLabel(b.n, picture(scene, scene.pack?.thing ?? ""), b.count, lang),

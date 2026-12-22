@@ -18,9 +18,10 @@ import { countsOf } from "../../kinds/bars/counts.js";
 import { chosenOf, type Move, type Scene, type State } from "../../kinds/bars/kind.js";
 import { pairsJson, pairsOf } from "../../kinds/bars/pairing.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
-import { hiddenOf, markBox, type StagePart } from "../panel.js";
+import type { Point } from "../frame.js";
+import { hiddenOf, inAimed, markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
-import { type Target, tapSaid, targets } from "./gesture.js";
+import { noWay, type Target, tapSaid, targets } from "./gesture.js";
 import { addPart, type Figure, inParts, type Layout, layout } from "./layout.js";
 import { panelMarks } from "./marks.js";
 import { type Fill, fillMs, fillOf, unfilledAt } from "./motion.js";
@@ -77,9 +78,14 @@ export class BarsDrawing extends ShowingPanelDrawing<
     return targets(l, view.scene, this.chosen ?? null);
   }
 
-  // A thing added or moved past what a group lays, or taken back past those added, a head past
-  // those left plain, a pair of one row or across another, a round or a box past the things left, a
-  // year past the rows' room or before someone is born.
+  // A row in bands takes a tap on any of its lines.
+  protected override holds(target: Target, p: Point): boolean {
+    return [target.box, ...(target.more ?? [])].some((box) => inAimed({ id: target.id, box }, p));
+  }
+
+  // A thing added or moved past what a group lays, or moved along no way, or taken back past those
+  // added, a head past those left plain, a pair of one row or across another, a round or a box past
+  // the things left, a year past the rows' room or before someone is born.
   protected override refuses(scene: Scene): boolean {
     return (
       scene.adds.length > 0 ||
@@ -156,6 +162,13 @@ export class BarsDrawing extends ShowingPanelDrawing<
       const taken = this.surface.play(target.move);
       refused = taken.ok ? undefined : taken.reason;
       if (taken.ok) this.refocus(this.followed(target));
+      else if (noWay(target, refused)) {
+        // The thing chosen is let go, so that the next tap may choose one of any row.
+        const picked = this.chosen;
+        this.chosen = undefined;
+        this.owed = true;
+        if (picked !== undefined) this.refocus(picked);
+      }
     }
     const view = this.view;
     const l = this.layout;
@@ -219,7 +232,7 @@ export class BarsDrawing extends ShowingPanelDrawing<
           ...l.figures,
           ...state,
           ...timeFigures(l, this.lang),
-          ...pickedFigures(l, this.chosen ?? null),
+          ...pickedFigures(l, this.chosen ?? null, view.scene.rows === "bands"),
           ...(shown?.figures ?? []),
         ]),
         ...this.marked(marks, boxes, (mark, box) => markBox(mark, box, l)),

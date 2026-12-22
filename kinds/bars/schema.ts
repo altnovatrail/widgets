@@ -55,7 +55,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.10";
+export const version = "1.11";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -298,7 +298,7 @@ export function barsSchema(): Schema {
           },
           rows: {
             description:
-              "The mode of rows: every row's things in the same columns from the left, aligned, or each group's spread evenly over its span, spread. Its things have no parts and no bar lies under it; the mode of parts where left out.",
+              "The mode of rows: every row's things in the same columns from the left, aligned; so too, but rows past ten things going on together in bands, each band the next ten of every row, bands; or each group's spread evenly over its span, spread. Its things have no parts and no bar lies under it; the mode of parts where left out.",
             enum: [...rowsNames],
           },
           by: {
@@ -455,8 +455,15 @@ export function barsSchema(): Schema {
           },
           pair: {
             description:
-              "A thing of one of the two rows may be joined to a thing of the other with a line, by a tap on one and a tap on the other, no two lines crossing; only in two rows of groups, and beside no other operation, as a thing's ID is its place in its row, which they change.",
+              "A thing of one of the two rows may be joined to a thing of the other with a line, by a tap on one and a tap on the other, no two lines crossing, or only to the one in its place; only in two rows of groups, and beside no other operation, as a thing's ID is its place in its row, which they change.",
             type: "object",
+            properties: {
+              by: {
+                description:
+                  "Which things pair: place, a thing only with the one in its place in the other row, the first with the first; any two whose line crosses no other where left out.",
+                const: "place",
+              },
+            },
             unevaluatedProperties: false,
           },
           deal: {
