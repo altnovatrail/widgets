@@ -1,11 +1,12 @@
 // The words of the panel of bars in the text language: the parts' labels for a screen reader
 // and the log of calls — a group by its label or its holder, a row of a kind, a thing with its
 // parts, one behind a fence, a head over it, a thing of a row added or moved there or paired, the
-// bar of the whole and each of its cells by the part it counts, a cell past its end, the gap between
-// two cells, the buttons that add a thing, grow a head, deal or pack —, a pack of ten and a box
-// pack filled, the panel's name and its keys, what it says after a tap that adds, grows, pairs,
-// deals or packs, why the rules refused one, and what the solver's showings say of a part. A group's
-// label and an option's are said as the scene gives them. A language it lacks falls back to English.
+// bar of the whole and each of its cells by the part it counts, a cell past its end, the gap
+// between two cells, the buttons that add a thing, grow a head, deal, pack or pass a year —, the
+// time the years reach, a pack of ten and a box pack filled, the panel's name and its keys, what it
+// says after a tap that adds, grows, pairs, deals, packs or passes a year, why the rules refused
+// one, and what the solver's showings say of a part. A group's label and an option's are said as
+// the scene gives them. A language it lacks falls back to English.
 
 import type { Holder, PartName } from "../../kinds/bars/scene.js";
 import type { Picture } from "../../kinds/line/things.js";
@@ -14,8 +15,8 @@ import type { Came } from "./layout.js";
 
 export { type Language, language } from "../line/text.js";
 
-/** A noun for one, and for two to four: a part counts four at most. */
-type Noun = readonly [one: string, few: string];
+/** A noun for one, for two to four and for more, as Russian counts; English has two forms. */
+type Noun = readonly [one: string, few: string, many: string];
 
 const words = {
   en: {
@@ -26,6 +27,14 @@ const words = {
     "too-many": "No more things fit there.",
     "none-left": "Too few things are left for that.",
     most: "This button puts no more than {n}.",
+    mostYears: {
+      on: "This button goes no further than {n} on.",
+      back: "This button goes no further than {n} back.",
+    },
+    "not-born": "Someone would not be born yet.",
+    years: ["year", "years", "years"] satisfies Noun,
+    time: { now: "now", on: "in {n}", back: "{n} ago" },
+    year: { on: "a year on for everyone", back: "a year back for everyone" },
     "no-heads": "Every head has grown already.",
     "none-added": "Only a thing added can be taken back.",
     "same-row": "Join a thing to one of the other row.",
@@ -62,9 +71,9 @@ const words = {
     came: { added: "added", moved: "moved" } satisfies Record<Came, string>,
     more: "{n} more",
     parts: {
-      leg: ["leg", "legs"],
-      wheel: ["wheel", "wheels"],
-      ear: ["ear", "ears"],
+      leg: ["leg", "legs", "legs"],
+      wheel: ["wheel", "wheels", "wheels"],
+      ear: ["ear", "ears", "ears"],
     } satisfies Record<PartName, Noun>,
     // What a cell of the bar counts: Tom knits a sock for every leg.
     cells: { leg: "sock", wheel: "wheel", ear: "ear" } satisfies Record<PartName, string>,
@@ -88,6 +97,14 @@ const words = {
     "too-many": "Больше сюда не поместится.",
     "none-left": "Осталось слишком мало вещей.",
     most: "Эта кнопка добавляет не больше {n}.",
+    mostYears: {
+      on: "Эта кнопка ведёт вперёд не дальше чем на {n}.",
+      back: "Эта кнопка ведёт назад не дальше чем на {n}.",
+    },
+    "not-born": "Тогда кто-то ещё не родился.",
+    years: ["год", "года", "лет"] satisfies Noun,
+    time: { now: "сейчас", on: "через {n}", back: "{n} назад" },
+    year: { on: "год вперёд для всех", back: "год назад для всех" },
     "no-heads": "Все головы уже выросли.",
     "none-added": "Убрать можно только добавленную вещь.",
     "same-row": "Соедините вещь с вещью другого ряда.",
@@ -124,9 +141,9 @@ const words = {
     came: { added: "из добавленных", moved: "из перенесённых" } satisfies Record<Came, string>,
     more: "ещё {n}",
     parts: {
-      leg: ["нога", "ноги"],
-      wheel: ["колесо", "колеса"],
-      ear: ["ухо", "уха"],
+      leg: ["нога", "ноги", "ног"],
+      wheel: ["колесо", "колеса", "колёс"],
+      ear: ["ухо", "уха", "ушей"],
     } satisfies Record<PartName, Noun>,
     cells: { leg: "носок", wheel: "колесо", ear: "ухо" } satisfies Record<PartName, string>,
     holders: {
@@ -147,9 +164,24 @@ const words = {
 export const said = (lang: Language) => words[lang];
 
 /** A count of parts with its noun: "4 legs", "1 ear", "2 колеса". */
-export function partsSaid(count: number, part: PartName, lang: Language): string {
-  const [one, few] = words[lang].parts[part];
-  return `${count} ${count === 1 ? one : few}`;
+export const partsSaid = (count: number, part: PartName, lang: Language): string =>
+  counted(count, words[lang].parts[part], lang);
+
+/** A count with its noun, in the form the language counts by: "1 год", "4 года", "11 лет". */
+function counted(count: number, noun: Noun, lang: Language): string {
+  const [one, few, many] = noun;
+  if (lang === "en") return `${count} ${count === 1 ? one : many}`;
+  const [ten, last] = [Math.floor((count % 100) / 10), count % 10];
+  if (ten === 1 || last === 0 || last > 4) return `${count} ${many}`;
+  return `${count} ${last === 1 ? one : few}`;
+}
+
+/** The time so many years from now: "now", "in 4 years", "2 years ago"; "через 4 года". */
+export function timeSaid(years: number, lang: Language): string {
+  const { time, years: noun } = words[lang];
+  if (years === 0) return time.now;
+  const form = years > 0 ? time.on : time.back;
+  return form.replace("{n}", counted(Math.abs(years), noun, lang));
 }
 
 /** A thing's name, as the line's set names its picture. */
@@ -240,6 +272,17 @@ export const packLabel = (size: number, picture: Picture, lang: Language): strin
 export const boxLabel = (n: number, picture: Picture, count: number, lang: Language): string =>
   `${words[lang].box} ${n}, ${pictureName(picture, lang)}, ${count}`;
 
+/** The button that passes a year, or goes one back: "a year on for everyone". */
+export const yearLabel = (count: number, lang: Language): string =>
+  count > 0 ? words[lang].year.on : words[lang].year.back;
+
+/** Why the rules refused a year past the most its button goes to, below 0 back: "… 10 years on." */
+export function mostYearsSaid(most: number, lang: Language): string {
+  const { mostYears, years } = words[lang];
+  const form = most > 0 ? mostYears.on : mostYears.back;
+  return form.replace("{n}", counted(Math.abs(most), years, lang));
+}
+
 /** What a tap that packs says: the boxes packed now, "Boxes packed: 3.". */
 export const packedSaid = (boxes: number, lang: Language): string =>
   `${words[lang].packed}: ${boxes}.`;
@@ -251,7 +294,7 @@ export const mostSaid = (most: number, lang: Language): string =>
 /**
  * Why the rules refused a tap, by their short code: past the things a group or the panel holds,
  * fewer things left than the move takes, every head grown, a thing the scene gave taken back, two
- * things of one row paired, a pair's line across another's.
+ * things of one row paired, a pair's line across another's, a year before someone is born.
  */
 export function refusal(reason: string, lang: Language): string {
   const codes = [
@@ -261,6 +304,7 @@ export function refusal(reason: string, lang: Language): string {
     "none-added",
     "same-row",
     "crossing",
+    "not-born",
   ] as const;
   for (const code of codes) {
     if (reason === code) return words[lang][code];

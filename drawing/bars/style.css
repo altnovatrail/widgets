@@ -116,6 +116,10 @@ body {
   stroke: var(--hair);
   stroke-width: 1px;
 }
+.time {
+  fill: var(--ink);
+  font-weight: 600;
+}
 .button-face {
   fill: var(--ink);
   font-weight: 700;

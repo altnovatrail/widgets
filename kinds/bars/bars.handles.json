@@ -91,7 +91,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year"]
             }
           },
           "thing": {
@@ -126,7 +126,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year"]
             }
           },
           "thing": {
@@ -161,14 +161,14 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year"]
             }
           },
           "count": {
             "description": "How many heads grow.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 10
+            "maximum": 12
           }
         },
         "required": ["in", "count"],
@@ -190,7 +190,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year"]
             }
           },
           "to": {
@@ -200,7 +200,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year"]
             }
           },
           "count": {
@@ -278,6 +278,29 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 100
+          }
+        },
+        "required": ["count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "year",
+      "description": "Pass years for everyone at once, on a scene whose rows are ages, a thing for each year, as the learner does by the button «+1» with a cake, or go back, by «−1»: each year puts one thing more at the end of every row, in the added tint, or takes one from each, its place left as a faint ring, and the time is written between the buttons, \"in 4 years\". Years as many as the count, below 0 back, one at a tap or several at once as a fork's option does. Refused before the first year of the youngest, past the most years the scene lets pass, 24 things a row lays — a pack of ten as one — or 100 in all, and on a scene that does not play year. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many years.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many years: on from the time shown, or back below 0; never 0.",
+            "type": "integer",
+            "minimum": -50,
+            "maximum": 50,
+            "not": {
+              "description": "No year.",
+              "const": 0
+            }
           }
         },
         "required": ["count"],

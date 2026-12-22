@@ -4,14 +4,15 @@
 // counted; the bar of the whole, "whole", its cells, "3", and the gaps between neighbouring cells,
 // "4-5"; each button the scene plays, "add-fence-duck" or "grow-fence"; and each option,
 // "option-5". In the mode of rows: each row, a group's by its ID, or in rows by kind a kind's by
-// its ID beside each group; the things by place, counting what the scene's ways of move, add or
-// deal may bring a group — of a kind in packs of ten its packs, "basket-p1", then its ones —; the
-// boxes pack fills, "packed-1"; the buttons, "deal" and "pack" among them; the options. They follow
-// the scene alone, never the layout, so a part keeps its ID on an iPad and on a phone. The cells past the bar's end, the places things have left and
-// the lines of pairs come with the state and are the panel's alone. A lesson's step may hide an
-// option, by its ID, and every option once each is named; nothing else of the kind hides.
+// its ID beside each group; the things by place, counting what the scene's ways of move, add, deal
+// or year may bring a group — of a kind in packs of ten its packs, "basket-p1", then its ones —;
+// the boxes pack fills, "packed-1"; the buttons, "deal", "pack", "year" and "year-back" among them;
+// the options. They follow the scene alone, never the layout, so a part keeps its ID on an iPad and
+// on a phone. The cells past the bar's end, the places things have left and the lines of pairs come
+// with the state and are the panel's alone. A lesson's step may hide an option, by its ID, and
+// every option once each is named; nothing else of the kind hides.
 import { hiddenSection } from "../hidden.js";
-import { kindsOf, mostRounds } from "./counts.js";
+import { kindsOf, mostRounds, yearsRange } from "./counts.js";
 import type { Scene } from "./kind.js";
 import { type Group, maxHeld, maxItems, packOf, packPart, thingPart } from "./scene.js";
 
@@ -41,6 +42,9 @@ export const WHOLE_PART = "whole";
 export const DEAL_PART = "deal";
 export const PACK_PART = "pack";
 export const boxPart = (n: number): string => `packed-${n}`;
+/** The parts of the buttons a year passes by, and goes back by. */
+export const YEAR_PART = "year";
+export const YEAR_BACK_PART = "year-back";
 
 /** The options a lesson's step hides, by their parts: each one named, every one where all are. */
 export const hiddenOptions = (
@@ -63,7 +67,8 @@ const packed = (scene: Scene, group: Group): boolean =>
 
 /**
  * The most things a group may hold in the scene: what it is given or its room, whichever is more;
- * a holder deal gives to, the most rounds it deals; where add or move may bring it more, what it is
+ * a holder deal gives to, the most rounds it deals; an age, what it is given and the most years on;
+ * where add or move may bring it more, what it is
  * given and what the groups a way leads from to it are given, with what add may put into any of
  * them within maxItems things in all, never more than the things the groups that send none to it
  * leave of maxItems, nor, where each pair of add into it names its most, than what it is given and
@@ -71,6 +76,7 @@ const packed = (scene: Scene, group: Group): boolean =>
  */
 export function mostIn(scene: Scene, group: Group): number {
   if (scene.deal?.to.includes(group.id) === true) return Math.max(group.room, mostRounds(scene));
+  if (scene.year !== null) return Math.max(group.room, givenIn(group) + yearsRange(scene).on);
   const given = scene.groups.reduce((n, g) => n + givenIn(g), 0);
   const from = new Set(scene.ways.filter((way) => way.to === group.id).map((way) => way.from));
   const feeding = scene.groups.filter((g) => g.id === group.id || from.has(g.id));
@@ -118,12 +124,15 @@ function thingsOf(scene: Scene, group: Group): Part[] {
 
 /**
  * The buttons the scene plays, group by group: each thing it lets join, and the heads' growing;
- * then deal's or pack's.
+ * then deal's, pack's or the two of year.
  */
 function buttonsOf(scene: Scene): Part[] {
   const shares: Part[] = [
     ...(scene.deal === null ? [] : [{ id: DEAL_PART, of: "button" } as const]),
     ...(scene.pack === null ? [] : [{ id: PACK_PART, of: "button" } as const]),
+    ...(scene.year === null
+      ? []
+      : [YEAR_BACK_PART, YEAR_PART].map((id): Part => ({ id, of: "button" }))),
   ];
   return scene.groups
     .flatMap((group): Part[] => [

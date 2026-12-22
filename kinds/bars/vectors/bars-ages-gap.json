@@ -1,0 +1,219 @@
+{
+  "description": "The gap between two ages, the key of the lesson of ages of grade 2: Mia is 11 and Tom 5, a row each, a candle a year. The goal age-gap asks by how many years Mia is older in 4 years: 6, as now. Four years passed one at a time meet it, and so does the option 6; the option 10 does not. Four years back Tom is one, and a fifth is refused; past ten years on, the scene's most, a year is refused too.",
+  "scene": {
+    "bars": {
+      "things": {
+        "candle": {
+          "picture": "candle"
+        }
+      },
+      "groups": [
+        {
+          "id": "mia",
+          "label": "Mia",
+          "items": {
+            "candle": 11
+          },
+          "room": 15
+        },
+        {
+          "id": "tom",
+          "label": "Tom",
+          "items": {
+            "candle": 5
+          },
+          "room": 9
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        }
+      ]
+    },
+    "operations": {
+      "year": {
+        "most": 10
+      }
+    },
+    "goal": {
+      "age-gap": {
+        "a": "mia",
+        "b": "tom",
+        "in": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "years": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 3,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 4,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "years": 4,
+          "chosen": "10"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "years": 4,
+          "chosen": "6"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "year": {
+            "count": -4
+          }
+        },
+        "state": {
+          "years": -4,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": -1
+          }
+        },
+        "refused": "not-born"
+      },
+      {
+        "move": {
+          "year": {
+            "count": 4
+          }
+        },
+        "state": {
+          "years": 0,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": -1
+          }
+        },
+        "state": {
+          "years": -1,
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "year": {
+            "count": 10
+          }
+        },
+        "state": {
+          "years": 10,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "refused": "too-many"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "people": ["mia", "tom"],
+      "ages": [11, 5],
+      "years": 4,
+      "reached": [15, 9]
+    }
+  }
+}

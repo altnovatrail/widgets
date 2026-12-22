@@ -1,0 +1,158 @@
+{
+  "description": "The years to a sum of ages, an old age in packs of ten: Gran is 61, six packs and one candle, and Ada 7. The goal years-until asks in how many years their ages make 84: 8, two more a year. Nine years on, her ones make a seventh pack.",
+  "scene": {
+    "bars": {
+      "things": {
+        "candle": {
+          "picture": "candle"
+        },
+        "tens": {
+          "picture": "candle",
+          "packs": true
+        }
+      },
+      "groups": [
+        {
+          "id": "gran",
+          "label": "Gran",
+          "items": {
+            "tens": 61
+          }
+        },
+        {
+          "id": "ada",
+          "label": "Ada",
+          "items": {
+            "candle": 7
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        },
+        {
+          "id": "23",
+          "label": "23"
+        }
+      ]
+    },
+    "operations": {
+      "year": {}
+    },
+    "goal": {
+      "years-until": {
+        "sum": ["gran", "ada"],
+        "is": 84
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "years": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 7
+          }
+        },
+        "state": {
+          "years": 8,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 9,
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "year": {
+            "count": -6
+          }
+        },
+        "state": {
+          "years": -6,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": -1
+          }
+        },
+        "refused": "not-born"
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "years": 0,
+          "chosen": "16"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "years": 0,
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "people": ["gran", "ada"],
+      "ages": [61, 7],
+      "years": 8,
+      "reached": [69, 15]
+    }
+  }
+}

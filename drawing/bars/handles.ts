@@ -1,9 +1,10 @@
 // The handles of bars beside the shell's: the taps of the panel — things of a kind put into a
 // group or taken back, plain heads of a fence grown, things moved from a row to another, two things
-// of two rows paired, rounds dealt out, boxes packed, an option chosen — as the learner makes them, any count as a fork's option
-// makes it, all of the class solve; the solver's showings, the count in steps, the answer and the
-// pairs of two rows, read off the scene with no search, of the class solve too; and a row's things
-// numbered, of the class show, from the module of show handles. The shell's highlight shows a part.
+// of two rows paired, rounds dealt out, boxes packed, years passed, an option chosen — as the
+// learner makes them, any count as a fork's option makes it, all of the class solve; the solver's
+// showings, the count in steps, the answer and the pairs of two rows, read off the scene with no
+// search, of the class solve too; and a row's things numbered, of the class show, from the module
+// of show handles. The shell's highlight shows a part.
 import type { Move, Scene, State } from "../../kinds/bars/kind.js";
 import { optionPart } from "../../kinds/bars/parts.js";
 import { moveHandle, sceneHandle } from "../handles.js";
@@ -69,6 +70,7 @@ export const barsHandles: readonly BarsHandle[] = [
   ),
   moveHandle(spec("deal"), (args): Move => ({ deal: { count: args.count as number } })),
   moveHandle(spec("pack"), (args): Move => ({ pack: { count: args.count as number } })),
+  moveHandle(spec("year"), (args): Move => ({ year: { count: args.count as number } })),
   choose,
   sceneHandle(spec("show_steps"), (scene: Scene) => stepsShown(scene)),
   sceneHandle(spec("show_answer"), (scene: Scene, _args, state: State) =>

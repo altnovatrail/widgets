@@ -1,10 +1,10 @@
 // What the engines' tests of bars share: the scene vectors with a start, a move made by touch on
-// the parts the widget reports — things added, heads grown, rounds dealt or boxes packed a tap
-// each, a thing moved between rows by a tap on it and one on the row it goes to, ten of a kind in
-// packs by a tap on a pack, two things paired by a tap on each, a thing taken back by a tap on the
-// last added —,
-// and the plays of the vectors, split into shares, as every kind's are in `drawing/play.engines.ts`:
-// each vector played at once with reduced motion, and the sample again with its motion.
+// the parts the widget reports — things added, heads grown, rounds dealt, boxes packed or years
+// passed a tap each, a thing moved between rows by a tap on it and one on the row it goes to, ten
+// of a kind in packs by a tap on a pack, two things paired by a tap on each, a thing taken back by
+// a tap on the last added —, and the plays of the vectors, split into shares, as every kind's are
+// in `drawing/play.engines.ts`: each vector played at once with reduced motion, and the sample
+// again with its motion.
 
 import { countsOf, standing } from "../../kinds/bars/counts.ts";
 import { bars } from "../../kinds/bars/index.ts";
@@ -35,8 +35,8 @@ export const named = namedIn(vectors);
 
 /**
  * How many states a move is made by: one for each thing added, taken back, head grown, round dealt,
- * box packed or thing moved — a thing moved by two taps, the first no move, ten of a kind in packs
- * by a pack —, a choice or a pair one.
+ * box packed, year passed or gone back, or thing moved — a thing moved by two taps, the first no
+ * move, ten of a kind in packs by a pack —, a choice or a pair one.
  */
 export const taps = (move: Move, scene?: unknown): number => {
   if ("add" in move) return move.add.count;
@@ -44,6 +44,7 @@ export const taps = (move: Move, scene?: unknown): number => {
   if ("grow" in move) return move.grow.count;
   if ("deal" in move) return move.deal.count;
   if ("pack" in move) return move.pack.count;
+  if ("year" in move) return Math.abs(move.year.count);
   if ("move" in move) return movedBy(move.move.count, move.move.thing, scene);
   return 1;
 };

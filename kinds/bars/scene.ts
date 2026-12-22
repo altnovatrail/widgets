@@ -4,21 +4,25 @@
 // showing only the heads of two kinds of things behind it, and the bar of the whole, a cell for
 // each part the statement tells; in the mode of rows each group, or each kind, is a row of things
 // with no parts, the rows aligned or spread, so that things pair one to one, a thing of a kind in
-// packs of ten lying as its packs and its ones, and a group standing for copies like it. The options
-// are pills a tap chooses among; add lets things join a group, grow lets heads grow, move lets
-// things go from a row to another, pair lets a thing of one of two rows be joined to one of the
-// other, deal gives the things out into empty holders a thing each round, and pack puts a box's
-// worth of a kind into a new box; and at most one goal — parts, the parts of the things a selection
-// takes, most-parts, the group whose things have the most parts, reach, how many of a thing a group
-// takes to make the whole, heads, how many heads are of a kind once the parts make the whole,
-// difference, by how many one selection outnumbers another, most and fewest, the group that holds
-// the most or the fewest things, each of the last three after the moves the statement tells, and
-// same, the fewest moves that make two groups hold as many, paired, the things of the longer of two
-// rows left over once they pair column by column, even-out, the fewest things passed that make
-// every group hold as many, to-reach, how many more a group takes to hold a number, total, how many
-// things the groups hold with their copies, in-each, how many each holder gets once the things are
-// dealt out, and groups, how many boxes of a size the things fill. The reading finds no answer: what
-// a goal asks is the kind's.
+// packs of ten lying as its packs and its ones, and a group standing for copies like it. The
+// options are pills a tap chooses among; add lets things join a group, grow lets heads grow, move
+// lets things go from a row to another, pair lets a thing of one of two rows be joined to one of
+// the other, deal gives the things out into empty holders a thing each round, pack puts a box's
+// worth of a kind into a new box, and year puts one thing more into every row at once, as every
+// person's age grows by one a year, or takes one from each; and at most one goal — parts, the parts
+// of the things a selection takes, most-parts, the group whose things have the most parts, reach,
+// how many of a thing a group takes to make the whole, heads, how many heads are of a kind once the
+// parts make the whole, difference, by how many one selection outnumbers another, most and fewest,
+// the group that holds the most or the fewest things, each of the last three after the moves the
+// statement tells, and same, the fewest moves that make two groups hold as many, paired, the things
+// of the longer of two rows left over once they pair column by column, even-out, the fewest things
+// passed that make every group hold as many, to-reach, how many more a group takes to hold a
+// number, total, how many things the groups hold with their copies, in-each, how many each holder
+// gets once the things are dealt out, groups, how many boxes of a size the things fill, and of rows
+// that are ages, a thing for each year a person has lived: age, how old a person is, age-gap, by
+// how many years one is older than another, sum-of-ages, what some ages make together, each now, in
+// some years or some years ago, and years-until and years-ago, in how many years, or how many ago,
+// an age or a sum of ages is a number. The reading finds no answer: what a goal asks is the kind's.
 import { compare, type Fraction, fraction, readFraction } from "../../cores/arith.js";
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
@@ -28,8 +32,8 @@ import { idPattern, maxIdLength, type Picture, pictures } from "../line/things.j
 export const partNames = ["leg", "wheel", "ear"] as const;
 export type PartName = (typeof partNames)[number];
 
-/** The most parts one thing has. */
-export const maxParts = 4;
+/** The most parts one thing has: an insect's six legs. */
+export const maxParts = 6;
 
 /**
  * What a group stands in: a yard, a pen, or a fence that hides what is behind it, of the topic of
@@ -97,7 +101,10 @@ export const maxLabel = 24;
  * "yard-1", reads one way; and none of the words the other parts begin with.
  */
 export const groupPattern = /^[a-z][a-z0-9]*$/;
-export const reservedGroups = ["whole", "option", "add", "grow", "deal", "pack", "packed"] as const;
+export const reservedGroups = [
+  ...["whole", "option", "add", "grow", "deal", "pack", "packed"],
+  "year",
+] as const;
 
 /** An option's ID: kebab-case, from a letter or a digit, as a number in figures, "12", is. */
 export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -107,6 +114,7 @@ export const goalNames = [
   ...["parts", "most-parts", "reach", "heads"],
   ...["difference", "most", "fewest", "same", "paired"],
   ...["even-out", "to-reach", "total", "in-each", "groups"],
+  ...["age", "age-gap", "sum-of-ages", "years-until", "years-ago"],
 ] as const;
 
 /** How the goal groups counts its boxes: the full ones alone, or one more for the rest. */
@@ -128,8 +136,8 @@ export type By = (typeof byNames)[number];
 export const minSpan = fraction(3, 10);
 export const maxSpan = fraction(1);
 
-/** The most heads a fence shows, so that the counts of those grown, 0 to 10, are 11 states. */
-export const maxHeads = 10;
+/** The most heads a fence shows, so that the counts of those grown, 0 to 12, are 13 states. */
+export const maxHeads = 12;
 
 /** The most parts the bar of the whole has: ten lines of ten on a phone. */
 export const maxWhole = 100;
@@ -139,6 +147,12 @@ export const maxWhole = 100;
  * within the kind's limit of states, the options' choices beside them.
  */
 export const maxAdds = 2;
+
+/** The most years a scene goes on or back from now, by the operation year or in a goal's question. */
+export const maxYears = 50;
+
+/** The most ages a goal adds up. */
+export const maxAges = 4;
 
 /** The most moves a statement tells before its question. */
 export const maxAfter = 4;
@@ -206,6 +220,15 @@ export interface Pack {
   readonly size: number;
   /** The groups that hold the kind, in the scene's order. */
   readonly from: readonly string[];
+}
+
+/**
+ * Years that pass by the move year: each puts one thing more into every row, a person's age, and
+ * each gone back takes one, never past the first year of the youngest.
+ */
+export interface Year {
+  /** The most years on from now, null where only what the rows hold and maxYears bound them. */
+  readonly most: number | null;
 }
 
 /**
@@ -285,6 +308,31 @@ export type Goal =
       readonly size: number;
       readonly round: Round;
       readonly of: string | null;
+    }
+  | {
+      /** How old a person is, a row by its group, so many years on from now, or back below 0. */
+      readonly asks: "age";
+      readonly who: string;
+      readonly years: number;
+    }
+  | {
+      /** By how many years a is older than b at that time. */
+      readonly asks: "age-gap";
+      readonly a: string;
+      readonly b: string;
+      readonly years: number;
+    }
+  | {
+      /** What the ages of some people make together at that time. */
+      readonly asks: "sum-of-ages";
+      readonly people: readonly string[];
+      readonly years: number;
+    }
+  | {
+      /** In how many years, or how many ago, the ages of the people make the number, one's or a sum. */
+      readonly asks: "years-until" | "years-ago";
+      readonly people: readonly string[];
+      readonly is: number;
     };
 
 export interface Scene {
@@ -310,6 +358,8 @@ export interface Scene {
   readonly deal: Deal | null;
   /** The boxes the scene lets pack fill, or null where it plays no pack. */
   readonly pack: Pack | null;
+  /** The years the scene lets pass, or null where it plays no year. */
+  readonly year: Year | null;
   /** The options a tap chooses among, in the scene's order; null where the scene lays none. */
   readonly options: readonly Option[] | null;
   readonly goal: Goal | null;
@@ -840,12 +890,23 @@ function readPack(
   return { thing: thing as string, size, from: from.map((g) => g.id) };
 }
 
+/** The years a scene lets pass: the most on from now, where it gives one. */
+function readYear(value: unknown, errors: SceneError[]): Year | undefined {
+  const path = "/operations/year";
+  const members = object(value, path, errors, [], ["most"]);
+  if (members === undefined) return undefined;
+  if (members.most === undefined) return { most: null };
+  const most = integer(members.most, pointer(path, "most"), errors, 1, maxYears);
+  return most === undefined ? undefined : { most };
+}
+
 /**
  * The operations the scene plays: add, or grow of a scene that shows heads, not both, and move,
- * so that every count they reach is within the kind's limit of states; or pair, deal or pack alone,
- * as a thing's ID is its place in its row, which the others change, and the rounds dealt and the
- * boxes packed are what their state holds; a tap on an option needs none. An add's most stands only
- * where nothing moves, as a thing moved in is told from one added by no count.
+ * so that every count they reach is within the kind's limit of states; or pair, deal, pack or year
+ * alone, as a thing's ID is its place in its row, which the others change, and the rounds dealt,
+ * the boxes packed and the years passed are what their state holds; a tap on an option needs none.
+ * An add's most stands only where nothing moves, as a thing moved in is told from one added by no
+ * count.
  */
 function readOperations(
   value: unknown,
@@ -860,13 +921,14 @@ function readOperations(
       readonly pair: boolean;
       readonly deal: Deal | null;
       readonly pack: Pack | null;
+      readonly year: Year | null;
     }
   | undefined {
   if (value === undefined) {
-    return { adds: [], grow: false, ways: [], pair: false, deal: null, pack: null };
+    return { adds: [], grow: false, ways: [], pair: false, deal: null, pack: null, year: null };
   }
   const path = "/operations";
-  const names = ["add", "grow", "move", "pair", "deal", "pack"];
+  const names = ["add", "grow", "move", "pair", "deal", "pack", "year"];
   const members = object(value, path, errors, [], names);
   if (members === undefined) return undefined;
   const before = errors.length;
@@ -893,7 +955,8 @@ function readOperations(
   }
   const deal = members.deal === undefined ? null : readDeal(members.deal, errors, groups);
   const pack = members.pack === undefined ? null : readPack(members.pack, errors, things, groups);
-  for (const name of ["deal", "pack"] as const) {
+  const year = members.year === undefined ? null : readYear(members.year, errors);
+  for (const name of ["deal", "pack", "year"] as const) {
     if (
       members[name] !== undefined &&
       names.some((one) => one !== name && members[one] !== undefined)
@@ -905,9 +968,10 @@ function readOperations(
     adds === undefined ||
     ways === undefined ||
     deal === undefined ||
-    pack === undefined
+    pack === undefined ||
+    year === undefined
     ? undefined
-    : { adds, grow, ways, pair, deal, pack };
+    : { adds, grow, ways, pair, deal, pack, year };
 }
 
 /** The bar of the whole and whether it fills: no filling with no bar. */
@@ -1002,6 +1066,12 @@ function readGoal(
   if (name === "even-out" || name === "in-each" || name === "groups" || name === "to-reach") {
     return readShare(name, members[name], at, errors, things, groups);
   }
+  if (name === "years-until" || name === "years-ago") {
+    return readYears(name, members[name], at, errors, groups);
+  }
+  if (name === "age" || name === "age-gap" || name === "sum-of-ages") {
+    return readAges(name, members[name], at, errors, groups);
+  }
   if (name === "same" || name === "paired")
     return readSame(name, members[name], at, errors, groups);
   if (name === "difference") {
@@ -1095,6 +1165,111 @@ function readShare(
   const after = readAfter(members.after, pointer(at, "after"), errors, things, groups);
   if (errors.length > before || target === undefined || after === undefined) return undefined;
   return { asks: name, in: inGroup as string, target, of, after };
+}
+
+/** A person a goal of ages names, a row by its group: a group of the scene. */
+function readPerson(
+  value: unknown,
+  at: string,
+  errors: SceneError[],
+  groups: readonly Group[] | undefined,
+): string {
+  if (typeof value !== "string" || (groups !== undefined && !groups.some((g) => g.id === value))) {
+    errors.push({ path: at, message: "a group of the scene" });
+    return "";
+  }
+  return value;
+}
+
+/** The people whose ages a goal adds up: 2 to maxAges groups of the scene, none twice. */
+function readPeople(
+  value: unknown,
+  at: string,
+  errors: SceneError[],
+  groups: readonly Group[] | undefined,
+): string[] {
+  const items = array(value, at, errors, 2, maxAges) ?? [];
+  const people: string[] = [];
+  for (const [i, item] of items.entries()) {
+    const person = readPerson(item, pointer(at, i), errors, groups);
+    if (person !== "" && people.includes(person)) {
+      errors.push({ path: pointer(at, i), message: "a person of their own" });
+    }
+    people.push(person);
+  }
+  return people;
+}
+
+/**
+ * The time a goal of ages asks about: so many years on from now, in, or back, ago, 1 to maxYears,
+ * never both; now, 0, where it gives neither.
+ */
+function readTime(
+  members: Readonly<Record<string, unknown>>,
+  at: string,
+  errors: SceneError[],
+): number {
+  if (members.in !== undefined && members.ago !== undefined) {
+    errors.push({ path: at, message: "in or ago, not both" });
+    return 0;
+  }
+  if (members.in !== undefined) {
+    return integer(members.in, pointer(at, "in"), errors, 1, maxYears) ?? 0;
+  }
+  if (members.ago === undefined) return 0;
+  return -(integer(members.ago, pointer(at, "ago"), errors, 1, maxYears) ?? 0);
+}
+
+/** The goals age, age-gap and sum-of-ages, each now, in some years or some years ago. */
+function readAges(
+  name: "age" | "age-gap" | "sum-of-ages",
+  value: unknown,
+  at: string,
+  errors: SceneError[],
+  groups: readonly Group[] | undefined,
+): Goal | undefined {
+  const required = { age: ["who"], "age-gap": ["a", "b"], "sum-of-ages": ["of"] }[name];
+  const members = object(value, at, errors, required, ["in", "ago"]);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  const years = readTime(members, at, errors);
+  const person = (member: string) =>
+    readPerson(members[member], pointer(at, member), errors, groups);
+  let goal: Goal;
+  if (name === "age") goal = { asks: name, who: person("who"), years };
+  else if (name === "sum-of-ages") {
+    goal = { asks: name, people: readPeople(members.of, pointer(at, "of"), errors, groups), years };
+  } else {
+    goal = { asks: name, a: person("a"), b: person("b"), years };
+    if (errors.length === before && goal.a === goal.b) {
+      errors.push({ path: at, message: "two groups apart" });
+    }
+  }
+  return errors.length > before ? undefined : goal;
+}
+
+/**
+ * The goals years-until and years-ago: an age a person, who, reaches or had, or a number, is, the
+ * ages of some people, sum, make together, 1 to maxItems; one pair or the other.
+ */
+function readYears(
+  name: "years-until" | "years-ago",
+  value: unknown,
+  at: string,
+  errors: SceneError[],
+  groups: readonly Group[] | undefined,
+): Goal | undefined {
+  const adds = isObject(value) && Object.hasOwn(value, "sum");
+  const members = object(value, at, errors, adds ? ["sum", "is"] : ["who", "age"]);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  const people = adds
+    ? readPeople(members.sum, pointer(at, "sum"), errors, groups)
+    : [readPerson(members.who, pointer(at, "who"), errors, groups)];
+  const told = adds ? "is" : "age";
+  const is = integer(members[told], pointer(at, told), errors, 1, maxItems);
+  if (errors.length > before || is === undefined) return undefined;
+  return { asks: name, people, is };
 }
 
 /** The goal same or paired: two groups of the scene apart. */
@@ -1372,6 +1547,44 @@ function wayCounts(scene: Pick<Scene, "things" | "groups" | "ways">): number {
   return product;
 }
 
+/** Whether a goal reads its rows as ages. */
+const ofAges = (goal: Goal | null): boolean =>
+  goal !== null &&
+  (goal.asks === "age" ||
+    goal.asks === "age-gap" ||
+    goal.asks === "sum-of-ages" ||
+    goal.asks === "years-until" ||
+    goal.asks === "years-ago");
+
+/**
+ * The rows of a scene that plays year, or whose goal reads ages: rows of groups, each the age of a
+ * person, one thing or more of one kind, no fence hiding them.
+ */
+function checkAges(
+  scene: Omit<Scene, "goal">,
+  goal: Goal | null,
+  ofGroups: boolean,
+  errors: SceneError[],
+): void {
+  const asked = ofAges(goal);
+  if (scene.year === null && !asked) return;
+  if (!ofGroups) {
+    errors.push({
+      path: scene.year !== null ? "/operations/year" : `/goal/${goal?.asks}`,
+      message: "rows of groups, each an age",
+    });
+    return;
+  }
+  for (const [i, group] of scene.groups.entries()) {
+    if (group.items.length !== 1 || hides(group)) {
+      errors.push({
+        path: pointer("/bars/groups", i),
+        message: "an age: things of one kind, one or more, no fence hiding them",
+      });
+    }
+  }
+}
+
 /**
  * What the mode of rows alone lays, and the shapes of the operations that ride on it: things in
  * packs of ten only in rows and never beside pair; copies only in rows of groups that play nothing,
@@ -1426,7 +1639,8 @@ function checkRowsOnly(scene: Omit<Scene, "goal">, goal: Goal | null, errors: Sc
       scene.ways.length > 0 ||
       scene.pair ||
       scene.deal !== null ||
-      scene.pack !== null;
+      scene.pack !== null ||
+      scene.year !== null;
     if (plays) errors.push({ path: "/operations", message: "copies beside no operation" });
     if (goal !== null && goal.asks !== "total") {
       errors.push({ path: "/goal", message: "total, where a group stands for copies" });
@@ -1437,6 +1651,7 @@ function checkRowsOnly(scene: Omit<Scene, "goal">, goal: Goal | null, errors: Sc
       errors.push({ path: `/operations/${name}`, message: `rows of groups to ${name}` });
     }
   }
+  checkAges(scene, goal, ofGroups, errors);
   const choices = (scene.options?.length ?? 0) + 1;
   if (scene.ways.length > 0 && !wayAndBack(scene.ways)) {
     const states = wayCounts(scene) * choices;
@@ -1480,15 +1695,19 @@ function checkRowsOnly(scene: Omit<Scene, "goal">, goal: Goal | null, errors: Sc
  * that reads a thing or a group the scene lacks; and, in the mode of rows, a bar, a thing with
  * parts, rows of kinds spread, more than maxGroups or of a kind that is a group's ID, a span of a
  * row not spread, or one past its bounds; packs of ten out of rows of groups, beside pair or beside
- * another kind in a group, or added with no most or past maxStates counts; copies out of rows of groups, beside an operation or under a goal but
- * total; move with no rows or rows of kinds, of a group to itself, a way given twice, ways past one
- * and its way back but for things of one kind and no add, or whose counts, times the options'
- * choices, pass maxStates or, times the moves from each, maxWayWork, past a group's kinds, or beside add of more than one kind or into a
- * group it does not go between; pair beside add, grow or move, or where the scene lays no two rows
- * of groups; deal or pack beside another operation or out of rows of groups, deal into a group the
+ * another kind in a group, or added with no most or past maxStates counts; copies out of rows of
+ * groups, beside an operation or under a goal but total; move with no rows or rows of kinds, of a
+ * group to itself, a way given twice, ways past one and its way back but for things of one kind and
+ * no add, or whose counts, times the options' choices, pass maxStates or, times the moves from
+ * each, maxWayWork, past a group's kinds, or beside add of more than one kind or into a group it
+ * does not go between; pair beside add, grow or move, or where the scene lays no two rows of
+ * groups; deal or pack beside another operation or out of rows of groups, deal into a group the
  * scene lacks, one named twice or one given things, of more than one kind or behind a fence, pack
- * of a kind in packs of ten or that no group holds in sight; a move a statement tells of a group
- * to itself or of a group that shows heads; same or paired of a group to itself.
+ * of a kind in packs of ten or that no group holds in sight; year beside another operation; year or
+ * a goal of ages out of rows of groups, or over a group that is no age — nothing in it, two kinds
+ * or a fence over it —; a goal of ages that names one person twice, or in and ago both; a move a
+ * statement tells of a group to itself or of a group that shows heads; same or paired of a group to
+ * itself.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];

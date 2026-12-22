@@ -8,16 +8,18 @@
 // chooses it the same way, and a tap on a thing of the other row joins the two, or parts them where
 // they are a pair, `pair`. Where nothing moves, a tap on a thing added — of a row, in the added
 // tint, or past what the scene gives its group in the mode of parts — takes the last added of its
-// kind back, `take`. A group's holder, a head, a cell, a gap and the bar take no tap: they are the
-// pen's, and so are the things none leaves, pairs or takes back. The arrows move a cursor along the
-// targets — the things or the rows top down, the buttons, then the options —, and Enter or Space
-// taps there. What the panel says after a tap is what the groups it changed now hold and how far
-// the bar is filled, the two things it joined or parted, or the thing or the option as it stands,
-// or, where the rules refuse the move, why.
+// kind back, `take`. Where the rows are ages, «+1» passes a year and «−1» goes one back, `year`, a
+// thing more or fewer in every row. A group's holder, a head, a cell, a gap and the bar take no
+// tap: they are the pen's, and so are the things none leaves, pairs or takes back. The arrows move
+// a cursor along the targets — the things or the rows top down, the buttons, then the options —,
+// and Enter or Space taps there. What the panel says after a tap is what the groups it changed now
+// hold and how far the bar is filled, the two things it joined or parted, or the thing or the
+// option as it stands, or, where the rules refuse the move, why.
 
+import { yearsRange } from "../../kinds/bars/counts.js";
 import type { Move } from "../../kinds/bars/kind.js";
-import { DEAL_PART, PACK_PART } from "../../kinds/bars/parts.js";
-import { packOf, type Scene } from "../../kinds/bars/scene.js";
+import { DEAL_PART, PACK_PART, YEAR_BACK_PART, YEAR_PART } from "../../kinds/bars/parts.js";
+import { maxYears, packOf, type Scene } from "../../kinds/bars/scene.js";
 import type { Box } from "../frame.js";
 import { cursorSaid, type StagePart } from "../panel.js";
 import {
@@ -33,9 +35,11 @@ import {
   heldSaid,
   type Language,
   mostSaid,
+  mostYearsSaid,
   packedSaid,
   pairSaid,
   refusal,
+  timeSaid,
 } from "./text.js";
 
 /**
@@ -67,10 +71,10 @@ function pairTarget(t: LaidThing, chosen: LaidThing | undefined): Target {
 
 /**
  * The targets of the rows, or of the groups in the mode of parts, top down: where the rows pair,
- * every thing of both, but those a fence hides; where nothing moves, each thing added, a tap taking
- * the last added of its kind back; while a thing is chosen to move, each row a way leads to from
- * its own as a whole, a tap there moving one thing of its kind; and the things of every other row
- * things may leave, but those a fence hides, a tap choosing one.
+ * every thing of both, but those a fence hides; where things are added and none moves, each thing
+ * added, a tap taking the last added of its kind back; while a thing is chosen to move, each row a
+ * way leads to from its own as a whole, a tap there moving one thing of its kind; and the things of
+ * every other row things may leave, but those a fence hides, a tap choosing one.
  */
 function rowTargets(l: Layout, scene: Scene, picked: string | null): Target[] {
   const chosen = l.things.find((t) => t.standing.part === picked);
@@ -81,7 +85,11 @@ function rowTargets(l: Layout, scene: Scene, picked: string | null): Target[] {
     if (scene.pair) return own.map((t) => pairTarget(t, chosen));
     if (scene.ways.length === 0) {
       return own
-        .filter((t) => t.came === "added")
+        .filter(
+          (t) =>
+            t.came === "added" &&
+            scene.adds.some((add) => add.to === id && add.thing === t.standing.thing),
+        )
         .map((t) => ({
           id: t.standing.part,
           box: t.box,
@@ -99,10 +107,11 @@ function rowTargets(l: Layout, scene: Scene, picked: string | null): Target[] {
   });
 }
 
-/** The move a tap on a button plays: one thing, one head, one round or one box. */
+/** The move a tap on a button plays: one thing, one head, one round, one box or one year. */
 function buttonMove(move: ButtonMove): Move {
   if ("add" in move) return { add: { to: move.add.to, thing: move.add.thing, count: 1 } };
   if ("grow" in move) return { grow: { in: move.grow.in, count: 1 } };
+  if ("year" in move) return move;
   return "deal" in move ? { deal: { count: 1 } } : { pack: { count: 1 } };
 }
 
@@ -135,9 +144,9 @@ export function targets(l: Layout, scene: Scene, picked: string | null = null): 
 
 /**
  * The parts a move's taps land on, by their IDs, which a lesson's next tap marks: the button that
- * adds the thing, grows the heads, deals or packs, the option chosen, the two rows a thing moves
- * between, the two things paired, or the row a thing added is taken back from, whose last thing is
- * no part the move names.
+ * adds the thing, grows the heads, deals, packs, passes a year or goes one back, the option chosen,
+ * the two rows a thing moves between, the two things paired, or the row a thing added is taken back
+ * from, whose last thing is no part the move names.
  */
 export function movedParts(stage: { readonly move: Move }): readonly string[] {
   const { move } = stage;
@@ -148,6 +157,7 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
   if ("pair" in move) return [...move.pair.things];
   if ("deal" in move) return [DEAL_PART];
   if ("pack" in move) return [PACK_PART];
+  if ("year" in move) return [move.year.count > 0 ? YEAR_PART : YEAR_BACK_PART];
   return [move.move.from, move.move.to];
 }
 
@@ -185,12 +195,14 @@ function mostOf(
 
 /**
  * What the panel says after a tap, on the layout of the state it played to: why, where the rules
- * refused its move — a button that has put the most its scene lets it saying that most —; after a
+ * refused its move — a button that has put the most its scene lets it, or passed the most years,
+ * saying that most —; after a
  * choice, or a thing chosen to move or let go, the part as it stands; after a thing added or taken
  * back or a head grown, what the group holds — its things, or its heads grown — and how far the bar
  * is filled where the scene fills it; after a thing moved, what the row it left and the row it
- * joined hold; after a round dealt, what each holder holds; after a box packed, the boxes packed;
- * after a pair, the two things it joined or parted.
+ * joined hold; after a round dealt, what each holder holds; after a year, the time it is and what
+ * every row holds; after a box packed, the boxes packed; after a pair, the two things it joined or
+ * parted.
  */
 export function tapSaid(
   target: Target,
@@ -206,6 +218,12 @@ export function tapSaid(
       refused === "too-many" && move !== undefined && "add" in move
         ? mostOf(scene, l, move.add)
         : null;
+    // A year past the most the button goes to, not past what the rows hold.
+    if (refused === "too-many" && move !== undefined && "year" in move) {
+      if (move.year.count < 0) return mostYearsSaid(-maxYears, lang);
+      const years = scene.year?.most ?? maxYears;
+      if (yearsRange(scene).on === years) return mostYearsSaid(years, lang);
+    }
     return most === null ? refusal(refused, lang) : mostSaid(most, lang);
   }
   if (move === undefined || "choose" in move) {
@@ -218,6 +236,11 @@ export function tapSaid(
     return a === undefined || b === undefined ? "" : pairSaid(a, b, joined, lang);
   }
   if ("pack" in move) return packedSaid(l.boxes.length, lang);
+  if ("year" in move) {
+    const time = timeSaid(l.time?.years ?? 0, lang);
+    const held = scene.groups.map((g) => heldIn(l, g, false, lang, null));
+    return [`${time.charAt(0).toUpperCase()}${time.slice(1)}.`, ...held].join(" ");
+  }
   const ids =
     "move" in move
       ? [move.move.from, move.move.to]

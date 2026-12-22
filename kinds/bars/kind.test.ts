@@ -165,7 +165,7 @@ describe("the reading", () => {
     const thing = (look: object) =>
       errorsOf({ bars: { ...farm.bars, things: { ...farm.bars.things, dog: look } } });
     expect(thing({ picture: "dog", parts: 0, part: "leg" })).toEqual([
-      { path: "/bars/things/dog/parts", message: "a whole number from 1 to 4" },
+      { path: "/bars/things/dog/parts", message: "a whole number from 1 to 6" },
     ]);
     expect(thing({ picture: "dog", parts: 4, part: "paw" })).toEqual([
       { path: "/bars/things/dog/part", message: "one of leg, wheel, ear" },
@@ -238,7 +238,7 @@ describe("the reading", () => {
       {
         path: "/goal",
         message:
-          "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired, even-out, to-reach, total, in-each, groups",
+          "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired, even-out, to-reach, total, in-each, groups, age, age-gap, sum-of-ages, years-until, years-ago",
       },
     ]);
     expect(errorsOf({ ...farm, goal: { parts: { at: "pen" } } })).toEqual([
@@ -260,7 +260,7 @@ describe("the reading", () => {
       {
         path: "/goal",
         message:
-          "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired, even-out, to-reach, total, in-each, groups",
+          "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired, even-out, to-reach, total, in-each, groups, age, age-gap, sum-of-ages, years-until, years-ago",
       },
     ]);
   });
@@ -776,8 +776,8 @@ describe("heads behind a fence, grow and heads", () => {
       const scene = withFence({ heads: value, ...members });
       return errorsOf({ ...scene, bars: { ...scene.bars, things } });
     };
-    expect(heads({ count: 11, kinds: ["hen", "cat"] })).toEqual([
-      { path: "/bars/groups/1/heads/count", message: "a whole number from 1 to 10" },
+    expect(heads({ count: 13, kinds: ["hen", "cat"] })).toEqual([
+      { path: "/bars/groups/1/heads/count", message: "a whole number from 1 to 12" },
     ]);
     expect(heads({ count: 6, kinds: ["hen"] })).toHaveLength(1);
     expect(heads({ count: 6, kinds: ["hen", "fox"] })).toEqual([
@@ -862,7 +862,7 @@ describe("heads behind a fence, grow and heads", () => {
     expect(refusal(scene, start, grow(1, "yard"))).toBe("not-in-scene");
     for (const move of [
       grow(0),
-      grow(11),
+      grow(13),
       grow(1.5),
       { grow: { in: "fence" } },
       { grow: { in: 1, count: 1 } },
@@ -1131,7 +1131,7 @@ describe("the limits", () => {
     expect(graph.ok && graph.graph.nodes.length).toBe(maxOptions + 1);
     expect(maxOptions + 1).toBeLessThan(limit);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 100);
-    expect(proofJson(prove(bars, scene, "0"))).toMatchObject({ key: 60 });
+    expect(proofJson(prove(bars, scene, "0"))).toMatchObject({ key: 80 });
   });
 });
 
@@ -1241,7 +1241,7 @@ describe("the schema", () => {
       true,
     ],
     ["heads that do not grow", { ...fork, operations: {} }, true, true],
-    ["heads of 11", withFence({ heads: { count: 11, kinds: ["hen", "cat"] } }), false, false],
+    ["heads of 13", withFence({ heads: { count: 13, kinds: ["hen", "cat"] } }), false, false],
     ["heads of one kind", withFence({ heads: { count: 6, kinds: ["hen"] } }), false, false],
     [
       "heads of one kind twice",
@@ -1382,7 +1382,7 @@ describe("the schema", () => {
       false,
     ],
     ["a picture of no set", things({ picture: "spider" }), false, false],
-    ["parts of 5", things({ picture: "dog", parts: 5, part: "leg" }), false, false],
+    ["parts of 7", things({ picture: "dog", parts: 7, part: "leg" }), false, false],
     ["parts with no part", things({ picture: "dog", parts: 4 }), false, false],
     ["a part with no parts", things({ picture: "dog", part: "leg" }), false, false],
     ["a part of no kind", things({ picture: "dog", parts: 4, part: "paw" }), false, false],
@@ -1647,7 +1647,7 @@ describe("the schema", () => {
       { add: { to: "fence", thing: "duck", count: 1 }, choose: "6" },
       { add: { to: "fence", thing: "duck", count: 1 }, more: 1 },
       { grow: { in: "fence", count: 0 } },
-      { grow: { in: "fence", count: 11 } },
+      { grow: { in: "fence", count: 13 } },
       { grow: { in: "fence" } },
       { grow: { in: "fence", count: 1, more: 1 } },
       { grow: { in: "fence", count: 1 }, choose: "6" },

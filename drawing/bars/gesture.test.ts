@@ -10,7 +10,16 @@ import { movedParts, type Target, tapSaid, targets } from "./gesture.ts";
 import { type Layout, TARGET } from "./layout.ts";
 import { panelLayout } from "./rows.ts";
 import { partsOf } from "./shown.ts";
-import { named, namedRows, overlap, PANEL, rowVectors, WIDTHS, within } from "./vectors.fixture.ts";
+import {
+  named,
+  namedRows,
+  overlap,
+  PANEL,
+  rowVectors,
+  sceneOf,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
 
 const laid = (scene: Scene, state: unknown = {}): Layout =>
   panelLayout(scene, PANEL, countsOf(scene, state));
@@ -296,6 +305,57 @@ describe("what the panel says after a tap", () => {
   });
 });
 
+describe("ages", () => {
+  const gap = namedRows("bars-ages-gap");
+  const target = (id: string, state = {}) =>
+    targets(laid(gap, state), gap).find((t) => t.id === id) as Target;
+
+  test("pass a year for everyone by one button and go back by the other, no candle a target", () => {
+    expect(target("year").move).toEqual({ year: { count: 1 } });
+    expect(target("year-back").move).toEqual({ year: { count: -1 } });
+    expect(movedParts({ move: { year: { count: 4 } } })).toEqual(["year"]);
+    expect(movedParts({ move: { year: { count: -2 } } })).toEqual(["year-back"]);
+    // The candles a year put there are no things added that a tap takes back.
+    expect(targets(laid(gap, { years: 4 }), gap).map((t) => t.id)).toEqual([
+      ...["year-back", "year"],
+      ...["option-2", "option-6", "option-10", "option-16"],
+    ]);
+  });
+
+  test("say the time and what each row holds, or why a year is refused", () => {
+    const said = (years: number, refused?: string, lang: "en" | "ru" = "en") =>
+      tapSaid(target("year"), gap, laid(gap, { years }), [], refused, lang);
+    expect(said(4)).toBe("In 4 years. Mia, things: 15. Tom, things: 9.");
+    expect(said(-1, undefined, "ru")).toBe("1 год назад. Mia, вещей: 10. Tom, вещей: 4.");
+    expect(said(10, "too-many")).toBe("This button goes no further than 10 years on.");
+    expect(said(10, "too-many", "ru")).toBe("Эта кнопка ведёт вперёд не дальше чем на 10 лет.");
+    expect(said(-4, "not-born")).toBe("Someone would not be born yet.");
+    expect(said(-4, "not-born", "ru")).toBe("Тогда кто-то ещё не родился.");
+    // Past what the rows hold, where the scene names no most.
+    const sum = namedRows("bars-ages-sum");
+    expect(tapSaid(target("year"), sum, laid(sum, { years: 17 }), [], "too-many", "en")).toBe(
+      "No more things fit there.",
+    );
+    // Fifty years either way at most, though everyone is born and the rows hold more.
+    const old = sceneOf({
+      bars: {
+        things: { ten: { picture: "candle", packs: true } },
+        groups: [{ id: "gran", items: { ten: 50 } }],
+        rows: "aligned",
+      },
+      operations: { year: {} },
+    });
+    const end = (id: string, years: number, lang: "en" | "ru") => {
+      const l = laid(old, { years });
+      const tapped = targets(l, old).find((t) => t.id === id) as Target;
+      return tapSaid(tapped, old, l, [], "too-many", lang);
+    };
+    expect(end("year", 50, "en")).toBe("This button goes no further than 50 years on.");
+    expect(end("year-back", -50, "en")).toBe("This button goes no further than 50 years back.");
+    expect(end("year-back", -50, "ru")).toBe("Эта кнопка ведёт назад не дальше чем на 50 лет.");
+  });
+});
+
 describe("packs, deal and pack", () => {
   const move = namedRows("bars-packs-move");
   const pears = namedRows("bars-deal-pears");
@@ -320,6 +380,8 @@ describe("packs, deal and pack", () => {
   test("deal a round and pack a box at a tap of their buttons, and say what they made", () => {
     const deal = targets(laid(pears), pears).find((t) => t.id === "deal") as Target;
     expect(deal.move).toEqual({ deal: { count: 1 } });
+    // A pear dealt out is no thing added: a tap on it takes nothing back.
+    expect(targets(laid(pears, { dealt: 2 }), pears).map((t) => t.id)).toEqual(["deal"]);
     expect(movedParts({ move: { deal: { count: 1 } } })).toEqual(["deal"]);
     expect(tapSaid(deal, pears, laid(pears, { dealt: 2 }), [], undefined, "en")).toBe(
       "Plate, things: 2. Plate, things: 2. Plate, things: 2.",

@@ -1,9 +1,11 @@
 // What a state of the mode of parts shows on the panel of bars, worked out with no DOM over its
-// layout: where the scene fills the bar, each thing's cells in its group's tint from the bar's left,
-// group by group as the things stand, past the bar's end where they make more; under the last cell
-// of each thing a group holds past what the scene gives it, the count in steps of their parts — 2,
-// 4, 6, … —, as the child counts on, a finger for each thing added; the option chosen ringed; and
-// every part with its label and what it shows, the thing a tap chose to move among them.
+// layout: where the scene fills the bar, each thing's cells in its group's tint from the bar's
+// left, group by group as the things stand, past the bar's end where they make more; under the last
+// cell of each thing a group holds past what the scene gives it, the count in steps of their parts
+// — 2, 4, 6, … —, as the child counts on, a finger for each thing added; the option chosen ringed;
+// the time the years reach, "in 4 years", in the words of the interface's language, between their
+// buttons; and every part with its label and what it shows, the thing a tap chose to move among
+// them.
 
 import { boxPart } from "../../kinds/bars/parts.js";
 import type { Scene, Thing } from "../../kinds/bars/scene.js";
@@ -36,7 +38,9 @@ import {
   rowLabel,
   said,
   thingLabel,
+  timeSaid,
   wholeLabel,
+  yearLabel,
 } from "./text.js";
 
 /** How far inside its cell a cell's tint lies, so that the cell's edge stays seen. */
@@ -118,6 +122,13 @@ export function shownFigures(
   return figures;
 }
 
+/** The time the years reach, written between the buttons of year; nothing where none is played. */
+export function timeFigures(l: Layout, lang: Language): Figure[] {
+  if (l.time === null) return [];
+  const { years, x, y, size } = l.time;
+  return [words("time", x, y, size, timeSaid(years, lang))];
+}
+
 /**
  * The part the bar's cells count, where every thing of the scene with parts counts one; null where
  * they count two.
@@ -132,10 +143,11 @@ function countedPart(scene: Scene) {
 /** The picture of a thing of the scene. */
 const picture = (scene: Scene, thing: string) => (scene.things.get(thing) as Thing).picture;
 
-/** A button's label: what it adds, grows, deals out or packs. */
+/** A button's label: what it adds, grows, deals out or packs, or the year it passes or goes back. */
 function buttonLabel(scene: Scene, move: ButtonMove, lang: Language): string {
   if ("add" in move) return addLabel(picture(scene, move.add.thing), lang);
   if ("grow" in move) return growLabel(move.grow.more, move.grow.part, lang);
+  if ("year" in move) return yearLabel(move.year.count, lang);
   if ("deal" in move) return dealLabel(picture(scene, move.deal.thing), lang);
   return packLabel(move.pack.size, picture(scene, move.pack.thing), lang);
 }
@@ -215,7 +227,7 @@ export function partsOf(
       g.buttons.map((b) => ({
         id: b.id,
         label: buttonLabel(scene, b.move, lang),
-        look: "",
+        look: "year" in b.move && l.time !== null ? timeSaid(l.time.years, lang) : "",
         box: b.box,
       })),
     ),

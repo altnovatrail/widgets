@@ -1,0 +1,140 @@
+{
+  "description": "Things of six legs behind a fence: four ducks in sight, 32 legs in all. The 24 left are four ladybirds, each six more on the bar.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "ladybird": {
+          "picture": "ladybird",
+          "parts": 6,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "yard",
+          "holder": "yard",
+          "items": {
+            "duck": 4
+          }
+        },
+        {
+          "id": "bush",
+          "holder": "fence",
+          "items": {},
+          "room": 5
+        }
+      ],
+      "whole": 32,
+      "fill": true,
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "24",
+          "label": "24"
+        }
+      ]
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "bush",
+          "thing": "ladybird",
+          "most": 5
+        }
+      ]
+    },
+    "goal": {
+      "reach": {
+        "thing": "ladybird",
+        "to": "bush"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "yard": {
+          "duck": 4
+        },
+        "bush": {
+          "ladybird": 0
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "bush",
+            "thing": "ladybird",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "yard": {
+              "duck": 4
+            },
+            "bush": {
+              "ladybird": 1
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "bush",
+            "thing": "ladybird",
+            "count": 3
+          }
+        },
+        "state": {
+          "counts": {
+            "yard": {
+              "duck": 4
+            },
+            "bush": {
+              "ladybird": 4
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "things": ["yard-1", "yard-2", "yard-3", "yard-4"],
+      "each": [2, 2, 2, 2],
+      "left": 24,
+      "steps": [6, 12, 18, 24]
+    }
+  }
+}

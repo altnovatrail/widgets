@@ -112,7 +112,7 @@
         "move": {
           "grow": {
             "in": "fence",
-            "count": 11
+            "count": 13
           }
         },
         "refused": "not-a-move"

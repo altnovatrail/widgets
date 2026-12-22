@@ -317,6 +317,47 @@ describe("strips side by side", () => {
   });
 });
 
+describe("a strip of six parts", () => {
+  test("lies in two lines of three under its thing, a duck's two in one", () => {
+    const scene = named("bars-ladybirds-hide");
+    for (const width of WIDTHS) {
+      const l = layout(
+        scene,
+        width,
+        countsOf(scene, { counts: { yard: { duck: 4 }, bush: { ladybird: 4 } } }),
+      );
+      const s = SIZES[l.device];
+      const bug = l.things.find((t) => t.standing.part === "bush-1");
+      const duck = l.things.find((t) => t.standing.part === "yard-1");
+      const lines = (t: typeof bug) => [...new Set(t?.strip.map((cell) => cell.y))];
+      expect(lines(bug)).toHaveLength(2);
+      expect(bug?.strip.slice(3).map((cell) => cell.x)).toEqual(
+        bug?.strip.slice(0, 3).map((cell) => cell.x),
+      );
+      // The cells keep the brief's width: six side by side would be under five on a phone.
+      expect(bug?.strip[0]?.width).toBe(s.strip.width);
+      expect(lines(duck)).toHaveLength(1);
+      // The part's box is its picture and its own strip, within its slot.
+      expect(bug?.box.height).toBe(s.thing + s.strip.gap + 2 * s.strip.height);
+      expect(duck?.box.height).toBe(s.thing + s.strip.gap + s.strip.height);
+    }
+  });
+
+  test("lies on the fence under each of twelve heads, in two lines of heads on a phone", () => {
+    const scene = named("bars-heads-ladybirds");
+    const state = { counts: { fence: { hen: 7, ladybird: 5 } } };
+    const l = layout(scene, PANEL, countsOf(scene, state));
+    expect(new Set(l.things.map((t) => t.picture.y)).size).toBe(2);
+    expect(l.things.map((t) => t.strip.length)).toEqual([
+      ...Array.from({ length: 5 }, () => 6),
+      ...Array.from({ length: 7 }, () => 2),
+    ]);
+    expect(
+      new Set(layout(scene, 640, countsOf(scene, state)).things.map((t) => t.picture.y)),
+    ).toHaveLength(1);
+  });
+});
+
 describe("groups", () => {
   test("lie in lines of the panel's width, labelled over their holder, a tree's trunk below", () => {
     const l = laid(named("bars-no-goal"), PANEL);

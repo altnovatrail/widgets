@@ -1,15 +1,16 @@
-// Where the panel of bars lays a scene of the mode of parts, in CSS pixels, from the scene, the width
-// and the counts of a state: top down, the groups side by side in lines, each in its holder with
-// its label over it and its buttons under it, each thing a picture with the strip of its parts
-// under it — a fence hiding what the scene gives behind it, or showing heads over it —; past a
-// hairline the bar of the whole, a cell for each part with its number under it, the gaps between
-// neighbouring cells and the room of one thing's parts past its end; and the options as pills. A
-// group keeps the room the scene gives it and the bar the room past its end, so that a scene whose
-// next step adds things lays every group, cell and option where the step before laid it; only a
-// group grown past its room, or things past the bar's kept room, move what lies under them. An
-// option a lesson's step hides is not laid, its room left empty, and the options' last lines hidden
-// whole take none, as nothing lies under them, so the panel grows at its bottom alone. What a
-// state fills, counts and chooses is shown.ts's. Nothing here names the DOM.
+// Where the panel of bars lays a scene of the mode of parts, in CSS pixels, from the scene, the
+// width and the counts of a state: top down, the groups side by side in lines, each in its holder
+// with its label over it and its buttons under it, each thing a picture with the strip of its parts
+// under it, in two lines past four parts — a fence hiding what the scene gives behind it, or
+// showing heads over it —; past a hairline the bar of the whole, a cell for each part with its
+// number under it, the gaps between neighbouring cells and the room of one thing's parts past its
+// end; and the options as pills. A group keeps the room the scene gives it and the bar the room
+// past its end, so that a scene whose next step adds things lays every group, cell and option where
+// the step before laid it; only a group grown past its room, or things past the bar's kept room,
+// move what lies under them. An option a lesson's step hides is not laid, its room left empty, and
+// the options' last lines hidden whole take none, as nothing lies under them, so the panel grows at
+// its bottom alone. What a state fills, counts and chooses is shown.ts's. Nothing here names the
+// DOM.
 
 import { type Counts, type Standing, standing } from "../../kinds/bars/counts.js";
 import {
@@ -19,6 +20,8 @@ import {
   hiddenOptions,
   optionPart,
   PACK_PART,
+  YEAR_BACK_PART,
+  YEAR_PART,
 } from "../../kinds/bars/parts.js";
 import {
   type Group,
@@ -161,6 +164,16 @@ export const HEADS_FENCE = 0.6;
  */
 export const STRIP_APART = 4;
 
+/**
+ * The most cells of a thing's strip in a line: a strip of more lies in two lines, the first the
+ * fuller, as an insect's six legs lie three a side, since six cells side by side at the phone's
+ * pitch would be under five wide.
+ */
+export const STRIP_LINE = 4;
+
+/** How many lines a strip of so many parts takes: none with no parts. */
+export const stripLines = (parts: number): number => (parts === 0 ? 0 : parts > STRIP_LINE ? 2 : 1);
+
 /** The least side of a target a finger taps. */
 export const TARGET = 24;
 
@@ -186,16 +199,18 @@ export interface LaidThing {
 
 /**
  * A button under a group: one that puts a thing into it, one that grows its heads, one that deals a
- * round out, or one that packs a box of a size.
+ * round out, one that packs a box of a size, or one that passes a year or goes back one, by its
+ * sign.
  */
 export type ButtonMove =
   | { readonly add: { readonly to: string; readonly thing: string } }
   | { readonly grow: { readonly in: string; readonly more: number; readonly part: PartName } }
   | { readonly deal: { readonly thing: string } }
-  | { readonly pack: { readonly thing: string; readonly size: number } };
+  | { readonly pack: { readonly thing: string; readonly size: number } }
+  | { readonly year: { readonly count: 1 | -1 } };
 
 export interface LaidButton {
-  /** Its part: `add-<group>-<thing>`, `grow-<group>`, `deal` or `pack`. */
+  /** Its part: `add-<group>-<thing>`, `grow-<group>`, `deal`, `pack`, `year` or `year-back`. */
   readonly id: string;
   readonly box: Box;
   readonly move: ButtonMove;
@@ -277,6 +292,13 @@ export interface Layout {
   readonly left: readonly Box[];
   /** The boxes pack has filled, in their order, in a row under the groups'; none elsewhere. */
   readonly boxes: readonly LaidBox[];
+  /** The years passed, back below 0, and where they are written, between the buttons of year. */
+  readonly time: {
+    readonly years: number;
+    readonly x: number;
+    readonly y: number;
+    readonly size: number;
+  } | null;
   /** The pairs of two rows the state joins, each by its upper thing's part and its lower's. */
   readonly pairs: readonly (readonly [upper: string, lower: string])[];
   readonly bar: LaidBar | null;
@@ -343,6 +365,7 @@ function buttonsOf(scene: Scene, group: Group): Kept[] {
 export const buttonId = (move: ButtonMove): string => {
   if ("add" in move) return addPart(move.add.to, move.add.thing);
   if ("grow" in move) return growPart(move.grow.in);
+  if ("year" in move) return move.year.count > 0 ? YEAR_PART : YEAR_BACK_PART;
   return "deal" in move ? DEAL_PART : PACK_PART;
 };
 
@@ -432,17 +455,28 @@ export function packFigures(box: Box, picture: Picture, count: number, look = "p
   ];
 }
 
+/** A button's sign: what its tap does to the things, or to every row's count. */
+function signOf(move: ButtonMove): string {
+  if ("grow" in move) return `+${move.grow.more}`;
+  if ("year" in move) return move.year.count > 0 ? "+1" : "−1";
+  return "deal" in move ? "÷" : "+";
+}
+
 /**
  * The figures of a button: its box, and its sign beside its icon — "+" and the thing's picture,
- * "+2" and the part's figure, "÷" and the thing dealt out, or "+" and a box of the size packed.
+ * "+2" and the part's figure, "÷" and the thing dealt out, "+" and a box of the size packed, or
+ * "+1" and "−1" beside a birthday's cake, as everyone is a year older on it.
  */
 export function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
   const { x, y, width: w, height: h } = b.box;
   const { move } = b;
-  const icon = "grow" in move ? Math.min(h - 20, w / 3) : Math.min(h - 12, w / 2 - 2);
+  const small = "grow" in move || "year" in move;
+  const icon = small ? Math.min(h - 20, w / 3) : Math.min(h - 12, w / 2 - 2);
   const picture = (thing: string) => (scene.things.get(thing) as Thing).picture;
-  const sign = "grow" in move ? `+${move.grow.more}` : "deal" in move ? "÷" : "+";
-  const iconBox = { x: x + w * 0.7 - icon / 2, y: y + (h - icon) / 2, width: icon, height: icon };
+  const sign = signOf(move);
+  // The minus is the widest sign, and the cake keeps clear of it.
+  const at = "year" in move ? 0.75 : 0.7;
+  const iconBox = { x: x + w * at - icon / 2, y: y + (h - icon) / 2, width: icon, height: icon };
   const figures: Figure[] =
     "pack" in move
       ? packFigures(
@@ -456,7 +490,11 @@ export function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
             iconBox,
             "grow" in move
               ? PART_FIGURES[move.grow.part]
-              : PICTURES[picture("add" in move ? move.add.thing : move.deal.thing)],
+              : PICTURES[
+                  "year" in move
+                    ? "cake"
+                    : picture("add" in move ? move.add.thing : move.deal.thing)
+                ],
           ),
         ];
   return [
@@ -469,7 +507,7 @@ export function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
 /**
  * A thing's picture and the strip of its parts in a slot: the picture centred at its top, a cell
  * for each part under it, narrower where two strips side by side would lie less than
- * `STRIP_APART` apart.
+ * `STRIP_APART` apart, past `STRIP_LINE` of them in two lines.
  */
 export function placed(
   slot: Box,
@@ -484,11 +522,12 @@ export function placed(
     height: s.thing,
   };
   const count = thing.parts ?? 0;
-  const cellWidth = Math.min(s.strip.width, (slot.width - STRIP_APART) / Math.max(1, count));
-  const stripLeft = picture.x + (s.thing - count * cellWidth) / 2;
+  const across = Math.ceil(count / Math.max(1, stripLines(count)));
+  const cellWidth = Math.min(s.strip.width, (slot.width - STRIP_APART) / Math.max(1, across));
+  const stripLeft = picture.x + (s.thing - across * cellWidth) / 2;
   const strip = Array.from({ length: count }, (_, k) => ({
-    x: stripLeft + k * cellWidth,
-    y: picture.y + s.thing + s.strip.gap,
+    x: stripLeft + (k % across) * cellWidth,
+    y: picture.y + s.thing + s.strip.gap + Math.floor(k / across) * s.strip.height,
     width: cellWidth,
     height: s.strip.height,
   }));
@@ -611,8 +650,12 @@ export function layout(
   const s = SIZES[on];
   const room = width - 2 * s.edge;
   const stood = standing(scene, counts);
-  const withParts = [...scene.things.values()].some((thing) => thing.parts !== null);
-  const slotHeight = s.thing + (withParts ? s.strip.gap + s.strip.height : 0);
+  // A slot holds the tallest strip of the scene's things, one line of cells or two.
+  const heightOf = (parts: number): number =>
+    s.thing + (parts === 0 ? 0 : s.strip.gap + stripLines(parts) * s.strip.height);
+  const slotHeight = heightOf(
+    Math.max(...[...scene.things.values()].map((thing) => thing.parts ?? 0)),
+  );
   // The most things side by side: those the brief's pitch fits in the panel, one at least.
   const perLine = Math.max(1, Math.floor(room / s.pitch));
   const pitch = Math.min(s.pitch, room);
@@ -704,10 +747,7 @@ export function layout(
         const slot = slots[i] as Box;
         const { picture, strip } = placed(slot, thing, on);
         const count = thing.parts ?? 0;
-        const box =
-          st.hidden || way === "closed"
-            ? slot
-            : { ...picture, height: count > 0 ? slotHeight : s.thing };
+        const box = st.hidden || way === "closed" ? slot : { ...picture, height: heightOf(count) };
         // A closed fence hides every thing behind it, whatever a state from outside counts.
         const hidden = st.hidden || way === "closed";
         return { standing: { ...st, hidden }, thing, picture, strip, box, came };
@@ -768,6 +808,7 @@ export function layout(
     things,
     left: [],
     boxes: [],
+    time: null,
     pairs: [],
     bar,
     options: options.laid,

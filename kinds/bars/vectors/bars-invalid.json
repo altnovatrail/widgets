@@ -10,7 +10,7 @@
         },
         "spider": {
           "picture": "spider",
-          "parts": 5,
+          "parts": 8,
           "part": "leg"
         },
         "bike": {
@@ -67,7 +67,7 @@
       },
       {
         "path": "/bars/things/spider/parts",
-        "message": "a whole number from 1 to 4"
+        "message": "a whole number from 1 to 6"
       },
       {
         "path": "/bars/things/bike",
@@ -99,7 +99,7 @@
       },
       {
         "path": "/goal",
-        "message": "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired, even-out, to-reach, total, in-each, groups"
+        "message": "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired, even-out, to-reach, total, in-each, groups, age, age-gap, sum-of-ages, years-until, years-ago"
       }
     ]
   }

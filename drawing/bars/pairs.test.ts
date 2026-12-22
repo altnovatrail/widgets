@@ -24,7 +24,15 @@ import {
   spareOf,
 } from "./showings.ts";
 import { partsOf } from "./shown.ts";
-import { namedRows, overlap, PANEL, rowVectors, WIDTHS, within } from "./vectors.fixture.ts";
+import {
+  namedRows,
+  overlap,
+  PANEL,
+  rowVectors,
+  sceneOf,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
 
 const showing = (shown: Showing | string): Showing => {
   if (typeof shown === "string") throw new Error(shown);
@@ -82,6 +90,23 @@ describe("the rows", () => {
       { of: "pie", in: null },
     ]);
     expect(comparedOf(namedRows("compare-groups-most-chestnuts"))).toBeNull();
+    // The two people of a gap, whatever others the scene lays.
+    const ages = sceneOf({
+      bars: {
+        things: { candle: { picture: "candle" } },
+        groups: [
+          { id: "gran", items: { candle: 20 } },
+          { id: "mia", items: { candle: 11 } },
+          { id: "tom", items: { candle: 5 } },
+        ],
+        rows: "aligned",
+      },
+      goal: { "age-gap": { a: "mia", b: "tom" } },
+    });
+    expect(comparedOf(ages)).toEqual([
+      { of: null, in: "mia" },
+      { of: null, in: "tom" },
+    ]);
   });
 
   test("pair one by one from the first, the longer's left over", () => {

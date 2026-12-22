@@ -1,18 +1,20 @@
-// Where the panel of bars lays a scene of the mode of rows: the lesson's key at the brief's sizes on
-// a phone's panel and at the test host's width, the key and its notebook at one place; rows of 11 to
-// 20 in two lines of ten on a phone; spread rows; rows by kind with each group's run; the tints of
-// things added and moved and the places left; the thing chosen to move; packs of ten, the boxes pack
-// fills, the buttons of deal and pack and a group's copies; and, on every scene vector
-// of the mode at every width and state, every part within the panel, none overlapping, each thing
-// within its row and every target a finger's.
+// Where the panel of bars lays a scene of the mode of rows: the lesson's key at the brief's sizes
+// on a phone's panel and at the test host's width, the key and its notebook at one place; rows of
+// 11 to 20 in two lines of ten on a phone; spread rows; rows by kind with each group's run; the
+// tints of things added and moved and the places left; the thing chosen to move; packs of ten, the
+// boxes pack fills, the buttons of deal and pack and a group's copies; the years of rows that are
+// ages; and, on every scene vector of the mode at every width and state, every part within the
+// panel, none overlapping, each thing within its row and every target a finger's.
 import { describe, expect, test } from "vitest";
 import { countsOf } from "../../kinds/bars/counts.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
+import { reckon } from "../cards/picture.ts";
 import type { Box } from "../frame.ts";
 import { PICTURES } from "../line/pictures.ts";
 import { type Figure, type Layout, SIZES, type Stamp, TARGET } from "./layout.ts";
 import { cameOf, inRows, pickedFigures, ROW_SIZES, rowsLayout } from "./rows.ts";
 import { partsOf } from "./shown.ts";
+import { timeSaid } from "./text.ts";
 import {
   namedRows,
   overlap,
@@ -654,6 +656,77 @@ describe("packs of ten, boxes and copies", () => {
     expect(label("en")).toBe("Plate, 5 like it");
     expect(label("ru")).toBe("Тарелка, таких 5");
     expect(partsOf(l, plates, null, "en").find((p) => p.id === "b")?.label).toBe("Plate");
+  });
+});
+
+describe("rows that are ages", () => {
+  const gap = namedRows("bars-ages-gap");
+  const gran = namedRows("bars-ages-gran");
+
+  test("tint each candle a year puts in every row, and ring the places of those gone back", () => {
+    const on = laid(gap, PANEL, { years: 4 });
+    expect(cameIn(on)).toEqual({
+      ...Object.fromEntries([12, 13, 14, 15].map((n) => [`mia-${n}`, "added"])),
+      ...Object.fromEntries([6, 7, 8, 9].map((n) => [`tom-${n}`, "added"])),
+    });
+    const back = laid(gap, PANEL, { years: -2 });
+    expect(cameIn(back)).toEqual({});
+    expect(back.left).toHaveLength(4);
+    expect(back.things).toHaveLength(12);
+  });
+
+  test("keep the buttons in their place while an age in packs takes more lines and fewer", () => {
+    const old = sceneOf({
+      bars: {
+        things: { ten: { picture: "candle", packs: true } },
+        groups: [{ id: "gran", items: { ten: 52 } }],
+        rows: "aligned",
+      },
+      operations: { year: { most: 10 } },
+    });
+    for (const width of WIDTHS) {
+      const now = laid(old, width).targets.map((t) => t.box);
+      for (const years of [-12, 4, 7, 8, 10]) {
+        expect(laid(old, width, { years }).targets.map((t) => t.box)).toEqual(now);
+      }
+    }
+  });
+
+  test("lay the buttons apart round the time, at one place whatever the years within the room", () => {
+    for (const width of WIDTHS) {
+      const now = laid(gap, width);
+      const on = laid(gap, width, { years: 4 });
+      const boxes = (l: Layout) => l.targets.map((t) => [t.id, t.box]);
+      expect(boxes(on)).toEqual(boxes(now));
+      expect(now.time?.years).toBe(0);
+      expect(on.time).toEqual({ ...now.time, years: 4 });
+      expect(laid(gap, width, { years: -3 }).time?.years).toBe(-3);
+      const [back, year] = ["year-back", "year"].map((id) => now.targets.find((t) => t.id === id));
+      const [from, to] = [(back?.box.x ?? 0) + (back?.box.width ?? 0), year?.box.x ?? 0];
+      expect(now.time?.x).toBeCloseTo((from + to) / 2);
+      // The longest time in either language, 50 years ago, fits between the buttons.
+      const size = now.time?.size ?? 0;
+      for (const lang of ["en", "ru"] as const) {
+        for (let years = -50; years <= 50; years++) {
+          expect(reckon(timeSaid(years, lang)) * size).toBeLessThanOrEqual(to - from);
+        }
+      }
+      for (const t of [back, year]) {
+        expect(t?.box.width).toBeGreaterThanOrEqual(TARGET);
+        expect(t?.box.height).toBeGreaterThanOrEqual(TARGET);
+      }
+      expect(texts(now.figures, "button-face")).toEqual(["−1", "+1"]);
+    }
+    expect(laid(namedRows("bars-compare-key"), PANEL).time).toBeNull();
+  });
+
+  test("lay an old age in packs of ten, the tenth of its ones a pack more", () => {
+    const parts = (years: number) =>
+      laid(gran, PANEL, { years })
+        .things.filter((t) => t.standing.group === "gran")
+        .map((t) => t.standing.part);
+    expect(parts(8)).toHaveLength(6 + 9);
+    expect(parts(9)).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => `gran-p${n}`));
   });
 });
 

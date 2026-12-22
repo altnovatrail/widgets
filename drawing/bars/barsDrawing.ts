@@ -5,15 +5,15 @@
 // the solver's showings the tutor asks, the count in steps and the answer, a group keeping slots
 // for the answer's faded things while they stand. Of rows: a row for each group or kind, the things
 // that came in their tints and the places left, the lines of the pairs, the thing a tap chose to
-// move or to pair on its disc, the buttons and the options. Over all the marks of a lesson's parts
-// and its next tap, the tutor's highlights and the keys' cursor; the learner's taps and keys as
-// moves, a thing of a row chosen for the next tap; and, under the panel, the line that says why the
-// rules refused a tap. A move
-// that fills more of the bar fills each cell it changes one after another. What lies where, what a
-// touch means, what a state and a showing lay and how the bar fills are worked out in layout.ts,
-// rows.ts, gesture.ts, shown.ts, showings.ts, marks.ts and motion.ts; the document, its touch, keys,
-// camera, frames, the part chosen and the showings kept by their version are the panel's every
-// kind shares, panelDrawing.ts; this module lays what is the kind's own.
+// move or to pair on its disc, the buttons, the time the years reach, and the options. Over all the
+// marks of a lesson's parts and its next tap, the tutor's highlights and the keys' cursor; the
+// learner's taps and keys as moves, a thing of a row chosen for the next tap; and, under the panel,
+// the line that says why the rules refused a tap. A move that fills more of the bar fills each cell
+// it changes one after another. What lies where, what a touch means, what a state and a showing lay
+// and how the bar fills are worked out in layout.ts, rows.ts, gesture.ts, shown.ts, showings.ts,
+// marks.ts and motion.ts; the document, its touch, keys, camera, frames, the part chosen and the
+// showings kept by their version are the panel's every kind shares, panelDrawing.ts; this module
+// lays what is the kind's own.
 import { countsOf } from "../../kinds/bars/counts.js";
 import { chosenOf, type Move, type Scene, type State } from "../../kinds/bars/kind.js";
 import { pairsJson, pairsOf } from "../../kinds/bars/pairing.js";
@@ -26,7 +26,7 @@ import { panelMarks } from "./marks.js";
 import { type Fill, fillMs, fillOf, unfilledAt } from "./motion.js";
 import { panelLayout, pickedFigures } from "./rows.js";
 import { joined, type Showing, shownLaid, shownSaid, spareOf } from "./showings.js";
-import { partsOf, shownFigures, stepsOf } from "./shown.js";
+import { partsOf, shownFigures, stepsOf, timeFigures } from "./shown.js";
 import { said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
@@ -78,7 +78,8 @@ export class BarsDrawing extends ShowingPanelDrawing<
   }
 
   // A thing added or moved past what a group lays, or taken back past those added, a head past
-  // those left plain, a pair of one row or across another, a round or a box past the things left.
+  // those left plain, a pair of one row or across another, a round or a box past the things left, a
+  // year past the rows' room or before someone is born.
   protected override refuses(scene: Scene): boolean {
     return (
       scene.adds.length > 0 ||
@@ -86,7 +87,8 @@ export class BarsDrawing extends ShowingPanelDrawing<
       scene.pair ||
       scene.ways.length > 0 ||
       scene.deal !== null ||
-      scene.pack !== null
+      scene.pack !== null ||
+      scene.year !== null
     );
   }
 
@@ -216,6 +218,7 @@ export class BarsDrawing extends ShowingPanelDrawing<
         ...this.#laid([
           ...l.figures,
           ...state,
+          ...timeFigures(l, this.lang),
           ...pickedFigures(l, this.chosen ?? null),
           ...(shown?.figures ?? []),
         ]),

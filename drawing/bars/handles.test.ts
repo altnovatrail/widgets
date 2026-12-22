@@ -60,6 +60,9 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("move" in move) return { name: "move", args: move.move as unknown as Json };
   if ("take" in move) return { name: "take", args: move.take as unknown as Json };
   if ("pair" in move) return { name: "pair", args: move.pair as unknown as Json };
+  if ("deal" in move) return { name: "deal", args: move.deal as unknown as Json };
+  if ("pack" in move) return { name: "pack", args: move.pack as unknown as Json };
+  if ("year" in move) return { name: "year", args: move.year as unknown as Json };
   if ("choose" in move) return { name: "choose", args: { option: move.choose } };
   return { name: "", args: {} };
 }
@@ -161,7 +164,10 @@ describe("the arguments of the handles of bars", () => {
       ["add", { to: "whole", thing: "duck", count: 1 }],
       ["add", { to: "fence", thing: "Duck", count: 1 }],
       ["add", { to: "fence", thing: "duck", count: 1, more: 1 }],
-      ["grow", { in: "fence", count: 11 }],
+      ["grow", { in: "fence", count: 13 }],
+      ["year", { count: 0 }],
+      ["year", { count: 51 }],
+      ["year", {}],
       ["grow", { in: "fence", count: 1.5 }],
       ["grow", { in: "a-b", count: 1 }],
       ["choose", { option: "" }],
@@ -189,7 +195,7 @@ describe("the arguments of the handles of bars", () => {
     }
   });
 
-  test("are eight moves and three showings of the class solve, and a row numbered of the class show", () => {
+  test("are nine moves and three showings of the class solve, and a row numbered of the class show", () => {
     expect(barsHandles.map((h) => [h.name, h.class])).toEqual([
       ["add", "solve"],
       ["take", "solve"],
@@ -198,6 +204,7 @@ describe("the arguments of the handles of bars", () => {
       ["pair", "solve"],
       ["deal", "solve"],
       ["pack", "solve"],
+      ["year", "solve"],
       ["choose", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
@@ -377,6 +384,7 @@ describe("the handles of bars through the shell", () => {
       pair: { things: ["fence-1", "pond-1"] },
       deal: { count: 1 },
       pack: { count: 1 },
+      year: { count: 1 },
       choose: { option: "3" },
     };
     for (const handle of barsHandles.filter((h) => h.class === "solve")) {

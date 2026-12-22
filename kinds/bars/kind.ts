@@ -7,7 +7,8 @@
 // lets things go from a row to another, move takes them from the end of one and puts them at the
 // end of the other; where it lets two rows pair, pair joins a thing of one to a thing of the other;
 // where it deals, deal gives every holder a thing a round; where it packs, pack puts a box's worth
-// into a new box.
+// into a new box; where its rows are ages, year puts one more into every row at once, or takes one
+// from each.
 // A goal's answer is read off the scene, whatever a move reaches: how many parts the things a
 // selection takes have, the group whose things have the most parts, how many of a thing a group
 // takes to make the whole of the bar, how many heads are of a kind once the parts make it, by how
@@ -16,14 +17,18 @@
 // groups hold as many, the things of the longer of two rows left over once they pair column by
 // column, the fewest things passed that make every group hold as many, how many more a group takes
 // to hold a number, how many things the groups hold with their copies, how many each holder gets
-// once the things are dealt out, or how many boxes of a size the things fill. A state meets the goal
+// once the things are dealt out, how many boxes of a size the things fill, how old a person is, by
+// how many years one is older than another or what some ages make together, at a time asked, or in
+// how many years, or how many ago, an age or a sum of ages is a number. A state meets the goal
 // where the option chosen is the answer — its ID the number in figures, or the group's ID —, or,
 // where no other option is chosen, where the things added, the heads grown, the things moved, the
-// rounds dealt or the boxes packed make the answer, or the pairs are those the goal asks.
+// rounds dealt, the boxes packed or the years passed make the answer, or the pairs are those the
+// goal asks.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
   added,
+  agedBy,
   type Counts,
   capOf,
   countIs,
@@ -40,6 +45,8 @@ import {
   standing,
   thingsIn,
   totalOf,
+  yearsOf,
+  yearsRange,
 } from "./counts.js";
 import {
   columnPairs,
@@ -61,6 +68,7 @@ import {
   maxHeld,
   maxInGroup,
   maxItems,
+  maxYears,
   packOf,
   readScene,
   type Scene as SceneRead,
@@ -75,13 +83,14 @@ interface Taken {
 
 /**
  * A scene of bars as the kind reads it, with the answer its goal asks — a whole number, a group's
- * ID, or the things of a row left over — and the witness that shows it, and, where the scene lays options, the one whose ID
- * is the answer; null each with no goal, and the option with none. Under reach, on a scene that
- * plays add, the counts that make the whole, the thing added to its group as many times as the
- * answer; under heads, on a scene that plays grow, the counts with the heads grown that the
- * answer asks; under a goal after the moves the statement tells, on a scene that plays move, the
- * counts those moves reach; under same, the counts the fewest moves reach; null elsewhere. Under
- * paired no option answers.
+ * ID, or the things of a row left over — and the witness that shows it, and, where the scene lays
+ * options, the one whose ID is the answer; null each with no goal, and the option with none. Under
+ * reach, on a scene that plays add, the counts that make the whole, the thing added to its group as
+ * many times as the answer; under heads, on a scene that plays grow, the counts with the heads
+ * grown that the answer asks; under a goal after the moves the statement tells, on a scene that
+ * plays move, the counts those moves reach; under same, the counts the fewest moves reach; under a
+ * goal of ages, on a scene that plays year, those of the time it asks or the years it finds; null
+ * elsewhere. Under paired no option answers.
  */
 export type Scene = SceneRead & {
   readonly answer: number | string | readonly string[] | null;
@@ -93,6 +102,7 @@ export type Scene = SceneRead & {
 /**
  * Each group's count of each kind it holds, shows heads of or the scene lets join it, where the
  * scene plays add, grow or move; the pairs, each under its lower thing's part, where it plays pair;
+ * the rounds dealt, the boxes packed or the years passed, back below 0, where it plays those;
  * the option chosen, by its ID, or null, where the scene lays options.
  */
 export type State = {
@@ -100,13 +110,15 @@ export type State = {
   readonly pairs?: { readonly [lower: string]: string };
   readonly dealt?: number;
   readonly packed?: number;
+  readonly years?: number;
   readonly chosen?: string | null;
 };
 
 /**
  * A tap on an option, by its ID; things of a kind put into a group, or the last added taken back;
  * heads of a group grown; things gone from a group to another, of a kind, or the last of its row
- * where the move names none; two things of two rows joined, or parted, by their parts.
+ * where the move names none; two things of two rows joined, or parted, by their parts; rounds
+ * dealt; boxes packed; years passed, or gone back where the count is below 0.
  */
 export type Move =
   | { readonly choose: string }
@@ -116,6 +128,7 @@ export type Move =
   | { readonly grow: { readonly in: string; readonly count: number } }
   | { readonly deal: { readonly count: number } }
   | { readonly pack: { readonly count: number } }
+  | { readonly year: { readonly count: number } }
   | {
       readonly move: {
         readonly from: string;
@@ -137,7 +150,8 @@ export function chosenOf(scene: SceneRead, state: State): string | null {
 
 /**
  * A state of the scene: a member for what it plays, so that one position is one JSON — the rounds
- * dealt or the boxes packed, from which the counts are read, in place of the counts.
+ * dealt, the boxes packed or the years passed, from which the counts are read, in place of the
+ * counts.
  */
 const stateOf = (
   scene: SceneRead,
@@ -152,12 +166,15 @@ const stateOf = (
   ...(scene.pair ? { pairs: pairsJson(scene, pairs) } : {}),
   ...(scene.deal === null ? {} : { dealt: rounds }),
   ...(scene.pack === null ? {} : { packed: rounds }),
+  ...(scene.year === null ? {} : { years: rounds }),
   ...(scene.options === null ? {} : { chosen }),
 });
 
-/** The rounds dealt or the boxes packed a state holds, to keep where another move plays. */
-const roundsIn = (scene: SceneRead, state: State): number =>
-  scene.deal === null && scene.pack === null ? 0 : roundsOf(scene, state);
+/** The rounds dealt, boxes packed or years passed a state holds, to keep where another move plays. */
+function roundsIn(scene: SceneRead, state: State): number {
+  if (scene.year !== null) return yearsOf(scene, state);
+  return scene.deal === null && scene.pack === null ? 0 : roundsOf(scene, state);
+}
 
 /** Whether a group lays more things at the counts than it may: maxHeld, a pack of ten as one. */
 const overfull = (scene: SceneRead, counts: Counts, group: string): boolean =>
@@ -274,6 +291,25 @@ function pack(scene: SceneRead, state: State, value: unknown): Played<State> {
   return { ok: true, state: stateOf(scene, [], chosenOf(scene, state), [], boxes) };
 }
 
+/**
+ * Years that pass, each one more in every row, or go back below 0, one fewer: refused before the
+ * first year of the youngest, not-born, and past the most the scene lets, the rows hold or years
+ * go either way, too-many.
+ */
+function year(scene: SceneRead, state: State, value: unknown): Played<State> {
+  if (scene.year === null) return refuse("op-not-in-scene");
+  if (!isObject(value) || Object.keys(value).length !== 1) return refuse("not-a-move");
+  const { count } = value;
+  if (typeof count !== "number" || !isCount(Math.abs(count)) || Math.abs(count) > maxYears) {
+    return refuse("not-a-move");
+  }
+  const years = yearsOf(scene, state) + count;
+  const { back, on } = yearsRange(scene);
+  if (!born(scene, years)) return refuse("not-born");
+  if (years < back || years > on) return refuse("too-many");
+  return { ok: true, state: stateOf(scene, [], chosenOf(scene, state), [], years) };
+}
+
 /** Plain heads of the group given the grown kind's parts, as many as the count. */
 function grow(scene: SceneRead, state: State, value: unknown): Played<State> {
   if (!scene.grow) return refuse("op-not-in-scene");
@@ -352,6 +388,7 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
   if (Object.hasOwn(m, "pair")) return pair(scene, state, m.pair);
   if (Object.hasOwn(m, "deal")) return deal(scene, state, m.deal);
   if (Object.hasOwn(m, "pack")) return pack(scene, state, m.pack);
+  if (Object.hasOwn(m, "year")) return year(scene, state, m.year);
   if (!Object.hasOwn(m, "choose")) return refuse("not-a-move");
   if (scene.options === null) return refuse("op-not-in-scene");
   if (typeof m.choose !== "string") return refuse("not-a-move");
@@ -1010,10 +1047,71 @@ function toReachAnswer(
   return { ok: true, answer, witness, ...(fits && next !== null ? { made: next } : {}) };
 }
 
+/** The ages of some people as the scene gives them. */
+const agesOf = (scene: SceneRead, people: readonly string[]): number[] =>
+  people.map((id) => totalOf(countsOf(scene, {}), id));
+
+/** The counts so many years from now, where the scene plays year and its years reach them. */
+function agedTo(scene: SceneRead, years: number): { readonly made?: Counts } {
+  const { back, on } = yearsRange(scene);
+  if (scene.year === null || years === 0 || years < back || years > on) return {};
+  return { made: agedBy(countsOf(scene, {}), years) };
+}
+
+/** Whether everyone of the scene is born so many years from now: in their first year, or older. */
+const born = (scene: SceneRead, years: number): boolean =>
+  scene.groups.every((group) => totalOf(countsOf(scene, {}), group.id) + years >= 1);
+
+/** The goals of ages: an age, a gap between two or a sum at a time, or the years to one. */
+type AgesGoal = Extract<
+  Goal,
+  { readonly asks: "age" | "age-gap" | "sum-of-ages" | "years-until" | "years-ago" }
+>;
+
+const isAges = (goal: Goal): goal is AgesGoal =>
+  goal.asks === "age" ||
+  goal.asks === "age-gap" ||
+  goal.asks === "sum-of-ages" ||
+  goal.asks === "years-until" ||
+  goal.asks === "years-ago";
+
+/**
+ * How old a person is, by how many years one is older than another, or what some ages make
+ * together, at a time so many years from now, everyone a year older each; or in how many years, or
+ * how many ago, an age or a sum of ages is the number. The witness gives the people, their ages
+ * now, the years, back below 0, and the ages reached, so that a table of both times is read off it.
+ */
+function agesAnswer(scene: SceneRead, goal: AgesGoal): Answered {
+  const path = `/goal/${goal.asks}`;
+  const people =
+    goal.asks === "age" ? [goal.who] : goal.asks === "age-gap" ? [goal.a, goal.b] : goal.people;
+  const ages = agesOf(scene, people);
+  let years: number;
+  if ("is" in goal) {
+    const on = goal.asks === "years-until";
+    // A sum grows by one a year for each person.
+    const apart = on ? goal.is - sum(ages) : sum(ages) - goal.is;
+    if (apart < 1 || apart % people.length !== 0 || apart / people.length > maxYears) {
+      const message = `a number reached in 1 to ${maxYears} whole years, one more a year for each person`;
+      return refused(path, on ? message : message.replace("more", "fewer"));
+    }
+    years = (on ? 1 : -1) * (apart / people.length);
+  } else {
+    years = goal.years;
+  }
+  if (!born(scene, years)) return refused(path, "a time when everyone is a year old at least");
+  const reached = ages.map((age) => age + years);
+  const [a = 0, b = 0] = reached;
+  const answer = "is" in goal ? Math.abs(years) : goal.asks === "age-gap" ? a - b : sum(reached);
+  if (answer < 1) return refused(path, "a person a older than b");
+  return { ok: true, answer, witness: { people, ages, years, reached }, ...agedTo(scene, years) };
+}
+
 /** The answer a goal asks, with its witness, or the reason the scene gives none. */
 function answerOf(scene: SceneRead): Answered | null {
   const { goal } = scene;
   if (goal === null) return null;
+  if (isAges(goal)) return agesAnswer(scene, goal);
   if (goal.asks === "paired") return pairedOf(scene);
   if (goal.asks === "total") return totalAnswer(scene, goal.selection);
   if (goal.asks === "in-each") return inEachAnswer(scene, goal.into, goal.of);
@@ -1072,28 +1170,30 @@ function asks(scene: Scene): Ask<State> {
  * tap on an option it does not lay, no-option; things put into a group or taken back of a kind the
  * scene does not let join, heads grown in a group that shows none, things moved along no way it
  * gives or of a thing it lacks, or a thing paired that it lacks, not-in-scene; past maxItems things
- * in all, past what a group lays or a holder holds, or past the most an add's pair puts, too-many;
- * more heads grown than are plain, no-heads; more things moved than the group holds, a pack of ten
- * opened, or a round or a box past the things left, none-left; more taken back than were added, none-added;
- * two things of one row paired, same-row, and a pair whose line would cross another's, crossing. As
- * it reads, it refuses a goal whose selection takes no thing or a thing with no parts; most-parts
- * over fewer than two groups, over a thing with no parts, or with a tie; reach of a thing with no
- * parts, with no bar, of a whole that no count of the thing makes, one or more, within maxItems
- * things in all and the most the scene's add puts, on a scene that shows heads, or into a group
- * that would hold a kind too many; parts of a selection that takes a head, and most-parts over a
- * scene that shows heads; heads of a group that shows none, of a kind not its heads', with no bar,
- * or of a whole that heads of both kinds do not make; difference where a selection takes no thing
- * or a head, where the two share a thing, or where a does not outnumber b; most and fewest over
- * fewer than two groups, over a scene that shows heads, or with a tie; a move the statement tells
- * of more things than the group then holds, of a kind too many for the group they join, or past what
- * it lays; same of two groups that hold as many, or that no way the scene gives makes as many — an
- * odd difference to move, past maxItems things or the add's most to add, past what a group lays or
- * by a pack of ten opened, or neither; paired on a scene that plays no
- * pair or of two rows that hold as many; even-out over one group, of things that do not share out
- * evenly, of groups that already hold as many or of things in packs of ten; to-reach of a target the group already holds;
- * total that takes no thing; in-each of fewer things than holders; groups of things that fill no
- * box; a number answer past maxItems; and, with a goal but paired, options none of which is the
- * answer.
+ * in all, past what a group lays or a holder holds, past the most an add's pair puts, or past the
+ * years the scene lets pass or maxYears either way, too-many; a year gone back past the youngest's
+ * first, not-born; more heads grown than are plain, no-heads; more things moved than the group
+ * holds, a pack of ten opened, or a round or a box past the things left, none-left; more taken back
+ * than were added, none-added; two things of one row paired, same-row, and a pair whose line would
+ * cross another's, crossing. As it reads, it refuses a goal whose selection takes no thing or a
+ * thing with no parts; most-parts over fewer than two groups, over a thing with no parts, or with a
+ * tie; reach of a thing with no parts, with no bar, of a whole that no count of the thing makes,
+ * one or more, within maxItems things in all and the most the scene's add puts, on a scene that
+ * shows heads, or into a group that would hold a kind too many; parts of a selection that takes a
+ * head, and most-parts over a scene that shows heads; heads of a group that shows none, of a kind
+ * not its heads', with no bar, or of a whole that heads of both kinds do not make; difference where
+ * a selection takes no thing or a head, where the two share a thing, or where a does not outnumber
+ * b; most and fewest over fewer than two groups, over a scene that shows heads, or with a tie; a
+ * move the statement tells of more things than the group then holds, of a kind too many for the
+ * group they join, or past what it lays; same of two groups that hold as many, or that no way the
+ * scene gives makes as many — an odd difference to move, past maxItems things or the add's most to
+ * add, past what a group lays or by a pack of ten opened, or neither; paired on a scene that plays
+ * no pair or of two rows that hold as many; even-out over one group, of things that do not share
+ * out evenly, of groups that already hold as many or of things in packs of ten; to-reach of a
+ * target the group already holds; total that takes no thing; in-each of fewer things than holders;
+ * groups of things that fill no box; a goal of ages at a time when someone of the scene is not
+ * born, a gap where a is not older than b, and a number no whole years reach; a number answer past
+ * maxItems; and, with a goal but paired, options none of which is the answer.
  */
 export function barsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -1168,6 +1268,7 @@ export function barsKind(limit: number, workLimit: number): Kind<Scene, State, M
       ...pairMoves(scene, pairsOf(scene, state)).map((things): Move => ({ pair: { things } })),
       ...(scene.deal === null ? [] : [{ deal: { count: 1 } } satisfies Move]),
       ...(scene.pack === null ? [] : [{ pack: { count: 1 } } satisfies Move]),
+      ...(scene.year === null ? [] : [1, -1].map((count): Move => ({ year: { count } }))),
       ...(scene.options ?? []).map((option): Move => ({ choose: option.id })),
     ],
 

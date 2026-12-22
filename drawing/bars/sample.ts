@@ -8,6 +8,8 @@ import { isObject } from "../../cores/json.js";
 import { countsOf } from "../../kinds/bars/counts.js";
 import { bars } from "../../kinds/bars/index.js";
 import type { Scene } from "../../kinds/bars/kind.js";
+import { packOf } from "../../kinds/bars/scene.js";
+import { stripLines } from "./layout.js";
 import { filledCount } from "./motion.js";
 
 /** A scene vector as far as the sample reads it. */
@@ -19,6 +21,11 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/bars/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "bars-ages-ago.json",
+  "bars-ages-gap.json",
+  "bars-ages-gran.json",
+  "bars-ages-one.json",
+  "bars-ages-sum.json",
   "bars-cases.json",
   "bars-compare-fork.json",
   "bars-compare-key-paired.json",
@@ -27,9 +34,9 @@ export const SAMPLE: readonly string[] = [
   "bars-copies-plates.json",
   "bars-deal-pears.json",
   "bars-even-out-ponds.json",
+  "bars-ladybirds-hide.json",
   "bars-lesson-fork.json",
   "bars-lesson-key.json",
-  "bars-lesson-notebook.json",
   "bars-pack-eggs.json",
   "bars-packs-move.json",
   "bars-rows-kinds.json",
@@ -60,9 +67,14 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
     ["take", "a thing taken back", "things taken back at once"],
     ["deal", "a round dealt", "rounds dealt at once"],
     ["pack", "a box packed", "boxes packed at once"],
+    ["year", "a year passed", "years passed at once"],
   ] as const) {
     const made = move[name];
-    if (isObject(made)) return made.count === 1 ? one : several;
+    if (isObject(made) && typeof made.count === "number") {
+      // Years alone go back too, below 0.
+      if (made.count < 0) return made.count === -1 ? "a year back" : "years back at once";
+      return made.count === 1 ? one : several;
+    }
   }
   if (isObject(move.pair)) {
     const [x, y] = Array.isArray(move.pair.things) ? move.pair.things : [];
@@ -96,6 +108,7 @@ function laid(scene: Scene, found: Set<string>): void {
   for (const thing of scene.things.values()) {
     found.add(thing.part === null ? "a thing with no parts" : `part ${thing.part}`);
     if (thing.packs) found.add("packs of ten");
+    if (stripLines(thing.parts ?? 0) > 1) found.add("a strip in two lines");
   }
   if (scene.groups.some((group) => group.copies > 1)) found.add("copies");
   if (scene.whole !== null) found.add(scene.fill ? "a bar that fills" : "a plain bar");
@@ -103,6 +116,7 @@ function laid(scene: Scene, found: Set<string>): void {
   if (scene.grow) found.add("a button «+2»");
   if (scene.deal !== null) found.add("a button «÷»");
   if (scene.pack !== null) found.add("a button that packs, and its boxes");
+  if (scene.year !== null) found.add("the buttons of a year, and the time");
   if (scene.options !== null) found.add("options");
   if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);
 }
@@ -111,9 +125,10 @@ function laid(scene: Scene, found: Set<string>): void {
  * What a vector draws and plays, each thing a few words: each holder, a label, a fence closed,
  * open or over heads, each part and a thing with none, packs of ten, copies, the bar plain or
  * filling, the buttons, the options and the goal by what it asks; and each tap it plays to a state
- * — a thing added, taken back, moved or a head grown, a round dealt or a box packed, one or several
- * at once, a pair joined or parted, a choice, one in place of another and one let go — and a thing
- * past the bar's end. A vector the kind does not take, or with no start, draws nothing.
+ * — a thing added, taken back or moved, a pack of ten moved, a head grown, a round dealt, a box packed or a year passed
+ * or gone back, one or several at once, a pair joined or parted, a choice, one in place of another
+ * and one let go — and a thing past the bar's end. A vector the kind does not take, or with no
+ * start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -128,6 +143,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
     for (const step of sequence) {
       if (step.state === undefined || !isObject(step.move)) continue;
       found.add(played(step.move, before, step.state));
+      const { move } = step.move;
+      if (isObject(move) && move.count === packOf && scene.things.get(String(move.thing))?.packs) {
+        found.add("a pack of ten moved");
+      }
       if (scene.whole !== null && filledCount(scene, countsOf(scene, step.state)) > scene.whole) {
         found.add("past the bar's end");
       }
