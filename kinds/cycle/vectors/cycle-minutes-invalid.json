@@ -1,0 +1,58 @@
+{
+  "description": "Members of minutes the schema refuses: a hop of 10 minutes within 13 hours, a supposition of an hour moved, and steps of 0 minutes, of 7 and of 725.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "10:00"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": 10,
+        "within": 13
+      },
+      "suppose": {
+        "hour": "moved"
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "A",
+        "minutes": [0, 7, 725]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/hop/minutes",
+        "message": "5, from a number to the next"
+      },
+      {
+        "path": "/operations/suppose/hour",
+        "message": "\"kept\""
+      },
+      {
+        "path": "/goal/later/minutes/0",
+        "message": "a whole number from 5 to 720"
+      },
+      {
+        "path": "/goal/later/minutes/1",
+        "message": "minutes that count in fives"
+      },
+      {
+        "path": "/goal/later/minutes/2",
+        "message": "a whole number from 5 to 720"
+      }
+    ]
+  }
+}

@@ -15,6 +15,7 @@ import {
   gapPart,
   landings,
   maxHops,
+  nearHops,
   pegPart,
   reserved,
   sheetAsked,
@@ -183,7 +184,7 @@ describe("the reading", () => {
       "peg",
     ]);
     expect(buttonParts).toEqual({ back: "back", on: "on", week: "week" });
-    expect([countPart(1), countPart(maxHops)]).toEqual(["count-1", "count-20"]);
+    expect([countPart(1), countPart(maxHops)]).toEqual(["count-1", "count-31"]);
     // No day takes a name of another part, or the head of one.
     const inOrder = (a: string, b: string) => Number(a > b) - Number(a < b);
     expect([pegPart, ...Object.values(buttonParts), "sheet", "asked"].sort(inOrder)).toEqual(
@@ -268,7 +269,7 @@ describe("the reading", () => {
     ]);
   });
 
-  test("refuses a date asked that is today's, past the peg's reach of it or the other way from the goal's", () => {
+  test("refuses a date asked that is today's, or the other way from the goal's, and takes any other of the month", () => {
     const asked = (today: number, day: number, goal?: object) =>
       errorsOf({
         ...wheelOf({
@@ -280,19 +281,17 @@ describe("the reading", () => {
         }),
         ...(goal === undefined ? {} : { goal }),
       });
-    const reach = [
+    const other = [
       {
         path: "/wheel/sheets/1/day",
-        message: "a date 1 to 20 days from today's, after it or before",
+        message: "a date other than today's, after it or before",
       },
     ];
-    expect(asked(10, 10, { after: {} })).toEqual(reach);
-    expect(asked(10, 31, { after: {} })).toEqual(reach);
-    expect(asked(10, 30, { after: {} })).toEqual([]);
-    expect(asked(25, 4, { before: {} })).toEqual(reach);
-    expect(asked(25, 5, { before: {} })).toEqual([]);
+    expect(asked(10, 10, { after: {} })).toEqual(other);
+    expect(asked(1, 31, { after: {} })).toEqual([]);
+    expect(asked(31, 1, { before: {} })).toEqual([]);
     // The wheel holds it with no goal to count it, too.
-    expect(asked(10, 10)).toEqual(reach);
+    expect(asked(10, 10)).toEqual(other);
     expect(asked(10, 11)).toEqual([]);
     // Which way the date lies is the goal's to say.
     expect(asked(10, 3, { after: {} })).toEqual([
@@ -325,14 +324,32 @@ describe("the reading", () => {
     expect(from("sun", { before: { days: 1 } })).toHaveLength(1);
     // A week on is the same day, and a count the peg does make.
     expect(from("mon", { after: { days: 7 } })).toEqual([]);
-    expect(from("sun", { after: { days: 20 } })).toEqual([
-      { path: "/goal/after", message: "a day within 20 days of the peg's start" },
+    expect(from("sun", { after: { days: 31 } })).toEqual([
+      { path: "/goal/after", message: "a day within 31 days of the peg's start" },
     ]);
-    expect(from("tue", { before: { days: 20 } })).toEqual([
-      { path: "/goal/before", message: "a day within 20 days of the peg's start" },
+    expect(from("tue", { before: { days: 31 } })).toEqual([
+      { path: "/goal/before", message: "a day within 31 days of the peg's start" },
     ]);
-    expect(from("tue", { after: { days: 20 } })).toEqual([]);
-    expect(from("mon", { before: { days: 20 } })).toEqual([]);
+    expect(from("tue", { after: { days: 31 } })).toEqual([]);
+    expect(from("mon", { before: { days: 31 } })).toEqual([]);
+    expect(from("sun", { after: { days: 30 } })).toEqual([]);
+  });
+
+  test("lets the peg as far as the count needs: 20 days, or 31 where the goal counts further", () => {
+    const reach = (start: string, goal: object | undefined, operations: object = { hop: {} }) =>
+      read({
+        ...wheelOf({ today: "mon", start }),
+        operations,
+        ...(goal === undefined ? {} : { goal }),
+      }).reach;
+    expect(reach("mon", undefined)).toBe(nearHops);
+    expect(reach("mon", { after: { days: 20 } })).toBe(nearHops);
+    expect(reach("mon", { after: { days: 21 } })).toBe(maxHops);
+    expect(reach("mon", { before: { days: 31 } })).toBe(maxHops);
+    // Twenty days on from today are 21 from a peg that starts on yesterday.
+    expect(reach("sun", { after: { days: 20 } })).toBe(maxHops);
+    expect(reach("tue", { after: { days: 20 } })).toBe(nearHops);
+    expect(reach("mon", { after: { days: 30 } }, { choose: {} })).toBe(maxHops);
   });
 });
 
@@ -347,10 +364,24 @@ describe("the moves", () => {
     expect(pegOf(scene, play(scene, start, hop(-4)))).toBe(-4);
   });
 
+  test("refuse a hop past 31 days from the start where the goal counts more than 20", () => {
+    const scene = read({ ...open, goal: { after: { days: 30 } } });
+    const start = cycle.start(scene);
+    const far = play(scene, start, hop(31));
+    expect(far).toEqual({ hops: 31, chosen: null });
+    expect(refusal(scene, far, hop(1))).toBe("too-far");
+    expect(play(scene, far, hop(-31), hop(-31))).toEqual({ hops: -31, chosen: null });
+    expect(refusal(scene, { hops: -31, chosen: null }, hop(-7))).toBe("too-far");
+    // The same hops from outside are none on a wheel whose peg goes 20 days.
+    expect(pegOf(scene, { hops: 25 })).toBe(25);
+    expect(pegOf(read(open), { hops: 25 })).toBe(0);
+  });
+
   test("refuse a hop past 20 days from the start, either way", () => {
     const scene = read(open);
     const far = play(scene, cycle.start(scene), hop(20));
     expect(refusal(scene, far, hop(1))).toBe("too-far");
+    expect(refusal(scene, cycle.start(scene), hop(21))).toBe("too-far");
     expect(refusal(scene, play(scene, far, hop(-7)), hop(8))).toBe("too-far");
     expect(refusal(scene, play(scene, cycle.start(scene), hop(-20)), hop(-1))).toBe("too-far");
     expect(play(scene, far, hop(-20), hop(-20))).toEqual({ hops: -20, chosen: null });
@@ -371,8 +402,8 @@ describe("the moves", () => {
     const start = cycle.start(scene);
     for (const move of [
       hop(0),
-      hop(21),
-      hop(-21),
+      hop(32),
+      hop(-32),
       hop(1.5),
       { hop: {} },
       { hop: { by: 1, more: 1 } },
@@ -521,13 +552,13 @@ describe("the goal", () => {
   test("the solver's fewest way to a day more than a week on walks day by day, to the state a week at once reaches too", () => {
     const graph = stateGraph(cycle, party, "0");
     if (!graph.ok) throw new Error("no graph");
-    expect(graph.graph.nodes).toHaveLength((2 * maxHops + 1) * (weekDays + 1));
+    expect(graph.graph.nodes).toHaveLength((2 * nearHops + 1) * (weekDays + 1));
     // One tap on the day, or ten hops: the nearest state that meets the goal is a tap away.
     expect(graph.graph.nodes[0]?.nearest).toBe(1);
     const hops = { ...party, operations: { hop: { week: true } } };
     const walked = stateGraph(cycle, hops, "0");
     if (!walked.ok) throw new Error("no graph");
-    expect(walked.graph.nodes).toHaveLength(2 * maxHops + 1);
+    expect(walked.graph.nodes).toHaveLength(2 * nearHops + 1);
     expect(walked.graph.nodes[0]?.nearest).toBe(10);
     const met = walked.graph.nodes.filter((node) => node.goal);
     expect(met.map((node) => node.state)).toEqual([{ hops: 10 }]);
@@ -553,9 +584,78 @@ describe("the goal", () => {
   });
 });
 
+describe("a wheel of the months", () => {
+  const year = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const months = year.map((label) => ({ id: label.toLowerCase(), label, short: label }));
+  const longest = months.map((month, i) => ({
+    ...month,
+    id: `m${String(i).padStart(11, "0")}`,
+  }));
+  const of = (wheel: object, more: object = {}) => ({ wheel: { months, ...wheel }, ...more });
+  const hopping = { operations: { hop: {}, choose: {} } };
+
+  test("counts round past December and back past January, by the places it lays", () => {
+    const { wheel } = read(of({ today: "oct" }));
+    expect(wheel.unit).toBe("month");
+    expect(landings(wheel, "oct", 5)).toEqual(["nov", "dec", "jan", "feb", "mar"]);
+    expect(dayAfter(wheel, "feb", -3)).toBe("nov");
+    expect(dayAfter(wheel, "apr", 12)).toBe("apr");
+    expect(gapPart(wheel, "dec")).toBe("dec-jan");
+    expect(toToday(read(of({ today: "jan", start: "dec" })).wheel)).toBe(1);
+    expect(toToday(read(of({ today: "dec", start: "jan" })).wheel)).toBe(-1);
+  });
+
+  test("asks a month so many after today or before, a year among them, and tells the witness by it", () => {
+    const scene = read(of({ today: "apr" }, { ...hopping, goal: { after: { months: 17 } } }));
+    expect(scene).toMatchObject({ by: 17, answer: "sep", reach: 20 });
+    expect(cycle.asks?.(scene)).toMatchObject({
+      parts: ["sep"],
+      witness: { month: "sep", by: 17 },
+    });
+    const start = cycle.start(scene);
+    expect(cycle.meets(scene, play(scene, start, { hop: { by: 17 } }))).toBe(true);
+    // The same month a year short is no 17 months.
+    expect(cycle.meets(scene, play(scene, start, { hop: { by: 5 } }))).toBe(false);
+    expect(refusal(scene, start, { hop: { by: 21 } })).toBe("too-far");
+    expect(refusal(scene, start, { choose: "sat" })).toBe("no-month");
+  });
+
+  test("holds a start and a sheet to the months beside today, in words of months", () => {
+    expect(errorsOf(of({ today: "jan", start: "mar" }))).toEqual([
+      { path: "/wheel/start", message: "today, the month before it or the month after" },
+    ]);
+    expect(errorsOf(of({ today: "sat" }))).toEqual([
+      { path: "/wheel/today", message: "a month of the wheel" },
+    ]);
+  });
+
+  test("keeps within the limits at its furthest, beside a month to choose", () => {
+    const graph = stateGraph(
+      cycle,
+      {
+        wheel: { months: longest, today: longest[0]?.id as string },
+        ...hopping,
+        goal: { after: { months: nearHops } },
+      },
+      "0",
+    );
+    const states = (2 * nearHops + 1) * (12 + 1);
+    expect(states).toBe(533);
+    expect(graph.ok && graph.graph.nodes.length).toBe(states);
+    expect(states).toBeLessThan(limit);
+    expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 10);
+  });
+});
+
 describe("the tasks of the topic", () => {
   // The key of each task's answer slot in the module, as its option is written.
   const tasks: Readonly<Record<string, string>> = {
+    "calendar-kite-show-tomorrow-sheet": "Thursday",
+    "calendar-swim-badge-five-months": "March",
+    "calendar-boat-seventeen-months": "September",
+    "calendar-bulbs-flower-four-months": "June",
+    "calendar-jigsaw-april-five-months-before": "November",
+    "calendar-sunflower-seed-three-months-before": "May",
     "calendar-play-twelve-days": "Tuesday",
     "calendar-dad-home-sixteen-days": "Saturday",
     "calendar-match-three-days-on": "Saturday",
@@ -598,11 +698,11 @@ describe("the limits", () => {
     const scene = {
       wheel: { days: long, today: long[0]?.id },
       operations: { hop: { week: true }, choose: {} },
-      goal: { after: { days: 20 } },
+      goal: { after: { days: 27 } },
     };
     const graph = stateGraph(cycle, scene, "0");
     const states = (2 * maxHops + 1) * (weekDays + 1);
-    expect(states).toBe(328);
+    expect(states).toBe(504);
     expect(graph.ok && graph.graph.nodes.length).toBe(states);
     expect(states).toBeLessThan(limit);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 10);
@@ -716,7 +816,8 @@ describe("the schema", () => {
     ["a goal of nothing", { ...lone, goal: {} }, false, false],
     ["two goals", { ...lone, goal: { after: { days: 1 }, before: { days: 1 } } }, false, false],
     ["a goal of no days", { ...lone, goal: { after: { days: 0 } } }, false, false],
-    ["a goal of 21 days", { ...lone, goal: { after: { days: 21 } } }, false, false],
+    ["a goal of 31 days", { ...lone, goal: { after: { days: 31 } } }, true, true],
+    ["a goal of 32 days", { ...lone, goal: { after: { days: 32 } } }, false, false],
     ["a goal of days not whole", { ...lone, goal: { after: { days: 1.5 } } }, false, false],
     ["a goal's member more", { ...lone, goal: { after: { days: 1, from: "mon" } } }, false, false],
     ["a goal of a time on a wheel", { ...lone, goal: { read: { clock: "mon" } } }, false, false],
@@ -779,10 +880,10 @@ describe("the schema", () => {
       false,
     ],
     [
-      "a date asked past the peg's reach of today's",
+      "a date asked more than 20 days from today's",
       sheets({ at: "mon", tag: "today", day: 6 }, { tag: "trip", day: 27 }),
       true,
-      false,
+      true,
     ],
     [
       "a date asked after today's, for a goal of days before",
@@ -804,7 +905,7 @@ describe("the schema", () => {
     ],
     [
       "a goal past the peg's reach",
-      { ...wheelOf({ today: "mon", start: "sun" }), ...hopped, goal: { after: { days: 20 } } },
+      { ...wheelOf({ today: "mon", start: "sun" }), ...hopped, goal: { after: { days: 31 } } },
       true,
       false,
     ],
@@ -821,8 +922,8 @@ describe("the schema", () => {
     }
     for (const move of [
       hop(0),
-      hop(21),
-      hop(-21),
+      hop(32),
+      hop(-32),
       hop(1.5),
       { hop: {} },
       { hop: { by: 1, more: 1 } },
@@ -842,10 +943,10 @@ describe("the schema", () => {
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
-    // The form holds a page's peg too, up to 30 days from its start; a wheel's rules keep to 20.
+    // The form holds every wheel's peg; the rules keep that of a near count to 20.
     for (const state of [
-      { hops: 31 },
-      { hops: -31 },
+      { hops: 32 },
+      { hops: -32 },
       { hops: 1.5 },
       { hops: "3" },
       { hops: null },

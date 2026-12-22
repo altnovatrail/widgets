@@ -7,8 +7,15 @@
 // A clock's label, a day's name and a sheet's tag are said as the scene gives them. A language it
 // lacks falls back to English.
 
-import { type Time, timeText } from "../../kinds/cycle/dial.js";
+import {
+  type HopMinutes,
+  hourMinutes,
+  maxTurn,
+  type Time,
+  timeText,
+} from "../../kinds/cycle/dial.js";
 import type { Mark } from "../../kinds/cycle/page.js";
+import { nearHops, type Unit, weekDays } from "../../kinds/cycle/wheel.js";
 import { colourName, type Language, thingName } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
@@ -22,11 +29,15 @@ const words = {
     long: "long hand",
     back: "1 hour back",
     on: "1 hour on",
+    backFive: "5 minutes back",
+    onFive: "5 minutes on",
     now: "now",
+    off: "doesn’t fit",
     chosen: "chosen",
     panel: "Clocks.",
     keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
-    tooFar: "A whole turn from the start is as far as the clock goes.",
+    wholeTurn: "A whole turn from the start is as far as the clock goes.",
+    minutes: "minutes",
     refused: "That tap is not allowed.",
     way: "hop shown",
     answer: "answer",
@@ -39,11 +50,15 @@ const words = {
     long: "длинная стрелка",
     back: "на час назад",
     on: "на час вперёд",
+    backFive: "на 5 минут назад",
+    onFive: "на 5 минут вперёд",
     now: "сейчас",
+    off: "не сходится",
     chosen: "выбраны",
     panel: "Часы.",
     keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
-    tooFar: "Дальше целого оборота от начала часы не идут.",
+    wholeTurn: "Дальше целого оборота от начала часы не идут.",
+    minutes: "минут",
     refused: "Так коснуться нельзя.",
     way: "показан прыжок",
     answer: "ответ",
@@ -84,27 +99,67 @@ export const gapLabel = (name: string, from: number, to: number, lang: Language)
 export const handLabel = (name: string, hand: "short" | "long", lang: Language): string =>
   `${clockName(name, lang)}, ${words[lang][hand]}`;
 
-/** A button under a clock: "Clock A, 1 hour on". */
-export const buttonLabel = (name: string, button: "back" | "on", lang: Language): string =>
-  `${clockName(name, lang)}, ${words[lang][button]}`;
+/** A button under a clock: "Clock A, 1 hour on", "Clock A, 5 minutes on". */
+export const buttonLabel = (
+  name: string,
+  button: "back" | "on",
+  hop: HopMinutes,
+  lang: Language,
+): string => {
+  const w = words[lang];
+  const five = button === "back" ? w.backFive : w.onFive;
+  return `${clockName(name, lang)}, ${hop === hourMinutes ? w[button] : five}`;
+};
+
+/** The hours a clock goes from its start, in Russian as «дальше» takes them, from one to eleven. */
+const HOURS_RU = [
+  "одного часа",
+  "двух часов",
+  "трёх часов",
+  "четырёх часов",
+  "пяти часов",
+  "шести часов",
+  "семи часов",
+  "восьми часов",
+  "девяти часов",
+  "десяти часов",
+  "одиннадцати часов",
+] as const;
+
+/** That a clock goes no further than so many hours from its start, a whole turn by its name. */
+function clockTooFar(hours: number, lang: Language): string {
+  if (hours >= maxTurn) return words[lang].wholeTurn;
+  return lang === "ru"
+    ? `Дальше ${HOURS_RU[hours - 1]} от начала часы не идут.`
+    : `The clock goes no further than ${hours} hour${hours === 1 ? "" : "s"} from its start.`;
+}
+
+/** How far a scene lets what hops go from its start: a clock the hours, the peg the days. */
+export type Reach =
+  | { readonly hours: number }
+  | { readonly days: number }
+  | { readonly months: number };
 
 /**
- * What the panel says of a tap the rules refused, by their short code: a clock turned past a whole
- * turn from its start, the peg hopped past twenty days from its start, or off the dates a page or a
- * strip lays; any other in general words.
+ * What the panel says of a tap the rules refused, by their short code: a clock turned further from
+ * its start than its scene lets it, or the peg hopped further, by the reach given; the peg hopped
+ * off the dates a page or a strip lays; any other in general words.
  */
-export function refusal(reason: string, lang: Language, peg = false): string {
+export function refusal(reason: string, lang: Language, reach?: Reach): string {
   if (reason === "off-page") return pageWords[lang].offPage;
-  if (reason !== "too-far") return words[lang].refused;
-  return peg ? wheelWords[lang].tooFar : words[lang].tooFar;
+  if (reason !== "too-far" || reach === undefined) return words[lang].refused;
+  if ("hours" in reach) return clockTooFar(reach.hours, lang);
+  if ("months" in reach) return monthWords[lang].tooFar;
+  return reach.days > nearHops ? wheelWords[lang].tooFarMonth : wheelWords[lang].tooFar;
 }
 
 /** What a clock that turns shows once turned from its start: "now 1:30". */
 export const nowLook = (time: Time, lang: Language): string =>
   `${words[lang].now} ${timeText(time)}`;
 
-/** What an hour the solver's way rings says: "hop shown 2". */
-export const wayLook = (hop: number, lang: Language): string => `${words[lang].way} ${hop}`;
+/** What a number the solver's way rings says: "hop shown 2", or by the minutes "hop shown 10 minutes". */
+export const wayLook = (hop: number, lang: Language, each: HopMinutes = hourMinutes): string =>
+  [words[lang].way, hop, ...(each === hourMinutes ? [] : [words[lang].minutes])].join(" ");
 
 /** What a part the solver's answer lies on says: "answer", or with the time laid on it "answer 1:30". */
 export const answerLook = (time: Time | null, lang: Language): string =>
@@ -125,10 +180,12 @@ const wheelWords = {
     chosen: "chosen",
     panel: "Days of the week.",
     tooFar: "Twenty days from the start is as far as the peg goes.",
+    tooFarMonth: "31 days from the start is as far as the peg goes.",
+    weeks: "Week",
   },
   ru: {
     sheet: "Листок",
-    peg: "Колышек",
+    peg: "Прищепка",
     back: "на день назад",
     on: "на день вперёд",
     week: "на 7 дней вперёд",
@@ -137,9 +194,33 @@ const wheelWords = {
     backward: "назад",
     chosen: "выбран",
     panel: "Дни недели.",
-    tooFar: "Дальше двадцати дней от начала колышек не идёт.",
+    tooFar: "Дальше двадцати дней от начала прищепка не идёт.",
+    tooFarMonth: "Дальше 31 дня от начала прищепка не идёт.",
+    weeks: "Неделя",
   },
 } as const;
+
+/** Where a wheel of the months says other words: its name, its buttons, a count, its refusal. */
+const monthWords = {
+  en: {
+    back: "1 month back",
+    on: "1 month on",
+    day: "Month",
+    panel: "Months of the year.",
+    tooFar: "Twenty months from the start is as far as the peg goes.",
+  },
+  ru: {
+    back: "на месяц назад",
+    on: "на месяц вперёд",
+    day: "Месяц",
+    panel: "Месяцы года.",
+    tooFar: "Дальше двадцати месяцев от начала прищепка не идёт.",
+  },
+} as const;
+
+/** The name of the panel of a wheel, of the days or of the months. */
+export const wheelPanel = (lang: Language, unit: Unit): string =>
+  (unit === "month" ? monthWords : wheelWords)[lang].panel;
 
 /** The panel's words of a wheel that are no part's label, in a language. */
 export const wheelSaid = (lang: Language) => wheelWords[lang];
@@ -156,34 +237,51 @@ export const sheetLabel = (
   lang: Language,
 ): string => `${wheelWords[lang].sheet} ${sheetWords(sheet).join(", ")}`;
 
-/** A day by its name, with the sheet beside it: "Saturday", "Saturday, today, 14". */
+/**
+ * A day by its name, with the sheet beside it: "Saturday", "Saturday, today, 14"; a month whose
+ * sheet's tag is its own name says it once, "October, 15".
+ */
 export const wheelDayLabel = (
   name: string,
   sheet: { readonly tag: string; readonly date: number | null } | undefined,
-): string => [name, ...(sheet === undefined ? [] : sheetWords(sheet))].join(", ");
+): string =>
+  [name, ...(sheet === undefined ? [] : sheetWords(sheet).filter((word) => word !== name))].join(
+    ", ",
+  );
 
 /** The gap from a day to the next, by the scene's names: "Saturday–Sunday". */
 export const wheelGapLabel = (from: string, to: string): string => `${from}–${to}`;
 
-/** A button under the wheel: "1 day on". */
-export const wheelButtonLabel = (button: "back" | "on" | "week", lang: Language): string =>
-  wheelWords[lang][button];
+/** A button under the wheel: "1 day on", "1 month on". */
+export const wheelButtonLabel = (
+  button: "back" | "on" | "week",
+  lang: Language,
+  unit: Unit = "day",
+): string =>
+  unit === "month" && button !== "week" ? monthWords[lang][button] : wheelWords[lang][button];
 
 /** How far a day lies from the one a count starts on: "Day 3 on", "Day 2 back". */
-export function countLook(count: number, on: boolean, lang: Language): string {
+export function countLook(count: number, on: boolean, lang: Language, unit: Unit = "day"): string {
   const w = wheelWords[lang];
-  return `${w.day} ${count} ${on ? w.forward : w.backward}`;
+  const { day } = unit === "month" ? monthWords[lang] : w;
+  return `${day} ${count} ${on ? w.forward : w.backward}`;
 }
 
-/** A cell of the strip: "Day 3 on, Monday", "Day 2 back, Friday, 9". */
+/**
+ * A cell of the strip: "Day 3 on, Monday", "Day 2 back, Friday, 9"; a cell that stands for a whole
+ * week by the week too: "Week 2, day 14 on, Friday".
+ */
 export function countLabel(
   count: number,
   on: boolean,
   name: string,
   date: number | null,
   lang: Language,
+  { week = false, unit = "day" }: { readonly week?: boolean; readonly unit?: Unit } = {},
 ): string {
-  return [countLook(count, on, lang), name, ...(date === null ? [] : [String(date)])].join(", ");
+  const day = countLook(count, on, lang, unit);
+  const said = week ? `${wheelWords[lang].weeks} ${count / weekDays}, ${day.toLowerCase()}` : day;
+  return [said, name, ...(date === null ? [] : [String(date)])].join(", ");
 }
 
 // The words of a month's page and a strip of dates. A day's name is the scene's; a mark's picture
@@ -203,7 +301,7 @@ const pageWords = {
     week: "Неделя",
     panel: "Страница месяца.",
     strip: "Даты.",
-    offPage: "Колышек не уходит с дат.",
+    offPage: "Прищепка не уходит с дат.",
   },
 } as const;
 

@@ -3,10 +3,19 @@
   "scene": {
     "dial": {
       "face": "numbers",
-      "clocks": [{ "id": "A", "time": "6:22" }],
+      "clocks": [
+        {
+          "id": "A",
+          "time": "6:22"
+        }
+      ],
       "rows": [["A"]]
     },
-    "goal": { "read": { "clock": "A" } }
+    "goal": {
+      "read": {
+        "clock": "A"
+      }
+    }
   },
   "seed": "0",
   "sequences": [],
@@ -15,7 +24,7 @@
     "errors": [
       {
         "path": "/goal/read/clock",
-        "message": "a clock of the dial that shows a time on the hour or at half past"
+        "message": "a clock of the dial that shows a time whose minutes count in fives"
       }
     ]
   }

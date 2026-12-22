@@ -1,0 +1,140 @@
+{
+  "description": "Suppositions no rule plays: of an hour that is no member kept, of no hops, of a clock the dial lacks, of a clock that does not turn, of hops that keep the hour of themselves, 9:05 on to 9:30, and of hops past the clock's reach; the state stands as it was.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "T",
+          "time": "9:05"
+        },
+        {
+          "id": "B",
+          "time": "2:00"
+        }
+      ],
+      "rows": [["T", "B"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["T"],
+        "minutes": 5
+      },
+      "suppose": {
+        "hour": "kept"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "T": 0
+      },
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "clock": "T",
+            "by": -6,
+            "hour": "moved"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "T",
+            "by": -6
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "T",
+            "by": 0,
+            "hour": "kept"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "w",
+            "by": -6,
+            "hour": "kept"
+          }
+        },
+        "refused": "no-clock"
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "B",
+            "by": -6,
+            "hour": "kept"
+          }
+        },
+        "refused": "not-turning"
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "T",
+            "by": 5,
+            "hour": "kept"
+          }
+        },
+        "refused": "same-hour"
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "T",
+            "by": 25,
+            "hour": "kept"
+          }
+        },
+        "refused": "too-far"
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "T",
+            "by": 11,
+            "hour": "kept"
+          }
+        },
+        "state": {
+          "hops": {
+            "T": 0
+          },
+          "supposed": {
+            "clock": "T",
+            "by": 11,
+            "hour": "kept"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "T"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

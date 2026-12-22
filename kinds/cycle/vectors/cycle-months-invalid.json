@@ -1,0 +1,104 @@
+{
+  "description": "What a wheel of the months has not: dates, a week hopped at once, and a goal of days.",
+  "scene": {
+    "wheel": {
+      "months": [
+        {
+          "id": "jan",
+          "label": "January",
+          "short": "Jan"
+        },
+        {
+          "id": "feb",
+          "label": "February",
+          "short": "Feb"
+        },
+        {
+          "id": "mar",
+          "label": "March",
+          "short": "Mar"
+        },
+        {
+          "id": "apr",
+          "label": "April",
+          "short": "Apr"
+        },
+        {
+          "id": "may",
+          "label": "May",
+          "short": "May"
+        },
+        {
+          "id": "jun",
+          "label": "June",
+          "short": "Jun"
+        },
+        {
+          "id": "jul",
+          "label": "July",
+          "short": "Jul"
+        },
+        {
+          "id": "aug",
+          "label": "August",
+          "short": "Aug"
+        },
+        {
+          "id": "sep",
+          "label": "September",
+          "short": "Sep"
+        },
+        {
+          "id": "oct",
+          "label": "October",
+          "short": "Oct"
+        },
+        {
+          "id": "nov",
+          "label": "November",
+          "short": "Nov"
+        },
+        {
+          "id": "dec",
+          "label": "December",
+          "short": "Dec"
+        }
+      ],
+      "today": "jan",
+      "dates": false
+    },
+    "operations": {
+      "hop": {
+        "week": false
+      }
+    },
+    "goal": {
+      "after": {
+        "days": 3
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/wheel/dates",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/operations/hop/week",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal/after",
+        "message": "the member \"months\" is missing"
+      },
+      {
+        "path": "/goal/after/days",
+        "message": "no member of this name is allowed here"
+      }
+    ]
+  }
+}

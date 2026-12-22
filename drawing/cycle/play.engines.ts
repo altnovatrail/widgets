@@ -18,6 +18,7 @@ import {
 } from "../../template/harness.ts";
 import { HOP_MS } from "../line/layout.ts";
 import {
+  byHandle,
   click,
   namedIn,
   type OnHost,
@@ -95,7 +96,11 @@ export async function aDayInAHop(page: Tab, scene: unknown): Promise<void> {
   expect((await partsOf(page)).get("peg")).toEqual(landing);
 }
 
-type Move = { hop: { clock: string; by: number } } | { hop: { by: number } } | { choose: string };
+type Move =
+  | { hop: { clock: string; by: number } }
+  | { hop: { by: number } }
+  | { suppose: { clock: string; by: number; hour: "kept" } }
+  | { choose: string };
 export type Vector = Played<unknown, Move>;
 
 /** The scene vectors of cycle with a start, by their files' names. */
@@ -112,12 +117,13 @@ const weekly = (scene: unknown): boolean =>
   scene.operations.hop.week === true;
 
 /**
- * The parts a move's taps land on, in turn: a clock's button, the way it turns, an hour a tap; the
+ * The parts a move's taps land on, in turn: a clock's button, the way it turns, a tap a hop; the
  * peg's «+7» for each week on where the scene has it, then «+1» or «−1» a day a tap; or the clock or
- * the day to choose.
+ * the day to choose. No tap supposes: the tutor's handle does.
  */
 export function tapsOf(move: Move, scene?: unknown): string[] {
   if ("choose" in move) return [move.choose];
+  if ("suppose" in move) return [];
   const { hop } = move;
   const days = Math.abs(hop.by);
   const way = hop.by < 0 ? "back" : "on";
@@ -129,11 +135,15 @@ export function tapsOf(move: Move, scene?: unknown): string[] {
   ];
 }
 
-/** How many taps a move is made by, each a move and a version of its own. */
-export const taps = (move: Move, scene?: unknown): number => tapsOf(move, scene).length;
+/** How many moves and versions a move is made by: a tap each, or the handle's one. */
+export const taps = (move: Move, scene?: unknown): number =>
+  "suppose" in move ? 1 : tapsOf(move, scene).length;
 
-/** A move as the learner makes it: a tap on each part it names in turn. */
+/** A move as it is made: a tap on each part it names in turn, or the tutor's supposition. */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
+  if ("suppose" in move) {
+    return byHandle(page, "suppose", { clock: move.suppose.clock, by: move.suppose.by });
+  }
   const at = await partsOf(page);
   for (const id of tapsOf(move, vector.scene)) await click(page, at.get(id));
 }

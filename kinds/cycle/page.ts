@@ -192,7 +192,7 @@ function readBlots(
 }
 
 /** A day of the page named at its place. */
-function readDay(
+export function readDay(
   value: unknown,
   path: string,
   errors: SceneError[],

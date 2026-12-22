@@ -1,0 +1,205 @@
+{
+  "description": "The task calendar-boat-seventeen-months: the boat is begun on the 20th of April and finished 17 months later, a year, which comes back to April, and 5 months more, to September. The year alone is the trap stopped-early, and 5 months, the same month a year short, meet nothing.",
+  "scene": {
+    "wheel": {
+      "months": [
+        {
+          "id": "jan",
+          "label": "January",
+          "short": "Jan"
+        },
+        {
+          "id": "feb",
+          "label": "February",
+          "short": "Feb"
+        },
+        {
+          "id": "mar",
+          "label": "March",
+          "short": "Mar"
+        },
+        {
+          "id": "apr",
+          "label": "April",
+          "short": "Apr"
+        },
+        {
+          "id": "may",
+          "label": "May",
+          "short": "May"
+        },
+        {
+          "id": "jun",
+          "label": "June",
+          "short": "Jun"
+        },
+        {
+          "id": "jul",
+          "label": "July",
+          "short": "Jul"
+        },
+        {
+          "id": "aug",
+          "label": "August",
+          "short": "Aug"
+        },
+        {
+          "id": "sep",
+          "label": "September",
+          "short": "Sep"
+        },
+        {
+          "id": "oct",
+          "label": "October",
+          "short": "Oct"
+        },
+        {
+          "id": "nov",
+          "label": "November",
+          "short": "Nov"
+        },
+        {
+          "id": "dec",
+          "label": "December",
+          "short": "Dec"
+        }
+      ],
+      "today": "apr",
+      "sheets": [
+        {
+          "at": "apr",
+          "tag": "April",
+          "day": 20
+        }
+      ]
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "after": {
+        "months": 17
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 12
+          }
+        },
+        "state": {
+          "hops": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 13
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 14
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 15
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 16
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 17
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 5
+          }
+        },
+        "state": {
+          "hops": 5
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["sep"],
+    "asks": "parts",
+    "witness": {
+      "from": "apr",
+      "by": 17,
+      "lands": [
+        "may",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "oct",
+        "nov",
+        "dec",
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "may",
+        "jun",
+        "jul",
+        "aug",
+        "sep"
+      ],
+      "month": "sep",
+      "start": "apr",
+      "hops": 17
+    }
+  }
+}

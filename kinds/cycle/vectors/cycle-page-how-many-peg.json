@@ -1,0 +1,99 @@
+{
+  "description": "How many Mondays a page has, beside a peg that hops: the peg counts days and the goal does not ask for one, so no date meets it. The names of the days hidden, Monday's among them, change nothing of the key.",
+  "scene": {
+    "page": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "first": "wed",
+      "length": 28,
+      "start": 1,
+      "askDays": ["mon", "tue"]
+    },
+    "operations": {
+      "hop": {
+        "week": true
+      }
+    },
+    "goal": {
+      "how-many": {
+        "day": "mon"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 5
+          }
+        },
+        "state": {
+          "hops": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 12
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "day": "mon",
+      "dates": [6, 13, 20, 27]
+    }
+  }
+}

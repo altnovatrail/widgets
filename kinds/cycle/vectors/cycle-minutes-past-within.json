@@ -1,0 +1,38 @@
+{
+  "description": "A goal its clock cannot hop to: 125 minutes on from a clock that goes two hours either way, refused at the goal's minutes.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "10:10"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": 5
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "A",
+        "minutes": [125]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/later",
+        "message": "120 minutes at most, as far as its clock hops"
+      }
+    ]
+  }
+}

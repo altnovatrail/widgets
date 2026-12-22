@@ -3,13 +3,17 @@
 // short name; the gap from each day to the next with its frame turned with the ring; a torn-off
 // sheet outside the day it stands beside, and the sheet asked in the corner across the wheel from
 // it; the three rings out from the days where a hop's number is written, a lap of seven each; and,
-// under the wheel, the buttons and the strip of the days counted. All of it is centred as a whole,
-// so a sheet at a day's side takes the room the other side leaves. A scene that plays the hop, or
-// asks a day, keeps the room of the buttons and the strip whatever it plays, so that a wheel with
-// no hop, as the riddle's, lays every day where the same wheel with the hop does. The peg's way
-// round, which a hop runs along, keeps inside every pill. The state changes nothing here: where
-// the peg stands, what is chosen, the hops' numbers and the strip's cells are wheelShowing.ts's.
-// Nothing here names the DOM.
+// under the wheel, the buttons — on a phone in the corners at its foot, so that they stand in sight
+// with it — and the strip of the days counted. A wheel whose peg goes past twenty
+// days folds the whole weeks of the count: each is one cell of the strip, and the days left alone
+// are numbered, on one ring. A wheel of the months lays its twelve as the days, on narrower pills,
+// a gap's frame out from the pills, as they stand too close for one between them, and two rings of
+// numbers, a lap of twelve each. All of it is centred as a whole, so a sheet at a day's side takes
+// the room the other side leaves. A scene that plays the hop, or asks a day, keeps the room of the
+// buttons and the strip whatever it plays, so that a wheel with no hop, as the riddle's, lays every
+// day where the same wheel with the hop does. The peg's way round, which a hop runs along, keeps
+// inside every pill. The state changes nothing here: where the peg stands, what is chosen, the
+// hops' numbers and the strip's cells are wheelShowing.ts's. Nothing here names the DOM.
 
 import {
   buttonParts as buttonPart,
@@ -19,7 +23,9 @@ import {
   dayPart,
   gapPart,
   maxHops,
+  nearHops,
   sheetPart,
+  type Unit,
   weekDays,
 } from "../../kinds/cycle/wheel.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
@@ -27,7 +33,7 @@ import { type Device, device, reckon } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { GAP_LEAST, turnedFrame } from "../line/layout.js";
 import { circle, type Drawn, rect, words } from "../line/shapes.js";
-import { atAngle, BUTTON, EDGE, type PanelPart, TARGET } from "./layout.js";
+import { atAngle, BUTTON, BUTTON_CLEAR, EDGE, type PanelPart, TARGET } from "./layout.js";
 import {
   type Language,
   sheetLabel,
@@ -43,15 +49,16 @@ export type WheelButton = keyof typeof buttonPart;
 const BUTTON_FACE: Readonly<Record<WheelButton, string>> = { back: "−1", on: "+1", week: "+7" };
 
 /**
- * The wheel of the lesson's brief on a phone, in CSS px: its days' pills 56 by 28 on a ring of
- * radius 85, so the wheel is 220 across; a sheet 40 by 44, 4 out from its day's pill, its tag 9
- * high along its top over its date, or, on a sheet with no date, in its middle at 9 and never under
- * 10, the sheet as wide as that tag needs with 3 times the scale to spare at each side; the peg
- * 16 across, 4 in from it — 22 where it writes a date —; a gap's frame 20 along the ring, across it
- * from the pills' inner edge to 16 past their outer edge; the rings of the hops' numbers from 13 past
- * the pills' outer edge, the numbers 11 high, the rings 19 apart, so that two numbers of one gap
- * on neighbouring rings stand clear of each other whichever way the gap points. On an iPad the
- * wheel is 300 across and all of it as much larger.
+ * The wheel of the lesson's brief, in CSS px at a scale of 1: its days' pills 56 by 28 on a ring
+ * of radius 85, so the wheel is 220 across; a sheet 40 by 44, 4 out from its day's pill, its tag 9
+ * high along its top over its date, or, on a sheet with no date, in its middle at 9 and never
+ * under 10, the sheet as wide as that tag needs with 3 times the scale to spare at each side; the
+ * peg 16 across, 4 in from it — 22 where it writes a date —; a gap's frame 20 along the ring,
+ * across it from the pills' inner edge to 16 past their outer edge; the rings of the hops' numbers
+ * from 13 past the pills' outer edge, the numbers 11 high, the rings 19 apart, so that two numbers
+ * of one gap on neighbouring rings stand clear of each other whichever way the gap points. On an
+ * iPad the wheel is 300 across and all of it as much larger; on a phone it is smaller,
+ * `WHEEL_PHONE`.
  */
 export const WHEEL = {
   ring: 85,
@@ -62,6 +69,37 @@ export const WHEEL = {
   frame: { along: 20, past: 16 },
   hops: { first: 13, apart: 19, size: 11, least: 10, rings: 3 },
 } as const;
+
+/**
+ * A wheel of the months, where it differs: twelve pills 40 by 28 on a ring of radius 90, so that
+ * neighbours stand apart and each is a finger's target on a phone; a gap's frame past the pills,
+ * from 3 out of the last of them near it; and the numbers in that frame, 24 out from the pills,
+ * a second ring for the counts past a year.
+ */
+export const MONTHS = {
+  ring: 90,
+  pill: { width: 40, height: 28 },
+  frame: { from: 3, past: 27 },
+  hops: { first: 15, rings: 2 },
+} as const;
+
+/** The sizes of a wheel's places: the days', or the months'. */
+const placesOf = ({ wheel }: WheelScene) =>
+  wheel.unit === "month"
+    ? { ring: MONTHS.ring, pill: MONTHS.pill, first: MONTHS.hops.first, rings: MONTHS.hops.rings }
+    : { ring: WHEEL.ring, pill: WHEEL.pill, first: WHEEL.hops.first, rings: WHEEL.hops.rings };
+
+/** The wheel on a phone, its pills 24 high: the least a finger's target is. */
+const WHEEL_PHONE = 0.86;
+
+/**
+ * How far down its panel a phone shows a wheel whole under a statement, some 230 CSS px of the
+ * sheet: the buttons stand no lower than this where the wheel's corners hold them so high.
+ */
+const IN_SIGHT = 230;
+
+/** The room between a button in the wheel's corner and a sheet or another button. */
+const CORNER_GAP = 8;
 
 /** The panel's sizes on a phone and on an iPad: the wheel's scale, rooms, and the strip's cells. */
 export const WHEEL_SIZES: Readonly<
@@ -76,12 +114,28 @@ export const WHEEL_SIZES: Readonly<
     }
   >
 > = {
-  phone: { scale: 1, top: 8, under: 8, cell: { width: 28, height: 32 }, perLine: 10 },
+  phone: { scale: WHEEL_PHONE, top: 8, under: 8, cell: { width: 28, height: 32 }, perLine: 10 },
   ipad: { scale: 300 / 220, top: 12, under: 12, cell: { width: 28, height: 32 }, perLine: 20 },
 };
 
-/** The most cells of the strip: the most days a goal counts from today. */
-export const STRIP_CELLS = maxHops;
+/** The most cells of the strip: the most days a near count goes from today. */
+export const STRIP_CELLS = nearHops;
+
+/**
+ * The room of the strip where it folds the weeks: a line of ten, one more than the most it lays,
+ * three whole weeks and six days left.
+ */
+export const FOLDED_CELLS = 10;
+
+/**
+ * Whether the panel folds the whole weeks of a count: where the peg goes further than twenty days,
+ * a cell a day would take a page of cells and the numbers a fourth lap round the wheel, while a
+ * week at once brings the peg back to the same day.
+ */
+export const folds = (scene: WheelScene): boolean => scene.reach > nearHops;
+
+/** The whole weeks in so many days. */
+export const weeksIn = (days: number): number => Math.floor(days / weekDays);
 
 /** A day of the wheel: its pill and where the peg stands beside it. */
 export interface LaidDay {
@@ -147,12 +201,19 @@ const boxAt = (at: Point, width: number, height: number): Box => ({
   height,
 });
 
-/** The angle of a day of the wheel, and of a share of the way to the next, from the top, clockwise. */
-const dayAngle = (place: number): number => (place * 2 * Math.PI) / weekDays;
+/**
+ * The angle of a day of a wheel of so many, and of a share of the way to the next, from the top,
+ * clockwise.
+ */
+const dayAngle = (place: number, count: number): number => (place * 2 * Math.PI) / count;
 const unitAt = (angle: number): Point => ({ x: Math.sin(angle), y: -Math.cos(angle) });
 
-/** The widest number a hop writes: one past the most a goal counts, from a peg that starts tomorrow. */
-const widest = String(maxHops + 1);
+/** Whether two boxes meet. */
+const meet = (a: Box, b: Box): boolean =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/** The widest number a hop writes: one past the most the peg goes, from a peg that starts tomorrow. */
+const widest = (scene: WheelScene): string => String((folds(scene) ? maxHops : nearHops) + 1);
 
 /** Whether the panel keeps the room of the buttons and the strip: the scene hops, or asks a day. */
 export const keepsRoom = (scene: WheelScene): boolean => scene.hop !== null || scene.goal !== null;
@@ -180,12 +241,14 @@ export function sheetSize(tag: string, date: number | null, s: number) {
  */
 function wheelAt(scene: WheelScene, centre: Point, s: number) {
   const { wheel } = scene;
-  const pill = { width: WHEEL.pill.width * s, height: WHEEL.pill.height * s };
-  const r = WHEEL.ring * s;
+  const places = placesOf(scene);
+  const count = wheel.days.length;
+  const pill = { width: places.pill.width * s, height: places.pill.height * s };
+  const r = places.ring * s;
   const dated = wheel.dates;
   const pegR = ((dated ? WHEEL.peg.dated : WHEEL.peg.across) * s) / 2;
   const days: LaidDay[] = wheel.days.map((day, place) => {
-    const angle = dayAngle(place);
+    const angle = dayAngle(place, count);
     const u = unitAt(angle);
     const within = reach(u, pill.width, pill.height);
     return {
@@ -196,10 +259,11 @@ function wheelAt(scene: WheelScene, centre: Point, s: number) {
       peg: atAngle(centre, angle, r - within - WHEEL.peg.in * s - pegR),
     };
   });
-  const inner = r - pill.height / 2;
-  const outer = r + pill.height / 2 + WHEEL.frame.past * s;
+  const months = wheel.unit === "month";
+  const inner = months ? r + pill.height / 2 + MONTHS.frame.from * s : r - pill.height / 2;
+  const outer = r + pill.height / 2 + (months ? MONTHS.frame : WHEEL.frame).past * s;
   const gaps: LaidGap[] = wheel.days.map((day, place) => {
-    const angle = dayAngle(place + 0.5);
+    const angle = dayAngle(place + 0.5, count);
     const u = unitAt(angle);
     const frame = turnedFrame(
       atAngle(centre, angle, (inner + outer) / 2),
@@ -214,25 +278,28 @@ function wheelAt(scene: WheelScene, centre: Point, s: number) {
   // size on a wheel laid small would otherwise meet its neighbour on the next ring.
   const apart = (WHEEL.hops.apart * hopSize) / WHEEL.hops.size;
   const rings = Array.from(
-    { length: WHEEL.hops.rings },
-    (_, k) => r + pill.height / 2 + WHEEL.hops.first * s + k * apart,
+    { length: folds(scene) ? 1 : places.rings },
+    (_, k) => r + pill.height / 2 + places.first * s + k * apart,
+  );
+  const numbers = rings.flatMap((ring) =>
+    gaps.map((g) => hopBox(centre, ring, g.angle, widest(scene), hopSize)),
   );
   const sheets: LaidSheet[] = [];
   for (const each of wheel.sheets) {
     if (each.at === null) continue;
     const place = wheel.days.findIndex((day) => day.id === each.at);
-    const angle = dayAngle(place);
+    const angle = dayAngle(place, count);
     const u = unitAt(angle);
     const { width, height, tagSize } = sheetSize(each.tag, each.day, s);
-    const out = r + reach(u, pill.width, pill.height) + WHEEL.sheet.out * s;
-    const middle = atAngle(centre, angle, out + reach(u, width, height));
-    sheets.push({
-      at: each.at,
-      tag: each.tag,
-      date: each.day,
-      box: boxAt(middle, width, height),
-      tagSize,
-    });
+    let out = r + reach(u, pill.width, pill.height) + WHEEL.sheet.out * s + reach(u, width, height);
+    let box = boxAt(atAngle(centre, angle, out), width, height);
+    // The numbers beside a month stand so near its angle that on a phone's wheel, where they keep
+    // their least size, a wide sheet would lie under one: it moves out until it does not.
+    while (numbers.some((number) => meet(number, box))) {
+      out += 1;
+      box = boxAt(atAngle(centre, angle, out), width, height);
+    }
+    sheets.push({ at: each.at, tag: each.tag, date: each.day, box, tagSize });
   }
   const asked = wheel.sheets.find((each) => each.at === null);
   if (asked !== undefined) {
@@ -252,22 +319,25 @@ function wheelAt(scene: WheelScene, centre: Point, s: number) {
       tagSize,
     });
   }
-  return { days, gaps, sheets, rings, hopSize, pegR };
+  return { days, gaps, sheets, rings, numbers, hopSize, pegR };
 }
+
+/** The ring a number is written on, from the first: its lap's, the last one's past it. */
+export const ringOf = (l: Pick<WheelLayout, "rings" | "days">, count: number): number =>
+  Math.min(Math.ceil(count / l.days.length), l.rings.length) - 1;
 
 /** The box of a hop's number, written on a ring at an angle. */
 export function hopBox(centre: Point, ring: number, angle: number, text: string, size: number) {
   return boxAt(atAngle(centre, angle, ring), reckon(text) * size, size);
 }
 
-/** The box round everything a wheel lays about its centre, the last ring's numbers' room among it. */
-function extent(laid: ReturnType<typeof wheelAt>, centre: Point): Box {
-  const last = laid.rings.at(-1) as number;
+/** The box round everything a wheel lays about its centre, the numbers' room among it. */
+function extent(laid: ReturnType<typeof wheelAt>): Box {
   const boxes = [
     ...laid.days.map((d) => d.box),
     ...laid.gaps.map((g) => g.box),
     ...laid.sheets.map((s) => s.box),
-    ...laid.gaps.map((g) => hopBox(centre, last, g.angle, widest, laid.hopSize)),
+    ...laid.numbers,
   ];
   return boxAround(
     boxes.flatMap((b) => [
@@ -283,10 +353,16 @@ export interface Hops {
   readonly hop: { readonly week: boolean } | null;
 }
 
+/** The buttons the scene plays, from the left. */
+function buttonsOf({ hop }: Hops): WheelButton[] {
+  if (hop === null) return [];
+  return hop.week ? ["back", "on", "week"] : ["back", "on"];
+}
+
 /** The buttons the scene plays, centred in a line at a height; none where it plays no hop. */
 export function buttonsAt(scene: Hops, width: number, y: number) {
-  if (scene.hop === null) return [];
-  const which: WheelButton[] = scene.hop.week ? ["back", "on", "week"] : ["back", "on"];
+  const which = buttonsOf(scene);
+  if (which.length === 0) return [];
   const room = (width - 2 * EDGE - (which.length - 1) * BUTTON.gap) / which.length;
   // A button is a finger's target however narrow the panel.
   const side = Math.max(TARGET, Math.min(BUTTON.width, room));
@@ -297,13 +373,72 @@ export function buttonsAt(scene: Hops, width: number, y: number) {
   }));
 }
 
+/**
+ * The buttons on a phone in the corners the wheel leaves at its foot, about its centre: a day back
+ * at the left, a day on at the right, and a week on past it or, where the panel is too narrow for
+ * both in a row, over it. They stand as low as the wheel's foot, but in sight where they can, and
+ * lower only as far as they must to stand clear of the days, the numbers and the sheets; null where
+ * they would stand under the wheel anyway. The room is every button's the wheel may play, whatever
+ * the scene's does, so that a lesson's steps lay their days alike.
+ */
+function cornerButtons(
+  laid: ReturnType<typeof wheelAt>,
+  whole: Box,
+  sight: number,
+  room: number,
+): Partial<Record<WheelButton, Box>> | null {
+  const { width: w, height: h } = BUTTON;
+  const boxes = (gap: number, of: readonly Box[]) => of.map((box) => ({ box, gap }));
+  const obstacles = [
+    ...boxes(
+      CORNER_GAP,
+      laid.sheets.map((sheet) => sheet.box),
+    ),
+    ...boxes(BUTTON_CLEAR, [
+      ...laid.days.map((d) => d.box),
+      ...laid.gaps.map((g) => g.box),
+      ...laid.numbers,
+    ]),
+  ];
+  /** How far from the centre a button at a height stands, to the right or to the left. */
+  const clear = (y: number, side: 1 | -1): number => {
+    const beside = obstacles
+      .filter(({ box: b, gap }) => b.y < y + h + gap && b.y + b.height > y - gap)
+      .map(({ box: b, gap }) => (side === 1 ? b.x + b.width : -b.x) + gap);
+    return Math.max(BUTTON.gap / 2, ...beside);
+  };
+  const boxAtY = (x: number, y: number): Box => ({ x, y, width: w, height: h });
+  const week = laid.days.length === weekDays;
+  const foot = whole.y + whole.height;
+  const holds = (way: Partial<Record<WheelButton, Box>>) => {
+    const all = Object.values(way);
+    const left = Math.min(whole.x, ...all.map((b) => b.x));
+    const right = Math.max(whole.x + whole.width, ...all.map((b) => b.x + b.width));
+    return right - left <= room;
+  };
+  for (let y = Math.min(foot, whole.y + sight) - h; y < foot; y++) {
+    const back = boxAtY(-clear(y, -1) - w, y);
+    const on = boxAtY(clear(y, 1), y);
+    const over = y - h - CORNER_GAP;
+    const ways = week
+      ? [
+          { back, on, week: boxAtY(on.x + w + CORNER_GAP, y) },
+          { back, on, week: boxAtY(clear(over, 1), over) },
+        ]
+      : [{ back, on }];
+    const fits = ways.find(holds);
+    if (fits !== undefined) return fits;
+  }
+  return null;
+}
+
 /** What no state changes: the ring, the days' pills and names, the sheets, the buttons. */
 function wheelFigures(scene: WheelScene, l: Omit<WheelLayout, "figures">): Drawn[] {
   const pill = l.days[0]?.box.height ?? 0;
   const look = scene.choose ? "day choosable" : "day";
   const date = WHEEL.sheet.date * l.scale;
   return [
-    circle("wheel-ring", l.centre.x, l.centre.y, WHEEL.ring * l.scale),
+    circle("wheel-ring", l.centre.x, l.centre.y, placesOf(scene).ring * l.scale),
     ...l.days.flatMap(({ day, box, name }) => [
       rect(look, box.x, box.y, box.width, box.height, pill / 2),
       words("day-name", box.x + box.width / 2, box.y + box.height / 2, name, day.short),
@@ -342,7 +477,7 @@ export function wheelLayout(scene: WheelScene, width: number): WheelLayout {
   const on = device(width);
   const sizes = WHEEL_SIZES[on];
   const origin = { x: 0, y: 0 };
-  const around = (s: number) => extent(wheelAt(scene, origin, s), origin);
+  const around = (s: number) => extent(wheelAt(scene, origin, s));
   const across = (s: number) => around(s).width;
   const room = width - 2 * EDGE;
   let scale = Math.min(sizes.scale, room / across(1));
@@ -359,26 +494,49 @@ export function wheelLayout(scene: WheelScene, width: number): WheelLayout {
     }
     scale = low;
   }
-  const whole = around(scale);
+  const kept = keepsRoom(scene);
+  const alone = around(scale);
+  const corners =
+    kept && on === "phone"
+      ? cornerButtons(wheelAt(scene, origin, scale), alone, IN_SIGHT - sizes.top, room)
+      : null;
+  const whole =
+    corners === null
+      ? alone
+      : boxAround(
+          [alone, ...Object.values(corners)].flatMap((b) => [
+            { x: b.x, y: b.y },
+            { x: b.x + b.width, y: b.y + b.height },
+          ]),
+          0,
+        );
   const centre = { x: width / 2 - (whole.x + whole.width / 2), y: sizes.top - whole.y };
   const laid = wheelAt(scene, centre, scale);
   let bottom = centre.y + whole.y + whole.height;
-  const kept = keepsRoom(scene);
   const buttonsY = bottom + sizes.under;
+  const buttons =
+    corners === null
+      ? buttonsAt(scene, width, buttonsY)
+      : buttonsOf(scene).map((button) => {
+          const box = corners[button] as Box;
+          return { button, box: { ...box, x: box.x + centre.x, y: box.y + centre.y } };
+        });
+  const perLine = folds(scene) ? FOLDED_CELLS : sizes.perLine;
+  const count = folds(scene) ? FOLDED_CELLS : STRIP_CELLS;
   const cell = {
-    width: Math.min(sizes.cell.width, (width - 2 * EDGE) / sizes.perLine),
+    width: Math.min(sizes.cell.width, (width - 2 * EDGE) / perLine),
     height: sizes.cell.height,
   };
-  const stripY = buttonsY + BUTTON.height + sizes.under;
-  const stripLeft = (width - sizes.perLine * cell.width) / 2;
+  const stripY = (corners === null ? buttonsY + BUTTON.height : bottom) + sizes.under;
+  const stripLeft = (width - perLine * cell.width) / 2;
   const cells = kept
-    ? Array.from({ length: STRIP_CELLS }, (_, i) => ({
-        x: stripLeft + (i % sizes.perLine) * cell.width,
-        y: stripY + Math.floor(i / sizes.perLine) * cell.height,
+    ? Array.from({ length: count }, (_, i) => ({
+        x: stripLeft + (i % perLine) * cell.width,
+        y: stripY + Math.floor(i / perLine) * cell.height,
         ...cell,
       }))
     : [];
-  if (kept) bottom = stripY + Math.ceil(STRIP_CELLS / sizes.perLine) * cell.height;
+  if (kept) bottom = stripY + Math.ceil(count / perLine) * cell.height;
   const l = {
     device: on,
     width,
@@ -394,7 +552,7 @@ export function wheelLayout(scene: WheelScene, width: number): WheelLayout {
     },
     rings: laid.rings,
     hopSize: laid.hopSize,
-    buttons: buttonsAt(scene, width, buttonsY),
+    buttons,
     cells,
   };
   return { ...l, figures: wheelFigures(scene, l) };
@@ -422,11 +580,12 @@ export const pegBox = (l: WheelLayout, day: string): Box =>
  * wheel's middle, as it hops.
  */
 export function pegAround(l: WheelLayout, angle: number, lift = 0): Point {
-  const place = (angle * weekDays) / (2 * Math.PI);
+  const count = l.days.length;
+  const place = (angle * count) / (2 * Math.PI);
   const before = Math.floor(place);
   const share = place - before;
   const out = (at: number): number => {
-    const peg = (l.days[((at % weekDays) + weekDays) % weekDays] as LaidDay).peg;
+    const peg = (l.days[((at % count) + count) % count] as LaidDay).peg;
     return Math.hypot(peg.x - l.centre.x, peg.y - l.centre.y);
   };
   return atAngle(l.centre, angle, out(before) * (1 - share) + out(before + 1) * share - lift);
@@ -455,9 +614,13 @@ export function wheelParts(scene: WheelScene, l: WheelLayout, lang: Language): P
 }
 
 /** The buttons, where the scene plays the hop: a wheel's, a page's or a strip's. */
-export const wheelButtonParts = (l: Pick<WheelLayout, "buttons">, lang: Language): PanelPart[] =>
+export const wheelButtonParts = (
+  l: Pick<WheelLayout, "buttons">,
+  lang: Language,
+  unit: Unit = "day",
+): PanelPart[] =>
   l.buttons.map(({ button, box }) => ({
     id: buttonPart[button],
-    label: wheelButtonLabel(button, lang),
+    label: wheelButtonLabel(button, lang, unit),
     box,
   }));

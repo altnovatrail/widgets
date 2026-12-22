@@ -1,0 +1,86 @@
+{
+  "description": "A goal of 21 months, one more than a wheel of the months counts.",
+  "scene": {
+    "wheel": {
+      "months": [
+        {
+          "id": "jan",
+          "label": "January",
+          "short": "Jan"
+        },
+        {
+          "id": "feb",
+          "label": "February",
+          "short": "Feb"
+        },
+        {
+          "id": "mar",
+          "label": "March",
+          "short": "Mar"
+        },
+        {
+          "id": "apr",
+          "label": "April",
+          "short": "Apr"
+        },
+        {
+          "id": "may",
+          "label": "May",
+          "short": "May"
+        },
+        {
+          "id": "jun",
+          "label": "June",
+          "short": "Jun"
+        },
+        {
+          "id": "jul",
+          "label": "July",
+          "short": "Jul"
+        },
+        {
+          "id": "aug",
+          "label": "August",
+          "short": "Aug"
+        },
+        {
+          "id": "sep",
+          "label": "September",
+          "short": "Sep"
+        },
+        {
+          "id": "oct",
+          "label": "October",
+          "short": "Oct"
+        },
+        {
+          "id": "nov",
+          "label": "November",
+          "short": "Nov"
+        },
+        {
+          "id": "dec",
+          "label": "December",
+          "short": "Dec"
+        }
+      ],
+      "today": "jan"
+    },
+    "goal": {
+      "after": {
+        "months": 21
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/after/months",
+        "message": "a whole number from 1 to 20"
+      }
+    ]
+  }
+}

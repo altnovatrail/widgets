@@ -45,7 +45,10 @@ export type Part =
       readonly hand: "short" | "long";
     }
   | { readonly id: string; readonly of: "button"; readonly clock?: string; readonly button: string }
-  | { readonly id: string; readonly of: "day" | "sheet" | "peg" | "date" | "head" | "week" };
+  | {
+      readonly id: string;
+      readonly of: "day" | "month" | "sheet" | "peg" | "date" | "head" | "week";
+    };
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -88,7 +91,7 @@ function wheelParts(scene: WheelScene): Part[] {
   const { wheel } = scene;
   const asked = wheel.sheets.find((sheet) => sheet.at === null);
   return [
-    ...wheel.days.map((day): Part => ({ id: dayPart(day.id), of: "day" })),
+    ...wheel.days.map((day): Part => ({ id: dayPart(day.id), of: wheel.unit })),
     ...wheel.days.map((day): Part => ({ id: dayGapPart(wheel, day.id), of: "gap" })),
     ...wheel.sheets.flatMap((sheet): Part[] =>
       sheet.at === null ? [] : [{ id: sheetPart(sheet.at), of: "sheet" }],

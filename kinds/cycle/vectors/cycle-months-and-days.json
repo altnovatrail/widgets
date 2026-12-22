@@ -1,0 +1,118 @@
+{
+  "description": "A wheel that gives both the days and the months.",
+  "scene": {
+    "wheel": {
+      "days": [
+        {
+          "id": "jan",
+          "label": "January",
+          "short": "Jan"
+        },
+        {
+          "id": "feb",
+          "label": "February",
+          "short": "Feb"
+        },
+        {
+          "id": "mar",
+          "label": "March",
+          "short": "Mar"
+        },
+        {
+          "id": "apr",
+          "label": "April",
+          "short": "Apr"
+        },
+        {
+          "id": "may",
+          "label": "May",
+          "short": "May"
+        },
+        {
+          "id": "jun",
+          "label": "June",
+          "short": "Jun"
+        },
+        {
+          "id": "jul",
+          "label": "July",
+          "short": "Jul"
+        }
+      ],
+      "months": [
+        {
+          "id": "jan",
+          "label": "January",
+          "short": "Jan"
+        },
+        {
+          "id": "feb",
+          "label": "February",
+          "short": "Feb"
+        },
+        {
+          "id": "mar",
+          "label": "March",
+          "short": "Mar"
+        },
+        {
+          "id": "apr",
+          "label": "April",
+          "short": "Apr"
+        },
+        {
+          "id": "may",
+          "label": "May",
+          "short": "May"
+        },
+        {
+          "id": "jun",
+          "label": "June",
+          "short": "Jun"
+        },
+        {
+          "id": "jul",
+          "label": "July",
+          "short": "Jul"
+        },
+        {
+          "id": "aug",
+          "label": "August",
+          "short": "Aug"
+        },
+        {
+          "id": "sep",
+          "label": "September",
+          "short": "Sep"
+        },
+        {
+          "id": "oct",
+          "label": "October",
+          "short": "Oct"
+        },
+        {
+          "id": "nov",
+          "label": "November",
+          "short": "Nov"
+        },
+        {
+          "id": "dec",
+          "label": "December",
+          "short": "Dec"
+        }
+      ],
+      "today": "jan"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/wheel/days",
+        "message": "no member of this name is allowed here"
+      }
+    ]
+  }
+}

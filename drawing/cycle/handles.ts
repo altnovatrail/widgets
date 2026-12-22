@@ -1,14 +1,17 @@
 // The handles of cycle beside the shell's, all of the class solve: the taps of the panel — a clock
-// of a dial that turns hopped by whole hours, the peg of a wheel, a page or a strip hopped by
-// whole days, a clock or a day chosen — as the learner makes them, a hop of any count but 0 as a
-// fork's option makes it; and the solver's showings, the way the goal counts and the answer, both
-// read off the scene with no search. One handle a move serves every mode, its forms by `oneOf`: a
-// clock named is a dial's form, a day or the days alone the others'. The kind has no handle of the
-// class show of its own: the shell's highlight shows a part.
+// of a dial that turns hopped by whole hours or by five minutes, the peg of a wheel, a page or a
+// strip hopped by whole days, a clock or a day chosen — as the learner makes them, a hop of any
+// count but 0 as a fork's option makes it; a clock supposed turned with its hour kept, a fork's
+// option alone; and the solver's showings, the way the goal counts and the answer, both read off
+// the scene with no search. One handle a move serves every mode, its forms by `oneOf`: a clock
+// named is a dial's form, a day or the days alone the others'. A clock supposed names its clock,
+// and is no wheel's or page's. The kind has no handle of the class show of its own: the shell's
+// highlight shows a part.
 
 import file from "../../kinds/cycle/cycle.handles.json" with { type: "json" };
 import { clockPart } from "../../kinds/cycle/dial.js";
 import { type Move, onPage, onWheel, type Scene, type State } from "../../kinds/cycle/kind.js";
+import { keptHour } from "../../kinds/cycle/scene.js";
 import type { Arguments, Handle } from "../../shell/widget.js";
 import { moveHandle, type SceneShowings, sceneHandle, specIn } from "../handles.js";
 import { answerShown, type Showing, wayShown } from "./shown.js";
@@ -66,7 +69,7 @@ function chooseHandle(): CycleHandle {
 /** The handles of cycle beside the shell's, in the order of their file. */
 export const cycleHandles: readonly CycleHandle[] = [
   // Their schemas hold each argument to its type and each form to its members: a clock or a day
-  // by its ID, the hours or the days a whole number.
+  // by its ID, the hops or the days a whole number.
   formHandle("hop", (args): Move => {
     const by = args.by as number;
     return args.clock === undefined
@@ -74,6 +77,9 @@ export const cycleHandles: readonly CycleHandle[] = [
       : { hop: { clock: args.clock as string, by } };
   }),
   chooseHandle(),
+  formHandle("suppose", (args) => ({
+    suppose: { clock: args.clock as string, by: args.by as number, hour: keptHour },
+  })),
   sceneHandle(spec("show_best_path"), (scene: Scene) => wayShown(scene)),
   sceneHandle(spec("show_answer"), (scene: Scene) => answerShown(scene)),
 ];

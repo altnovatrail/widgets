@@ -29,9 +29,9 @@ describe("the way", () => {
     expect(wayShown(named("cycle-lesson-riddle"))).toEqual({
       ...NOTHING,
       way: [
-        { clock: "R", hour: 11, hop: 1 },
-        { clock: "R", hour: 12, hop: 2 },
-        { clock: "R", hour: 1, hop: 3 },
+        { clock: "R", hour: 11, hop: 1, each: 60 },
+        { clock: "R", hour: 12, hop: 2, each: 60 },
+        { clock: "R", hour: 1, hop: 3, each: 60 },
       ],
     });
     // Back from 2, round past 1 to 12.
@@ -46,10 +46,34 @@ describe("the way", () => {
     expect(wayShown(named("clocks-lamb-feeds-row"))).toEqual({
       ...NOTHING,
       way: [
-        { clock: "c", hour: 9, hop: 1 },
-        { clock: "c", hour: 10, hop: 2 },
+        { clock: "c", hour: 9, hop: 1, each: 60 },
+        { clock: "c", hour: 10, hop: 2, each: 60 },
       ],
     });
+  });
+
+  test("rings each number the long hand lands on by the minutes so far, round its first whole turn", () => {
+    const way = shownOf(wayShown(named("cycle-minutes-key"))).way;
+    expect(way.map((r) => [r.clock, r.hour, r.hop, r.each])).toEqual([
+      ["A", 10, 5, 5],
+      ["A", 11, 10, 5],
+      ["A", 12, 15, 5],
+      ["A", 1, 20, 5],
+      ["A", 2, 25, 5],
+    ]);
+    // A row from its last clock shown; and back, past 12.
+    const row = shownOf(wayShown(named("clocks-pony-rides-row"))).way;
+    expect(row.map((r) => [r.clock, r.hour, r.hop])).toEqual([
+      ["c", 11, 5],
+      ["c", 12, 10],
+      ["c", 1, 15],
+    ]);
+    const kite = shownOf(wayShown(named("clocks-kite-went-up"))).way;
+    expect(kite.map((r) => r.hour)).toEqual([12, 11, 10, 9, 8, 7, 6]);
+    // An hour and 45 minutes: the first hour's numbers, each once.
+    const walk = shownOf(wayShown(named("clocks-woods-walk-how-long"))).way;
+    expect(walk).toHaveLength(12);
+    expect(walk.at(-1)).toMatchObject({ hour: 7, hop: 60 });
   });
 
   test("is refused with no goal, and a goal that counts no hours or counts them from a clock to choose", () => {
@@ -108,9 +132,14 @@ describe("the answer", () => {
     });
     expect(answerShown(named("clocks-band-plays-how-long"))).toEqual({
       ...NOTHING,
-      way: [{ clock: "A", hour: 2, hop: 4 }],
+      way: [{ clock: "A", hour: 2, hop: 4, each: 60 }],
       hands: { clock: "A", time: [2, 30] },
       framed: [],
+    });
+    // By minutes the hands alone, whose long one points where the last hop lands.
+    expect(answerShown(named("clocks-woods-walk-how-long"))).toEqual({
+      ...NOTHING,
+      hands: { clock: "A", time: [10, 20] },
     });
   });
 
@@ -161,7 +190,7 @@ describe("what a showing lays", () => {
   test("lays nothing on a clock the dial lacks", () => {
     const l = layout(named("cycle-lesson-key"), PANEL);
     const elsewhere: Showing = {
-      way: [{ clock: "Q", hour: 3, hop: 1 }],
+      way: [{ clock: "Q", hour: 3, hop: 1, each: 60 }],
       hands: { clock: "Q", time: [3, 0] },
       framed: [],
       landed: [],
@@ -212,5 +241,15 @@ describe("what the parts say", () => {
       expect(look(hourPart("A", 12))).toBe(hour);
       expect(look("x")).toBe("");
     }
+  });
+
+  test("say the way by its minutes where the clock counts them", () => {
+    const scene = named("cycle-minutes-key");
+    const l = layout(scene, PANEL);
+    const parts = shownParts(l, heldOf(scene, { hops: { A: 0 }, chosen: null }), "en");
+    const look = (lang: "en" | "ru") =>
+      shownSaid(parts, shownOf(wayShown(scene)), lang).find((p) => p.id === "A-11")?.look;
+    expect(look("en")).toBe("hop shown 10 minutes");
+    expect(look("ru")).toBe("показан прыжок 10 минут");
   });
 });

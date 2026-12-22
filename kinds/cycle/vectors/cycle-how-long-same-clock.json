@@ -29,7 +29,7 @@
     "errors": [
       {
         "path": "/goal/how-long/to",
-        "message": "a clock that shows another time than the one the hours are counted from"
+        "message": "a clock that shows another time than the one the count starts from"
       }
     ]
   }

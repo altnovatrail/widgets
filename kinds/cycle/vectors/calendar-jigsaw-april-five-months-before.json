@@ -1,0 +1,176 @@
+{
+  "description": "The task calendar-jigsaw-april-five-months-before: the sheet shows today, the 9th of April, and the jigsaw was begun 5 months before. The peg hops back past January to November; five on, to September, are the trap reversed-relation.",
+  "scene": {
+    "wheel": {
+      "months": [
+        {
+          "id": "jan",
+          "label": "January",
+          "short": "Jan"
+        },
+        {
+          "id": "feb",
+          "label": "February",
+          "short": "Feb"
+        },
+        {
+          "id": "mar",
+          "label": "March",
+          "short": "Mar"
+        },
+        {
+          "id": "apr",
+          "label": "April",
+          "short": "Apr"
+        },
+        {
+          "id": "may",
+          "label": "May",
+          "short": "May"
+        },
+        {
+          "id": "jun",
+          "label": "June",
+          "short": "Jun"
+        },
+        {
+          "id": "jul",
+          "label": "July",
+          "short": "Jul"
+        },
+        {
+          "id": "aug",
+          "label": "August",
+          "short": "Aug"
+        },
+        {
+          "id": "sep",
+          "label": "September",
+          "short": "Sep"
+        },
+        {
+          "id": "oct",
+          "label": "October",
+          "short": "Oct"
+        },
+        {
+          "id": "nov",
+          "label": "November",
+          "short": "Nov"
+        },
+        {
+          "id": "dec",
+          "label": "December",
+          "short": "Dec"
+        }
+      ],
+      "today": "apr",
+      "sheets": [
+        {
+          "at": "apr",
+          "tag": "April",
+          "day": 9
+        }
+      ]
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "before": {
+        "months": 5
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": -1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": -2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": -3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": -4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": -5
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 5
+          }
+        },
+        "state": {
+          "hops": 5
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["nov"],
+    "asks": "parts",
+    "witness": {
+      "from": "apr",
+      "by": -5,
+      "lands": ["mar", "feb", "jan", "dec", "nov"],
+      "month": "nov",
+      "start": "apr",
+      "hops": -5
+    }
+  }
+}

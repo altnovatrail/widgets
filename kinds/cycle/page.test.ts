@@ -389,7 +389,7 @@ describe("the reading", () => {
       { path: "/operations/choose", message: "no member of this name is allowed here" },
     ]);
     expect(errorsOf({ ...pageOf(), goal: {} })).toEqual([
-      { path: "/goal", message: "one goal, of weekday, date-after" },
+      { path: "/goal", message: "one goal, of weekday, date-after, how-many" },
     ]);
   });
 });
@@ -428,8 +428,8 @@ describe("the moves", () => {
     const start = cycle.start(scene);
     for (const move of [
       hop(0),
-      hop(21),
-      hop(-21),
+      hop(32),
+      hop(-32),
       hop(1.5),
       { hop: {} },
       { hop: { by: 1, more: 1 } },
@@ -548,6 +548,29 @@ describe("the goal", () => {
     expect(graph.ok && graph.graph.nodes[0]?.nearest).toBe(12);
   });
 
+  test("of how many gives the dates that stand under a day as the key, a number, met by no state", () => {
+    const many = (page: object, day: string) => ({
+      ...pageOf(page),
+      goal: { "how-many": { day } },
+    });
+    // A month of 31 days whose 1st is a Saturday has five of the three days it opens with.
+    const counts = days.map(({ id }) => proofJson(prove(cycle, many({ first: "sat" }, id), "0")));
+    expect(counts.map((proof) => (proof as { readonly key: number }).key)).toEqual([
+      5, 4, 4, 4, 4, 5, 5,
+    ]);
+    expect(counts[4]).toEqual({
+      key: 4,
+      asks: "value",
+      witness: { day: "fri", dates: [7, 14, 21, 28] },
+    });
+    const scene = read({ ...many({ start: 7 }, "fri"), ...hopping });
+    expect(cycle.meets(scene, cycle.start(scene))).toBe(false);
+    expect(cycle.meets(scene, play(scene, cycle.start(scene), hop(4)))).toBe(false);
+    expect(errorsOf(many({}, "noday"))).toEqual([
+      { path: "/goal/how-many/day", message: "a day of the page" },
+    ]);
+  });
+
   test("none: nothing to prove, and no state meets it", () => {
     const open = { ...pageOf({ start: 11 }), ...hopping };
     const scene = read(open);
@@ -572,6 +595,9 @@ describe("the tasks of the topic", () => {
     "calendar-letter-nine-days": "17",
     "calendar-chicks-hatch-four-days": "16",
     "calendar-kite-fair-date": "17",
+    // Of grade 2: how many times a day comes in the month.
+    "calendar-drum-lessons-fridays": "4",
+    "calendar-duck-pond-wednesdays": "5",
   };
   const dir = new URL("./vectors/", import.meta.url);
   const vectorOf = (task: string) =>
@@ -668,6 +694,26 @@ describe("the schema", () => {
       true,
     ],
     ["a goal of 30 days", { ...lone, ...dateAfter(1, 30) }, true, true],
+    ["a goal of how many Fridays", { ...lone, goal: { "how-many": { day: "fri" } } }, true, true],
+    ["how many of no day named", { ...lone, goal: { "how-many": {} } }, false, false],
+    [
+      "how many of a day with a member more",
+      { ...lone, goal: { "how-many": { day: "fri", nth: 2 } } },
+      false,
+      false,
+    ],
+    [
+      "how many of a day on a strip",
+      { ...row, goal: { "how-many": { day: "fri" } } },
+      false,
+      false,
+    ],
+    [
+      "how many of a day the page lacks",
+      { ...lone, goal: { "how-many": { day: "noday" } } },
+      true,
+      false,
+    ],
     ["no page, no strip and no other mode", {}, false, false],
     ["a page beside a strip", { ...lone, ...row }, false, false],
     ["a page beside a dial", { ...lone, ...dial }, false, false],
@@ -830,13 +876,13 @@ describe("the schema", () => {
     for (const move of [hop(1), hop(-1), hop(7), hop(20), hop(-20)]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
-    for (const move of [hop(0), hop(21), hop(1.5), { hop: {} }, { hop: 1 }]) {
+    for (const move of [hop(0), hop(32), hop(1.5), { hop: {} }, { hop: 1 }]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     }
     for (const state of [{}, { hops: 0 }, { hops: 30 }, { hops: -30 }]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
-    for (const state of [{ hops: 31 }, { hops: -31 }, { hops: 1.5 }, { hops: 3, more: 1 }]) {
+    for (const state of [{ hops: 32 }, { hops: -32 }, { hops: 1.5 }, { hops: 3, more: 1 }]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
     for (const k of [1, 18, 31, ["fri"]] as Json[]) {

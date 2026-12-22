@@ -1,0 +1,188 @@
+{
+  "description": "The task calendar-kite-show-tomorrow-sheet: the sheet of tomorrow stands by Wednesday with the peg on it, and Yan's kite show is 23 days after today. Today is Tuesday: a hop back, then three weeks and two days on, 22 from the peg's start. The key is Thursday; 23 hops from the sheet, to Friday, are the trap wrong-start.",
+  "scene": {
+    "wheel": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "today": "tue",
+      "start": "wed",
+      "sheets": [
+        {
+          "at": "wed",
+          "tag": "tomorrow"
+        }
+      ]
+    },
+    "operations": {
+      "hop": {
+        "week": true
+      }
+    },
+    "goal": {
+      "after": {
+        "days": 23
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": -1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 13
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 21
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 22
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 23
+          }
+        },
+        "state": {
+          "hops": 23
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thu"],
+    "asks": "parts",
+    "witness": {
+      "from": "tue",
+      "by": 23,
+      "lands": [
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu"
+      ],
+      "day": "thu",
+      "start": "wed",
+      "hops": 22
+    }
+  }
+}

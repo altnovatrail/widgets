@@ -2,7 +2,8 @@
 // as the platform's host opens it and played by touch on the parts the widget reports: step 4 of the
 // lesson's key by «+7» and three taps of «+1» to the brief's state, its hops numbered from today
 // and the strip Sun 1 to Tue 10, no day, gap, sheet or button moved; a hop past twenty days said
-// under the panel; the fork's hop onto today, drawn and not numbered; the dates the peg reaches; a
+// under the panel; the months hopped past December;
+// the fork's hop onto today, drawn and not numbered; the dates the peg reaches; a
 // day chosen and let go, and by the keys; the tutor's highlights; the brief's sizes on a phone's
 // panel, a sheet with no date writing its tag at 10 among them; the theme and the language; and
 // the peg's motion run by Playwright's clock, a day a hop and a week once round in one motion. The
@@ -89,6 +90,62 @@ bundleInEngines("cycle", (on) => {
       // A scene that plays no hop keeps no line.
       await open(named("cycle-wheel-riddle.json").scene);
       expect(await (await frame()).locator("p.bar-said:visible").count()).toBe(0);
+    },
+  );
+
+  test(
+    "folds the whole weeks of a count past twenty days: a cell a week, the days left numbered, and 31 days the furthest",
+    slow,
+    async () => {
+      await open(named("cycle-wheel-weeks-key.json").scene);
+      await tapOn("on");
+      for (let i = 0; i < 3; i++) await tapOn("week");
+      for (let i = 0; i < 4; i++) await tapOn("on");
+      expect(await stateAt(8)).toEqual({ hops: 26 });
+      await settled(tab);
+      expect(await hops()).toEqual(["22", "23", "24", "25"]);
+      const f = await frame();
+      expect(await f.locator("rect.count.week").count()).toBe(3);
+      expect(await f.locator("text.count-number").allTextContents()).toEqual([
+        "7",
+        "14",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+      ]);
+      const strip = await saidOf(tab);
+      expect(strip.get("count-14")?.label).toBe("Week 2, day 14 on, Friday");
+      expect(strip.get("count-25")?.label).toBe("Day 25 on, Tuesday");
+      expect(strip.has("count-13")).toBe(false);
+      await tapOn("week");
+      await expect.poll(said).toBe("31 days from the start is as far as the peg goes.");
+      await tapOn("back");
+      expect(await stateAt(9)).toEqual({ hops: 25 });
+    },
+  );
+
+  test(
+    "hops the wheel of the months past December to the badge's month, and refuses the twenty-first",
+    slow,
+    async () => {
+      await open(named("calendar-swim-badge-five-months.json").scene);
+      const before = await parts();
+      for (let i = 0; i < 5; i++) await tapOn("on");
+      expect(await stateAt(5)).toEqual({ hops: 5 });
+      await settled(tab);
+      expect(await hops()).toEqual(["1", "2", "3", "4", "5"]);
+      expect(await status()).toBe("Peg, March");
+      expect((await saidOf(tab)).get("count-3")?.label).toBe("Month 3 on, January");
+      const after = await parts();
+      for (const [id, box] of still(before)) {
+        expect(boxOf(after.get(id) as Box), id).toEqual(boxOf(box));
+      }
+      expect(await call("hop", { by: 15 }, 5, 6)).toMatchObject({ result: { outcome: "done" } });
+      await settled(tab);
+      await tapOn("on");
+      await expect.poll(said).toBe("Twenty months from the start is as far as the peg goes.");
     },
   );
 
@@ -186,7 +243,7 @@ bundleInEngines("cycle", (on) => {
   );
 
   test(
-    "lays the brief's sizes on a phone's panel of 298: the pills a finger's target, the sheet with no date, the buttons 44 by 36, the cells 28 by 32",
+    "lays the phone's sizes on a panel of 298: the pills a finger's target, the sheet with no date, the buttons 44 by 36, the cells 28 by 32",
     slow,
     async () => {
       await open(named("cycle-wheel-key.json").scene);
@@ -197,9 +254,9 @@ bundleInEngines("cycle", (on) => {
         await quiet(tab);
         const at = await parts();
         const sat = at.get("sat") as Box;
-        // Smaller as a whole, its sheet by Saturday at its side; the sheet, with no date, writes
-        // its tag at 10 in its middle.
-        expect(sat.width).toBeCloseTo(56 * 0.915, 0);
+        // Smaller as a whole, so that the buttons stand in sight with it; the sheet, with no date,
+        // writes its tag at 10 in its middle.
+        expect(sat.width).toBeCloseTo(56 * 0.86, 0);
         expect((at.get("sheet-sat") as Box).width).toBeCloseTo(38, 0);
         expect(
           Number(await (await frame()).locator("text.sheet-tag").getAttribute("font-size")),

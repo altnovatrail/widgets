@@ -2,12 +2,14 @@
 // out with no DOM from the scene's goal as the kind reads it, with no search, whatever the state
 // and wherever the peg stands — or where the page has none. The way: each day or date the count
 // lands on, in turn from the day or the date it counts from — today on a wheel, the goal's date on
-// a page —, its part ringed and numbered as the peg's hop would number it; on a page that asks the
-// day of a date, the dates over it up its column, from the nearest, as a finger slides up to the
-// heading. The answer: the day asked ringed, or the date asked and, on a page, its column's
-// heading. A number stands where a hop along the way writes its own, and is left out wherever the
-// state already writes one there: the same number where the learner hopped along the way, else
-// the state's own count, which keeps the place.
+// a page —, its part ringed and numbered as the peg's hop would number it; on a wheel whose strip
+// folds the weeks, as the child taps them, the whole weeks first and the days left after them; on
+// a page that asks the day of a date, the dates over it up its column, from the nearest, as a
+// finger slides up to the heading, and on one that asks how many times a day comes, its dates down
+// the column. The answer: the day asked ringed, or the date asked and, on a page, its column's
+// heading, or that heading with each date under it. A number stands where a hop along the way
+// writes its own, and is left out wherever the state already writes one there: the same number
+// where the learner hopped along the way, else the state's own count, which keeps the place.
 
 import {
   datePart,
@@ -17,14 +19,14 @@ import {
   landings as pageLandings,
 } from "../../kinds/cycle/page.js";
 import type { PageScene } from "../../kinds/cycle/pageScene.js";
-import { dayPart, landings as wheelLandings } from "../../kinds/cycle/wheel.js";
+import { dayPart, weekDays, landings as wheelLandings } from "../../kinds/cycle/wheel.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
 import type { Drawn } from "../line/shapes.js";
 import { words } from "../line/shapes.js";
 import type { Mark } from "../solver.js";
 import { dateHopBox, type PageLayout } from "./page.js";
 import { type PageHeld, trailLaid } from "./pageShowing.js";
-import { gapCrossed, hopBox, type WheelLayout } from "./wheel.js";
+import { folds, gapCrossed, hopBox, ringOf, type WheelLayout, weeksIn } from "./wheel.js";
 import { hopsLaid, type WheelHeld } from "./wheelShowing.js";
 
 /** A day or a date the way lands on, by its part, and the hop that lands there, from 1. */
@@ -42,12 +44,19 @@ export interface DaysShowing {
 const numbered = (parts: readonly string[]): Landed[] =>
   parts.map((part, i) => ({ part, hop: i + 1 }));
 
-/** The way of a wheel's goal: each day from today, on or back, by the days it counts; or a reason. */
+/**
+ * The way of a wheel's goal: each day from today, on or back, by the days it counts — or, where the
+ * strip folds the weeks, today again at each whole week and the days left —; or a reason.
+ */
 export function wheelWay(scene: WheelScene): DaysShowing | string {
   const { goal, wheel } = scene;
   if (goal === null) return "no-goal";
   const by = goal.asks === "after" ? goal.days : -goal.days;
-  return { landed: numbered(wheelLandings(wheel, wheel.today, by).map(dayPart)), framed: [] };
+  const landed = numbered(wheelLandings(wheel, wheel.today, by).map(dayPart));
+  if (!folds(scene)) return { landed, framed: [] };
+  const weeks = weeksIn(goal.days);
+  const whole = landed.filter(({ hop }) => hop > weeks * weekDays || hop % weekDays === 0);
+  return { landed: whole, framed: [] };
 }
 
 /** The answer of a wheel's goal: the day asked ringed; or a reason. */
@@ -58,7 +67,8 @@ export function wheelAnswer(scene: WheelScene): DaysShowing | string {
 
 /**
  * The way of a page's or a strip's goal: each date on from the date counted from, by the days it
- * counts; or, of the day of a date, the dates over it up its column, from the nearest. A reason
+ * counts; of how many times a day comes, its dates down the column; or, of the day of a date, the
+ * dates over it up its column, from the nearest. A reason
  * in place of it: no goal, `no-goal`; a date in the first row, with none over it, `no-hops`.
  */
 export function pageWay(scene: PageScene): DaysShowing | string {
@@ -67,16 +77,25 @@ export function pageWay(scene: PageScene): DaysShowing | string {
   if (goal.asks === "date-after") {
     return { landed: numbered(pageLandings(goal.from, goal.days).map(datePart)), framed: [] };
   }
+  if (goal.asks === "how-many") {
+    return { landed: numbered(datesOf(page, goal.day).map(datePart)), framed: [] };
+  }
   const up = datesOf(page, answer ?? dayOfDate(page, goal.date))
     .filter((date) => date < goal.date)
     .reverse();
   return up.length === 0 ? "no-hops" : { landed: numbered(up.map(datePart)), framed: [] };
 }
 
-/** The answer of a page's or a strip's goal: the date asked and, on a page, its column's heading. */
+/**
+ * The answer of a page's or a strip's goal: the date asked and, on a page, its column's heading; of
+ * how many times a day comes, its heading and each of its dates.
+ */
 export function pageAnswer(scene: PageScene): DaysShowing | string {
   const { goal, page, mode } = scene;
   if (goal === null) return "no-goal";
+  if (goal.asks === "how-many") {
+    return { landed: [], framed: [headPart(goal.day), ...datesOf(page, goal.day).map(datePart)] };
+  }
   const date = goal.asks === "weekday" ? goal.date : scene.date;
   if (date === null) return "no-goal";
   const heading = mode === "page" ? [headPart(dayOfDate(page, date))] : [];
@@ -95,7 +114,8 @@ export function daysMarks(showing: DaysShowing): Mark[] {
 /**
  * What a showing lays on a wheel: each number of the way out from the wheel beside the gap a hop
  * along it crosses, on the ring of its lap — where a hop of the state writes no number —, and the
- * marks.
+ * marks. Where the strip folds the weeks the last whole week alone writes its number, at the gap
+ * back into today, and the days left go on round from it.
  */
 export function wheelShownLaid(
   scene: WheelScene,
@@ -105,9 +125,11 @@ export function wheelShownLaid(
 ): { readonly figures: readonly Drawn[]; readonly marks: readonly Mark[] } {
   const back = scene.goal?.asks === "before";
   const taken = new Set(hopsLaid(scene, l, held).map((hop) => `${hop.gap} ${hop.ring}`));
+  const least = folds(scene) ? weeksIn(scene.goal?.days ?? 0) * weekDays : 0;
   const figures = showing.landed.flatMap((landed) => {
+    if (landed.hop < least) return [];
     const gap = gapCrossed(scene, l, landed.part, !back);
-    const ring = Math.min(Math.ceil(landed.hop / 7), l.rings.length) - 1;
+    const ring = ringOf(l, landed.hop);
     if (taken.has(`${gap.from} ${ring}`)) return [];
     const text = String(landed.hop);
     const box = hopBox(l.centre, l.rings[ring] as number, gap.angle, text, l.hopSize);

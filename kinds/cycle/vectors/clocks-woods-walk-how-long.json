@@ -1,0 +1,119 @@
+{
+  "description": "The task clocks-woods-walk-how-long: a walk in the woods starts at 8:35, the time on clock A, and ends at 10:20, on clock B; clock A turns. The key is 1 hour 45 minutes, a list of the hours and the minutes; 21 hops on meet the goal, and 9 hops, the 45 minutes alone, do not.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "8:35",
+          "label": "A"
+        },
+        {
+          "id": "B",
+          "time": "10:20",
+          "label": "B"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": 5
+      }
+    },
+    "goal": {
+      "how-long": {
+        "from": "A",
+        "to": "B"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 9
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 12
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 21
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "B",
+            "by": 1
+          }
+        },
+        "refused": "not-turning"
+      }
+    ]
+  ],
+  "proof": {
+    "key": [1, 45],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [8, 35],
+      "minutes": 105,
+      "lands": [
+        [8, 40],
+        [8, 45],
+        [8, 50],
+        [8, 55],
+        [9, 0],
+        [9, 5],
+        [9, 10],
+        [9, 15],
+        [9, 20],
+        [9, 25],
+        [9, 30],
+        [9, 35],
+        [9, 40],
+        [9, 45],
+        [9, 50],
+        [9, 55],
+        [10, 0],
+        [10, 5],
+        [10, 10],
+        [10, 15],
+        [10, 20]
+      ],
+      "to": "B",
+      "end": [10, 20]
+    }
+  }
+}

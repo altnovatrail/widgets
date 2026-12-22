@@ -1,0 +1,113 @@
+{
+  "description": "The task clocks-kite-went-up: Ezra's kite lands at 6:05, the time on the clock, after 35 minutes in the sky. Seven hops back, past 12, the long hand stands on 6 and the short one is back between 5 and 6. The key is half past 5, which the gate maps to the task's option \"5:30\"; half past 6 is the trap past-sixty.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "6:05"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": 5
+      }
+    },
+    "goal": {
+      "earlier": {
+        "from": "A",
+        "minutes": [35]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": {
+            "A": -1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -6
+          }
+        },
+        "state": {
+          "hops": {
+            "A": -7
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 7
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 5
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [5, 30],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [6, 5],
+      "minutes": -35,
+      "lands": [[6, 0], [5, 55], [5, 50], [5, 45], [5, 40], [5, 35], [5, 30]],
+      "time": [5, 30],
+      "long": 6,
+      "short": [5, 6]
+    }
+  }
+}

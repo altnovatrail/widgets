@@ -1,0 +1,97 @@
+{
+  "description": "Which clock shows 6:35: of four, the one whose long hand stands on 7 and whose short one is between 6 and 7; the one with the hands swapped, 7:30, shows another time, and 6:32 on a clock to choose is no number's.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "a",
+          "time": "7:30",
+          "label": "A"
+        },
+        {
+          "id": "b",
+          "time": "6:35",
+          "label": "B"
+        },
+        {
+          "id": "c",
+          "time": "6:32",
+          "label": "C"
+        },
+        {
+          "id": "d",
+          "time": "5:35",
+          "label": "D"
+        }
+      ],
+      "rows": [["a", "b", "c", "d"]]
+    },
+    "operations": {
+      "choose": {
+        "among": ["a", "b", "c", "d"]
+      }
+    },
+    "goal": {
+      "which": {
+        "time": "6:35"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "chosen": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "chosen": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["b"],
+    "asks": "parts",
+    "witness": {
+      "time": [6, 35],
+      "long": 7,
+      "short": [6, 7],
+      "clocks": [
+        {
+          "id": "a",
+          "shows": [7, 30]
+        },
+        {
+          "id": "b",
+          "shows": [6, 35]
+        },
+        {
+          "id": "c",
+          "shows": [6, 32]
+        },
+        {
+          "id": "d",
+          "shows": [5, 35]
+        }
+      ]
+    }
+  }
+}

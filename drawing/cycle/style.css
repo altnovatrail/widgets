@@ -21,11 +21,15 @@
   --tint: #eef3fb;
   --button: #eef0ea;
   --violet: #6844d4;
+  --week: #e9e1fb;
   --on-violet: #ffffff;
   --blue: #0071e3;
   --red: #d23f2a;
   --amber: #d9881a;
   --green: #1d7a52;
+  --off: #ff9f0a;
+  --off-tag: #c93400;
+  --on-off: #ffffff;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
@@ -41,11 +45,15 @@
   --tint: #1f2b3a;
   --button: #2a322e;
   --violet: #a98cff;
+  --week: #352b54;
   --on-violet: #1a201d;
   --blue: #4f9bff;
   --red: #ff7a5f;
   --amber: #ffb04a;
   --green: #3fae7a;
+  --off: #ffb04a;
+  --off-tag: #ffb04a;
+  --on-off: #1a201d;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -127,6 +135,19 @@ body {
 .start {
   opacity: 0.3;
 }
+/* A clock supposed turned with its hour kept shows no time: its rim, and the tag that says so. */
+.off-rim {
+  fill: none;
+  stroke: var(--off);
+  stroke-width: 3px;
+}
+.off-tag {
+  fill: var(--off-tag);
+}
+.off-text {
+  fill: var(--on-off);
+  font-weight: 700;
+}
 /* A hop's number, out from the rim beside the gap it crossed. */
 .hop {
   fill: var(--violet);
@@ -153,6 +174,11 @@ body {
 .sheet,
 .count {
   stroke-width: 1px;
+}
+/* A whole week the strip folds into one cell. */
+.count.week {
+  fill: var(--week);
+  stroke: var(--violet);
 }
 .day-name,
 .sheet-date,

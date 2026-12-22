@@ -1,0 +1,34 @@
+{
+  "description": "A supposition of the hour kept beside a clock that turns by whole hours: such a hop leaves the long hand where it stood, and the scene is refused.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "T",
+          "time": "9:00"
+        }
+      ],
+      "rows": [["T"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["T"]
+      },
+      "suppose": {
+        "hour": "kept"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/suppose",
+        "message": "a clock that hops by minutes, whose hour is kept"
+      }
+    ]
+  }
+}

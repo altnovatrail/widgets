@@ -1,0 +1,141 @@
+{
+  "description": "A clock that turns by five minutes within the hours the scene names, four: 35 hops on to the end of 2 hours 55 minutes, which 24 hops do not reach, and no more than 48.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "10:10"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": 5,
+        "within": 4
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "A",
+        "minutes": [175]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 24
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 24
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 11
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 35
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 13
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 48
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1
+          }
+        },
+        "refused": "too-far"
+      }
+    ]
+  ],
+  "proof": {
+    "key": [1, 5],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [10, 10],
+      "minutes": 175,
+      "lands": [
+        [10, 15],
+        [10, 20],
+        [10, 25],
+        [10, 30],
+        [10, 35],
+        [10, 40],
+        [10, 45],
+        [10, 50],
+        [10, 55],
+        [11, 0],
+        [11, 5],
+        [11, 10],
+        [11, 15],
+        [11, 20],
+        [11, 25],
+        [11, 30],
+        [11, 35],
+        [11, 40],
+        [11, 45],
+        [11, 50],
+        [11, 55],
+        [12, 0],
+        [12, 5],
+        [12, 10],
+        [12, 15],
+        [12, 20],
+        [12, 25],
+        [12, 30],
+        [12, 35],
+        [12, 40],
+        [12, 45],
+        [12, 50],
+        [12, 55],
+        [1, 0],
+        [1, 5]
+      ],
+      "time": [1, 5],
+      "long": 1,
+      "short": [1, 2]
+    }
+  }
+}

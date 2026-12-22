@@ -1,0 +1,238 @@
+{
+  "description": "The moves on a wheel of the months whose peg starts on the month before today's, with the months to tap: the goal, 19 months after January, is 20 from the start, as far as the peg goes. The peg goes 20 months either way and no further; a month chosen is moved by another tap and let go by a second; a tap on no month is refused.",
+  "scene": {
+    "wheel": {
+      "months": [
+        {
+          "id": "jan",
+          "label": "January",
+          "short": "Jan"
+        },
+        {
+          "id": "feb",
+          "label": "February",
+          "short": "Feb"
+        },
+        {
+          "id": "mar",
+          "label": "March",
+          "short": "Mar"
+        },
+        {
+          "id": "apr",
+          "label": "April",
+          "short": "Apr"
+        },
+        {
+          "id": "may",
+          "label": "May",
+          "short": "May"
+        },
+        {
+          "id": "jun",
+          "label": "June",
+          "short": "Jun"
+        },
+        {
+          "id": "jul",
+          "label": "July",
+          "short": "Jul"
+        },
+        {
+          "id": "aug",
+          "label": "August",
+          "short": "Aug"
+        },
+        {
+          "id": "sep",
+          "label": "September",
+          "short": "Sep"
+        },
+        {
+          "id": "oct",
+          "label": "October",
+          "short": "Oct"
+        },
+        {
+          "id": "nov",
+          "label": "November",
+          "short": "Nov"
+        },
+        {
+          "id": "dec",
+          "label": "December",
+          "short": "Dec"
+        }
+      ],
+      "today": "jan",
+      "start": "dec"
+    },
+    "operations": {
+      "hop": {},
+      "choose": {}
+    },
+    "goal": {
+      "after": {
+        "months": 19
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 20
+          }
+        },
+        "state": {
+          "hops": 20,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "refused": "too-far"
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -20
+          }
+        },
+        "state": {
+          "hops": 0,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -20
+          }
+        },
+        "state": {
+          "hops": -20,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "refused": "too-far"
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "jul"
+        },
+        "state": {
+          "hops": 0,
+          "chosen": "jul"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "aug"
+        },
+        "state": {
+          "hops": 0,
+          "chosen": "aug"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "aug"
+        },
+        "state": {
+          "hops": 0,
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "sat"
+        },
+        "refused": "no-month"
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1.5
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["aug"],
+    "asks": "parts",
+    "witness": {
+      "from": "jan",
+      "by": 19,
+      "lands": [
+        "feb",
+        "mar",
+        "apr",
+        "may",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "oct",
+        "nov",
+        "dec",
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "may",
+        "jun",
+        "jul",
+        "aug"
+      ],
+      "month": "aug",
+      "start": "dec",
+      "hops": 20
+    }
+  }
+}

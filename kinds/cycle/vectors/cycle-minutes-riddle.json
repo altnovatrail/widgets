@@ -1,0 +1,106 @@
+{
+  "description": "The riddle of the lesson on minutes: Tom's buns go into the oven at 6:50, the time on clock R, and bake for 15 minutes; nothing turns. The key is the clock that shows 7:05, p; q keeps the hour past 12, and s takes it from the number the short hand comes to.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "R",
+          "time": "6:50",
+          "label": "R"
+        },
+        {
+          "id": "p",
+          "time": "7:05"
+        },
+        {
+          "id": "q",
+          "time": "6:05"
+        },
+        {
+          "id": "s",
+          "time": "8:05"
+        }
+      ],
+      "rows": [["R"], ["p", "q", "s"]]
+    },
+    "operations": {
+      "choose": {
+        "among": ["p", "q", "s"]
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "R",
+        "minutes": [15]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "q"
+        },
+        "state": {
+          "chosen": "q"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "p"
+        },
+        "state": {
+          "chosen": "p"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["p"],
+    "asks": "parts",
+    "witness": {
+      "from": "R",
+      "start": [6, 50],
+      "minutes": 15,
+      "lands": [[6, 55], [7, 0], [7, 5]],
+      "time": [7, 5],
+      "long": 1,
+      "short": [7, 8],
+      "clocks": [
+        {
+          "id": "p",
+          "shows": [7, 5]
+        },
+        {
+          "id": "q",
+          "shows": [6, 5]
+        },
+        {
+          "id": "s",
+          "shows": [8, 5]
+        }
+      ]
+    }
+  }
+}

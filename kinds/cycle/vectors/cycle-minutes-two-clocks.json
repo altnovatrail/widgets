@@ -1,0 +1,36 @@
+{
+  "description": "Two clocks that turn by five minutes: one alone does, as a dial of two is past what the solver goes through, and the scene is refused.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "10:00"
+        },
+        {
+          "id": "B",
+          "time": "2:00"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A", "B"],
+        "minutes": 5
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/hop/clocks",
+        "message": "an array of exactly 1 items"
+      }
+    ]
+  }
+}

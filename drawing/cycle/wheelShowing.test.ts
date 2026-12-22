@@ -4,7 +4,8 @@
 // yesterday, a hop onto today drawn and not numbered, and back counted back; the furthest a peg
 // hops, its 21st day on the third ring and past the strip; dates on the peg and in the strip; the
 // day chosen ringed; and, on every state every scene vector of a wheel reaches, every part within
-// the panel, the peg inside the ring by its day, and a number for each hop that leaves today; and
+// the panel, the peg inside the ring by its day, and a number for each hop that leaves today; a
+// count past twenty days folded, a cell for each whole week and the days left alone numbered; and
 // the peg's motion — a day a hop, a week once round in one motion, bent towards the middle.
 import { describe, expect, test } from "vitest";
 import { dayAfter, toToday } from "../../kinds/cycle/wheel.ts";
@@ -22,7 +23,7 @@ import {
   wheels,
   within,
 } from "./vectors.fixture.ts";
-import { pegAround, wheelLayout } from "./wheel.ts";
+import { folds, pegAround, weeksIn, wheelLayout } from "./wheel.ts";
 import {
   cellsLaid,
   hopsLaid,
@@ -126,6 +127,40 @@ describe("the key of the lesson", () => {
   });
 });
 
+describe("a wheel of the months", () => {
+  const scene = namedWheel("calendar-boat-seventeen-months");
+  const l = wheelLayout(scene, PANEL);
+
+  test("numbers a year on the first ring and what is past it on the second, a cell a month", () => {
+    const held = wheelHeldOf(scene, { hops: 17, chosen: null });
+    const hops = hopsLaid(scene, l, held);
+    expect(hops.map((h) => h.ring)).toEqual([...Array(12).fill(0), ...Array(5).fill(1)]);
+    // The thirteenth stands over the first, in the gap from April to May.
+    expect(hops[12]?.gap).toBe(hops[0]?.gap);
+    const drawn = wheelLaid(scene, l, held);
+    expect(texts(drawn, "count-day").at(-1)).toBe("Sep");
+    expect(texts(drawn, "count-number")).toHaveLength(17);
+    const said = (lang: "en" | "ru") => {
+      const parts = wheelShownParts(scene, l, held, lang);
+      return parts.find((p) => p.id === "count-13")?.label;
+    };
+    expect(said("en")).toBe("Month 13 on, May");
+    expect(said("ru")).toBe("Месяц 13 вперёд, May");
+    expect(wheelShownParts(scene, l, held, "en").find((p) => p.id === "peg")?.look).toBe(
+      "September",
+    );
+  });
+
+  test("runs a year once round in one motion, then a hop for each month left", () => {
+    const from = { hops: 0, chosen: null };
+    expect(legsOf(0, 17, 12)).toEqual([12, 1, 1, 1, 1, 1]);
+    expect(wheelMotionOf(from, { hops: 12, chosen: null }, 12)).toBe(HOP_MS);
+    expect(wheelMotionOf(from, { hops: 17, chosen: null }, 12)).toBe(6 * HOP_MS);
+    const landed = wheelMovingAt(scene, l, from, { hops: 17, chosen: null }, 0.25);
+    expect(landed.held.hops).toBe(12);
+  });
+});
+
 describe("the fork of the lesson, the peg on yesterday's sheet", () => {
   const scene = namedWheel("cycle-wheel-fork");
   const l = wheelLayout(scene, PANEL);
@@ -183,6 +218,54 @@ describe("the furthest a peg hops", () => {
     const cells = cellsLaid(scene, l, held);
     expect(cells).toHaveLength(20);
     expect(cells[0]?.day).toBe("tue");
+  });
+});
+
+describe("a count past twenty days", () => {
+  const scene = namedWheel("cycle-wheel-weeks-key");
+  const l = wheelLayout(scene, PANEL);
+  const at = (hops: number) => wheelHeldOf(scene, { hops });
+
+  test("folds each whole week into a tinted cell, and numbers the days left alone", () => {
+    const held = at(26);
+    const drawn = wheelLaid(scene, l, held);
+    expect(texts(drawn, "hop")).toEqual(["22", "23", "24", "25"]);
+    expect(texts(drawn, "count-number")).toEqual(["7", "14", "21", "22", "23", "24", "25"]);
+    expect(texts(drawn, "count-day")).toEqual(["Fri", "Fri", "Fri", "Sat", "Sun", "Mon", "Tue"]);
+    expect(looks(drawn, "count week")).toHaveLength(3);
+    expect(looks(drawn, "count")).toHaveLength(4);
+    const parts = wheelShownParts(scene, l, held, "en");
+    const label = (id: string) => parts.find((p) => p.id === id)?.label;
+    expect(label("count-14")).toBe("Week 2, day 14 on, Friday");
+    expect(label("count-22")).toBe("Day 22 on, Saturday");
+    expect(wheelShownParts(scene, l, held, "ru").find((p) => p.id === "count-21")?.label).toBe(
+      "Неделя 3, день 21 вперёд, Friday",
+    );
+  });
+
+  test("on today writes nothing, and at a whole week its cell alone", () => {
+    expect(hopsLaid(scene, l, at(1))).toEqual([]);
+    expect(cellsLaid(scene, l, at(1))).toEqual([]);
+    expect(hopsLaid(scene, l, at(8))).toEqual([]);
+    expect(cellsLaid(scene, l, at(8)).map((c) => c.count)).toEqual([7]);
+    // Six days are no week: each has its number and its cell, back too, from today.
+    expect(hopsLaid(scene, l, at(7)).map((h) => h.count)).toEqual([1, 2, 3, 4, 5, 6]);
+    const back = cellsLaid(scene, l, at(-8));
+    expect(back.map((c) => [c.count, c.on, c.day, c.week])).toEqual([
+      [7, false, "fri", true],
+      [8, false, "thu", false],
+      [9, false, "wed", false],
+    ]);
+  });
+
+  test("holds the furthest the peg goes, back past today, within the strip", () => {
+    for (const hops of [-31, 28, 31]) {
+      const cells = cellsLaid(scene, l, at(hops));
+      expect(cells.every((c) => c.box !== undefined)).toBe(true);
+    }
+    expect(cellsLaid(scene, l, at(28)).map((c) => c.count)).toEqual([
+      7, 14, 21, 22, 23, 24, 25, 26, 27,
+    ]);
   });
 });
 
@@ -250,14 +333,17 @@ describe("every state of every scene vector of a wheel", () => {
             (_, i) => step * (i + 1) - to,
           ).filter((d) => d !== 0).length;
           const drawn = wheelLaid(scene, l, held);
-          expect(looks(drawn, "hop"), at).toHaveLength(leaving);
+          // Where the weeks are folded, the days left after them, from today on, are numbered.
+          const away = held.hops === 0 ? 0 : Math.abs(held.hops - to);
+          const left = away - 7 * weeksIn(away);
+          expect(looks(drawn, "hop"), at).toHaveLength(folds(scene) ? left : leaving);
           const hops = hopsLaid(scene, l, held);
           for (const [i, a] of hops.entries()) {
             for (const b of hops.slice(i + 1)) expect(overlap(a.box, b.box), at).toBe(false);
           }
           const cells = cellsLaid(scene, l, held);
           expect(cells.length).toBe(
-            scene.hop === null || held.hops === 0 ? 0 : Math.min(20, Math.abs(held.hops - to)),
+            scene.hop === null ? 0 : folds(scene) ? weeksIn(away) + left : Math.min(20, away),
           );
         }
       }

@@ -1,0 +1,65 @@
+{
+  "description": "The task calendar-drum-lessons-fridays: a page of 31 days whose 1st is a Saturday. How many Fridays has it? Four, the 7th, 14th, 21st and 28th, down one column; no state meets the goal, as nothing on the page counts.",
+  "scene": {
+    "page": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "first": "sat",
+      "length": 31
+    },
+    "goal": {
+      "how-many": {
+        "day": "fri"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "day": "fri",
+      "dates": [7, 14, 21, 28]
+    }
+  }
+}

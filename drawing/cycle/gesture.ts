@@ -1,23 +1,23 @@
 // What the learner's touch and keys mean on the panel of cycle, with no DOM: a touch that starts
 // and ends on the same target is a tap there, and each target plays one move. On a dial a clock to
 // choose, anywhere in its square, plays choose, which the rules let go at a second tap; a clock's
-// buttons play hop, «◀ 1» an hour back and «1 ▶» an hour on. On a wheel a day, where the scene
-// plays choose, plays it alike; «−1», «+1» and «+7» hop the peg a day back, a day on and a week on,
-// and so they do under a month's page or a strip of dates, where only the buttons take a tap. An
-// hour, a gap, a hand, a sheet, a date, a heading and the peg take no tap: they are the pen's, or
-// the state's. The arrows move a cursor along the targets top down, and Enter or Space taps there.
-// What the panel says after a tap is the part it acted on as it stands — the clock, the day or the
-// peg —, or, where the rules refuse the move, why.
+// buttons play hop, «◀ 1» an hour back and «1 ▶» an hour on, or «◀ 5» and «5 ▶» five minutes. On a
+// wheel a day, where the scene plays choose, plays it alike; «−1», «+1» and «+7» hop the peg a day
+// back, a day on and a week on, and so they do under a month's page or a strip of dates, where
+// only the buttons take a tap. An hour, a gap, a hand, a sheet, a date, a heading and the peg take
+// no tap: they are the pen's, or the state's. The arrows move a cursor along the targets top down,
+// and Enter or Space taps there. What the panel says after a tap is the part it acted on as it
+// stands — the clock, the day or the peg —, or, where the rules refuse the move, why.
 
-import { buttonPart, clockPart } from "../../kinds/cycle/dial.js";
-import type { DialMove, Move } from "../../kinds/cycle/kind.js";
+import { buttonPart, clockPart, hourMinutes } from "../../kinds/cycle/dial.js";
+import { type DialMove, type Move, onPage, onWheel, type Scene } from "../../kinds/cycle/kind.js";
 import { dayPart, pegPart, buttonParts as wheelButton } from "../../kinds/cycle/wheel.js";
 import type { WheelMove } from "../../kinds/cycle/wheelPlay.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
 import type { Box } from "../frame.js";
 import { cursorSaid, type StagePart } from "../panel.js";
 import type { Layout } from "./layout.js";
-import { type Language, refusal } from "./text.js";
+import { type Language, type Reach, refusal } from "./text.js";
 import type { WheelButton, WheelLayout } from "./wheel.js";
 
 /** What a tap lands on: its part, its box, the part it acts on and the move it plays. */
@@ -82,11 +82,13 @@ export const pageTargets = (l: Pick<WheelLayout, "buttons">): readonly Target[] 
  * The parts a move acts on, by their IDs: a lesson's next tap marks them — the clock or the day
  * chosen; on a dial the button that hops the clock the way it turns; on a wheel the button its
  * first tap lands on, «+7» for a week on or more where the scene has it, else the button of a day
- * the way the peg hops.
+ * the way the peg hops. A clock supposed to keep its hour is a fork's option's, no tap's, and marks
+ * none.
  */
 export function movedParts(stage: { readonly move: Move }, week = false): readonly string[] {
   const { move } = stage;
   if ("choose" in move) return [clockPart(move.choose)];
+  if ("suppose" in move) return [];
   const { hop } = move;
   if ("clock" in hop) return [buttonPart(hop.clock, hop.by < 0 ? "back" : "on")];
   if (week && hop.by >= HOPS.week) return [wheelButton.week];
@@ -94,19 +96,29 @@ export function movedParts(stage: { readonly move: Move }, week = false): readon
 }
 
 /**
- * What the panel says after a tap: why, where the rules refused its move; else the part it acted
- * on as it stands now, by its label and its look — a clock's time once turned, a day chosen, the
- * day the peg stands on.
+ * How far a scene lets a clock turn, in hours, or the peg hop, in days or in months; none on a
+ * page's dates.
+ */
+export function reachIn(scene: Scene): Reach | undefined {
+  if (onPage(scene)) return undefined;
+  if (onWheel(scene)) {
+    return scene.wheel.unit === "month" ? { months: scene.reach } : { days: scene.reach };
+  }
+  return { hours: (scene.reach * scene.hop) / hourMinutes };
+}
+
+/**
+ * What the panel says after a tap: why, where the rules refused its move, by how far the scene lets
+ * it go; else the part it acted on as it stands now, by its label and its look — a clock's time
+ * once turned, a day chosen, the day the peg stands on.
  */
 export function tapSaid(
   target: Target,
   parts: readonly Pick<StagePart, "id" | "label" | "look">[],
   refused: string | undefined,
   lang: Language,
+  reach?: Reach,
 ): string {
-  if (refused !== undefined) {
-    const peg = "hop" in target.move && !("clock" in target.move.hop);
-    return refusal(refused, lang, peg);
-  }
+  if (refused !== undefined) return refusal(refused, lang, reach);
   return cursorSaid(parts.find((part) => part.id === target.acts));
 }

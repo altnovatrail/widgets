@@ -1,0 +1,99 @@
+{
+  "description": "A sheet asked 21 days before today's date, the 23rd: the 2nd, past the 20 days of a near count, and the peg goes as far. The key is the day it falls on, today's own, three weeks back.",
+  "scene": {
+    "wheel": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "today": "fri",
+      "sheets": [
+        {
+          "at": "fri",
+          "tag": "today",
+          "day": 23
+        },
+        {
+          "tag": "trip",
+          "day": 2
+        }
+      ]
+    },
+    "goal": {
+      "before": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["fri"],
+    "asks": "parts",
+    "witness": {
+      "from": "fri",
+      "by": -21,
+      "lands": [
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri",
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri",
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri"
+      ],
+      "day": "fri",
+      "start": "fri",
+      "hops": -21
+    }
+  }
+}

@@ -4,10 +4,12 @@
 // from today, on a ring of its lap — 1 to 7 on the first, 8 to 14 on the second, past them on the
 // third —, a hop that lands on today drawn and not numbered; the strip of the days counted, a cell
 // for each day from today to the peg, either way, with the day's short name and its count, or its
-// date where the wheel writes dates; the day chosen ringed; and every part with what it shows. A
-// hop moves the peg from one state to the next along its way inside the pills, bent towards the
-// wheel's middle, each hop eased at both ends and its number written as it lands: a whole week
-// once round in one motion, its seven numbers at once, a day a hop of its own.
+// date where the wheel writes dates; on a wheel that folds the weeks a tinted cell for each whole
+// week, then one for each day left, and the days left alone numbered round it; the day chosen
+// ringed; and every part with what it shows. A hop moves the peg from one state to the next along
+// its way inside the pills, bent towards the wheel's middle, each hop eased at both ends and its
+// number written as it lands: a whole week once round in one motion, its seven numbers at once, a
+// day a hop of its own.
 
 import {
   countPart,
@@ -29,13 +31,16 @@ import { circle, type Drawn, rect, words } from "../line/shapes.js";
 import { eased, type StagePart } from "../panel.js";
 import { countLabel, type Language, wheelSaid } from "./text.js";
 import {
+  folds,
   gapCrossed,
   hopBox,
   laidDay,
   pegAround,
   pegBox,
+  ringOf,
   STRIP_CELLS,
   type WheelLayout,
+  weeksIn,
   wheelButtonParts,
   wheelParts,
 } from "./wheel.js";
@@ -63,18 +68,39 @@ export interface HopLaid {
 }
 
 /**
+ * The days left after the whole weeks from today to the peg, either way, each by its count from
+ * today; none before the peg has hopped.
+ */
+function leftOf(scene: WheelScene, held: WheelHeld): number[] {
+  if (held.hops === 0) return [];
+  const away = Math.abs(held.hops - toToday(scene.wheel));
+  const whole = weeksIn(away) * weekDays;
+  return Array.from({ length: away - whole }, (_, i) => whole + i + 1);
+}
+
+/**
  * The numbers of the hops a state has made, its first hop's first: each the days its landing lies
- * from today, either way, on the ring of its lap; none for a hop that lands on today.
+ * from today, either way, on the ring of its lap; none for a hop that lands on today. Where the
+ * wheel folds the weeks, the numbers of the days left after them alone, from today on: a whole week
+ * brings the peg back to the same day, and its cell of the strip counts it.
  */
 export function hopsLaid(scene: WheelScene, l: WheelLayout, held: WheelHeld): HopLaid[] {
   const { wheel } = scene;
   const to = toToday(wheel);
   const step = held.hops < 0 ? -1 : 1;
+  if (folds(scene)) {
+    return leftOf(scene, held).map((count) => {
+      const on = held.hops > to;
+      const gap = gapCrossed(scene, l, dayAfter(wheel, wheel.today, on ? count : -count), on);
+      const box = hopBox(l.centre, l.rings[0] as number, gap.angle, String(count), l.hopSize);
+      return { count, gap: gap.from, ring: 0, box };
+    });
+  }
   return landings(wheel, wheel.start, held.hops).flatMap((landing, i) => {
     const count = Math.abs(step * (i + 1) - to);
     if (count === 0) return [];
     const gap = gapCrossed(scene, l, landing, step > 0);
-    const ring = Math.min(Math.ceil(count / 7), l.rings.length) - 1;
+    const ring = ringOf(l, count);
     const box = hopBox(l.centre, l.rings[ring] as number, gap.angle, String(count), l.hopSize);
     return [{ count, gap: gap.from, ring, box }];
   });
@@ -86,6 +112,8 @@ export interface CellLaid {
   readonly on: boolean;
   readonly day: string;
   readonly date: number | null;
+  /** Whether it stands for the whole week that ends at its count. */
+  readonly week: boolean;
   readonly box: Box;
 }
 
@@ -93,7 +121,8 @@ export interface CellLaid {
  * The strip's cells: one for each day from today to the day the peg stands on, the way it lies
  * from today, at most the strip's twenty — a peg that starts tomorrow and hops on twenty days
  * stands a day past them, its number on the third ring alone —; none before the peg has hopped,
- * so a peg on the sheet of yesterday or tomorrow counts nothing until it moves.
+ * so a peg on the sheet of yesterday or tomorrow counts nothing until it moves. Where the wheel
+ * folds the weeks, one for each whole week, at its last day, and one for each day left.
  */
 export function cellsLaid(scene: WheelScene, l: WheelLayout, held: WheelHeld): CellLaid[] {
   if (scene.hop === null || l.cells.length === 0 || held.hops === 0) return [];
@@ -101,15 +130,20 @@ export function cellsLaid(scene: WheelScene, l: WheelLayout, held: WheelHeld): C
   const to = toToday(wheel);
   const away = held.hops - to;
   const on = away > 0;
-  const count = Math.min(Math.abs(away), STRIP_CELLS);
-  return Array.from({ length: count }, (_, i) => {
-    const n = i + 1;
+  const counts = folds(scene)
+    ? [
+        ...Array.from({ length: weeksIn(Math.abs(away)) }, (_, i) => (i + 1) * weekDays),
+        ...leftOf(scene, held),
+      ]
+    : Array.from({ length: Math.min(Math.abs(away), STRIP_CELLS) }, (_, i) => i + 1);
+  return counts.map((n, i) => {
     const days = on ? n : -n;
     return {
       count: n,
       on,
       day: dayAfter(wheel, wheel.today, days),
       date: wheel.dates ? dateAt(wheel, to + days) : null,
+      week: folds(scene) && i < weeksIn(Math.abs(away)),
       box: l.cells[i] as Box,
     };
   });
@@ -123,7 +157,14 @@ function cellFigures(scene: WheelScene, cell: CellLaid): Drawn[] {
   const number = cell.date ?? (scene.wheel.dates ? null : cell.count);
   const x = box.x + box.width / 2;
   return [
-    rect("count", box.x + 1, box.y + 1, box.width - 2, box.height - 2, 4),
+    rect(
+      cell.week ? "count week" : "count",
+      box.x + 1,
+      box.y + 1,
+      box.width - 2,
+      box.height - 2,
+      4,
+    ),
     words("count-day", x, box.y + box.height * 0.3, name, short),
     ...(number === null
       ? []
@@ -186,22 +227,22 @@ export function wheelLaid(
 
 /**
  * The legs a peg's motion from one state to the next runs, in turn, each signed: once round for
- * each whole week, then a hop for each day left — so «+7» is one motion, and a handle's ten days on
- * a lap and three hops, as a child taps them.
+ * each whole week, or year on a wheel of the months, then a hop for each day left — so «+7» is one
+ * motion, and a handle's ten days on a lap and three hops, as a child taps them.
  */
-export function legsOf(from: number, to: number): number[] {
+export function legsOf(from: number, to: number, round: number = weekDays): number[] {
   const way = Math.sign(to - from);
   const days = Math.abs(to - from);
-  const laps = Math.floor(days / weekDays);
+  const laps = Math.floor(days / round);
   return [
-    ...Array.from({ length: laps }, () => way * weekDays),
-    ...Array.from({ length: days - laps * weekDays }, () => way),
+    ...Array.from({ length: laps }, () => way * round),
+    ...Array.from({ length: days - laps * round }, () => way),
   ];
 }
 
 /** How long the motion from one state to the next lasts: a hop's time for each leg; none at a choice. */
-export const wheelMotionOf = (before: WheelHeld, after: WheelHeld): number =>
-  legsOf(before.hops, after.hops).length * HOP_MS;
+export const wheelMotionOf = (before: WheelHeld, after: WheelHeld, round?: number): number =>
+  legsOf(before.hops, after.hops, round).length * HOP_MS;
 
 /** A state as a motion lays it at a share of its time: the legs landed, and the peg in flight. */
 export interface WheelMoving {
@@ -222,7 +263,8 @@ export function wheelMovingAt(
   after: WheelHeld,
   share: number,
 ): WheelMoving {
-  const legs = legsOf(before.hops, after.hops);
+  const round = scene.wheel.days.length;
+  const legs = legsOf(before.hops, after.hops, round);
   const run = Math.min(1, Math.max(0, share)) * legs.length;
   const landed = Math.min(legs.length, Math.floor(run));
   const hops = legs.slice(0, landed).reduce((sum, leg) => sum + leg, before.hops);
@@ -231,7 +273,7 @@ export function wheelMovingAt(
   if (leg === undefined) return { held };
   const p = eased(run - landed);
   const from = laidDay(l, dayAfter(scene.wheel, scene.wheel.start, hops)).angle;
-  const angle = from + (p * leg * 2 * Math.PI) / weekDays;
+  const angle = from + (p * leg * 2 * Math.PI) / round;
   return { held, peg: pegAround(l, angle, Math.sin(Math.PI * p) * l.peg.across) };
 }
 
@@ -260,10 +302,13 @@ export function wheelShownParts(
       look: [name(on), ...(date === null ? [] : [String(date)])].join(", "),
       box: pegBox(l, on),
     },
-    ...wheelButtonParts(l, lang).map((p) => ({ ...p, look: "" })),
+    ...wheelButtonParts(l, lang, wheel.unit).map((p) => ({ ...p, look: "" })),
     ...cellsLaid(scene, l, held).map((cell) => ({
       id: countPart(cell.count),
-      label: countLabel(cell.count, cell.on, name(cell.day), cell.date, lang),
+      label: countLabel(cell.count, cell.on, name(cell.day), cell.date, lang, {
+        week: cell.week,
+        unit: wheel.unit,
+      }),
       look: "",
       box: cell.box,
     })),
