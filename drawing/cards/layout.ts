@@ -1,10 +1,10 @@
 // Where the panel of cards lays each part, in CSS pixels, from the scene and the width alone: the
 // groups that only show, side by side in a band of small cards split by hairlines; each group of
 // cards to choose or to mark on its own, its heading above, its cards in centred lines, large up
-// to five and medium past them; the options as pills; and the table of signs, a row for each card
-// and a column for each condition; a group of tiles apart, end to end or round a ring, by tiles.ts;
-// two circles first, their cards in their parts, and their box of numbers under the options, by
-// circles.ts.
+// to five and medium past them, those of tasks one under another where a line would break a word;
+// the options as pills; and the table of signs, a row for each card and a column for each
+// condition; a group of tiles apart, end to end or round a ring, by tiles.ts; two circles first,
+// their cards in their parts, and their box of numbers under the options, by circles.ts.
 // Sections are split by hairlines, and no part has a frame of its own. The state changes nothing
 // here, so a tap moves no part, and a new width lays the same parts again. A lesson's step that
 // hides options, columns of the table or the row of options moves no part either: an option, a
@@ -43,6 +43,7 @@ import {
   creature,
   type Device,
   device,
+  holdsWords,
   LEADING,
   reckon,
   taskBox,
@@ -360,18 +361,24 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     const slot = tasks ? CARD_SIZES[on].large.width : size.width;
     const per = Math.max(1, Math.floor((room0 + gap) / (slot + gap)));
     const count = Math.ceil(group.cards.length / per);
-    const inLine = Math.ceil(group.cards.length / count);
+    const most = Math.ceil(group.cards.length / count);
+    // A card of a task takes its share of the line, as wide as the room lets the most of them.
+    const taskWidth = (n: number) => Math.max(slot, (room0 - gap * (n - 1)) / n);
+    // Tasks side by side whose cards would break a word are laid one under another, each across the
+    // room and as high as its text needs: a word cut in two is hard for a child to read.
+    const stacked =
+      most > 1 &&
+      group.cards.some((c) => c.text !== null && !holdsWords(c.text, taskWidth(most), on));
+    const inLine = stacked ? 1 : most;
     const lines: Card[][] = [];
     for (let i = 0; i < group.cards.length; i += inLine) {
       lines.push(group.cards.slice(i, i + inLine));
     }
-    // A card of a task takes its share of the line, as wide as the room lets the most of them.
-    const taskWidth = (n: number) => Math.max(slot, (room0 - gap * (n - 1)) / n);
     const laid = lines.map((line) => {
       const w = tasks ? taskWidth(inLine) : slot;
       const boxes = line.map((card) => {
         if (card.text !== null) {
-          const t = taskBox(card.text, w, on);
+          const t = taskBox(card.text, w, on, stacked);
           return { card, width: w, height: t.height, picture: null, lines: t.lines };
         }
         // A thing among creatures is drawn by its picture, with no words of its signs.

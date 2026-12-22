@@ -714,6 +714,23 @@ As the script prints it — the frames in flight below upright, past upright, at
 - Apple's devices are the widest: eight classes of ten pass the reckoning before, the narrow by 0.14 and wide Latin by 0.19. Their first face named, `system-ui`, is the system's own, so nothing is put in its place, and its letters are wider than the container's and Android's faces; the page keeps only the widest of the sizes, so which size gives it is not measured. The Android phone passes in three classes, by 0.04 at most.
 - Each class is now reckoned a little past the widest of the three engines and the three devices, as before; "others", which reckons every character no class lists, stays wider than every letter.
 
+### 8.3. The words of the lessons' tasks to recognise on a phone's panel
+
+**The measurement.** On 2026-12-22 a script, not kept, laid the stage of recognition of the 30 lessons of each of `olympiad-tasks-1` and `olympiad-tasks-2`, as they stood in `modules` on the branch of epic E54, three cards of tasks a lesson, by `layout` of `drawing/cards/layout.ts` in Node, and counted the words of a task broken across lines; and in Playwright's three engines at the versions `package-lock.json` pins it measured each Cyrillic lower-case letter as the page of measurements 8.2 does. A scene is a lesson in one language, 60 in each.
+
+| Panel, CSS px | Russian, side by side: scenes with a word broken, words | Russian now | English, either way |
+|---|---|---|---|
+| 298, a lesson on a phone of 390 | 58, 270 | 0 | 0 |
+| 390 | 25, 32 | 0 | 0 |
+| 600 | 22, 29 | 0 | 0 |
+| 754 | 2, 2 | 0 | 0 |
+| 1024 | 0 | 0 | 0 |
+
+- **The letters.** `ж`, `м`, `ф`, `ш`, `щ`, `ы` and `ю` are 0.71 to 0.84 of the type's size at their widest, in Firefox; every other is 0.62 at most, where the class reckons all of them 0.95. The devices of measurements 8.2 gave the class's widest letter alone, so how wide the other letters are on Apple's is not measured.
+- **Side by side with those letters reckoned apart**, at 298: at 0.64, the container's own widths, 27 scenes still break a word, 34 words; at 0.77, with the most that Apple's face passed the container's in a class of letters, 42 scenes, 79 words.
+- **The panel's height** at 298, the Russian scenes: side by side 210 at the median and 376 at most, 10 scenes past 290; now 239 and 359, 4 past 290.
+- In the three engines every line of the 120 scenes, at 298 and at 754, lies within its card.
+
 ## 9. State graphs of the kind `cards`
 
 ### 9.1. Taps that choose one or many, up to the limit of states

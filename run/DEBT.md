@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д101.
+Numbers are not reused: next — Д102.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -49,3 +49,4 @@ Numbers are not reused: next — Д101.
 | Д98 | The frog of `paths-cells-frog-hop-then-frame` leaves no trail: its way of 11 steps on a board of 7 by 7 gives 29,466 states with a trail bounded at 11 (`most` of `kinds/cells/piece.ts`), past the limit of 3 000, though the key is read off the scene and the search meets no goal by moves | T842 | a child who loses the place on that task of Сам sees where the frog stands and not the way it came; the pen on the sheet is the way kept | when a lesson or a task needs a trail on a board larger than 5 by 5: a trail bounded to the strip's own way and one step off it, or a graph that leaves the trail out where no goal reads it |
 | Д99 | A leaf of a pile of `cells` bears no letter (`readLeaf` of `kinds/cells/pile.ts`, `drawing/cells/flatPile.ts`): it is named by its colour and shape alone, so a statement that names its sheets by letters is told by a choice of letters beside the text | T839 | a task of a pile of sheets lettered A to E, or of sheets of one colour and shape, cannot be drawn and acted out on the panel | when a lesson or a task of Сам asks a lettered pile on the panel: a member `letter` of a leaf, drawn where the leaf is in sight, and in its label |
 | Д100 | A pan in the state of `balance` lists its things in the order of the names of the scene's `things` (`kinds/balance/level.ts`), an order JSON gives no meaning, so two equal scenes post different states | E54 | a state kept from a scene and one played from its packaged copy, names sorted, differ though the pans hold the same; the lessons are guarded, as `modules`' gate reads a scene in the package's order | at the next change of `balance`: a pan posted sorted by thing ID in UTF-16 order, which is what packaged scenes give already |
+| Д101 | On `line`, a scene of a row where the learner only picks an option shows the buttons "Undo" and "Start again", though nothing but the choice can be undone and another tap changes it (`drawing/line/bar.ts`); `tree` with coins and a ring of `line` leave them out | E54 | the Riddles of `ordering`, `alternation` and `patterns` of `olympiad-tasks-2` give a child two buttons with nothing to do, in the room of the bar on a phone | with the next change of `line`: the buttons left out of a row whose only move is the choice, as on its ring |

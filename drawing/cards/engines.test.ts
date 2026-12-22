@@ -270,6 +270,51 @@ bundleInEngines("cards", (on) => {
     expect(await frame.locator("g.tag text").textContent()).toBe("my choice");
   });
 
+  test(
+    "lays tasks in Russian one under another on a phone, each line in its frame",
+    slow,
+    async () => {
+      const texts = [
+        ["th0", "Сложи 27 и 45 столбиком. Какая цифра в десятках ответа?"],
+        ["th1", "В длинной фигуре три линии поперёк. Сколько прямоугольников ты видишь?"],
+      ];
+      await open({
+        signs: [{ id: "class", label: "класс", values: [{ id: "digits", label: "Десятки" }] }],
+        groups: [
+          {
+            id: "tasks",
+            cards: texts.map(([id, text]) => ({ id, text, signs: { class: "digits" } })),
+          },
+        ],
+        choose: {},
+      });
+      const wide = await width("298px");
+      try {
+        await quiet(tab);
+        const at = await parts();
+        const [above, under] = ["th0", "th1"].map((id) => at.get(id) as Box) as [Box, Box];
+        expect(under.x).toBeCloseTo(above.x);
+        expect(under.y).toBeGreaterThan(above.y + above.height);
+        const frame = await widgetFrame(tab);
+        for (const [i, [, text]] of texts.entries()) {
+          const card = frame.locator(".card.task").nth(i);
+          const face = (await card.locator(".face").boundingBox()) as Box;
+          const lines = await card.locator(".text").all();
+          expect((await card.locator(".text").allTextContents()).join(" ")).toBe(text);
+          for (const line of lines) {
+            const box = (await line.boundingBox()) as Box;
+            expect(box.x + box.width).toBeLessThan(face.x + face.width);
+          }
+        }
+        await click(tab, under);
+        expect(await stateAt(1)).toEqual({ chosen: ["th1"] });
+      } finally {
+        await width(wide);
+        await settled(tab);
+      }
+    },
+  );
+
   test("lays the table at a phone's width as the mockup's, 30 + 76 + 76 by 28", slow, async () => {
     await open(named("key.json").scene);
     const wide = await width("390px");
