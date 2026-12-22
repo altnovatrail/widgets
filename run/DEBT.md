@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д102.
+Numbers are not reused: next — Д103.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -50,3 +50,4 @@ Numbers are not reused: next — Д102.
 | Д99 | A leaf of a pile of `cells` bears no letter (`readLeaf` of `kinds/cells/pile.ts`, `drawing/cells/flatPile.ts`): it is named by its colour and shape alone, so a statement that names its sheets by letters is told by a choice of letters beside the text | T839 | a task of a pile of sheets lettered A to E, or of sheets of one colour and shape, cannot be drawn and acted out on the panel | when a lesson or a task of Сам asks a lettered pile on the panel: a member `letter` of a leaf, drawn where the leaf is in sight, and in its label |
 | Д100 | A pan in the state of `balance` lists its things in the order of the names of the scene's `things` (`kinds/balance/level.ts`), an order JSON gives no meaning, so two equal scenes post different states | E54 | a state kept from a scene and one played from its packaged copy, names sorted, differ though the pans hold the same; the lessons are guarded, as `modules`' gate reads a scene in the package's order | at the next change of `balance`: a pan posted sorted by thing ID in UTF-16 order, which is what packaged scenes give already |
 | Д101 | On `line`, a scene of a row where the learner only picks an option shows the buttons "Undo" and "Start again", though nothing but the choice can be undone and another tap changes it (`drawing/line/bar.ts`); `tree` with coins and a ring of `line` leave them out | E54 | the Riddles of `ordering`, `alternation` and `patterns` of `olympiad-tasks-2` give a child two buttons with nothing to do, in the room of the bar on a phone | with the next change of `line`: the buttons left out of a row whose only move is the choice, as on its ring |
+| Д102 | Small parts seen on the stand walk of `olympiad-tasks-2`: targets a pixel short of 24 — 23 by 23 in the rows of `ordering`, `alternation`, `compare-groups` and `calendar` on a phone, the mirror of `mirror-and-turn` Key 4 at 22 wide, the sides of `cutting` Key 4 at 23 wide, the gap of two days of `calendar` Key 3 at 17 by 38, the gaps of `alternation` at 11 by 23 on a phone and 15 by 49 on an iPad —, though a tap in the middle of each lands; words of 7 to 8 px on a phone, as the numbers of the clocks to choose from; and, in Fork 1 of `ordering`, the names Bo and Ema on the dashed ring round their pictures | E54 | a child with a large finger taps beside a gap; a name is read across a dashed line | with the next change of each kind's phone layout, or once a child misses one on a device |
