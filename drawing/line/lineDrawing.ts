@@ -57,8 +57,10 @@ import {
   layout,
   nameOf,
   OMITTED,
+  ONWARD,
   onScreen,
   onStage,
+  onwardApart,
   type Point,
   pastOmitted,
   perch,
@@ -72,6 +74,7 @@ import {
   counterText,
   eachText,
   gearName,
+  goesOn,
   indexOf,
   itemId,
   itemLabel,
@@ -97,7 +100,7 @@ import {
   stageMarks,
   type Told,
 } from "./showing.js";
-import { supposedLaid, triedLaid, waysBreak } from "./suppose.js";
+import { type Faded, placedLaid, supposedLaid, triedLaid, waysBreak } from "./suppose.js";
 import { type Language, language, refusal, stepLine, text } from "./text.js";
 import { heldFigures, placed, thingFigures } from "./thing.js";
 import { toldLaid } from "./told.js";
@@ -449,9 +452,17 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   // whole row has it.
   #layoutAt(width: number): Layout {
     const shown = this.#shown as Picture;
-    const whole = (this.#view as View<Scene, State, Move>).scene.line;
+    const { scene } = this.#view as View<Scene, State, Move>;
     return firstPlaces(
-      layout(whole, width, raised(shown), shown.posted, stillPosts(shown), this.#hidden),
+      layout(
+        scene.line,
+        width,
+        raised(shown),
+        shown.posted,
+        stillPosts(shown),
+        this.#hidden,
+        goesOn(scene),
+      ),
       shown.line.places,
     );
   }
@@ -540,7 +551,15 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const places = l.spots.length;
     if (this.#focus < places) this.#back = this.#focus;
     const step = bare
-      ? itemStep(l.shape, places, pastPlaces(shown), this.#focus, event.key, this.#back)
+      ? itemStep(
+          l.shape,
+          places,
+          pastPlaces(shown),
+          this.#focus,
+          event.key,
+          this.#back,
+          l.lines?.rows,
+        )
       : undefined;
     const to = step === undefined ? undefined : pastOmitted(l, this.#focus, step);
     if (to !== undefined) {
@@ -648,7 +667,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       "aria-label",
       [
         ...(shown.gears === null
-          ? [said.line(line.places, line.first, line.first + line.places - 1, l.shape), said.keys]
+          ? [
+              said.line(line.places, line.first, line.first + line.places - 1, l.shape),
+              ...(shown.goesOn ? [said.goesOn] : []),
+              said.keys,
+            ]
           : [said.gears(line.places, l.shape === "upright", shown.gears.gears.apart.length > 0)]),
         ...(does === undefined ? [] : [said.enter(does)]),
         ...(shown.post && shown.cut ? [said.shiftCut] : []),
@@ -766,6 +789,14 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         out.push(this.#circle("omitted", at, OMITTED.dot));
       }
     }
+    // A row that goes on past its last place says so by three dots along it.
+    if (shown.goesOn && l.onward !== undefined) {
+      for (const k of [-1, 0, 1]) {
+        const at = { x: l.onward.x + k * onwardApart(l), y: l.onward.y };
+        out.push(this.#circle("onward", at, ONWARD.dot));
+      }
+    }
+    const asked = placedLaid(shown, l);
     l.spots.forEach((spot, i) => {
       if (isOmitted(l, i)) return;
       // A thing marks its place itself, a tick only a bare place.
@@ -784,8 +815,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
           out.push(this.#name("thing-name", at, name, l.names.room));
         }
       }
-      if (l.labelled[i]) {
-        const p = beside(spot, -l.numberOff);
+      const p = beside(spot, -l.numberOff);
+      // The number of the place supposed stands in place of those it would touch.
+      const over = asked?.number;
+      const clear = over === undefined || Math.hypot(p.x - over.at.x, p.y - over.at.y) >= over.room;
+      if (l.labelled[i] && clear) {
         const label = this.#el("text", "label", {
           x: String(p.x),
           y: String(p.y),
@@ -947,17 +981,31 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       out.push(g);
     }
     if (laid.breaks !== undefined) out.push(this.#circle("break", laid.breaks.at, laid.breaks.r));
-    const tried = triedLaid(shown, l);
-    for (const name of tried.names) {
-      out.push(this.#el("path", "tried-ground", { d: roundedBox(name.ground, 4) }));
-      const g = this.#el("g", "thing tried", { transform: placed(name.at, name.side) });
-      g.append(...thingFigures(name.thing).map((drawn) => this.#figure(drawn)));
-      out.push(g);
-      if (name.name !== undefined) {
-        out.push(this.#name("thing-name tried", name.name.at, name.name.text, name.name.room));
+    const at = placedLaid(shown, l);
+    if (at !== undefined) {
+      for (const thing of at.things) out.push(...this.#faded(thing));
+      out.push(this.#circle("supposed-ring", at.ring.at, at.ring.r));
+      if (at.number !== undefined) {
+        out.push(this.#text("supposed-number", at.number.at, at.number.text));
       }
     }
+    const tried = triedLaid(shown, l);
+    for (const name of tried.names) out.push(...this.#faded(name));
     for (const ring of tried.rings) out.push(this.#circle("break", ring.at, ring.r));
+    return out;
+  }
+
+  // A thing laid faded on a place over a ground of the stage, with its name where it is written.
+  #faded(name: Faded): SVGElement[] {
+    const g = this.#el("g", "thing tried", { transform: placed(name.at, name.side) });
+    g.append(...thingFigures(name.thing).map((drawn) => this.#figure(drawn)));
+    const out: SVGElement[] = [
+      this.#el("path", "tried-ground", { d: roundedBox(name.ground, 4) }),
+      g,
+    ];
+    if (name.name !== undefined) {
+      out.push(this.#name("thing-name tried", name.name.at, name.name.text, name.name.room));
+    }
     return out;
   }
 

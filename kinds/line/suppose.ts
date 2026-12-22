@@ -1,22 +1,25 @@
 // A supposition, the move of a fork whose options are guesses rather than acts on the scene: one
 // operation, `suppose`, whose form the scene decides — `{part}`, which part a row repeats, on a line
-// that gives things on its places; `{queue}`, which names stand on the "?", on a line whose names
+// that gives things on its places, or `{at}`, which of the row's places is the one asked, on a line
+// whose things repeat a part; `{queue}`, which names stand on the "?", on a line whose names
 // make a queue with names hidden; `{ways}`, which way each gear turns, on a line of gears; `{gaps}`,
 // how many rails join the posts, on a line that gives posts and no things on its places. It keeps
 // the supposition under "supposed" and changes nothing else, and the panel lays what it gives: the
 // part along the line from its first place, against each thing the scene gives, up to the first
-// that differs; the names on the "?" and the first clue they break; each gear's way and the
-// first gear that breaks the rule, which ways.ts finds; or the rails from the first post forward,
-// the first gap left bare or laid twice, or the last post a rail goes past. A learner makes no
-// supposition by a tap: the lesson's fork plays it by its option, and the tutor by its handle.
+// that differs; the part the row itself repeats, faded on each place to fill before the place
+// supposed, and that place ringed; the names on the "?" and the first clue they break; each gear's
+// way and the first gear that breaks the rule, which ways.ts finds; or the rails from the first post
+// forward, the first gap left bare or laid twice, or the last post a rail goes past. A learner makes
+// no supposition by a tap: the lesson's fork plays it by its option, and the tutor by its handle.
 import { isObject } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
-import { givenAt } from "./box.js";
+import { givenAt, thingAt } from "./box.js";
 import { clueHeld, namesOf, queueFault } from "./clues.js";
 import { ways } from "./gears.js";
-import { type Line, maxPlaces, placesOf, type State } from "./line.js";
+import { type Line, maxPlaces, moveAt, placesOf, type State } from "./line.js";
+import { omitted } from "./lines.js";
 import { allows, type Operation } from "./operation.js";
-import { maxPart } from "./pattern.js";
+import { maxPart, type Pattern, patternOf, ruleAt } from "./pattern.js";
 import { noOptions, readNone } from "./posts.js";
 import { ASKED, idPattern, maxBox } from "./things.js";
 import { supposedWaysOf, waysOf } from "./ways.js";
@@ -217,6 +220,52 @@ export function supposition(line: Line, part: readonly string[]): Supposition {
   return { laid, breaks: null, puts: null };
 }
 
+/** The part a line's things repeat, or null where they repeat none, as cards that keep one step. */
+function repeats(line: Line): Pattern | null {
+  const pattern = patternOf(line);
+  return typeof pattern !== "string" && "part" in pattern.rule ? pattern : null;
+}
+
+/** The place a move or a state supposes to be the one asked, or why it names none. */
+function supposableAt(line: Line, value: unknown): number | "no-place" | "left-out" | "no-repeat" {
+  const at = moveAt(line, value as Json);
+  if (at === undefined) return "no-place";
+  if (omitted(line.lines, at)) return "left-out";
+  return repeats(line) === null ? "no-repeat" : at;
+}
+
+/**
+ * The place supposed in a state, or null: what names no place of the line, one its lines leave out
+ * or one of a row that repeats no part counts as none.
+ */
+export function supposedAtOf(line: Line, state: State): number | null {
+  const at = formOf(line) === "part" ? supposableAt(line, state.supposed) : "no-place";
+  return typeof at === "string" ? null : at;
+}
+
+/** What a place supposed gives along the line. */
+export interface PlaceSupposition {
+  readonly place: number;
+  /** Each place before it that holds nothing in the state, in order, with the part's thing for it. */
+  readonly laid: readonly { readonly place: number; readonly thing: string }[];
+}
+
+/**
+ * The part the row repeats, gone on with from the row's first place up to the place supposed, on
+ * each place that holds nothing yet: a place the scene gives a thing or the learner filled keeps
+ * it, and the place supposed itself takes nothing, so what stands there stays the learner's to say.
+ */
+export function placeSupposition(line: Line, state: State, at: number): PlaceSupposition {
+  const pattern = repeats(line) as Pattern;
+  const laid: { place: number; thing: string }[] = [];
+  for (let place = line.first; place < at; place++) {
+    const held = thingAt(line, state, place);
+    if (held !== null && held !== ASKED) continue;
+    laid.push({ place, thing: ruleAt(pattern, place - line.first) as string });
+  }
+  return { place: at, laid };
+}
+
 function lcm(a: number, b: number): number {
   let [x, y] = [a, b];
   while (y !== 0) [x, y] = [y, x % y];
@@ -256,11 +305,11 @@ export const suppose: Operation<Form> = {
   name: "suppose",
   schema: {
     options: noOptions(
-      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.',
+      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part, which place is the one asked, the part laid on every place to fill before it and that place ringed; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.',
     ),
     move: {
       description:
-        'Suppose a part that repeats, the names on the "?" of a queue, the ways of the gears, or the rails that join the posts.',
+        'Suppose a part that repeats, the place asked, the names on the "?" of a queue, the ways of the gears, or the rails that join the posts.',
       oneOf: [
         {
           description: "A part that repeats, where the line gives things on its places.",
@@ -271,6 +320,19 @@ export const suppose: Operation<Form> = {
             ),
           },
           required: ["part"],
+        },
+        {
+          description:
+            "The place the statement asks about, where the line gives things on its places that repeat a part.",
+          type: "object",
+          properties: {
+            at: {
+              description:
+                "The place supposed, by its number: a place of the line, none its lines leave out.",
+              $ref: "#/$defs/place",
+            },
+          },
+          required: ["at"],
         },
         {
           description: 'A queue, where the line\'s names make one with names hidden on its "?".',
@@ -316,6 +378,14 @@ export const suppose: Operation<Form> = {
             type: "object",
             properties: { part: partSchema("The part, by its things' IDs.") },
             required: ["part"],
+          },
+          {
+            description: "The place asked, supposed.",
+            type: "object",
+            properties: {
+              at: { description: "The place, by its number.", $ref: "#/$defs/place" },
+            },
+            required: ["at"],
           },
           {
             description: 'A queue supposed on the "?".',
@@ -410,6 +480,12 @@ export const suppose: Operation<Form> = {
       if (supposedRailsOf(line, state) === rails) return { ok: true, state };
       return { ok: true, state: { ...state, supposed: { gaps: rails } } };
     }
+    if (form === "part" && isObject(move) && "at" in move && !("part" in move)) {
+      const at = supposableAt(line, move);
+      if (typeof at === "string") return refuse(at);
+      if (supposedAtOf(line, state) === at) return { ok: true, state };
+      return { ok: true, state: { ...state, supposed: { at } } };
+    }
     const read =
       form === "part"
         ? partOf(line, move)
@@ -417,6 +493,11 @@ export const suppose: Operation<Form> = {
           ? queueOf(line, move)
           : waysOf(line, move);
     if (typeof read === "string") return refuse(read);
+    // A part that breaks on a place the lines leave out would break where nothing is drawn.
+    if (form === "part" && line.lines !== null) {
+      const { breaks } = supposition(line, read);
+      if (breaks !== null && omitted(line.lines, breaks)) return refuse("left-out");
+    }
     const before =
       form === "part"
         ? supposedOf(line, state)

@@ -99,6 +99,8 @@ export interface Layout {
   readonly ways?: WaysLaid;
   /** A long row of things laid in lines, where the scene lays it so. */
   readonly lines?: LinesLaid;
+  /** The middle of the sign that a row of things goes on past its last place, where it does. */
+  readonly onward?: Point;
 }
 
 /** A long row of things laid in lines. */
@@ -140,6 +142,8 @@ export const UNIT_OFF = 10;
  * plays them —, and how far under its things the hairline lies.
  */
 export const SLOT = 64;
+/** The widest slot of a long row laid in lines, less, so that its lines stay close under each other. */
+export const LINES_SLOT = 52;
 export const SLOT_EDGE = 5;
 export const ABOVE = 18;
 export const RAISED = 56;
@@ -172,11 +176,23 @@ export const LABEL_OFF = 18;
  * places' numbers and the letters, and under the letters.
  */
 export const LETTER = { least: 16, most: 22, share: 0.6, gap: 3, after: 2 } as const;
+/** The room a path's numbers take under the numbers of a row of things' places. */
+const PATH_ROOM = 15 + LABEL / 2 + 2;
 /**
- * The mark of the lines a long row leaves out: the room it takes between two lines, its three dots'
- * radius, and how far apart they lie.
+ * The mark of the lines a long row leaves out: the room it adds between two lines, in whose middle,
+ * the room of a path's numbers over it too, it stands; its three dots' radius, and how far apart
+ * they lie.
  */
-export const OMITTED = { room: 30, dot: 2.5, apart: 8 } as const;
+export const OMITTED = { room: 20, dot: 2.5, apart: 8 } as const;
+
+/**
+ * The sign that a row goes on past its last place, three dots along the line: the share of a slot
+ * it takes past the last place's, their radius, and how far apart they lie, never past the room.
+ */
+export const ONWARD = { room: 0.6, dot: 2, apart: 6 } as const;
+
+/** How far apart the dots of the sign that a row goes on lie, by the row's slot. */
+export const onwardApart = (l: Layout): number => Math.min(ONWARD.apart, l.pitch * 0.17);
 
 /**
  * Where the keys' cursor lands from an item to another, by their indices: past the places a row
@@ -279,7 +295,7 @@ function placeFigure(points: readonly Point[], width: number, height: number): P
 }
 
 /** The room a place's number takes along the line, the largest number's. */
-function labelRoom(line: Line, shape: Shape): number {
+export function labelRoom(line: Line, shape: Shape): number {
   if (shape === "upright") return LABEL + 4;
   const largest = line.numbers === "back" ? line.places : line.first + line.places - 1;
   return String(largest).length * DIGIT + 6;
@@ -335,7 +351,8 @@ export const named = (line: Line): boolean =>
  * `posts` lays a line of things as posts, where its scene is drawn so, `drawnAsPosts`; `still` lays
  * such a line round a ring at `POSTS_RING`'s size, where the scene plays no post, cut or jump.
  * `hidden` is a lesson's step's hidden parts, of which the layout reads the row of options and its things,
- * and the panel of ways and its ways.
+ * and the panel of ways and its ways. `goesOn` keeps room past an open row of things for the sign that
+ * it goes on.
  */
 export function layout(
   line: Line,
@@ -344,6 +361,7 @@ export function layout(
   posts = false,
   still = false,
   hidden: readonly string[] = [],
+  goesOn = false,
 ): Layout {
   if (line.gears !== null && !line.closed) return gearLine(line, width, hidden);
   const shape = shapeOf(line);
@@ -361,15 +379,18 @@ export function layout(
   let under = 0;
   let letters: Layout["letters"];
   let names: Layout["names"];
+  let onward: Point | undefined;
   if (shape === "row" && holds && line.lines !== null) {
-    return linesLayout(line, width, hidden);
+    return linesLayout(line, width, hidden, goesOn);
   }
   if (shape === "row" && holds) {
     // Each place in the middle of a slot, the slots side by side and centred.
-    const s = Math.min(SLOT, Math.max(0, width - 2 * SLOT_EDGE) / slots);
+    const all = slots + (goesOn ? ONWARD.room : 0);
+    const s = Math.min(SLOT, Math.max(0, width - 2 * SLOT_EDGE) / all);
     thing = thingSize(s);
     const y = thing / 2 + (raised ? RAISED : ABOVE);
-    const x0 = (width - slots * s) / 2;
+    const x0 = (width - all * s) / 2;
+    if (goesOn) onward = { x: x0 + (n + ONWARD.room / 2) * s, y };
     spots = Array.from({ length: n }, (_, i) => ({
       number: number(i),
       at: { x: x0 + (i + 0.5) * s, y },
@@ -387,7 +408,7 @@ export function layout(
       const size = letterSize(thing);
       letters = { off: under + 4 + LABEL + LETTER.gap + size / 2, size };
     }
-    height = y + under + 4 + LABEL + 15 + LABEL / 2 + 2 + letterRoom(letters);
+    height = y + under + 4 + LABEL + PATH_ROOM + letterRoom(letters);
     centre = { x: width / 2, y };
   } else if (shape === "row") {
     const s = (width - 2 * MARGIN) / (slots - 1);
@@ -503,34 +524,40 @@ export function layout(
     ...(letters === undefined ? {} : { letters }),
     ...(names === undefined ? {} : { names }),
     ...(box === undefined ? {} : { box }),
+    ...(onward === undefined ? {} : { onward }),
   };
 }
 
 /**
  * A long row of things laid in lines on a stage of a width: a line's places in slots side by side,
  * as many as a line holds and half a slot more past its end, for the gap to the next line; the lines
- * one under another, each as high as a row of things with its numbers and a path's under them; the
+ * one under another, a path's numbers under each and the marks' rings of the next in one room; the
  * lines left out one mark between those shown; each line's last place numbered; the row of options
- * under the last line.
+ * under the last line. The sign that the row goes on stands in the half slot past its last place.
  */
-function linesLayout(line: Line, width: number, hidden: readonly string[]): Layout {
+function linesLayout(
+  line: Line,
+  width: number,
+  hidden: readonly string[],
+  goesOn: boolean,
+): Layout {
   const lines = line.lines as NonNullable<Line["lines"]>;
   const each = lines.each;
-  const s = Math.min(SLOT, Math.max(0, width - 2 * SLOT_EDGE) / (each + 0.5));
+  const s = Math.min(LINES_SLOT, Math.max(0, width - 2 * SLOT_EDGE) / (each + 0.5));
   const thing = thingSize(s);
   const x0 = (width - (each + 0.5) * s) / 2;
   const under = thing / 2 + HAIR;
-  const high = ABOVE + thing / 2 + under + 4 + LABEL + 15 + LABEL / 2 + 2;
+  const high = thing / 2 + under + 4 + LABEL + PATH_ROOM;
   const index = (place: number) => place - line.first;
   const rows: (readonly [number, number])[] = [];
   const spots: Spot[] = [];
   const labelled: boolean[] = [];
-  let top = 0;
+  let top = ABOVE;
   let mark: Point | undefined;
   for (const [from, to] of linesOf(line, lines)) {
     if (omitted(lines, from)) {
       if (mark === undefined) {
-        mark = { x: x0 + (each * s) / 2, y: top + OMITTED.room / 2 };
+        mark = { x: x0 + (each * s) / 2, y: top + (OMITTED.room - PATH_ROOM) / 2 };
         top += OMITTED.room;
       }
       for (let place = from; place <= to; place++) {
@@ -539,7 +566,7 @@ function linesLayout(line: Line, width: number, hidden: readonly string[]): Layo
       }
       continue;
     }
-    const y = top + ABOVE + thing / 2;
+    const y = top + thing / 2;
     for (let place = from; place <= to; place++) {
       const at = { x: x0 + (place - from + 0.5) * s, y };
       spots.push({ number: place, at, normal: { x: 0, y: -1 } });
@@ -549,6 +576,7 @@ function linesLayout(line: Line, width: number, hidden: readonly string[]): Layo
     top += high;
   }
   const off = lines.omit;
+  const end = spots.at(-1) as Spot;
   const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, top), hidden) : undefined;
   return {
     shape: "row",
@@ -574,6 +602,7 @@ function linesLayout(line: Line, width: number, hidden: readonly string[]): Layo
           : { from: index(off.from), to: index(off.to), at: mark },
     },
     ...(box === undefined ? {} : { box }),
+    ...(goesOn ? { onward: { x: end.at.x + 0.75 * s, y: end.at.y } } : {}),
   };
 }
 

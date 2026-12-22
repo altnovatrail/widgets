@@ -17,7 +17,7 @@ import { type Gears, type Way, wayPart } from "../../kinds/line/gears.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
 import type { Jumper } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
-import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.js";
+import { isPlace, type Line, lastPlace, placesOf, type State } from "../../kinds/line/line.js";
 import { linePart } from "../../kinds/line/lines.js";
 import { countersOf } from "../../kinds/line/operation.js";
 import {
@@ -31,14 +31,18 @@ import {
   shownLine,
   waysShown,
 } from "../../kinds/line/parts.js";
+import type { PatternOptions } from "../../kinds/line/pattern.js";
 import { lineCounters } from "../../kinds/line/posts.js";
 import { type Change, type Run, rowOf, runOf } from "../../kinds/line/story.js";
 import {
+  type PlaceSupposition,
+  placeSupposition,
   type QueueSupposition,
   queueSupposition,
   type RailsSupposition,
   railsSupposition,
   type Supposition,
+  supposedAtOf,
   supposedOf,
   supposedQueueOf,
   supposedRailsOf,
@@ -56,6 +60,7 @@ import {
   gapFrame,
   isOmitted,
   JUMPER,
+  LABEL,
   type Layout,
   perch,
   placeBox,
@@ -90,6 +95,8 @@ export { boxPart, gapId } from "../../kinds/line/parts.js";
 export interface Picture {
   /** The line the step shows: the scene's, or its row up to the first place a lesson's step hides. */
   readonly line: Line;
+  /** Whether the row goes on past its last place, as `goesOn` has it, and the step hides none of it. */
+  readonly goesOn: boolean;
   /** Whether a lesson's step hides the row of a notebook's letters. */
   readonly lettersHidden: boolean;
   /** Whether the scene lets the learner put posts, and cut. */
@@ -133,6 +140,8 @@ export interface Picture {
   readonly chosen: string | null;
   /** The part supposed last, with what it gives along the line, or null where none is. */
   readonly supposed: (Supposition & { readonly part: readonly string[] }) | null;
+  /** The place supposed last to be the one asked, with the part laid before it, or null where none is. */
+  readonly placed: PlaceSupposition | null;
   /** The queue supposed last, its names on the "?" and the first clue it breaks, or null where none is. */
   readonly tried: QueueSupposition | null;
   /** The rails supposed last, with what they give along the posts, or null where none are. */
@@ -194,6 +203,17 @@ function changedRow(line: Line, run: Run, names: readonly string[], state: State
 }
 
 /**
+ * Whether the statement's row goes on past the places drawn: the scene's goal asks a place past the
+ * last, a count to a length past it, or the place of a thing's nth that lies past it.
+ */
+export function goesOn(scene: Scene): boolean {
+  if (scene.goal?.goal.name !== "pattern") return false;
+  const { ask, at, length, value } = scene.goal.options as PatternOptions;
+  const last = lastPlace(scene.line);
+  return (at ?? last) > last || length !== null || (ask === "nth" && (value ?? last) > last);
+}
+
+/**
  * What the widget shows of a state of a scene, without the parts a lesson's step hides, by their
  * IDs, where the kind hides them.
  */
@@ -230,6 +250,7 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
   const run = changing === undefined ? undefined : (runOf(line) as Run);
   const names = run === undefined ? undefined : queueIn(line, run, state);
   const part = named.has("suppose") ? supposedOf(line, state) : null;
+  const at = named.has("suppose") ? supposedAtOf(scene.line, state) : null;
   const queue = named.has("suppose") ? supposedQueueOf(line, state) : null;
   const rails = named.has("suppose") ? supposedRailsOf(line, state) : null;
   // The counters the line shows, where it names them; every one where it does not.
@@ -265,6 +286,7 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
 
   return {
     line,
+    goesOn: goesOn(scene) && line.places === scene.line.places,
     lettersHidden: lettersHidden(scene, hidden),
     post: named.has("post"),
     cut: named.has("cut"),
@@ -288,6 +310,7 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
     panel: waysShown(hidden),
     chosen: chosenOf(line, state),
     supposed: part === null ? null : { part, ...supposition(line, part) },
+    placed: at === null ? null : placeSupposition(scene.line, state, at),
     tried: queue === null ? null : queueSupposition(line, queue),
     railed: rails === null ? null : railsSupposition(line, state, rails),
     queue:
@@ -414,8 +437,9 @@ export function gearLabel(shown: GearsShown, first: number, place: number, lang:
 
 /**
  * What a supposition says of a place: of a queue tried, the name it puts on a "?" and whether the
- * first clue it breaks names the place; of a part, that it agrees with the place's thing, or, where
- * it breaks, what it puts there; nothing where it lays nothing.
+ * first clue it breaks names the place; of a place, that it is the one tried, or what the part laid
+ * before it puts there; of a part, that it agrees with the place's thing, or, where it breaks, what
+ * it puts there; nothing where it lays nothing.
  */
 function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
   const said = text(lang);
@@ -426,6 +450,12 @@ function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
       ...(laid === undefined ? [] : [said.tried(heldName(laid.name, shown.line.things, lang))]),
       ...(tried.breaks?.places.includes(place) === true ? [said.breaksClue] : []),
     ];
+  }
+  const placed = shown.placed;
+  if (placed !== null) {
+    if (placed.place === place) return [said.placeTried];
+    const laid = placed.laid.find((on) => on.place === place);
+    return laid === undefined ? [] : [said.laidOn(heldName(laid.thing, shown.line.things, lang))];
   }
   const supposed = shown.supposed;
   if (supposed === null) return [];
@@ -449,6 +479,7 @@ function placeLook(shown: Picture, place: number): string {
     shown.railed?.past === place
       ? "break"
       : "",
+    shown.placed?.place === place ? "supposed" : "",
   ];
   return shows.filter((what) => what !== "").join(" ");
 }
@@ -545,11 +576,14 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
   for (const [first, last] of l.lines?.rows ?? []) {
     const [a, b] = [l.spots[first] as Spot, l.spots[last] as Spot];
     const [from, to] = [a.number, line.first + lineEnd(line, first)];
+    const things = boxAround([a.at, b.at], l.thing / 2);
+    // The line's last number stands under its things: a ring round the line takes it in.
+    const numbered = l.labelled[last] === true ? l.numberOff + LABEL / 2 - l.thing / 2 : 0;
     parts.push({
       id: linePart(from, to),
       label: said.linePlaces(shownNumber(line, from), shownNumber(line, to)),
       look: "",
-      box: boxAround([a.at, b.at], l.thing / 2),
+      box: { ...things, height: things.height + numbered },
     });
   }
   if (shown.jumper !== undefined) {

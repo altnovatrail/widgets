@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.23/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.24/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -66,7 +66,7 @@
           "unevaluatedProperties": false
         },
         "suppose": {
-          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.",
+          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part, which place is the one asked, the part laid on every place to fill before it and that place ringed; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -2152,7 +2152,7 @@
           "$ref": "#/$defs/thing-id"
         },
         "suppose": {
-          "description": "Suppose a part that repeats, the names on the \"?\" of a queue, the ways of the gears, or the rails that join the posts.",
+          "description": "Suppose a part that repeats, the place asked, the names on the \"?\" of a queue, the ways of the gears, or the rails that join the posts.",
           "oneOf": [
             {
               "description": "A part that repeats, where the line gives things on its places.",
@@ -2171,6 +2171,19 @@
               },
               "required": [
                 "part"
+              ]
+            },
+            {
+              "description": "The place the statement asks about, where the line gives things on its places that repeat a part.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The place supposed, by its number: a place of the line, none its lines leave out.",
+                  "$ref": "#/$defs/place"
+                }
+              },
+              "required": [
+                "at"
               ]
             },
             {
@@ -2340,6 +2353,19 @@
               },
               "required": [
                 "part"
+              ]
+            },
+            {
+              "description": "The place asked, supposed.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The place, by its number.",
+                  "$ref": "#/$defs/place"
+                }
+              },
+              "required": [
+                "at"
               ]
             },
             {

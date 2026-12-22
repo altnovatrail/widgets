@@ -7,6 +7,7 @@
 import { isObject } from "../../cores/json.js";
 import { line } from "../../kinds/line/index.js";
 import { drawnAsPosts, holdsThings, layout, lettered } from "./layout.js";
+import { goesOn } from "./picture.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -28,7 +29,6 @@ export const SAMPLE: readonly string[] = [
   "line-lesson-alternation-fork.json",
   "line-lesson-posts-fork.json",
   "line-lesson-posts-key.json",
-  "lines-copies.json",
   "ordering-box.json",
   "ordering-brick-tower-both-ends.json",
   "ordering-fork.json",
@@ -36,6 +36,7 @@ export const SAMPLE: readonly string[] = [
   "ordering-park-walk-crossed-between.json",
   "ordering-swing-queue-gus.json",
   "patterns-fence-posts-thirty-sixth.json",
+  "patterns-2-fork.json",
   "patterns-fork.json",
   "patterns-key.json",
   "patterns-key-notebook.json",
@@ -102,7 +103,15 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const scene = members(vector.scene);
   for (const [name, value] of Object.entries(members(scene.line)))
     if (drawn(name, value)) found.add(`line ${name}`);
-  const laid = layout(read.scene.line, PLAYED_AT, undefined, drawnAsPosts(read.scene));
+  const laid = layout(
+    read.scene.line,
+    PLAYED_AT,
+    undefined,
+    drawnAsPosts(read.scene),
+    undefined,
+    undefined,
+    goesOn(read.scene),
+  );
   found.add(`shape ${laid.shape}`);
   if (holdsThings(read.scene.line)) {
     found.add(

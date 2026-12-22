@@ -234,6 +234,22 @@ describe("the arguments of the handles of line", () => {
     });
   });
 
+  test("takes a place supposed, the rules refusing one the lines leave out", async () => {
+    const widget = await opened({ scene: sceneOf("patterns-2-fork"), mode: "grown_up" });
+    expect(await widget.call("suppose", { at: 52 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { posts: [], supposed: { at: 52 } },
+    });
+    expect(await widget.call("suppose", { at: 20 }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "left-out",
+    });
+    expect(await widget.call("suppose", { at: 52, part: ["star"] }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+  });
+
   test("takes the gears' ways supposed and a gear's way marked, the rules refusing their own", async () => {
     const widget = await opened({
       scene: sceneOf("line-lesson-alternation-fork"),
@@ -621,6 +637,25 @@ describe("the handles of line through the shell", () => {
     expect(await choosing.call("choose", { thing: "kite" }, 0)).toMatchObject({
       outcome: "done",
     });
+  });
+
+  test("refuses a supposition of a place the step hides, and plays one of a place shown", async () => {
+    const fork = sceneOf("patterns-2-fork");
+    const widget = await opened({
+      mode: "child",
+      segment: { scenes: { fork }, steps: [{ scene: "fork", moves: [], hidden: ["51"] }] },
+    });
+    expect(await widget.call("suppose", { at: 52 }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await widget.call("suppose", { at: 50 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { supposed: { at: 50 } },
+    });
+    expect(
+      await widget.call("suppose", { part: ["star", "moon", "moon", "heart"] }, 1),
+    ).toMatchObject({ outcome: "done" });
   });
 
   test("refuses a thing joining a queue that the step hides in the row of options", async () => {

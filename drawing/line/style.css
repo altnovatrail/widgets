@@ -221,9 +221,23 @@ body {
   fill: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-/* The lines a long row leaves out, three dots between those shown. */
-.omitted {
+/* The lines a long row leaves out, three dots between those shown, and the sign that a row goes on
+   past its last place. */
+.omitted,
+.onward {
   fill: var(--muted);
+}
+/* The place a fork supposes to be the one asked, with its number, in the ink of the stage: neither
+   the marks' violet nor the break's red, as it is a guess the fork's words judge. */
+.supposed-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.supposed-number {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .stretch {
   fill: none;

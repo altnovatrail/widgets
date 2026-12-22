@@ -5,9 +5,19 @@
 // round to the place to fill, which it leaves to the learner. A queue tried lays its names faded on
 // the "?", each a whole thing with its name under it, and rings each place of the first clue it
 // breaks; the solver's showings of a queue lay names faded the same way. The ways supposed of a
-// line of gears ring the first gear that breaks the rule.
+// line of gears ring the first gear that breaks the rule. A place supposed to be the one asked lays
+// the part faded on the places to fill before it, and rings the place with its number.
 import type { Thing } from "../../kinds/line/things.js";
-import { type Box, isOmitted, type Layout, nameOf, type Point } from "./layout.js";
+import {
+  type Box,
+  beside,
+  isOmitted,
+  type Layout,
+  labelRoom,
+  nameOf,
+  type Point,
+  shownNumber,
+} from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
 import { NAME, NAME_GAP } from "./words.js";
 
@@ -125,6 +135,35 @@ export function waysBreak(
   return spot === undefined || l.gear === undefined
     ? undefined
     : { at: spot.at, r: l.gear.outer + BREAK_OUT };
+}
+
+export interface PlacedLaid {
+  /** Each thing the part laid on puts on a place to fill, faded. */
+  readonly things: readonly Faded[];
+  readonly ring: { readonly at: Point; readonly r: number };
+  /** The place's number, where the line writes numbers, and the room that keeps others clear of it. */
+  readonly number?: { readonly at: Point; readonly text: string; readonly room: number };
+}
+
+/** Where a place supposed lies on the stage; undefined where none is, or the step hides it. */
+export function placedLaid(shown: Picture, l: Layout): PlacedLaid | undefined {
+  const { placed, line } = shown;
+  const spot = placed === null ? undefined : l.spots[indexOf(line, placed.place)];
+  if (placed === null || spot === undefined) return undefined;
+  const written = line.numbers !== "none" && l.names === undefined;
+  return {
+    things: placed.laid.flatMap(({ place, thing }) => faded(shown, l, place, thing) ?? []),
+    ring: { at: spot.at, r: l.thing / 2 + BREAK_OUT },
+    ...(written
+      ? {
+          number: {
+            at: beside(spot, -l.numberOff),
+            text: String(shownNumber(line, spot.number)),
+            room: labelRoom(line, l.shape),
+          },
+        }
+      : {}),
+  };
 }
 
 /** Where a queue tried lies on the stage: nothing where none is tried. */

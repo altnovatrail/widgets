@@ -46,6 +46,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-in-box": "That is not one of the options.",
     "no-part": "Suppose a part of one to four things.",
     "no-thing": "The line has no such thing.",
+    "left-out": "That is in the lines left out.",
+    "no-repeat": "This row repeats no part.",
     untold: "That answer goes on no place.",
     "no-queue": "Suppose every hidden name once, one on each question mark.",
     "no-ways": "Suppose a way for each gear.",
@@ -71,6 +73,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-in-box": "Этого нет среди вариантов.",
     "no-part": "Часть-догадка — от одной до четырёх вещей.",
     "no-thing": "Такой вещи на линии нет.",
+    "left-out": "Это в пропущенных строках.",
+    "no-repeat": "В этом ряду ничего не повторяется.",
     untold: "Этот ответ не ставят на место.",
     "no-queue": "Каждое спрятанное имя — один раз, по одному на знак вопроса.",
     "no-ways": "Догадка — направление для каждой шестерни.",
@@ -126,6 +130,7 @@ const words = {
       upright ? (back ? "Jump down" : "Jump up") : back ? "Jump back" : "Jump forward",
     line: (places: number, first: number, last: number, shape: string) =>
       `${shape === "upright" ? "An upright line" : shape === "row" ? "A line" : "A ring"} of ${places} places, from ${first} to ${last}.`,
+    goesOn: "The row goes on past them.",
     keys: "Arrows move along the places.",
     enter: (what: "post" | "cut" | "jump"): string =>
       what === "post"
@@ -142,6 +147,8 @@ const words = {
     start: "the jumper's start",
     agrees: "the part supposed agrees",
     breaks: (name: string) => `the part supposed puts here: ${name}`,
+    laidOn: (name: string) => `the row gone on with puts here: ${name}`,
+    placeTried: "the place tried",
     tried: (name: string) => `the line tried puts here: ${name}`,
     breaksClue: "the line tried breaks a clue here",
     gap: (a: number, b: number): string =>
@@ -227,6 +234,7 @@ const words = {
       upright ? (back ? "Прыжок вниз" : "Прыжок вверх") : back ? "Прыжок назад" : "Прыжок вперёд",
     line: (places: number, first: number, last: number, shape: string) =>
       `${shape === "upright" ? "Вертикальная линия" : shape === "row" ? "Линия" : "Кольцо"} из ${places} мест, от ${first} до ${last}.`,
+    goesOn: "Ряд продолжается дальше.",
     keys: "Стрелки ведут по местам.",
     enter: (what: "post" | "cut" | "jump"): string =>
       what === "post"
@@ -243,6 +251,8 @@ const words = {
     start: "старт прыгуна",
     agrees: "часть-догадка совпадает",
     breaks: (name: string) => `часть-догадка ставит сюда: ${name}`,
+    laidOn: (name: string) => `продолжение ряда ставит сюда: ${name}`,
+    placeTried: "пробное место",
     tried: (name: string) => `пробная очередь ставит сюда: ${name}`,
     breaksClue: "пробная очередь здесь нарушает условие",
     gap: (a: number, b: number): string =>

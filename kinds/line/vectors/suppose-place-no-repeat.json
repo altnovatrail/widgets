@@ -1,0 +1,47 @@
+{
+  "description": "A place supposed on a row that repeats no part, cards 1, 2, 3 with a step: refused, as nothing would be laid before it.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "c1": {
+          "card": 1
+        },
+        "c2": {
+          "card": 2
+        },
+        "c3": {
+          "card": 3
+        }
+      },
+      "holds": ["c1", "c2", "c3", null, null]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": 5
+          }
+        },
+        "refused": "no-repeat"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "description": "The answer of the fork of grade 2's lesson of patterns: the fork's strip with the \"?\" on place 52. The key is the heart's part of the options, the sticker the child taps after the fork; the moon, place 2's, and the star, the next line's first, are its wrong answers.",
+  "scene": {
+    "line": {
+      "places": 56,
+      "first": 1,
+      "things": {
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        },
+        "moon": {
+          "shape": "moon",
+          "color": "blue"
+        },
+        "heart": {
+          "shape": "heart",
+          "color": "red"
+        }
+      },
+      "holds": [
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        null,
+        null,
+        null,
+        "?",
+        null,
+        null,
+        null,
+        null
+      ],
+      "box": ["star", "moon", "heart"],
+      "lines": {
+        "each": 4,
+        "omit": {
+          "from": 9,
+          "to": 48
+        }
+      }
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-heart"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "part": ["star", "moon", "moon", "heart"],
+        "copies": [1, 5, 9, 13, 17, 21, 25, 29, 33, 37, 41, 45]
+      },
+      "row": [
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart"
+      ]
+    }
+  }
+}

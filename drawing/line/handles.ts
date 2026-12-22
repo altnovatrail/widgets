@@ -62,7 +62,7 @@ const fill: LineHandle = {
 /**
  * A move of a tap as its handle plays it, refused as `bad-arguments` where it names a part the
  * lesson's step hides, by `named`: a thing of the box chosen or joining a queue, a way of the panel
- * marked on a gear. A lesson's own moves on it still play.
+ * marked on a gear, a place supposed. A lesson's own moves on it still play.
  */
 const tapped = (
   name: string,
@@ -139,7 +139,11 @@ export const lineHandles: readonly LineHandle[] = [
     (args) => ({ choose: args.thing as Json }),
     (args) => thingOf(args.thing),
   ),
-  move("suppose", (args) => ({ suppose: args })),
+  tapped(
+    "suppose",
+    (args) => ({ suppose: args }),
+    (args) => String(args.at),
+  ),
   tapped(
     "change",
     (args) => ({ change: args }),
