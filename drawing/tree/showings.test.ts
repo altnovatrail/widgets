@@ -213,7 +213,8 @@ describe("every vector of the mode of ways, its showings at every state its sequ
     const { scene } = v;
     for (const width of WIDTHS) {
       for (const state of v.states) {
-        const l = layout(scene, width, orderOf(scene, state));
+        // Each showing of ways lays the tree whole, as the panel lays it under one.
+        const l = layout(scene, width, orderOf(scene, state), [], true);
         const panel = { x: 0, y: 0, width, height: l.height };
         const at = `${v.file} ${width} ${JSON.stringify(state)}`;
         for (const shown of [waysShown(scene, state), answerShown(scene, state)]) {

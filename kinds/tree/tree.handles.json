@@ -79,7 +79,7 @@
     },
     {
       "name": "grow",
-      "description": "Grow a node of the tree, as the learner does by a tap on it: its children are laid, the next choices of its branch, each where it stays. Refused for a node the tree lacks or has not laid, for one grown already, for a leaf, and on a scene that does not play grow. The learner can undo it.",
+      "description": "Grow a node of the tree, as the learner does by a tap on it: its children are laid, the next choices of its branch, each where it stays. Refused for a node the tree lacks or has not laid, for one grown already, for a leaf, for a node the scene leaves closed, and on a scene that does not play grow. The learner can undo it.",
       "inputSchema": {
         "description": "The node to grow.",
         "type": "object",

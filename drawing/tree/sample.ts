@@ -19,12 +19,12 @@ export interface Sampled {
 /** The vectors of the sample, by their files in `kinds/tree/vectors/`. */
 export const SAMPLE: readonly string[] = [
   "coins-piggy-least.json",
+  "enumeration-2-fork.json",
   "enumeration-bus-ship-rocket-shelf.json",
   "enumeration-castle-tree-house.json",
   "enumeration-missing-drawing-log-rock.json",
   "enumeration-paper-masks.json",
   "enumeration-two-of-five-stickers.json",
-  "tree-cases.json",
   "tree-coins-key.json",
   "tree-group-cases.json",
   "tree-guess-cases.json",
@@ -70,7 +70,7 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
 /**
  * What a scene lays, each thing a few words: its choices — levels, one group or a map's roads —, a
  * label, each look of a thing, a friend's name under its picture, the ways and the order of one
- * group, the leaves joined, tick cells, the root alone or grown, options and those with pictures,
+ * group, the leaves joined, tick cells, the root alone or grown, the nodes alone that grow, options and those with pictures,
  * the goal by what it asks.
  */
 function laid(scene: Scene, found: Set<string>): void {
@@ -90,6 +90,7 @@ function laid(scene: Scene, found: Set<string>): void {
   }
   if (scene.ticks) found.add("tick cells");
   found.add(scene.grown.includes("root") ? "the root grown" : "the root alone");
+  if (scene.grows !== null) found.add("nodes that grow alone");
   if (scene.options !== null) found.add("options");
   if (scene.options?.some((option) => option.things !== undefined)) found.add("an option's things");
   if (scene.goal !== null) found.add(`goal ${String(scene.goal.ways ?? "coins")}`);

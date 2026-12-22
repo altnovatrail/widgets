@@ -3,8 +3,8 @@
 // the module format's schemas, so that a validator in Go reads it as one in JavaScript does; a
 // scene that the kind refuses for a reason a schema cannot say — a level's or the group's thing the
 // scene does not name, a thing two levels lay or none does, a pick past the group, a tree of more
-// leaves than the panel lays, a node grown at the start that the tree lacks, that is a leaf or
-// whose parent is not grown, two options of one ID, a count none of whose options is the count, two
+// leaves than the panel lays, a node grown at the start, or one that grows alone, that the tree
+// lacks, that is a leaf or whose parent is not grown, two options of one ID, a count none of whose options is the count, two
 // things apart of one level, a rule of an order where the pick leaves a thing out or at a place past
 // it, a thing beside itself or left of it, an option's thing the scene lacks, ways shown that the
 // tree does not count or that miss other than one, options none or two of which show the way
@@ -62,7 +62,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.9";
+export const version = "1.10";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -183,6 +183,27 @@ const roadSchema: Schema = {
     },
   ],
   unevaluatedProperties: false,
+};
+
+/** A goal of the tree grown whole. */
+const grownGoal: Schema = {
+  description: "A goal of the tree grown whole.",
+  properties: {
+    goal: {
+      description: "grown.",
+      properties: {
+        ways: {
+          description: "grown.",
+          properties: { ask: { description: "grown.", const: "grown" } },
+          required: ["ask"],
+          unevaluatedProperties: false,
+        },
+      },
+      required: ["ways"],
+      unevaluatedProperties: false,
+    },
+  },
+  required: ["goal"],
 };
 
 /** A goal of the way missing. */
@@ -435,7 +456,7 @@ export function treeSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind tree",
     description:
-      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two or three of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, some hidden, goods with their prices, the strip of coin kinds and the tray, a tap taking a coin to the tray or putting a kind on the hidden coins, and the goal of the fewest coins that pay a price exactly, of the hidden coins' value, or, read off the holders' coins, of their money, the holder of the most or the least, a difference or change. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; a kind of the strip \"strip-5\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a kind's part, a move and a state of the kind, and the form of a scene's key.",
+      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two or three of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start, and those that grow, where not every one does; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, some hidden, goods with their prices, the strip of coin kinds and the tray, a tap taking a coin to the tray or putting a kind on the hidden coins, and the goal of the fewest coins that pay a price exactly, of the hidden coins' value, or, read off the holders' coins, of their money, the holder of the most or the least, a difference or change. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; a kind of the strip \"strip-5\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a kind's part, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       things: {
@@ -523,6 +544,14 @@ export function treeSchema(): Schema {
         items: ref("A node.", "node-id"),
         uniqueItems: true,
       },
+      grows: {
+        description:
+          "The nodes alone that grow may grow, with those grown at the start all the tree that is ever drawn, by which the panel keeps its rows: each a node of the tree in the scene's order not grown at the start, whose parent is grown or among them, none a leaf; every node may grow where left out. Only with grow, never beside grow-all or a goal of the tree grown whole.",
+        type: "array",
+        items: ref("A node.", "node-id"),
+        minItems: 1,
+        uniqueItems: true,
+      },
       ticks: {
         description:
           "Whether a tick cell stands beside each leaf, for the pen's ticks and crosses; none where left out. It changes no rule.",
@@ -558,7 +587,7 @@ export function treeSchema(): Schema {
       coins: coinsSchema,
       moves: {
         description:
-          "What a tap plays: grow, a tap on a node laid lays its children; grow-all, only with from, every node grown in an order, as a fork's option lays the tree; take, only with coins, a tap on a coin or a kind of the strip takes one of its value to the tray; guess, only with a strip and a hidden coin, never beside take, a tap on a kind of the strip puts its value on every hidden coin; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
+          "What a tap plays: grow, a tap on a node laid lays its children, of the nodes grows names alone where the scene gives it; grow-all, only with from, every node grown in an order, as a fork's option lays the tree; take, only with coins, a tap on a coin or a kind of the strip takes one of its value to the tray; guess, only with a strip and a hidden coin, never beside take, a tap on a kind of the strip puts its value on every hidden coin; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
         type: "array",
         items: { description: "A move.", enum: [...moveNames] },
         minItems: 1,
@@ -695,6 +724,19 @@ export function treeSchema(): Schema {
         if: playing("A scene that plays grow.", ["grow"]),
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
         then: naming("Things.", ["things"]),
+      },
+      {
+        description:
+          "grows only where the scene plays grow, never beside grow-all or a goal of the tree grown whole.",
+        if: naming("The nodes that grow.", ["grows"]),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          ...playing("A scene that plays grow.", ["grow"]),
+          not: {
+            description: "grow-all or a goal of the tree grown whole.",
+            anyOf: [playing("A scene that plays grow-all.", ["grow-all"]), grownGoal],
+          },
+        },
       },
       {
         description: "A goal of coins only beside coins.",
@@ -847,25 +889,7 @@ export function treeSchema(): Schema {
       },
       {
         description: "grown asked only where the scene plays grow or grow-all.",
-        if: {
-          description: "A goal of the tree grown whole.",
-          properties: {
-            goal: {
-              description: "grown.",
-              properties: {
-                ways: {
-                  description: "grown.",
-                  properties: { ask: { description: "grown.", const: "grown" } },
-                  required: ["ask"],
-                  unevaluatedProperties: false,
-                },
-              },
-              required: ["ways"],
-              unevaluatedProperties: false,
-            },
-          },
-          required: ["goal"],
-        },
+        if: grownGoal,
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
         then: playing("A scene that plays grow or grow-all.", ["grow", "grow-all"]),
       },

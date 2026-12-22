@@ -1,0 +1,150 @@
+{
+  "description": "Grade 2's lesson, the Ключ, its four steps: a fox or a bear, in a castle or on an island, with a drum or a lantern, the root grown, the numbers 3, 4, 6 and 8, which a step's tap marks and no tap of the widget chooses; six taps grow the tree whole; the count is 8.",
+  "scene": {
+    "things": {
+      "fox": {
+        "picture": "fox"
+      },
+      "bear": {
+        "picture": "bear"
+      },
+      "castle": {
+        "picture": "castle"
+      },
+      "island": {
+        "picture": "island"
+      },
+      "drum": {
+        "picture": "drum"
+      },
+      "lantern": {
+        "picture": "lantern"
+      }
+    },
+    "levels": [
+      {
+        "label": "Who",
+        "things": ["fox", "bear"]
+      },
+      {
+        "label": "Where",
+        "things": ["castle", "island"]
+      },
+      {
+        "label": "Finds",
+        "things": ["drum", "lantern"]
+      }
+    ],
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "fox"
+        },
+        "state": {
+          "grown": ["fox", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "fox.castle"
+        },
+        "state": {
+          "grown": ["fox", "fox.castle", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "fox.island"
+        },
+        "state": {
+          "grown": ["fox", "fox.castle", "fox.island", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "bear"
+        },
+        "state": {
+          "grown": ["bear", "fox", "fox.castle", "fox.island", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "bear.castle"
+        },
+        "state": {
+          "grown": ["bear", "bear.castle", "fox", "fox.castle", "fox.island", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "bear.island"
+        },
+        "state": {
+          "grown": ["bear", "bear.castle", "bear.island", "fox", "fox.castle", "fox.island", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "fox.castle.drum",
+        "fox.castle.lantern",
+        "fox.island.drum",
+        "fox.island.lantern",
+        "bear.castle.drum",
+        "bear.castle.lantern",
+        "bear.island.drum",
+        "bear.island.lantern"
+      ]
+    }
+  }
+}

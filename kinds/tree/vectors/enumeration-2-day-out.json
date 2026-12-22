@@ -1,0 +1,79 @@
+{
+  "description": "Grade 2's lesson, Сам, its fourth task, the twin of enumeration-day-out-three-groups: one of three ways to travel, one of three places and one of two toys, 18 days out, the answer the task's own.",
+  "scene": {
+    "things": {
+      "bus": {
+        "picture": "bus"
+      },
+      "aeroplane": {
+        "picture": "aeroplane"
+      },
+      "ship": {
+        "picture": "ship"
+      },
+      "castle": {
+        "picture": "castle"
+      },
+      "island": {
+        "picture": "island"
+      },
+      "mountain": {
+        "picture": "mountain"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "football": {
+        "picture": "football"
+      }
+    },
+    "levels": [
+      {
+        "things": ["bus", "aeroplane", "ship"]
+      },
+      {
+        "things": ["castle", "island", "mountain"]
+      },
+      {
+        "things": ["kite", "football"]
+      }
+    ],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "bus.castle.kite",
+        "bus.castle.football",
+        "bus.island.kite",
+        "bus.island.football",
+        "bus.mountain.kite",
+        "bus.mountain.football",
+        "aeroplane.castle.kite",
+        "aeroplane.castle.football",
+        "aeroplane.island.kite",
+        "aeroplane.island.football",
+        "aeroplane.mountain.kite",
+        "aeroplane.mountain.football",
+        "ship.castle.kite",
+        "ship.castle.football",
+        "ship.island.kite",
+        "ship.island.football",
+        "ship.mountain.kite",
+        "ship.mountain.football"
+      ]
+    }
+  }
+}

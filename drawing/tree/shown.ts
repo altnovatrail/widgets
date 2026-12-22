@@ -6,7 +6,7 @@
 // chosen ringed; every part with its label and what it shows; and what a tap acts on — each node
 // laid and not grown, top to bottom, then the options.
 
-import { chosenOf, grownOf, type Scene, type State } from "../../kinds/tree/kind.js";
+import { chosenOf, grownOf, mayGrow, type Scene, type State } from "../../kinds/tree/kind.js";
 import { optionPart, ROOT, type Thing, tickPart } from "../../kinds/tree/scene.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
@@ -135,12 +135,15 @@ const widened = (b: Box): Box => {
 
 /**
  * What a tap acts on at a state, in the keys' order: where the scene plays grow, each node laid and
- * not grown with children to grow, top to bottom; where it plays choose, the options.
+ * not grown with children to grow, one the scene names where it names them, top to bottom; where it
+ * plays choose, the options.
  */
 export function targetsOf(l: Layout, scene: Scene, state: State): Aimed[] {
   const grown = grownIn(l, scene, state);
   const nodes = scene.grow
-    ? laidAt(l, grown).filter(({ node }) => node.children.length > 0 && !grown.has(node.id))
+    ? laidAt(l, grown).filter(
+        ({ node }) => node.children.length > 0 && !grown.has(node.id) && mayGrow(scene, node.id),
+      )
     : [];
   return [
     ...nodes.map(({ node, box }) => ({ id: node.id, box: widened(box) })),

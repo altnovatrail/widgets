@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { orderOf } from "../../kinds/tree/kind.ts";
-import { ROOT } from "../../kinds/tree/scene.ts";
+import { drawable, ROOT } from "../../kinds/tree/scene.ts";
 import type { Box } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
 import { isTag, type Layout, LEAST_ROW, layout, rowOf, SIZES, TARGET } from "./layout.ts";
@@ -214,6 +214,51 @@ describe("the tree keeps its layout", () => {
   });
 });
 
+describe("a tree the scene's moves leave partly undrawn", () => {
+  const pairs = named("enumeration-2-riddle");
+  const fork = named("enumeration-2-fork");
+
+  test("the riddle of pairs keeps a row for each pair it draws, none for the ends no tap grows", () => {
+    const l = layout(pairs, PANEL);
+    expect(l.whole).toBe(false);
+    expect(l.tree.height).toBe(6 * 32);
+    expect(l.nodes.has("rabbit.bus")).toBe(true);
+    expect(l.nodes.has("rabbit.bus.drum")).toBe(false);
+    // The column of the third group stays, empty.
+    expect(l.tree.width).toBe(24 + 3 * (24 + 40));
+  });
+
+  test("the fork keeps the last pair's four ends and a row for each other pair, and none moves", () => {
+    const l = layout(fork, PANEL);
+    expect(l.tree.height).toBe(7 * 32);
+    const ends = ["key", "crown", "shell", "bell"].map((id) => node(l, `cat.rocket.${id}`));
+    expect(ends.map((n) => n.y - l.tree.y)).toEqual([3.5, 4.5, 5.5, 6.5].map((row) => row * 32));
+    expect(node(l, "cat.rocket").y - l.tree.y).toBe(5 * 32);
+    expect(l.nodes.has("cat.boat.key")).toBe(false);
+  });
+
+  test("on an iPad stands within 288, its rows never closer than 32", () => {
+    expect(layout(pairs, 640).row).toBe(48);
+    expect(layout(fork, 640).row).toBe(41);
+    expect(layout(named("tree-lesson-riddle"), 640).row).toBe(52);
+    expect(rowOf(SIZES.ipad, 12, false)).toBe(LEAST_ROW);
+    expect(rowOf(SIZES.phone, 12, false)).toBe(32);
+  });
+
+  test("is laid whole where a showing asks it", () => {
+    const l = layout(pairs, 640, "any", [], true);
+    expect(l.whole).toBe(true);
+    expect(l.nodes.size).toBe(pairs.nodes.size);
+    expect(l.row).toBe(52);
+  });
+
+  test("a scene that plays nothing keeps the room of the whole tree, the pen's", () => {
+    const l = layout(named("enumeration-2-day-out"), PANEL);
+    expect(l.whole).toBe(true);
+    expect(l.tree.height).toBe(18 * 32);
+  });
+});
+
 describe("every vector of the mode of ways", () => {
   test.each(vectors.map((v) => [v.file, v] as const))("%s at every width and order", (_, v) => {
     const { scene } = v;
@@ -247,8 +292,13 @@ describe("every vector of the mode of ways", () => {
           const box = { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 };
           expect(within(box, panel, 1), at).toBe(true);
         }
-        // Every node of the tree grown whole is laid in the order's tree.
-        expect(l.nodes.size, at).toBe(scene.trees[order].size);
+        // Every node the scene may draw is laid in the order's tree: each a state of it lays, and
+        // the whole tree where it is laid whole.
+        expect([...l.nodes.keys()], at).toEqual(
+          [...scene.trees[order].values()]
+            .filter((n) => l.whole || n.parent === null || drawable(scene)?.has(n.parent))
+            .map((n) => n.id),
+        );
         // What a tap acts on, with every node grown that may be: at least 24 on a side, none overlapping.
         for (const state of v.states) {
           if (orderOf(scene, state) !== order) continue;

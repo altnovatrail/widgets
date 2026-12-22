@@ -1,0 +1,151 @@
+{
+  "description": "Grade 2's lesson, the Развилка: an owl or a cat, by boat or by rocket, with a key, a crown, a shell or a bell, the four pairs drawn; the fork's right option grows the last pair, the one node that grows, so the tree is laid by the three other pairs and its four ends; the count is 16, a number a step's tap marks.",
+  "scene": {
+    "things": {
+      "owl": {
+        "picture": "owl"
+      },
+      "cat": {
+        "picture": "cat"
+      },
+      "boat": {
+        "picture": "boat"
+      },
+      "rocket": {
+        "picture": "rocket"
+      },
+      "key": {
+        "picture": "key"
+      },
+      "crown": {
+        "picture": "crown"
+      },
+      "shell": {
+        "picture": "shell"
+      },
+      "bell": {
+        "picture": "bell"
+      }
+    },
+    "levels": [
+      {
+        "label": "Who",
+        "things": ["owl", "cat"]
+      },
+      {
+        "label": "Goes by",
+        "things": ["boat", "rocket"]
+      },
+      {
+        "label": "Finds",
+        "things": ["key", "crown", "shell", "bell"]
+      }
+    ],
+    "grown": ["root", "owl", "cat"],
+    "grows": ["cat.rocket"],
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "16",
+        "label": "16"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["cat", "owl", "root"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "owl.boat"
+        },
+        "refused": "closed"
+      },
+      {
+        "move": {
+          "grow": "owl.boat.key"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": "cat.rocket"
+        },
+        "state": {
+          "grown": ["cat", "cat.rocket", "owl", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "cat.rocket"
+        },
+        "refused": "grown"
+      },
+      {
+        "move": {
+          "grow": "cat.rocket.bell"
+        },
+        "refused": "leaf"
+      },
+      {
+        "move": {
+          "grow": "cat.boat"
+        },
+        "refused": "closed"
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "owl.boat.key",
+        "owl.boat.crown",
+        "owl.boat.shell",
+        "owl.boat.bell",
+        "owl.rocket.key",
+        "owl.rocket.crown",
+        "owl.rocket.shell",
+        "owl.rocket.bell",
+        "cat.boat.key",
+        "cat.boat.crown",
+        "cat.boat.shell",
+        "cat.boat.bell",
+        "cat.rocket.key",
+        "cat.rocket.crown",
+        "cat.rocket.shell",
+        "cat.rocket.bell"
+      ]
+    }
+  }
+}
