@@ -58,9 +58,11 @@ import type { Held } from "../../kinds/line/things.js";
 import { type GearsOptions, marksOf } from "../../kinds/line/turn.js";
 import { supposedWaysOf, type WaysSupposition, waysSupposition } from "../../kinds/line/ways.js";
 import { boxRound } from "../frame.js";
+import type { StagePart } from "../panel.js";
 import { thingCentre } from "./box.js";
 import { endSaid } from "./ends.js";
 import { WAYS } from "./gears.js";
+import { hopFrames } from "./hops.js";
 import {
   type Box,
   boxAround,
@@ -69,6 +71,7 @@ import {
   JUMPER,
   LABEL,
   type Layout,
+  nameOf,
   perch,
   placeBox,
   REACH,
@@ -85,6 +88,7 @@ import {
   thingName,
   wayName,
 } from "./text.js";
+import { NAME, wordsWidth } from "./words.js";
 
 /** A counter as the widget shows it: its value, and what the goal asks of it. */
 export interface Counted {
@@ -403,14 +407,6 @@ export function itemLabel(shown: Picture, index: number, lang: Language): string
 /** The index of a place among the line's, by its number. */
 export const indexOf = (line: Line, place: number): number => place - line.first;
 
-/** A part the stage lays: its ID, its label, what it shows, and its box on the stage. */
-export interface StagePart {
-  readonly id: string;
-  readonly label: string;
-  readonly look: string;
-  readonly box: Box;
-}
-
 /** A place's label: its number, and what stands on it — its thing, the "?" or empty, a post, a cut. */
 export function placeLabel(shown: Picture, place: number, lang: Language): string {
   if (shown.gears !== null) return gearLabel(shown.gears, shown.line.first, place, lang);
@@ -564,6 +560,10 @@ function partBox(l: Layout, i: number): Box {
   return placeBox(l, i);
 }
 
+/** The width of the longest name a line's things carry, as it is written; 0 where none has one. */
+const longestName = (line: Line): number =>
+  Math.max(0, ...[...line.things.values()].map((t) => wordsWidth(nameOf(t) ?? "", NAME)));
+
 /** The square a place of the ring after its turn takes, as large as a place's target on a ring. */
 function squareOf(l: Layout, { at }: Spot): Box {
   const side = Math.min(l.pitch, REACH);
@@ -573,7 +573,8 @@ function squareOf(l: Layout, { at }: Spot): Box {
 /**
  * The parts the stage lays, by their stage boxes: each place; on a line of things each gap between
  * neighbouring places, round a ring the last's to the first; each gap between posts, one part with
- * a gap between places of the same ID, its box round both; each place of the ring after its turn;
+ * a gap between places of the same ID, its box round both; a ring's gap between two neighbours, of
+ * either sort, by the frame of its hop, its outline; each place of the ring after its turn;
  * the row of a notebook's letters, where a step does not hide it; each line of a row laid in lines;
  * the jumper; and the row of options with each of its things. A place a row laid in lines leaves
  * out, and a gap beside one, is none. Their IDs are those of `parts` of `kinds/line/parts.ts`, but
@@ -606,6 +607,15 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     });
   }
   const between = new Map<string, StagePart>();
+  // A gap between posts is a part where the stage draws it, its rail or a rail supposed, or where
+  // the gaps between places are parts: where nothing is drawn, the parts would count the gaps.
+  const drawn = line.rails || shown.gapped || shown.railed !== null;
+  // Round a ring a gap between two neighbours reports the frame a hop over it is drawn along.
+  const hops = line.closed && drawn ? hopFrames(l, longestName(line)) : [];
+  const turned = (i: number) => {
+    const hop = hops[i];
+    return hop === undefined ? undefined : { box: hop.box, outline: [hop.corners] };
+  };
   if (shown.gapped) {
     const pairs = line.closed ? l.spots.length : l.spots.length - 1;
     for (let i = 0; i < pairs; i++) {
@@ -614,19 +624,24 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       const b = (l.spots[(i + 1) % l.spots.length] as Spot).number;
       const id = gapId([a, b]);
       const [na, nb] = [shownNumber(line, a), shownNumber(line, b)];
-      between.set(id, { id, label: said.between(na, nb), look: "", box: gapFrame(l, i).box });
+      const frame = turned(i) ?? { box: gapFrame(l, i).box };
+      between.set(id, { id, label: said.between(na, nb), look: "", ...frame });
     }
   }
-  // A gap between posts is a part where the stage draws it, its rail or a rail supposed, or where
-  // the gaps between places are parts: where nothing is drawn, the parts would count the gaps.
-  const drawn = line.rails || shown.gapped || shown.railed !== null;
   for (const gap of drawn ? shown.gaps : []) {
     const id = gapId(gap);
-    const box = boxAround(stretchPoints(l, indexOf(line, gap[0]), indexOf(line, gap[1])), 8);
+    const label = said.gap(shownNumber(line, gap[0]), shownNumber(line, gap[1]));
+    const [from, to] = [indexOf(line, gap[0]), indexOf(line, gap[1])];
+    const frame = (from + 1) % l.spots.length === to ? turned(from) : undefined;
+    if (frame !== undefined) {
+      between.set(id, { id, label, look: "", ...frame });
+      continue;
+    }
+    const box = boxAround(stretchPoints(l, from, to), 8);
     const same = between.get(id);
     between.set(id, {
       id,
-      label: said.gap(shownNumber(line, gap[0]), shownNumber(line, gap[1])),
+      label,
       look: "",
       box: same === undefined ? box : boxRound(same.box, box),
     });

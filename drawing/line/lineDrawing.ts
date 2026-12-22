@@ -29,7 +29,7 @@ import type {
   Surface,
   View,
 } from "../../shell/widget.js";
-import { hiddenOf } from "../panel.js";
+import { hiddenOf, partsOnScreen } from "../panel.js";
 import { KeysCursor, squeeze } from "../panelDrawing.js";
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
@@ -333,18 +333,14 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const dy = scroller?.scrollTop ?? 0;
     const r = svg.getBoundingClientRect();
     const fit = this.#fit();
-    const onPage = (b: { x: number; y: number; width: number; height: number }) => ({
-      x: b.x + r.left + dx,
-      y: b.y + r.top + dy,
-      width: b.width,
-      height: b.height,
+    const origin = { x: r.left + dx, y: r.top + dy };
+    // A box alone keeps its own size on the page, so that a target of 24 loses nothing to the
+    // rounding; one with an outline goes by its corners, as the outline's do, to hold them.
+    const parts: DrawnPart[] = stageParts(shown, l, this.#lang).flatMap(({ outline, ...part }) => {
+      if (outline !== undefined) return partsOnScreen([{ ...part, outline }], fit, origin);
+      const { x, y, width, height } = onScreen(fit, part.box);
+      return [{ ...part, box: { x: x + origin.x, y: y + origin.y, width, height } }];
     });
-    const parts: DrawnPart[] = stageParts(shown, l, this.#lang).map((p) => ({
-      id: p.id,
-      label: p.label,
-      look: p.look,
-      box: onPage(onScreen(fit, p.box)),
-    }));
     const element = (e: Element) => {
       const b = e.getBoundingClientRect();
       return { x: b.left + dx, y: b.top + dy, width: b.width, height: b.height };

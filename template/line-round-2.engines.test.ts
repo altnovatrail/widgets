@@ -1,6 +1,7 @@
 // Grade 2's lesson of circles on line, in the engines, as the platform's host plays it, on an iPad's
 // panel and on a phone's: its stages laid by view, every part a step taps or hints reported where
-// the step shows it and none it hides, no part of a stage moving from step to step; the panel as low
+// the step shows it and none it hides, no part of a stage moving from step to step; the frame of a
+// gap, along which the platform draws its hop, outside the seats; the panel as low
 // as the ring, no bar over it; the guess of the riddle by a tap; and the fork's options as jumps in
 // a row, each drawn with its number, one after another in the widget's own motion. A file apart from
 // the other scenarios of line, so that Vitest's workers play it beside them.
@@ -8,7 +9,8 @@ import { describe, expect, test } from "vitest";
 import { frameWidth } from "../drawing/play.engines.ts";
 import { line } from "../kinds/line/index.ts";
 import type { Move, Scene } from "../kinds/line/kind.ts";
-import { engines, parts, played, quiet, widgetFrame } from "./harness.ts";
+import type { Point } from "../shell/messages.ts";
+import { engines, type Placed, parts, played, quiet, widgetFrame } from "./harness.ts";
 import { at, scenarios, sceneOf, slow, vectorScene } from "./scenarios.engines.ts";
 
 const read = (given: unknown): Scene => sceneOf(line, given);
@@ -21,6 +23,13 @@ const jumps = (times: number): Move => ({ jump: { times } });
 const tries = [4, 1, 5];
 const places = (count: number) => Array.from({ length: count }, (_, i) => String(i + 1));
 const gaps = (count: number) => places(count).map((n) => `${n}-${(Number(n) % count) + 1}`);
+/** The middle of two parts' boxes together, of one's own where they are the same. */
+const middle = (a: Placed, b: Placed): Point => ({
+  x: (a.x + a.width / 2 + b.x + b.width / 2) / 2,
+  y: (a.y + a.height / 2 + b.y + b.height / 2) / 2,
+});
+const half = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+const away = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 const cards = ["box-n4", "box-n7", "box-n9", "box-n12", "box-n18"];
 
 /** The lesson's steps: the parts the step taps or names, those it hides, and the one it hints. */
@@ -87,6 +96,25 @@ describe.each(engines())("grade 2's lesson of circles on line in %s", (engine) =
         const where = `${Math.round(x)} ${Math.round(y)}`;
         expect(stood.get(`${scene} ${id}`) ?? where, `${step} ${id}`).toBe(where);
         stood.set(`${scene} ${id}`, where);
+      }
+      // The platform draws a hop along a gap's frame, from the middle of its side at one seat to the
+      // middle of its side at the next: farther out of the ring than the seats, and clear of both.
+      for (const id of scene === "key" ? gaps(12) : []) {
+        const centre = middle(laid.get("12") as Placed, laid.get("6") as Placed);
+        const [frame, ...more] = laid.get(id)?.outline ?? [];
+        expect([frame?.length, more.length], `${step} ${id}`).toEqual([4, 0]);
+        const [a, b, c, d] = frame as readonly [Point, Point, Point, Point];
+        const seats = id.split("-").map((n) => laid.get(n) as Placed);
+        const [from, to] = seats.map((seat) => middle(seat, seat)) as [Point, Point];
+        const ends = [half(a, d), half(b, c)] as const;
+        const top = half(...ends);
+        expect(away(top, centre), `${step} ${id}`).toBeGreaterThan(away(half(from, to), centre));
+        expect(away(ends[0], from)).toBeLessThan(away(ends[0], to));
+        // A seat's thing is 30 across on a phone and 48 on an iPad.
+        const thing = width === "298px" ? 15 : 22;
+        for (const [i, seat] of [from, to].entries()) {
+          expect(away(ends[i] as Point, seat), `${step} ${id}`).toBeGreaterThan(thing);
+        }
       }
       // No bar stands over the ring, and no button whose moves are not the child's.
       expect(laid.has("forward"), String(step)).toBe(false);

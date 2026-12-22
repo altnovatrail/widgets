@@ -1,10 +1,10 @@
 // Every part a kind reports with an outline, as the platform's host reads it: on every state every
 // scene vector of every kind that reports outlines reaches — cards, cells seen flat, cycle's dials,
-// wheels, pages and strips, dots, solids and sums —, laid at a phone's panel, an iPad's, the test
-// host's and a wide one, each polygon lies within its part's box by the very comparison the
-// platform's host makes, in floating point and with no slack, and the host takes the parts whole;
-// on the stage, and again on the screen, the stage framed by a camera and the panel at an origin
-// of the page off the pixels' grid.
+// wheels, pages and strips, dots, line's rings, solids and sums —, laid at a phone's panel, an
+// iPad's, the test host's and a wide one, each polygon lies within its part's box by the very
+// comparison the platform's host makes, in floating point and with no slack, and the host takes the
+// parts whole; on the stage, and again on the screen, the stage framed by a camera and the panel at
+// an origin of the page off the pixels' grid.
 import { describe, expect, test } from "vitest";
 import { cards } from "../kinds/cards/index.ts";
 import { columnId } from "../kinds/cards/parts.ts";
@@ -13,6 +13,8 @@ import type { Scene as CellsScene } from "../kinds/cells/kind.ts";
 import { cycle } from "../kinds/cycle/index.ts";
 import { onPage, onWheel } from "../kinds/cycle/kind.ts";
 import { dots } from "../kinds/dots/index.ts";
+import { line } from "../kinds/line/index.ts";
+import type { Scene as LineScene } from "../kinds/line/kind.ts";
 import { solids } from "../kinds/solids/index.ts";
 import { sums } from "../kinds/sums/index.ts";
 import { PAGE_WIDTH } from "../template/host.ts";
@@ -33,6 +35,8 @@ import {
   sized,
 } from "./dots/showing.ts";
 import { fitOf, framing } from "./frame.ts";
+import { layout as lineLayout } from "./line/layout.ts";
+import { picture, raised, stageParts, stillPosts } from "./line/picture.ts";
 import { partsOnScreen, type StagePart } from "./panel.ts";
 import { refusedParts } from "./partsFit.fixture.ts";
 import { layout as solidsLayout } from "./solids/layout.ts";
@@ -119,6 +123,18 @@ const PANELS: readonly Panel[] = [
       return dotsParts(l, held, dotsLaid(l, held), "en");
     });
   }),
+  // A line reports the gaps of a ring by the frames of their hops.
+  panelOf(
+    "line",
+    line,
+    (scene: LineScene) => scene.line.closed,
+    (scene, states, width) =>
+      states.map((state) => {
+        const shown = picture(scene, state);
+        const l = lineLayout(scene.line, width, raised(shown), shown.posted, stillPosts(shown));
+        return stageParts(shown, l, "en");
+      }),
+  ),
   panelOf("solids", solids, all, (scene, states, width) => {
     const l = solidsLayout(scene, width, "en");
     return states.map((state) => [...solidsShown(scene, state, l, "en", null).parts]);
