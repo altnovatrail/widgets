@@ -1,0 +1,81 @@
+{
+  "description": "The second task of the stage solved alone in grade 2's lesson of alternation, the twin of alternation-garland-hearts-stars: a closed ring of 16 places, hearts and stars by turns, a heart at the top, six places empty, only to look at, as the answer is a button beside the sheet. The goal asks how many stars the whole ring holds. The key is 8: round a ring every star has its heart.",
+  "scene": {
+    "line": {
+      "places": 16,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "heart": {
+          "shape": "heart",
+          "color": "red"
+        },
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        }
+      },
+      "holds": [
+        "heart",
+        "star",
+        "heart",
+        null,
+        null,
+        "star",
+        "heart",
+        "star",
+        null,
+        null,
+        "heart",
+        "star",
+        null,
+        null,
+        "heart",
+        "star"
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "star",
+        "turns": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["heart", "star"],
+        "copies": [1, 7, 11, 15]
+      },
+      "row": [
+        "heart",
+        "star",
+        "heart",
+        "star",
+        "heart",
+        "star",
+        "heart",
+        "star",
+        "heart",
+        "star",
+        "heart",
+        "star",
+        "heart",
+        "star",
+        "heart",
+        "star"
+      ]
+    }
+  }
+}

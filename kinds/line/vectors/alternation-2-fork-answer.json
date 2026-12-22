@@ -1,0 +1,164 @@
+{
+  "description": "The answer of the fork of grade 2's lesson of alternation: the fork's row with the goal how many lamps are blue once the row is whole. The key is 25: 24 pairs end at place 48, and lamp 49 is blue too.",
+  "scene": {
+    "line": {
+      "places": 49,
+      "first": 1,
+      "things": {
+        "blue": {
+          "bead": "blue"
+        },
+        "white": {
+          "bead": "white"
+        },
+        "n20": {
+          "card": 20
+        },
+        "n24": {
+          "card": 24
+        },
+        "n25": {
+          "card": 25
+        },
+        "n49": {
+          "card": 49
+        }
+      },
+      "holds": [
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "box": ["n20", "n24", "n25", "n49"],
+      "lines": {
+        "each": 10,
+        "omit": {
+          "from": 11,
+          "to": 40
+        }
+      }
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "blue",
+        "turns": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 25,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["blue", "white"],
+        "copies": [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39]
+      },
+      "row": [
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue"
+      ]
+    }
+  }
+}

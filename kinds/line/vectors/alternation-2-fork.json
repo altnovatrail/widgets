@@ -1,0 +1,166 @@
+{
+  "description": "The fork of grade 2's lesson of alternation: a row of 49 lamps, blue and white by turns, blue first, laid ten places a line, places 11 to 40 left out, places 41 to 49 empty, and the options 20, 24, 25 and 49. Its three choices are suppositions of a place: 48, where the pairs end; 49, right, the lamp left without a pair; and 2, an even place, whose lamp is white. Each takes the last one's place. With no goal, since a supposition is no move the search tries.",
+  "scene": {
+    "line": {
+      "places": 49,
+      "first": 1,
+      "things": {
+        "blue": {
+          "bead": "blue"
+        },
+        "white": {
+          "bead": "white"
+        },
+        "n20": {
+          "card": 20
+        },
+        "n24": {
+          "card": 24
+        },
+        "n25": {
+          "card": 25
+        },
+        "n49": {
+          "card": 49
+        }
+      },
+      "holds": [
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "box": ["n20", "n24", "n25", "n49"],
+      "lines": {
+        "each": 10,
+        "omit": {
+          "from": 11,
+          "to": 40
+        }
+      }
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": 48
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 48
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 49
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 49
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 2
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": 40
+          }
+        },
+        "refused": "left-out"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 50
+          }
+        },
+        "refused": "no-place"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
