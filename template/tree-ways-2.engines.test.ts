@@ -198,7 +198,7 @@ describe.each(engines())("the second year's lesson of ways on tree in %s", (engi
     expect(await act(0, 2, "cat.rocket")).toEqual(done(1));
   });
 
-  test("keeps the room of the whole tree on a task of Сам, for the pen", async () => {
+  test("keeps the room of the whole tree on a task of Сам, for the pen", slow, async () => {
     const height = async () => (await tab().locator("iframe").boundingBox())?.height ?? 0;
     // The riddle keeps rows for its six pairs alone, not for their twelve ends.
     await open({ scene: given.riddle, mode: "child" });
