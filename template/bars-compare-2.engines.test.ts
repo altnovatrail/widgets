@@ -197,9 +197,11 @@ describe.each(engines())("the lesson of making groups equal on bars in %s", (eng
     expect(await last()).toEqual(held);
     // Plate A goes on in the second band, and a tap there, past its last biscuit, is one on it.
     await tapOn("b-1");
-    const [first, eleventh] = await parts(tab()).then((all) => [all.get("a-5"), all.get("a-11")]);
-    if (first === undefined || eleventh === undefined) throw new Error("no biscuits");
-    await tap(tab(), { ...first, y: eleventh.y, height: eleventh.height });
+    const [eighth, eleventh] = await parts(tab()).then((all) => [all.get("a-8"), all.get("a-11")]);
+    if (eighth === undefined || eleventh === undefined) throw new Error("no biscuits");
+    await tap(tab(), { ...eighth, y: eleventh.y, height: eleventh.height });
+    // The click comes back before WebKit has the state on the port.
+    await quiet(tab());
     expect(await last()).toEqual(
       reached("box", [gone("a", "c", 2, "biscuit"), gone("b", "a", 1, "biscuit")]),
     );
