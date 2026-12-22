@@ -1,0 +1,49 @@
+{
+  "description": "What the kind refuses beside a plan given, which stands for the building drawn: the ground the statement names, room for the plan, which the plan given lays already, and a goal of the count, whose showings lay cubes on a building drawn in depth.",
+  "scene": {
+    "building": {
+      "rows": [[2, 4, 1], [3, 0, 2], [1, 5, 0]]
+    },
+    "plan": "given",
+    "views": [
+      {
+        "id": "left",
+        "from": "left",
+        "paint": true
+      }
+    ],
+    "box": [
+      {
+        "number": 18
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "left": "From the left"
+    },
+    "goal": {
+      "count": true
+    },
+    "ground": ["back-1", "back-2"],
+    "room": ["plan"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ground",
+        "message": "none: the plan given stands for the building drawn"
+      },
+      {
+        "path": "/room",
+        "message": "no room for the plan: the plan given lays it"
+      },
+      {
+        "path": "/goal",
+        "message": "a goal of a view or a side, beside the plan given"
+      }
+    ]
+  }
+}

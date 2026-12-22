@@ -1,5 +1,5 @@
 // Where the panel of solids lays each figure, in CSS pixels, from the scene and the width alone: the
-// building in depth, a building beside it, and right of them a column of the views, the eye's room
+// building in depth, or the plan given in its place with its arrow, a building beside it, and right of them a column of the views, the eye's room
 // beside the view a look is laid beside, the room the scene keeps for a grid another step lays, and
 // the plan or its room; or the dice and their flat faces in centred lines; under them, past a
 // hairline, the row of options. The figures stand in lines, each centred in the panel, a line broken before a
@@ -20,7 +20,7 @@ import { type BuildingOptions, type LaidBuilding, layBuilding } from "./building
 import { outRoom } from "./counting.js";
 import { layDice } from "./die.js";
 import { captionUnder, type LaidView, layView } from "./grid.js";
-import { type LaidPlan, layPlan } from "./plan.js";
+import { type LaidGivenPlan, type LaidPlan, layGivenPlan, layPlan } from "./plan.js";
 import { type Device, device, SIZES, type Sizes } from "./sizes.js";
 import type { Language } from "./text.js";
 import { type LaidWall, layWall } from "./wall.js";
@@ -81,6 +81,8 @@ export interface Layout {
   readonly eye: EyeFrame | null;
   /** The plan, as laid with nothing written, where the scene lays it. */
   readonly plan: LaidPlan | null;
+  /** The plan given in place of the building, with its caption, where the scene gives it. */
+  readonly given: (LaidGivenPlan & { readonly caption: string | null }) | null;
   /** The top of the dice's lines, where the scene lays dice. */
   readonly dice: number | null;
   readonly box: LaidBox | null;
@@ -207,6 +209,27 @@ function column(
   };
 }
 
+/** The plan given as a figure of a line, with its arrow and its caption under it. */
+function givenFigure(
+  rows: Rows,
+  arrow: Parameters<typeof layGivenPlan>[1],
+  caption: string | null,
+  s: Sizes,
+  lang: Language,
+  done: (laid: LaidGivenPlan) => void,
+): Figure {
+  const room = layGivenPlan(rows, arrow, s, { x: 0, y: 0 }, lang).room;
+  const captioned = captionUnder(room, caption, s).box;
+  return {
+    width: captioned.width,
+    height: captioned.height,
+    place: (at) => {
+      const x = at.x + (captioned.width - room.width) / 2 - room.x;
+      done(layGivenPlan(rows, arrow, s, { x, y: at.y - room.y }, lang));
+    },
+  };
+}
+
 /** A building as a figure of a line, with its caption under it. */
 function buildingFigure(
   rows: Rows,
@@ -295,6 +318,7 @@ export function layout(
     views: [] as ViewFrame[],
     eye: null as EyeFrame | null,
     plan: null as LaidPlan | null,
+    given: null as Layout["given"],
   };
   const arrow =
     scene.words.arrow === undefined ? null : { sizes: s.arrow, word: scene.words.arrow };
@@ -314,6 +338,12 @@ export function layout(
           out.wall = { ...frame, laid: frame.laid as LaidWall };
         },
       ),
+    );
+  } else if (rows !== null && scene.planGiven) {
+    figures.push(
+      givenFigure(rows, arrow, scene.label, s, lang, (laid) => {
+        out.given = { ...laid, caption: scene.label };
+      }),
     );
   } else if (rows !== null) {
     const options: BuildingOptions = {
@@ -357,6 +387,7 @@ export function layout(
     views: out.views,
     eye: out.eye,
     plan: out.plan,
+    given: out.given,
     dice,
     box,
   };

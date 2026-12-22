@@ -1,0 +1,98 @@
+{
+  "description": "A building at grade 2's limits drawn in depth: three rows by three places, twenty cubes, a tower of five — 1, 5 and 2 at the back, 3, 0 and 4 in the middle, 2, 1 and 2 in front —, the view from behind asked. Behind, left and right change places: 4, 5 and 3, B; A keeps them as the front shows them, C adds the towers of each column, 8, 6 and 6, D is the view from above, three rows of squares, and E the view from the left.",
+  "scene": {
+    "building": {
+      "rows": [[1, 5, 2], [3, 0, 4], [2, 1, 2]]
+    },
+    "views": [
+      {
+        "id": "q",
+        "from": "back",
+        "ask": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [3, 5, 4]
+      },
+      {
+        "id": "b",
+        "shows": [4, 5, 3]
+      },
+      {
+        "id": "c",
+        "shows": [8, 6, 6]
+      },
+      {
+        "id": "d",
+        "top": [[1, 1, 1], [1, 0, 1], [1, 1, 1]]
+      },
+      {
+        "id": "e",
+        "shows": [5, 4, 2]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "back": "From behind"
+    },
+    "goal": {
+      "view": "back"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "b",
+          "eye": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["middle-3", "back-2", "middle-1"],
+      "others": ["back-1", "back-3", "front-1", "front-2", "front-3"]
+    }
+  }
+}

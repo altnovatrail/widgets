@@ -10,7 +10,7 @@
 // and Enter or Space taps there. Where the panel lays the plan, keeps its room or lays a wall, why
 // a tap wrote nothing stands on a line under it. Nothing here names the DOM.
 import type { Move } from "../../kinds/solids/kind.js";
-import { maxTower, type Scene } from "../../kinds/solids/scene.js";
+import { planMost, type Scene } from "../../kinds/solids/scene.js";
 import type { Box, Point } from "../frame.js";
 import { tapIn } from "../panel.js";
 import type { Layout } from "./layout.js";
@@ -51,12 +51,15 @@ export function targets(scene: Scene, l: Layout): readonly Target[] {
 /**
  * What a tap does: the move it plays, if any, the square of the plan left chosen after it, and,
  * where the tap plays nothing, what the panel says — that a square is chosen, that no tower is as
- * high as the card, that the thing is no card of 1 to 4, or that a square of the plan comes first.
+ * high as the card, that the thing is no card of a tower's height, or that a square of the plan
+ * comes first.
  */
 export interface Tap {
   readonly move?: Move;
   readonly square: string | null;
   readonly said?: "picked" | "height" | "card" | "first";
+  /** The most a square of the plan may be written, which the words of a card refused name. */
+  readonly most?: number;
 }
 
 /** What a tap on a target does, with a square of the plan chosen, by its tower's part, or none. */
@@ -69,8 +72,9 @@ export function tapOn(scene: Scene, target: Target, square: string | null): Tap 
   const n = target.number;
   if (square !== null) {
     // A thing that is no card of a number, or of 0, is no tower's height either.
-    if (n === null || n < 1) return { square, said: "card" };
-    if (n > maxTower) return { square, said: "height" };
+    const most = planMost(scene);
+    if (n === null || n < 1) return { square, said: "card", most };
+    if (n > most) return { square, said: "height", most };
     return { move: { fill: { at: square, number: n } }, square: null };
   }
   if (scene.goal !== null && "plan" in scene.goal) return { square: null, said: "first" };

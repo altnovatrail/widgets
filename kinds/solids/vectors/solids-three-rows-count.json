@@ -1,0 +1,78 @@
+{
+  "description": "A count of grade 2: three rows of 4, 3 and 3 cubes at the back, 2 at the middle left and 1 at the front left, on five squares the ground names; the tower of four at the back left hides its two lowest cubes behind the towers in front of it, each under a cube in sight, the most a count takes. Thirteen cubes, the hidden ones too.",
+  "scene": {
+    "building": {
+      "rows": [[4, 3, 3], [2, 0, 0], [1, 0, 0]]
+    },
+    "ground": ["back-1", "back-2", "back-3", "middle-1", "front-1"],
+    "box": [
+      {
+        "number": 5
+      },
+      {
+        "number": 11
+      },
+      {
+        "number": 12
+      },
+      {
+        "number": 13
+      },
+      {
+        "number": 14
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "12",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "13"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "13",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "towers": {
+        "back-1": 4,
+        "back-2": 3,
+        "back-3": 3,
+        "middle-1": 2,
+        "front-1": 1
+      },
+      "hidden": ["back-1-1", "back-1-2"]
+    }
+  }
+}

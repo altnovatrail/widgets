@@ -77,6 +77,19 @@ describe("the parts of the kind", () => {
     expect([...dice.values()]).toEqual(expect.arrayContaining(["die", "die-face", "flat"]));
   });
 
+  test("name the middle row of three, and on a plan given its squares in place of the towers", () => {
+    const three = ids(named("solids-three-rows"));
+    expect(three.filter((id) => /^middle-\d$/.test(id))).toEqual(["middle-1", "middle-3"]);
+    const given = parts(named("solids-plan-given"));
+    expect(given.slice(0, 2)).toEqual([
+      { id: "plan", of: "plan" },
+      { id: "plan-back-1", of: "floor" },
+    ]);
+    expect(given[10]).toEqual({ id: "arrow", of: "arrow" });
+    expect(given.filter((p) => p.of === "tower" || p.of === "cube")).toEqual([]);
+    expect(given.filter((p) => p.of === "square")).toHaveLength(15);
+  });
+
   test("leave out the row of options, or a thing of it, that a step hides, and hide nothing else", () => {
     const key = named("solids-lesson-key");
     const all = ids(key);

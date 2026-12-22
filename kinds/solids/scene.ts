@@ -1,7 +1,8 @@
-// A scene of the kind solids: a building of cubes on a floor of squares, its towers in one or two
-// rows with an arrow at the front where the words give one, and a building beside it, as a task
-// lays two; the squares the statement names it stands on, and the plan, the floor seen from above,
-// that a learner fills with numbers; the views of it the scene lays — a grid a learner paints, a
+// A scene of the kind solids: a building of cubes on a floor of squares, its towers in one, two or
+// three rows with an arrow at the front where the words give one, and a building beside it, as a
+// task lays two; the squares the statement names it stands on, and the plan, the floor seen from
+// above, that a learner fills with numbers, or the plan given with every tower's number, drawn in
+// place of the building as a task's picture lays it; the views of it the scene lays — a grid a learner paints, a
 // view given, or a view asked, a dashed box with "?" —; the row of options, the things a tap chooses among,
 // pictures of the building, sides, other buildings and number cards; the scene's words for the
 // arrow and the captions, since the widget knows no language; the views and the plan the panel
@@ -41,15 +42,25 @@ import {
   type OutOfSight,
   outOfSight,
 } from "./dice.js";
-import { type From, froms, makersOf, type Rows, sideView, topView } from "./views.js";
+import { type From, froms, makersOf, type Rows, rowNames, sideView, topView } from "./views.js";
 
 /** The most rows of a building, from the back, and the most places in a row. */
-export const maxRows = 2;
+export const maxRows = 3;
 export const maxPlaces = 5;
 
 /** The most cubes of one tower, and of the whole building. */
-export const maxTower = 4;
-export const maxCubes = 10;
+export const maxTower = 5;
+export const maxCubes = 20;
+
+/** The tallest tower of grade 1's buildings, which a plan to fill takes at least. */
+export const planTower = 4;
+
+/**
+ * The tallest column of a picture among the options: a line's towers added, as the option of a
+ * learner who adds the stacks of a column in place of taking the tallest; a view the scene lays
+ * is the building's, no taller than its tallest tower.
+ */
+export const maxColumn = maxRows * maxTower;
 
 /** The most views a scene lays, the most things of the row of options and the most views kept room for. */
 export const maxViews = 4;
@@ -59,6 +70,12 @@ export const maxRoom = froms.length + 1;
 /** The most buildings beside the building, and the greatest number on a card: two buildings' cubes. */
 export const maxBeside = 1;
 export const maxCard = 2 * maxCubes;
+
+/**
+ * The most dots a goal of dice asks: 20, as the topics of dice keep a sum of faces, which a card of
+ * up to two buildings' cubes would let pass.
+ */
+export const maxDotted = 20;
 
 /** What a panel keeps room for: a view's grid from a side or from above, or the plan. */
 export const roomNames = [...froms, "plan"] as const;
@@ -82,7 +99,7 @@ export const maxFaces = maxDice * outOfSight.length;
 export const dieIdRefused = /^(face|box)(-|$)|-(top|front|right|bottom|back|left)$/;
 
 /** A square of a building's floor, by its tower's part, as the statement names the ground. */
-export const squarePattern = new RegExp(`^(back|front)-[1-${maxPlaces}]$`);
+export const squarePattern = new RegExp(`^(${rowNames.join("|")})-[1-${maxPlaces}]$`);
 
 /** The words a scene gives: the arrow's, and a caption for each side and for above. */
 export const wordNames = ["arrow", ...froms] as const;
@@ -170,6 +187,11 @@ export interface Scene {
   readonly ground: "row" | readonly string[] | null;
   /** Whether the panel lays the plan, the floor seen from above, for a learner to fill. */
   readonly plan: boolean;
+  /**
+   * Whether the panel lays the plan given, each square with its tower's number, in place of the
+   * building drawn in depth, as a task's picture gives the building by its plan.
+   */
+  readonly planGiven: boolean;
   readonly views: readonly View[];
   readonly box: readonly Thing[];
   readonly words: Readonly<Partial<Record<WordName, string>>>;
@@ -396,12 +418,13 @@ function readPicture(
   o: Readonly<Record<string, unknown>>,
   path: string,
   errors: SceneError[],
+  tallest: number,
 ): Picture | undefined {
   const before = errors.length;
   if (Object.hasOwn(o, "shows")) {
     const at = pointer(path, "shows");
     const columns = array(o.shows, at, errors, 1, maxPlaces) ?? [];
-    const shows = columns.map((n, c) => integer(n, pointer(at, c), errors, 0, maxTower) ?? 0);
+    const shows = columns.map((n, c) => integer(n, pointer(at, c), errors, 0, tallest) ?? 0);
     return errors.length > before ? undefined : { shows };
   }
   const at = pointer(path, "top");
@@ -479,7 +502,7 @@ function readView(
   }
   const from =
     o.from === undefined ? null : string(o.from, pointer(path, "from"), errors, sides, "a side");
-  const picture = readPicture(o, path, errors);
+  const picture = readPicture(o, path, errors, maxTower);
   if (kind === "shows" && from === null && o.label === undefined) {
     errors.push({ path, message: "a side named, or a label: a view given needs a caption" });
   }
@@ -534,7 +557,7 @@ function readThing(
     if (errors.length > before || id === undefined || rows === undefined) return undefined;
     return { id, rows, front: o.front === undefined ? null : "left" };
   }
-  const picture = readPicture(o, at, errors);
+  const picture = readPicture(o, at, errors, maxColumn);
   return id === undefined || picture === undefined ? undefined : { ...picture, id };
 }
 
@@ -719,6 +742,32 @@ function countedOf(
   return "path" in made ? made : { answer: made.counted, wall: made.wall };
 }
 
+/**
+ * What a scene that gives the plan in place of the building drawn may not lay: a building beside,
+ * the ground, a look, which turns a building drawn, and room for the plan, which it lays already;
+ * nor ask a goal of the count, the plan or a wall, whose showings lay their cubes on a building
+ * drawn in depth.
+ */
+function planGivenErrors(
+  o: Readonly<Record<string, unknown>>,
+  room: readonly RoomName[],
+  goal: Goal | null,
+): SceneError[] {
+  const errors: SceneError[] = ["beside", "ground", "look"]
+    .filter((member) => member in o)
+    .map((member) => ({
+      path: `/${member}`,
+      message: "none: the plan given stands for the building drawn",
+    }));
+  if (room.includes("plan")) {
+    errors.push({ path: "/room", message: "no room for the plan: the plan given lays it" });
+  }
+  if (goal !== null && ("count" in goal || "plan" in goal || "complete" in goal)) {
+    errors.push({ path: "/goal", message: "a goal of a view or a side, beside the plan given" });
+  }
+  return errors;
+}
+
 /** The members of a building and its views, which a scene of dice lays none of. */
 const buildingMembers = ["building", "beside", "ground", "plan", "views", "look", "room"] as const;
 
@@ -810,11 +859,15 @@ export function readScene(input: unknown): Read<Scene> {
     }
   }
   const beside = o.beside === undefined || noBuilding ? [] : readBeside(o.beside, errors);
-  const ground =
-    o.ground === undefined || noBuilding ? null : (readGround(o.ground, errors) ?? null);
-  if (o.plan !== undefined && o.plan !== true && !ofDice)
-    errors.push({ path: "/plan", message: "true" });
+  if (o.plan !== undefined && o.plan !== true && o.plan !== "given" && !ofDice)
+    errors.push({ path: "/plan", message: 'true, or "given"' });
   const plan = o.plan === true && !noBuilding;
+  const planGiven = o.plan === "given" && !noBuilding;
+  // The ground of a plan given is refused as it stands, and nothing of it is read.
+  const ground =
+    o.ground === undefined || noBuilding || planGiven
+      ? null
+      : (readGround(o.ground, errors) ?? null);
   const views: View[] = [];
   const captions: [View, string][] = [];
   if (o.views !== undefined && !ofDice) {
@@ -877,8 +930,9 @@ export function readScene(input: unknown): Read<Scene> {
   if (goal !== null && "count" in goal && o.ground === undefined && !ofDice) {
     missing("ground", "the count rests on it");
   }
-  if (goal !== null && "plan" in goal && !plan && !ofDice)
+  if (goal !== null && "plan" in goal && !plan && !ofDice && !planGiven)
     missing("plan", "the goal asks it filled");
+  if (planGiven) errors.push(...planGivenErrors(o, room, goal));
   if (rows !== null && rows !== undefined && ground !== null) {
     errors.push(...groundErrors(ground, rows, beside));
   }
@@ -886,7 +940,7 @@ export function readScene(input: unknown): Read<Scene> {
   let answer: Scene["answer"] = null;
   let wall: Wall | null = null;
   if (goal !== null && ofDice) {
-    const found = dottedOf(goal as DiceGoal, dice, faces, cardsOf(box), maxCard);
+    const found = dottedOf(goal as DiceGoal, dice, faces, cardsOf(box), maxDotted);
     if ("path" in found) return { ok: false, errors: [found] };
     answer = found;
   } else if (
@@ -902,6 +956,28 @@ export function readScene(input: unknown): Read<Scene> {
     if ("error" in found) return { ok: false, errors: [{ path: "/box", message: found.error }] };
     answer = found;
   }
-  const scene = { rows, label, beside, ground, plan, views, box, words, room, look, goal, wall };
+  const scene = {
+    rows,
+    label,
+    beside,
+    ground,
+    plan,
+    planGiven,
+    views,
+    box,
+    words,
+    room,
+    look,
+    goal,
+    wall,
+  };
   return { ok: true, scene: { ...scene, dice, faces, suppose, answer } };
 }
+
+/**
+ * The most a square of the plan may be written: grade 1's tallest tower, or the building's own
+ * tallest past it, so that a card of 5 is no height on a building of grade 1, as its lesson says,
+ * and a plan of five squares beside cards of 1 to 5 keeps within the kind's limit of states.
+ */
+export const planMost = (scene: Pick<Scene, "rows">): number =>
+  Math.max(planTower, ...(scene.rows ?? []).flat());

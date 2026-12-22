@@ -12,10 +12,23 @@ export type From = (typeof froms)[number];
 /** A building's towers: rows from the back, places from the left, each how many cubes it holds. */
 export type Rows = readonly (readonly number[])[];
 
-/** The part of a tower: its row, back or front, the front alone on a building of one row, and its place. */
+/** The names of a building's rows, as a tower's part begins: back, middle and front. */
+export const rowNames = ["back", "middle", "front"] as const;
+export type RowName = (typeof rowNames)[number];
+
+/**
+ * A row's name by its place among a building's rows, counted from 0 at the back: the last row is
+ * the front, the one before it the back on a building of two rows, and the middle row between
+ * the back and the front on a building of three.
+ */
+export function rowName(rows: number, row: number): RowName {
+  if (row === rows - 1) return "front";
+  return rows === 3 && row === 1 ? "middle" : "back";
+}
+
+/** The part of a tower: its row's name, the front alone on a building of one row, and its place. */
 export function towerPart(rows: Rows, row: number, place: number): string {
-  const name = rows.length === 1 || row === rows.length - 1 ? "front" : "back";
-  return `${name}-${place + 1}`;
+  return `${rowName(rows.length, row)}-${place + 1}`;
 }
 
 /** A tower by its row and place, counted from 0 as the rows are written. */

@@ -73,7 +73,7 @@ describe("the cubes hidden", () => {
     timeout: 60_000,
   }, () => {
     for (const { file, scene } of vectors) {
-      if (scene.rows === null || scene.wall !== null) continue;
+      if (scene.rows === null || scene.wall !== null || scene.planGiven) continue;
       for (const eye of ["front", "back", "left", "right"] as const) {
         const laid = layBuilding(scene.rows, { cube: 26, eye, arrow: null }, { x: 0, y: 0 });
         const beside = scene.beside.flatMap(
@@ -102,6 +102,8 @@ describe("the cubes hidden", () => {
     expect(hiddenShown(named("cubes-and-dice-die-bottom"), "front")).toBe("no-building");
     expect(hiddenShown(named("cubes-and-dice-wall-of-four"), "front")).toBe("no-building");
     expect(hiddenShown(named("views-building-from-two-sides"), "front")).toBe("no-building");
+    expect(hiddenShown(named("solids-plan-given"), "front")).toBe("no-building");
+    expect(countShown(named("solids-plan-given"), "front")).toBe("no-building");
   });
 });
 

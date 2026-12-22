@@ -1,5 +1,6 @@
 // What the panel of solids shows of the state where the layout lays each figure, worked out with no
-// DOM: the building from the eye, the cubes put on a wall, the squares painted, the eye's view with
+// DOM: the building from the eye, or the plan given in its place, the cubes put on a wall, the
+// squares painted, the eye's view with
 // its ring beside the view a look is laid beside, the numbers written on the plan and the square
 // chosen there, a supposition's dots and its rings on the dice, and over them what a showing of
 // the solver's lays; every part with its label, what it
@@ -9,7 +10,7 @@
 // a tower of a wall, which grows by the cubes put on it within the room of the whole wall.
 import { eyeView, type Move, type State, supposition } from "../../kinds/solids/kind.js";
 import { boxPart, type Scene } from "../../kinds/solids/scene.js";
-import type { Rows } from "../../kinds/solids/views.js";
+import { type Rows, rowName } from "../../kinds/solids/views.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Box, Point } from "../frame.js";
 import { type Drawn, rect } from "../line/shapes.js";
@@ -20,13 +21,12 @@ import { countFigures } from "./counting.js";
 import { layDice } from "./die.js";
 import { captionUnder, layEye, layView, rings } from "./grid.js";
 import { type Layout, PANEL } from "./layout.js";
-import { layPlan, planAnswer, planPart } from "./plan.js";
+import { type LaidPlan, layPlan, planAnswer, planMakers, planPart } from "./plan.js";
 import {
   arrowLabel,
   cubeLabel,
   cubesWords,
   type Language,
-  type Row,
   said,
   supposedWords,
   towerLabel,
@@ -52,10 +52,6 @@ export interface Shown {
   readonly parts: readonly ShownPart[];
 }
 
-/** A tower's row by its row from the back, counted from 1: the last row is the front. */
-const rowName = (rows: Rows, row: number): Row =>
-  rows.length === 1 || row === rows.length ? "front" : "back";
-
 /** A building's towers and their cubes in sight as parts, each with its faces as its outline. */
 function towerParts(
   rows: Rows,
@@ -70,7 +66,7 @@ function towerParts(
 
 function partsOfTower(rows: Rows, t: LaidTower, lang: Language, wall: boolean): ShownPart[] {
   if (t.box === null) return [];
-  const row = rowName(rows, t.row);
+  const row = rowName(rows.length, t.row - 1);
   const parts: ShownPart[] = [
     {
       id: t.id,
@@ -102,10 +98,11 @@ const arrowPart = (scene: Scene, laid: LaidBuilding, lang: Language): ShownPart[
 /**
  * The panel as the state shows it, the square of the plan chosen by a tap before a card, or none:
  * the figures where the layout lays them, and every part in order — the building's towers each
- * with its cubes in sight, its arrow, a building beside; each view and its squares, the eye's view;
- * the plan and its squares; each die and its faces in sight, the flat faces; the row of options and its
- * things. A showing of the solver's, where one is laid, fades the towers a view does not show,
- * outlines the towers that make it over the building, paints the squares of an answer faded over
+ * with its cubes in sight, its arrow, a building beside, or the plan given, its squares and its
+ * arrow; each view and its squares, the eye's view; the plan and its squares; each die and its
+ * faces in sight, the flat faces; the row of options and its things. A showing of the solver's,
+ * where one is laid, fades the towers a view does not show, outlines the towers that make it over
+ * the building, or their squares on the plan given, paints the squares of an answer faded over
  * their grid, writes the plan's numbers and lays a flat face's dots, brings the hidden cubes out
  * at their building's left and numbers the cubes counted. No showing adds a part or moves one.
  */
@@ -162,6 +159,17 @@ export function shown(
   for (const frame of [b, wall, ...l.beside]) {
     if (frame !== null) figures.push(...captionUnder(frame.laid.box, frame.caption, s).figures);
   }
+  const givenPlan = l.given;
+  if (givenPlan !== null) {
+    figures.push(...givenPlan.figures);
+    figures.push(...planMakers(givenPlan, showing?.makers ?? [], showing?.faded ?? [], s));
+    figures.push(...captionUnder(givenPlan.room, givenPlan.caption, s).figures);
+    parts.push(...planParts(givenPlan, null));
+    if (givenPlan.arrow !== null) {
+      const label = arrowLabel(scene.words.arrow, lang);
+      parts.push({ id: "arrow", label, box: givenPlan.arrow, look: "" });
+    }
+  }
   const rows = scene.rows;
   for (const v of l.views) {
     const laid = layView(
@@ -202,16 +210,7 @@ export function shown(
     const laid = layPlan(rows, scene.ground, state.filled ?? {}, square, s, at, lang);
     figures.push(...laid.figures);
     figures.push(...planAnswer(laid, showing?.plan ?? {}, s));
-    parts.push({ id: laid.id, label: laid.label, box: laid.box, look: "" });
-    for (const q of laid.squares) {
-      const look = [q.number === null ? "" : String(q.number), q.square === square ? w.chosen : ""];
-      parts.push({
-        id: q.id,
-        label: q.label,
-        box: q.box,
-        look: look.filter((x) => x !== "").join(", "),
-      });
-    }
+    parts.push(...planParts(laid, square, w.chosen));
   }
   if (l.dice !== null) {
     const laid = layDice(scene, state, s, l.width, l.dice, lang, showing?.dots);
@@ -261,6 +260,25 @@ export function shown(
     }
   }
   return { figures, parts };
+}
+
+/**
+ * The plan and its squares as parts, each square with the number on it and, where a tap chose it
+ * before a card, that it is chosen.
+ */
+function planParts(laid: LaidPlan, square: string | null, chosen = ""): ShownPart[] {
+  return [
+    { id: laid.id, label: laid.label, box: laid.box, look: "" },
+    ...laid.squares.map((q): ShownPart => {
+      const look = [q.number === null ? "" : String(q.number), q.square === square ? chosen : ""];
+      return {
+        id: q.id,
+        label: q.label,
+        box: q.box,
+        look: look.filter((x) => x !== "").join(", "),
+      };
+    }),
+  ];
 }
 
 /** The outline of each tower that makes a view, along its faces in sight, where any is in sight. */

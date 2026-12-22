@@ -108,15 +108,15 @@ export interface Dotted {
 /**
  * The number a goal of dice asks, read off the faces in sight, and the faces it adds up, by their
  * parts: for the dots across, the face in sight across from the flat face. The error names what
- * cannot be: a die seen from above alone where its hidden faces are asked, a number past the
- * greatest card, or no card of it.
+ * cannot be: a die seen from above alone where its hidden faces are asked, a number past the most
+ * a goal of dice asks, or no card of it.
  */
 export function dottedOf(
   goal: DiceGoal,
   dice: readonly Die[],
   faces: readonly Face[],
   cards: readonly Card[],
-  maxCard: number,
+  most: number,
 ): Dotted | SceneError {
   let witness: Record<string, number>;
   if ("opposite" in goal) {
@@ -135,8 +135,8 @@ export function dottedOf(
   }
   const sum = Object.values(witness).reduce((total, n) => total + n, 0);
   const value = "opposite" in goal ? acrossSum - sum : sum;
-  if (value > maxCard) {
-    return { path: "/goal", message: `a number of ${maxCard} at most, as a card's` };
+  if (value > most) {
+    return { path: "/goal", message: `a number of ${most} at most` };
   }
   const card = cardOf(cards, value, "the dots");
   return "path" in card ? card : { thing: card.id, value, witness: { faces: witness } };

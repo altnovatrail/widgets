@@ -43,6 +43,9 @@ describe("the panel's words", () => {
     expect(towerLabel("front", 1, 0, "ru")).toBe("Передний ряд, место 1, 0 кубиков");
     expect(rowOf("back-2")).toBe("back");
     expect(rowOf("front-1")).toBe("front");
+    expect(rowOf("middle-3")).toBe("middle");
+    expect(towerLabel("middle", 3, 5, "en")).toBe("Middle row, place 3, 5 cubes");
+    expect(towerLabel("middle", 3, 5, "ru")).toBe("Средний ряд, место 3, 5 кубиков");
   });
 
   test("say a cube by its tower and its level, the arrow by the scene's word or the interface's", () => {
@@ -91,6 +94,10 @@ describe("the panel's words", () => {
       "Башен выше 4 кубиков нет: выберите меньше.",
     );
     expect(tapSaid({ said: "card" }, "", null, "ru")).toBe("Коснитесь карточки от 1 до 4.");
+    expect(tapSaid({ said: "height", most: 5 }, "", null, "en")).toBe(
+      "No tower is over 5 cubes: pick a smaller card.",
+    );
+    expect(tapSaid({ said: "card", most: 5 }, "", null, "en")).toBe("Tap a card of 1 to 5.");
     expect(tapSaid({ said: "first" }, "", null, "en")).toBe(
       "A square of the plan first, then a card.",
     );

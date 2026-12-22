@@ -1,12 +1,14 @@
 // The parts of a scene of solids at its start, the eye at the front, each with its ID, which the
 // widget's parts carry and a handle, a mark and a lesson's step name: a tower that holds a cube in
-// sight by its row and place, "back-1", the row "front" alone on a building of one row, and each
-// cube in sight by its level from the table, "back-2-1", a building beside's after its ID and a
-// dash, "leo-front-2"; a place of a wall, "front-4", a tower of none before a cube is put on it;
-// the arrow, "arrow"; a view, "view-<id>", and each square of its grid, "view-<id>-<column>-<level>",
-// none for a view asked; the plan, "plan", and each square of the floor, "plan-back-2"; a die by its
-// ID, each face in sight, "<die>-top", and a flat face, "face-<id>"; the row of options, "box", and each
-// thing, "box-<id>". They follow the scene alone, never the layout: which cubes are in sight is the
+// sight by its row and place, "back-1", "middle-1" between the back and the front on a building
+// of three rows, the row "front" alone on a building of one row, and each cube in sight by its
+// level from the table, "back-2-1", a building beside's after its ID and a dash, "leo-front-2"; a
+// place of a wall, "front-4", a tower of none before a cube is put on it; the arrow, "arrow"; a
+// view, "view-<id>", and each square of its grid, "view-<id>-<column>-<level>", none for a view
+// asked; the plan, "plan", and each square of the floor, "plan-back-2", the plan to fill and the
+// plan given in place of the building, whose towers are then no parts; a die by its ID, each face
+// in sight, "<die>-top", and a flat face, "face-<id>"; the row of options, "box", and each thing,
+// "box-<id>". They follow the scene alone, never the layout: which cubes are in sight is the
 // small triangles of the drawing in depth that sight.ts works out. The eye's view, "eye", comes
 // with a look's state and is the drawing's alone.
 //
@@ -111,6 +113,12 @@ function towers(rows: Rows, prefix = ""): Tower[] {
   return out;
 }
 
+/** The plan and each square of its floor, rows from the back, places from the left. */
+const planParts = (rows: Rows): Part[] => [
+  { id: "plan", of: "plan" },
+  ...floorOf(rows).map((square): Part => ({ id: planPart(square), of: "floor" })),
+];
+
 /** The parts of a view: the view, and each square of its grid by column, then level; none asked. */
 function viewParts(scene: Scene, view: View): Part[] {
   const own: Part = { id: viewPart(view.id), of: "view" };
@@ -125,7 +133,8 @@ function viewParts(scene: Scene, view: View): Part[] {
 
 /**
  * Every part of the scene at its start, in the order the panel reports them: the building's towers
- * each followed by its cubes in sight, or the wall's places, and the arrow; each building beside's
+ * each followed by its cubes in sight, the wall's places, or the plan given and its squares, and
+ * the arrow; each building beside's
  * towers; each view and its squares; the plan and its squares; each die and its faces in sight,
  * then the flat faces; the row of options and its things. The row of options or a thing the step's hidden parts name
  * is left out, the box where every thing is hidden too; any other name hides nothing.
@@ -141,16 +150,15 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
       out.push(...(laid.get(p) ?? [{ id: wallPart(p + 1), of: "tower" }]));
     }
     out.push(...arrow);
+  } else if (rows !== null && scene.planGiven) {
+    out.push(...planParts(rows), ...arrow);
   } else if (rows !== null) {
     out.push(...towers(rows).flatMap((t) => t.parts), ...arrow);
   }
   for (const other of scene.beside)
     out.push(...towers(other.rows, `${other.id}-`).flatMap((t) => t.parts));
   for (const view of scene.views) out.push(...viewParts(scene, view));
-  if (rows !== null && scene.plan) {
-    out.push({ id: "plan", of: "plan" });
-    out.push(...floorOf(rows).map((square): Part => ({ id: planPart(square), of: "floor" })));
-  }
+  if (rows !== null && scene.plan) out.push(...planParts(rows));
   for (const die of scene.dice) {
     out.push({ id: die.id, of: "die" });
     const faces = inView(die) ? inSight : (["top"] as const);

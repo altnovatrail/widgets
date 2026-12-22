@@ -28,12 +28,13 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "cubes-and-dice-long-low-wall.json",
   "cubes-and-dice-two-dice-on-top.json",
-  "solids-cases.json",
   "solids-cubes-key.json",
   "solids-cubes-plan.json",
   "solids-dice-cases.json",
   "solids-lesson-fork.json",
   "solids-lesson-key-from-above.json",
+  "solids-plan-given.json",
+  "solids-three-rows.json",
   "views-building-from-two-sides.json",
   "views-felipe-draws-nells-towers.json",
   "views-front-and-above-cubes.json",
@@ -44,7 +45,8 @@ export const PLAYED_AT = 640;
 
 /**
  * What a vector draws and plays, each thing a few words: the building by its rows, a building
- * beside, a caption, the arrow, a cube hidden, a wall, the ground, the plan and the room kept;
+ * beside, a caption, the arrow, a cube hidden, a wall, the ground, the plan, the plan given and
+ * the room kept;
  * each sort of view and each sort of thing of the row of options; a die in view or from above and a flat
  * face of "?" or of dots; the goal; and each tap it plays to a state — a square painted or emptied,
  * a choice, a choice in place of another and one let go, a number written and another in its
@@ -61,15 +63,17 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const add = (thing: string, when: boolean) => {
     if (when) found.add(thing);
   };
-  if (scene.rows !== null) {
-    found.add(`a building of ${scene.rows.length === 1 ? "one row" : "two rows"}`);
+  // A plan given is drawn in place of the building: its rows draw no building in depth.
+  if (scene.rows !== null && !scene.planGiven) {
+    found.add(`a building of ${["one row", "two rows", "three rows"][scene.rows.length - 1]}`);
     add("a cube hidden", hiddenOf(scene.rows).length > 0);
   }
   add("a building's caption", scene.label !== null);
   add("a building beside", scene.beside.length > 0);
-  add("the arrow", scene.rows !== null && scene.words.arrow !== undefined);
+  add("the arrow", scene.rows !== null && scene.words.arrow !== undefined && !scene.planGiven);
   add("a wall", scene.wall !== null);
   add("the plan", scene.plan);
+  add("the plan given", scene.planGiven);
   add(
     "room for a grid",
     scene.room.some((name) => name !== "plan"),

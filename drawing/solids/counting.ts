@@ -35,10 +35,11 @@ interface Counted {
 
 /**
  * The buildings drawn in depth as towers, the scene's from the eye and each beside it from the
- * front; null where none is — dice, a wall, the goal of a building, whose views stand for one.
+ * front; null where none is — dice, a wall, the plan given in its place, the goal of a building,
+ * whose views stand for one.
  */
 function buildings(scene: Scene, eye: Side): readonly Counted[] | null {
-  if (scene.rows === null || scene.wall !== null) return null;
+  if (scene.rows === null || scene.wall !== null || scene.planGiven) return null;
   return [
     { rows: scene.rows, eye, prefix: "" },
     ...scene.beside.map((b) => ({ rows: b.rows, eye: "front" as const, prefix: `${b.id}-` })),

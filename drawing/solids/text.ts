@@ -10,18 +10,18 @@
 // English.
 
 import type { InSight } from "../../kinds/solids/dice.js";
-import { maxTower } from "../../kinds/solids/scene.js";
-import type { Rows } from "../../kinds/solids/views.js";
+import { planTower } from "../../kinds/solids/scene.js";
+import { type RowName, type Rows, rowName, rowNames } from "../../kinds/solids/views.js";
 import type { Language } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
 
 /** A row of a building, as a tower's part names it. */
-export type Row = "back" | "front";
+export type Row = RowName;
 
 const words = {
   en: {
-    row: { back: "back row", front: "front row" },
+    row: { back: "back row", middle: "middle row", front: "front row" },
     place: "place",
     cube: (n: number) => (n === 1 ? "1 cube" : `${n} cubes`),
     level: (n: number) => `cube ${n} from the table`,
@@ -51,14 +51,14 @@ const words = {
     panel: "A building of cubes.",
     keys: "Arrows move among the squares, the places and the things among the options; Enter or Space taps there, Escape lets a square of the plan go.",
     picked: "tap a card among the options to write its number there.",
-    height: `No tower is over ${maxTower} cubes: pick a smaller card.`,
-    card: `Tap a card of 1 to ${maxTower}.`,
+    height: (most: number) => `No tower is over ${most} cubes: pick a smaller card.`,
+    card: (most: number) => `Tap a card of 1 to ${most}.`,
     first: "A square of the plan first, then a card.",
     full: "That tower is as high as the wall already.",
     refused: "That tap is not allowed.",
   },
   ru: {
-    row: { back: "задний ряд", front: "передний ряд" },
+    row: { back: "задний ряд", middle: "средний ряд", front: "передний ряд" },
     place: "место",
     cube: (n: number) => `${n} ${russianCubes(n)}`,
     level: (n: number) => `кубик ${n} от стола`,
@@ -88,8 +88,8 @@ const words = {
     panel: "Постройка из кубиков.",
     keys: "Стрелки ведут по клеткам, местам и вариантам; Enter или пробел касается там, Escape снимает выбор клетки плана.",
     picked: "коснитесь карточки среди вариантов, чтобы написать её число здесь.",
-    height: `Башен выше ${maxTower} кубиков нет: выберите меньше.`,
-    card: `Коснитесь карточки от 1 до ${maxTower}.`,
+    height: (most: number) => `Башен выше ${most} кубиков нет: выберите меньше.`,
+    card: (most: number) => `Коснитесь карточки от 1 до ${most}.`,
     first: "Сначала клетка плана, потом карточка.",
     full: "Эта башня уже высотой со стену.",
     refused: "Так коснуться нельзя.",
@@ -128,11 +128,12 @@ export const supposedWords = (dots: number, lang: Language): string =>
 
 /**
  * What the panel says after a tap: the square of the plan it chose and that a card tapped writes
- * there, that no tower is as high as the card, that the thing is no card of 1 to 4, that a square
- * comes first, that the tower is as high as the wall, that the rules refused its move, or nothing.
+ * there, that no tower is as high as the card, that the thing is no card of a tower's height, that
+ * a square comes first, that the tower is as high as the wall, that the rules refused its move, or
+ * nothing.
  */
 export function tapSaid(
-  tap: { readonly said?: "picked" | "height" | "card" | "first" },
+  tap: { readonly said?: "picked" | "height" | "card" | "first"; readonly most?: number },
   label: string,
   refused: string | null,
   lang: Language,
@@ -140,12 +141,14 @@ export function tapSaid(
   const w = words[lang];
   if (refused !== null) return refused === "full" ? w.full : w.refused;
   if (tap.said === "picked") return `${label}: ${w.picked}`;
-  if (tap.said === "height" || tap.said === "card" || tap.said === "first") return w[tap.said];
+  if (tap.said === "height" || tap.said === "card") return w[tap.said](tap.most ?? planTower);
+  if (tap.said === "first") return w.first;
   return "";
 }
 
-/** The row of a tower's part, "back-2" → back. */
-export const rowOf = (part: string): Row => (part.startsWith("back-") ? "back" : "front");
+/** The row of a tower's part, "back-2" → back, "middle-2" → middle. */
+export const rowOf = (part: string): Row =>
+  rowNames.find((name) => part.startsWith(`${name}-`)) ?? "front";
 
 /** A tower's label: its row, its place and how many cubes it has. */
 export function towerLabel(row: Row, place: number, cubes: number, lang: Language): string {
@@ -246,8 +249,6 @@ export const lettered = (letter: string, label: string): string =>
 /** A picture of the row of options from a side: its columns from the left. */
 export const columnsLabel = (shows: readonly number[], lang: Language): string =>
   `${upper(words[lang].columns)} ${listed(shows, lang)}`;
-
-const rowName = (rows: number, r: number): Row => (rows === 1 || r === rows - 1 ? "front" : "back");
 
 /** A picture of the row of options from above: in each row from the back, the places that show a square. */
 export function topLabel(top: Rows, lang: Language): string {

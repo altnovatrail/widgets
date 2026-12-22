@@ -10,8 +10,14 @@ import type { SceneError } from "../../cores/kind.js";
 import { cubesDrawn, sight } from "./sight.js";
 import { type Rows, towerPart } from "./views.js";
 
-/** The tallest wall a row of towers is made into, its towers past the tallest a building lays. */
+/** The tallest wall a row of towers is made into, as tall as the tallest tower a building lays. */
 export const maxWall = 5;
+
+/**
+ * The most cubes a building of a count hides, each under a cube in sight: two, as a task of three
+ * rows hides a low tower behind two tall ones.
+ */
+export const maxHidden = 2;
 
 /** The part of a cube: its tower's part and its level from the table, "back-2-1". */
 export const cubePart = (rows: Rows, row: number, place: number, level: number) =>
@@ -106,10 +112,10 @@ const buildingsOf = (rows: Rows, beside: readonly Beside[]) => [
 /**
  * What is wrong with the floor the statement's ground tells: "row", every building one row with a
  * cube on each place; squares named, of a building with none beside, each of its floor holding a
- * cube, and every square that holds one named. A building that hides more than one cube is
+ * cube, and every square that holds one named. A building that hides more than two cubes is
  * refused too, one that hides the top cube of a tower, and one where a cube more could stand
- * unseen, as the topic's pictures are: a count rests on the one cube a learner can tell is there,
- * by the cube in sight it holds up.
+ * unseen, as the topic's pictures are: a count rests on the cubes a learner can tell are there,
+ * each by the cube in sight it holds up.
  */
 export function groundErrors(
   ground: "row" | readonly string[],
@@ -137,8 +143,8 @@ export function groundErrors(
     }
   }
   for (const b of buildings) {
-    if (hiddenOf(b.rows).length > 1) {
-      errors.push({ path: b.path, message: "one cube at most hidden from sight" });
+    if (hiddenOf(b.rows).length > maxHidden) {
+      errors.push({ path: b.path, message: `${maxHidden} cubes at most hidden from sight` });
     }
     if (topHidden(b.rows)) {
       errors.push({ path: b.path, message: "a hidden cube that holds up a cube in sight" });

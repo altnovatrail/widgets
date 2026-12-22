@@ -1029,3 +1029,23 @@ The showings:
 - The course's scenes take at most 1,024 states and 1,032,064 units of work, step 4 of the key, its four slots under the note and four under the word beside three strips, 151.2 ms on the stand-in for a phone; the topic's tasks, at most 11 states, under 1 ms there. The largest graph a scene holds, a note of four codes of three signs read beside six words with both rows of slots, 1,798 states and 2,656,852 units, about a quarter of the limit of work, 242.9 ms there. No scene the schema takes passes the kind's limits.
 - Each showing, the largest's among them, takes at most 0.4 ms on the stand-in, the riddle's suppositions; `show_lookup` and `show_answer` read the note and the word by the core's derivation, a few tens of units of work each.
 - Firefox and WebKit time by the whole millisecond, so their small calls read 0 to 2.
+
+## 16. State graphs of the kind `solids`
+
+### 16.1. Grade 2's buildings, the plan given and a large grid, at the limits of `line`
+
+**The measurement.** A temporary Vitest file in Node 24.21.0, on 2026-12-22, on the machine of 6.1 in the devcontainer, with other sessions' runs on it, the load average 30 to 85: `stateGraph` of `cores/search.ts` on each scene, the median of five runs in a row, by the kind's source. The limits are those `kinds/solids/index.ts` sets, the values of `line`'s: 5 000 states and work of 10 000 000. The scenes are the new vectors of grade 2, `solids-plan-given`, `solids-three-rows` and `solids-three-rows-count`; the plan given of `solids-plan-given` with four grids to paint, from the left, the front, the right and behind, each of 3 columns by 5 squares, its goal still the view from the left; a building in depth of twenty cubes, three rows, two towers of five, with a grid from the left to paint and its goal; a row of five towers two high, a grid of ten squares beside two pictures; grade 1's plan of `solids-cubes-plan`, its cards 1, 2 and 3 a tower's height; and that plan with its back left tower five high, which makes the card 5 a height too.
+
+| Scene | States | Work | Node, ms |
+|---|---|---|---|
+| `solids-plan-given`, a grid of 3 by 5 toward its view | 52 | 29,707 | 10.8 |
+| `solids-three-rows` | 6 | 3,065 | 0.7 |
+| `solids-three-rows-count` | 6 | 3,085 | 3.3 |
+| the plan given, four grids of 3 by 5 | 52 | 36,643 | 7.1 |
+| twenty cubes in depth, a grid of 3 by 5 toward its view | 30 | 11,876 | 2.8 |
+| a row of five towers two high, a grid of ten squares | 3,072 | 5,210,148 | 725.4 |
+| `solids-cubes-plan`, five squares, cards 1, 2 and 3 | 1,024 | 2,407,695 | 538.4 |
+| that plan with a tower of five, cards 1, 2, 3 and 5 | 3,125 | 9,975,020 | 1,733.7 |
+
+- A grid past nine squares whose every painting passes the limit adds a state for each square its view fills, one chain, so grade 2's scenes stay under 60 states whatever grids they hold; a grid of nine squares or fewer, or a larger one whose every painting keeps within the limit, keeps a state for every painting, as grade 1's.
+- A plan of five squares with four heights among its cards is 5^5 = 3,125 states and work within 0.3% of the limit: a sixth square, or a fifth height among the cards, passes it and the scene is refused as beyond the limit. Grade 1's plans, whose towers are four high at most, take no card past 4.

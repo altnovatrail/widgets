@@ -5,10 +5,10 @@
 // kind's limit, an ID given twice, two things alike, a view given from a side that is not the
 // building's from it, a view or a side of the box the words give no caption, a view to look at or
 // a goal's view that is not one given from a side, a floor the ground does not tell, a building
-// that hides two cubes, a tower's top cube or room for a cube more, a wall the row cannot become,
-// a die that shows two faces alike or across, a flat face of a die seen from above alone or given
-// twice, the dots across asked of no flat face of "?", a goal no thing of the box answers or two
-// do — may still match it.
+// that hides three cubes, a tower's top cube or room for a cube more, a wall the row cannot
+// become, a die that shows two faces alike or across, a flat face of a die seen from above alone
+// or given twice, the dots across asked of no flat face of "?", a goal no thing of the box answers
+// or two do — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength, maxWords } from "../line/things.js";
@@ -20,6 +20,8 @@ import {
   maxBeside,
   maxBox,
   maxCard,
+  maxColumn,
+  maxCubes,
   maxDice,
   maxFaces,
   maxPlaces,
@@ -34,7 +36,7 @@ import {
 import { froms } from "./views.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.3";
+export const version = "1.4";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -141,7 +143,7 @@ export function solidsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind solids",
     description:
-      "A building of cubes on a floor of squares, its towers in one or two rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, or the dots across from a face, on the faces in sight or on those out of sight. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, or the dots across from a face, on the faces in sight or on those out of sight. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       building: {
@@ -193,9 +195,19 @@ export function solidsSchema(): Schema {
         ],
       },
       plan: {
-        description:
-          "The plan is laid: the floor's squares seen from above, the ground framed, each square of it a learner writes a card's number on.",
-        const: true,
+        description: "The plan: the floor's squares seen from above, the back row at the top.",
+        oneOf: [
+          {
+            description:
+              "The plan to fill: the ground framed, each square of it a learner writes a card's number on.",
+            const: true,
+          },
+          {
+            description:
+              "The plan given in place of the building drawn in depth, as a task's picture gives a building by its plan: every square framed, each tower's number on its square, the arrow under the front row.",
+            const: "given",
+          },
+        ],
       },
       views: {
         description:
@@ -269,7 +281,7 @@ export function solidsSchema(): Schema {
               type: "object",
               properties: {
                 id: id("The picture's ID."),
-                shows: { description: "Its columns.", $ref: "#/$defs/shows" },
+                shows: { description: "Its columns.", $ref: "#/$defs/box-shows" },
               },
               required: ["id", "shows"],
             },
@@ -438,11 +450,61 @@ export function solidsSchema(): Schema {
       look: ["building"],
       beside: ["building"],
       ground: ["building"],
-      plan: ["ground"],
       faces: ["dice"],
       suppose: ["faces"],
     },
     allOf: [
+      {
+        description: "The plan to fill frames the ground the statement names.",
+        not: {
+          description: "The plan to fill with no ground.",
+          properties: { plan: { description: "The plan to fill.", const: true } },
+          required: ["plan"],
+          not: has("ground"),
+        },
+      },
+      {
+        description: "The plan given stands for the building: no building beside, ground or look.",
+        not: {
+          description: "The plan given beside a building beside, the ground or a look.",
+          properties: { plan: { description: "The plan given.", const: "given" } },
+          required: ["plan"],
+          anyOf: [has("beside"), has("ground"), has("look")],
+        },
+      },
+      {
+        description:
+          "The plan given lays the plan, and asks a view or a side: no room for the plan, no goal of the count, the plan or a wall.",
+        not: {
+          description:
+            "The plan given beside room for the plan, or a goal of the count, the plan or a wall.",
+          properties: { plan: { description: "The plan given.", const: "given" } },
+          required: ["plan"],
+          anyOf: [
+            {
+              description: "Room for the plan.",
+              properties: {
+                room: {
+                  description: "The room kept.",
+                  contains: { description: "The plan.", const: "plan" },
+                },
+              },
+              required: ["room"],
+            },
+            ...["count", "plan", "complete"].map((goal) => ({
+              description: `The goal ${goal}.`,
+              properties: {
+                goal: {
+                  description: "The goal.",
+                  $ref: `#/$defs/${goal}-goal`,
+                  unevaluatedProperties: false,
+                },
+              },
+              required: ["goal"],
+            })),
+          ],
+        },
+      },
       needs("count", "ground", "The count rests on the ground the statement names."),
       needs("plan", "plan", "The goal of the plan asks the plan laid."),
       needs("opposite", "dice", "The dots across from a face are a die's."),
@@ -544,7 +606,7 @@ export function solidsSchema(): Schema {
         enum: [...froms],
       },
       rows: {
-        description: `A building's towers: rows from the back, ${maxRows} at most, the front row last, each of as many places from the left, each place how many cubes stand on its square; 1 to 10 cubes in all.`,
+        description: `A building's towers: rows from the back, ${maxRows} at most, the front row last, each of as many places from the left, each place how many cubes stand on its square; 1 to ${maxCubes} cubes in all.`,
         type: "array",
         items: {
           description: "A row of towers, places from the left.",
@@ -663,7 +725,7 @@ export function solidsSchema(): Schema {
         maximum: maxDots,
       },
       tower: {
-        description: `A tower's part, a square of a building's floor: back or front, the front alone on a building of one row, and its place from the left, 1 to ${maxPlaces}.`,
+        description: `A tower's part, a square of a building's floor: back, middle or front — the front alone on a building of one row, the middle between the back and the front on a building of three —, and its place from the left, 1 to ${maxPlaces}.`,
         type: "string",
         pattern: squarePattern.source,
       },
@@ -681,6 +743,19 @@ export function solidsSchema(): Schema {
           type: "integer",
           minimum: 0,
           maximum: maxTower,
+        },
+        minItems: 1,
+        maxItems: maxPlaces,
+      },
+      "box-shows": {
+        description:
+          "A picture among the options from a side: how high each column is, from the left, as tall as a line's towers added at most, as a learner who adds them draws it.",
+        type: "array",
+        items: {
+          description: "A column's height in squares.",
+          type: "integer",
+          minimum: 0,
+          maximum: maxColumn,
         },
         minItems: 1,
         maxItems: maxPlaces,
