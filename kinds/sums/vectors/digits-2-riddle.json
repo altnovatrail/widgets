@@ -1,0 +1,109 @@
+{
+  "description": "The riddle of grade 2's lesson of digits, and its last stage: 67 + 19 with the tens of the answer under the \"?\", 8. The guess 7, the ten of the ones left out, chosen and kept by the riddle's step; 8 chosen in its place, which meets the goal, and let go; the \"?\" filled by a tap on it, then on 8.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[6, 7], [1, 9]],
+      "result": ["?", 6]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "value": "cell-3-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "filled": {},
+          "chosen": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "filled": {},
+          "chosen": 8
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-2": 8
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "at": "cell-3-2",
+      "steps": [
+        {
+          "place": "carry-2",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-3-2",
+          "lost": [1, 2, 3, 4, 5, 6, 7, 9],
+          "left": [8],
+          "by": ["column-2"]
+        }
+      ]
+    }
+  }
+}

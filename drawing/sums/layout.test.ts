@@ -349,7 +349,11 @@ describe("every vector of a wall or a magic figure", () => {
       for (const line of l.lines) expect(within(line.box, panel), at).toBe(true);
       if (l.box !== null) {
         expect(within(l.box.box, panel), at).toBe(true);
-        expect(l.box.rule.y, at).toBeGreaterThan(l.figure.y + l.figure.height);
+        // Under the figure, or, on a phone beside a column, at its right.
+        if (l.form === "column" && l.device === "phone") {
+          expect(l.box.rule.from, at).toBeGreaterThan(right(l.figure));
+          expect(l.box.box.x, at).toBeGreaterThan(l.box.rule.to);
+        } else expect(l.box.rule.y, at).toBeGreaterThan(l.figure.y + l.figure.height);
         for (const c of l.cards) expect(within(c.cell, l.box.box), at).toBe(true);
       }
       for (const f of l.figures) {

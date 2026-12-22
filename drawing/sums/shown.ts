@@ -223,14 +223,15 @@ export function partsOf(
       case "box":
         return l.box === null
           ? []
-          : [{ id: part.id, label: boxLabel(lang), look: "", box: l.box.box }];
+          : [{ id: part.id, label: boxLabel(lang, l.form === "column"), look: "", box: l.box.box }];
       case "card": {
         const card = cards.get(part.id);
         if (card === undefined) return [];
         const isChosen = !ringed && chosen === part.number && !spent.has(part.id);
         ringed ||= isChosen;
         const look = isChosen ? words.chosen : spent.has(part.id) ? words.spent : "";
-        return [{ id: part.id, label: words.card(part.number), look, box: card.cell as Box }];
+        const named = l.form === "column" ? words.digit : words.card;
+        return [{ id: part.id, label: named(part.number), look, box: card.cell as Box }];
       }
       default:
         return [];

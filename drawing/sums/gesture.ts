@@ -162,7 +162,7 @@ export const dartsLeft = (scene: Scene, state: State): number =>
  * spent, every dart thrown, or another reason —; or the part it
  * acted on as it stands, the place a fill filled, the card or option a choice chose or let go; after
  * a throw its ring and the darts left, which no later throw renumbers as it does the darts' parts;
- * nothing where it let a place go.
+ * nothing where it let a place go. Beside a column the cards are digits, and it says so.
  */
 export function tapSaid(
   tap: Tap,
@@ -171,15 +171,16 @@ export function tapSaid(
   refused: string | undefined,
   lang: Language,
   left = 0,
+  digits = false,
 ): string {
   const w = said(lang);
   if (refused !== undefined) {
     if (refused === "used") return w.used;
     return refused === "no-dart" ? w.noDart : w.refused;
   }
-  if (tap.placeFirst) return w.placeFirst;
+  if (tap.placeFirst) return digits ? w.placeFirstDigit : w.placeFirst;
   const part = (id: string | null | undefined) => parts.find((p) => p.id === id);
-  if (tap.picked) return `${part(tap.place)?.label ?? ""}: ${w.picked}`;
+  if (tap.picked) return `${part(tap.place)?.label ?? ""}: ${digits ? w.pickedDigit : w.picked}`;
   if (tap.move === undefined) return "";
   if ("fill" in tap.move) return cursorSaid(part(tap.move.fill.at));
   if ("throw" in tap.move) return `${part(target.id)?.label ?? ""}: ${w.thrown(left)}`;

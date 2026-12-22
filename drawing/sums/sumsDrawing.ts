@@ -142,7 +142,8 @@ export class SumsDrawing extends ShowingPanelDrawing<
     const now = this.view ?? view;
     const laid = this.layout ?? l;
     const left = dartsLeft(now.scene, now.state);
-    const words = tapSaid(tap, target, this.shown(now, laid), refused, this.lang, left);
+    const digits = now.scene.column !== null;
+    const words = tapSaid(tap, target, this.shown(now, laid), refused, this.lang, left, digits);
     this.tell(words, refused !== undefined || tap.placeFirst === true);
     this.lay();
   }
@@ -160,7 +161,7 @@ export class SumsDrawing extends ShowingPanelDrawing<
     ];
     return {
       label: words.panel[l.form] ?? "",
-      keys: t === null ? words.keys : words.targetKeys,
+      keys: t !== null ? words.targetKeys : l.form === "column" ? words.columnKeys : words.keys,
       figures: [
         ...l.figures.map((drawn) => this.figure(drawn)),
         ...(t === null ? [] : t.figures.map((drawn) => this.figure(drawn))),

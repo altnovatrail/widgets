@@ -9,6 +9,7 @@
 import {
   type Constraint,
   constraintsLimit,
+  type Derived,
   derive,
   type Problem,
   type Step,
@@ -160,7 +161,10 @@ export type Goal =
     }
   | {
       readonly asks: "fill";
-      /** The number each place to fill holds once filled, by the place's index, in its order. */
+      /**
+       * The number each place the goal names holds once filled, by the place's index, in its
+       * order: every place to fill, or those of one column.
+       */
       readonly filling: ReadonlyMap<number, number>;
       readonly witness: { readonly [member: string]: Json };
     };
@@ -324,11 +328,38 @@ function readFill(
     errors.push({ path, message: fillFault(figure, tried !== null, why) });
     return undefined;
   }
+  return fillingGoal(figure, made, derived, made.places, box, errors);
+}
+
+/**
+ * The goal fill of the places given, each with the one number its derivation leaves it, and the
+ * derivation as its witness; or undefined with its error added where the box lacks a number or the
+ * places hold nothing to write.
+ */
+export function fillingGoal(
+  figure: Figure,
+  made: FigureProblem,
+  derived: Extract<Derived, { end: string }>,
+  asked: readonly number[],
+  box: readonly number[],
+  errors: SceneError[],
+): Goal | undefined {
   const filling = new Map(
-    made.places.map((place, v) => [place, (derived.domains[v] as readonly number[])[0] as number]),
+    asked.map((place) => [
+      place,
+      (derived.domains[made.places.indexOf(place)] as readonly number[])[0] as number,
+    ]),
   );
   // A carry place a column fills with no ten carried needs no card: it is left empty.
   const written = [...filling].filter(([place, n]) => n !== 0 || !isCarry(figure, place));
+  // Carries of no ten alone are nothing to write: the state the scene starts from would meet it.
+  if (written.length === 0) {
+    errors.push({
+      path: "/goal/fill",
+      message: `a ${words(figure).figure} with a number to write, not carries of no ten alone`,
+    });
+    return undefined;
+  }
   const lacks = [...new Set(written.map(([, n]) => n))].filter((n) => !valueOk(n, box));
   if (lacks.length > 0) {
     errors.push({
@@ -338,7 +369,7 @@ function readFill(
     return undefined;
   }
   const witness = {
-    places: made.places.map((place) => (figure.places[place] as Spot).id),
+    places: asked.map((place) => (figure.places[place] as Spot).id),
     steps: derived.steps.map((step) => stepJson(figure.places, made, step)),
   };
   return { asks: "fill", filling, witness };

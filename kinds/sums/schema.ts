@@ -6,6 +6,7 @@
 // meet — may still match it.
 import type { Json } from "../../cores/kind.js";
 import {
+  columnPattern,
   letterPattern,
   maxOperandCells,
   maxOperands,
@@ -45,7 +46,7 @@ import {
 import { maxNumber, maxRows, minRows } from "./wall.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.5";
+export const version = "1.6";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -408,12 +409,13 @@ export function sumsSchema(): Schema {
       },
       goal: {
         description:
-          'The goal, one: beside a wall, a magic figure or a column value or fill, only beside the row of options; beside a column letter, number, hidden-sum or fillings too, only beside its box of digits; beside a target score, impossible, most or fewest. value, the number on the "?", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the "?" holds that number, or, with nothing put there, where its card is chosen. A figure that leaves the "?" two numbers or none is refused. fill, every place to fill filled: true, to the figure\'s one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. In a pool a place takes only the box\'s cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target\'s one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task\'s option names it; its key is the board\'s part, no options beside it; a tie is refused. letter, a capital letter the column holds: its key is the digit it stands for, read off the column by the core of constraints, and the box holds it; a state meets it where each of its cells holds that digit, or, with none filled, where its card is chosen. number, "result" or an operand by its row from the top, a row that holds a cell hidden or a letter: its key is the row\'s whole number, the same on every filling, and the box holds each of its digits; a state meets it where each of its cells to fill holds its digit. hidden-sum, true: what the empty cells and the stars add up to, the same on every filling. fillings, true: how many fillings make the column hold, at most 100. No state meets hidden-sum or fillings. A column that tells a goal two answers, or that no digits fill, is refused.',
+          'The goal, one: beside a wall, a magic figure or a column value or fill, only beside the row of options; beside a column letter, number, hidden-sum or fillings too, only beside its box of digits; beside a target score, impossible, most or fewest. value, the number on the "?", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the "?" holds that number, or, with nothing put there, where its card is chosen. A figure that leaves the "?" two numbers or none is refused. fill, every place to fill filled: true, to the figure\'s one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. Beside a column fill also names one of its columns by its part, "column-1" the ones: each place to fill of it — its cells, the carry over it and the carry it sends over the next column —, the same on every filling, whatever the other columns leave open. In a pool a place takes only the box\'s cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target\'s one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task\'s option names it; its key is the board\'s part, no options beside it; a tie is refused. letter, a capital letter the column holds: its key is the digit it stands for, read off the column by the core of constraints, and the box holds it; a state meets it where each of its cells holds that digit, or, with none filled, where its card is chosen. number, "result" or an operand by its row from the top, a row that holds a cell hidden or a letter: its key is the row\'s whole number, the same on every filling, and the box holds each of its digits; a state meets it where each of its cells to fill holds its digit. hidden-sum, true: what the empty cells and the stars add up to, the same on every filling. fillings, true: how many fillings make the column hold, at most 100. No state meets hidden-sum or fillings. A column that tells a goal two answers, or that no digits fill, is refused.',
         type: "object",
         properties: {
           value: placeId('The "?", by its part.'),
           fill: {
-            description: "true, or the places tried, by their parts, each with its number.",
+            description:
+              "true, or the places tried, by their parts, each with its number; or one column of a column, by its part.",
             anyOf: [
               { description: "The figure's one filling.", const: true },
               {
@@ -422,6 +424,11 @@ export function sumsSchema(): Schema {
                 propertyNames: placeId("A place to fill, by its part."),
                 additionalProperties: number("The number tried in it."),
                 minProperties: 1,
+              },
+              {
+                description: "One column of a column, by its part, column-1 the ones.",
+                type: "string",
+                pattern: columnPattern.source,
               },
             ],
           },

@@ -1,17 +1,18 @@
-// The goals a column asks beside the figure's own, the digit on the "?" and the column filled: the
-// digit a letter stands for, the whole number of a row, what the hidden digits add up to, and how
+// The goals a column asks beside the figure's own, the digit on the "?" and the column filled: one
+// of its columns filled, as a child works a column out from the ones; the digit a letter stands for, the whole number of a row, what the hidden digits add up to, and how
 // many fillings make the column hold. Each is answered on the core of constraints, never by a
 // search of the kind's own: a letter by the core's tell, as the "?", and the others read off the
 // solutions the core's search lists, the same on every one of them, as an answer of a task of
 // clues is.
-import { constraintsLimit, type Solution, solve, tell } from "../../cores/constraints.js";
+import { constraintsLimit, derive, type Solution, solve, tell } from "../../cores/constraints.js";
 import { integer, object } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
-import { isCell, isLetter, letterPattern, STAR } from "./column.js";
-import type { Spot } from "./figure.js";
+import { columnPattern, isCell, isLetter, letterPattern, STAR } from "./column.js";
+import { type Spot, toFill } from "./figure.js";
 import {
   type Figure,
   figureProblem,
+  fillingGoal,
   type Goal,
   goalNames,
   readGoal,
@@ -90,6 +91,46 @@ function oneOf(
     message: `a column that tells ${what}: its fillings make ${values.join(" or ")}`,
   });
   return undefined;
+}
+
+/**
+ * One column filled, by its part: each place to fill its rule holds — its cells, the carry over it
+ * and the carry it sends over the next —, each the same number on every filling, whatever the other
+ * columns leave open; or undefined with its error added.
+ */
+function readColumnFill(
+  value: string,
+  figure: Figure,
+  box: readonly number[],
+  errors: SceneError[],
+): Goal | undefined {
+  const path = "/goal/fill";
+  const rule = columnPattern.test(value) ? figure.rules.find((r) => r.clue === value) : undefined;
+  const open = (rule?.terms ?? [])
+    .map((term) => term.at)
+    .filter((at) => toFill(figure.places[at] as Spot))
+    .sort((a, b) => a - b);
+  if (open.length === 0) {
+    errors.push({
+      path,
+      message: "a column by its part, column-1 the ones, with a cell or a carry to fill",
+    });
+    return undefined;
+  }
+  const made = figureProblem(figure);
+  const derived = derive(made.problem, constraintsLimit);
+  if ("undecided" in derived || derived.end === "contradiction") {
+    const outcome = "undecided" in derived ? "undecided" : "none";
+    errors.push({ path, message: valueFault(figure, outcome) });
+    return undefined;
+  }
+  const loose = open.filter((at) => derived.domains[made.places.indexOf(at)]?.length !== 1);
+  if (loose.length > 0) {
+    const ids = loose.map((at) => (figure.places[at] as Spot).id).join(", ");
+    errors.push({ path, message: `a column with one filling: two fillings differ at ${ids}` });
+    return undefined;
+  }
+  return fillingGoal(figure, made, derived, open, box, errors);
 }
 
 /** The digit a letter stands for, by the core's tell, or undefined with its error added. */
@@ -250,8 +291,8 @@ function readFillings(
 }
 
 /**
- * A column's goal, or undefined with its errors added: the figure's, value or fill, or one of the
- * column's own; only beside the row of options, the box of digits, as every figure's goal.
+ * A column's goal, or undefined with its errors added: the figure's, value or fill, one column's
+ * fill, or one of the column's own; only beside the row of options, the box of digits, as every figure's goal.
  */
 export function readColumnGoal(
   value: unknown,
@@ -273,6 +314,9 @@ export function readColumnGoal(
   if (box === null) {
     errors.push({ path, message: "a goal only beside the row of options, whose numbers meet it" });
     return undefined;
+  }
+  if (asks === "fill" && typeof members.fill === "string") {
+    return readColumnFill(members.fill, figure, box, errors);
   }
   if (asks === "value" || asks === "fill") return readGoal(value, figure, errors);
   switch (asks) {

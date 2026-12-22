@@ -6,8 +6,10 @@
 // box round each place to fill and none round a digit given —; then, past a hairline, the row of options, its
 // cards in cells, in balanced lines where one line cannot hold them: a card a lesson's step hides
 // leaves its cell empty, and the box hidden whole, or its lines hidden whole at the bottom, take no
-// room, as nothing lies under the box. Each line of a figure is a
-// part of its own, its outline the band along its circles. What a state lays — the numbers, the
+// room, as nothing lies under the box; beside a column on a phone, whose panel under a column of
+// three numbers would run past the sheet's fold, the digits stand at the column's right, two to a
+// line, past a hairline down the panel, and the column keeps its place whatever a step hides. Each
+// line of a figure is a part of its own, its outline the band along its circles. What a state lays — the numbers, the
 // "?", the card chosen, a spent card faded — is shown.ts's. A target of darts is laid by
 // targetLayout.ts, which the panel's layout holds. Nothing here names the DOM.
 
@@ -104,6 +106,12 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     },
   },
 };
+
+/**
+ * The box of digits beside a column on a phone: its cells two to a line and their cards, and the
+ * room either side of the hairline between the column and the box.
+ */
+export const BESIDE = { cell: { width: 42, height: 38 }, card: 30, perLine: 2, gap: 12 } as const;
 
 /** The least side of what a tap acts on. */
 export const TARGET = 24;
@@ -364,18 +372,52 @@ export function boxLayout(count: number, width: number, top: number, s: Sizes): 
   };
 }
 
+/**
+ * The box of digits of a count of cards at the right of a column, on a phone: its lines of two from
+ * the left, half way down the column where the column is the taller, a line's cells touching; and
+ * the hairline down the panel between the two, a pixel wide.
+ */
+export function besideLayout(count: number, figure: Box): { box: BoxLaid; hair: Box } {
+  const { cell, card, perLine, gap } = BESIDE;
+  const height = Math.ceil(count / perLine) * cell.height;
+  const x = figure.x + figure.width + 2 * gap;
+  const y = figure.y + Math.max(0, (figure.height - height) / 2);
+  const cells = Array.from(
+    { length: count },
+    (_, i): Box => ({
+      x: x + (i % perLine) * cell.width,
+      y: y + Math.floor(i / perLine) * cell.height,
+      ...cell,
+    }),
+  );
+  const hairX = figure.x + figure.width + gap;
+  const down = Math.max(figure.height, height);
+  return {
+    box: {
+      rule: { y: figure.y, from: hairX, to: hairX },
+      cells,
+      size: card,
+      lift: 0,
+      box: { x, y, width: perLine * cell.width, height },
+      bottom: y + height + BOX_BOTTOM,
+    },
+    hair: { x: hairX - 0.5, y: figure.y, width: 1, height: down },
+  };
+}
+
 /** What a figure lays, centred on the panel, before the row of options. */
 type FigureLaid = Pick<Layout, "form" | "figure" | "places" | "lines" | "tags"> & {
   readonly figures: Drawn[];
 };
 
 /**
- * A column centred on the panel, its top the device's room down: each place in its box, a given
- * digit with none, each column's band, the sign and the rule.
+ * A column centred on the panel, its top the device's room down, in the width left of the room its
+ * box takes beside it: each place in its box, a given digit with none, each column's band, the sign
+ * and the rule.
  */
-function columnFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
+function columnFigure(scene: Scene, width: number, s: Sizes, beside: number): FigureLaid {
   const round = columnLaid(scene, s.column, s.type).round;
-  const at = { x: (width - round.width) / 2 - round.x, y: s.top - round.y };
+  const at = { x: (width - beside - round.width) / 2 - round.x, y: s.top - round.y };
   const laid = columnLaid(scene, s.column, s.type, at);
   const figures: Drawn[] = [];
   const places = laid.places.map(({ index, box, type }): LaidPlace => {
@@ -418,8 +460,15 @@ function columnFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
 export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const s = SIZES[on];
-  const laid = scene.column === null ? figureLaid(scene, width, s) : columnFigure(scene, width, s);
-  return boxLaid(scene, width, hidden, s, on, laid);
+  if (scene.column === null) {
+    return boxLaid(scene, width, hidden, s, on, false, figureLaid(scene, width, s));
+  }
+  const room = 2 * BESIDE.gap + BESIDE.perLine * BESIDE.cell.width;
+  const round = columnLaid(scene, s.column, s.type).round;
+  // The digits stand beside a column on a phone whose panel holds the two side by side.
+  const beside = on === "phone" && scene.box !== null && round.width + room <= width - 2 * BOX_EDGE;
+  const laid = columnFigure(scene, width, s, beside ? room : 0);
+  return boxLaid(scene, width, hidden, s, on, beside, laid);
 }
 
 /** A wall or a magic figure centred on the panel, its top the device's room down. */
@@ -498,26 +547,37 @@ function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
   return { form, figure: moved(round, dx, dy), places, lines: laidLines, tags: laidTags, figures };
 }
 
-/** The panel with the row of options under its figure, the cards a lesson's step hides left out. */
+/** The panel with the row of options under its figure or beside it, the cards a lesson's step hides left out. */
 function boxLaid(
   scene: Scene,
   width: number,
   hidden: readonly string[],
   s: Sizes,
   on: Device,
+  beside: boolean,
   { form, figure, places, lines, tags, figures }: FigureLaid,
 ): Layout {
   const bottom = figure.y + figure.height;
-  const laid = scene.box === null ? null : boxLayout(scene.box.length, width, bottom, s);
+  const count = scene.box?.length ?? 0;
+  const aside = beside ? besideLayout(count, figure) : null;
+  const laid = scene.box === null ? null : (aside?.box ?? boxLayout(count, width, bottom, s));
   const cards = parts(scene).flatMap((p) => (p.of === "card" ? [p] : []));
   const veiled = boxHidden(scene, hidden);
   const shows = (i: number) => !veiled.whole && !veiled.members.has(cards[i]?.id ?? "");
   const box = laid === null ? null : shownBox(laid, shows);
-  if (box !== null) figures.push(...boxHairs(box, "rule", shows));
+  if (box !== null) {
+    const [across, ...between] = boxHairs(box, "rule", shows) as [Drawn, ...Drawn[]];
+    // Beside a column the hairline runs down the panel, in place of the one across it.
+    const hair = aside?.hair;
+    figures.push(
+      hair === undefined ? across : rect("rule", hair.x, hair.y, hair.width, hair.height),
+      ...between,
+    );
+  }
   return {
     device: on,
     width,
-    height: box === null ? bottom + s.top : box.bottom,
+    height: Math.max(box === null || beside ? bottom + s.top : 0, box?.bottom ?? 0),
     form,
     figure,
     places,

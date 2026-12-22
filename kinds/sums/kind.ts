@@ -13,6 +13,7 @@
 // board's score, the total the darts cannot make, or the board that scores the most or the fewest.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
+import { columnOf } from "./column.js";
 import { optionOf, playTarget, targetMoves, targetState } from "./darts.js";
 import { type Spot, toFill } from "./figure.js";
 import { readScene, type Scene } from "./scene.js";
@@ -201,6 +202,28 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
   return { ok: true, state: stateOf(scene, filled, m.choose) };
 }
 
+/**
+ * The one fill towards a row's number or a letter's digit, as a child writes them from the ones:
+ * the goal's cell nearest the ones that does not hold its digit, with the digit, but the "?", whose
+ * every fill the moves list; none for any other goal, or once every cell of it holds its own.
+ */
+function towards(scene: Scene, filled: ReadonlyMap<number, number>): readonly Move[] {
+  const goal = scene.goal;
+  if (goal?.asks !== "number" && goal?.asks !== "letter") return [];
+  const digits =
+    goal.asks === "number"
+      ? [...goal.digits]
+      : goal.cells.map((index) => [index, goal.answer] as const);
+  const next = digits
+    .filter(([index, digit]) => index !== scene.asked && filled.get(index) !== digit)
+    .sort(
+      ([a], [b]) => columnOf(scene.places[a] as Spot) - columnOf(scene.places[b] as Spot) || a - b,
+    )[0];
+  if (next === undefined) return [];
+  const [index, number] = next;
+  return [{ fill: { at: (scene.places[index] as Spot).id, number } }];
+}
+
 /** Whether a state meets the scene's goal; never for a scene with none. */
 function meets(scene: Scene, state: State): boolean {
   const goal = scene.goal;
@@ -264,7 +287,9 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
     // a fork's options: every fill of every place would make the box's numbers and one more to the
     // power of the places to fill, past the limits on a wall of three rows. A goal's key is read
     // off the scene by the core of constraints, so the graph serves a hint towards the "?" alone,
-    // and finds the learner's state after a fork's option. On a target, every throw and choice.
+    // and finds the learner's state after a fork's option. Where a column asks a row's number or a
+    // letter's digit, the next cell of the goal but the "?" with its digit, from the ones, so that
+    // the graph holds a state that meets it. On a target, every throw and choice.
     moves(scene: Scene, state: State): readonly Move[] {
       if (scene.targets !== null) return targetMoves(scene, state);
       const numbers = [...new Set(scene.box ?? [])];
@@ -274,7 +299,8 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
         .filter((number) => !spent(scene, filled, number))
         .map((number): Move => ({ choose: number }));
       const asked = scene.asked;
-      if (asked === null) return choices;
+      const steps = [...towards(scene, filled), ...choices];
+      if (asked === null) return steps;
       const at = (scene.places[asked] as Spot).id;
       const put = filled.get(asked);
       // A fork plays its options from the scene's start, so only there are they listed: from every
@@ -285,7 +311,7 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
       const supposing = fresh ? numbers.filter((n) => n !== other) : [];
       return [
         ...numbers.filter((n) => n !== put).map((number): Move => ({ fill: { at, number } })),
-        ...choices,
+        ...steps,
         ...supposing.map((number): Move => ({ suppose: { at, number } })),
       ];
     },

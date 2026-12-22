@@ -1,0 +1,111 @@
+{
+  "description": "The task of two empty boxes, 43 + 25, its goal the number of the answer, 68: each of its cells filled, the ones first. 86, the digits swapped, meets nothing, and neither does a digit chosen.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[4, 3], [2, 5]],
+      "result": [null, null]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "number": "result"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-2": 6,
+            "cell-3-1": 8
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-1": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-2": 8,
+            "cell-3-1": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "filled": {
+            "cell-3-2": 8,
+            "cell-3-1": 6
+          },
+          "chosen": 8
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 68,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-3-2", "cell-3-1"],
+      "fillings": 1
+    }
+  }
+}

@@ -389,6 +389,98 @@ describe("the column", () => {
     expect(errorsOf({ wall: [[5], [2, 3]], box: [5], goal: { fillings: true } })).toHaveLength(1);
   });
 
+  test("fills one column by its part: its cells, the carry over it and the one it sends on, whatever the others leave open", () => {
+    const goal = (scene: object, fill: unknown) => errorsOf({ ...scene, goal: { fill } });
+    const ones = read({ ...carry, goal: { fill: "column-1" } });
+    expect(ones.goal).toMatchObject({
+      asks: "fill",
+      filling: new Map([
+        [0, 1],
+        [6, 3],
+      ]),
+      witness: { places: ["carry-2", "cell-3-1"] },
+    });
+    expect(sums.asks?.(ones)).toMatchObject({ key: "values", values: [1, 3] });
+    const start = sums.start(ones);
+    expect(sums.meets(ones, play(ones, start, fill("cell-3-1", 3)))).toBe(false);
+    const done = play(ones, start, fill("cell-3-1", 3), fill("carry-2", 1));
+    expect(sums.meets(ones, done)).toBe(true);
+    // The tens take the carry the ones send them.
+    expect(sums.asks?.(read({ ...carry, goal: { fill: "column-2" } }))).toMatchObject({
+      values: [1, 7],
+    });
+    // The tens open to more than one filling leave the ones told: 47 + ?6 = ?3.
+    const open = {
+      column: {
+        sign: "+",
+        operands: [
+          [4, 7],
+          [null, 6],
+        ],
+        result: [null, null],
+      },
+      box: digits,
+    };
+    expect(sums.asks?.(read({ ...open, goal: { fill: "column-1" } }))).toMatchObject({
+      values: [1, 3],
+    });
+    expect(goal(open, "column-2")).toEqual([
+      {
+        path: "/goal/fill",
+        message: "a column with one filling: two fillings differ at cell-2-2, cell-3-2",
+      },
+    ]);
+    // A ten lent by the tens on a difference.
+    const less = {
+      column: {
+        sign: "-",
+        operands: [
+          [9, 1],
+          [5, 6],
+        ],
+        result: ["?", null],
+      },
+    };
+    expect(sums.asks?.(read({ ...less, box: digits, goal: { fill: "column-1" } }))).toMatchObject({
+      values: [1, 5],
+    });
+    const none = "a column by its part, column-1 the ones, with a cell or a carry to fill";
+    for (const part of ["column-3", "cell-3-1", "columns"]) {
+      expect(goal(carry, part), part).toEqual([{ path: "/goal/fill", message: none }]);
+    }
+    expect(goal(letters, "cell-2-1")).toEqual([{ path: "/goal/fill", message: none }]);
+    expect(goal({ ...carry, box: [1, 7] }, "column-1")).toEqual([
+      { path: "/box", message: "a box that holds each number of the filling: it lacks 3" },
+    ]);
+    const broken = { ...carry, column: { ...carry.column, result: [9, null] } };
+    expect(goal(broken, "column-1")).toEqual([
+      { path: "/goal/fill", message: "a column some digits fill" },
+    ]);
+    // 43 + 25 sends no ten: with its ones given there is nothing to write, on the ones or the whole.
+    const nothing = {
+      path: "/goal/fill",
+      message: "a column with a number to write, not carries of no ten alone",
+    };
+    const flat = (result: unknown[]) => ({
+      column: {
+        sign: "+",
+        operands: [
+          [4, 3],
+          [2, 5],
+        ],
+        result,
+      },
+      box: digits,
+    });
+    expect(goal(flat([null, 8]), "column-1")).toEqual([nothing]);
+    expect(goal(flat([6, 8]), true)).toEqual([nothing]);
+    expect(goal(flat([null, 8]), "column-2")).toEqual([]);
+    // A wall has no column.
+    expect(errorsOf({ wall: [[null], [2, 3]], box: [5], goal: { fill: "column-1" } })).toEqual([
+      expect.objectContaining({ path: "/goal/fill" }),
+    ]);
+  });
+
   test("meets each goal by the state, a carry of no ten left empty or 0", () => {
     const scene = read(carry);
     const start = sums.start(scene);
@@ -548,6 +640,25 @@ describe("the column", () => {
     expect(graph.ok && graph.graph.nodes.length).toBe(11 * 11 + 10);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 20);
     expect(11 * 11 + 10).toBeLessThan(limit);
+    // A row's number, or a letter with no choice of a card: the graph holds the way to the goal,
+    // its cells filled from the ones, beside each choice.
+    const number = stateGraph(sums, { ...carry, goal: { number: "result" } }, "0");
+    if (!number.ok) throw new Error("no graph");
+    expect(number.graph.nodes).toHaveLength(3 * 11);
+    const met = number.graph.nodes.filter((node) => node.goal);
+    expect(met.map((node) => node.state)).toContainEqual({
+      filled: { "cell-3-2": 7, "cell-3-1": 3 },
+      chosen: null,
+    });
+    expect(sums.moves(read({ ...carry, goal: { number: "result" } }), { filled: {} })[0]).toEqual(
+      fill("cell-3-1", 3),
+    );
+    const letter = stateGraph(sums, { ...letters, choose: false, goal: { letter: "A" } }, "0");
+    expect(letter.ok && letter.graph.nodes.map((node) => node.goal)).toEqual([false, false, true]);
+    // Beside a "?" in the row, every fill of the "?" and the way of the other cells.
+    const both = { ...carry, column: { ...carry.column, result: ["?", null] } };
+    const row = stateGraph(sums, { ...both, choose: false, goal: { number: "result" } }, "0");
+    expect(row.ok && row.graph.nodes.filter((node) => node.goal)).toHaveLength(1);
     // Six cells hidden under three operands, every filling listed, a small part of the core's limit.
     const widest = read({
       column: {
@@ -584,6 +695,8 @@ describe("the schema of a column", () => {
     ["a column alone", { column }, true, true],
     ["letters", { ...letters, goal: { letter: "B" } }, true, true],
     ["a row's number", { ...letters, goal: { number: "result" } }, true, true],
+    ["one column to fill", { ...carry, goal: { fill: "column-1" } }, true, true],
+    ["a column past the hundreds", { ...carry, goal: { fill: "column-4" } }, false, false],
     [
       "a star",
       {

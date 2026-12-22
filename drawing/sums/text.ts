@@ -48,6 +48,8 @@ const words = {
     } as Readonly<Record<string, string>>,
     sum: (n: number) => `sum ${n}`,
     card: (n: number) => `Card ${n}`,
+    digit: (n: number) => `Digit ${n}`,
+    digits: "The box of digits",
     empty: "empty",
     chosen: "chosen",
     spent: "used",
@@ -65,11 +67,15 @@ const words = {
       column: "A calculation in columns.",
       target: "Number targets.",
     } as Readonly<Record<string, string>>,
+    columnKeys:
+      "Arrows move among the places to fill and the digits; Enter or Space taps there, Escape lets a place go.",
     keys: "Arrows move among the places to fill and the cards; Enter or Space taps there, Escape lets a place go.",
     targetKeys: "Arrows move among the rings and the options; Enter or Space taps there.",
     picked: "tap a card among the options to put it there.",
+    pickedDigit: "tap a digit in the box to put it there.",
     used: "That card is in a place already: choose a place first to move it there.",
     placeFirst: "Tap a place first, then a card.",
+    placeFirstDigit: "Tap a place first, then a digit.",
     noDart: "Every dart is thrown: undo a throw to throw it again.",
     thrown: (left: number) =>
       left === 0
@@ -114,6 +120,8 @@ const words = {
     } as Readonly<Record<string, string>>,
     sum: (n: number) => `сумма ${n}`,
     card: (n: number) => `Карточка ${n}`,
+    digit: (n: number) => `Цифра ${n}`,
+    digits: "Ящик цифр",
     empty: "пусто",
     chosen: "выбрана",
     spent: "использована",
@@ -131,11 +139,15 @@ const words = {
       column: "Пример в столбик.",
       target: "Числовые мишени.",
     } as Readonly<Record<string, string>>,
+    columnKeys:
+      "Стрелки ведут по местам и цифрам; Enter или пробел касается там, Escape снимает выбор места.",
     keys: "Стрелки ведут по местам и карточкам; Enter или пробел касается там, Escape снимает выбор места.",
     targetKeys: "Стрелки ведут по кольцам и вариантам; Enter или пробел касается там.",
     picked: "коснитесь карточки среди вариантов, чтобы поставить её сюда.",
+    pickedDigit: "коснитесь цифры в ящике, чтобы поставить её сюда.",
     used: "Эта карточка уже стоит на месте: сначала выберите место, куда её переставить.",
     placeFirst: "Сначала коснитесь места, потом карточки.",
+    placeFirstDigit: "Сначала коснитесь места, потом цифры.",
     noDart: "Все дротики брошены: отмените бросок, чтобы бросить снова.",
     thrown: (left: number) =>
       left === 0 ? "дротик брошен, больше не осталось" : `дротик брошен, осталось ${left}`,
@@ -153,8 +165,9 @@ const words = {
 
 export const said = (lang: Language) => words[lang];
 
-/** The row of options, as line names it. */
-export const boxLabel = (lang: Language): string => text(lang).box;
+/** The row of options, as line names it, or the box of digits beside a column. */
+export const boxLabel = (lang: Language, digits = false): string =>
+  digits ? words[lang].digits : text(lang).box;
 
 /** What a place holds as the scene gives it: its number, the "?", empty, a star or a letter. */
 export function heldLabel(holds: Holds, lang: Language): string {

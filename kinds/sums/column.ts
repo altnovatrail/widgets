@@ -43,6 +43,9 @@ export const carryPart = (column: number): string => `carry-${column}`;
 /** A column's part, the band from its carry place to its result's cell, the ones 1. */
 export const columnPart = (column: number): string => `column-${column}`;
 
+/** The form of a column's part. */
+export const columnPattern = new RegExp(`^column-[1-${maxResultCells}]$`);
+
 /** A cell of a column: its part, its row from the top and its column from the right. */
 export interface Cell extends Spot {
   readonly row: number;

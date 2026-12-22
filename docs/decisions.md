@@ -5678,10 +5678,13 @@
 
 ## The column of `sums` and its numbers to 100
 
-**R249. A sum or a difference in columns is the fourth figure of `sums`, `{"column": {"sign", "operands", "result"}}`, schema 1.4: `+` with 2 or 3 operands or `-` with 2, each a row of 1 or 2 cells, the result of 1 to 3, the ones lined up on the right; a cell a digit, `null`, `"?"`, `"*"` or a capital letter, a row of two cells or more starting with no 0, at most six cells hidden and letters together. The column is a figure of places and rules, as a wall is: a carry place over each column but the ones, which the scene never gives; a rule `linear` for each column, with its carries by ±1 and ±10; a rule for each later cell of a letter, equal to its first, and a constraint `distinct` on the letters' first cells. Beside the figure's goals, `value` and `fill`, it asks `letter`, `number`, `hidden-sum` and `fillings`, each on the core of constraints and only beside a box of digits, which is no pool. Every number of `sums` lies from 0 to 100, a ring of a target 1 to 25.**
+**R249. A sum or a difference in columns is the fourth figure of `sums`, `{"column": {"sign", "operands", "result"}}`, schema 1.4: `+` with 2 or 3 operands or `-` with 2, each a row of 1 or 2 cells, the result of 1 to 3, the ones lined up on the right; a cell a digit, `null`, `"?"`, `"*"` or a capital letter, a row of two cells or more starting with no 0, at most six cells hidden and letters together. The column is a figure of places and rules, as a wall is: a carry place over each column but the ones, which the scene never gives; a rule `linear` for each column, with its carries by ±1 and ±10; a rule for each later cell of a letter, equal to its first, and a constraint `distinct` on the letters' first cells. Beside the figure's goals, `value` and `fill`, it asks one column filled, `{"fill": "column-1"}`, schema 1.6, `letter`, `number`, `hidden-sum` and `fillings`, each on the core of constraints and only beside a box of digits, which is no pool. Every number of `sums` lies from 0 to 100, a ring of a target 1 to 25.**
 
 - **The scene's shape.** A row is an array of cells, the digits, the "?", the star and the letters the cells themselves, so a part `cell-<row>-<column>` names each one and a tap fills it as it fills a brick.
 - **The carries.** A carry place is filled by the child and drawn small over its column; on a sum 0 to the operands less one, on a difference 0 or 1. A carry of 0 meets `fill` empty or filled 0, the showings leave it out, and the box need not hold 0 for it: a child writes no carry where none is.
+- **One column.** `fill` names a column by its part: its cells, the carry over it and the carry it sends, the same on every filling whatever the other columns leave open. A lesson has the ones and their carry written before the tens, a state that meets no goal of the whole figure.
+- **The way to a row.** The search lists the next cell of `number` or `letter` with its digit, from the ones, so a task's graph holds a state that meets the goal.
+- **The digits on a phone** stand beside the column, two to a line: under it they would pass the sheet's fold, and a child could not tap a digit with the column in sight.
 - **The goals.** `letter` by the core's `tell`, as `value`; `number`, a row's whole number, `hidden-sum`, what the empty cells and the stars add up to, and `fillings`, the count of fillings up to 100, read off the solutions the core's search lists, the same on every one or refused. `hidden-sum` and `fillings` are counts a child says: no state meets them. A key is a whole number up to 999, so a result of three cells is a key.
 - **The showings.** Where no rule gives a place, `show_steps` takes the one nearest the ones, so a column is filled from the right, as a child adds in columns; a wall keeps its order.
 - **The numbers to 100.** A brick, a circle, a card, a fill, a supposition, a choice, an option, a key of a figure and a magic sum lie from 0 to 100, the reach of grade 2; a ring of 25 keeps four darts within 100.
@@ -5691,6 +5694,9 @@
 — *Rejected:*
 - a row as text with a mask of hidden places, as picture-kit's scene has it — a cell would be no part, and a letter or a star no value of the schema;
 - a row as a number with a mask — a leading cell hidden and a letter could not be told apart;
+- a goal of its own for one column, `{"column": 1}` — it asks places filled, as `fill` does, with the same key and the same state;
+- the places of the step tried, `{"fill": {"cell-3-1": 3, "carry-2": 1}}` — a try fills the rest of the figure too, so the tens would be asked with the ones;
+- every fill of every cell of a row in the search — three cells beside ten digits and their choices pass the kind's limit of states;
 - a carry given by the scene — the map has a carry filled, never given;
 - a carry of 0 required in `fill` and in the box — a child writes no carry of 0, and a box would hold 0 for nothing;
 - a pool beside a column — a digit is used in many cells, so the box is the ten digits;
@@ -5699,7 +5705,7 @@
 - a magic sum to 300, three numbers of 100 — a sum past 100 is out of the reach of grade 2;
 - rings to 100 — four darts would score past 100, which no option and no key holds.
 
-— *Consequence:* `kinds/sums/column.ts`, `kinds/sums/columnGoals.ts`, `kinds/sums/figure.ts`, `kinds/sums/goals.ts`, `kinds/sums/scene.ts`, `kinds/sums/parts.ts`, `kinds/sums/kind.ts`, `kinds/sums/showings.ts`, `kinds/sums/targets.ts`, `kinds/sums/wall.ts`, `kinds/sums/schema.ts`, `kinds/sums/sums.schema.json`, `kinds/sums/sums.handles.json`, the vectors `sums-column-…`; `drawing/sums/columnLayout.ts`, `layout.ts`, `shown.ts`, `text.ts`, `sample.ts`, `style.css`; their tests; `scripts/graphs.ts`.
+— *Consequence:* `kinds/sums/column.ts`, `kinds/sums/columnGoals.ts`, `kinds/sums/figure.ts`, `kinds/sums/goals.ts`, `kinds/sums/scene.ts`, `kinds/sums/parts.ts`, `kinds/sums/kind.ts`, `kinds/sums/showings.ts`, `kinds/sums/targets.ts`, `kinds/sums/wall.ts`, `kinds/sums/schema.ts`, `kinds/sums/sums.schema.json`, `kinds/sums/sums.handles.json`, the vectors `sums-column-…` and `digits-…`; `drawing/sums/columnLayout.ts`, `layout.ts`, `marks.ts`, `gesture.ts`, `shown.ts`, `text.ts`, `sample.ts`, `style.css`; their tests; `template/sums-digits.engines.test.ts`; `scripts/graphs.ts`.
 
 ## Two circles of signs of `cards`
 
