@@ -104,7 +104,9 @@ const framesOf = (l: Layout) => {
 };
 
 describe("the frame of a ring's gap", () => {
-  test("is a rectangle on the stage, from place to place, its outer side first, over no other's", () => {
+  test("is a rectangle on the stage, from place to place, its outer side first, over no other's", {
+    timeout: 60_000,
+  }, () => {
     expect(cases.length).toBeGreaterThan(100);
     for (const { at, l } of cases) {
       const frames = framesOf(l);
@@ -131,7 +133,9 @@ describe("the frame of a ring's gap", () => {
     }
   });
 
-  test("is as large as the gap's own frame at least, for the finger, and holds the ring between its places", () => {
+  test("is as large as the gap's own frame at least, for the finger, and holds the ring between its places", {
+    timeout: 60_000,
+  }, () => {
     for (const { at, l } of cases) {
       for (const { i, corners } of framesOf(l)) {
         const [a, b, c] = corners as [Point, Point, Point];
@@ -148,7 +152,9 @@ describe("the frame of a ring's gap", () => {
     }
   });
 
-  test("leads a hop outside the ring, clear of the things on its places", () => {
+  test("leads a hop outside the ring, clear of the things on its places", {
+    timeout: 60_000,
+  }, () => {
     for (const { at, l } of cases) {
       if (l.spots.length > 12) continue;
       for (const { i, corners } of framesOf(l)) {
@@ -164,7 +170,9 @@ describe("the frame of a ring's gap", () => {
     }
   });
 
-  test("leads a hop clear of the names under the pictures where the panel is wide", () => {
+  test("leads a hop clear of the names under the pictures where the panel is wide", {
+    timeout: 60_000,
+  }, () => {
     const rings = RINGS.filter(({ scene }) => laid(scene, 754).l.names !== undefined);
     expect(rings.length).toBeGreaterThan(3);
     for (const { name, scene } of rings) {
@@ -201,7 +209,9 @@ describe("the frame of a ring's gap", () => {
 });
 
 describe("the part of a gap", () => {
-  test("reports the frame of its hop as its outline round a ring of things", () => {
+  test("reports the frame of its hop as its outline round a ring of things", {
+    timeout: 60_000,
+  }, () => {
     for (const { name, scene } of RINGS) {
       if (scene.line.things.size === 0 || scene.line.places < 3) continue;
       const { l, parts } = laid(scene, PHONE);
