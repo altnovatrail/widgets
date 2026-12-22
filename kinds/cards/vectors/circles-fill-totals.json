@@ -1,0 +1,186 @@
+{
+  "description": "Children with a cat and with a dog laid as things in two circles by their signs, one outside in the box: a tap fills each circle's total from the box, 4 and 5, which the cards tell; the middle, which holds its cards, is no slot; with no goal, only the pen judges.",
+  "scene": {
+    "signs": [
+      {
+        "id": "cat",
+        "label": "a cat",
+        "values": [
+          {
+            "id": "yes",
+            "label": "has a cat"
+          },
+          {
+            "id": "no",
+            "label": "no cat"
+          }
+        ]
+      },
+      {
+        "id": "dog",
+        "label": "a dog",
+        "values": [
+          {
+            "id": "yes",
+            "label": "has a dog"
+          },
+          {
+            "id": "no",
+            "label": "no dog"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "kids",
+        "cards": [
+          {
+            "id": "g1",
+            "picture": "girl",
+            "signs": {
+              "cat": "yes",
+              "dog": "no"
+            }
+          },
+          {
+            "id": "b1",
+            "picture": "boy",
+            "signs": {
+              "cat": "yes",
+              "dog": "no"
+            }
+          },
+          {
+            "id": "g2",
+            "picture": "girl",
+            "signs": {
+              "cat": "yes",
+              "dog": "yes"
+            }
+          },
+          {
+            "id": "b2",
+            "picture": "boy",
+            "signs": {
+              "cat": "yes",
+              "dog": "yes"
+            }
+          },
+          {
+            "id": "g3",
+            "picture": "girl",
+            "signs": {
+              "cat": "no",
+              "dog": "yes"
+            }
+          },
+          {
+            "id": "b3",
+            "picture": "boy",
+            "signs": {
+              "cat": "no",
+              "dog": "yes"
+            }
+          },
+          {
+            "id": "b4",
+            "picture": "boy",
+            "signs": {
+              "cat": "no",
+              "dog": "yes"
+            }
+          },
+          {
+            "id": "g4",
+            "picture": "girl",
+            "signs": {
+              "cat": "no",
+              "dog": "no"
+            }
+          }
+        ]
+      }
+    ],
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat",
+          "of": {
+            "sign": "cat",
+            "is": "yes"
+          }
+        },
+        {
+          "label": "a dog",
+          "of": {
+            "sign": "dog",
+            "is": "yes"
+          }
+        }
+      ],
+      "outside": {
+        "label": "8 children"
+      },
+      "cards": "kids",
+      "fill": {
+        "at": ["circle-2", "circle-1"],
+        "numbers": [2, 4, 5, 8]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "circle-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "circle-1": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "circle-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "circle-1": 4,
+            "circle-2": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2",
+            "number": 2
+          }
+        },
+        "refused": "not-fillable"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

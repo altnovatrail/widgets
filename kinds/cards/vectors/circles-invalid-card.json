@@ -1,0 +1,47 @@
+{
+  "description": "Number cards the reading refuses as their schema does: a number and a picture on one card, a number past 100.",
+  "scene": {
+    "groups": [
+      {
+        "id": "g",
+        "cards": [
+          {
+            "id": "x",
+            "number": 3,
+            "picture": "apple"
+          },
+          {
+            "id": "y",
+            "number": 101
+          }
+        ]
+      }
+    ],
+    "circles": {
+      "sets": [
+        {
+          "label": "a"
+        },
+        {
+          "label": "b"
+        }
+      ],
+      "cards": "g"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/groups/0/cards/0",
+        "message": "at most one of the members \"text\", \"picture\", \"tile\" and \"number\""
+      },
+      {
+        "path": "/groups/0/cards/1/number",
+        "message": "a whole number from 0 to 100"
+      }
+    ]
+  }
+}

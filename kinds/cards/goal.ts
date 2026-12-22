@@ -1,9 +1,11 @@
 // The solver of the kind cards: which cards of a scene meet its goal, read off the cards' signs
 // with no search, and the witness a hint and a walkthrough read — the rule the goal reads, a group's
 // shared values where it learns from a group, and for each card of the range how it fares by it;
-// a goal of counts is answered by counts.ts, a goal of tiles by tiles.ts.
+// a goal of counts is answered by counts.ts, a goal of tiles by tiles.ts, a goal of parts of two
+// circles by circles.ts.
 import type { Json } from "../../cores/kind.js";
-import { conditionJson, holds, tally } from "./counts.js";
+import { circlesAnswer } from "./circles.js";
+import { conditionJson, holds, numberOption, tally } from "./counts.js";
 import {
   type Card,
   type Condition,
@@ -47,6 +49,8 @@ export interface Answer {
   /** The option that names the answer, where one does. */
   readonly option: string | null;
   readonly witness: { readonly [member: string]: Json };
+  /** A goal of parts whose count the givens leave open: two ways count them apart. */
+  readonly untold?: true;
 }
 
 const byCodeUnits = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -64,6 +68,19 @@ export function answer(scene: Scene): Answer | { readonly refused: string } | nu
   if (goal === null) return null;
   if ("counts" in goal) return tally(scene, goal.counts, goal.among);
   if ("domino" in goal) return dominoes(scene, goal.domino, goal.among);
+  if ("regions" in goal) {
+    const found = circlesAnswer(scene, goal);
+    if ("refused" in found) return found;
+    if ("untold" in found) return { parts: [], value: null, option: null, ...found };
+    const named = numberOption(scene, found.value);
+    if ("refused" in named) return named;
+    return {
+      parts: [],
+      value: found.value,
+      option: named.option,
+      witness: named.option === null ? found.witness : { ...found.witness, option: named.option },
+    };
+  }
   const cards = range(scene, goal.among);
   if ("differs" in goal) {
     const rows = cards.map((card): Json => {

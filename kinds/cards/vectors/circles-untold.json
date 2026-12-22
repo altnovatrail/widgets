@@ -1,0 +1,37 @@
+{
+  "description": "Totals 9 and 7 with no box and nothing in the parts: the middle may hold any count from 0 to 7, so it cannot be told.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "can swim",
+          "total": 9
+        },
+        {
+          "label": "can skate",
+          "total": 7
+        }
+      ],
+      "regions": {
+        "in-1-2": "?"
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "counts": [7, 6]
+    }
+  }
+}

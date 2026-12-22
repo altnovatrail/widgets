@@ -2,24 +2,41 @@
 // same card or option a tap acts on is the move that chooses it, or lets it go, or, on an option
 // that names a count, lays the count or takes it back, or, on one that names a tile, tries it in
 // the gap. Where a tap lays tiles, a tap on a gap chooses it, a tile of the box tapped then lies in
-// it, and the gap chosen tapped again turns the tile in it, or, empty, is let go. The arrows move a
+// it, and the gap chosen tapped again turns the tile in it, or, empty, is let go. Where a tap fills
+// two circles, a part or a circle's total is chosen alike, and a number of the box tapped then is
+// written there, or taken back where it is written there already. The arrows move a
 // cursor along what a tap acts on, in the scene's order, and Enter or Space taps there. Nothing
 // here names the DOM.
+
+import { partsOf } from "../../kinds/cards/circles.js";
 import { lying, type Move, type Scene, type State } from "../../kinds/cards/kind.js";
 import { laidOptions } from "../../kinds/cards/parts.js";
+import { circleIds, numberId } from "../../kinds/cards/scene.js";
 import type { Point } from "../frame.js";
 import { type Aimed, tapIn } from "../panel.js";
 import { acted, type Layout, partBoxes } from "./layout.js";
 
+/** Whether a tap fills two circles with numbers of their box. */
+export const fills = (scene: Scene): boolean => (scene.circles?.fill ?? null) !== null;
+
+/** The slots a tap fills and the parts it chooses of two circles, then their box's numbers. */
+function circleTargets(scene: Scene): readonly string[] {
+  const circles = scene.circles;
+  if (circles === null) return [];
+  return [...circleIds, ...partsOf(circles), ...(circles.fill?.numbers ?? []).map(numberId)];
+}
+
 /**
  * What a tap acts on, in the scene's order: the cards a tap chooses, the gaps and the tiles of the
- * box where a tap lays tiles, then each option a tap chooses, counts by or tries a tile by, in the
- * order the panel lays them.
+ * box where a tap lays tiles, the parts of two circles a tap chooses or fills and the circles'
+ * totals it fills, and the numbers of their box, then each option a tap chooses, counts by or
+ * tries a tile by, in the order the panel lays them.
  */
 export function targets(scene: Scene): readonly string[] {
   const on = acted(scene);
   return [
     ...scene.groups.flatMap((g) => g.cards.map((c) => c.id)).filter((id) => on.has(id)),
+    ...circleTargets(scene).filter((id) => on.has(id)),
     ...laidOptions(scene)
       .filter((o) => on.has(o.id))
       .map((o) => o.id),
@@ -28,12 +45,18 @@ export function targets(scene: Scene): readonly string[] {
 
 /**
  * What a tap acts on with its box on the stage, in the scene's order: none on a heading, a hairline
- * or the table, nor on a card or an option a tap does not act on.
+ * or the table, nor on a card or an option a tap does not act on. A circle's total is aimed at by
+ * its box over the circle, not by the circle, whose room its parts share.
  */
 export function aimed(scene: Scene, l: Layout): readonly Aimed[] {
   const boxes = partBoxes(l);
+  const totals = new Map(
+    (l.circles?.circles ?? []).flatMap((c) =>
+      c.total === null ? [] : [[c.id, c.total.box] as const],
+    ),
+  );
   return targets(scene).flatMap((id) => {
-    const box = boxes.get(id);
+    const box = totals.get(id) ?? boxes.get(id);
     return box === undefined ? [] : [{ id, box }];
   });
 }
@@ -54,7 +77,10 @@ export interface Acted {
   readonly move?: Move;
   /** The gap chosen after it, by its ID, or null where none is; left out where it is let go. */
   readonly gap?: string | null;
-  /** Whether the panel is to say to tap the gap first: a tile of the box tapped with none chosen. */
+  /**
+   * Whether the panel is to say to tap the gap first: a tile of the box tapped with none chosen,
+   * or a number of the box of two circles with no part chosen.
+   */
   readonly gapFirst?: true;
 }
 
@@ -63,9 +89,17 @@ export interface Acted {
  * chosen turns the tile laid in it and stays chosen, or, empty, is let go; a tile of the box lies in
  * the gap chosen, which stays chosen so that another tile takes its place — the tile lying there
  * already makes no move —, or with none chosen is
- * the choice of it where a tap chooses it; anything else makes its move, and lets the gap go.
+ * the choice of it where a tap chooses it; anything else makes its move, and lets the gap go. A
+ * slot of two circles is chosen, or, chosen, let go; a number of their box is written in the slot
+ * chosen, which stays chosen, the rules taking it back where it is written there already.
  */
 export function act(scene: Scene, state: State, gap: string | undefined, id: string): Acted {
+  const fill = scene.circles?.fill ?? null;
+  if (fill?.at.includes(id)) return { gap: gap === id ? null : id };
+  const number = fill?.numbers.find((n) => numberId(n) === id);
+  if (number !== undefined) {
+    return gap === undefined ? { gapFirst: true } : { move: { fill: { at: gap, number } }, gap };
+  }
   const lays = scene.box.length > 0;
   if (lays && scene.gaps.includes(id)) {
     if (gap !== id) return { gap: id };

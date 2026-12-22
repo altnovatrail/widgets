@@ -1,10 +1,12 @@
 // The handles of cards beside the shell's, all of the class solve: a tap that chooses a card or an
 // option, as the learner makes it; a tap on an option that lays the count it names; a tile laid in
-// a gap, turned there or tried, as the learner's taps make them; and the answer the solver reads
+// a gap, turned there or tried, a number of the box of two circles written in a part, as the
+// learner's taps make them; and the answer the solver reads
 // off the scene, shown on the panel. The kind has no handle of the class show of
 // its own: the shell's highlight shows a part.
 import file from "../../kinds/cards/cards.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
+import { numberId } from "../../kinds/cards/scene.js";
 import type { Handle } from "../../shell/widget.js";
 import { moveHandle, specIn } from "../handles.js";
 import { answerShown, type Showings } from "./showing.js";
@@ -125,6 +127,26 @@ const place: CardsHandle = {
   },
 };
 
+/**
+ * Writes a number of the box of two circles in a part or a circle's total, as the learner's taps
+ * do; refused as `bad-arguments` on a number the step hides, the box whole or the number alone.
+ * The rules refuse a part or a number amiss.
+ */
+const fill: CardsHandle = {
+  ...spec("fill"),
+  run(args, hand) {
+    // Its schema holds the arguments to a string and an integer.
+    const [at, number] = [args.at as string, args.number as number];
+    const id = numberId(number);
+    const boxed = hand.scene.circles?.fill?.numbers.includes(number) === true;
+    if (boxed && hand.parts.length > 0 && !hand.parts.includes(id)) {
+      return { ok: false, reason: "bad-arguments" };
+    }
+    const taken = hand.play({ fill: { at, number } });
+    return taken.ok ? { ok: true } : taken;
+  },
+};
+
 /** The handles of cards beside the shell's, in the order of their file. */
 export const cardsHandles: readonly CardsHandle[] = [
   choose,
@@ -133,5 +155,6 @@ export const cardsHandles: readonly CardsHandle[] = [
   // Its schema holds the argument to a string; the rules refuse a gap amiss.
   moveHandle(spec("turn"), (args) => ({ turn: { at: args.at as string } })),
   tryTile,
+  fill,
   showAnswer,
 ];

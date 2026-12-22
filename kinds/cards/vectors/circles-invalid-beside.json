@@ -1,0 +1,41 @@
+{
+  "description": "What stands only beside two circles, on a scene with none: a number card, a tap that chooses a part, a goal of parts.",
+  "scene": {
+    "groups": [
+      {
+        "id": "g",
+        "cards": [
+          {
+            "id": "a",
+            "number": 4
+          }
+        ]
+      }
+    ],
+    "choose": {
+      "regions": true
+    },
+    "goal": {
+      "regions": ["in-1"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/groups/0/cards/0/number",
+        "message": "a number card only in the group the circles lay"
+      },
+      {
+        "path": "/choose/regions",
+        "message": "parts to choose only on two circles"
+      },
+      {
+        "path": "/goal/regions",
+        "message": "a goal of parts only on two circles"
+      }
+    ]
+  }
+}

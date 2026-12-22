@@ -1,14 +1,16 @@
 // The panel of cards as SVG in the widget's document: the groups and their cards, each creature
 // drawn from its picture, each thing by the line's picture on its holder's backdrop with the number
 // a state writes on it or faded, each domino tile with its dots, a gap with the tile laid or tried
-// in it and the joints a tried tile breaks, the options as pills, the table of signs and the
-// hairlines between the sections; the card chosen ringed in blue with its tag; the gap chosen for a
-// tile; the learner's taps and keys as moves; and
+// in it and the joints a tried tile breaks, two circles with their parts, labels, totals and slots
+// and the box of numbers to fill them with, the options as pills, the table of signs and the
+// hairlines between the sections; the card chosen ringed in blue with its tag; the gap or the slot
+// chosen; the learner's taps and keys as moves; and
 // the marks of a lesson's step, the tutor's highlights with the tag «Hint» on a card, the
 // answer the tutor shows with the table's ticks and crosses, and the keys' cursor. What lies where
 // and what a touch means is worked out in layout.ts, picture.ts, gesture.ts and showing.ts; the
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
 // module lays what is the kind's own.
+import { filledOf } from "../../kinds/cards/circles.js";
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
 import { type Card, type Half, isGap } from "../../kinds/cards/scene.js";
 import { halfId } from "../../kinds/cards/tiles.js";
@@ -19,7 +21,8 @@ import { placed } from "../line/thing.js";
 import type { Aimed, StagePart } from "../panel.js";
 import { type Laid, PanelDrawing } from "../panelDrawing.js";
 import { layerKeeper, type Mark } from "../solver.js";
-import { type Acted, act, aimed } from "./gesture.js";
+import type { CirclesLaid, TotalLaid } from "./circles.js";
+import { type Acted, act, aimed, fills } from "./gesture.js";
 import { type LaidCard, type Layout, layout, partBoxes, type Text } from "./layout.js";
 import { creature, type Shape } from "./picture.js";
 import {
@@ -48,7 +51,7 @@ import { halfFigures, split, type TileLaid, tileCorner } from "./tiles.js";
 
 type Seen = View<Scene, State, Move>;
 
-/** The gap chosen for a tile of the box, by its ID. */
+/** The gap chosen for a tile of the box, or the slot of two circles for a number, by its ID. */
 type Chosen = string;
 
 export class CardsDrawing
@@ -110,9 +113,10 @@ export class CardsDrawing
     if (scene) this.#answer = undefined;
   }
 
-  // A child who taps a tile of the box before the gap, or one the rules refuse, sees why.
+  // A child who taps a tile of the box before the gap, a number before the part, or one the rules
+  // refuse, sees why.
   protected override refuses(scene: Scene): boolean {
-    return scene.box.length > 0;
+    return scene.box.length > 0 || fills(scene);
   }
 
   // The words under the panel were said in the language before.
@@ -126,7 +130,7 @@ export class CardsDrawing
   }
 
   protected entered(view: Seen, _l: Layout, target: Aimed): void {
-    this.#act(act(view.scene, view.state, this.chosen, target.id));
+    this.#act(act(view.scene, view.state, this.chosen, target.id), fills(view.scene));
   }
 
   #play(move: Move): void {
@@ -137,16 +141,16 @@ export class CardsDrawing
 
   // Does what a tap or Enter meant: plays its move, keeping the gap chosen where it says so, or
   // chooses the gap or lets it go, or says to tap the gap first, on the line under the panel too.
-  #act(acted: Acted): void {
+  #act(acted: Acted, circles: boolean): void {
     const said = text(this.lang);
     if (acted.gapFirst === true) {
-      this.tell(said.gapFirst, true);
+      this.tell(circles ? said.partFirst : said.gapFirst, true);
       this.lay();
       return;
     }
     if (acted.move === undefined) {
       this.chosen = acted.gap ?? undefined;
-      this.tell(this.chosen === undefined ? "" : said.gapChosen, false);
+      this.tell(this.chosen === undefined ? "" : circles ? said.partChosen : said.gapChosen, false);
       this.owed = true;
       this.lay();
       return;
@@ -178,7 +182,12 @@ export class CardsDrawing
     const shown = new Set(hintTagged(scene, l, this.highlights, chosen));
     return {
       label: said.panel,
-      keys: scene.box.length > 0 ? `${said.keys} ${said.keysTiles}` : said.keys,
+      keys:
+        scene.box.length > 0
+          ? `${said.keys} ${said.keysTiles}`
+          : fills(scene)
+            ? `${said.keys} ${said.keysFill}`
+            : said.keys,
       figures: this.#panel(scene, view.state, chosen, shown, l, marks),
     };
   }
@@ -207,6 +216,7 @@ export class CardsDrawing
         }),
       );
     }
+    if (l.circles !== null) out.push(this.#circles(scene, state, chosen, l.circles));
     for (const group of l.groups) {
       if (group.backdrop !== null && group.holder !== null) {
         const back = this.el("g", `holder ${group.holder}`, {});
@@ -251,6 +261,7 @@ export class CardsDrawing
         // tag, which would cover its neighbours.
         g.append(this.rect("face", laid.box, corner));
         if (laid.picture !== null) g.append(this.#thing(card, laid.picture));
+        g.append(...laid.lines.map((t) => this.#text(t)));
         if (on) {
           const ring = markBox(laid.box, "ring", corner);
           g.append(this.rect("ring", ring, ring.r));
@@ -302,6 +313,24 @@ export class CardsDrawing
       );
       out.push(g);
     }
+    if (l.numbers !== null) {
+      for (const pill of l.numbers.pills) {
+        const g = this.el("g", "option choosable", { "data-part": pill.id });
+        g.append(
+          this.rect("pill", pill.box, 14),
+          this.#text({
+            look: "option",
+            text: String(pill.n),
+            x: pill.box.x + pill.box.width / 2,
+            y: pill.box.y + pill.box.height / 2,
+            size: l.circles?.size.count ?? 18,
+            anchor: "middle",
+          }),
+        );
+        out.push(g);
+      }
+    }
+    if (l.circles !== null) out.push(...this.#regionsAnswer(l.circles));
     const answered = tilesAnswerLaid(scene, l, this.#answer);
     out.push(...this.#tilesAnswer(answered, l));
     for (const option of l.options) {
@@ -393,6 +422,113 @@ export class CardsDrawing
     }
     out.push(...tags);
     return out;
+  }
+
+  // Two circles, back to front: the box round them and its label, each part a tap chooses shaded
+  // where chosen, the two rings, their labels, and each total, count, "?" and slot with the number
+  // filled in it, the slot chosen on the marks' violet.
+  #circles(scene: Scene, state: State, chosen: ReadonlySet<string>, c: CirclesLaid): SVGElement {
+    const g = this.el("g", "circles", {});
+    const filled = filledOf(scene.circles, state.filled);
+    if (c.outside !== null) {
+      g.append(
+        this.rect("outside", c.outside.box, 14),
+        ...c.outside.label.map((t) => this.#text(t)),
+      );
+    }
+    for (const region of c.regions) {
+      if (!scene.choosable.includes(region.id)) continue;
+      const on = chosen.has(region.id);
+      g.append(
+        this.el("path", `region choosable${on ? " chosen" : ""}`, {
+          d: region.path,
+          "fill-rule": "evenodd",
+          "data-part": region.id,
+        }),
+      );
+    }
+    for (const circle of c.circles) {
+      g.append(
+        this.el("circle", `ring-${circle.id}`, {
+          cx: String(circle.centre.x),
+          cy: String(circle.centre.y),
+          r: String(circle.radius),
+        }),
+        ...circle.label.map((t) => this.#text(t)),
+      );
+    }
+    // The box's total, never a slot, is no part of its own: it has no ID.
+    const slot = (id: string | null, total: TotalLaid) => {
+      const n = id === null ? undefined : filled.get(id);
+      const fillable = total.slot;
+      const picked = this.chosen === id;
+      const s = this.el(
+        "g",
+        ["slot", fillable ? "fill" : "", picked ? "picked" : ""].filter((x) => x !== "").join(" "),
+        id === null ? {} : { "data-part": id },
+      );
+      if (fillable) s.append(this.rect("slot-face", total.box, 8));
+      if (picked) s.append(this.rect("pick", total.box, 8));
+      const shows = n ?? total.shows;
+      if (shows !== null) {
+        s.append(
+          this.#text({
+            look: n === undefined ? "count" : "count filled",
+            text: String(shows),
+            x: total.box.x + total.box.width / 2,
+            y: total.box.y + total.box.height / 2,
+            size: c.size.count,
+            anchor: "middle",
+          }),
+        );
+      }
+      if (picked) {
+        const ring = markBox(total.box, "ring", 8);
+        s.append(this.rect("pick-ring", ring, ring.r));
+      }
+      return s;
+    };
+    if (c.outside?.total != null) g.append(slot(null, c.outside.total));
+    for (const circle of c.circles)
+      if (circle.total !== null) g.append(slot(circle.id, circle.total));
+    for (const region of c.regions)
+      if (region.written !== null) g.append(slot(region.id, region.written));
+    return g;
+  }
+
+  // The counts the tutor's answer finds in the parts of two circles and their totals, in the
+  // solver's green over the slot or the "?" there, until the next reply.
+  #regionsAnswer(c: CirclesLaid): SVGElement[] {
+    const boxes = new Map<string, Box>([
+      ...(c.outside?.total == null ? [] : [["outside", c.outside.total.box] as const]),
+      ...c.circles.flatMap((circle) =>
+        circle.total === null ? [] : [[circle.id, circle.total.box] as const],
+      ),
+      ...c.regions.map((region) => [region.id, region.written?.box ?? region.box] as const),
+    ]);
+    return (this.#answer?.regions ?? []).flatMap(({ id, n }) => {
+      const box = boxes.get(id);
+      if (box === undefined) return [];
+      const g = this.el("g", "answer-number", {});
+      const pill = {
+        x: box.x + box.width / 2 - Math.max(box.width, 24) / 2,
+        y: box.y + box.height / 2 - 14,
+        width: Math.max(box.width, 24),
+        height: 28,
+      };
+      g.append(
+        this.rect("answer-pill", pill, 14),
+        this.#text({
+          look: "answer-digits",
+          text: String(n),
+          x: pill.x + pill.width / 2,
+          y: pill.y + pill.height / 2,
+          size: c.size.count,
+          anchor: "middle",
+        }),
+      );
+      return [g];
+    });
   }
 
   // A domino tile where it lies: its face, the hairline across it between its halves and each

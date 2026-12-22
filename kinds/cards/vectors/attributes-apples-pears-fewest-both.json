@@ -1,0 +1,48 @@
+{
+  "description": "attributes-apples-pears-fewest-both: 24 children, 15 like apples and 14 pears, a ? in the middle; the fewest who like both, the ways from 5 to 14: 5.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "like apples",
+          "total": 15
+        },
+        {
+          "label": "like pears",
+          "total": 14
+        }
+      ],
+      "outside": {
+        "total": 24
+      },
+      "regions": {
+        "in-1-2": "?"
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2"],
+      "bound": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 10,
+        "in-1-2": 5,
+        "in-2": 9,
+        "out": 0
+      },
+      "bound": "least"
+    }
+  }
+}

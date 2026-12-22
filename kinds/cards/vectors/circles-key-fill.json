@@ -1,0 +1,194 @@
+{
+  "description": "The key of two circles, a sample of the lesson on signs: 20 children, 11 a cat, 8 a dog, 6 neither; a tap fills the three parts inside the circles from the box 3, 5, 6 and 14. The middle filled with 5 meets the goal; the others filled, 6 and 3, every part is written; 5 again takes it back. A circle's total written, a number the box lacks, a part no circle has and a choice are refused. Three slots of five ways each take 125 states.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat",
+          "total": 11
+        },
+        {
+          "label": "a dog",
+          "total": 8
+        }
+      ],
+      "outside": {
+        "label": "20 children",
+        "total": 20
+      },
+      "regions": {
+        "in-1-2": "?",
+        "out": 6
+      },
+      "fill": {
+        "at": ["in-1", "in-1-2", "in-2"],
+        "numbers": [3, 5, 6, 14]
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1-2": 5
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 6
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 6,
+            "in-1-2": 5
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 6,
+            "in-1-2": 5,
+            "in-2": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 14
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 14,
+            "in-1-2": 5,
+            "in-2": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 14,
+            "in-2": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2",
+            "number": 14
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 14,
+            "in-1-2": 14,
+            "in-2": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "circle-1",
+            "number": 6
+          }
+        },
+        "refused": "not-fillable"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 9
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "middle",
+            "number": 5
+          }
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "in-1-2"
+        },
+        "refused": "not-choosable"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 6,
+        "in-1-2": 5,
+        "in-2": 3,
+        "out": 6
+      }
+    }
+  }
+}

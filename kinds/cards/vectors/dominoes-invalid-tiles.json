@@ -136,7 +136,7 @@
       },
       {
         "path": "/groups/1/cards/0",
-        "message": "at most one of the members \"text\", \"picture\" and \"tile\""
+        "message": "at most one of the members \"text\", \"picture\", \"tile\" and \"number\""
       },
       {
         "path": "/groups/2/cards",

@@ -1,6 +1,7 @@
 // The panel's words in the text language: the tags of the card chosen and of a card the
 // tutor shows, what a thing's number and a faded thing say, the dots of a tile and its halves, a
-// joint, a gap chosen, a tile tried and a joint it breaks, the parts' labels for a screen reader
+// joint, a gap chosen, a tile tried and a joint it breaks, the parts of two circles, a slot chosen
+// for a number and the number filled in it, the parts' labels for a screen reader
 // and the log of calls, what the panel says to a screen reader of the card the keys reach and of a
 // tap the rules refused, and what it says of the solver where a lesson's step asks. A language it
 // lacks falls back to English.
@@ -20,7 +21,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-countable": "That is no count to lay here.",
     "not-placeable": "No tile is laid here.",
     "not-a-gap": "That is no gap.",
-    "not-in-box": "That tile is not one to lay.",
+    "not-in-box": "That is not in the box.",
+    "not-fillable": "No number is written here.",
     "not-laid": "No tile lies there to turn.",
     "not-triable": "That tile is not one to try.",
   },
@@ -30,7 +32,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-countable": "Такого счёта здесь нет.",
     "not-placeable": "Здесь плитки не кладут.",
     "not-a-gap": "Это не пропуск.",
-    "not-in-box": "Эту плитку не кладут.",
+    "not-in-box": "Этого нет в ящике.",
+    "not-fillable": "Здесь число не пишут.",
     "not-laid": "Там нет плитки, чтобы повернуть.",
     "not-triable": "Эту плитку не пробуют.",
   },
@@ -79,6 +82,19 @@ interface Phrases {
   readonly joint: string;
   /** A half's dots in words, 1 to 6 of them. */
   readonly dots: (n: number) => string;
+  /** What the keys and taps do besides, where a tap fills two circles. */
+  readonly keysFill: string;
+  /** A part or a circle's total chosen to fill, and a number tapped with none chosen. */
+  readonly partChosen: string;
+  readonly partFirst: string;
+  /** A part of two circles by the circles' labels: inside the first alone, both, the second alone, neither. */
+  readonly region: (at: "in-1" | "in-1-2" | "in-2" | "out", a: string, b: string) => string;
+  /** The box of numbers to fill with, and a number filled in a part or a circle's total. */
+  readonly numbers: string;
+  readonly filled: string;
+  /** A count asked, "?", and a slot not filled yet. */
+  readonly asked: string;
+  readonly empty: string;
 }
 
 function wordsOf(said: Phrases) {
@@ -99,6 +115,15 @@ function wordsOf(said: Phrases) {
     tile: (name: string, halves: readonly [Half, Half]) =>
       `${name}: ${halves.map(half).join(", ")}`,
     joint: (a: string, b: string) => `${said.joint} ${a}, ${b}`,
+    /** What a part or a total shows: its count, "?" asked, a slot empty, or the number filled. */
+    shows: (n: number | "?" | null, filled: number | undefined) =>
+      filled !== undefined
+        ? `${said.filled} ${filled}`
+        : n === "?"
+          ? said.asked
+          : n === null
+            ? said.empty
+            : String(n),
   };
 }
 
@@ -131,6 +156,22 @@ const words = {
     cloud: "cloud",
     joint: "joint",
     dots: (n) => (n === 1 ? "1 dot" : `${n} dots`),
+    keysFill:
+      "A tap on a part or a circle's total chooses it, then a number of the box is written there, the same number again takes it back; Escape lets the part go.",
+    partChosen: "The part is chosen: tap a number to write it there.",
+    partFirst: "Tap a part first.",
+    region: (at, a, b) =>
+      at === "in-1"
+        ? `${a}, not ${b}`
+        : at === "in-2"
+          ? `${b}, not ${a}`
+          : at === "in-1-2"
+            ? `both ${a} and ${b}`
+            : `neither ${a} nor ${b}`,
+    numbers: "Numbers",
+    filled: "written",
+    asked: "asked",
+    empty: "empty",
   }),
   ru: wordsOf({
     chosenTag: "мой выбор",
@@ -160,6 +201,22 @@ const words = {
     cloud: "облако",
     joint: "стык",
     dots: (n) => `${n} ${n === 1 ? "точка" : n < 5 ? "точки" : "точек"}`,
+    keysFill:
+      "Касание части или итога круга выбирает их, затем число из ящика пишется туда, то же число ещё раз убирает его; Escape снимает выбор части.",
+    partChosen: "Часть выбрана: коснись числа, чтобы написать его там.",
+    partFirst: "Сначала коснись части.",
+    region: (at, a, b) =>
+      at === "in-1"
+        ? `${a}, но не ${b}`
+        : at === "in-2"
+          ? `${b}, но не ${a}`
+          : at === "in-1-2"
+            ? `и ${a}, и ${b}`
+            : `ни ${a}, ни ${b}`,
+    numbers: "Числа",
+    filled: "написано",
+    asked: "спрошено",
+    empty: "пусто",
   }),
 };
 

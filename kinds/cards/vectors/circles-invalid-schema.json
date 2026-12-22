@@ -1,0 +1,102 @@
+{
+  "description": "Two circles the reading refuses as their schema does: a label too long, a total of 101, a circle with no condition where the circles lay cards, a part no circle has, a fill of no slot and of a number twice, a goal of parts beside groups it ranges over; and a creature in the circles, which the schema cannot say.",
+  "scene": {
+    "signs": [
+      {
+        "id": "hat",
+        "label": "hat",
+        "values": [
+          {
+            "id": "yes",
+            "label": "a hat"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "cards": [
+          {
+            "id": "x",
+            "signs": {
+              "hat": "yes"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "o",
+        "label": "o"
+      }
+    ],
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat that is very very fluffy and old",
+          "total": 101
+        },
+        {
+          "label": "a dog",
+          "of": {
+            "sign": "hat",
+            "is": "yes"
+          }
+        }
+      ],
+      "cards": "g",
+      "regions": {
+        "middle": 3
+      },
+      "fill": {
+        "at": ["box"],
+        "numbers": [3, 3]
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2"],
+      "among": ["g"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/among",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/groups/0/cards/0/id",
+        "message": "a thing or a number card in the circles"
+      },
+      {
+        "path": "/circles/sets/0/label",
+        "message": "a text of 1 to 32 characters"
+      },
+      {
+        "path": "/circles/sets/0/total",
+        "message": "a whole number from 0 to 100"
+      },
+      {
+        "path": "/circles/sets/0",
+        "message": "the member \"of\" is missing"
+      },
+      {
+        "path": "/circles/regions/middle",
+        "message": "a part of the circles"
+      },
+      {
+        "path": "/circles/fill/at/0",
+        "message": "a part of the circles or a circle"
+      },
+      {
+        "path": "/circles/fill/numbers/1",
+        "message": "this number is given twice"
+      }
+    ]
+  }
+}

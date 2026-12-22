@@ -1,16 +1,33 @@
 // The kind cards: a scene of cards in groups, options and a table of signs, a tap that chooses a
 // card or an option, lays the count an option names, lays a tile of the box in a gap and turns it,
-// or tries the tile an option names; a state of what is chosen, counted, laid and tried; and a goal
-// whose answer is the cards that meet it, a count of them or what the tiles' dots tell, read off
-// the scene by the solver with no search. Its state graph is what a learner's taps can reach,
+// or tries the tile an option names, chooses a part of two circles or fills a part or a circle's
+// total with a number of the box; a state of what is chosen, counted, laid, tried and filled; and a
+// goal whose answer is the cards that meet it, a count of them, what the tiles' dots tell, read off
+// the scene by the solver with no search, or the count in parts of two circles, which the core of
+// constraints tells from the totals. Its state graph is what a learner's taps can reach,
 // which the search core still lays and holds within the kind's limits, so that a lesson's
 // walkthrough leads to the answer by taps.
 import { isObject } from "../../cores/json.js";
 import { canonicalKey } from "../../cores/key.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
+import {
+  circlesErrors,
+  filledAnswer,
+  filledOf,
+  fillsGoal,
+  isRegionsGoal,
+  partsOf,
+} from "./circles.js";
 import { countJson, type Laid, lay } from "./counts.js";
 import { type Answer, answer } from "./goal.js";
-import { type Card, type Count, type Scene as Given, gapsOf, readScene } from "./scene.js";
+import {
+  type Card,
+  type Count,
+  circleIds,
+  type Scene as Given,
+  gapsOf,
+  readScene,
+} from "./scene.js";
 import {
   broken,
   fills,
@@ -57,6 +74,7 @@ export type State = {
   readonly counted?: Json;
   readonly laid?: { readonly [gap: string]: Lying };
   readonly tried?: string;
+  readonly filled?: { readonly [slot: string]: number };
 };
 
 /**
@@ -68,7 +86,8 @@ export type Move =
   | { readonly count: Json }
   | { readonly place: { readonly at: string; readonly card: string } }
   | { readonly turn: { readonly at: string } }
-  | { readonly try: { readonly card: string } };
+  | { readonly try: { readonly card: string } }
+  | { readonly fill: { readonly at: string; readonly number: number } };
 
 const byCodeUnits = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -232,10 +251,48 @@ function kept(scene: Scene, state: State): Omit<State, "chosen"> {
   const count = counter(scene, state);
   const laid = lying(scene, state);
   const tile = triedOf(scene, state);
+  const filled = filledOf(scene.circles, state.filled);
   return {
     ...(count === undefined ? {} : { counted: count.json }),
     ...(laid.size === 0 ? {} : { laid: Object.fromEntries(laid) }),
     ...(tile === undefined ? {} : { tried: tile }),
+    ...(filled.size === 0 ? {} : { filled: Object.fromEntries(filled) }),
+  };
+}
+
+/**
+ * A number of the box filled in a part or a circle's total, in place of the one there; the same
+ * number again takes it back, as a second tap lets a choice go.
+ */
+function playFill(scene: Scene, state: State, value: unknown): Played<State> {
+  if (!isObject(value) || Object.keys(value).length !== 2)
+    return { ok: false, reason: "not-a-move" };
+  const { at, number } = value;
+  if (typeof at !== "string" || typeof number !== "number")
+    return { ok: false, reason: "not-a-move" };
+  const circles = scene.circles;
+  const named = circles === null ? [] : [...circleIds, ...partsOf(circles)];
+  if (!(named as readonly string[]).includes(at)) return { ok: false, reason: "no-part" };
+  const fill = circles?.fill;
+  if (fill === null || fill === undefined || !fill.at.includes(at)) {
+    return { ok: false, reason: "not-fillable" };
+  }
+  if (!fill.numbers.includes(number)) return { ok: false, reason: "not-in-box" };
+  const now = { chosen: chosen(scene, state), ...kept(scene, state) };
+  const filled = new Map(filledOf(circles, state.filled));
+  if (filled.get(at) === number) filled.delete(at);
+  else filled.set(at, number);
+  const { filled: _, ...rest } = now;
+  const order = fill.at.filter((slot) => filled.has(slot));
+  return {
+    ok: true,
+    state:
+      order.length === 0
+        ? rest
+        : {
+            ...rest,
+            filled: Object.fromEntries(order.map((slot) => [slot, filled.get(slot) as number])),
+          },
   };
 }
 
@@ -301,7 +358,8 @@ function playTiles(
  * an ID of no card and no option of the scene, no-part; one the scene does not let a tap choose,
  * not-choosable; a count no option of the scene names, not-countable; a tile laid or turned where
  * the scene lays none, not-placeable, on a card that is no gap, not-a-gap, from outside the box,
- * not-in-box, or turned where none is laid, not-laid; and a tile no option tries, not-triable.
+ * not-in-box, or turned where none is laid, not-laid; a tile no option tries, not-triable; and a
+ * number written in a slot the scene does not fill, not-fillable, or one its box lacks, not-in-box.
  */
 export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -318,6 +376,7 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
           ? []
           : [
               ...from.flatMap((group) => group.cards.map((card) => card.id)),
+              ...(scene.choose.regions && scene.circles !== null ? partsOf(scene.circles) : []),
               ...(scene.choose.options ? scene.options : [])
                 .filter((option) => option.count === null && option.try === null)
                 .map((option) => option.id),
@@ -333,9 +392,30 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
           ? []
           : (scene.groups.find((g) => g.id === scene.place?.box)?.cards ?? []).map((c) => c.id);
       const tries = scene.options.flatMap((option) => (option.try === null ? [] : [option.try]));
+      const laidWrong = circlesErrors(scene);
+      if (laidWrong.length > 0) return { ok: false, errors: laidWrong };
       const found = answer(scene);
       if (found !== null && "refused" in found) {
         return { ok: false, errors: [{ path: "/goal", message: found.refused }] };
+      }
+      const fills = scene.circles?.fill !== null && scene.circles?.fill !== undefined;
+      const taps = scene.choose !== null || counters.length > 0 || box.length > 0 || fills;
+      // A goal of parts is met by the option of its count chosen, or by its parts filled; a count
+      // the givens leave open is no answer a tap holds.
+      if (found !== null && taps && isRegionsGoal(scene.goal)) {
+        const byChoice = found.option !== null && choosable.includes(found.option);
+        const byFill = found.untold !== true && fillsGoal(scene, scene.goal);
+        if (!byChoice && !byFill) {
+          const message =
+            found.untold === true
+              ? "a count the givens tell, where a tap answers the goal"
+              : "a goal whose count a tap chooses or fills";
+          return { ok: false, errors: [{ path: "/goal", message }] };
+        }
+        return {
+          ok: true,
+          scene: { ...scene, choosable, counters, gaps, box, tries, answer: found },
+        };
       }
       // A scene of taps is met by taps alone: its answer is what a tap chooses, one where a tap
       // chooses one, and never none, which the scene's own state would meet before any tap; or the
@@ -382,6 +462,7 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
       if (Object.hasOwn(m, "place") || Object.hasOwn(m, "turn") || Object.hasOwn(m, "try")) {
         return playTiles(scene, state, m);
       }
+      if (Object.hasOwn(m, "fill")) return playFill(scene, state, m.fill);
       const rest = kept(scene, state);
       const { counted: before, ...keep } = rest;
       if (Object.hasOwn(m, "count")) {
@@ -400,7 +481,10 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
       if (typeof m.choose !== "string") return { ok: false, reason: "not-a-move" };
       const id = m.choose;
       const known =
-        scene.options.some((option) => option.id === id) || cardOf(scene, id) !== undefined;
+        scene.options.some((option) => option.id === id) ||
+        cardOf(scene, id) !== undefined ||
+        (scene.circles !== null &&
+          ([...circleIds, ...partsOf(scene.circles)] as readonly string[]).includes(id));
       if (!known) return { ok: false, reason: "no-part" };
       if (!scene.choosable.includes(id)) return { ok: false, reason: "not-choosable" };
       const now = chosen(scene, state);
@@ -427,6 +511,9 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
         ...(scene.box.length > 0 ? [{ turn: { at } }] : []),
       ]),
       ...scene.tries.map((card) => ({ try: { card } })),
+      ...(scene.circles?.fill?.at ?? []).flatMap((at) =>
+        (scene.circles?.fill?.numbers ?? []).map((number) => ({ fill: { at, number } })),
+      ),
     ],
 
     hasGoal: (scene: Scene) => scene.goal !== null,
@@ -434,13 +521,31 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
     meets(scene: Scene, state: State): boolean {
       // A scene only for the pen has nothing a state could hold chosen, counted or laid.
       const found = scene.answer;
+      const fills = scene.circles?.fill !== null && scene.circles?.fill !== undefined;
       if (
         found === null ||
-        (scene.choosable.length === 0 && scene.counters.length === 0 && scene.box.length === 0)
+        found.untold === true ||
+        (scene.choosable.length === 0 &&
+          scene.counters.length === 0 &&
+          scene.box.length === 0 &&
+          !fills)
       ) {
         return false;
       }
       const now = chosen(scene, state);
+      if (isRegionsGoal(scene.goal) && found.value !== null) {
+        return (
+          (found.option !== null && sameList(now, [found.option])) ||
+          filledAnswer(
+            scene,
+            scene.goal,
+            filledOf(scene.circles, state.filled),
+            found.value,
+            // A bound's witness is one way of reaching it, which tells no part.
+            scene.goal.bound === null ? (found.witness.regions ?? null) : null,
+          )
+        );
+      }
       if (found.value === null) {
         // Where a tile lies in the gap, the gap shows the answer, whatever is chosen.
         const gap = scene.gaps[0];
@@ -463,8 +568,10 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
     asks: (scene: Scene): Ask<State> =>
       scene.answer === null
         ? { key: "fewest" }
-        : scene.answer.value !== null
-          ? { key: "value", value: scene.answer.value, witness: scene.answer.witness }
-          : { key: "parts", parts: scene.answer.parts, witness: scene.answer.witness },
+        : scene.answer.untold === true
+          ? { key: "untold", witness: scene.answer.witness }
+          : scene.answer.value !== null
+            ? { key: "value", value: scene.answer.value, witness: scene.answer.witness }
+            : { key: "parts", parts: scene.answer.parts, witness: scene.answer.witness },
   };
 }

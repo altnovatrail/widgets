@@ -6,7 +6,7 @@
 // here with no change.
 import { cards } from "../../kinds/cards/index.js";
 import { laid } from "../../kinds/cards/kind.js";
-import { isGap } from "../../kinds/cards/scene.js";
+import { isGap, regionIds } from "../../kinds/cards/scene.js";
 import { examples, layout } from "./layout.js";
 import { creature } from "./picture.js";
 import { isThings } from "./things.js";
@@ -21,6 +21,10 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/cards/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "attributes-circles-numbers-has-two.json",
+  "circles-choose-part.json",
+  "circles-fill-totals.json",
+  "circles-key-fill.json",
   "dominoes-four-upright-nineteen.json",
   "dominoes-ring-closes.json",
   "key.json",
@@ -28,7 +32,6 @@ export const SAMPLE: readonly string[] = [
   "lesson-dominoes-key.json",
   "lesson-count-fork.json",
   "lesson-count-key.json",
-  "lesson-count-riddle.json",
   "limit.json",
   "recog.json",
   "riddle.json",
@@ -96,7 +99,9 @@ const chosenCount = (state: unknown): number => {
  * apart, upright, in a chain or round a ring, a gap, a hidden or blank half and a cloud; and each
  * tap it plays to a state — on a card or an option, one that chooses under one choice or many, one
  * that lets go, one that lays a count and one that takes it back, one that lays a tile, turns it,
- * tries it or takes the try back —, with the numbers and the faded things it lays. A vector the
+ * tries it or takes the try back —, with the numbers and the faded things it lays; two circles, the
+ * box round them, things or number cards in their parts, a part a tap chooses, a slot of a part or
+ * of a circle's total, and each tap that writes a number in a slot or takes it back. A vector the
  * kind does not take, with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -122,7 +127,21 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if (card.tile?.includes(0) === true) found.add("blank half");
     }
   }
-  const all = scene.groups.filter((g) => !isThings(g) && !isTiles(g)).flatMap((g) => g.cards);
+  const circles = scene.circles;
+  if (circles !== null) {
+    found.add("two circles");
+    if (circles.outside !== null) found.add("box round circles");
+    const held = scene.groups.find((g) => g.id === circles.cards)?.cards ?? [];
+    if (held.some((card) => card.picture !== null)) found.add("things in circles");
+    if (held.some((card) => card.number !== null)) found.add("number cards");
+    if (scene.choose?.regions === true) found.add("parts to choose");
+    for (const slot of circles.fill?.at ?? []) {
+      found.add(slot.startsWith("circle-") ? "slot of a total" : "slot of a part");
+    }
+  }
+  const all = scene.groups
+    .filter((g) => !isThings(g) && !isTiles(g) && g.id !== circles?.cards)
+    .flatMap((g) => g.cards);
   if (all.some((card) => card.text === null)) found.add("creatures");
   if (all.some((card) => card.text === null && creature(scene, card).words.length > 0)) {
     found.add("words");
@@ -167,6 +186,12 @@ export function things(vector: Sampled): ReadonlySet<string> {
         continue;
       }
       const move = step.move as object;
+      if (Object.hasOwn(move, "fill")) {
+        const { at, number } = (step.move as { fill: { at: string; number: number } }).fill;
+        const filled = (state as { filled?: Record<string, number> }).filled?.[at];
+        found.add(filled === number ? "tap that writes a number" : "tap that takes a number back");
+        continue;
+      }
       if (Object.hasOwn(move, "place")) found.add("tap that lays a tile");
       if (Object.hasOwn(move, "turn")) found.add("tap that turns a tile");
       if (Object.hasOwn(move, "try")) {
@@ -177,7 +202,13 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if (!Object.hasOwn(move, "choose")) continue;
       const id = (step.move as { choose?: unknown }).choose;
       const after = chosenCount(step.state);
-      found.add(options.has(id as string) ? "tap on an option" : "tap on a card");
+      found.add(
+        options.has(id as string)
+          ? "tap on an option"
+          : (regionIds as readonly unknown[]).includes(id)
+            ? "tap on a part"
+            : "tap on a card",
+      );
       if (after < before) found.add("tap that lets go");
       else if (scene.choose?.many === true) found.add("tap that adds to many");
       before = after;

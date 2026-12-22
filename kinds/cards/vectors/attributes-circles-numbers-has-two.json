@@ -1,0 +1,181 @@
+{
+  "description": "attributes-circles-numbers-has-two: numbers laid in two circles by their signs, less than 30 and has a 2, two outside in the box; the circle has a 2, its middle too: 7.",
+  "scene": {
+    "signs": [
+      {
+        "id": "lt30",
+        "label": "less than 30",
+        "values": [
+          {
+            "id": "yes",
+            "label": "less than 30"
+          },
+          {
+            "id": "no",
+            "label": "30 or more"
+          }
+        ]
+      },
+      {
+        "id": "has2",
+        "label": "has a 2",
+        "values": [
+          {
+            "id": "yes",
+            "label": "has a 2"
+          },
+          {
+            "id": "no",
+            "label": "no 2"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "numbers",
+        "cards": [
+          {
+            "id": "n15",
+            "number": 15,
+            "signs": {
+              "lt30": "yes",
+              "has2": "no"
+            }
+          },
+          {
+            "id": "n8",
+            "number": 8,
+            "signs": {
+              "lt30": "yes",
+              "has2": "no"
+            }
+          },
+          {
+            "id": "n19",
+            "number": 19,
+            "signs": {
+              "lt30": "yes",
+              "has2": "no"
+            }
+          },
+          {
+            "id": "n12",
+            "number": 12,
+            "signs": {
+              "lt30": "yes",
+              "has2": "yes"
+            }
+          },
+          {
+            "id": "n26",
+            "number": 26,
+            "signs": {
+              "lt30": "yes",
+              "has2": "yes"
+            }
+          },
+          {
+            "id": "n2",
+            "number": 2,
+            "signs": {
+              "lt30": "yes",
+              "has2": "yes"
+            }
+          },
+          {
+            "id": "n42",
+            "number": 42,
+            "signs": {
+              "lt30": "no",
+              "has2": "yes"
+            }
+          },
+          {
+            "id": "n72",
+            "number": 72,
+            "signs": {
+              "lt30": "no",
+              "has2": "yes"
+            }
+          },
+          {
+            "id": "n52",
+            "number": 52,
+            "signs": {
+              "lt30": "no",
+              "has2": "yes"
+            }
+          },
+          {
+            "id": "n92",
+            "number": 92,
+            "signs": {
+              "lt30": "no",
+              "has2": "yes"
+            }
+          },
+          {
+            "id": "n47",
+            "number": 47,
+            "signs": {
+              "lt30": "no",
+              "has2": "no"
+            }
+          },
+          {
+            "id": "n63",
+            "number": 63,
+            "signs": {
+              "lt30": "no",
+              "has2": "no"
+            }
+          }
+        ]
+      }
+    ],
+    "circles": {
+      "sets": [
+        {
+          "label": "less than 30",
+          "of": {
+            "sign": "lt30",
+            "is": "yes"
+          }
+        },
+        {
+          "label": "has a 2",
+          "of": {
+            "sign": "has2",
+            "is": "yes"
+          }
+        }
+      ],
+      "outside": {},
+      "cards": "numbers"
+    },
+    "goal": {
+      "regions": ["in-2", "in-1-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 3,
+        "in-1-2": 3,
+        "in-2": 4,
+        "out": 2
+      }
+    }
+  }
+}

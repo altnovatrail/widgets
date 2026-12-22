@@ -1,7 +1,7 @@
 // The handles of cards through the shell, in Node with a panel that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own; choose and count play every scene vector's
-// taps as the rules do; show_answer gives the panel the answer read off the scene, numbered on a
-// goal of counts; and on a task's scene in child mode the shell's handles pass while the kind's, of
+// taps as the rules do; fill writes a number of two circles' box; show_answer gives the panel the
+// answer read off the scene, numbered on a goal of counts, the parts' counts on a goal of parts; and on a task's scene in child mode the shell's handles pass while the kind's, of
 // the class solve, are refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
@@ -90,14 +90,14 @@ function keyOf(value: unknown): string | undefined {
 }
 
 // The handle that plays a tap: choose, its part the move's; count, its part the scene's option
-// that names the move's count; place, turn and try, their arguments the move's own. A move that is
+// that names the move's count; place, turn, try and fill, their arguments the move's own. A move that is
 // no tap, or a count no option names, no handle makes.
 function handleOf(move: Move, scene: Json): { readonly name: string; readonly args: Json } {
   const none = { name: "", args: {} };
   if (Object.keys(move).length !== 1) return none;
   const { choose, count } = move as { readonly choose?: unknown; readonly count?: unknown };
   if (typeof choose === "string") return { name: "choose", args: { part: choose } };
-  for (const name of ["place", "turn", "try"] as const) {
+  for (const name of ["place", "turn", "try", "fill"] as const) {
     const args = (move as Readonly<Record<string, unknown>>)[name];
     if (args !== undefined) return { name, args: args as Json };
   }
@@ -143,15 +143,88 @@ describe("the arguments of the handles of cards", () => {
     }
   });
 
-  test("are a tap, a count, a tile laid, turned and tried, and the answer shown, all of the class solve", () => {
+  test("are a tap, a count, a tile laid, turned and tried, a number filled, and the answer shown, all of the class solve", () => {
     expect(cardsHandles.map((h) => [h.name, h.class])).toEqual([
       ["choose", "solve"],
       ["count", "solve"],
       ["place", "solve"],
       ["turn", "solve"],
       ["try", "solve"],
+      ["fill", "solve"],
       ["show_answer", "solve"],
     ]);
+  });
+
+  test("name a slot as the kind's schema does, and a number of its box", () => {
+    const defs = kindSchema.$defs as { id: { pattern: string } };
+    const properties = specs.find((h) => h.name === "fill")?.inputSchema.properties as Node;
+    expect(Object.keys(properties)).toEqual(["at", "number"]);
+    expect(properties.at).toMatchObject({ type: "string", pattern: defs.id.pattern });
+    expect(properties.number).toMatchObject({ type: "integer", minimum: 0, maximum: 100 });
+  });
+});
+
+describe("the handles of cards on two circles", () => {
+  test("fill a part and take the number back, and refuse a slot or a number amiss", async () => {
+    const widget = await opened({ scene: scene("circles-key-fill.json") });
+    expect(await widget.call("fill", { at: "in-1-2", number: 5 }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { chosen: [], filled: { "in-1-2": 5 } },
+    });
+    expect(await widget.call("fill", { at: "in-1-2", number: 5 }, 1)).toMatchObject({
+      outcome: "done",
+      version: 2,
+      state: { chosen: [] },
+    });
+    for (const [args, reason] of [
+      [{ at: "circle-1", number: 5 }, "not-fillable"],
+      [{ at: "in-1", number: 9 }, "not-in-box"],
+    ] as const) {
+      expect(await widget.call("fill", args, 2), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+        reason,
+      });
+    }
+  });
+
+  test("on a step that hides the box of numbers, or a number of it, refuse a fill of a number hidden", async () => {
+    const circles = scene("circles-key-fill.json");
+    const hiding = (hidden: readonly string[]) =>
+      opened({
+        segment: { scenes: { circles }, steps: [{ scene: "circles", moves: [], hidden }] },
+      });
+    const whole = await hiding(["box"]);
+    const ids = whole
+      .stand()
+      .parts()
+      .map((part) => part.id);
+    expect(ids.filter((id) => id === "box" || id.startsWith("number-"))).toEqual([]);
+    expect(await whole.call("fill", { at: "in-1", number: 3 }, 0)).toMatchObject({
+      reason: "bad-arguments",
+    });
+    const one = await hiding(["number-3"]);
+    expect(await one.call("fill", { at: "in-1", number: 3 }, 0)).toMatchObject({
+      reason: "bad-arguments",
+    });
+    expect(await one.call("fill", { at: "in-1", number: 6 }, 0)).toMatchObject({ outcome: "done" });
+    // A number not the box's is the rules' to refuse.
+    expect(await one.call("fill", { at: "in-1", number: 9 }, 1)).toMatchObject({
+      reason: "not-in-box",
+    });
+  });
+
+  test("show the counts of the parts the givens tell, and the option of the answer", async () => {
+    const widget = await opened({ scene: scene("attributes-whistle-or-cartwheel.json") });
+    expect(await widget.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
+    const shown = widget.stand().shown[0] as AnswerShown;
+    expect(shown.parts).toEqual([]);
+    expect(shown.regions?.length).toBeGreaterThan(0);
+    const chooser = await opened({ scene: scene("circles-choose-part.json") });
+    expect(await chooser.call("choose", { part: "in-1-2" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { chosen: ["in-1-2"] },
+    });
   });
 });
 
@@ -170,7 +243,7 @@ describe("the handles of cards through the shell", () => {
     // The fork's counts and those of the panel's vectors go through count, and the tiles laid,
     // turned and tried through their handles, none skipped unseen.
     expect(made.get("count")).toBeGreaterThanOrEqual(4);
-    for (const name of ["place", "turn", "try"]) {
+    for (const name of ["place", "turn", "try", "fill"]) {
       expect(made.get(name), name).toBeGreaterThanOrEqual(3);
     }
   });
@@ -182,6 +255,7 @@ describe("the handles of cards through the shell", () => {
       place: { at: "C", card: "C" },
       turn: { at: "C" },
       try: { card: "C" },
+      fill: { at: "in-1", number: 5 },
     };
     for (const handle of cardsHandles) {
       const args = argsOf[handle.name] ?? { part: "C" };
