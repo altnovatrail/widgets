@@ -5,17 +5,17 @@
 # the nine of .github/workflows/ci.yml's own job, ci-lessons, ci-vectors, ci-vectors-even,
 # ci-cells-vectors, ci-webkit-lessons, ci-webkit-vectors, ci-firefox, ci-firefox-lessons and
 # ci-firefox-vectors, in toolchain. The tests in the browsers — the test host's, the lessons' and
-# the drawings' — drive the engines by Playwright, from toolchain's browsers, each recipe in the
-# one engine it sets as ENGINES, which template/harness.ts reads, so that no job plays more than
-# the shared checks' limit of time lets it: in each engine the plays of the scene vectors, the
-# shares, and the walks of grade 1's lessons apart from the other tests — Chromium's ci-test,
-# ci-lessons and its shares, cells' alone in ci-cells-vectors and the rest by their numbers in
-# ci-vectors and ci-vectors-even; WebKit's ci-engines, ci-webkit-lessons and ci-webkit-vectors;
-# Firefox's ci-firefox, ci-firefox-lessons and ci-firefox-vectors. Only ci-licenses reads spec/: it runs spec's recipes licenses-check-repo and
-# release-verify-npm, and the licenses job alone gets the submodule. The code and its tests read
-# nothing of spec/ — the generator's vectors they read from format/, which random-vectors copies
-# from spec's release —, and the documents are checked by spec's own recipe,
-# just -f spec/justfile docs-check-repo.
+# the drawings' — drive the engines by Playwright, from toolchain's browsers, each recipe in the one
+# engine it sets as ENGINES, which template/harness.ts reads, so that no job plays more than the
+# shared checks' limit of time lets it: in each engine the plays of the scene vectors, the shares,
+# and the walks of grade 1's lessons, in Chromium of every grade's, apart from the other tests —
+# Chromium's ci-test, ci-lessons and its shares, cells' alone in ci-cells-vectors and the rest by
+# their numbers in ci-vectors and ci-vectors-even; WebKit's ci-engines, ci-webkit-lessons and
+# ci-webkit-vectors; Firefox's ci-firefox, ci-firefox-lessons and ci-firefox-vectors. Only
+# ci-licenses reads spec/: it runs spec's recipes licenses-check-repo and release-verify-npm, and
+# the licenses job alone gets the submodule. The code and its tests read nothing of spec/ — the
+# generator's vectors they read from format/, which random-vectors copies from spec's release —, and
+# the documents are checked by spec's own recipe, just -f spec/justfile docs-check-repo.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -67,13 +67,13 @@ ci-lint: _install
 
 # Build the package, then run the tests in Node with the coverage of the layer's sources, the
 # shell's, the drawings', the test host's and the scripts — the tests in the browsers in Chromium
-# alone, but for the shares of the scene vectors and grade 1's lessons —, which .github's
+# alone, but for the shares of the scene vectors and the walks of the lessons —, which .github's
 # TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests import
 # the sources, but for that of scripts/package.ts, which checks the build the way a module's
 # build takes it: from its archive, installed where nothing else is. node scripts/package.ts runs
 # the same check alone.
 ci-test: (_engine "chromium") build
-    ENGINES=chromium {{ bin }}/vitest run --coverage --exclude {{ quote(shares) }} --exclude {{ quote(lessons) }}
+    ENGINES=chromium {{ bin }}/vitest run --coverage --exclude {{ quote(shares) }} --exclude {{ quote(lessons_all) }}
 
 # Each drawing's files of the shares of its scene vectors, which each engine's check of the other
 # tests leaves to a check of its own: a glob for the one, and for the other the part of a file's
@@ -84,9 +84,11 @@ shares_named := "/vectors-"
 # The walks of grade 1's lessons, a file each, whose names end in no digit, as a later grade's do in
 # its number: near half of an engine's time but for the shares, which each engine's check of the
 # other tests leaves to a check of its own. The other grades' stay with the other tests until a
-# check nears three quarters of the shared checks' limit of time. The recipes give Vitest the glob
+# check nears three quarters of the shared checks' limit of time; ci-test, which has Node's tests
+# and the coverage too, leaves every grade's to ci-lessons. The recipes give Vitest the glob
 # unquoted, so the shell lays out the files.
 lessons := "template/*[!0-9].engines.test.ts"
+lessons_all := "template/*.engines.test.ts"
 
 # The shares of cells, the kind with the most vectors: near a fifth of Chromium's plays, in four
 # files.
@@ -115,17 +117,18 @@ ci-vectors-even: (_engine "chromium") _install
 ci-cells-vectors: (_engine "chromium") _install
     ENGINES=chromium {{ bin }}/vitest run {{ quote(shares_cells_named) }}
 
-# Grade 1's lessons in Chromium, without coverage, the check "TypeScript / lessons": what they run
-# of the modules the coverage counts, grade 2's lessons and the tests in Node run too, in ci-test.
+# Every grade's lessons in Chromium, without coverage, the check "TypeScript / lessons": what they
+# run of the modules the coverage counts, the drawings' tests and Node's run too, in ci-test.
 ci-lessons: (_engine "chromium") _install
-    ENGINES=chromium {{ bin }}/vitest run {{ lessons }}
+    ENGINES=chromium {{ bin }}/vitest run {{ lessons_all }}
 
 # Run the tests in the browsers — each file whose name ends in engines.test.ts, the test host's and
 # each drawing's — in WebKit, without coverage, but for the shares of the scene vectors, which
-# ci-webkit-vectors plays, and grade 1's lessons, which ci-webkit-lessons walks: the wrapper runs it as the check "TypeScript / engines", beside ci-test.
-# They build each kind's bundle from the sources themselves and play it on the drawing's sample of
-# scene vectors, where Chromium plays every one; Vitest's workers run the files at once, a
-# drawing's vectors split among files of their own.
+# ci-webkit-vectors plays, and grade 1's lessons, which ci-webkit-lessons walks: the wrapper runs it
+# as the check "TypeScript / engines", beside ci-test. They build each kind's bundle from the
+# sources themselves and play it on the drawing's sample of scene vectors, where Chromium plays
+# every one; Vitest's workers run the files at once, a drawing's vectors split among files of their
+# own.
 ci-engines: (_engine "webkit") _install
     ENGINES=webkit {{ bin }}/vitest run engines.test --exclude {{ quote(shares) }} --exclude {{ quote(lessons) }}
 

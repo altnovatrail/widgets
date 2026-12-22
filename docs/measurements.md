@@ -588,8 +588,9 @@ As the script prints it — the frames in flight below upright, past upright, at
 | "TypeScript / firefox-vectors", Firefox | 22 min, 13 of them the image's build | `cells` 511 s of 1,452 s |
 
 - The image was built, not loaded: the branch changed the Dockerfile, the cache's key is its hash, and only a push to `main` saves an entry. The shared checks build it once and hand it on by an artifact of the run; each job of `browsers` builds its own.
-- The lessons are two thirds of an engine's time but for the shares and Node's tests, grade 1's alone near half. By three files at once, grade 1's apart take about 8 minutes in an engine and what stays 10 to 12, an estimate until the next run.
-- Each half of Chromium's shares ran 15 minutes, three quarters of the shared limit. With `cells` apart a half has about 1,980 s of files, 11 minutes, and `cells`' four files, near four minutes each on three workers, about 8.
+- The lessons are two thirds of an engine's time but for the shares and Node's tests, grade 1's alone near half. With grade 1's apart, at `2e96e3f` (run 51051386331, Vitest's `Duration`), WebKit's took 589 s and what stayed 571 s, Firefox's 685 s and 734 s, Chromium's 536 s; `ci-test` did not end in the 15 minutes its image left it, 2,467 s of its files played, 799 s of them grade 2's lessons. Every grade's lessons in one check of Chromium are about 2,200 s of files, 12 minutes on three workers, and leave `ci-test` about 10, an estimate.
+- Each half of Chromium's shares ran 15 minutes, three quarters of the shared limit. With `cells` apart a half has about 1,980 s of files, 11 minutes, and `cells`' four files, near four minutes each on three workers, about 8; the odd half took 671 s there.
+- The image's build is as slow as `snapshot.ubuntu.com`, whose packages its last step installs: in that run from two and a half minutes to more than the 30 of a job, on runners started at the same second. A job cancelled so is rerun, not mended.
 
 ## 6. State graphs of the kind `line`
 
