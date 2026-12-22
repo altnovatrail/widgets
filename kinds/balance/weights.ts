@@ -5,6 +5,7 @@
 // or lightest differ. A scene that neither gives within the core's limit of work is refused, and
 // so are balances that no weights fit, and things asked whose number the weights that fit leave
 // open, as one row "circle + square = 10".
+import { compare, divide, type Fraction, fraction, multiply, subtract } from "../../cores/arith.js";
 import {
   type Constraint,
   constraintsLimit,
@@ -190,6 +191,71 @@ export function extremeOf(solution: Solution, which: Extreme): number {
 export interface Refusal {
   readonly path: "/balances" | "/goal";
   readonly message: string;
+}
+
+/** How many of the thing counted a goal of a count asks, and weights that fit the balances and show it. */
+export interface Counted {
+  readonly count: number;
+  readonly weights: Solution;
+}
+
+/**
+ * Whether things weigh nothing together, by their factors, whatever weights fit the balances: the
+ * level balances, added and taken away by some fractions, give those factors. Weights fit already,
+ * and a little more or less of each keeps a tipped balance tipped, so nothing but the level
+ * balances holds the factors to 0, and no top of the weights tells it.
+ */
+function follows(problem: Problem, factors: ReadonlyMap<number, number>): boolean {
+  const zero = fraction(0);
+  const things = problem.domains.length;
+  const rowOf = (of: ReadonlyMap<number, number>): Fraction[] =>
+    Array.from({ length: things }, (_, i) => fraction(of.get(i) ?? 0));
+  const isZero = (value: Fraction) => compare(value, zero) === 0;
+  const lead = (row: readonly Fraction[]) => row.findIndex((value) => !isZero(value));
+  const basis: Fraction[][] = [];
+  const reduced = (row: Fraction[]): Fraction[] =>
+    basis.reduce((left, by) => {
+      const at = lead(by);
+      const times = divide(left[at] as Fraction, by[at] as Fraction);
+      return left.map((value, i) => subtract(value, multiply(times, by[i] as Fraction)));
+    }, row);
+  for (const constraint of problem.constraints) {
+    if (constraint.kind !== "linear" || constraint.relation !== "equal") continue;
+    const row = reduced(rowOf(new Map(constraint.terms.map((t) => [t.variable, t.factor]))));
+    if (lead(row) >= 0) basis.push(row);
+  }
+  return reduced(rowOf(factors)).every(isZero);
+}
+
+/**
+ * How many of the thing counted weigh as much as the things asked, by the balances alone, or why
+ * they do not tell: the count one set of weights gives, whole, and every other that fits too.
+ */
+export function countedOf(scene: Scene): Counted | Refusal {
+  const untold: Refusal = {
+    path: "/goal",
+    message: "balances that give one count, a whole number",
+  };
+  const goal = scene.goal;
+  const problem = problemOf(scene);
+  if (goal === null || !("count" in goal) || problem === undefined) return untold;
+  const ids = [...scene.things.keys()];
+  const found = solve(problem, constraintsLimit);
+  const weights = "undecided" in found ? undefined : found.solutions[0];
+  if (weights === undefined) return untold;
+  const at = ids.indexOf(goal.count);
+  const total = goal.as.reduce(
+    (sum, item) => sum + item.count * (weights[ids.indexOf(item.thing)] as number),
+    0,
+  );
+  const count = total / (weights[at] as number);
+  if (!Number.isInteger(count)) return untold;
+  const factors = new Map([[at, -count]]);
+  for (const item of goal.as) {
+    const thing = ids.indexOf(item.thing);
+    factors.set(thing, (factors.get(thing) ?? 0) + item.count);
+  }
+  return follows(problem, factors) ? { count, weights } : untold;
 }
 
 /**

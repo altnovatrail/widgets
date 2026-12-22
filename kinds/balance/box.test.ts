@@ -74,7 +74,8 @@ describe("the box", () => {
     expect(errorsOf({ ...fork, moves: ["off"] })).toEqual([
       {
         path: "/box",
-        message: "a box beside no options nor moves: a tap on its numbers answers the rows",
+        message:
+          "a box beside no options, and beside moves only where the goal asks a count: a tap on its numbers answers the rows",
       },
     ]);
     const { box: _, ...noBox } = key;
@@ -84,8 +85,11 @@ describe("the box", () => {
       { path: "/balances/1/right/0", message: lies },
       { path: "", message: 'the member "box" is missing: its numbers are written in the shapes' },
     ]);
+    // Beside a count the balances hold things alone, so the rows' numbers are refused.
+    const things = "a thing: the box answers a count of things";
     expect(errorsOf({ ...key, goal: { count: "star", as: [t("circle")] } })).toEqual([
-      { path: "", message: 'the member "moves" is missing: they reach a count or a number' },
+      { path: "/balances/0/right/0", message: things },
+      { path: "/balances/1/right/0", message: things },
     ]);
     expect(errorsOf({ ...key, goal: { which: "heaviest" } })).toEqual([
       { path: "", message: 'the member "options" is missing: a goal\'s answer is one' },

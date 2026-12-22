@@ -213,7 +213,7 @@ describe("the supposition", () => {
     });
     const at = { version: 0, seed: "0" };
     expect(balance.play(moves, balance.start(moves), { suppose: { thing: "carrot" } }, at)).toEqual(
-      { ok: false, reason: "not-a-move" },
+      { ok: false, reason: "op-not-in-scene" },
     );
   });
 });

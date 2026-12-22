@@ -7,8 +7,9 @@
 // the chain, an option with no place chosen plays nothing and says to tap a place first, or says
 // nothing while a lesson's step hides the row. A thing on a pan, a pan and a balance take no tap:
 // they are the pen's to mark. On rows of shapes and numbers the targets and taps are
-// rowGesture.ts's, and on a scene of moves on the balances weighGesture.ts's. The arrows move a cursor along the targets, in order, and Enter or Space taps
-// there. Nothing here names the DOM.
+// rowGesture.ts's, and on a scene of moves on the balances weighGesture.ts's; a number beside
+// balances with no moves is chosen as one beside rows. The arrows move a cursor along the targets,
+// in order, and Enter or Space taps there. Nothing here names the DOM.
 import type { Move, Scene } from "../../kinds/balance/kind.js";
 import type { Box, Point } from "../frame.js";
 import { hitIn, tapIn } from "../panel.js";
@@ -31,12 +32,13 @@ export type Target =
 /**
  * What a tap may land on, in the keys' order: the options, then the places of the row; on rows, the
  * shapes, then the numbers of the box; on a scene of moves on the balances, the things on the pans,
- * then the share pills.
+ * then the share pills; beside balances with no moves, the numbers that answer their count.
  */
 export function targets(scene: Scene, l: Layout): readonly Target[] {
   if (l.rows !== null) return rowTargets(scene, l.rows);
   if (weighs(scene, l)) return weighTargets(l);
   return [
+    ...l.numbers.map((n) => ({ id: n.id, box: n.box, number: n.n })),
     ...l.options.map((o) => ({ id: o.id, box: o.box, option: o.option })),
     ...(l.row?.places ?? []).map((p, i) => ({ id: p.id, box: p.box, place: i + 1 })),
   ];

@@ -72,7 +72,10 @@ describe("numbers on the pans", () => {
         path: "/balances/0/right/0",
         message: "a thing: a number lies only on a balance of moves or beside a box",
       },
-      { path: "", message: 'the member "moves" is missing: they reach a count or a number' },
+      {
+        path: "",
+        message: 'the member "moves" or "box" is missing: they reach a count or a number',
+      },
     ]);
     const asked = { ...rows(level([one("circle"), n(2)], [n(9)])), goal: { weight: [n(2)] } };
     expect(errorsOf(asked)).toEqual([

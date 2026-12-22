@@ -137,6 +137,13 @@ export interface LaidShapeRow {
   };
 }
 
+/** A number among the options where it lies. */
+export interface LaidNumber {
+  readonly id: string;
+  readonly n: number;
+  readonly box: Box;
+}
+
 /** The rows laid, the numbers among the options, and what stays as drawn whatever the state. */
 export interface LaidRows {
   readonly sizes: RowSizes;
@@ -146,7 +153,7 @@ export interface LaidRows {
    */
   readonly scale: number;
   readonly rows: readonly LaidShapeRow[];
-  readonly numbers: readonly { readonly id: string; readonly n: number; readonly box: Box }[];
+  readonly numbers: readonly LaidNumber[];
   /**
    * Each row's number, its "+" and "=" as bars, with no type, and its pivot; the hairline above the
    * box and its pills with their numbers, back to front.
@@ -196,6 +203,50 @@ const around = (boxes: readonly Box[]): Box => {
   const b = Math.max(...boxes.map((b) => b.y + b.height));
   return { x, y, width: r - x, height: b - y };
 };
+
+/**
+ * The row of options of numbers from a hairline at `hair` down: pills in centred lines, those in
+ * `gone` not laid, their room left empty. `bottom` is that of the last line with a number laid,
+ * `end` that of every line.
+ */
+export function layNumbers(
+  box: readonly number[],
+  gone: ReadonlySet<string>,
+  width: number,
+  hair: number,
+  s: Pick<RowSizes, "side" | "section" | "pill">,
+): {
+  readonly numbers: readonly LaidNumber[];
+  readonly figures: readonly Drawn[];
+  readonly bottom: number;
+  readonly end: number;
+} {
+  const inner = width - 2 * s.side;
+  const p = s.pill;
+  const perLine = Math.max(1, Math.floor((inner + p.gap) / (p.width + p.gap)));
+  const figures: Drawn[] = [];
+  const numbers: LaidNumber[] = [];
+  let y = hair + 1 + s.section;
+  let bottom = hair;
+  for (let start = 0; start < box.length; start += perLine) {
+    const line = box.slice(start, start + perLine);
+    const total = line.length * p.width + (line.length - 1) * p.gap;
+    line.forEach((n, j) => {
+      if (gone.has(numberPart(n))) return;
+      bottom = y + p.height;
+      const x = (width - total) / 2 + j * (p.width + p.gap);
+      figures.push(
+        rect("pill", x, y, p.width, p.height, p.height / 2),
+        words("box-number", x + p.width / 2, y + p.height / 2, p.size, String(n)),
+      );
+      numbers.push({ id: numberPart(n), n, box: { x, y, width: p.width, height: p.height } });
+    });
+    y += p.height + p.line;
+  }
+  // Numbers hidden whole have no hairline of their own.
+  if (numbers.length > 0) figures.unshift(rect("hair", s.side, hair, inner, 1));
+  return { numbers, figures, bottom, end: y - p.line };
+}
 
 /**
  * The rows and the box laid at a width on a device, from the panel's top. A row too wide for the
@@ -278,34 +329,13 @@ export function layRows(
     };
   });
   let bottom = top - s.between;
-  const numbers: { id: string; n: number; box: Box }[] = [];
   const gone = hiddenNumbers(scene, hidden);
+  let numbers: readonly LaidNumber[] = [];
   if (scene.box.length > gone.size) {
-    const hair = bottom + s.section;
-    figures.push(rect("hair", s.side, hair, inner, 1));
-    const p = s.pill;
-    const perLine = Math.max(1, Math.floor((inner + p.gap) / (p.width + p.gap)));
-    let y = hair + 1 + s.section;
-    for (let start = 0; start < scene.box.length; start += perLine) {
-      const line = scene.box.slice(start, start + perLine);
-      const total = line.length * p.width + (line.length - 1) * p.gap;
-      line.forEach((n, j) => {
-        if (gone.has(numberPart(n))) return;
-        bottom = y + p.height;
-        const box = {
-          x: (width - total) / 2 + j * (p.width + p.gap),
-          y,
-          width: p.width,
-          height: p.height,
-        };
-        figures.push(
-          rect("pill", box.x, box.y, box.width, box.height, p.height / 2),
-          words("box-number", box.x + box.width / 2, box.y + box.height / 2, p.size, String(n)),
-        );
-        numbers.push({ id: numberPart(n), n, box });
-      });
-      y += p.height + p.line;
-    }
+    const laid = layNumbers(scene.box, gone, width, bottom + s.section, s);
+    figures.push(...laid.figures);
+    numbers = laid.numbers;
+    bottom = laid.bottom;
   }
   return { sizes: s, scale, rows, numbers, figures, height: bottom + s.bottom };
 }

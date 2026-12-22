@@ -1,0 +1,575 @@
+{
+  "description": "The lesson's Сам, its third task: the lorry put by its 2 buses, each bus by a tractor and 2 cars, each tractor by 3 cars, over three balances, to 10 cars.",
+  "scene": {
+    "things": {
+      "lorry": {
+        "picture": "lorry"
+      },
+      "bus": {
+        "picture": "bus"
+      },
+      "tractor": {
+        "picture": "tractor"
+      },
+      "car": {
+        "picture": "car"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "lorry"
+          }
+        ],
+        "right": [
+          {
+            "thing": "bus",
+            "count": 2
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "bus"
+          }
+        ],
+        "right": [
+          {
+            "thing": "tractor"
+          },
+          {
+            "thing": "car",
+            "count": 2
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "tractor"
+          }
+        ],
+        "right": [
+          {
+            "thing": "car",
+            "count": 3
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["swap"],
+    "fixed": true,
+    "goal": {
+      "count": "car",
+      "as": [
+        {
+          "thing": "lorry"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "lorry",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "bus",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "bus",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "tractor",
+              "count": 1
+            },
+            {
+              "thing": "car",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "tractor",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "car",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "lorry",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "bus",
+          "balance": "?",
+          "by": 2
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "swap": "lorry",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "lorry",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "bus",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "bus",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "tractor",
+                  "count": 1
+                },
+                {
+                  "thing": "car",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "tractor",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "car",
+                  "count": 3
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "bus",
+              "count": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "bus",
+          "balance": "?",
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "lorry",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "bus",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "bus",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "tractor",
+                  "count": 1
+                },
+                {
+                  "thing": "car",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "tractor",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "car",
+                  "count": 3
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "bus",
+              "count": 1
+            },
+            {
+              "thing": "tractor",
+              "count": 1
+            },
+            {
+              "thing": "car",
+              "count": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "bus",
+          "balance": "?",
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "lorry",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "bus",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "bus",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "tractor",
+                  "count": 1
+                },
+                {
+                  "thing": "car",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "tractor",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "car",
+                  "count": 3
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "tractor",
+              "count": 2
+            },
+            {
+              "thing": "car",
+              "count": 4
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "tractor",
+          "balance": "?",
+          "by": 3
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "lorry",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "bus",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "bus",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "tractor",
+                  "count": 1
+                },
+                {
+                  "thing": "car",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "tractor",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "car",
+                  "count": 3
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "tractor",
+              "count": 1
+            },
+            {
+              "thing": "car",
+              "count": 7
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "tractor",
+          "balance": "?",
+          "by": 3
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "lorry",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "bus",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "bus",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "tractor",
+                  "count": 1
+                },
+                {
+                  "thing": "car",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "tractor",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "car",
+                  "count": 3
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "car",
+              "count": 10
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [10],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "swap": "lorry",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "bus",
+          "balance": "?",
+          "by": 2
+        },
+        {
+          "swap": "bus",
+          "balance": "?",
+          "by": 2
+        },
+        {
+          "swap": "tractor",
+          "balance": "?",
+          "by": 3
+        },
+        {
+          "swap": "tractor",
+          "balance": "?",
+          "by": 3
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "lorry",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "bus",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "bus",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "tractor",
+                "count": 1
+              },
+              {
+                "thing": "car",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "tractor",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "car",
+                "count": 3
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "car",
+            "count": 10
+          }
+        ]
+      }
+    ]
+  }
+}

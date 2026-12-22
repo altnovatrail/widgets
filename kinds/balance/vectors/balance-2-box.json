@@ -1,0 +1,284 @@
+{
+  "description": "The lesson's Шкатулка: the scene of Загадка with the \"?\" and the swaps on it. The melon put by balance 1, then the pear by balance 2, leave 7 apples, the number of the box.",
+  "scene": {
+    "things": {
+      "melon": {
+        "picture": "melon"
+      },
+      "pear": {
+        "picture": "pear"
+      },
+      "apple": {
+        "picture": "apple"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "melon"
+          }
+        ],
+        "right": [
+          {
+            "thing": "pear"
+          },
+          {
+            "thing": "apple",
+            "count": 3
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "pear"
+          }
+        ],
+        "right": [
+          {
+            "thing": "apple",
+            "count": 4
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["swap"],
+    "fixed": true,
+    "box": [3, 4, 7, 11],
+    "goal": {
+      "count": "apple",
+      "as": [
+        {
+          "thing": "melon"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "melon",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "pear",
+              "count": 1
+            },
+            {
+              "thing": "apple",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "pear",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "apple",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "melon",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "pear",
+          "balance": "?",
+          "by": 2
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "swap": "melon",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "melon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "pear",
+                  "count": 1
+                },
+                {
+                  "thing": "apple",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "pear",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "apple",
+                  "count": 4
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "pear",
+              "count": 1
+            },
+            {
+              "thing": "apple",
+              "count": 3
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "pear",
+          "balance": "?",
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "melon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "pear",
+                  "count": 1
+                },
+                {
+                  "thing": "apple",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "pear",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "apple",
+                  "count": 4
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "apple",
+              "count": 7
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [7],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "swap": "melon",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "pear",
+          "balance": "?",
+          "by": 2
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "melon",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "pear",
+                "count": 1
+              },
+              {
+                "thing": "apple",
+                "count": 3
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "pear",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "apple",
+                "count": 4
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "apple",
+            "count": 7
+          }
+        ]
+      }
+    ]
+  }
+}

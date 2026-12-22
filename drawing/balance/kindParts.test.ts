@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { balance } from "../../kinds/balance/index.ts";
-import type { Scene } from "../../kinds/balance/kind.ts";
+import type { Scene, State } from "../../kinds/balance/kind.ts";
 import { parts } from "../../kinds/balance/parts.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { layout, panelParts } from "./layout.ts";
@@ -22,13 +22,28 @@ const vectors = readdirSync(folder)
 const named = (file: string) => vectors.find(([f]) => f === `${file}.json`)?.[1] as Scene;
 const widths = [306, PAGE_WIDTH, 1024];
 
-const panel = (scene: Scene, width: number, hidden: readonly string[] = []) =>
-  panelParts(scene, layout(scene, width, "en", hidden), "en").map((p) => p.id);
+const panel = (scene: Scene, width: number, hidden: readonly string[] = [], state?: State) =>
+  panelParts(scene, layout(scene, width, "en", hidden, state), "en").map((p) => p.id);
 
 describe("the parts of the kind", () => {
   test.each(vectors)("are those the panel reports on %s", (_file, scene) => {
     const ids = parts(scene).map((p) => p.id);
     for (const width of widths) expect(ids).toEqual(panel(scene, width));
+  });
+
+  test('are those the panel reports as the moves change the "?", and with it or a number hidden', () => {
+    const key = named("balance-2-key");
+    const swap = { swap: "watermelon", balance: "?", by: 1 } as const;
+    const played = balance.play(key, balance.start(key), swap, { version: 0, seed: "0" });
+    if (!played.ok) throw new Error(played.reason);
+    for (const state of [balance.start(key), played.state]) {
+      for (const id of ["asked", "asked-left", "asked-right", "number-9", "asked-right-orange-1"]) {
+        const ids = parts(key, [id], state).map((p) => p.id);
+        for (const width of widths) expect(ids, id).toEqual(panel(key, width, [id], state));
+        expect(ids.includes("asked-left"), id).toBe(!/^asked(-left|-right)?$/.test(id));
+      }
+    }
+    expect(parts(key, [], played.state).map((p) => p.id)).toContain("asked-right-orange-3");
   });
 
   test("are those the panel reports with the row of the chain hidden", () => {

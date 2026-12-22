@@ -1,0 +1,233 @@
+{
+  "description": "The lesson's Сам, its first task: three trophies on the \"?\", each put by its 4 medals, to 12.",
+  "scene": {
+    "things": {
+      "trophy": {
+        "picture": "trophy"
+      },
+      "medal": {
+        "picture": "medal"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "trophy"
+          }
+        ],
+        "right": [
+          {
+            "thing": "medal",
+            "count": 4
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["swap"],
+    "fixed": true,
+    "goal": {
+      "count": "medal",
+      "as": [
+        {
+          "thing": "trophy",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "trophy",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "medal",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "trophy",
+          "count": 3
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "trophy",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "trophy",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "medal",
+                  "count": 4
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "trophy",
+              "count": 2
+            },
+            {
+              "thing": "medal",
+              "count": 4
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "trophy",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "trophy",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "medal",
+                  "count": 4
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "trophy",
+              "count": 1
+            },
+            {
+              "thing": "medal",
+              "count": 8
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "trophy",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "trophy",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "medal",
+                  "count": 4
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "medal",
+              "count": 12
+            }
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "swap": "trophy",
+          "balance": "?",
+          "by": 1
+        },
+        "refused": "no-thing"
+      }
+    ]
+  ],
+  "proof": {
+    "key": [12],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "swap": "trophy",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "trophy",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "trophy",
+          "balance": "?",
+          "by": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "trophy",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "medal",
+                "count": 4
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "medal",
+            "count": 12
+          }
+        ]
+      }
+    ]
+  }
+}

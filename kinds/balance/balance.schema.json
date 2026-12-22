@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.15/balance.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.16/balance.schema.json",
   "title": "A scene of the widget kind balance",
-  "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition, or beside balances asked a count, with moves or none; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "things": {
@@ -64,8 +64,12 @@
       "maxItems": 3,
       "uniqueItems": true
     },
+    "fixed": {
+      "description": "Whether the balances stay as laid, so that a swap, the scene's one move, lays only on the pan of the \"?\" of a goal of a count; false where left out.",
+      "type": "boolean"
+    },
     "box": {
-      "description": "The row of options of numbers, in place of options and moves, in the order shown, each once: 2 to 6 numbers, each the part \"number-<n>\". A tap on one answers which number some shapes stand for, or writes it in a shape chosen.",
+      "description": "The row of options of numbers, in place of options, in the order shown, each once: 2 to 6 numbers, each the part \"number-<n>\". A tap on one answers which number some shapes stand for, or writes it in a shape chosen; or, beside balances asked a count, how many. There a scene may give moves too, and a tap on a number then changes no state.",
       "type": "array",
       "items": {
         "description": "A number.",
@@ -116,7 +120,7 @@
       "unevaluatedProperties": false
     },
     "suppose": {
-      "description": "Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal, as a fork plays it, where each balance whose step puts another thing over it, or under it, breaks the supposition; beside a box, whether a fork's option supposes a shape or a number taken off one side of a row, which tips it, or, \"number\", a shape's number, a number of the box, which breaks each row it does not keep level. It changes the state alone; false where left out.",
+      "description": "Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal, as a fork plays it, where each balance whose step puts another thing over it, or under it, breaks the supposition; beside a box, whether a fork's option supposes a shape or a number taken off one side of a row, which tips it, or, \"number\", a shape's number, a number of the box, which breaks each row it does not keep level; beside moves and a box, whether some of a thing are supposed taken off one pan of a balance or put on it, which tips it. It changes the state alone; false where left out.",
       "oneOf": [
         {
           "description": "Whether a thing, or a take, is supposed.",
@@ -222,14 +226,39 @@
       "description": "A term is taken away only on a row beside a box.",
       "anyOf": [
         {
-          "description": "The box.",
-          "properties": {
-            "box": {
-              "description": "The box."
+          "description": "The box beside rows.",
+          "allOf": [
+            {
+              "description": "The box.",
+              "properties": {
+                "box": {
+                  "description": "The box."
+                }
+              },
+              "required": [
+                "box"
+              ]
+            },
+            {
+              "description": "No goal of a count.",
+              "not": {
+                "properties": {
+                  "goal": {
+                    "description": "A goal of a count.",
+                    "anyOf": [
+                      {
+                        "description": "A goal count-goal.",
+                        "$ref": "#/$defs/count-goal"
+                      }
+                    ],
+                    "unevaluatedProperties": false
+                  }
+                },
+                "required": [
+                  "goal"
+                ]
+              }
             }
-          },
-          "required": [
-            "box"
           ]
         },
         {
@@ -332,20 +361,42 @@
       "description": "A row beside a box or of numbers holds at most 12 of a thing.",
       "anyOf": [
         {
-          "description": "No box and no number.",
+          "description": "No box beside rows and no number.",
           "allOf": [
             {
-              "description": "No box.",
-              "not": {
-                "properties": {
-                  "box": {
-                    "description": "No box."
+              "description": "No box beside rows.",
+              "anyOf": [
+                {
+                  "description": "No box.",
+                  "not": {
+                    "properties": {
+                      "box": {
+                        "description": "No box."
+                      }
+                    },
+                    "required": [
+                      "box"
+                    ]
                   }
                 },
-                "required": [
-                  "box"
-                ]
-              }
+                {
+                  "properties": {
+                    "goal": {
+                      "description": "A goal of a count.",
+                      "anyOf": [
+                        {
+                          "description": "A goal count-goal.",
+                          "$ref": "#/$defs/count-goal"
+                        }
+                      ],
+                      "unevaluatedProperties": false
+                    }
+                  },
+                  "required": [
+                    "goal"
+                  ]
+                }
+              ]
             },
             {
               "description": "No number on a pan.",
@@ -522,14 +573,155 @@
           }
         },
         {
-          "description": "The box the number is supposed from.",
+          "description": "The box beside rows the number is supposed from.",
+          "allOf": [
+            {
+              "description": "The box.",
+              "properties": {
+                "box": {
+                  "description": "The box."
+                }
+              },
+              "required": [
+                "box"
+              ]
+            },
+            {
+              "description": "No goal of a count.",
+              "not": {
+                "properties": {
+                  "goal": {
+                    "description": "A goal of a count.",
+                    "anyOf": [
+                      {
+                        "description": "A goal count-goal.",
+                        "$ref": "#/$defs/count-goal"
+                      }
+                    ],
+                    "unevaluatedProperties": false
+                  }
+                },
+                "required": [
+                  "goal"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "A supposition beside a box asked a count needs moves.",
+      "anyOf": [
+        {
+          "description": "No supposition.",
+          "not": {
+            "properties": {
+              "suppose": {
+                "description": "A supposition.",
+                "const": true
+              }
+            },
+            "required": [
+              "suppose"
+            ]
+          }
+        },
+        {
+          "description": "No box.",
+          "not": {
+            "properties": {
+              "box": {
+                "description": "No box."
+              }
+            },
+            "required": [
+              "box"
+            ]
+          }
+        },
+        {
+          "description": "No goal of a count.",
+          "not": {
+            "properties": {
+              "goal": {
+                "description": "A goal of a count.",
+                "anyOf": [
+                  {
+                    "description": "A goal count-goal.",
+                    "$ref": "#/$defs/count-goal"
+                  }
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          }
+        },
+        {
+          "description": "The moves.",
           "properties": {
-            "box": {
-              "description": "The box the number is supposed from."
+            "moves": {
+              "description": "The moves."
             }
           },
           "required": [
-            "box"
+            "moves"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Balances stay as laid only under a goal of a count, the swap its one move.",
+      "anyOf": [
+        {
+          "description": "Balances that change.",
+          "not": {
+            "properties": {
+              "fixed": {
+                "description": "Balances that stay.",
+                "const": true
+              }
+            },
+            "required": [
+              "fixed"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "goal": {
+              "description": "A goal of a count.",
+              "anyOf": [
+                {
+                  "description": "A goal count-goal.",
+                  "$ref": "#/$defs/count-goal"
+                }
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "goal"
+          ],
+          "description": "A goal of a count and the swap alone.",
+          "allOf": [
+            {
+              "description": "The swap alone.",
+              "properties": {
+                "moves": {
+                  "description": "The swap.",
+                  "const": [
+                    "swap"
+                  ]
+                }
+              },
+              "required": [
+                "moves"
+              ]
+            }
           ]
         }
       ]
@@ -612,24 +804,46 @@
       }
     },
     {
-      "description": "A box or moves, not both.",
-      "not": {
-        "properties": {
-          "box": {
-            "description": "The member box."
-          },
-          "moves": {
-            "description": "The member moves."
+      "description": "A box beside moves only where the goal asks a count.",
+      "anyOf": [
+        {
+          "description": "A box or moves, not both.",
+          "not": {
+            "properties": {
+              "box": {
+                "description": "The member box."
+              },
+              "moves": {
+                "description": "The member moves."
+              }
+            },
+            "required": [
+              "box",
+              "moves"
+            ]
           }
         },
-        "required": [
-          "box",
-          "moves"
-        ]
-      }
+        {
+          "properties": {
+            "goal": {
+              "description": "A goal of a count.",
+              "anyOf": [
+                {
+                  "description": "A goal count-goal.",
+                  "$ref": "#/$defs/count-goal"
+                }
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "goal"
+          ]
+        }
+      ]
     },
     {
-      "description": "A goal of a count needs moves.",
+      "description": "A goal of a count needs moves or a box.",
       "anyOf": [
         {
           "description": "No goal of a count.",
@@ -660,6 +874,17 @@
           },
           "required": [
             "moves"
+          ]
+        },
+        {
+          "description": "The box whose number answers it.",
+          "properties": {
+            "box": {
+              "description": "The box whose number answers it."
+            }
+          },
+          "required": [
+            "box"
           ]
         }
       ]
@@ -751,17 +976,39 @@
       "description": "The rows beside a box are level.",
       "anyOf": [
         {
-          "description": "No box.",
-          "not": {
-            "properties": {
-              "box": {
-                "description": "No box."
+          "description": "No box beside rows.",
+          "anyOf": [
+            {
+              "description": "No box.",
+              "not": {
+                "properties": {
+                  "box": {
+                    "description": "No box."
+                  }
+                },
+                "required": [
+                  "box"
+                ]
               }
             },
-            "required": [
-              "box"
-            ]
-          }
+            {
+              "properties": {
+                "goal": {
+                  "description": "A goal of a count.",
+                  "anyOf": [
+                    {
+                      "description": "A goal count-goal.",
+                      "$ref": "#/$defs/count-goal"
+                    }
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "goal"
+              ]
+            }
+          ]
         },
         {
           "description": "Level rows.",
@@ -817,28 +1064,71 @@
       ]
     },
     {
-      "description": "Numbers on the pans need moves or a box.",
+      "description": "Numbers on the pans need moves with no box, or a box beside rows.",
       "anyOf": [
         {
-          "description": "The moves on the balances.",
-          "properties": {
-            "moves": {
-              "description": "The moves on the balances."
+          "description": "Moves on the balances, with no box.",
+          "allOf": [
+            {
+              "description": "The moves on the balances.",
+              "properties": {
+                "moves": {
+                  "description": "The moves on the balances."
+                }
+              },
+              "required": [
+                "moves"
+              ]
+            },
+            {
+              "description": "No box.",
+              "not": {
+                "properties": {
+                  "box": {
+                    "description": "No box."
+                  }
+                },
+                "required": [
+                  "box"
+                ]
+              }
             }
-          },
-          "required": [
-            "moves"
           ]
         },
         {
-          "description": "The box of numbers.",
-          "properties": {
-            "box": {
-              "description": "The box of numbers."
+          "description": "The box beside rows.",
+          "allOf": [
+            {
+              "description": "The box.",
+              "properties": {
+                "box": {
+                  "description": "The box."
+                }
+              },
+              "required": [
+                "box"
+              ]
+            },
+            {
+              "description": "No goal of a count.",
+              "not": {
+                "properties": {
+                  "goal": {
+                    "description": "A goal of a count.",
+                    "anyOf": [
+                      {
+                        "description": "A goal count-goal.",
+                        "$ref": "#/$defs/count-goal"
+                      }
+                    ],
+                    "unevaluatedProperties": false
+                  }
+                },
+                "required": [
+                  "goal"
+                ]
+              }
             }
-          },
-          "required": [
-            "box"
           ]
         },
         {
@@ -1225,7 +1515,8 @@
                 "medal",
                 "magnet",
                 "die",
-                "scissors"
+                "scissors",
+                "orange"
               ]
             },
             "name": {
@@ -1407,7 +1698,7 @@
       ]
     },
     "count-goal": {
-      "description": "How many of one thing weigh as much as some things, which stand on a pan of their own against a \"?\". A state meets it where a level balance holds those things on one pan and only the thing counted on the other, or the pan of the \"?\" holds only the thing counted; the key is how many, the same on every such state.",
+      "description": "How many of one thing weigh as much as some things, which stand on a pan of their own against a \"?\". A state meets it where a level balance holds those things on one pan and only the thing counted on the other, or the pan of the \"?\" holds only the thing counted; the key is how many, the same on every such state. With a box and no moves, the number is read off the balances with no search, and a state meets it where that number of the box is chosen.",
       "type": "object",
       "properties": {
         "count": {
@@ -1672,7 +1963,7 @@
           ]
         },
         {
-          "description": "A thing supposed the heaviest, or the lightest, by the goal; or beside a box, a thing or a number supposed taken off one side of a row.",
+          "description": "A thing supposed the heaviest, or the lightest, by the goal; beside a box, a thing or a number supposed taken off one side of a row; or some of a thing supposed off one pan of a balance or put on it.",
           "type": "object",
           "properties": {
             "suppose": {
@@ -1698,6 +1989,14 @@
                 {
                   "description": "A shape's number.",
                   "$ref": "#/$defs/guess"
+                },
+                {
+                  "description": "What is taken off one pan.",
+                  "$ref": "#/$defs/pan-take"
+                },
+                {
+                  "description": "What is put on one pan.",
+                  "$ref": "#/$defs/pan-put"
                 }
               ],
               "unevaluatedProperties": false
@@ -1736,6 +2035,44 @@
           "required": [
             "off",
             "balance"
+          ],
+          "not": {
+            "description": "How many, which a move of several gives.",
+            "properties": {
+              "count": {
+                "description": "How many."
+              }
+            },
+            "required": [
+              "count"
+            ]
+          }
+        },
+        {
+          "description": "So many of a thing at once off both pans of a balance.",
+          "type": "object",
+          "properties": {
+            "off": {
+              "description": "The thing, by its ID.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "balance": {
+              "description": "The balance, counted from 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "count": {
+              "description": "How many of it come off each pan.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          "required": [
+            "off",
+            "balance",
+            "count"
           ]
         },
         {
@@ -1936,6 +2273,40 @@
             "asked": {
               "description": "The pan of the \"?\".",
               "$ref": "#/$defs/held-pan"
+            },
+            "supposed": {
+              "description": "What is supposed off one pan or put on it, its count given, or null.",
+              "anyOf": [
+                {
+                  "description": "What is taken off.",
+                  "$ref": "#/$defs/pan-take",
+                  "properties": {
+                    "count": {
+                      "description": "How many of it."
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ]
+                },
+                {
+                  "description": "What is put on.",
+                  "$ref": "#/$defs/pan-put",
+                  "properties": {
+                    "count": {
+                      "description": "How many of it."
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ]
+                },
+                {
+                  "description": "None.",
+                  "type": "null"
+                }
+              ],
+              "unevaluatedProperties": false
             }
           },
           "required": [
@@ -1981,6 +2352,74 @@
         "take",
         "from",
         "row"
+      ]
+    },
+    "pan-take": {
+      "description": "Some of a thing supposed taken off one pan of a level balance, which tips it, the other pan lower.",
+      "type": "object",
+      "properties": {
+        "take": {
+          "description": "The thing, by its ID.",
+          "$ref": "#/$defs/thing-id"
+        },
+        "from": {
+          "description": "The pan.",
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "balance": {
+          "description": "The balance, counted from 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "count": {
+          "description": "How many of it, one where a move leaves it out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "take",
+        "from",
+        "balance"
+      ]
+    },
+    "pan-put": {
+      "description": "Some of a thing supposed put on one pan of a level balance, which tips it, that pan lower.",
+      "type": "object",
+      "properties": {
+        "put": {
+          "description": "The thing, by its ID.",
+          "$ref": "#/$defs/thing-id"
+        },
+        "on": {
+          "description": "The pan.",
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "balance": {
+          "description": "The balance, counted from 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "count": {
+          "description": "How many of it, one where a move leaves it out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "put",
+        "on",
+        "balance"
       ]
     },
     "guess": {

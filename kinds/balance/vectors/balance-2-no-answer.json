@@ -1,0 +1,70 @@
+{
+  "description": "A box that lacks the count the balances tell, 7, refused, with moves as with none.",
+  "scene": {
+    "things": {
+      "melon": {
+        "picture": "melon"
+      },
+      "pear": {
+        "picture": "pear"
+      },
+      "apple": {
+        "picture": "apple"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "melon"
+          }
+        ],
+        "right": [
+          {
+            "thing": "pear"
+          },
+          {
+            "thing": "apple",
+            "count": 3
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "pear"
+          }
+        ],
+        "right": [
+          {
+            "thing": "apple",
+            "count": 4
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["swap"],
+    "box": [3, 4, 11],
+    "goal": {
+      "count": "apple",
+      "as": [
+        {
+          "thing": "melon"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds the answer"
+      }
+    ]
+  }
+}

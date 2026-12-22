@@ -600,7 +600,8 @@
                   "medal",
                   "magnet",
                   "die",
-                  "scissors"
+                  "scissors",
+                  "orange"
                 ]
               },
               "price": {
@@ -2996,7 +2997,8 @@
                 "medal",
                 "magnet",
                 "die",
-                "scissors"
+                "scissors",
+                "orange"
               ]
             },
             "name": {

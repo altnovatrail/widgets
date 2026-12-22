@@ -43,8 +43,10 @@ const opened = (params: Record<string, unknown>) => openStand(balanceWidget, sta
 // suppose, off or share, its arguments the move's. A move on the rows of moves no handle makes.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const m = move as Readonly<Record<string, unknown>>;
-  if (typeof m.off === "string")
-    return { name: "off", args: { thing: m.off, balance: m.balance as Json } };
+  if (typeof m.off === "string") {
+    const { off, ...rest } = m;
+    return { name: "off", args: { thing: off, ...rest } as Json };
+  }
   if (typeof m.share === "number") {
     return { name: "share", args: { into: m.share, balance: m.balance as Json } };
   }

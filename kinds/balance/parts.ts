@@ -1,18 +1,21 @@
 // The parts of a scene of balance, each with its ID, which the widget's parts carry and a handle, a
 // mark of the pen and a lesson's step name: a balance by its number, "b1"; its pans, "b1-left" and
 // "b1-right"; a thing on a pan, "b1-right-teddy-bear", each copy of two or more by its place on the
-// pan, "b2-right-basketball-2"; an option, "option-bell"; a place of the row of the chain, "order-1",
-// and the gap after it, "order-1-2". A scene that lays a number on a pan or the row of options is drawn as
-// rows of shapes and numbers in place of the balances: a row, "row-1", its sides, "row-1-left", each
-// item by its place on its side, "row-1-left-2", its "=", "row-1-eq", and each number of the box,
-// "number-4". They follow the scene alone, never the layout, so a part keeps its ID on an iPad and
-// on a phone; on a scene of moves the things on the pans follow the state, as the moves leave them,
-// and the pan of the "?" a goal of a count asks is "asked", its things "asked-book", beside its
-// "asked-left" and "asked-right", which holds the "?".
+// pan, "b2-right-basketball-2"; an option, "option-bell"; a place of the row of the chain,
+// "order-1", and the gap after it, "order-1-2". A scene that lays a number on a pan or the row of
+// options is drawn as rows of shapes and numbers in place of the balances: a row, "row-1", its
+// sides, "row-1-left", each item by its place on its side, "row-1-left-2", its "=", "row-1-eq", and
+// each number of the box, "number-4". They follow the scene alone, never the layout, so a part
+// keeps its ID on an iPad and on a phone; on a scene of moves the things on the pans follow the
+// state, as the moves leave them, and the balance of the "?" a goal of a count asks is "asked": the
+// things asked on its "asked-left", "asked-left-book", and what the swaps make of them on its
+// "asked-right", "asked-right-apple-3", or a "?" there where no swap lays on it. The numbers beside
+// balances are "number-4" as beside rows.
 //
 // A lesson's step may hide the row of the chain, whole, by naming any of its places or gaps, so that
-// the row comes on one scene from a later step with every part above it where it stood; an option,
-// by its ID, and every option once each is named; and on rows a number among the options, by its ID, and
+// the row comes on one scene from a later step with every part above it where it stood; the balance
+// of the "?" a swap lays on, whole, by naming it or either pan, its room kept; an option,
+// by its ID, and every option once each is named; and a number among the options, by its ID, and
 // the box whole once each is named — the box has no part of its own to name. Nothing else of the
 // kind hides.
 import { hiddenSection } from "../hidden.js";
@@ -23,9 +26,12 @@ import {
   askedOf,
   type Scene as Given,
   type Item,
+  isRows,
   numberPart,
   optionPart,
 } from "./scene.js";
+
+export { isRows };
 
 /** A pan's side, or a row's. */
 export type Side = "left" | "right";
@@ -75,15 +81,6 @@ export interface Written {
   readonly left: readonly RowItem[];
   readonly right: readonly RowItem[];
 }
-
-/**
- * Whether the scene is drawn as rows of shapes and numbers: it lays a number on a pan, as every row
- * of the topic of shape sums does, or the row of options beside its rows. The balances of things alone stay
- * balances.
- */
-export const isRows = (scene: Pick<Scene, "box" | "balances">): boolean =>
-  scene.box.length > 0 ||
-  scene.balances.some((b) => b.numbers.left.length > 0 || b.numbers.right.length > 0);
 
 /**
  * The items of a side: what it adds, each copy of a thing one, then its numbers in the scene's
@@ -167,7 +164,7 @@ export function panThings(
  * step's hidden parts name a place of it or a gap between two.
  */
 export function rowHidden(
-  scene: Pick<Scene, "places" | "box" | "balances">,
+  scene: Pick<Scene, "places" | "box" | "balances" | "goal">,
   hidden: readonly string[],
 ): boolean {
   if (scene.places === 0 || isRows(scene) || hidden.length === 0) return false;
@@ -218,6 +215,13 @@ export const heldItems = (pan: Pan): Item[] =>
   pan.flatMap((item) => ("thing" in item ? [{ thing: item.thing, count: item.count }] : []));
 
 /**
+ * Whether the "?" of a goal of a count is a balance of its own, the things asked on its left pan and
+ * what the swaps leave of them on its right: where a swap may lay on it. Where none may, the "?"
+ * stands on the right pan of the things asked, and beside a box, whose numbers ask it, nowhere.
+ */
+export const weighsAsked = (scene: Pick<Given, "moves">): boolean => scene.moves.includes("swap");
+
+/**
  * The pans of the balances, and of the "?" a goal of a count asks, as a state of moves leaves
  * them, or as the scene lays them where the scene has no moves or the state is none of its own.
  */
@@ -226,32 +230,41 @@ export function pansOf(
   state?: unknown,
 ): {
   readonly balances: readonly { readonly left: Item[]; readonly right: Item[] }[];
-  readonly asked: readonly Item[] | null;
+  readonly asked: { readonly left: Item[]; readonly right: Item[] } | null;
 } {
   const goal = scene.goal;
-  const counts = goal !== null && "count" in goal;
+  const askedPans = (right: Item[]) => {
+    if (goal === null || !("count" in goal)) return null;
+    if (weighsAsked(scene)) return { left: [...goal.as], right };
+    return scene.box.length > 0 ? null : { left: right, right: [] };
+  };
   if (scene.moves.length > 0 && isWeighed(scene, state)) {
     return {
       balances: state.balances.map((b) => ({ left: heldItems(b.left), right: heldItems(b.right) })),
-      asked: counts && state.asked !== undefined ? heldItems(state.asked) : null,
+      asked: askedPans(heldItems(state.asked ?? [])),
     };
   }
   return {
     balances: scene.balances.map((b) => ({ left: [...b.left], right: [...b.right] })),
-    asked: counts ? [...goal.as] : null,
+    asked: askedPans(goal !== null && "count" in goal ? [...goal.as] : []),
   };
 }
+
+/** Whether a lesson's step hides the balance of the "?", by its part or a pan's. */
+export const askedHidden = (scene: Pick<Given, "moves">, hidden: readonly string[]): boolean =>
+  weighsAsked(scene) &&
+  hidden.some((id) => id === ASKED || id === `${ASKED}-left` || id === `${ASKED}-right`);
 
 /** The part of the balance-like group of the "?" a goal of a count asks, and of its pans. */
 export const ASKED = "asked";
 
 /**
- * Every part of the scene, in the order the panel reports them: each balance, then its left pan
- * and its things, its right pan and its things, and after them the "?" of a goal of a count, its
- * things on its left pan; the options but those the step's hidden parts hide; each place of the row
- * followed by the gap after it, none of them where the step's hidden parts hide the row. On a scene
- * of moves the things are those the state holds. Rows of shapes and numbers give their own. Any
- * other ID hides nothing.
+ * Every part of the scene, in the order the panel reports them: each balance, then its left pan and
+ * its things, its right pan and its things; the numbers beside the balances but those the step
+ * hides; the "?" of a goal of a count, unless the step hides it; the options but those the step's
+ * hidden parts hide; each place of the row followed by the gap after it, none of them where the
+ * step's hidden parts hide the row. On a scene of moves the things are those the state holds. Rows
+ * of shapes and numbers give their own. Any other ID hides nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = [], state?: unknown): Part[] {
   if (isRows(scene)) return rowsParts(scene, hidden);
@@ -270,8 +283,13 @@ export function parts(scene: Scene, hidden: readonly string[] = [], state?: unkn
     ...group(`b${i + 1}`, i + 1, pans),
     ...(shares ? [{ id: sharePart(i + 1), of: "share", n: i + 1 } as const] : []),
   ]);
-  if (held.asked !== null) {
-    balances.push(...group(ASKED, held.balances.length + 1, { left: [...held.asked], right: [] }));
+  const lost = hiddenNumbers(scene, hidden);
+  for (const number of scene.box) {
+    const id = numberPart(number);
+    if (!lost.has(id)) balances.push({ id, of: "number", number });
+  }
+  if (held.asked !== null && !askedHidden(scene, hidden)) {
+    balances.push(...group(ASKED, held.balances.length + 1, held.asked));
   }
   const gone = hiddenOptions(scene, hidden);
   const options = scene.options.flatMap((option): Part[] => {

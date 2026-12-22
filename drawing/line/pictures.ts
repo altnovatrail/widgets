@@ -9,7 +9,7 @@
 // positions, paths and rows and columns, with the cherry and the nut of a cake and a bar to share,
 // the log of a walk, the star and the envelope that mark a date, and the chestnut, the flower and
 // the saucer of the rows of the topic of comparing groups, the daisy of the topic of ways, and the
-// medal, the magnet, the die and the scissors that the balances of grade 2 weigh —
+// medal, the magnet, the die, the scissors and the orange that the balances of grade 2 weigh —
 // each flat, the repository's own figures in a square of 100 by 100, painted by the paints of the
 // style: no font, no file and nothing fetched. Nothing here names the DOM.
 
@@ -1893,5 +1893,21 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     o("red", 30, 76, 15, 8),
     o("red", 70, 76, 15, 8),
     c("dark", 50, 40.6, 4),
+  ],
+  // An orange, whole, with the pores of its peel, a green calyx and one leaf: a peach has a seam and
+  // two colours, a tomato a green star.
+  orange: [
+    d("green", "M52 20 Q62 2 84 10 Q74 26 52 20 Z"),
+    c("orange", 50, 56, 38),
+    ...[
+      [68, 44],
+      [74, 62],
+      [58, 66],
+      [38, 74],
+      [60, 82],
+      [46, 52],
+    ].map(([x, y]) => c("tan", x as number, y as number, 2)),
+    d("green", "M50 26 L42 18 L48 18 L50 10 L54 18 L60 20 Z"),
+    e("shine", 32, 42, 5, 9),
   ],
 };

@@ -1,0 +1,49 @@
+{
+  "description": "Balances that tell no one count — the melon heavier than 4 apples — beside a box, refused, as no number answers.",
+  "scene": {
+    "things": {
+      "melon": {
+        "picture": "melon"
+      },
+      "apple": {
+        "picture": "apple"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "melon"
+          }
+        ],
+        "right": [
+          {
+            "thing": "apple",
+            "count": 4
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "box": [3, 4, 7, 11],
+    "goal": {
+      "count": "apple",
+      "as": [
+        {
+          "thing": "melon"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "balances that give one count, a whole number"
+      }
+    ]
+  }
+}

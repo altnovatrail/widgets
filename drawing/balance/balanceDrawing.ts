@@ -1,17 +1,17 @@
 // The panel of balance as SVG in the widget's document: the balances with their things, the options
-// as pills, the row of the chain with the things its places hold, or rows of shapes and numbers with
-// their beams and the row of options, each shape's number written in it and what is taken off struck; the
-// option chosen, the thing supposed with the balances that break it, the place chosen, the number
-// and the shape chosen, and the "=" of a tipped row, marked over the panel; on a scene of moves the
-// balances as the moves leave them, the thing chosen marked, and the line under the panel saying
-// why the rules refused a move; the
-// learner's taps and keys as moves; and the marks of a lesson's step, the tutor's highlights and
-// the keys' cursor; and the solver's showings the tutor asks for — the lower pans and the option
-// that answers ringed, the chain laid faded on the row, on rows the shapes' numbers and the number
-// asked written in the solver's colour. What lies where and what a touch means is
-// worked out in layout.ts, rows.ts, picture.ts, gesture.ts, rowGesture.ts, showing.ts,
-// rowShowing.ts and answer.ts; the document, its touch, keys and camera are the panel's every kind
-// shares, panelDrawing.ts; this module lays what is the kind's own.
+// as pills, the row of the chain with the things its places hold, or rows of shapes and numbers
+// with their beams and the row of options, each shape's number written in it and what is taken off
+// struck; the option chosen, the thing supposed with the balances that break it, the place chosen,
+// the number and the shape chosen, and the "=" of a tipped row, marked over the panel; on a scene
+// of moves the balances as the moves leave them, the thing chosen marked, what a fork supposes off
+// a pan or on it, and the line under the panel saying why the rules refused a move; the learner's
+// taps and keys as moves; and the marks of a lesson's step, the tutor's highlights and the keys'
+// cursor; and the solver's showings the tutor asks for — the lower pans and the option that answers
+// ringed, the chain laid faded on the row, on rows the shapes' numbers and the number asked written
+// in the solver's colour. What lies where and what a touch means is worked out in layout.ts,
+// rows.ts, picture.ts, gesture.ts, rowGesture.ts, showing.ts, rowShowing.ts and answer.ts; the
+// document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
+// module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
 import { isRows } from "../../kinds/balance/parts.js";
 import type { Surface, View } from "../../shell/widget.js";
@@ -109,12 +109,16 @@ export class BalanceDrawing
   // says of it.
   protected entered(view: Seen, l: Layout, target: Target): void {
     if ("held" in target || "share" in target) {
-      const next = weighTapOn(view.scene, view.state, target, this.chosen?.held ?? null);
+      const laid = l.balances.some((b) => b.asked);
+      const next = weighTapOn(view.scene, view.state, target, this.chosen?.held ?? null, laid);
       this.chosen = next.held === null ? undefined : { place: null, shape: null, held: next.held };
       const taken = next.move === undefined ? undefined : this.surface.play(next.move);
       if (taken !== undefined && !taken.ok) this.tell(refusedSaid(taken.reason, this.lang), true);
       else
-        this.tell(weighSaid(next.said, this.lang), next.said !== undefined && next.said !== "held");
+        this.tell(
+          weighSaid(view.scene, next.said, this.lang),
+          next.said !== undefined && next.said !== "held",
+        );
       this.lay();
       return;
     }
@@ -145,10 +149,11 @@ export class BalanceDrawing
         ? [w.rows, w.rowKeys]
         : weighing(scene)
           ? [w.panel, w.weighKeys]
-          : [w.panel, w.keys];
+          : [w.panel, scene.box.length > 0 ? w.numberKeys : w.keys];
     const out: SVGElement[] = l.figures.map((drawn) => this.figure(drawn));
     for (const thing of [...placed(l), ...rowThings(scene, held, l)]) {
-      out.push(this.#thing(thing.shown, thing.box));
+      const look = "look" in thing && thing.look !== undefined ? ` ${thing.look}` : "";
+      out.push(this.#thing(thing.shown, thing.box, `thing${look}`));
     }
     for (const told of showing === undefined ? [] : shownRow(scene, held, showing, l)) {
       const p = told.place;

@@ -47,6 +47,7 @@ describe("what a state holds", () => {
   test("is the option chosen, the row, the thing supposed and the balances that break it", () => {
     expect(heldOf(scene, state)).toEqual({
       chosen: "untold",
+      number: null,
       row: new Map([
         [1, "tractor"],
         [3, "car"],
@@ -61,6 +62,7 @@ describe("what a state holds", () => {
     expect(heldOf(scene, { chosen: null, supposed: "tractor" }).breaks).toEqual([]);
     expect(heldOf(scene, { balances: [] } as unknown as State)).toEqual({
       chosen: null,
+      number: null,
       row: new Map(),
       supposed: null,
       breaks: [],

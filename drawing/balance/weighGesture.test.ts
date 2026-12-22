@@ -52,10 +52,10 @@ describe("the targets of a scene of moves", () => {
       "b1-right-carrot-3",
       "b1-right-carrot-4",
       "b1-right-carrot-5",
-      "asked-left-rabbit",
+      "asked-right-rabbit",
       "b1-share",
     ]);
-    expect(target(l, "asked-left-rabbit")).toMatchObject({ held: at("?", "left", "rabbit") });
+    expect(target(l, "asked-right-rabbit")).toMatchObject({ held: at("?", "right", "rabbit") });
     expect(target(l, "b1-share")).toMatchObject({ share: 1 });
   });
 
@@ -91,29 +91,71 @@ describe("a tap on a thing", () => {
   });
 
   test("on another balance puts in its place what weighs it there, the balance tapped second", () => {
+    const halved = played(potato, [{ share: 2, balance: 1 }]);
+    const p = layout(potato, 306, "en", [], halved);
+    const chosen = at(2, "right", "cucumber");
+    expect(weighTapOn(potato, halved, target(p, "b1-left-cucumber"), chosen)).toEqual({
+      move: { swap: "cucumber", balance: 2, by: 1 },
+      held: null,
+    });
+  });
+
+  test("on a pan that holds it beside another thing, or more than one of it, plays nothing and keeps the thing chosen", () => {
     const p = layout(potato, 306, "en");
-    expect(
-      weighTapOn(
-        potato,
-        balance.start(potato),
-        target(p, "b1-left-cucumber-1"),
-        at(2, "right", "cucumber"),
-      ),
-    ).toEqual({ move: { swap: "cucumber", balance: 2, by: 1 }, held: null });
+    const start = balance.start(potato);
+    const chosen = at(2, "right", "cucumber");
+    const two = { thing: "cucumber", balance: 1, count: 2 };
+    expect(weighTapOn(potato, start, target(p, "b1-left-cucumber-1"), chosen)).toEqual({
+      held: chosen,
+      said: two,
+    });
+    expect(weighTapOn(potato, {}, target(p, "b1-left-cucumber-1"), chosen)).toEqual({
+      held: chosen,
+      said: { ...two, count: 1 },
+    });
+    expect(weighSaid(potato, two, "en")).toBe("On balance 1 there are 2 of them, not one.");
+    expect(weighSaid(potato, two, "ru")).toBe("На весах 1 их 2, а не одна вещь.");
+    const beside = { ...two, count: 1 };
+    expect(weighSaid(potato, beside, "en")).toBe(
+      "On balance 1 the pan holds more than the cucumber.",
+    );
+    expect(weighSaid(potato, beside, "ru")).toBe("На весах 1 на чаше не только огурец.");
   });
 
   test('puts on the "?" what weighs a thing there, and on the "?" tapped second only chooses it', () => {
     const q = layout(lemons, 306, "en");
     const start = balance.start(lemons);
-    expect(weighTapOn(lemons, start, target(q, "b1-left-lemon"), at("?", "left", "lemon"))).toEqual(
-      {
-        move: { swap: "lemon", balance: "?", by: 1 },
-        held: null,
-      },
-    );
     expect(
-      weighTapOn(lemons, start, target(q, "asked-left-lemon-1"), at(1, "left", "lemon")),
-    ).toEqual({ held: at("?", "left", "lemon"), said: "held" });
+      weighTapOn(lemons, start, target(q, "b1-left-lemon"), at("?", "right", "lemon")),
+    ).toEqual({
+      move: { swap: "lemon", balance: "?", by: 1 },
+      held: null,
+    });
+    expect(
+      weighTapOn(lemons, start, target(q, "asked-right-lemon-1"), at(1, "left", "lemon")),
+    ).toEqual({ held: at("?", "right", "lemon"), said: "held" });
+  });
+
+  test('starts on the "?" where the balances stay as laid, and then takes the same thing alone', () => {
+    const key = read("balance-2-key");
+    const l = layout(key, 306, "en");
+    const start = balance.start(key);
+    const chosen = at("?", "right", "watermelon");
+    const alone = target(l, "b1-left-watermelon");
+    expect(weighTapOn(key, start, alone, null)).toEqual({ held: null, said: "startAsked" });
+    // While a lesson's step hides the "?", nothing sends the child there.
+    expect(weighTapOn(key, start, alone, null, false)).toEqual({ held: null });
+    const pineapple = target(l, "b2-left-pineapple");
+    expect(weighTapOn(key, start, pineapple, chosen)).toEqual({ held: chosen, said: "sameThing" });
+    expect(weighTapOn(key, start, alone, chosen)).toEqual({
+      move: { swap: "watermelon", balance: "?", by: 1 },
+      held: null,
+    });
+    // The things asked, on the left pan of the "?", are no target.
+    expect(weighTargets(l).some((t) => t.id.startsWith("asked-left"))).toBe(false);
+    for (const said of ["startAsked", "sameThing"] as const) {
+      expect(weighSaid(key, said, "ru")).not.toBe(weighSaid(key, said, "en"));
+    }
   });
 });
 
@@ -164,13 +206,13 @@ describe("the balances of a scene of moves", () => {
       .map((t) => t.id)
       .filter((id) => id.startsWith("asked-"));
     expect(asked).toEqual([
-      "asked-left-lemon-1",
-      "asked-left-lemon-2",
-      "asked-left-strawberry-1",
-      "asked-left-strawberry-2",
-      "asked-left-strawberry-3",
-      "asked-left-strawberry-4",
-      "asked-left-strawberry-5",
+      "asked-right-lemon-1",
+      "asked-right-lemon-2",
+      "asked-right-strawberry-1",
+      "asked-right-strawberry-2",
+      "asked-right-strawberry-3",
+      "asked-right-strawberry-4",
+      "asked-right-strawberry-5",
     ]);
   });
 
@@ -221,9 +263,9 @@ describe("the thing chosen", () => {
       [],
       played(lemons, [{ swap: "lemon", balance: "?", by: 1 }]),
     );
-    expect(heldParts(l, at("?", "left", "lemon"))).toEqual([
-      "asked-left-lemon-1",
-      "asked-left-lemon-2",
+    expect(heldParts(l, at("?", "right", "lemon"))).toEqual([
+      "asked-right-lemon-1",
+      "asked-right-lemon-2",
     ]);
     expect(heldMarks(l, at(1, "right", "strawberry"))).toHaveLength(5);
     expect(heldMarks(l, at(1, "right", "strawberry"))[0]).toEqual({
@@ -245,10 +287,19 @@ describe("the thing chosen", () => {
 
 describe("what the panel says", () => {
   test("after a tap: a thing chosen, a thing first, or nothing", () => {
-    expect(weighSaid("held", "en")).not.toBe("");
-    expect(weighSaid("shareFirst", "ru")).not.toBe(weighSaid("shareFirst", "en"));
-    expect(weighSaid("shareTwo", "ru")).not.toBe(weighSaid("shareTwo", "en"));
-    expect(weighSaid(undefined, "en")).toBe("");
+    for (const said of ["held", "shareFirst", "shareTwo"] as const) {
+      expect(weighSaid(potato, said, "en")).not.toBe("");
+      expect(weighSaid(potato, said, "ru")).not.toBe(weighSaid(potato, said, "en"));
+    }
+    expect(weighSaid(potato, undefined, "en")).toBe("");
+  });
+
+  test("of a thing chosen names the moves the scene has alone", () => {
+    const [swap, off] = [read("balance-2-key"), read("balance-2-fork")];
+    const all = [potato, swap, off].map((scene) => weighSaid(scene, "held", "en"));
+    expect(new Set(all).size).toBe(3);
+    expect(all[1]).not.toContain("off both");
+    expect(all[2]).not.toContain("in its place");
   });
 
   test("of a move refused: why, in words where it has them, else that it was refused", () => {

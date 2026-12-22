@@ -18,11 +18,15 @@ import {
 import { isDrawn, SAMPLE } from "./sample.ts";
 
 type WeighMove =
-  | { off: string; balance: number }
+  | { off: string; balance: number; count?: number }
   | { swap: string; balance: number | "?"; by: number }
   | { share: number; balance: number };
+type PanSupposition =
+  | { take: string; from: string; balance: number; count?: number }
+  | { put: string; on: string; balance: number; count?: number };
 type Move =
   | WeighMove
+  | { suppose: PanSupposition }
   | { suppose: { shape: string; number: number } }
   | { choose: string | number }
   | { order: { at: number; thing: string } }
@@ -71,9 +75,13 @@ function countOn(parts: ReadonlyMap<string, unknown>, pan: string, thing: string
   return n;
 }
 
-/** The pan of a balance, or of the "?", that holds a thing, by the parts the widget reports. */
+/**
+ * The pan of a balance that holds a thing, by the parts the widget reports, or of the "?", whose
+ * right pan is the one a move changes.
+ */
 function panOf(parts: ReadonlyMap<string, unknown>, at: number | "?", thing: string): string {
-  const id = at === "?" ? "asked" : `b${at}`;
+  if (at === "?") return "asked-right";
+  const id = `b${at}`;
   const pan = [`${id}-left`, `${id}-right`].find((p) => countOn(parts, p, thing) > 0);
   if (pan === undefined) throw new Error(`no ${thing} lies on ${id}`);
   return pan;
@@ -87,6 +95,10 @@ function panOf(parts: ReadonlyMap<string, unknown>, at: number | "?", thing: str
  */
 async function weighTouch(page: Tab, things: readonly string[], move: WeighMove): Promise<void> {
   const parts = await partsOf(page);
+  if ("off" in move && move.count !== undefined) {
+    const { off, ...rest } = move;
+    return byHandle(page, "off", { thing: off, ...rest });
+  }
   if ("off" in move) {
     await click(page, parts.get(copyOn(parts, `b${move.balance}-left`, move.off)));
     await click(page, (await partsOf(page)).get(copyOn(parts, `b${move.balance}-right`, move.off)));
@@ -118,7 +130,8 @@ export const named = namedIn(vectors);
  * shape's first copy and then on the number. On a fork a tap on a thing's option supposes it, so a
  * choice of a thing there is no tap's and fails. Beside the box, a take off both sides of a row and
  * a supposition off one side have no gesture — a lesson's fork plays them by its options, the tutor
- * by their handles —, so each is its handle's call.
+ * by their handles —, so each is its handle's call; so are several of a thing off both pans at once
+ * and a supposition on one pan, a fork's too.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   const scene = vector.scene as { suppose?: unknown; things?: Record<string, unknown> };
@@ -142,7 +155,8 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
     return;
   }
   const tapped = "choose" in move ? { thing: move.choose } : move.suppose;
-  if ("take" in tapped || "shape" in tapped) return byHandle(page, "suppose", tapped);
+  if ("take" in tapped || "put" in tapped || "shape" in tapped)
+    return byHandle(page, "suppose", tapped);
   await click(page, (await partsOf(page)).get(`option-${tapped.thing}`));
 }
 

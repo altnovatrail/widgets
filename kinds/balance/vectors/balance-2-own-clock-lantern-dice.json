@@ -1,0 +1,100 @@
+{
+  "description": "The lesson's Сам, its fourth task: a clock level with 3 dice and a lantern heavier than 2 leave open which is the heaviest.",
+  "scene": {
+    "things": {
+      "alarm-clock": {
+        "picture": "alarm-clock"
+      },
+      "die": {
+        "picture": "die"
+      },
+      "lantern": {
+        "picture": "lantern"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "alarm-clock"
+          }
+        ],
+        "right": [
+          {
+            "thing": "die",
+            "count": 3
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "lantern"
+          }
+        ],
+        "right": [
+          {
+            "thing": "die",
+            "count": 2
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["alarm-clock", "die", "same", "lantern", "untold"],
+    "words": {
+      "same": "They weigh the same",
+      "untold": "It cannot be told"
+    },
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "lantern"
+        },
+        "state": {
+          "chosen": "lantern"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "weights": [
+        {
+          "alarm-clock": 6,
+          "die": 2,
+          "lantern": 5
+        },
+        {
+          "alarm-clock": 3,
+          "die": 1,
+          "lantern": 4
+        }
+      ]
+    }
+  }
+}

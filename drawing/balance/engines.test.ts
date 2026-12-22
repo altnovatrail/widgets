@@ -69,7 +69,7 @@ bundleInEngines("balance", (on) => {
     }, to);
 
   test(
-    "gives every option and place a tap makes a move on 36 by 36, a shape and a number of rows 28 by 28, on every scene vector the engine plays",
+    "gives every option and place a tap makes a move on 36 by 36, a shape and a number of rows 28 by 28, a thing on balances that move 32 by 32, on every scene vector the engine plays",
     slow,
     async () => {
       for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
@@ -79,8 +79,8 @@ bundleInEngines("balance", (on) => {
         if (!read.ok) throw new Error(`${file} is no scene`);
         const at = await parts();
         const l = layout(read.scene, 640, "en");
-        const least = l.rows === null ? 36 : 28;
         for (const t of targets(read.scene, l)) {
+          const least = "held" in t ? 32 : l.rows === null ? 36 : 28;
           const box = at.get(t.id);
           expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
           expect(box?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);

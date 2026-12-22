@@ -587,6 +587,7 @@ const pictureWords: Readonly<Record<Picture, readonly [en: string, ru: string]>>
   magnet: ["magnet", "магнит"],
   die: ["die", "игральный кубик"],
   scissors: ["scissors", "ножницы"],
+  orange: ["orange", "апельсин"],
 };
 
 // The Russian noun for dots after a number: 1 точка, 2–4 точки, 5–20 точек, 21 точка.

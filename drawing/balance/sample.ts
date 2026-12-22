@@ -21,10 +21,11 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/balance/vectors/`. */
 export const SAMPLE: readonly string[] = [
-  "balance-carrots-rabbit.json",
+  "balance-2-fork.json",
+  "balance-2-key.json",
+  "balance-2-riddle.json",
   "balance-cases.json",
   "balance-four-red-balls.json",
-  "balance-lemons-strawberries.json",
   "balance-lesson-key.json",
   "balance-potato-onions.json",
   "cases.json",
@@ -53,12 +54,12 @@ const goalName = (goal: Goal): string =>
 
 /**
  * What a vector draws and plays, each thing a few words: the balances side by side or one under
- * another, tipped or level, each look of a thing on a pan and its copies; the options,
- * a thing's with its name or without and a word's by the scene's words or the interface's; the row
- * of the chain, a fork's supposition and the goal; and each tap it plays to a state — a choice and
- * a choice let go, a thing put on a place and another in its place, a thing supposed and one that a
- * balance breaks. A vector the kind does not take, with no start, or that the panel does not play
- * draws nothing.
+ * another, tipped or level, each look of a thing on a pan and its copies; the options, a thing's
+ * with its name or without and a word's by the scene's words or the interface's; the row of the
+ * chain, the numbers beside the balances, a fork's supposition and the goal; and each tap it plays
+ * to a state — a choice and a choice let go, a thing put on a place and another in its place, a
+ * thing supposed and one that a balance breaks. A vector the kind does not take, with no start, or
+ * that the panel does not play draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -69,7 +70,12 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const l = layout(scene, PLAYED_AT, "en");
   if (l.rows !== null) return rowThings(vector, l.rows, scene.goal, found);
   found.add(l.beside ? "balances side by side" : "balances one under another");
-  if (l.balances.some((b) => b.asked)) found.add('the pan of the "?"');
+  for (const b of l.balances) {
+    if (b.asked)
+      found.add(b.pans[1].things.length > 0 ? 'the balance of the "?"' : 'the pan of the "?"');
+  }
+  if (l.numbers.length > 0) found.add("numbers beside the balances");
+  if (scene.fixed) found.add("balances that stay as laid");
   if (l.balances.some((b) => b.share !== null)) found.add("a share's pill");
   for (const b of scene.balances) {
     found.add(b.tilt === "level" ? "level balance" : "tipped balance");
@@ -97,6 +103,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
     for (const step of sequence) {
       if (!isObject(step.state) || !isObject(step.move)) continue;
       const move = step.move;
+      if (typeof move.choose === "number") found.add("choose a number beside the balances");
       if ("choose" in move) found.add(step.state.chosen === null ? "tap that lets go" : "choose");
       if ("choose" in move && chosen !== null && step.state.chosen !== null) {
         found.add("choose in place of another");
@@ -104,11 +111,13 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if (isObject(move.order)) {
         found.add(row[String(move.order.at)] === undefined ? "order" : "order in place of another");
       }
-      if (isObject(move.suppose)) {
+      if (isObject(move.suppose) && "balance" in move.suppose) {
+        found.add("put" in move.suppose ? "suppose put on a pan" : "suppose off a pan");
+      } else if (isObject(move.suppose)) {
         const thing = String(move.suppose.thing);
         found.add(breaksOf(scene, thing).length > 0 ? "supposition broken" : "suppose");
       }
-      if ("off" in move) found.add("off both pans");
+      if ("off" in move) found.add("count" in move ? "several off both pans" : "off both pans");
       if ("swap" in move) found.add(move.balance === "?" ? 'swap on the "?"' : "swap");
       if ("share" in move) found.add("share");
       chosen = step.state.chosen;
