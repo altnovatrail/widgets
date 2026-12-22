@@ -77,6 +77,12 @@ function arrow(from: Point, to: Point): Arrow {
   return { path: `M ${pt(from)} L ${pt(move(to, angle, -HEAD / 2))}`, head: headAt(to, angle) };
 }
 
+/** A start's mark round a place: clear of the number inside the ring, or of the name under a picture. */
+export const startRing = (l: Layout, spot: Spot): { readonly at: Point; readonly r: number } => ({
+  at: spot.at,
+  r: Math.max(START, l.thing / 2 + (l.names === undefined ? 2 : 1)),
+});
+
 /** How far into the ring a place takes the room: to its number, to a name that may lie there, or its thing. */
 function inner(l: Layout, spot: Spot): number {
   if (l.labelled[l.spots.indexOf(spot)] === true) return l.numberOff + LABEL / 2;
@@ -89,6 +95,54 @@ function across(l: Layout, a: Spot, b: Spot): Stroke | undefined {
   const [from, to] = [inner(l, a) + SHORT, inner(l, b) + SHORT];
   if (Math.hypot(b.at.x - a.at.x, b.at.y - a.at.y) <= from + to + 2 * HEAD) return undefined;
   return [move(a.at, angle, from), move(b.at, angle, -to)];
+}
+
+/** The room a number of a place keeps clear of an arrow, from its middle. */
+const CLEAR = LABEL / 2 + 4;
+/** How far an arrow bows towards the ring's middle, in shares of the way there, the straight one first. */
+const BOWS = [0, 0.2, 0.4, 0.6, 0.8, 1] as const;
+
+/**
+ * The arrow of the first pass between two places, short of both: straight, or bowed towards the
+ * ring's middle as little as keeps it off the numbers of the places it passes, by which a learner
+ * counts, and off their things; none where the two stand too close for one.
+ */
+function passOf(l: Layout, a: Spot, b: Spot): Arrow | undefined {
+  const straight = across(l, a, b);
+  if (straight === undefined) return undefined;
+  const mid = { x: (a.at.x + b.at.x) / 2, y: (a.at.y + b.at.y) / 2 };
+  for (const bow of BOWS) {
+    const by = { x: mid.x + (l.centre.x - mid.x) * bow, y: mid.y + (l.centre.y - mid.y) * bow };
+    const towards = (spot: Spot) => {
+      const angle = Math.atan2(by.y - spot.at.y, by.x - spot.at.x);
+      return move(spot.at, angle, inner(l, spot) + SHORT);
+    };
+    const [from, to] = [towards(a), towards(b)];
+    const on = Array.from({ length: 33 }, (_, i) => {
+      const t = i / 32;
+      const u = 1 - t;
+      return {
+        x: u * u * from.x + 2 * u * t * by.x + t * t * to.x,
+        y: u * u * from.y + 2 * u * t * by.y + t * t * to.y,
+      };
+    });
+    const off = (p: Point, room: number) =>
+      on.every((q) => Math.hypot(p.x - q.x, p.y - q.y) >= room);
+    const clear = l.spots.every(
+      (spot, i) =>
+        isOmitted(l, i) ||
+        ((l.labelled[i] !== true || off(beside(spot, -l.numberOff), CLEAR)) &&
+          off(spot.at, l.thing / 2)),
+    );
+    if (!clear) continue;
+    if (bow === 0) break;
+    const angle = Math.atan2(to.y - by.y, to.x - by.x);
+    return {
+      path: `M ${pt(from)} Q ${pt(by)} ${pt(move(to, angle, -HEAD / 2))}`,
+      head: headAt(to, angle),
+    };
+  }
+  return arrow(...straight);
 }
 
 /** The way of a count: most of a circle about the ring's middle from its top, its head at its end. */
@@ -163,13 +217,13 @@ export function roundLaid(shown: Picture, l: Layout, goal: RoundOptions | undefi
     const n = line.places;
     const by = given.step ?? 0;
     const to = l.spots[(indexOf(line, given.from) + (clockwise ? by : n - by)) % n] as Spot;
-    // A pass goes straight to where it lands; a ring that does not draw that place, or has it next
+    // A pass goes to where it lands; a ring that does not draw that place, or has it next
     // to the start, says the way alone.
     const pass =
-      by === 0 || isOmitted(l, indexOf(line, to.number)) ? undefined : across(l, from, to);
+      by === 0 || isOmitted(l, indexOf(line, to.number)) ? undefined : passOf(l, from, to);
     marks = {
-      start: { at: from.at, r: Math.max(START, l.thing / 2 + 4) },
-      way: pass === undefined ? wayRound(l, clockwise) : arrow(...pass),
+      start: startRing(l, from),
+      way: pass === undefined ? wayRound(l, clockwise) : pass,
     };
   }
   return {

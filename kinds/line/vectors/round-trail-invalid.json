@@ -1,0 +1,28 @@
+{
+  "description": "The jumps made drawn on an open line, of a jumper that may jump back too: neither tells them from where it stands. The trail is refused.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1
+    },
+    "operations": {
+      "jump": {
+        "from": 2,
+        "step": 1,
+        "back": true,
+        "trail": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/jump/trail",
+        "message": "the jumps drawn round a ring, of a jumper that never jumps back"
+      }
+    ]
+  }
+}

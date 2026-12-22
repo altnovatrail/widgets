@@ -105,6 +105,24 @@ body {
 .line[data-host-moves] :is(.jumps, .changes) button {
   visibility: hidden;
 }
+/* A ring that needs no bar over it: the bar lies under the stage, where what it says moves no part,
+   and its buttons go, their room with them, where the learner has no move to undo. */
+.line[data-bar-under] {
+  display: flex;
+  flex-direction: column;
+}
+.line[data-bar-under] .bar {
+  order: 1;
+  min-height: 0;
+  padding: 0 10px;
+}
+.line[data-bar-under] .bar:has(:is(.status, .solver):not(:empty)) {
+  padding-bottom: 8px;
+}
+.line[data-no-moves] :is(.undo, .reset),
+.line[data-bar-under][data-host-moves] :is(.undo, .reset, .jumps) {
+  display: none;
+}
 .status {
   margin: 0;
   font-size: 0.9rem;
@@ -130,6 +148,9 @@ body {
   gap: 6px;
   padding: 8px 10px 0;
   font-size: 0.9rem;
+}
+.line[data-bar-under] .counters:empty {
+  padding: 0;
 }
 .counters .counter,
 .counters .spacing {
@@ -234,7 +255,7 @@ body {
   stroke-dasharray: 0.1 9;
 }
 /* A ring's own: a line through its middle to the opposite place; the place a count or a pass starts
-   on ringed and the way it goes; the arrow to the ring after its turn; and a cross over a place
+   on ringed, dashed and grey, as red is a mistake's elsewhere, and the way it goes; the arrow to the ring after its turn; and a cross over a place
    that has left the circle. */
 .chord {
   stroke: var(--track);
@@ -244,8 +265,9 @@ body {
 }
 .round-start {
   fill: none;
-  stroke: var(--red);
+  stroke: var(--muted);
   stroke-width: 2.5;
+  stroke-dasharray: 5 4;
 }
 .round-way,
 .round-turn {
@@ -384,6 +406,23 @@ body {
   stroke: var(--jumper);
   stroke-width: 2;
   stroke-dasharray: 3 3;
+}
+/* The jumps made round a ring, each with its number on a disc. */
+.trail {
+  fill: none;
+  stroke: var(--jumper);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.trail-disc {
+  fill: var(--surface);
+  stroke: var(--jumper);
+  stroke-width: 1.5;
+}
+.trail-number {
+  fill: var(--jumper);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .preview {
   fill: none;

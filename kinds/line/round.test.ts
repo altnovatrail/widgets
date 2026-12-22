@@ -8,6 +8,7 @@ import { proofJson, prove } from "../../cores/search.ts";
 import { clueHeld } from "./clues.ts";
 import { crossedOf, maxCrossed } from "./cross.ts";
 import { line } from "./index.ts";
+import { type Jumper, jumpsMade } from "./jump.ts";
 import type { Move, Scene } from "./kind.ts";
 import type { State } from "./line.ts";
 import { registry } from "./registry.ts";
@@ -224,6 +225,71 @@ describe("where a jumper lands", () => {
     expect(
       errorsOf(party({ lands: { from: 1, step: 1, jumps: 1, ask: "thing" } }, ["cat"])),
     ).toHaveLength(1);
+  });
+});
+
+describe("the jumps a jumper has made", () => {
+  const jumping = (jump: Members, places = 10): Members =>
+    ring(places, undefined, {}, { jump: { from: 9, step: 1, trail: true, ...jump } });
+  const made = (input: Json, at: number) => {
+    const scene = read(input);
+    return jumpsMade(scene.line, scene.operations[0]?.options as Jumper, at);
+  };
+
+  test("are told round a ring from its start and where it stands, a time round as none", () => {
+    expect(made(jumping({}), 3)).toEqual([10, 1, 2, 3]);
+    expect(made(jumping({}), 9)).toEqual([]);
+    expect(made(jumping({ from: 6, step: 3 }, 11), 7)).toEqual([9, 1, 4, 7]);
+    // Jumps of 2 round 10 places never come to a place the other way about.
+    expect(made(jumping({ step: 2 }), 2)).toEqual([]);
+    // On an open line they stop at its end.
+    expect(made({ line: { places: 5 }, operations: { jump: { from: 1, step: 2 } } }, 2)).toEqual(
+      [],
+    );
+  });
+
+  test("are drawn round a ring alone, of a jumper that never jumps back", () => {
+    const message = "the jumps drawn round a ring, of a jumper that never jumps back";
+    expect(fault(jumping({ back: true }))).toEqual(["/operations/jump/trail", message]);
+    const open = { line: { places: 9 }, operations: { jump: { from: 2, step: 1, trail: true } } };
+    expect(fault(open)).toEqual(["/operations/jump/trail", message]);
+    expect(fault(jumping({ trail: 1 }))).toEqual(["/operations/jump/trail", "true or false"]);
+    expect(read(jumping({ trail: false, back: true })).operations[0]?.options).toMatchObject({
+      trail: false,
+    });
+  });
+
+  test("are several of one move, forward in a row, never as many as the places", () => {
+    const scene = read(jumping({}));
+    const play = (times: Json) =>
+      line.play(scene, line.start(scene), { jump: times }, { version: 0, seed: "0" });
+    expect(play({ times: 5 })).toMatchObject({ ok: true, state: { at: 4 } });
+    expect(play({ times: 9 })).toMatchObject({ ok: true, state: { at: 8 } });
+    const wrongs: Json[] = [{ times: 10 }, { times: 0 }, { times: "5" }, { times: 2, on: 1 }, {}];
+    for (const wrong of [...wrongs, 5]) {
+      expect(play(wrong), JSON.stringify(wrong)).toEqual({ ok: false, reason: "not-a-jump" });
+    }
+    // Drawn, they never bring the jumper to its start again, where it would seem to have made fewer.
+    const from = (jump: Members, at: number, times: number, places = 10) => {
+      const ringed = read(jumping(jump, places));
+      const state = { ...line.start(ringed), at };
+      return line.play(ringed, state, { jump: { times } }, { version: 0, seed: "0" });
+    };
+    expect(from({}, 6, 2)).toMatchObject({ ok: true, state: { at: 8 } });
+    expect(from({}, 6, 3)).toEqual({ ok: false, reason: "not-a-jump" });
+    expect(from({ from: 1, step: 2 }, 1, 2, 6)).toMatchObject({ ok: true, state: { at: 5 } });
+    expect(from({ from: 1, step: 2 }, 1, 5, 6)).toEqual({ ok: false, reason: "not-a-jump" });
+    expect(from({ from: 1, step: 2, trail: false }, 1, 5, 6)).toMatchObject({ state: { at: 5 } });
+    // The search tries one jump alone.
+    expect(line.moves(scene, line.start(scene))).toEqual([{ jump: "forward" }]);
+    const open = read({ line: { places: 5 }, operations: { jump: { from: 1, step: 2 } } });
+    const off = line.play(
+      open,
+      line.start(open),
+      { jump: { times: 2 } },
+      { version: 0, seed: "0" },
+    );
+    expect(off).toEqual({ ok: false, reason: "off-line" });
   });
 });
 

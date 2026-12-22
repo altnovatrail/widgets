@@ -1,0 +1,38 @@
+{
+  "description": "The key of grade 2's lesson of circles: a round table of twelve seats, numbered, Romi in seat 9 and every other seat empty, as a child drawn opposite would give the seat. Only to look at: the four steps ring a seat and hop over the gaps between seats, past 12 to 1, by the lesson's own marks. The goal asks the seat opposite, and the key is 3, six hops on either way.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "romi": {
+          "picture": "girl"
+        }
+      },
+      "holds": [null, null, null, null, null, null, null, null, "romi", null, null, null]
+    },
+    "operations": {},
+    "goal": {
+      "opposite": {
+        "of": 9
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "half": 6,
+      "across": [9, 3]
+    }
+  }
+}

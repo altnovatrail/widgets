@@ -121,15 +121,17 @@ async function opened(params: Record<string, unknown>) {
   return { ...widget, stand: () => stand as Stand };
 }
 
-// The handle that plays a move, and its arguments: a jump's way is its argument direction, a
-// choice's thing its argument thing.
+// The handle that plays a move, and its arguments: a jump's way is its argument direction,
+// several in a row its times, a choice's thing its argument thing.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const operations = Object.keys(move);
   // A move of no operation, or of two, no handle makes.
   if (operations.length !== 1) return { name: "", args: {} };
   const operation = operations[0] as string;
   const inner = move[operation] as Json;
-  if (operation === "jump") return { name: "jump", args: { direction: inner } };
+  if (operation === "jump") {
+    return { name: "jump", args: typeof inner === "string" ? { direction: inner } : inner };
+  }
   if (operation === "choose") return { name: "choose", args: { thing: inner } };
   return { name: operation, args: inner };
 }

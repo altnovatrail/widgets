@@ -138,7 +138,7 @@ const showStep: LineHandle = {
 export const lineHandles: readonly LineHandle[] = [
   move("post", (args) => ({ post: args })),
   move("cut", (args) => ({ cut: args })),
-  move("jump", (args) => ({ jump: args.direction as Json })),
+  move("jump", (args) => ({ jump: args.times === undefined ? (args.direction as Json) : args })),
   fill,
   tapped(
     "choose",

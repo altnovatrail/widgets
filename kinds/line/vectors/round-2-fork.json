@@ -1,0 +1,140 @@
+{
+  "description": "The fork of grade 2's lesson of circles and the step after it: ten hoops in a ring, Romi in hoop 9, and a counter that starts there and jumps a hoop at a time, each jump drawn with its number. The fork's options are jumps forward in a row, one move each: four, the hoop it starts in counted as one; one, to the last number there is; and five, right, past 10 to 4, the hoop opposite and the key. Jumps as many as the hoops, none, a part of one and a jump back are refused.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "romi": {
+          "picture": "girl"
+        }
+      },
+      "holds": [null, null, null, null, null, null, null, null, "romi", null],
+      "shown": []
+    },
+    "operations": {
+      "jump": {
+        "from": 9,
+        "step": 1,
+        "trail": true
+      }
+    },
+    "goal": {
+      "opposite": {
+        "of": 9
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 9
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": {
+            "times": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "at": 3
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "times": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "at": 10
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "times": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "at": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 5
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "times": 10
+          }
+        },
+        "refused": "not-a-jump"
+      },
+      {
+        "move": {
+          "jump": {
+            "times": 0
+          }
+        },
+        "refused": "not-a-jump"
+      },
+      {
+        "move": {
+          "jump": {
+            "times": 1.5
+          }
+        },
+        "refused": "not-a-jump"
+      },
+      {
+        "move": {
+          "jump": {
+            "times": 2,
+            "back": true
+          }
+        },
+        "refused": "not-a-jump"
+      },
+      {
+        "move": {
+          "jump": "back"
+        },
+        "refused": "no-back"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "half": 5,
+      "across": [9, 4]
+    }
+  }
+}

@@ -174,6 +174,7 @@ const words = {
     gap: (a: number, b: number): string =>
       a === b ? `The gap round from ${a} back to it` : `The gap from ${a} to ${b}`,
     jumper: (n: number) => `The jumper, on place ${n}`,
+    jumped: (n: number, times: number) => `The jumper, on place ${n}, jumps made: ${times}`,
     distance: (n: number) => (n === 0 ? "The goal is met." : `Moves left to the goal: ${n}`),
     unreachable: "The goal cannot be met from here.",
     counted: (n: number) =>
@@ -311,6 +312,7 @@ const words = {
     gap: (a: number, b: number): string =>
       a === b ? `Промежуток по кругу от ${a} к нему же` : `Промежуток от ${a} до ${b}`,
     jumper: (n: number) => `Прыгун на месте ${n}`,
+    jumped: (n: number, times: number) => `Прыгун на месте ${n}, прыжков: ${times}`,
     distance: (n: number) => (n === 0 ? "Цель выполнена." : `Осталось ходов до цели: ${n}`),
     unreachable: "Отсюда цель не выполнить.",
     counted: (n: number) =>

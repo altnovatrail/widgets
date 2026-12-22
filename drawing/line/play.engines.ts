@@ -112,6 +112,8 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   if (op === "change")
     return change(page, scene, inner as Record<string, string | readonly string[]>);
   const at = await partsOf(page);
+  // Jumps in a row are an option's of a lesson's fork, or the tutor's.
+  if (op === "jump" && typeof inner !== "string") return byHandle(page, "jump", inner);
   if (op === "jump") return click(page, at.get(inner as string));
   if (op === "choose") return click(page, at.get(`box-${inner as string}`));
   const { at: number, thing, way } = inner as { at: number; thing?: string; way?: string };
@@ -211,7 +213,8 @@ export function playShare(url: string): number {
     named: (file) => `plays ${file}'s moves by touch and reports its states`,
     motion: {
       openings: [(page, vector) => openPaused(page, vector.scene, vector.seed)],
-      run: 1000,
+      // As long as an option of a fork that hops five times, hop after hop.
+      run: 2500,
       named: (file) => `plays ${file}'s moves with their motion`,
     },
   });

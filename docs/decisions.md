@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R264.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R265.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6040,3 +6040,20 @@
 - lines of nine filled first — ten heads leave one alone.
 
 — *Consequence:* `kinds/bars/kind.ts`; `kinds/bars/parts.ts`; `kinds/bars/schema.ts`; `kinds/bars/bars.schema.json`; `kinds/bars/bars.handles.json`; `kinds/bars/kind.test.ts`; the vectors `legs-and-ears-2-…` and those of the four tasks of Сам; `drawing/bars/layout.ts`; `drawing/bars/gesture.ts`; `drawing/bars/shown.ts`; `drawing/bars/text.ts`; `drawing/bars/handles.ts`; `drawing/bars/barsDrawing.ts`; `drawing/panelDrawing.ts`; `drawing/bars/sample.ts`; `drawing/bars/play.engines.ts`; their tests; `template/bars-legs-2.engines.test.ts`; `docs/architecture.md`.
+
+## The jumps drawn round a ring of `line` and its bar under the stage
+
+**R264. Round a ring a jumper that never jumps back may have its jumps drawn, `"trail": true` of `jump`: an arc and a number for each, told from its start and the place it stands on, and no jump to come. Several jumps forward are one move, `{"jump": {"times": 5}}`, which a fork's option and the tutor's handle play and the search never tries; they hop one after another. A start is marked by a dashed ring close round the thing on its place, grey for a count or a pass; a first pass's arrow bows towards the ring's middle where a straight one would cross a number. Round a ring where the learner plays nothing but a choice, or whose jumps are drawn, the bar lies under the stage, and its buttons take no room where they have no use. The schema is 1.28.**
+
+— *Why:* spec's brief of the lesson of circles of grade 2 has each option of its fork walk the counter as many hops as it says, 4, 1 or 5, and asks what it has walked; the format gives an option one move. A jumper that goes only forward tells its jumps by its place, up to one time round, so the state needs no more, and the lesson goes no further than half a ring. A red ring is a mistake's in every lesson, and the small ring on the place lay over the face of the child there. On a phone the learner counts by the numbers an arrow crossed. The riddle's options lie under the fold of a phone's sheet, and the bar over a ring only looked at or chosen from took 54 CSS px with nothing to undo.
+
+— *Rejected:*
+- a supposition of hops, `suppose {hops}` — it stands beside no goal, so the fork and the step that asks the hoop would be two scenes, and it says what a jump already is;
+- a fork's option with a list of moves — a change of the format for one kind, whose other forks are one move;
+- the trail on every ring with `jump` — the scenes in force would change, and one that jumps back cannot tell it;
+- the jumps kept in the state — it would say twice what the place gives, and could say it wrong;
+- the numbers on a backing over a straight arrow — the arrow would still run through the places the child counts;
+- the bar kept over the stage with its room, as on a row — it is what lifts the ring on a phone;
+- the bar taken away whole — it says the place a key reaches and what the tutor's solver shows.
+
+— *Consequence:* `kinds/line/jump.ts`; `kinds/line/operation.ts`; `kinds/line/schema.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/line.handles.json`; the vectors `round-2-riddle`, `round-2-key`, `round-2-fork` and `round-trail-invalid`, new, and `round-big-wheel-cabins-seven-and-25` with its task's options; `drawing/line/trail.ts`, new; `drawing/line/round.ts`; `drawing/line/picture.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/handles.ts`; `drawing/line/text.ts`; `drawing/line/style.css`; `drawing/line/sample.ts`; `drawing/line/play.engines.ts`; their tests; `template/line-round-2.engines.test.ts`, new; `docs/architecture.md`.

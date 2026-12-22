@@ -117,18 +117,33 @@
     },
     {
       "name": "jump",
-      "description": "Make the jumper jump its step of places, as the learner would by a jump's button: forward, towards greater numbers, up on an upright line, or back where the scene allows it; round a ring past its last place. Only where the scene has a jumper; refused where the jump would land off an open line, or back where the scene allows none. The learner can undo it.",
+      "description": "Make the jumper jump its step of places, as the learner would by a jump's button: forward, towards greater numbers, up on an upright line, or back where the scene allows it; round a ring past its last place; or make several jumps forward in a row, as a lesson's fork does by its option. Only where the scene has a jumper; refused where the jump would land off an open line, or back where the scene allows none. The learner can undo it.",
       "inputSchema": {
-        "description": "Which way to jump.",
+        "description": "Which way to jump, or how many jumps forward in a row.",
         "type": "object",
         "properties": {
           "direction": {
             "description": "\"forward\", towards greater numbers, or \"back\", towards smaller ones.",
             "type": "string",
             "enum": ["forward", "back"]
+          },
+          "times": {
+            "description": "How many jumps forward in a row, fewer than the line's places.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
           }
         },
-        "required": ["direction"],
+        "oneOf": [
+          {
+            "properties": { "direction": { "description": "One jump." } },
+            "required": ["direction"]
+          },
+          {
+            "properties": { "times": { "description": "Several jumps." } },
+            "required": ["times"]
+          }
+        ],
         "unevaluatedProperties": false
       },
       "class": "solve"

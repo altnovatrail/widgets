@@ -66,6 +66,7 @@ describe("the picture", () => {
       from: 1,
       step: 2,
       back: true,
+      trail: false,
       at: 5,
     });
     expect(picture(frog, { posts: [], at: 40 }).jumper?.at).toBe(1);

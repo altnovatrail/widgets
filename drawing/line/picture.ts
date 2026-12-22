@@ -16,7 +16,7 @@ import { crossedOf } from "../../kinds/line/cross.js";
 import type { Each } from "../../kinds/line/each.js";
 import { type Gears, type Way, wayPart } from "../../kinds/line/gears.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
-import type { Jumper } from "../../kinds/line/jump.js";
+import { type Jumper, jumpsMade } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, lastPlace, placesOf, type State } from "../../kinds/line/line.js";
 import { linePart } from "../../kinds/line/lines.js";
@@ -358,6 +358,17 @@ export const raised = (shown: Picture): boolean =>
   shown.post || shown.cut || shown.jumper !== undefined || shown.line.posts.length > 0;
 
 /**
+ * Whether the bar lies under the stage and takes no room it has no use for, so that the ring and the
+ * options under it stand as high on a phone's sheet as they can: round a ring where the learner
+ * makes no move but a choice, which another tap changes, or where the jumps made are drawn, as an
+ * option of a lesson's fork makes them.
+ */
+export const barUnder = (shown: Picture): boolean =>
+  shown.line.closed &&
+  !(shown.post || shown.cut || shown.cross || shown.fill || shown.turn || shown.queue !== null) &&
+  (shown.jumper === undefined || shown.jumper.trail);
+
+/**
  * How many items of the keys' sequence lie past the places: the ways of the panel under a line of
  * gears where the scene lets the learner mark them, none under gears that take no mark, else the
  * things of the row of options.
@@ -659,7 +670,9 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     const r = JUMPER.radius + 4;
     parts.push({
       id: "jumper",
-      label: said.jumper(shown.jumper.at),
+      label: shown.jumper.trail
+        ? said.jumped(shown.jumper.at, jumpsMade(line, shown.jumper, shown.jumper.at).length)
+        : said.jumper(shown.jumper.at),
       look: String(shown.jumper.at),
       box: { x: at.x - r, y: at.y - r, width: 2 * r, height: 2 * r },
     });

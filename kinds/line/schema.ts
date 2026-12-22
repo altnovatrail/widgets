@@ -13,7 +13,7 @@ import { gearsSchema } from "./gears.js";
 import { besideBody, maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import { linesSchema } from "./lines.js";
 import { lookSchema, maxBodyPlaces } from "./look.js";
-import { allows, type Registry, type Schema } from "./operation.js";
+import { allows, holding, type Registry, type Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
 import { ringRules, ringSchema } from "./ring.js";
 import { storySchema } from "./story.js";
@@ -29,13 +29,6 @@ const places = (description: string): Schema => ({
   type: "array",
   items: { description: "A place, by its number.", $ref: "#/$defs/place" },
   uniqueItems: true,
-});
-
-// A member's own members are named under a not of a not: a schema at a place is closed, and
-// closing one here would take the scene's other members out of what the pair refuses.
-const holding = (description: string, member: string, inner: Schema): Schema => ({
-  description,
-  not: { not: { properties: { [member]: inner }, required: [member] } },
 });
 
 /** Clues of which one is of a form, by the member that names it. */

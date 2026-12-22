@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.27/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.28/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -46,6 +46,10 @@
             },
             "back": {
               "description": "Whether it may jump back, towards smaller numbers, too; false where left out.",
+              "type": "boolean"
+            },
+            "trail": {
+              "description": "Round a ring, whether the jumps it has made are drawn, each numbered in turn, and the jump to come is not, for a jumper that never jumps back; false where left out. They are told from where it started and where it stands, so a whole time round draws none.",
               "type": "boolean"
             }
           },
@@ -627,6 +631,135 @@
     "operations"
   ],
   "allOf": [
+    {
+      "description": "Jumps drawn only of a jumper that never jumps back.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing a jumper whose jumps are drawn.",
+            "allOf": [
+              {
+                "description": "Allowing jump.",
+                "not": {
+                  "not": {
+                    "properties": {
+                      "jump": {
+                        "description": "Its jumps drawn.",
+                        "not": {
+                          "not": {
+                            "properties": {
+                              "trail": {
+                                "description": "Drawn.",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "trail"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "jump"
+                    ]
+                  }
+                }
+              },
+              {
+                "description": "Allowing jump.",
+                "not": {
+                  "not": {
+                    "properties": {
+                      "jump": {
+                        "description": "Jumping back.",
+                        "not": {
+                          "not": {
+                            "properties": {
+                              "back": {
+                                "description": "Back too.",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "back"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "jump"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "Jumps drawn only round a ring.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing a jumper whose jumps are drawn.",
+            "allOf": [
+              {
+                "description": "Allowing jump.",
+                "not": {
+                  "not": {
+                    "properties": {
+                      "jump": {
+                        "description": "Its jumps drawn.",
+                        "not": {
+                          "not": {
+                            "properties": {
+                              "trail": {
+                                "description": "Drawn.",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "trail"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "jump"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "line": {
+            "description": "An open line.",
+            "not": {
+              "properties": {
+                "closed": {
+                  "description": "A ring.",
+                  "const": true
+                }
+              },
+              "required": [
+                "closed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "line"
+        ]
+      }
+    },
     {
       "description": "A supposition only where the line gives a thing on a place to hold a part against, a \"?\" for a name of a queue, a ring of names by clues, gears, posts for rails, or is a log or a pole for cuts.",
       "not": {
@@ -3434,11 +3567,32 @@
           "unevaluatedProperties": false
         },
         "jump": {
-          "description": "A jump: forward, towards greater numbers, or back.",
-          "enum": [
-            "forward",
-            "back"
-          ]
+          "description": "A jump: forward, towards greater numbers, or back; or several forward in a row, as an option of a lesson's fork counts them.",
+          "oneOf": [
+            {
+              "description": "One jump, its way.",
+              "enum": [
+                "forward",
+                "back"
+              ]
+            },
+            {
+              "description": "Jumps forward in a row.",
+              "type": "object",
+              "properties": {
+                "times": {
+                  "description": "How many, fewer than the line's places, and where the jumps made are drawn, too few to bring the jumper to its start again.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "times"
+              ]
+            }
+          ],
+          "unevaluatedProperties": false
         },
         "fill": {
           "description": "Put a thing of the box on a place.",

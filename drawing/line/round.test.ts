@@ -8,7 +8,15 @@ import type { Scene } from "../../kinds/line/kind.ts";
 import type { State } from "../../kinds/line/line.ts";
 import type { RoundOptions } from "../../kinds/line/round.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
-import { firstItem, isOmitted, type Layout, layout, type Point, pastOmitted } from "./layout.ts";
+import {
+  beside,
+  firstItem,
+  isOmitted,
+  type Layout,
+  layout,
+  type Point,
+  pastOmitted,
+} from "./layout.ts";
 import { picture, placeLabel, stageParts } from "./picture.ts";
 import { NAME_LINE, namedThing, thingsRing, unseenPitch } from "./ring.ts";
 import { ORDER, roundAnswer, roundGoal, roundLaid, roundSaid, type Stroke } from "./round.ts";
@@ -51,6 +59,52 @@ const cross = (places: number, goal?: unknown, more: object = {}) =>
     operations: { cross_out: {} },
     ...(goal === undefined ? {} : { goal }),
   });
+
+describe("the first jump of grade 2's riddle", () => {
+  const riddle = vector("2-riddle");
+
+  test("goes clear of every number it passes, bowed on a phone and straight on an iPad", () => {
+    for (const [width, form] of [
+      [298, "Q"],
+      [630, "L"],
+    ] as const) {
+      const { shown, l, goal } = open(riddle, width);
+      const way = roundLaid(shown, l, goal).way;
+      const drawn = way?.path ?? "";
+      expect(drawn).toContain(form);
+      const points = [...drawn.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => ({
+        x: Number(x),
+        y: Number(y),
+      }));
+      const [a, b, c = b] = points as [Point, Point, Point?];
+      const by = form === "Q" ? b : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const end = c as Point;
+      for (let t = 0; t <= 1; t += 1 / 16) {
+        const u = 1 - t;
+        const on = {
+          x: u * u * a.x + 2 * u * t * by.x + t * t * end.x,
+          y: u * u * a.y + 2 * u * t * by.y + t * t * end.y,
+        };
+        for (const spot of l.spots) {
+          expect(far(on, beside(spot, -l.numberOff)), `${width} ${spot.number}`).toBeGreaterThan(9);
+        }
+      }
+    }
+  });
+
+  test("marks its start round the goat, off its number and off a name", () => {
+    for (const width of [298, 630]) {
+      const { shown, l, goal } = open(riddle, width);
+      const start = roundLaid(shown, l, goal).start;
+      expect(start?.at).toEqual(at(l, 6));
+      expect(start?.r).toBeGreaterThan(l.thing / 2);
+      expect(start?.r).toBeLessThan(l.numberOff - 5);
+      const ball = open(vector("ball-passes-anticlockwise"), width);
+      const named = roundLaid(ball.shown, ball.l, ball.goal).start;
+      expect(named?.r).toBe(ball.l.thing / 2 + 1);
+    }
+  });
+});
 
 describe("a ring of things", () => {
   test("keeps every two neighbours' pictures and names apart, on a phone too", () => {

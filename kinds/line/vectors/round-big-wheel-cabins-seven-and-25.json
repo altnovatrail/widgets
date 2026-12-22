@@ -1,5 +1,5 @@
 {
-  "description": "The task round-big-wheel-cabins: cabin 7 of a big wheel is opposite cabin 25, a line through the middle joining the two, and the picture shows no other. The goal asks how many cabins the wheel has: 25 - 7 = 18 from one to the other is half, so the key is 36. The card 18, half the wheel, does not meet it.",
+  "description": "The task round-big-wheel-cabins: cabin 7 of a big wheel is opposite cabin 25, a line through the middle joining the two, and the picture shows no other. The goal asks how many cabins the wheel has: 25 - 7 = 18 from one to the other is half, so the key is 36. The card 18, half the wheel, does not meet it, nor 25, the last cabin shown.",
   "scene": {
     "line": {
       "places": 36,
@@ -13,17 +13,20 @@
         "c18": {
           "card": 18
         },
+        "c25": {
+          "card": 25
+        },
         "c32": {
           "card": 32
         },
+        "c34": {
+          "card": 34
+        },
         "c36": {
           "card": 36
-        },
-        "c37": {
-          "card": 37
         }
       },
-      "box": ["c18", "c32", "c36", "c37"]
+      "box": ["c18", "c25", "c32", "c34", "c36"]
     },
     "operations": {
       "choose": {}
@@ -63,6 +66,18 @@
           "chosen": "c36"
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "c25"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c25"
+        },
+        "goal": false
       }
     ]
   ],

@@ -48,6 +48,7 @@ export const SAMPLE: readonly string[] = [
   "queue-changes.json",
   "ring-every.json",
   "ring-jump.json",
+  "round-2-fork.json",
   "round-ball-passes-anticlockwise.json",
   "round-big-wheel-cabins-seven-and-25.json",
   "round-dance-ring-opposite-chen.json",
@@ -100,7 +101,7 @@ const drawn = (name: string, value: unknown): boolean =>
  * its size, a body by what it is; things on its places, and their letters, or posts beside the row of options, by its shape; a
  * queue's names, or else numbers left out where the places lie close; the option "It cannot be told"; gears by their shape, a gear
  * apart, a driver's way untold and the gears' looks; each operation; the goal and
- * each of its parameters; and each move the vector plays to a state — a jump by its way, a cut
+ * each of its parameters; and each move the vector plays to a state — a jump by its way or as several in a row, a cut
  * beside posts by a stroke across the line, a supposition and a change by their forms. A vector the
  * kind does not take, or with no start, draws nothing.
  */
@@ -150,7 +151,8 @@ export function things(vector: Sampled): ReadonlySet<string> {
   for (const step of vector.sequences.flat()) {
     if (step.state === undefined) continue;
     for (const [name, move] of Object.entries(members(step.move))) {
-      if (name === "jump") found.add(`move ${name} ${String(move)}`);
+      if (name === "jump")
+        found.add(`move ${name} ${isObject(move) ? Object.keys(move).join() : String(move)}`);
       else if (name === "cut" && operations.includes("post")) found.add("move cut by a stroke");
       else if (name === "suppose" || name === "change")
         found.add(`move ${name} ${Object.keys(members(move)).join()}`);
