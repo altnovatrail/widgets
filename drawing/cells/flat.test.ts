@@ -13,6 +13,7 @@ import type { Box } from "../frame.ts";
 import { flat, flatVectors, PANEL, read, stateAfter, within, written } from "./flat.fixture.ts";
 import { cellSide, FLAT_SIZES, flatLayout, flatParts, flatShown, RING, STEP } from "./flat.ts";
 import { leastSide, piecesOf } from "./flatPieces.ts";
+import { stripOf } from "./flatStrip.ts";
 import { arrowLabel, flatThingName, flatWords, framedLabel, itemSaid } from "./text.ts";
 
 /** A bare sheet of a size seen flat. */
@@ -447,10 +448,11 @@ describe("every scene vector seen flat", () => {
           expect(stamp.figures.length).toBeGreaterThan(0);
         }
         // A board of pieces has the smaller cells its brief measures, a target's 24 at the least,
-        // or 20 where only pieces two cells wide are tapped.
+        // or 20 where only pieces two cells wide are tapped; one beside a strip's runs, 32.
         const pieces = piecesOf(scene);
+        const least = stripOf(scene)?.runs === true ? 32 : 40;
         expect(l.side, file).toBeGreaterThanOrEqual(
-          pieces === undefined ? 40 : leastSide(scene, pieces),
+          pieces === undefined ? least : leastSide(scene, pieces),
         );
       }
     }

@@ -238,6 +238,7 @@ describe("the handles of cells through the shell", () => {
       candidates: { cell: "A1" },
       count_from: { end: "left" },
       lay_on: { piece: "a" },
+      walk_option: { option: "a" },
       strip_fill: { at: 1, arrow: "up" },
       mirror: { edge: "right" },
       option: { id: "a" },
@@ -446,6 +447,22 @@ describe("the handles of cells through the shell", () => {
     });
     expect(await fork.call("show_distance", {}, 1)).toMatchObject({ outcome: "done" });
     expect(fork.stand().solved[0]?.answers.distance).toBe(1);
+  });
+
+  test("walk an option's strip by its handle, name its row, and refuse an ID no option has", async () => {
+    const fork = await opened({ scene: vector("paths-2-fork.json").scene as unknown as Json });
+    expect(await fork.call("walk_option", { option: "b" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { option_walked: "b" },
+    });
+    expect(await fork.call("walk_option", { option: "z" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "not-an-option",
+    });
+    expect(await fork.call("walk_option", {}, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
   });
 
   test("ring the pieces of the answer and lay a piece faded over the hole, read off the scene", async () => {

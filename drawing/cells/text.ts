@@ -70,6 +70,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-tap": "The options are pictures: they take no tap.",
     "on-trail": "The trail has been on that cell already: step back along it.",
     "trail-start": "That step was made before: go on from here.",
+    "trail-end": "The trail goes no farther: step back along it.",
+    "trail-done": "The way is walked to its end.",
     "no-line": "That line is off the paper.",
     "not-given": "The paper is not folded along that line here.",
     "no-side": "That side is not the line's.",
@@ -122,6 +124,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-tap": "Варианты — картинки: их не нажимают.",
     "on-trail": "След уже был на этой клетке: шагни назад по нему.",
     "trail-start": "Этот шаг сделан раньше: иди дальше отсюда.",
+    "trail-end": "Дальше след не идёт: шагни назад по нему.",
+    "trail-done": "Путь уже пройден до конца.",
     "no-line": "Эта линия не на бумаге.",
     "not-given": "По этой линии здесь не сгибают.",
     "no-side": "У этой линии нет такой стороны.",
@@ -423,6 +427,10 @@ const flat = {
   en: {
     empty: "empty",
     chosen: "chosen",
+    // The row of the option a fork walks, and the cell the walk could not enter.
+    walked: "its way is drawn",
+    walkedOff: "its way is drawn, up to where it leaves the board",
+    stopsBefore: "the way stops before it",
     tile: (color: string) => `${color} tile`,
     square: (color: string) => `${color} square`,
     mark: (color: string, dot: boolean) => `${color} ${dot ? "dot" : "band"}`,
@@ -537,6 +545,9 @@ const flat = {
   ru: {
     empty: "пусто",
     chosen: "выбрано",
+    walked: "путь нарисован",
+    walkedOff: "путь нарисован до края поля",
+    stopsBefore: "путь обрывается перед этой клеткой",
     tile: (color: string) => `${color} плитка`,
     square: (color: string) => `${color} клетка`,
     mark: (color: string, dot: boolean) => `${color} ${dot ? "точка" : "полоса"}`,

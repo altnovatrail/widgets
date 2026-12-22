@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson of paths of grade 2, by spec's brief draft/lesson-2-paths/: a board of 5 by 5 seen flat, the mouse the walker of step from E1 — with no trail, which on a board of 5 by 5 would reach 153 745 states, past the limit —, a lemon on A4, a pear on A5, a banana on B4, an apple on B5 and grapes on C3; under the board the strip right, a frame of up and right three times, then up, only shown, with no ▶, and the frame's three runs laid under it, each a part, run-2-1 to run-2-3, for step 4 to cross out. The sequence walks the mouse by step along the strip's way, E2, D2 and D3 for the first arrow and the frame's first run, on to B5 for the other two runs, and A5 for the last arrow: the step beside a strip with a frame. The key is the pear, read off the scene.",
+  "description": "The key of the lesson of paths of grade 2, by spec's brief draft/lesson-2-paths/: a board of 5 by 5 seen flat, the mouse the walker of step from E1 with a trail of 8 steps at most, the strip's own length — a trail with no bound would reach 153 745 states on this board, past the limit —, a lemon on A4, a pear on A5, a banana on B4, an apple on B5 and grapes on C3; under the board the strip right, a frame of up and right three times, then up, only shown, with no ▶, and the frame's three runs laid under it, each a part, run-2-1 to run-2-3, for step 4 to cross out. The first sequence walks the mouse by step along the strip's way, E2, D2 and D3 for the first arrow and the frame's first run, on to B5 for the other two runs, and A5 for the last arrow, where the trail is full: a step on is refused, and a step back is not. The second steps onto the trail and takes a step back; the third plays the strip, which is only shown. The key is the pear, read off the scene.",
   "scene": {
     "sheet": {
       "rows": 5,
@@ -35,7 +35,9 @@
         "cell": "E1",
         "figure": {
           "picture": "mouse"
-        }
+        },
+        "trail": true,
+        "most": 8
       },
       "strip": {
         "from": "E1",
@@ -60,6 +62,7 @@
     "state": {
       "marks": {},
       "step_at": "E1",
+      "step_trail": ["E1"],
       "strip_at": 0
     },
     "goal": false
@@ -75,6 +78,7 @@
         "state": {
           "marks": {},
           "step_at": "E2",
+          "step_trail": ["E1", "E2"],
           "strip_at": 0
         },
         "goal": false
@@ -88,6 +92,7 @@
         "state": {
           "marks": {},
           "step_at": "D2",
+          "step_trail": ["E1", "E2", "D2"],
           "strip_at": 0
         },
         "goal": false
@@ -101,6 +106,7 @@
         "state": {
           "marks": {},
           "step_at": "D3",
+          "step_trail": ["E1", "E2", "D2", "D3"],
           "strip_at": 0
         },
         "goal": false
@@ -114,6 +120,7 @@
         "state": {
           "marks": {},
           "step_at": "C3",
+          "step_trail": ["E1", "E2", "D2", "D3", "C3"],
           "strip_at": 0
         },
         "goal": false
@@ -127,6 +134,7 @@
         "state": {
           "marks": {},
           "step_at": "C4",
+          "step_trail": ["E1", "E2", "D2", "D3", "C3", "C4"],
           "strip_at": 0
         },
         "goal": false
@@ -140,6 +148,7 @@
         "state": {
           "marks": {},
           "step_at": "B4",
+          "step_trail": ["E1", "E2", "D2", "D3", "C3", "C4", "B4"],
           "strip_at": 0
         },
         "goal": false
@@ -153,6 +162,7 @@
         "state": {
           "marks": {},
           "step_at": "B5",
+          "step_trail": ["E1", "E2", "D2", "D3", "C3", "C4", "B4", "B5"],
           "strip_at": 0
         },
         "goal": false
@@ -166,6 +176,109 @@
         "state": {
           "marks": {},
           "step_at": "A5",
+          "step_trail": ["E1", "E2", "D2", "D3", "C3", "C4", "B4", "B5", "A5"],
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A4"
+          }
+        },
+        "refused": "trail-end"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B5",
+          "step_trail": ["E1", "E2", "D2", "D3", "C3", "C4", "B4", "B5"],
+          "strip_at": 0
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "step": {
+            "to": "E2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E2",
+          "step_trail": ["E1", "E2"],
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D2",
+          "step_trail": ["E1", "E2", "D2"],
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D1",
+          "step_trail": ["E1", "E2", "D2", "D1"],
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E1"
+          }
+        },
+        "refused": "on-trail"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D2",
+          "step_trail": ["E1", "E2", "D2"],
+          "strip_at": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D3",
+          "step_trail": ["E1", "E2", "D2", "D3"],
           "strip_at": 0
         },
         "goal": false

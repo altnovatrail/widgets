@@ -370,7 +370,18 @@ The limit of work of 6 000 000:
 | 4 × 5, a corner | 13,591 |
 | 5 × 5, a corner | 153,745 |
 
-- A trail is within the limit on a board of 16 cells at most; the lessons' boards of 5 by 5 and 7 by 7 walk their walker with no trail, each state a cell, 25 or 49.
+The same count of a trail a scene bounds, its walks no longer than `most`:
+
+| Board, first cell | Most steps | States of the trail |
+|---|---|---|
+| 5 × 5, E1, a corner | 8 | 1,055 |
+| 5 × 5, E1, a corner | 9 | 2,003 |
+| 5 × 5, E1, a corner | 10 | 3,715 |
+| 5 × 5 with rocks on C1, C2 and C3, E1 | 12 | 1,364 |
+| 7 × 7, C1 | 8 | 2,502 |
+| 7 × 7, C1 | 11 | 29,466 |
+
+- A trail with no end is within the limit on a board of 16 cells at most. Bounded by the length of the way it is meant for, a trail stays within it on the lessons' boards of 5 by 5; the way of 11 steps on the board of 7 by 7 does not fit, so its walker leaves none, each state a cell, 49.
 
 ## 3. The canvas of `cells` against the prototype
 

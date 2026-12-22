@@ -468,6 +468,21 @@ body {
   fill: var(--blue);
   pointer-events: none;
 }
+/* The cell the walk of an option's strip could not enter, in the red of a stop, and the row of the
+   option walked, in dashes of the way's blue, apart from the whole ring of the one chosen. */
+.flat-stop {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.flat-walked {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
 .flat-figure .finger {
   fill: var(--thing-skin);
   stroke: var(--finger-edge);

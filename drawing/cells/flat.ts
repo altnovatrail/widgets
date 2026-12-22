@@ -60,7 +60,14 @@ import {
   sidesParts,
   slitFigures,
 } from "./flatCuts.js";
-import { walkerParts, walkerStamps, walkersOf, wayFigures } from "./flatFigure.js";
+import {
+  optionWalk,
+  stopFigures,
+  walkerParts,
+  walkerStamps,
+  walkersOf,
+  wayFigures,
+} from "./flatFigure.js";
 import {
   chosenRow,
   type OptionsLaid,
@@ -181,6 +188,18 @@ export const FLAT_SIZES: Readonly<Record<Device, FlatSizes>> = {
   },
 };
 
+/**
+ * A board beside a strip whose runs are laid under it: the most its cell's side is, and the most the
+ * board stands tall, so that the board, the strip and the runs are in sight together; no cell for
+ * that smaller than a pointer's target.
+ */
+export const RUNS_SIZES: Readonly<
+  Record<Device, { readonly cell: number; readonly tall: number }>
+> = { phone: { cell: 32, tall: 224 }, ipad: { cell: 56, tall: 280 } };
+
+/** The least side a pointer's target has, in CSS px. */
+const TARGET = 24;
+
 /** A cell's side is a multiple of this, in CSS px, so its half and its quarter fall on whole pixels. */
 export const STEP = 8;
 
@@ -194,7 +213,7 @@ const toFill = (scene: Scene): boolean => scene.operations.some(({ op }) => op.n
  * The side of a cell of a scene's sheet on a panel of a width: as large as the columns leave
  * between the panel's edges, a multiple of the step, at most the device's — a square to fill its
  * larger one, a board with pieces its smaller one, at which the pieces are drawn too, so that the
- * slot of the longest of them fits the set's room —; on a sheet too wide for a cell of one step,
+ * slot of the longest of them fits the set's room, one beside a strip's runs one smaller still —; on a sheet too wide for a cell of one step,
  * whatever whole pixels are left. A board and its set that would stand too tall take a smaller one.
  */
 export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)): number {
@@ -212,11 +231,18 @@ export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)):
     : toFill(scene)
       ? s.fill
       : pieces === undefined
-        ? s.cell
+        ? plainCell(scene, on)
         : PIECE_SIZES[on].cell;
   const side = Math.min(most, Math.floor(fits / STEP) * STEP);
   if (side < STEP) return Math.max(1, Math.floor(fits));
   return pieces === undefined ? side : setSide(scene, pieces, side, width, on);
+}
+
+/** The most a cell's side is on a sheet with no card, no pieces and nothing to fill. */
+function plainCell(scene: Scene, on: Device): number {
+  if (stripOf(scene)?.runs !== true) return FLAT_SIZES[on].cell;
+  const { cell, tall } = RUNS_SIZES[on];
+  return Math.min(cell, Math.max(TARGET, Math.floor(tall / scene.sheet.rows / STEP) * STEP));
 }
 
 /**
@@ -567,7 +593,8 @@ export interface FlatShown {
    */
   readonly laid: SheetDrawn;
   /**
-   * The paper as it is folded, the slits of the sides cut, the ring of the option chosen, the
+   * The paper as it is folded, the slits of the sides cut, the ring of the option chosen, of the row
+   * of the option walked and of the cell its walk stops before, the
    * pieces in their slots and on the board, a part of the sheet laid over another, the ring of a
    * cell's candidates, a count's numbers and the ring of the cell chosen.
    */
@@ -576,7 +603,8 @@ export interface FlatShown {
 
 /**
  * What a state of a scene lays over its panel, with what the panel holds of the pieces — the piece
- * chosen and how each lies in its slot — and what the tutor's showings of a square lay in its cells.
+ * chosen and how each lies in its slot —, what the tutor's showings of a square lay in its cells,
+ * and the share of an option's walk its motion has run, 0 to 1.
  */
 export function flatShown(
   scene: Scene,
@@ -584,10 +612,12 @@ export function flatShown(
   l: FlatLayout,
   held: Held = HELD_NONE,
   told: SquareTold = {},
+  walked = 1,
 ): FlatShown {
   const { sheet } = scene;
   const strip = stripOn(scene, state, l);
   const chosen = l.cells[chosenOf(sheet, state) ?? -1];
+  const walk = optionWalk(scene, state, walked);
   const paper = paperShown(scene, state, l.cells);
   const pictures = (l.pictures?.copies ?? []).map(({ of, box }) => ({ id: of.id, box }));
   const square = squareShown(scene, squareAt(scene, state), l.cells, l.thing, l.device, told);
@@ -602,18 +632,19 @@ export function flatShown(
         : { figures: [], stamps: [] };
   return {
     card: l.card === null ? { figures: [], stamps: [] } : cardShown(scene, state, l.cells),
-    way: wayFigures(scene, state, l.cells),
+    way: wayFigures(scene, state, l.cells, walked),
     laid,
     stamps: [
       ...(strip === undefined ? [] : stripShown(strip.at, strip.laid)),
       ...square.stamps,
-      ...walkerStamps(sheet, walkersOf(scene, state), l.cells, l.thing),
+      ...walkerStamps(sheet, walkersOf(scene, state, walked), l.cells, l.thing),
       ...paper.stamps,
     ],
     figures: [
       ...paper.figures,
       ...slitFigures(sheet, state, l.cells),
-      ...(l.options === null ? [] : optionsShown(chosenRow(scene, state), l.options)),
+      ...(l.options === null ? [] : optionsShown(chosenRow(scene, state), l.options, walk?.id)),
+      ...stopFigures(walk, l.cells),
       ...(l.copies === null ? [] : copiesShown(scene, state, l.copies)),
       ...optionRing(scene, state, pictures),
       ...(l.pieces === null
@@ -667,6 +698,7 @@ export function flatParts(
   };
   const counted = countedAt(sheet, state);
   const chosen = chosenOf(sheet, state);
+  const walk = optionWalk(scene, state);
   const square = squareAt(scene, state);
   // What the tutor's showings of a square lay in a cell, in its words, in place of what the state's
   // candidates there say, as they lie in place of them.
@@ -707,6 +739,7 @@ export function flatParts(
         label: holds(i),
         look: [
           ...(i === chosen ? [w.chosen] : []),
+          ...(i === walk?.stop ? [w.stopsBefore] : []),
           ...(left === undefined ? [] : [left]),
           ...(n === undefined ? [] : [String(n)]),
           ...(under === undefined ? [] : [w.under(under)]),
@@ -750,6 +783,7 @@ export function flatParts(
           l.options,
           chosenRow(scene, state),
           lang,
+          walk,
         )),
     ...(l.copies === null ? [] : copiesParts(scene, state, l.copies, lang, told?.key)),
     ...(l.pictures === null ? [] : picturesParts(scene, state, l.pictures, lang, told?.key)),

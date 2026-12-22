@@ -26,6 +26,7 @@ import {
 } from "../../kinds/cells/polyomino.js";
 import { figurePart } from "../../kinds/cells/set.js";
 import { cellAt } from "../../kinds/cells/sheet.js";
+import { WALK_OPTION } from "../../kinds/cells/walk.js";
 import type { Arguments } from "../../shell/widget.js";
 import { moveHandle, sceneHandle, solverHandle } from "../handles.js";
 import { resultShown } from "./flatCard.js";
@@ -136,6 +137,7 @@ export const cellsHandles: readonly CellsHandle[] = [
   move("candidates", as("candidates")),
   move("count_from", as("count_from")),
   shownOnly("lay_on", as("lay_on"), piecesNamed),
+  shownOnly(WALK_OPTION, as(WALK_OPTION), (args) => [optionPart(String(args.option))]),
   move("rectangle", as("rectangle")),
   shownOnly(
     "polyomino_lay",

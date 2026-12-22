@@ -11,7 +11,8 @@
 // What lies where is worked out in flat.ts and the modules it names, what a touch means in
 // flatGesture.ts, what is shown in flatShowing.ts; the document, its touch, keys and camera are the
 // panel's every kind shares, panelDrawing.ts; this module lays what is the panel's own. Nothing
-// moves but the card — a walker is laid at once on its next cell —, so no tap changes the height,
+// moves but the card and the figure of an option's strip as a fork walks it, a cell at a time — any
+// other walker is laid at once on its next cell —, so no tap changes the height,
 // and none a box but a piece's, which its turn in its slot lays anew, and the card's squares and
 // marks, which its turn or its mirror lays where they lie now, turning it as a whole in a piece's
 // time first.
@@ -31,7 +32,7 @@ import {
   cardTransform,
   lieIn,
 } from "./flatCard.js";
-import { belowFloor } from "./flatFigure.js";
+import { belowFloor, walkedOut, walkMs } from "./flatFigure.js";
 import {
   fills,
   flatMarks,
@@ -77,6 +78,8 @@ export class FlatDrawing
   readonly #layer = layerKeeper<State>();
   /** How the card moves from the state before, while it does. */
   #turning: CardMotion;
+  /** Whether the motion under way is the walk of an option's strip. */
+  #walking = false;
 
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "flat", joined);
@@ -126,13 +129,16 @@ export class FlatDrawing
     return [this.#lines];
   }
 
-  // The card turns, or turns over, from how it lay before, in a piece's time.
+  // The card turns, or turns over, from how it lay before, in a piece's time; the figure of an
+  // option's strip walks it cell by cell.
   protected override motion(before: Seen, view: Seen, _change: Change<Move>): number {
     this.#turning =
       cardOf(view.scene) === undefined
         ? undefined
         : cardMotion(lieIn(before.state), lieIn(view.state));
-    return this.#turning === undefined ? 0 : CARD_MS;
+    const walks = walkMs(view.scene, before.state, view.state);
+    this.#walking = walks > 0;
+    return this.#turning === undefined ? walks : CARD_MS;
   }
 
   // A lesson's step may hide the row of options or its things, an option and a piece.
@@ -200,8 +206,18 @@ export class FlatDrawing
         : floored
           ? { ok: false as const, reason: "trail-start" }
           : this.surface.play(next.move);
+    // Where the step's walk is the whole trail, a step on and a step back would send to each other.
+    const ended =
+      taken !== undefined &&
+      !taken.ok &&
+      ["trail-start", "trail-end"].includes(taken.reason) &&
+      walkedOut(view.scene, view.state, laid);
     const refused =
-      taken === undefined || taken.ok ? undefined : refusalOn(view.scene, taken.reason, next.move);
+      taken === undefined || taken.ok
+        ? undefined
+        : ended
+          ? "trail-done"
+          : refusalOn(view.scene, taken.reason, next.move);
     const chosen =
       next.about ?? next.blank ?? (next.arrow === null ? undefined : arrowPart(next.arrow));
     const part = this.shown(view, l).find((p) => p.id === chosen);
@@ -222,7 +238,8 @@ export class FlatDrawing
     const { scene, state } = view;
     const held = this.#held();
     const showing = this.showing(view);
-    const over = flatShown(scene, state, l, held, showing);
+    const walked = this.#walking ? (this.moving ?? 1) : 1;
+    const over = flatShown(scene, state, l, held, showing, walked);
     const picked = held.piece === null ? undefined : l.pieces?.slots[held.piece];
     const asked = {
       lesson: view.lesson,

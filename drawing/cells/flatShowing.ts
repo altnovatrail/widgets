@@ -17,6 +17,7 @@ import { directions } from "../../kinds/cells/path.js";
 import { cellAt, cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
 import type { StripEndOptions } from "../../kinds/cells/strip.js";
 import { thingPart } from "../../kinds/cells/things.js";
+import { WALK_OPTION } from "../../kinds/cells/walk.js";
 import type { Answers, Lesson, Stage } from "../../shell/widget.js";
 import { type Box, boxRound } from "../frame.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
@@ -181,7 +182,7 @@ export function joined(earlier: FlatShowing, showing: FlatShowing): FlatShowing 
 /**
  * The parts a move acts on, on the flat panel: the cell chosen or stepped to, ▶ for the strip's
  * next arrow, for an arrow put its place on the strip and the arrow among the options, the row of the
- * option tapped, the cells a figure is laid on or the cell it is lifted from, and the piece laid
+ * option tapped or walked, the cells a figure is laid on or the cell it is lifted from, and the piece laid
  * over another and that piece, or of a part of the sheet laid over another the letter of each, ⟳
  * for a turn of the card and the mirror for a mirror; a count from an end acts on no part.
  */
@@ -190,6 +191,9 @@ export function moveParts(scene: Scene, move: Move): readonly string[] {
   const held = (move as Record<string, unknown>)[name as string];
   if (name === OPTION) return typeof held === "string" ? [optionPart(held)] : [];
   const inner = (held ?? {}) as Record<string, unknown>;
+  if (name === WALK_OPTION) {
+    return typeof inner.option === "string" ? [optionPart(inner.option)] : [];
+  }
   if (name === CARD) return [inner.mirror === undefined ? TURN_PART : MIRROR_PART];
   if (name === "lay_on" && inner.part !== undefined) {
     const things = scene.sheet.things;

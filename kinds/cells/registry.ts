@@ -46,9 +46,10 @@ import { step, stepOn, stepReach, stepReachThing } from "./step.js";
 import { strip, stripEnd, stripTo } from "./strip.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 import { tangram, tangramFill } from "./tangram.js";
+import { walkOption } from "./walk.js";
 
 export const registry: Registry = {
-  version: "3.37",
+  version: "3.38",
   operations: [
     fold,
     paint,
@@ -72,6 +73,7 @@ export const registry: Registry = {
     candidates,
     countFrom,
     layOn,
+    walkOption,
   ],
   goals: [
     allPainted,

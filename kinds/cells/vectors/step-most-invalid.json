@@ -1,0 +1,32 @@
+{
+  "description": "A bound of a trail the kind refuses: beside no trail.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "view": "flat",
+    "operations": {
+      "step": {
+        "cell": "A1",
+        "most": 3
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "B2"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/step/most",
+        "message": "the most steps of a trail, beside no trail"
+      }
+    ]
+  }
+}

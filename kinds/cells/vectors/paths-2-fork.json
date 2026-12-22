@@ -1,0 +1,168 @@
+{
+  "description": "The fork of the lesson of paths of grade 2: a board of 4 by 4 seen flat, the rabbit on A1, the carrot on D4, rocks on A3 and C4; two programs, each an option that sets a strip of the rabbit — A a frame of down and right three times, B a frame of right and down three times. The scene allows walk_option alone, the move of the fork's option, which plays its strip: A brings the rabbit to the carrot, B stops on C3, before the rock on C4 in its third run. The first sequence walks A, then B in its place, then B again, and chooses A, the walk left as it lay; the second is refused an option there is not and a move that names none. The goal is the strip that brings the rabbit to the carrot, A, which no walk answers.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "carrot": {
+          "picture": "carrot"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "D4": "carrot",
+        "A3": "rock",
+        "C4": "rock"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "walk_option": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "figure": {
+              "picture": "rabbit"
+            },
+            "arrows": [
+              {
+                "repeat": 3,
+                "arrows": ["down", "right"]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "figure": {
+              "picture": "rabbit"
+            },
+            "arrows": [
+              {
+                "repeat": 3,
+                "arrows": ["right", "down"]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "carrot"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option_walked": null,
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "walk_option": {
+            "option": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "a",
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk_option": {
+            "option": "b"
+          }
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "b",
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk_option": {
+            "option": "b"
+          }
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "b",
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "b",
+          "option": "a"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "walk_option": {
+            "option": "c"
+          }
+        },
+        "refused": "not-an-option"
+      },
+      {
+        "move": {
+          "walk_option": {}
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "at": "D4",
+          "way": ["A1", "B1", "B2", "C2", "C3", "D3"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "at": "C3",
+          "way": ["A1", "A2", "B2", "B3"],
+          "stops": "stone"
+        }
+      ]
+    }
+  }
+}

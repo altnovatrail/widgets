@@ -190,7 +190,7 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
   const inner = move[op] as Record<string, unknown>;
-  if (op === "count_from" || op === "lay_on" || op === "candidates") {
+  if (["count_from", "lay_on", "walk_option", "candidates"].includes(op)) {
     return byHandle(page, op, inner);
   }
   const at = await partsOf(page);

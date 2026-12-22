@@ -416,6 +416,25 @@
       "class": "solve"
     },
     {
+      "name": "walk_option",
+      "description": "Play an option's strip, as a lesson's fork does with its option: the figure of the options walks the strip from the cell it starts on, an arrow at a time, a frame's arrows as often as its number, its way drawn, and stops at the strip's end or before what stops it, the cell it could not enter — a hole, a stone or the one past a wall — ringed in red; at the sheet's side it stops with no ring, since there is no cell. It answers nothing: the way is shown, and which option is asked stays the learner's to find; another walk takes its place. Only where the scene allows it, on a task's options of strips; refused on an ID no option has. The learner can undo it.",
+      "inputSchema": {
+        "description": "The option whose strip to play.",
+        "type": "object",
+        "properties": {
+          "option": {
+            "description": "The option's ID, as its part option-<id> names it.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["option"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "rectangle",
       "description": "Draw a rectangle along the lines of the grid by two cells at its opposite corners, in either order, as the learner would; it takes the place of the rectangle drawn before. Only where the scene allows a rectangle; refused where it would go over a hole. The learner can undo it.",
       "inputSchema": {

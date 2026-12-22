@@ -1,13 +1,16 @@
 // The walkers of the flat panel of cells, worked out with no DOM: the figure of the strip a scene
 // plays, on the cell the state's walk gives; the piece that steps, on the cell the state puts it
 // on; and the figure of the strips of a task's options, on the cell they start from, which no
-// state moves. A walker is drawn as the look the scene gives it — a thing's, in the middle of a
-// cell that holds none and in the corner of one that holds a thing, so that the thing still shows —,
-// and with none as the finger, the strip's, or as a disc with the table's glyph, the piece's.
+// state moves but the walk of an option's strip, which lays it at the strip's end or before what
+// stops it, or as far as the walk's motion has come. A walker is drawn as the look the scene gives
+// it — a thing's, in the middle of a cell that holds none and in the corner of one that holds a
+// thing, so that the thing still shows —, and with none as the finger, the strip's, or as a disc
+// with the table's glyph, the piece's.
 // Its part is "figure"; where a scene has more than one walker, each has a part of its own. The finger's
 // way, the operation path, is the finger on its last cell over a band from the middle of each cell
 // to the next and a dot on its first, which the state draws under the things; the trail the piece
-// that steps leaves is drawn the same.
+// that steps leaves is drawn the same, and the way of the option walked, with the cell it could not
+// enter ringed.
 import type { Scene } from "../../kinds/cells/kind.js";
 import { FIGURE_PART, optionFigurePart, STEP_PART } from "../../kinds/cells/parts.js";
 import { type PathOptions, pathOf } from "../../kinds/cells/path.js";
@@ -15,8 +18,9 @@ import type { Start } from "../../kinds/cells/piece.js";
 import { cellAt, cellName, isStone, type Sheet, type State } from "../../kinds/cells/sheet.js";
 import type { StripOptions } from "../../kinds/cells/strip.js";
 import type { CellThing } from "../../kinds/cells/things.js";
+import { optionWalked, stopsBefore, WALK_OPTION, type WalkOption } from "../../kinds/cells/walk.js";
 import type { Box } from "../frame.js";
-import { circle, type Drawn, path } from "../line/shapes.js";
+import { circle, type Drawn, path, rect } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { optionStrips } from "./flatOptions.js";
 import { stripAt, stripOf } from "./flatStrip.js";
@@ -59,12 +63,82 @@ function trailOn(scene: Scene, state: State): readonly number[] | undefined {
     : [step.cell];
 }
 
+/** An option's strip walked: the option, its strip, and the cells its figure has stood on so far. */
+export interface OptionWalk {
+  readonly id: string;
+  readonly strip: StripOptions;
+  /** The cells by index, from the one the strip starts on. */
+  readonly way: readonly number[];
+  /** The cell the figure could not enter, once the walk is over. */
+  readonly stop?: number;
+  /** Whether the walk, once over, stopped at the sheet's edge, where there is no cell to ring. */
+  readonly off?: true;
+}
+
+/** How long the figure stands on each cell of an option's walk, and the longest walk, in ms. */
+export const WALK_MS = { cell: 250, most: 6000 } as const;
+
 /**
- * The cells of the way a state lays on the cells, by index, from its first: the finger's way, or the
- * trail the piece that steps leaves; undefined where the scene keeps neither.
+ * The walk of an option's strip a state holds, or the share of it a motion has run, 0 to 1: the
+ * cells reached by then, and with the whole of it the cell the figure could not enter. Undefined
+ * where the scene plays no option's strip or the state holds none walked.
  */
-export const wayOf = (scene: Scene, state: State): readonly number[] | undefined =>
-  pathWayOf(scene, state) ?? trailOn(scene, state);
+export function optionWalk(scene: Scene, state: State, share = 1): OptionWalk | undefined {
+  const options = scene.operations.find(({ op }) => op.name === WALK_OPTION)?.options as
+    | WalkOption
+    | undefined;
+  const id = options === undefined ? undefined : optionWalked(options, state);
+  const strip = id === undefined ? undefined : options?.strips.get(id);
+  if (id === undefined || strip === undefined) return undefined;
+  if (share < 1) return { id, strip, way: strip.way.slice(0, 1 + share * strip.way.length) };
+  const stop = stopsBefore(scene.sheet, strip);
+  return {
+    id,
+    strip,
+    way: strip.way,
+    ...(stop === undefined ? {} : { stop }),
+    ...(strip.blocked === "off-sheet" ? { off: true as const } : {}),
+  };
+}
+
+/**
+ * How long the walk to a state from the one before runs, in ms: none where the state holds the
+ * walk that stood, or none.
+ */
+export function walkMs(scene: Scene, before: State, state: State): number {
+  const walk = optionWalk(scene, state);
+  return walk === undefined || walk.id === optionWalk(scene, before)?.id
+    ? 0
+    : Math.min(WALK_MS.most, walk.way.length * WALK_MS.cell);
+}
+
+/** The ring inside the cell the figure of an option's walk could not enter; none while it walks. */
+export function stopFigures(walk: OptionWalk | undefined, cells: readonly Box[]): readonly Drawn[] {
+  const box = walk?.stop === undefined ? undefined : cells[walk.stop];
+  if (box === undefined) return [];
+  const { inset, r } = STOP;
+  return [
+    rect(
+      "flat-stop",
+      box.x + inset,
+      box.y + inset,
+      box.width - 2 * inset,
+      box.height - 2 * inset,
+      r,
+    ),
+  ];
+}
+
+/** How far the ring of the cell a walk stops before stands in from its sides, and its corners. */
+export const STOP = { inset: 2, r: 6 } as const;
+
+/**
+ * The cells of the way a state lays on the cells, by index, from its first: the finger's way, the
+ * trail the piece that steps leaves, or the way of the option walked, as far as the walk's share;
+ * undefined where the scene keeps none.
+ */
+export const wayOf = (scene: Scene, state: State, walked = 1): readonly number[] | undefined =>
+  pathWayOf(scene, state) ?? trailOn(scene, state) ?? optionWalk(scene, state, walked)?.way;
 
 /**
  * The member of the state that keeps the way a tap's move walks, and the cell it walks onto: the finger's
@@ -98,12 +172,32 @@ export function belowFloor(
 ): boolean {
   const walk = walkOf(scene, move);
   if (walk === undefined || typeof walk.to !== "string") return false;
-  const trail = state[walk.member];
-  const floor = laid?.[walk.member];
-  if (!Array.isArray(trail) || !Array.isArray(floor)) return false;
-  // Only while the way is the one the view laid: one walked otherwise after a reset is the learner's own.
-  const laidOn = trail.length === floor.length && floor.every((cell, i) => trail[i] === cell);
-  return laidOn && trail[trail.length - 2] === walk.to;
+  const trail = onFloor(state, laid, walk.member);
+  return trail !== undefined && trail[trail.length - 2] === walk.to;
+}
+
+/**
+ * The way a state keeps, while it is the one the lesson's step laid: one walked otherwise after a
+ * reset is the learner's own. Undefined where it is not, or there is none.
+ */
+function onFloor(
+  state: State,
+  laid: State | undefined,
+  member: string,
+): readonly unknown[] | undefined {
+  const [way, floor] = [state[member], laid?.[member]];
+  if (!Array.isArray(way) || !Array.isArray(floor)) return undefined;
+  const stands = way.length === floor.length && floor.every((cell, i) => way[i] === cell);
+  return stands ? way : undefined;
+}
+
+/**
+ * Whether the lesson's step laid the piece's trail to the last step the scene lets it make, so that
+ * neither a step on nor a step back is left to say.
+ */
+export function walkedOut(scene: Scene, state: State, laid: State | undefined): boolean {
+  const most = stepOf(scene)?.most;
+  return most !== undefined && (onFloor(state, laid, "step_trail")?.length ?? 0) > most;
 }
 
 /**
@@ -123,8 +217,13 @@ export const WAY = { band: 0.16, dot: 0.12 } as const;
  * What a state lays of the finger's way, under the things: the band from the middle of each cell to the
  * next, where the way has a step, and a dot on its first cell.
  */
-export function wayFigures(scene: Scene, state: State, cells: readonly Box[]): readonly Drawn[] {
-  const way = wayOf(scene, state);
+export function wayFigures(
+  scene: Scene,
+  state: State,
+  cells: readonly Box[],
+  walked = 1,
+): readonly Drawn[] {
+  const way = wayOf(scene, state, walked);
   const boxes = (way ?? []).flatMap((cell) => {
     const box = cells[cell];
     return box === undefined ? [] : [box];
@@ -163,19 +262,27 @@ const withLook = (look: CellThing | undefined): { readonly look?: CellThing } =>
  * The figures of the strips of a task's options, each on the cell its strips start from, in the
  * options' order: one figure for the options that start from one cell, as a task's do, with the
  * look of the first of them; the part "figure" where every option starts there and the scene has
- * no walker of its own, else a part by the first option that does.
+ * no walker of its own, else a part by the first option that does. The figure of the option walked
+ * stands where its walk has come.
  */
-function optionWalkers(scene: Scene, alone: boolean): readonly Walker[] {
+function optionWalkers(
+  scene: Scene,
+  alone: boolean,
+  walk: OptionWalk | undefined,
+): readonly Walker[] {
   const strips = optionStrips(scene) ?? [];
   const starts = new Map<number, { readonly id: string; readonly strip: StripOptions }>();
   for (const { id, strip } of strips)
     if (!starts.has(strip.from)) starts.set(strip.from, { id, strip });
-  return [...starts.values()].map(({ id, strip }) => ({
-    part: alone && starts.size === 1 ? FIGURE_PART : optionFigurePart(id),
-    cell: strip.from,
-    ...withLook(strip.figure),
-    bare: "finger",
-  }));
+  return [...starts.values()].map(({ id, strip }) => {
+    const walked = walk?.strip.from === strip.from ? walk : undefined;
+    return {
+      part: alone && starts.size === 1 ? FIGURE_PART : optionFigurePart(id),
+      cell: walked?.way[walked.way.length - 1] ?? strip.from,
+      ...withLook((walked?.strip ?? strip).figure),
+      bare: "finger",
+    };
+  });
 }
 
 /**
@@ -183,9 +290,10 @@ function optionWalkers(scene: Scene, alone: boolean): readonly Walker[] {
  * at the end of his way, the piece that steps — none where the state puts it on no cell a piece stands on —, then the figures of the
  * options' strips, but one on a cell where a walker of the scene's own stands, which would lie
  * under it in the same square. The piece's part is "figure", and "step", its operation's name,
- * beside a strip but one only shown from its cell, which lays no figure then.
+ * beside a strip but one only shown from its cell, which lays no figure then. An option's strip
+ * walked is laid as far as the walk's share.
  */
-export function walkersOf(scene: Scene, state: State): readonly Walker[] {
+export function walkersOf(scene: Scene, state: State, walked = 1): readonly Walker[] {
   const { sheet } = scene;
   const strip = stripOf(scene);
   const step = stepOf(scene);
@@ -215,7 +323,9 @@ export function walkersOf(scene: Scene, state: State): readonly Walker[] {
   const taken = new Set(found.map((walker) => walker.cell));
   return [
     ...found,
-    ...optionWalkers(scene, found.length === 0).filter((walker) => !taken.has(walker.cell)),
+    ...optionWalkers(scene, found.length === 0, optionWalk(scene, state, walked)).filter(
+      (walker) => !taken.has(walker.cell),
+    ),
   ];
 }
 

@@ -1,9 +1,9 @@
 // The strips of a task's options on the flat panel of cells, worked out with no DOM: "which strip
 // takes the duck to the bread", each option's strip a row of arrows with its letter at its left,
 // one under another beneath the sheet and the scene's own strip; a row is the option's part and a
-// tap's target, and the row of the option chosen is ringed. The arrows are laid and drawn as the
-// strip's own are, a frame with its bracket and count; there is no ▶, since an option's strip is
-// shown and never played. The state changes no box here.
+// tap's target, the row of the option chosen is ringed, and the row of the one a fork walks ringed
+// in dashes. The arrows are laid and drawn as the strip's own are, a frame with its bracket and
+// count; there is no ▶, since no tap plays an option's strip. The state changes no box here.
 import type { Scene } from "../../kinds/cells/kind.js";
 import { chosenOption, optionPart } from "../../kinds/cells/options.js";
 import { optionStripsOf } from "../../kinds/cells/parts.js";
@@ -168,13 +168,20 @@ export function optionsStamps(
 export const chosenRow = (scene: Scene, state: State): string | undefined =>
   scene.options === undefined ? undefined : chosenOption(scene.options, state);
 
-/** What a state lays of the options: the ring of the row chosen, inside its box. */
-export function optionsShown(chosen: string | undefined, laid: OptionsLaid): readonly Drawn[] {
+/**
+ * What a state lays of the options, inside a row's box: the ring of the row chosen, and the dashed
+ * one of the row whose strip is walked, where it is not the one chosen.
+ */
+export function optionsShown(
+  chosen: string | undefined,
+  laid: OptionsLaid,
+  walked?: string,
+): readonly Drawn[] {
   return laid.rows.flatMap(({ id, box }) =>
-    id === chosen
+    id === chosen || id === walked
       ? [
           rect(
-            "flat-chosen",
+            id === chosen ? "flat-chosen" : "flat-walked",
             box.x + CHOSEN.inset,
             box.y + CHOSEN.inset,
             box.width - 2 * CHOSEN.inset,
@@ -192,13 +199,15 @@ export const LABEL = 200;
 /**
  * The options' parts, in their order: each the part a key names, "option-<id>", its box its row,
  * its label its letter and its arrows in words, a frame's count before its own, cut short where
- * the longest strip's words would pass what a label holds, its look that it is chosen.
+ * the longest strip's words would pass what a label holds, its look that it is chosen and that its
+ * strip is walked.
  */
 export function optionsParts(
   options: readonly OptionStrip[],
   laid: OptionsLaid,
   chosen: string | undefined,
   lang: Language,
+  walked?: { readonly id: string; readonly off?: true },
 ): readonly StagePart[] {
   const w = flatWords(lang);
   return laid.rows.map((row, i): StagePart => {
@@ -207,7 +216,10 @@ export function optionsParts(
     return {
       id: optionPart(row.id),
       label: said.length > LABEL ? `${said.slice(0, LABEL - 1)}…` : said,
-      look: row.id === chosen ? w.chosen : "",
+      look: [
+        ...(row.id === chosen ? [w.chosen] : []),
+        ...(row.id === walked?.id ? [walked.off === true ? w.walkedOff : w.walked] : []),
+      ].join(", "),
       box: row.box,
     };
   });

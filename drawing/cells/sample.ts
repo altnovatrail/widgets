@@ -50,8 +50,8 @@ export const SAMPLE: readonly string[] = [
   "paper-grid-56-d1-2.json",
   "path-enum-12-d3-5.json",
   "path-maze.json",
+  "paths-2-fork.json",
   "paths-2-key.json",
-  "paths-bear-honey-up-then-frame.json",
   "paths-fork.json",
   "paths-frog-toy-rooms.json",
   "paths-horse-walls-program.json",
@@ -105,7 +105,7 @@ interface Laid {
 
 /**
  * What the flat panel lays and the table does not: the operations it plays — by a tap, or, a count
- * from an end, a piece or a part of the sheet laid over another and a cell's candidates, which no
+ * from an end, a piece or a part of the sheet laid over another, an option's strip walked and a cell's candidates, which no
  * tap makes, by its handle alone, as a lesson's fork plays them —, the card, a square's fill, a
  * pile and clear cards among them, and the members of the sheet beyond those both lay, a square's
  * "?" and frames, the shapes in squares and a quarter's paint among them. A scene seen flat is
@@ -115,7 +115,7 @@ interface Laid {
 export const FLAT_ALONE: Laid = {
   operations: [
     ...["choose", "strip", "count_from", "lay_on", "card"],
-    ...["fill", "candidates", "pile", "overlay"],
+    ...["fill", "candidates", "pile", "overlay", "walk_option"],
   ],
   members: ["things", "holds", "asked", "frames", "signs", "quarter_colors"],
 };

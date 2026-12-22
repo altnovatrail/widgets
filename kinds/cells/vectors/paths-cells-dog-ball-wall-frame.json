@@ -1,0 +1,187 @@
+{
+  "description": "The task paths-cells-dog-ball-wall-frame of the lesson of paths of grade 2, the twin of paths-dog-ball-wall-frame seen flat: a board of 6 by 6, the dog on A6, the basketball on F2, a rock on F4 and a wall between D3 and E3; five programs, each an option that sets a strip of the dog. A — left, a frame of down and left three times, down, down — brings the dog to the ball; B lacks its last down and stops on E2, C does each arrow once and stops on D4, D stops on D3 before the wall, E stops on F5 before the rock. The scene allows no operation of its own: the pen on the sheet is the child's. The sequence chooses D, then A.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 6,
+      "things": {
+        "basketball": {
+          "picture": "basketball"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "F2": "basketball",
+        "F4": "rock"
+      },
+      "walls": [["D3", "E3"]]
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "A6",
+            "figure": {
+              "picture": "dog"
+            },
+            "arrows": [
+              "left",
+              {
+                "repeat": 3,
+                "arrows": ["down", "left"]
+              },
+              "down",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "A6",
+            "figure": {
+              "picture": "dog"
+            },
+            "arrows": [
+              "left",
+              {
+                "repeat": 3,
+                "arrows": ["down", "left"]
+              },
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "A6",
+            "figure": {
+              "picture": "dog"
+            },
+            "arrows": ["left", "down", "left", "down", "down"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "strip": {
+            "from": "A6",
+            "figure": {
+              "picture": "dog"
+            },
+            "arrows": [
+              {
+                "repeat": 3,
+                "arrows": ["left", "down"]
+              },
+              "down",
+              "down",
+              "left"
+            ]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "strip": {
+            "from": "A6",
+            "figure": {
+              "picture": "dog"
+            },
+            "arrows": ["down", "down", "down", "down", "down", "left", "left", "left", "left"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "basketball"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {},
+          "option": "d"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "at": "F2",
+          "way": ["A6", "A5", "B5", "B4", "C4", "C3", "D3", "D2", "E2"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "at": "E2",
+          "way": ["A6", "A5", "B5", "B4", "C4", "C3", "D3", "D2"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "at": "D4",
+          "way": ["A6", "A5", "B5", "B4", "C4"]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "at": "D3",
+          "way": ["A6", "A5", "B5", "B4", "C4", "C3"],
+          "stops": "wall"
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "at": "F5",
+          "way": ["A6", "B6", "C6", "D6", "E6", "F6"],
+          "stops": "stone"
+        }
+      ]
+    }
+  }
+}

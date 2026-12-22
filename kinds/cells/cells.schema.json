@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.37/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.38/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1123,7 +1123,8 @@
             "fill",
             "candidates",
             "count_from",
-            "lay_on"
+            "lay_on",
+            "walk_option"
           ]
         },
         "allOf": [
@@ -1647,7 +1648,8 @@
                       "fill",
                       "candidates",
                       "count_from",
-                      "lay_on"
+                      "lay_on",
+                      "walk_option"
                     ]
                   }
                 }
@@ -1722,11 +1724,38 @@
             "trail": {
               "description": "Whether the state keeps, as step_trail, the cells the piece has stood on in order, the start first: a move onto the cell before the last takes the last step back, one onto another cell of the trail is refused, on-trail. False where left out.",
               "type": "boolean"
+            },
+            "most": {
+              "description": "The most steps the trail holds, only beside a trail: a move that would make it longer is refused, trail-end, so that the ways of a large board stay few enough to list. Any number where left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
             }
           },
           "required": [
             "cell"
           ],
+          "if": {
+            "properties": {
+              "most": {
+                "description": "A trail the scene bounds."
+              }
+            },
+            "required": [
+              "most"
+            ]
+          },
+          "then": {
+            "properties": {
+              "trail": {
+                "description": "The trail it bounds.",
+                "const": true
+              }
+            },
+            "required": [
+              "trail"
+            ]
+          },
           "unevaluatedProperties": false
         },
         "knight": {
@@ -2561,6 +2590,11 @@
             }
           },
           "unevaluatedProperties": false
+        },
+        "walk_option": {
+          "description": "Play an option's strip: the move of a fork's option, which walks the options' figure along the strip of the option named, each run of a frame in turn, up to its end or to the last cell before an arrow it cannot do. It has no parameters, it changes nothing a goal reads and the search tries none. It stands on a scene whose every option sets a strip with no empty arrow, and alone among the scene's own operations, the strips starting from one cell, since the figure of the options is then the one walker.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
       },
       "allOf": [
@@ -3044,7 +3078,8 @@
             "not": {
               "description": "An operation of the scene's own.",
               "enum": [
-                "lay_on"
+                "lay_on",
+                "walk_option"
               ]
             }
           }
@@ -4497,6 +4532,22 @@
           ],
           "unevaluatedProperties": false
         },
+        "walk_option": {
+          "description": "Walk the strip of the option, in place of the one walked before.",
+          "type": "object",
+          "properties": {
+            "option": {
+              "description": "The option whose strip is walked, by its ID.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            }
+          },
+          "required": [
+            "option"
+          ],
+          "unevaluatedProperties": false
+        },
         "option": {
           "description": "A tap on an option, by its ID: the option chosen tapped again is let go.",
           "type": "string",
@@ -4873,6 +4924,21 @@
             }
           ],
           "unevaluatedProperties": false
+        },
+        "option_walked": {
+          "description": "The option whose strip is walked, by its ID, or null where none is.",
+          "oneOf": [
+            {
+              "description": "The option walked.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            {
+              "description": "No option walked.",
+              "type": "null"
+            }
+          ]
         },
         "option": {
           "description": "The option chosen, or null where none is; only where the scene has options.",
