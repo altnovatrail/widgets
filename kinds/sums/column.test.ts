@@ -36,7 +36,7 @@ const take = (at: string, number: number): Move => ({ take: { at, number } });
 
 const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-/** The lesson of missing digits' key: ?7 + 26 = 63. */
+/** A sum with one digit asked, its ones all given: ?7 + 26 = 63. */
 const asked = {
   column: {
     sign: "+",
@@ -588,6 +588,31 @@ describe("the column", () => {
     expect(
       supposition(scene, play(scene, start, { suppose: { at: "cell-1-2", number: 3 } }))?.ring,
     ).toBeNull();
+    // On a take-away, ?5 − 46 = 39, the ten lent comes with each: 7 forgets it and rings the tens.
+    const lent = read({
+      ...asked,
+      column: {
+        sign: "-",
+        operands: [
+          ["?", 5],
+          [4, 6],
+        ],
+        result: [3, 9],
+      },
+    });
+    for (const [number, ring] of [
+      [1, "column-2"],
+      [7, "column-2"],
+      [8, null],
+    ] as const) {
+      const tried = play(lent, sums.start(lent), { suppose: { at: "cell-1-2", number } });
+      expect(supposition(lent, tried)).toEqual({
+        at: "cell-1-2",
+        number,
+        forced: [{ at: "carry-2", number: 1, by: "column-1" }],
+        ring,
+      });
+    }
     // A letter supposed lays its other cell, by the letter's rule.
     const both = read(letters);
     const a = play(both, sums.start(both), { suppose: { at: "cell-1-2", number: 6 } });
@@ -716,7 +741,7 @@ describe("the schema of a column", () => {
   // schema takes — a second "?", a column that does not hold, a goal it does not answer —, never
   // the reverse.
   const samples: readonly (readonly [string, unknown, boolean, boolean])[] = [
-    ["the lesson's key", asked, true, true],
+    ["a digit asked", asked, true, true],
     ["a column alone", { column }, true, true],
     ["letters", { ...letters, goal: { letter: "B" } }, true, true],
     ["a row's number", { ...letters, goal: { number: "result" } }, true, true],

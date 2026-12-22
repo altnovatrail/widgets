@@ -1,0 +1,89 @@
+{
+  "description": "The column of the task missing-digits-take-away-tens-hidden: ?8 − 25 = 43, no ten taken, the \"?\" 6. 6 chosen; 2, a take-away once more, put there, then 6.",
+  "scene": {
+    "column": {
+      "sign": "-",
+      "operands": [["?", 8], [2, 5]],
+      "result": [4, 3]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "value": "cell-1-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "filled": {},
+          "chosen": 6
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 6
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "at": "cell-1-2",
+      "steps": [
+        {
+          "place": "carry-2",
+          "lost": [1],
+          "left": [0],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-1-2",
+          "lost": [1, 2, 3, 4, 5, 7, 8, 9],
+          "left": [6],
+          "by": ["column-2"]
+        }
+      ]
+    }
+  }
+}
