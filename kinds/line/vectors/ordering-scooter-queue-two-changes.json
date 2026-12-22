@@ -1,0 +1,102 @@
+{
+  "description": "The task ordering-scooter-queue-two-changes: the scooter at the front, place 0, then Lea, Tom, Ama, Raj, Ivy and Gus; Tom goes home, then Ivy and Ama swap. The goal asks Ivy's place, and the key is 2, the task's; the queue the learner changes answers it, so the scene has no box, whose choices would take the graph past the limit.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "things": {
+        "scooter": {
+          "picture": "scooter"
+        },
+        "lea": {
+          "picture": "girl",
+          "name": "Lea"
+        },
+        "tom": {
+          "picture": "boy",
+          "name": "Tom"
+        },
+        "ama": {
+          "picture": "girl",
+          "name": "Ama"
+        },
+        "raj": {
+          "picture": "boy",
+          "name": "Raj"
+        },
+        "ivy": {
+          "picture": "girl",
+          "name": "Ivy"
+        },
+        "gus": {
+          "picture": "boy",
+          "name": "Gus"
+        }
+      },
+      "holds": ["scooter", "lea", "tom", "ama", "raj", "ivy", "gus"],
+      "story": [
+        {
+          "leaves": "tom"
+        },
+        {
+          "swaps": ["ivy", "ama"]
+        }
+      ]
+    },
+    "operations": {
+      "change": {
+        "forms": ["leaves", "swaps"]
+      }
+    },
+    "goal": {
+      "order": {
+        "where": "ivy"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "queue": ["lea", "tom", "ama", "raj", "ivy", "gus"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "leaves": "tom"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["lea", "ama", "raj", "ivy", "gus"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "swaps": ["ivy", "ama"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["lea", "ivy", "raj", "ama", "gus"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "story": [
+        ["scooter", "lea", "ama", "raj", "ivy", "gus", null],
+        ["scooter", "lea", "ivy", "raj", "ama", "gus", null]
+      ]
+    }
+  }
+}

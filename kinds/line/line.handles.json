@@ -267,7 +267,7 @@
     },
     {
       "name": "change",
-      "description": "Change the queue on the line as the learner would by taps, a race or a queue for a bell playing its story: a name passes the one just in front of it and the two swap places, as by a tap on the name and then on the one in front; a name leaves and those behind it move up a place, as by the button of leaving; a name waiting in the row of options joins on the first empty place behind the queue, as by a tap on that place and then on the name. Only where the scene lets the learner change the queue; refused where the name to pass or leave is not in the queue, where the first would pass, and where the name to join is in the queue already, not in the box or no name, or no place is left behind the queue. The learner can undo it.",
+      "description": "Change the queue on the line as the learner would by taps, a race or a queue for a bell playing its story: a name passes the one just in front of it and the two swap places, as by a tap on the name and then on the one in front; a name leaves and those behind it move up a place, as by the button of leaving; a name waiting in the row of options joins on the first empty place behind the queue, as by a tap on that place and then on the name; two names anywhere in the queue swap places, as by a tap on one and then on the other. Only where the scene lets the learner change the queue, by the forms of a change it plays; refused where the scene does not play that form, where a name to pass, leave or swap is not in the queue, where the first would pass, and where the name to join is in the queue already, not in the box or no name, or no place is left behind the queue. The learner can undo it.",
       "inputSchema": {
         "description": "One change: the name and what it does.",
         "type": "object",
@@ -289,6 +289,19 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "maxLength": 12
+          },
+          "swaps": {
+            "description": "The two names of the queue that swap places, each by its thing's ID.",
+            "type": "array",
+            "items": {
+              "description": "A name, by its thing's ID.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
           }
         },
         "oneOf": [
@@ -315,6 +328,14 @@
               }
             },
             "required": ["joins"]
+          },
+          {
+            "properties": {
+              "swaps": {
+                "description": "A swap."
+              }
+            },
+            "required": ["swaps"]
           }
         ],
         "unevaluatedProperties": false

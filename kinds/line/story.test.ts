@@ -2,7 +2,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json, SceneError } from "../../cores/kind.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
-import { change, queueIn } from "./change.ts";
+import { change, playedForms, queueIn } from "./change.ts";
 import { line } from "./index.ts";
 import type { Move, Scene } from "./kind.ts";
 import type { Line, State } from "./line.ts";
@@ -303,11 +303,18 @@ describe("the operation change", () => {
       "cy",
       "dee",
     ]);
-    expect(change.play(l, run, { posts: [] }, "leaves")).toEqual({
+    expect(change.play(l, { ...run, forms: playedForms }, { posts: [] }, "leaves")).toEqual({
       ok: false,
       reason: "not-a-change",
     });
-    expect(change.play(l, run, { posts: [] }, { leaves: "ama", joins: "dee" })).toEqual({
+    expect(
+      change.play(
+        l,
+        { ...run, forms: playedForms },
+        { posts: [] },
+        { leaves: "ama", joins: "dee" },
+      ),
+    ).toEqual({
       ok: false,
       reason: "not-a-change",
     });

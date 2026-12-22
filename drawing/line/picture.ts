@@ -11,7 +11,8 @@
 // reaches what it hides. Nothing here names the DOM.
 
 import { chosenOf, filledOf, thingAt } from "../../kinds/line/box.js";
-import { queueIn } from "../../kinds/line/change.js";
+import { type ChangeOptions, queueIn } from "../../kinds/line/change.js";
+import type { Each } from "../../kinds/line/each.js";
 import { type Gears, type Way, wayPart } from "../../kinds/line/gears.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
 import type { Jumper } from "../../kinds/line/jump.js";
@@ -31,7 +32,7 @@ import {
   waysShown,
 } from "../../kinds/line/parts.js";
 import { lineCounters } from "../../kinds/line/posts.js";
-import { type Run, rowOf, runOf } from "../../kinds/line/story.js";
+import { type Change, type Run, rowOf, runOf } from "../../kinds/line/story.js";
 import {
   type QueueSupposition,
   queueSupposition,
@@ -59,6 +60,7 @@ import {
   perch,
   placeBox,
   type Spot,
+  shownNumber,
   stretchPoints,
 } from "./layout.js";
 import {
@@ -79,6 +81,8 @@ export interface Counted {
   readonly target?: number;
   /** Whether the goal asks the counter's greatest or least value. */
   readonly asks?: "max" | "min";
+  /** The unit's words written after the value, where the line names one for it. */
+  readonly unit?: string;
 }
 
 export { boxPart, gapId } from "../../kinds/line/parts.js";
@@ -172,11 +176,12 @@ function gearsShown(scene: Scene, state: State, supposing: boolean): GearsShown 
   };
 }
 
-/** A queue that changes, as a state keeps it. */
+/** A queue that changes, as a state keeps it, and the forms of a change the scene plays. */
 export interface Queued {
   readonly front: number;
   readonly names: readonly string[];
   readonly room: number;
+  readonly forms: readonly Change["form"][];
 }
 
 /**
@@ -219,7 +224,10 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
   const measured = asked?.asks;
 
   // The operation change reads only a line that lays a queue, so its run is never a reason here.
-  const run = named.has("change") ? (runOf(line) as Run) : undefined;
+  const changing = scene.operations.find(({ op }) => op.name === "change")?.options as
+    | ChangeOptions
+    | undefined;
+  const run = changing === undefined ? undefined : (runOf(line) as Run);
   const names = run === undefined ? undefined : queueIn(line, run, state);
   const part = named.has("suppose") ? supposedOf(line, state) : null;
   const queue = named.has("suppose") ? supposedQueueOf(line, state) : null;
@@ -227,20 +235,26 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
   // The counters the line shows, where it names them; every one where it does not.
   const shows = (name: string) => line.shown === null || line.shown.includes(name);
   const counters: Counted[] = [];
-  const add = (name: string, value: number) => {
+  const add = (name: string, value: number, unit?: string | null) => {
     if (!shows(name)) return;
     counters.push({
       name,
       value,
       ...(targets.has(name) ? { target: targets.get(name) as number } : {}),
       ...(measured?.name === name ? { asks: measured.key } : {}),
+      ...(unit == null ? {} : { unit }),
     });
   };
-  // The line's own counters where the line has posts or may get them, or the goal names one.
-  const ownNamed = Object.keys(lineCounters).some((n) => targets.has(n) || measured?.name === n);
+  // The line's own counters where the line has posts or may get them, or the goal names one; the
+  // total of each cut or gap wherever the line names each, so it grows as the learner plays.
+  const { total, ...own } = lineCounters;
+  const ownNamed = Object.keys(own).some((n) => targets.has(n) || measured?.name === n);
   if (named.has("post") || line.posts.length > 0 || stretch !== undefined || ownNamed) {
-    for (const [name, counter] of Object.entries(lineCounters))
+    for (const [name, counter] of Object.entries(own))
       add(name, counter.value(line, undefined, state));
+  }
+  if (line.each !== null && total !== undefined) {
+    add("total", total.value(line, undefined, state), line.each.unit);
   }
   for (const { op, options } of scene.operations) {
     for (const [name, counter] of countersOf(op, line, options)) {
@@ -277,7 +291,9 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
     tried: queue === null ? null : queueSupposition(line, queue),
     railed: rails === null ? null : railsSupposition(line, state, rails),
     queue:
-      run === undefined || names === undefined ? null : { front: run.front, names, room: run.room },
+      run === undefined || names === undefined || changing === undefined
+        ? null
+        : { front: run.front, names, room: run.room, forms: changing.forms },
     gears: gearsShown(scene, state, named.has("suppose")),
     turn: named.has("turn"),
   };
@@ -355,7 +371,11 @@ export function placeLabel(shown: Picture, place: number, lang: Language): strin
     ...(shown.railed?.past === place ? [said.railsPast] : []),
     ...supposedSaid(shown, place, lang),
   ];
-  return what.length === 0 ? said.place(place) : `${said.place(place)}: ${what.join(", ")}`;
+  const called =
+    shown.line.numbers === "back"
+      ? said.placeBack(shownNumber(shown.line, place))
+      : said.place(place);
+  return what.length === 0 ? called : `${called}: ${what.join(", ")}`;
 }
 
 /** What a post is called: its picture's name, or a post where it has none. */
@@ -490,7 +510,8 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       const a = (l.spots[i] as Spot).number;
       const b = (l.spots[(i + 1) % l.spots.length] as Spot).number;
       const id = gapId([a, b]);
-      between.set(id, { id, label: said.between(a, b), look: "", box: gapFrame(l, i).box });
+      const [na, nb] = [shownNumber(line, a), shownNumber(line, b)];
+      between.set(id, { id, label: said.between(na, nb), look: "", box: gapFrame(l, i).box });
     }
   }
   // A gap between posts is a part where the stage draws it, its rail or a rail supposed, or where
@@ -502,7 +523,7 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     const same = between.get(id);
     between.set(id, {
       id,
-      label: said.gap(gap[0], gap[1]),
+      label: said.gap(shownNumber(line, gap[0]), shownNumber(line, gap[1])),
       look: "",
       box: same === undefined ? box : boxRound(same.box, box),
     });
@@ -526,7 +547,7 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     const [from, to] = [a.number, line.first + lineEnd(line, first)];
     parts.push({
       id: linePart(from, to),
-      label: said.linePlaces(from, to),
+      label: said.linePlaces(shownNumber(line, from), shownNumber(line, to)),
       look: "",
       box: boxAround([a.at, b.at], l.thing / 2),
     });
@@ -586,6 +607,12 @@ export function lettersBox(shown: Picture, l: Layout): Box | undefined {
 export const boxCentre = (l: Layout, index: number) =>
   l.box === undefined ? undefined : thingCentre(l.box, index);
 
+/** What each cut or gap takes, as the bar says it beside the spacing: "Each cut: 4 min". */
+export function eachText(each: Each, lang: Language): string {
+  const value = each.unit === null ? String(each.value) : `${each.value} ${each.unit}`;
+  return `${text(lang).each(each.of)}: ${value}`;
+}
+
 /** A counter's label and what it shows: its name, its value, and what the goal asks of it. */
 export function counterText(
   counted: Counted,
@@ -600,7 +627,9 @@ export function counterText(
         : counted.asks === "min"
           ? said.least
           : "";
-  return { name: counterName(counted.name, lang), value: String(counted.value), asked };
+  const value =
+    counted.unit === undefined ? String(counted.value) : `${counted.value} ${counted.unit}`;
+  return { name: counterName(counted.name, lang), value, asked };
 }
 
 /** The moves of a picture's jumper, forward and, where the scene allows it, back. */

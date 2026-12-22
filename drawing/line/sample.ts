@@ -23,7 +23,6 @@ export const SAMPLE: readonly string[] = [
   "alternation-moons-stars-gaps.json",
   "alternation-six-gears-row.json",
   "cases.json",
-  "gaps-12-d2-1.json",
   "gaps-12-d4-4.json",
   "gears-untold.json",
   "line-lesson-alternation-fork.json",
@@ -33,6 +32,8 @@ export const SAMPLE: readonly string[] = [
   "ordering-box.json",
   "ordering-brick-tower-both-ends.json",
   "ordering-fork.json",
+  "ordering-hall-line-from-front.json",
+  "ordering-park-walk-crossed-between.json",
   "ordering-swing-queue-gus.json",
   "patterns-fence-posts-thirty-sixth.json",
   "patterns-fork.json",
@@ -40,10 +41,11 @@ export const SAMPLE: readonly string[] = [
   "patterns-key-notebook.json",
   "patterns-ninth-cloud-place.json",
   "patterns-shape-snake-sixty-two.json",
+  "posts-and-gaps-firewood-log.json",
   "queue-changes.json",
-  "ring-cut.json",
   "ring-every.json",
   "ring-jump.json",
+  "sorted-any-two.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */

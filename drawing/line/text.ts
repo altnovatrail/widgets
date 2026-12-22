@@ -17,6 +17,17 @@ import type { Told } from "./showing.js";
 
 export type Language = "en" | "ru";
 
+/** Ways listed, the last after a comma and a word: "a, b, or c"; one alone as it is. */
+const listed = (ways: readonly string[], word: string): string =>
+  ways.length < 2 ? (ways[0] ?? "") : `${ways.slice(0, -1).join(", ")}, ${word} ${ways.at(-1)}`;
+
+/** Which changes a name chosen may make: pass the one in front, swap with another, leave. */
+export interface Can {
+  readonly passes: boolean;
+  readonly swaps: boolean;
+  readonly leaves: boolean;
+}
+
 /** The drawing's language for a language's tag, by its primary subtag. */
 export function language(tag: string): Language {
   return tag.toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
@@ -46,6 +57,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "in-queue": "That name is in the line already.",
     full: "There is no room left at the end of the line.",
     "not-a-name": "Only a name joins the line.",
+    "no-form": "The line does not change that way here.",
   },
   ru: {
     "no-place": "Такого места на линии нет.",
@@ -70,6 +82,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "in-queue": "Это имя уже стоит в очереди.",
     full: "В конце очереди места больше нет.",
     "not-a-name": "В очередь встаёт только имя.",
+    "no-form": "Здесь очередь так не меняется.",
   },
 };
 
@@ -84,6 +97,7 @@ const counters: Record<Language, Record<string, string>> = {
     distance: "Distance",
     landed: "Landed on",
     missed: "Missed",
+    total: "In all",
   },
   ru: {
     posts: "Столбы",
@@ -95,6 +109,7 @@ const counters: Record<Language, Record<string, string>> = {
     distance: "Расстояние",
     landed: "Был на местах",
     missed: "Пропущено",
+    total: "Всего",
   },
 };
 
@@ -104,6 +119,7 @@ const words = {
     reset: "Start again",
     refused: "That move is not allowed.",
     spacing: "Between places",
+    each: (of: "cut" | "gap"): string => (of === "cut" ? "Each cut" : "Each gap"),
     most: "the most",
     least: "the least",
     jump: (back: boolean, upright: boolean): string =>
@@ -120,6 +136,7 @@ const words = {
     shiftCut: "Shift and Enter cut the line at the place.",
     cutHow: "To cut the line, draw across it at a place.",
     place: (n: number) => `Place ${n}`,
+    placeBack: (n: number) => `Place ${n} from the back`,
     post: "a post",
     cutAt: "cut",
     start: "the jumper's start",
@@ -151,10 +168,34 @@ const words = {
       "The arrows go on past the places to the row of options. Enter on a place to fill chooses it, and on a thing of the box puts it there.",
     leave: "Leave the line",
     leaves: (name: string) => `${name} leaves the line`,
-    nameChosen: (name: string) =>
-      `${name}. Now tap the one just in front to pass, or the button to leave the line.`,
-    changeKeys:
-      "Enter on a name chooses it; Enter then on the one just in front passes it, and the button under the line makes it leave. Enter on the first empty place behind the line, then on a name among the options, makes the name join.",
+    // Passes and leaving fit the bar in full words; with a swap each way is said shortly, so the
+    // bar keeps to one line and the stage does not move under the finger.
+    nameChosen: (name: string, can: Can) => {
+      if (!can.swaps && can.passes && can.leaves) {
+        return `${name}. Now tap the one just in front to pass, or the button to leave the line.`;
+      }
+      const ways = [
+        ...(can.passes ? ["the one in front to pass"] : []),
+        ...(can.swaps ? ["another name to swap"] : []),
+        ...(can.leaves ? ["the button to leave"] : []),
+      ];
+      return ways.length === 0 ? `${name}.` : `${name}. Tap ${listed(ways, "or")}.`;
+    },
+    changeKeys: (can: Can, joins: boolean) => {
+      const ways = [
+        ...(can.passes ? ["Enter then on the one just in front passes it"] : []),
+        ...(can.swaps ? ["Enter then on another name swaps the two"] : []),
+        ...(can.leaves ? ["the button under the line makes it leave"] : []),
+      ];
+      return [
+        ...(ways.length === 0 ? [] : [`Enter on a name chooses it; ${ways.join(", ")}.`]),
+        ...(joins
+          ? [
+              "Enter on the first empty place behind the line, then on a name among the options, makes the name join.",
+            ]
+          : []),
+      ].join(" ");
+    },
     gears: (places: number, upright: boolean, gap: boolean) =>
       `${upright ? "A column" : "A row"} of ${places} ${places === 1 ? "gear" : "gears, each touching the next"}${gap ? " but where a gap is drawn" : ""}.`,
     gear: (name: string) => `Gear ${name}`,
@@ -179,6 +220,7 @@ const words = {
     reset: "Заново",
     refused: "Так ходить нельзя.",
     spacing: "Между местами",
+    each: (of: "cut" | "gap"): string => (of === "cut" ? "Один распил" : "Один промежуток"),
     most: "наибольшее",
     least: "наименьшее",
     jump: (back: boolean, upright: boolean): string =>
@@ -195,6 +237,7 @@ const words = {
     shiftCut: "Shift и Enter пилят линию у места.",
     cutHow: "Чтобы распилить линию, проведите поперёк неё у места.",
     place: (n: number) => `Место ${n}`,
+    placeBack: (n: number) => `Место ${n} с конца`,
     post: "столб",
     cutAt: "распил",
     start: "старт прыгуна",
@@ -226,10 +269,32 @@ const words = {
       "Стрелки ведут дальше мест к вариантам. Enter на месте, которое заполняют, выбирает его, а на варианте кладёт его туда.",
     leave: "Уйти из очереди",
     leaves: (name: string) => `${name} уходит из очереди`,
-    nameChosen: (name: string) =>
-      `${name}. Теперь нажмите того, кто прямо перед ним, — обгон, или кнопку — уйти из очереди.`,
-    changeKeys:
-      "Enter на имени выбирает его; Enter потом на том, кто прямо перед ним, — обгон, а кнопка под линией — уход. Enter на первом пустом месте за очередью, потом на имени среди вариантов — имя встаёт в конец.",
+    nameChosen: (name: string, can: Can) => {
+      if (!can.swaps && can.passes && can.leaves) {
+        return `${name}. Теперь нажмите того, кто прямо перед ним, — обгон, или кнопку — уйти из очереди.`;
+      }
+      const ways = [
+        ...(can.passes ? ["того, кто впереди, — обгон"] : []),
+        ...(can.swaps ? ["другое имя — обмен"] : []),
+        ...(can.leaves ? ["кнопку — уйти"] : []),
+      ];
+      return ways.length === 0 ? `${name}.` : `${name}. Нажмите ${listed(ways, "или")}.`;
+    },
+    changeKeys: (can: Can, joins: boolean) => {
+      const ways = [
+        ...(can.passes ? ["Enter потом на том, кто прямо перед ним, — обгон"] : []),
+        ...(can.swaps ? ["Enter потом на другом имени — обмен местами"] : []),
+        ...(can.leaves ? ["кнопка под линией — уход"] : []),
+      ];
+      return [
+        ...(ways.length === 0 ? [] : [`Enter на имени выбирает его; ${ways.join(", ")}.`]),
+        ...(joins
+          ? [
+              "Enter на первом пустом месте за очередью, потом на имени среди вариантов — имя встаёт в конец.",
+            ]
+          : []),
+      ].join(" ");
+    },
     gears: (places: number, upright: boolean, gap: boolean) =>
       `${upright ? "Столбик" : "Ряд"} из ${places} ${places % 10 === 1 && places % 100 !== 11 ? "шестерни" : "шестерён"}${places === 1 ? "" : ", каждая касается следующей"}${gap ? ", кроме нарисованного промежутка" : ""}.`,
     gear: (name: string) => `Шестерня ${name}`,

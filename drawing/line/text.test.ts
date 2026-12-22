@@ -34,7 +34,7 @@ describe("the row of options", () => {
         words.picked("x"),
         words.pickFirst,
         words.boxKeys,
-        words.changeKeys,
+        words.changeKeys({ passes: true, swaps: true, leaves: true }, true),
       ];
       for (const line of all) expect(line).not.toMatch(/Pip|Пип/);
     }

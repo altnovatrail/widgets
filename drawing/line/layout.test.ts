@@ -51,10 +51,12 @@ const line = (places: number, more: Partial<Line> = {}): Line => ({
   story: [],
   gears: null,
   lines: null,
+  each: null,
   shown: null,
   unit: null,
   post: null,
   rails: true,
+  numbers: null,
   ...more,
 });
 

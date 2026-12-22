@@ -1,0 +1,62 @@
+{
+  "description": "The task posts-and-gaps-cars-between-numbers: twelve cars parked in a row, numbered 23 to 34 as the line numbers its places. The goal asks how many stand between car 25 and car 33, and the key is 7, the task's.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 23,
+      "things": {
+        "car": {
+          "picture": "car"
+        },
+        "c7": {
+          "card": 7
+        },
+        "c8": {
+          "card": 8
+        },
+        "c9": {
+          "card": 9
+        }
+      },
+      "holds": ["car", "car", "car", "car", "car", "car", "car", "car", "car", "car", "car", "car"],
+      "box": ["c9", "c8", "c7"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "between": {
+        "places": [25, 33]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c7"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c7"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "apart": 8
+    }
+  }
+}

@@ -185,13 +185,17 @@ describe("the arguments of the handles of line", () => {
     const supposedWays = argument("suppose", "ways") as Node;
     expect(supposedWays).toMatchObject({ type: "array", minItems: 1, maxItems: maxPlaces });
     expect(supposedWays.items).toMatchObject(way);
-    // A change names a name by its thing's ID, by each form of a change the kind's story takes.
+    // A change names a name by its thing's ID, by each form of a change the kind's story takes, a
+    // swap two of them.
     for (const form of changeForms) {
-      expect(argument("change", form), form).toMatchObject({
-        type: "string",
-        pattern: id.pattern,
-        maxLength: id.maxLength,
-      });
+      const name = { type: "string", pattern: id.pattern, maxLength: id.maxLength };
+      const named = argument("change", form) as Node;
+      if (form === "swaps") {
+        expect(named).toMatchObject({ type: "array", minItems: 2, maxItems: 2, uniqueItems: true });
+        expect(named.items).toMatchObject(name);
+      } else {
+        expect(named, form).toMatchObject(name);
+      }
     }
   });
 

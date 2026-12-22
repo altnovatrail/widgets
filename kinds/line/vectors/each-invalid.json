@@ -1,0 +1,26 @@
+{
+  "description": "A value of each cut and of each gap at once: one of the two, or the kind refuses the line.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "each": {
+        "cut": 0,
+        "gap": 2
+      }
+    },
+    "operations": {
+      "cut": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/each",
+        "message": "one of cut, gap"
+      }
+    ]
+  }
+}

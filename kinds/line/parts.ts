@@ -151,7 +151,8 @@ export const waysShown = (hidden: readonly string[]): readonly Way[] => {
  */
 export function shownLine(scene: Scene, hidden: readonly string[]): Line {
   const line = scene.line;
-  const from = hiddenFrom(scene, hidden);
+  // A row numbered from the back counts from its last place, which a step therefore never hides.
+  const from = line.numbers === "back" ? null : hiddenFrom(scene, hidden);
   if (from === null) return line;
   const places = from - line.first;
   return {

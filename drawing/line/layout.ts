@@ -281,16 +281,29 @@ function placeFigure(points: readonly Point[], width: number, height: number): P
 /** The room a place's number takes along the line, the largest number's. */
 function labelRoom(line: Line, shape: Shape): number {
   if (shape === "upright") return LABEL + 4;
-  return String(line.first + line.places - 1).length * DIGIT + 6;
+  const largest = line.numbers === "back" ? line.places : line.first + line.places - 1;
+  return String(largest).length * DIGIT + 6;
 }
+
+/**
+ * The number written at a place: its own, or counted from the line's last place where the line is
+ * numbered from the back, the last 1.
+ */
+export const shownNumber = (line: Line, place: number): number =>
+  line.numbers === "back" ? line.first + line.places - place : place;
 
 /**
  * Which places carry their number: the first, then every number a multiple of the least step that
  * keeps the numbers apart, and an open line's last, which takes the place of the one before it
- * where both would not fit.
+ * where both would not fit; counted from the last place where the line is numbered from the back,
+ * and none where it is numbered not at all.
  */
 export function labels(line: Line, pitch: number, room: number): boolean[] {
   const n = line.places;
+  if (line.numbers === "none") return Array.from({ length: n }, () => false);
+  if (line.numbers === "back") {
+    return labels({ ...line, first: 1, numbers: "front" }, pitch, room).reverse();
+  }
   const step = STEPS.find((k) => k * pitch >= room) ?? n;
   const shown: number[] = [0];
   const apart = (a: number, b: number) => Math.abs(a - b) * pitch >= room;
@@ -477,8 +490,10 @@ export function layout(
     pitch,
     thing: side,
     numberOff,
+    // A queue writes no number where the line names none: the child counts from the front, and a
+    // number would give away every "in which place?".
     labelled:
-      names === undefined
+      names === undefined || line.numbers !== null
         ? labels(line, inner, labelRoom(line, shape))
         : Array.from({ length: n }, () => false),
     out: side / 2,
@@ -528,7 +543,7 @@ function linesLayout(line: Line, width: number, hidden: readonly string[]): Layo
     for (let place = from; place <= to; place++) {
       const at = { x: x0 + (place - from + 0.5) * s, y };
       spots.push({ number: place, at, normal: { x: 0, y: -1 } });
-      labelled.push(place === to);
+      labelled.push(place === to && line.numbers !== "none");
     }
     rows.push([index(from), index(to)]);
     top += high;
@@ -598,7 +613,7 @@ function gearLine(line: Line, width: number, hidden: readonly string[]): Layout 
     pitch: size.pitch,
     thing: 2 * size.outer,
     numberOff: size.outer + 4 + LABEL / 2,
-    labelled: centres.map(() => !lettered),
+    labelled: centres.map(() => !lettered && line.numbers !== "none"),
     out: size.outer,
     picture: 0,
     post: POST,

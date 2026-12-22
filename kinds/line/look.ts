@@ -1,6 +1,6 @@
 // How a line of posts looks, which no rule reads: the counters the bar shows, the unit the spacing
-// is written in over the first gap, the picture every post is drawn as, and whether the rails
-// between neighbouring posts are drawn. A lesson sets them where a counter or a rail would say the
+// is written in over the first gap, the picture every post is drawn as, whether the rails between
+// neighbouring posts are drawn, and from which end the places are numbered, if at all. A lesson sets them where a counter or a rail would say the
 // answer a step asks, or the statement's own picture is flags, balloons or boats, not a fence; the
 // widget knows no language, so the unit's words come from the scene.
 import { array, object, pointer, string } from "../../cores/json.js";
@@ -23,10 +23,21 @@ export interface LineLook {
   readonly post: Picture | null;
   /** Whether the rails between neighbouring posts are drawn. */
   readonly rails: boolean;
+  /**
+   * How the places are numbered where the drawing writes their numbers; null where left out, by
+   * their own numbers but on a queue of names, which writes none.
+   */
+  readonly numbers: (typeof numberings)[number] | null;
 }
 
+/**
+ * How the places are numbered: from the line's first place, by their own numbers; from its last,
+ * the last 1, as a queue counted from the back; or not at all, where a number would say the answer.
+ */
+export const numberings = ["front", "back", "none"] as const;
+
 /** The members of the line this module reads. */
-export const lookMembers = ["shown", "unit", "post", "rails"] as const;
+export const lookMembers = ["shown", "unit", "post", "rails", "numbers"] as const;
 
 function readShown(value: unknown, path: string, errors: SceneError[]): string[] | undefined {
   const before = errors.length;
@@ -43,7 +54,8 @@ function readShown(value: unknown, path: string, errors: SceneError[]): string[]
   return errors.length > before ? undefined : names;
 }
 
-function readUnit(value: unknown, path: string, errors: SceneError[]): string | undefined {
+/** A unit's words, or undefined with its error added. */
+export function readUnit(value: unknown, path: string, errors: SceneError[]): string | undefined {
   if (typeof value === "string" && /\S/.test(value) && [...value].length <= maxUnit) return value;
   errors.push({ path, message: `words of 1 to ${maxUnit} characters, not only spaces` });
   return undefined;
@@ -79,10 +91,20 @@ export function readLineLook(
     if (typeof o.rails === "boolean") rails = o.rails;
     else errors.push({ path: pointer(path, "rails"), message: "true or false" });
   }
-  if (errors.length > before || shown === undefined || unit === undefined || post === undefined) {
+  const numbers = o.numbers === undefined ? null : numberings.find((n) => n === o.numbers);
+  if (numbers === undefined) {
+    errors.push({ path: pointer(path, "numbers"), message: `one of ${numberings.join(", ")}` });
+  }
+  if (
+    errors.length > before ||
+    shown === undefined ||
+    unit === undefined ||
+    post === undefined ||
+    numbers === undefined
+  ) {
     return undefined;
   }
-  return { shown, unit, post, rails };
+  return { shown, unit, post, rails, numbers };
 }
 
 /** The members of the line's schema this module reads. */
@@ -114,6 +136,11 @@ export function lookSchema(): Record<string, Schema> {
       description:
         "Whether the rails between neighbouring posts are drawn: false where the gaps are what the learner marks or the question asks. True where left out; it changes no rule.",
       type: "boolean",
+    },
+    numbers: {
+      description:
+        "How the drawing numbers the places where it writes their numbers: front, by their own numbers; back, counted from the last place, the last 1, as a queue counted from its back; none, no number written, where one would say the answer a step asks. A place keeps its own number in a scene, a move and a state. Where left out, front, but on a queue of names, which the drawing numbers not at all; it changes no rule.",
+      enum: [...numberings],
     },
   };
 }

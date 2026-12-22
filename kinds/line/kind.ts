@@ -11,10 +11,11 @@ import {
   readPart,
   takeName,
 } from "../../cores/registry.js";
+import type { ChangeOptions } from "./change.js";
 import { type Line, lastPlace, readLine, type State } from "./line.js";
 import { type Count, countersOf, type Goal, type Operation, type Registry } from "./operation.js";
 import type { PatternOptions } from "./pattern.js";
-import { lineCounters } from "./posts.js";
+import { lineCounters, ownCounters } from "./posts.js";
 
 export interface Scene {
   readonly line: Line;
@@ -91,10 +92,12 @@ export function lineKind(
       // operations are no map, which ones the scene meant is unknown: the goal reads every
       // operation's counters, and the map's own error stands alone.
       const counters = new Map<string, Count | undefined>(
-        Object.entries(lineCounters).map(([named, counter]) => [
-          named,
-          line === undefined ? undefined : (state: State) => counter.value(line, undefined, state),
-        ]),
+        line === undefined
+          ? Object.keys(lineCounters).map((named) => [named, undefined])
+          : ownCounters(line).map(([named, counter]) => [
+              named,
+              (state: State) => counter.value(line, undefined, state),
+            ]),
       );
       const chosen = new Map<string, unknown>();
       const allowed = map(o.operations, "/operations", errors);
@@ -163,6 +166,37 @@ export function lineKind(
         errors.push({
           path: "/goal/pattern/at",
           message: "a place past the row only where the scene plays choose, or plays nothing",
+        });
+      }
+
+      // A value of each cut counts the cuts a learner makes, so the scene plays them; one named
+      // whose parameters do not read has its own error alone, as do operations that are no map.
+      const lacks = (name: string) => allowed !== undefined && !Object.hasOwn(allowed, name);
+      if (line?.each?.of === "cut" && lacks("cut")) {
+        errors.push({
+          path: "/line/each/cut",
+          message: "a value of each cut only where the scene allows cut",
+        });
+      }
+
+      // An order asked is reached by swaps alone: a name that left and joined again would be no
+      // swap, and the fewest moves no count of swaps.
+      if (goal?.goal.name === "sorted") {
+        const forms = (chosen.get("change") as ChangeOptions | undefined)?.forms;
+        const swapsAlone = forms?.every((form) => form === "passes" || form === "swaps");
+        if (lacks("change") || swapsAlone === false) {
+          errors.push({
+            path: "/goal/sorted",
+            message: "an order asked where the scene plays change by passes or swaps alone",
+          });
+        }
+      }
+
+      // A row numbered from the back writes the jumper's place by a number it does not draw.
+      if (line?.numbers === "back" && chosen.has("jump")) {
+        errors.push({
+          path: "/line/numbers",
+          message: "numbers from the back where the scene plays no jump",
         });
       }
 

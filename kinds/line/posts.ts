@@ -9,12 +9,24 @@
 // on a row whose free places are few.
 import { object, pointer } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
-import { type Line, moveAt, placesOf, type State, withPlace } from "./line.js";
+import { type Line, lastPlace, moveAt, placesOf, type State, withPlace } from "./line.js";
 import type { Counter, Operation } from "./operation.js";
 
 const posts = (line: Line, state: State) => placesOf(line, state, "posts");
 
-/** The line's own counters, which every scene has. */
+/** The gaps between neighbouring posts: on a ring as many as the posts, on an open line one fewer. */
+function gapsOf(line: Line, state: State): number {
+  const on = posts(line, state).length;
+  return line.closed ? on : Math.max(on - 1, 0);
+}
+
+/** The cuts a state has made, but at an end of an open line, which no cut takes. */
+const cutsOf = (line: Line, state: State): number =>
+  placesOf(line, state, "cuts").filter(
+    (place) => line.closed || (place !== line.first && place !== lastPlace(line)),
+  ).length;
+
+/** The line's own counters: every scene has them, but total, which a line with each has. */
 export const lineCounters: Readonly<Record<string, Counter>> = {
   posts: {
     description: "The posts on the line.",
@@ -23,10 +35,7 @@ export const lineCounters: Readonly<Record<string, Counter>> = {
   gaps: {
     description:
       "The gaps between neighbouring posts: on an open line one fewer than the posts, on a ring as many as the posts, a lone post's gap the way round from it back to it; none where there is no post.",
-    value(line, _options, state) {
-      const on = posts(line, state).length;
-      return line.closed ? on : Math.max(on - 1, 0);
-    },
+    value: (line, _options, state) => gapsOf(line, state),
   },
   length: {
     description:
@@ -39,7 +48,20 @@ export const lineCounters: Readonly<Record<string, Counter>> = {
       return on.length < 2 ? 0 : ((on.at(-1) as number) - (on[0] as number)) * line.spacing;
     },
   },
+  total: {
+    description:
+      "What the cuts made or the gaps between neighbouring posts take together, as the line's each names, each its value: minutes of sawing, minutes of painting panels. Only where the line names each.",
+    value(line, _options, state) {
+      if (line.each === null) return 0;
+      return (line.each.of === "cut" ? cutsOf(line, state) : gapsOf(line, state)) * line.each.value;
+    },
+    has: (line) => line.each !== null,
+  },
 };
+
+/** The line's own counters a scene of it has, by their names. */
+export const ownCounters = (line: Line): [string, Counter][] =>
+  Object.entries(lineCounters).filter(([, counter]) => counter.has?.(line, undefined) ?? true);
 
 function refuse(reason: string): Played<State> {
   return { ok: false, reason };

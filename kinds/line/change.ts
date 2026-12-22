@@ -1,13 +1,32 @@
 // The operation change: a learner plays a queue's changes on the sheet — one leaves, one joins at
-// the end from the row of options, one passes the name just in front —, as story.ts sets them out. The state
+// the end from the row of options, one passes the name just in front, and where the scene names
+// them, two anywhere swap —, as story.ts sets them out; a scene may name the forms it plays, so a
+// queue to put in order is changed by swaps alone. The state
 // keeps the queue it makes, its names front first, so two orders of moves that make one queue are
 // one state, as a step of a lesson that expects a queue compares it.
+import { array, object, pointer } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { named } from "./clues.js";
 import type { Line, State } from "./line.js";
 import type { Operation } from "./operation.js";
-import { noOptions, readNone } from "./posts.js";
-import { changed, changeOf, nameSchema, type Run, runOf } from "./story.js";
+import {
+  type Change,
+  changed,
+  changeForms,
+  changeOf,
+  nameSchema,
+  type Run,
+  runOf,
+} from "./story.js";
+
+/** The forms of a change a learner plays where the scene names none: all but the swap. */
+export const playedForms: readonly Change["form"][] = ["leaves", "joins", "passes"];
+
+/** The queue the operation changes, and the forms of a change it plays. */
+export interface ChangeOptions extends Run {
+  readonly forms: readonly Change["form"][];
+}
+
 import { ASKED } from "./things.js";
 
 /** The queue of names a state holds: the change's member, else the queue as the line lays it. */
@@ -24,12 +43,34 @@ export function queueIn(line: Line, run: Run, state: State): string[] {
 }
 
 /**
- * The operation's parameters, none, where the line lays a queue with no "?"; undefined with its
- * error added.
+ * The operation's parameters, the forms it plays, where the line lays a queue with no "?";
+ * undefined with its errors added.
  */
-function readQueue(value: unknown, line: Line, path: string, errors: SceneError[]) {
-  const read = readNone(value, path, errors);
-  if (read === undefined) return undefined;
+function readQueue(
+  value: unknown,
+  line: Line,
+  path: string,
+  errors: SceneError[],
+): ChangeOptions | undefined {
+  const before = errors.length;
+  const o = object(value, path, errors, [], ["forms"]);
+  if (o === undefined) return undefined;
+  const forms: Change["form"][] = [];
+  if (o.forms !== undefined) {
+    const at = pointer(path, "forms");
+    array(o.forms, at, errors, 1, changeForms.length)?.forEach((item, i) => {
+      const form = changeForms.find((f) => f === item);
+      if (form === undefined || forms.includes(form)) {
+        errors.push({
+          path: pointer(at, i),
+          message: `a form of a change, once: ${changeForms.join(", ")}`,
+        });
+      } else {
+        forms.push(form);
+      }
+    });
+  }
+  if (errors.length > before) return undefined;
   const run = runOf(line);
   if (typeof run === "string" || run.items.includes(ASKED)) {
     errors.push({
@@ -41,15 +82,29 @@ function readQueue(value: unknown, line: Line, path: string, errors: SceneError[
     });
     return undefined;
   }
-  return run;
+  return { ...run, forms: o.forms === undefined ? playedForms : forms };
 }
 
-export const change: Operation<Run> = {
+export const change: Operation<ChangeOptions> = {
   name: "change",
   schema: {
-    options: noOptions(
-      'Change the queue the line lays — a name leaves, joins at the end from the row of options, or passes the one just in front —, a queue of names given on places with no "?"; no parameters.',
-    ),
+    options: {
+      description:
+        'Change the queue the line lays — a name leaves, joins at the end from the row of options, passes the one just in front, or two anywhere swap —, a queue of names given on places with no "?".',
+      type: "object",
+      properties: {
+        forms: {
+          description:
+            "The forms of a change the learner plays, each once: leaves, joins and passes where left out; swaps only where named, as a queue to put in order by swaps of any two.",
+          type: "array",
+          items: { description: "A form of a change.", enum: [...changeForms] },
+          minItems: 1,
+          maxItems: changeForms.length,
+          uniqueItems: true,
+        },
+      },
+      unevaluatedProperties: false,
+    },
     move: {
       description: "Change the queue.",
       $ref: "#/$defs/change",
@@ -66,29 +121,35 @@ export const change: Operation<Run> = {
     },
   },
   read: readQueue,
-  start: (_line: Line, run: Run): Json => [...run.items],
+  start: (_line: Line, run: ChangeOptions): Json => [...run.items],
 
-  play(line: Line, run: Run, state: State, move: Json): Played<State> {
+  play(line: Line, run: ChangeOptions, state: State, move: Json): Played<State> {
     const c = changeOf(move);
     if (c === undefined) return { ok: false, reason: "not-a-change" };
+    if (!run.forms.includes(c.form)) return { ok: false, reason: "no-form" };
     const next = changed(line, queueIn(line, run, state), run.room, c);
     return typeof next === "string"
       ? { ok: false, reason: next }
       : { ok: true, state: { ...state, queue: next } };
   },
 
-  // Each name leaving, front first; each name of the box joining, in its order, while a place is
-  // empty behind the queue; each name but the first passing.
-  moves(line: Line, run: Run, state: State): readonly Json[] {
+  // Of the forms the scene plays: each name leaving, front first; each name of the box joining, in
+  // its order, while a place is empty behind the queue; each name but the first passing; each two
+  // names swapping, the nearer the front first.
+  moves(line: Line, run: ChangeOptions, state: State): readonly Json[] {
     const queue = queueIn(line, run, state);
+    const plays = (form: Change["form"]) => run.forms.includes(form);
     const joins =
-      queue.length < run.room
+      plays("joins") && queue.length < run.room
         ? line.box.filter((id) => named(line, id) && !queue.includes(id))
         : [];
     return [
-      ...queue.map((id) => ({ leaves: id })),
+      ...(plays("leaves") ? queue.map((id) => ({ leaves: id })) : []),
       ...joins.map((id) => ({ joins: id })),
-      ...queue.slice(1).map((id) => ({ passes: id })),
+      ...(plays("passes") ? queue.slice(1).map((id) => ({ passes: id })) : []),
+      ...(plays("swaps")
+        ? queue.flatMap((id, i) => queue.slice(i + 1).map((other) => ({ swaps: [id, other] })))
+        : []),
     ];
   },
 };

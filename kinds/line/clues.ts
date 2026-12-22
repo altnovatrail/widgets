@@ -154,6 +154,7 @@ export function namesOf(frame: Frame): { given: [string, number][]; hidden: stri
   for (const change of frame.story ?? []) {
     if (!mentioned.has(change.name) && change.form === "joins") on.add(change.name);
     mentioned.add(change.name);
+    if (change.with !== undefined) mentioned.add(change.with);
   }
   return { given, hidden: frame.box.filter((id) => named(frame, id) && !on.has(id)) };
 }

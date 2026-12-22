@@ -106,7 +106,8 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   const [op] = Object.keys(move) as [string];
   const inner = move[op];
   if (op === "suppose") return byHandle(page, "suppose", inner);
-  if (op === "change") return change(page, scene, inner as Record<string, string>);
+  if (op === "change")
+    return change(page, scene, inner as Record<string, string | readonly string[]>);
   const at = await partsOf(page);
   if (op === "jump") return click(page, at.get(inner as string));
   if (op === "choose") return click(page, at.get(`box-${inner as string}`));
@@ -133,12 +134,13 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
  * A change of a queue by touch, its names' places read off the state the widget last reported, or
  * off the scene before any: a name passing, a tap on it and then on the place just in front; a name
  * leaving, a tap on it and then the button of leaving, once the widget reports it; a name joining,
- * a tap on the first empty place behind the queue and then on the name among the options.
+ * a tap on the first empty place behind the queue and then on the name among the options; two names
+ * swapping, a tap on the one and then on the other.
  */
 async function change(
   page: Tab,
   scene: Vector["scene"],
-  inner: Readonly<Record<string, string>>,
+  inner: Readonly<Record<string, string | readonly string[]>>,
 ): Promise<void> {
   const line = scene.line;
   const holds = line.holds ?? [];
@@ -155,7 +157,16 @@ async function change(
     await click(page, at.get(String(front + queue.length)));
     return click(page, at.get(`box-${inner.joins}`));
   }
+  const swaps = inner.swaps;
+  if (Array.isArray(swaps)) {
+    const [one, other] = swaps as readonly string[];
+    await click(page, at.get(placeOf(one as string)));
+    return click(page, at.get(placeOf(other as string)));
+  }
   const name = inner.passes ?? inner.leaves;
+  if (typeof name !== "string") {
+    throw new Error(`no change of a name in the queue to make by touch: ${JSON.stringify(inner)}`);
+  }
   if (name === undefined || !queue.includes(name)) {
     throw new Error(`no change of a name in the queue to make by touch: ${JSON.stringify(inner)}`);
   }

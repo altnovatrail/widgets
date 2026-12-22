@@ -115,3 +115,127 @@ describe("the schema of the goal", () => {
     expect(line.read(scene).ok).toBe(kind);
   });
 });
+
+/** A row of seven ducks, the smallest second, a box of cards to choose the count from. */
+const ducks = (goal: Json, more: Record<string, Json> = {}) => ({
+  line: {
+    places: 7,
+    first: 1,
+    things: { duck: { picture: "duck" }, c2: { card: 2 }, c4: { card: 4 }, c6: { card: 6 } },
+    holds: ["duck", "duck", "duck", "duck", "duck", "duck", "duck"],
+    box: ["c2", "c4", "c6"],
+    ...more,
+  },
+  operations: { choose: {} },
+  goal,
+});
+
+describe("a place counted from an end", () => {
+  test("is read off the scene from the front or the back, each end's own place 1", () => {
+    expect(proofJson(prove(line, ducks({ counted: { at: 2, from: "back" } }), "0"))).toEqual(
+      expect.objectContaining({ key: 6, asks: "value", witness: { front: 2, back: 6 } }),
+    );
+    expect(proofJson(prove(line, ducks({ counted: { at: 6, from: "front" } }), "0"))).toEqual(
+      expect.objectContaining({ key: 6, witness: { front: 6, back: 2 } }),
+    );
+    // The front is the line's first place, whatever its number.
+    const later = ducks({ counted: { at: 12, from: "front" } }, { first: 10 });
+    expect(proofJson(prove(line, later, "0"))).toEqual(expect.objectContaining({ key: 3 }));
+  });
+
+  test("is met where a card of the number is chosen", () => {
+    const scene = read(ducks({ counted: { at: 2, from: "back" } }));
+    expect(line.meets(scene, { posts: [], chosen: "c4" })).toBe(false);
+    expect(line.meets(scene, { posts: [], chosen: "c6" })).toBe(true);
+    expect(line.meets(scene, { posts: [], chosen: "duck" })).toBe(false);
+    expect(line.meets(scene, { posts: [], chosen: null })).toBe(false);
+  });
+
+  test.each([
+    [
+      "a place off the line",
+      { at: 8, from: "back" },
+      {},
+      "/at",
+      "a place of the line, a whole number from 1 to 7",
+    ],
+    ["an end of no name", { at: 2, from: "middle" }, {}, "/from", "one of front, back"],
+    [
+      "a ring",
+      { at: 2, from: "back" },
+      { closed: true },
+      "",
+      "an open row: a ring has no ends to count from",
+    ],
+  ])("is refused with %s", (_name, goal, more, at, message) => {
+    expect(errors(ducks({ counted: goal } as Json, more as Record<string, Json>))).toContainEqual({
+      path: `/goal/counted${at}`,
+      message,
+    });
+  });
+});
+
+describe("the places between two places", () => {
+  test("are those strictly between, in either order, read off the scene", () => {
+    expect(proofJson(prove(line, ducks({ between: { places: [6, 1] } }), "0"))).toEqual(
+      expect.objectContaining({ key: 4, asks: "value", witness: { apart: 5 } }),
+    );
+    expect(proofJson(prove(line, ducks({ between: { places: [3, 4] } }), "0"))).toEqual(
+      expect.objectContaining({ key: 0, witness: { apart: 1 } }),
+    );
+  });
+
+  test("are met where a card of the number is chosen", () => {
+    const scene = read(ducks({ between: { places: [1, 6] } }));
+    expect(line.meets(scene, { posts: [], chosen: "c4" })).toBe(true);
+    expect(line.meets(scene, { posts: [], chosen: "c6" })).toBe(false);
+  });
+
+  test.each([
+    ["one place twice", { places: [3, 3] }, {}, "/places", "two places apart"],
+    ["one place", { places: [3] }, {}, "/places", "an array of exactly 2 items"],
+    [
+      "a place off the line",
+      { places: [3, 9] },
+      {},
+      "/places/1",
+      "a place of the line, a whole number from 1 to 7",
+    ],
+    [
+      "a ring",
+      { places: [1, 3] },
+      { closed: true },
+      "",
+      "an open row: a ring has no ends to count from",
+    ],
+  ])("are refused with %s", (_name, goal, more, at, message) => {
+    expect(errors(ducks({ between: goal } as Json, more as Record<string, Json>))).toContainEqual({
+      path: `/goal/between${at}`,
+      message,
+    });
+  });
+});
+
+describe("the schema of counting from an end", () => {
+  const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
+  ajv.addSchema(lineSchema(registry));
+  const sceneValid = ajv.compile({ $ref: schemaId(registry.version) });
+
+  // The kind refuses what the schema cannot say — a place off the line, two places alike, a ring —,
+  // never the reverse.
+  test.each([
+    [{ counted: { at: 2, from: "back" } }, true, true],
+    [{ counted: { at: 9, from: "back" } }, true, false],
+    [{ counted: { at: 2, from: "middle" } }, false, false],
+    [{ counted: { at: 2 } }, false, false],
+    [{ between: { places: [1, 6] } }, true, true],
+    [{ between: { places: [3, 3] } }, false, false],
+    [{ between: { places: [1, 9] } }, true, false],
+    [{ between: { places: [1] } }, false, false],
+    [{ between: { places: [1, 6], by: 1 } }, false, false],
+  ])("takes %j as the kind reads it", (goal, schema, kind) => {
+    const scene = ducks(goal as Json);
+    expect(sceneValid(scene)).toBe(schema);
+    expect(line.read(scene).ok).toBe(kind);
+  });
+});

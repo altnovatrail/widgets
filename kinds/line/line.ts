@@ -7,11 +7,12 @@
 // the places hold and the row of options are the line's too, read by things.ts, and so are the clues that
 // place names on them, read by clues.ts, the story that changes their queue, read by story.ts, and
 // the gears that stand on them, read by gears.ts; and how the line looks, which no rule reads, by
-// look.ts, and a long row laid in lines, by lines.ts.
+// look.ts, a long row laid in lines, by lines.ts, and what each cut or gap takes, by each.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { type Clue, type Frame, readClues } from "./clues.js";
+import { type Each, readEach } from "./each.js";
 import { type Gears, readGears } from "./gears.js";
 import { type Lines, readLines } from "./lines.js";
 import { type LineLook, lookMembers, readLineLook } from "./look.js";
@@ -54,6 +55,8 @@ export interface Line extends Things, LineLook {
   readonly gears: Gears | null;
   /** How a long row of things is laid in lines; null where it is laid in one. */
   readonly lines: Lines | null;
+  /** What each cut or each gap takes, which the counter total counts; null where left out. */
+  readonly each: Each | null;
 }
 
 /** A state of the kind: the posts under "posts", and a member for each operation that keeps one. */
@@ -172,7 +175,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     ["places"],
     [
       ...["first", "spacing", "vertical", "closed", "sides", "posts", "things", "holds", "box"],
-      ...["room", "notebook", "clues", "story", "gears", "lines", ...lookMembers],
+      ...["room", "notebook", "clues", "story", "gears", "lines", "each", ...lookMembers],
     ],
   );
   if (o === undefined) {
@@ -214,7 +217,8 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
   }
   const things = readThings(o, { places, closed, most: maxPlaces }, path, errors);
   const look = readLineLook(o, path, errors);
-  if (things === undefined || look === undefined) {
+  const each = o.each === undefined ? null : readEach(o.each, pointer(path, "each"), errors);
+  if (things === undefined || look === undefined || each === undefined) {
     return undefined;
   }
   const bare: Frame = { places, first, closed, ...things };
@@ -239,6 +243,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     story: [],
     gears: null,
     lines: null,
+    each,
     ...things,
     ...look,
   };
@@ -248,6 +253,12 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     o.gears === undefined ? null : readGears(o.gears, line, pointer(path, "gears"), errors);
   const lines =
     o.lines === undefined ? null : readLines(o.lines, line, pointer(path, "lines"), errors);
+  if (look.numbers === "back" && (closed || gears != null)) {
+    errors.push({
+      path: pointer(path, "numbers"),
+      message: "numbers from the back of an open line with no gears",
+    });
+  }
   if (lines != null) {
     alone({ ...line, posts: posts ?? [], gears: gears ?? null }, o, pointer(path, "lines"), errors);
   }

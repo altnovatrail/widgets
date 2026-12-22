@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.22/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.23/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -71,8 +71,26 @@
           "unevaluatedProperties": false
         },
         "change": {
-          "description": "Change the queue the line lays — a name leaves, joins at the end from the row of options, or passes the one just in front —, a queue of names given on places with no \"?\"; no parameters.",
+          "description": "Change the queue the line lays — a name leaves, joins at the end from the row of options, passes the one just in front, or two anywhere swap —, a queue of names given on places with no \"?\".",
           "type": "object",
+          "properties": {
+            "forms": {
+              "description": "The forms of a change the learner plays, each once: leaves, joins and passes where left out; swaps only where named, as a queue to put in order by swaps of any two.",
+              "type": "array",
+              "items": {
+                "description": "A form of a change.",
+                "enum": [
+                  "leaves",
+                  "joins",
+                  "passes",
+                  "swaps"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 4,
+              "uniqueItems": true
+            }
+          },
           "unevaluatedProperties": false
         },
         "turn": {
@@ -317,6 +335,69 @@
           ],
           "unevaluatedProperties": false
         },
+        "counted": {
+          "description": "Which place a place of an open row is, counted from its front, the line's first place, or from its back, its last, the end's own place counted 1: the smallest duck second from the front is sixth from the back of a line of seven. The key is read off the scene with no search, its witness the place counted from either end. A state meets it where the thing among the options chosen is a card of the number.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "description": "The place counted, by its number.",
+              "$ref": "#/$defs/place"
+            },
+            "from": {
+              "description": "The end the place is counted from: front, the first place, or back, the last.",
+              "enum": [
+                "front",
+                "back"
+              ]
+            }
+          },
+          "required": [
+            "at",
+            "from"
+          ],
+          "unevaluatedProperties": false
+        },
+        "between": {
+          "description": "How many places of an open row stand between two of its places, neither of the two counted: Leo third and Sam eleventh have seven children between them. The key is read off the scene with no search, its witness how many places apart the two stand. A state meets it where the thing among the options chosen is a card of the number.",
+          "type": "object",
+          "properties": {
+            "places": {
+              "description": "The two places, each by its number, in either order: two places apart.",
+              "type": "array",
+              "items": {
+                "description": "A place, by its number.",
+                "$ref": "#/$defs/place"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "places"
+          ],
+          "unevaluatedProperties": false
+        },
+        "sorted": {
+          "description": "The queue the line lays, its names given on places with no \"?\", put in an order by the changes the scene plays, swaps alone — passes of neighbours, or swaps of any two —: the key is the fewest of them, the search core's. A state meets it where its queue stands in the order.",
+          "type": "object",
+          "properties": {
+            "order": {
+              "description": "The queue's names in the order asked, front first, each once: every name of the queue.",
+              "type": "array",
+              "items": {
+                "description": "A name.",
+                "$ref": "#/$defs/thing-id"
+              },
+              "minItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "order"
+          ],
+          "unevaluatedProperties": false
+        },
         "gears": {
           "description": "A question of the line's gears, read off the scene with no search: the other gears that turn the same way as the gear on a place, their places the key, or how many they are; or which way the gear on a place turns, its way's part the key, untold where it turns and the driver's way is not told. A state meets it where every gear is marked as it turns.",
           "type": "object",
@@ -469,6 +550,116 @@
           "goal"
         ]
       }
+    },
+    {
+      "description": "A value of each cut only where the scene allows cut.",
+      "not": {
+        "properties": {
+          "line": {
+            "description": "Naming each cut.",
+            "not": {
+              "not": {
+                "properties": {
+                  "each": {
+                    "description": "Each cut.",
+                    "not": {
+                      "not": {
+                        "properties": {
+                          "cut": {
+                            "description": "Given."
+                          }
+                        },
+                        "required": [
+                          "cut"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "each"
+                ]
+              }
+            }
+          },
+          "operations": {
+            "description": "Not allowing cut.",
+            "not": {
+              "properties": {
+                "cut": {
+                  "description": "Allowed."
+                }
+              },
+              "required": [
+                "cut"
+              ]
+            }
+          }
+        },
+        "required": [
+          "line",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "An order asked only where the scene plays change by passes or swaps alone.",
+      "not": {
+        "properties": {
+          "goal": {
+            "description": "Asking an order.",
+            "not": {
+              "properties": {
+                "sorted": {
+                  "description": "Not given.",
+                  "not": {}
+                }
+              }
+            }
+          },
+          "operations": {
+            "description": "Not playing change by passes or swaps alone.",
+            "not": {
+              "description": "Playing change by passes or swaps alone.",
+              "not": {
+                "not": {
+                  "properties": {
+                    "change": {
+                      "description": "By the forms named.",
+                      "not": {
+                        "not": {
+                          "properties": {
+                            "forms": {
+                              "description": "Passes or swaps alone.",
+                              "items": {
+                                "description": "A form.",
+                                "enum": [
+                                  "passes",
+                                  "swaps"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "forms"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "change"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "goal",
+          "operations"
+        ]
+      }
     }
   ],
   "unevaluatedProperties": false,
@@ -480,11 +671,12 @@
       "maximum": 10000
     },
     "counter": {
-      "description": "A counter, a number of a state the widget shows, by its name: posts: The posts on the line. gaps: The gaps between neighbouring posts: on an open line one fewer than the posts, on a ring as many as the posts, a lone post's gap the way round from it back to it; none where there is no post. length: The gaps' lengths together, each its count of places times the spacing: on an open line from the first post to the last, 0 where there are fewer than two posts; on a ring the whole way round where there is a post, 0 where there is none. cuts, where the scene allows cut: The cuts made. pieces, where the scene allows cut: The pieces the cuts leave: on an open line one more than the cuts; on a ring as many as the cuts, and one where there is none. at, where the scene allows jump: The number of the place the jumper stands on. distance, where the scene allows jump: The length from the jumper's start to where it stands, their count of places apart times the spacing; on a ring, the shorter way round. landed, where the scene allows jump: The places the jumper has landed on, its start included: those a step apart from its start to where it stands. Only a jumper that never jumps back, on an open line, has it. missed, where the scene allows jump: The places of the line the jumper has not landed on, those behind its start included: the line's places but those it has landed on. Only a jumper that never jumps back, on an open line, has it.",
+      "description": "A counter, a number of a state the widget shows, by its name: posts: The posts on the line. gaps: The gaps between neighbouring posts: on an open line one fewer than the posts, on a ring as many as the posts, a lone post's gap the way round from it back to it; none where there is no post. length: The gaps' lengths together, each its count of places times the spacing: on an open line from the first post to the last, 0 where there are fewer than two posts; on a ring the whole way round where there is a post, 0 where there is none. total: What the cuts made or the gaps between neighbouring posts take together, as the line's each names, each its value: minutes of sawing, minutes of painting panels. Only where the line names each. cuts, where the scene allows cut: The cuts made. pieces, where the scene allows cut: The pieces the cuts leave: on an open line one more than the cuts; on a ring as many as the cuts, and one where there is none. at, where the scene allows jump: The number of the place the jumper stands on. distance, where the scene allows jump: The length from the jumper's start to where it stands, their count of places apart times the spacing; on a ring, the shorter way round. landed, where the scene allows jump: The places the jumper has landed on, its start included: those a step apart from its start to where it stands. Only a jumper that never jumps back, on an open line, has it. missed, where the scene allows jump: The places of the line the jumper has not landed on, those behind its start included: the line's places but those it has landed on. Only a jumper that never jumps back, on an open line, has it.",
       "enum": [
         "posts",
         "gaps",
         "length",
+        "total",
         "cuts",
         "pieces",
         "at",
@@ -625,7 +817,7 @@
           "maxItems": 12
         },
         "story": {
-          "description": "The changes of the queue the statement tells, in its order, on an open line, which the goal of a queue plays after the clues: each name given on a place, hidden on a \"?\" or, for one that joins, waiting in the row of options. A story the queue cannot play — a name that leaves or passes out of the queue, the first that passes, a name that joins in the queue or with no empty place behind it — is refused.",
+          "description": "The changes of the queue the statement tells, in its order, on an open line, which the goal of a queue plays after the clues: each name given on a place, hidden on a \"?\" or, for one that joins, waiting in the row of options. A story the queue cannot play — a name that leaves, passes or swaps out of the queue, the first that passes, a name that joins in the queue or with no empty place behind it — is refused.",
           "type": "array",
           "items": {
             "description": "A change.",
@@ -771,6 +963,56 @@
           },
           "required": [
             "each"
+          ],
+          "unevaluatedProperties": false
+        },
+        "each": {
+          "description": "What each cut or each gap takes beside the spacing, in the statement's unit — 4 minutes a cut, 5 minutes a panel between two posts —, which the line's counter total counts over the cuts made or the gaps between the posts: one of cut and gap, a cut only where the scene allows cut. It changes no rule of a move.",
+          "type": "object",
+          "properties": {
+            "cut": {
+              "description": "What each cut takes.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "gap": {
+              "description": "What each gap between neighbouring posts takes.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "unit": {
+              "description": "The unit's words in the lesson's language, as \"min\" or \"m\", 1 to 8 characters, not only spaces, written after the value and after the total; none where left out.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8,
+              "pattern": "\\S"
+            }
+          },
+          "oneOf": [
+            {
+              "description": "Each cut.",
+              "properties": {
+                "cut": {
+                  "description": "Given."
+                }
+              },
+              "required": [
+                "cut"
+              ]
+            },
+            {
+              "description": "Each gap.",
+              "properties": {
+                "gap": {
+                  "description": "Given."
+                }
+              },
+              "required": [
+                "gap"
+              ]
+            }
           ],
           "unevaluatedProperties": false
         },
@@ -988,6 +1230,14 @@
         "rails": {
           "description": "Whether the rails between neighbouring posts are drawn: false where the gaps are what the learner marks or the question asks. True where left out; it changes no rule.",
           "type": "boolean"
+        },
+        "numbers": {
+          "description": "How the drawing numbers the places where it writes their numbers: front, by their own numbers; back, counted from the last place, the last 1, as a queue counted from its back; none, no number written, where one would say the answer a step asks. A place keeps its own number in a scene, a move and a state. Where left out, front, but on a queue of names, which the drawing numbers not at all; it changes no rule.",
+          "enum": [
+            "front",
+            "back",
+            "none"
+          ]
         }
       },
       "required": [
@@ -1815,6 +2065,26 @@
           },
           "required": [
             "passes"
+          ]
+        },
+        {
+          "description": "Two names anywhere in the queue swap places.",
+          "type": "object",
+          "properties": {
+            "swaps": {
+              "description": "The two names, each once.",
+              "type": "array",
+              "items": {
+                "description": "A name.",
+                "$ref": "#/$defs/thing-id"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "swaps"
           ]
         }
       ]

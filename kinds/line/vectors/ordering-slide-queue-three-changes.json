@@ -1,0 +1,118 @@
+{
+  "description": "The task ordering-slide-queue-three-changes: the flag at the front, place 0, then the owl, the pig, the mouse, the bear, the frog and the panda; the mouse steps in front of the pig, a pass, the owl goes home, then the frog and the pig swap. The goal asks the frog's place, and the key is 2, the task's.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "things": {
+        "flag": {
+          "picture": "flag"
+        },
+        "owl": {
+          "picture": "owl",
+          "name": "Owl"
+        },
+        "pig": {
+          "picture": "pig",
+          "name": "Pig"
+        },
+        "mouse": {
+          "picture": "mouse",
+          "name": "Mouse"
+        },
+        "bear": {
+          "picture": "bear",
+          "name": "Bear"
+        },
+        "frog": {
+          "picture": "frog",
+          "name": "Frog"
+        },
+        "panda": {
+          "picture": "panda",
+          "name": "Panda"
+        }
+      },
+      "holds": ["flag", "owl", "pig", "mouse", "bear", "frog", "panda"],
+      "story": [
+        {
+          "passes": "mouse"
+        },
+        {
+          "leaves": "owl"
+        },
+        {
+          "swaps": ["frog", "pig"]
+        }
+      ]
+    },
+    "operations": {
+      "change": {
+        "forms": ["leaves", "passes", "swaps"]
+      }
+    },
+    "goal": {
+      "order": {
+        "where": "frog"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "queue": ["owl", "pig", "mouse", "bear", "frog", "panda"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "passes": "mouse"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["owl", "mouse", "pig", "bear", "frog", "panda"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "leaves": "owl"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["mouse", "pig", "bear", "frog", "panda"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "swaps": ["frog", "pig"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["mouse", "frog", "bear", "pig", "panda"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "story": [
+        ["flag", "owl", "mouse", "pig", "bear", "frog", "panda"],
+        ["flag", "mouse", "pig", "bear", "frog", "panda", null],
+        ["flag", "mouse", "frog", "bear", "pig", "panda", null]
+      ]
+    }
+  }
+}

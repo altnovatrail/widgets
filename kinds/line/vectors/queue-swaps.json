@@ -1,0 +1,109 @@
+{
+  "description": "The swaps of the operation change and their refusals, on a scene that plays swaps alone: a swap of two names far apart, the same two named the other way round back to the start; a swap with a name out of the queue refused not-in-queue, a name with itself not-a-change, and a pass and a joining no-form.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "ana": {
+          "picture": "girl",
+          "name": "Ana"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        },
+        "cy": {
+          "picture": "boy",
+          "name": "Cy"
+        },
+        "di": {
+          "picture": "girl",
+          "name": "Di"
+        },
+        "ed": {
+          "picture": "boy",
+          "name": "Ed"
+        }
+      },
+      "holds": ["ana", "bo", "cy", "di", null],
+      "box": ["ed"]
+    },
+    "operations": {
+      "change": {
+        "forms": ["swaps"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "queue": ["ana", "bo", "cy", "di"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "swaps": ["ana", "di"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["di", "bo", "cy", "ana"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "swaps": ["di", "ana"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["ana", "bo", "cy", "di"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "swaps": ["bo", "ed"]
+          }
+        },
+        "refused": "not-in-queue"
+      },
+      {
+        "move": {
+          "change": {
+            "swaps": ["bo", "bo"]
+          }
+        },
+        "refused": "not-a-change"
+      },
+      {
+        "move": {
+          "change": {
+            "passes": "bo"
+          }
+        },
+        "refused": "no-form"
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "ed"
+          }
+        },
+        "refused": "no-form"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

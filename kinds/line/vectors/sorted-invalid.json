@@ -1,0 +1,43 @@
+{
+  "description": "An order asked that leaves a name out, on a scene whose change plays every form but the swap: the kind refuses the order, and an order asked where a name may leave and join again.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "ann": {
+          "picture": "girl",
+          "name": "Ann"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        },
+        "cy": {
+          "picture": "boy",
+          "name": "Cy"
+        }
+      },
+      "holds": ["cy", "bo", "ann", null]
+    },
+    "operations": {
+      "change": {}
+    },
+    "goal": {
+      "sorted": {
+        "order": ["ann", "bo"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/sorted/order",
+        "message": "every name of the queue, each once"
+      }
+    ]
+  }
+}

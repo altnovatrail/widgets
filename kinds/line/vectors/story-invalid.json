@@ -45,11 +45,11 @@
     "errors": [
       {
         "path": "/line/story/0",
-        "message": "a change of one form: leaves, joins, passes"
+        "message": "a change of one form: leaves, joins, passes, swaps"
       },
       {
         "path": "/line/story/1",
-        "message": "a change of one form: leaves, joins, passes"
+        "message": "a change of one form: leaves, joins, passes, swaps"
       },
       {
         "path": "/line/story/2/leaves",

@@ -1,0 +1,96 @@
+{
+  "description": "The task ordering-castle-queue-between: children queue for the bouncy castle, Leo third and Sam eleventh, the places numbered from the front. The goal asks how many stand between them, and the key is 7, the task's: places 4 to 10, the two not counted, 11 - 3 - 1.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "things": {
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        },
+        "leo": {
+          "picture": "boy",
+          "name": "Leo"
+        },
+        "sam": {
+          "picture": "boy",
+          "name": "Sam"
+        },
+        "c6": {
+          "card": 6
+        },
+        "c7": {
+          "card": 7
+        },
+        "c8": {
+          "card": 8
+        }
+      },
+      "holds": [
+        "girl",
+        "boy",
+        "leo",
+        "girl",
+        "boy",
+        "girl",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "sam",
+        "girl"
+      ],
+      "box": ["c6", "c7", "c8"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "between": {
+        "places": [3, 11]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c8"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c7"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c7"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "apart": 8
+    }
+  }
+}

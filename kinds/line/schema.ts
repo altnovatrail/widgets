@@ -8,6 +8,7 @@ import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { cluesSchema } from "./clues.js";
+import { eachSchema } from "./each.js";
 import { gearsSchema } from "./gears.js";
 import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import { linesSchema } from "./lines.js";
@@ -60,6 +61,54 @@ export function lineSchema(registry: Registry): Schema {
       counters.push(`${name}, where the scene allows ${op.name}: ${c.description}`);
     }
   }
+  // A member's own members are named under a not of a not: a schema at a place is closed, and
+  // closing one here would take the scene's other members out of what the pair refuses.
+  const holding = (description: string, member: string, inner: Schema): Schema => ({
+    description,
+    not: { not: { properties: { [member]: inner }, required: [member] } },
+  });
+  scene.push(
+    {
+      description: "A value of each cut only where the scene allows cut.",
+      not: {
+        properties: {
+          line: holding(
+            "Naming each cut.",
+            "each",
+            holding("Each cut.", "cut", { description: "Given." }),
+          ),
+          operations: {
+            description: "Not allowing cut.",
+            not: { properties: { cut: { description: "Allowed." } }, required: ["cut"] },
+          },
+        },
+        required: ["line", "operations"],
+      },
+    },
+    {
+      description: "An order asked only where the scene plays change by passes or swaps alone.",
+      not: {
+        properties: {
+          goal: {
+            description: "Asking an order.",
+            not: { properties: { sorted: { description: "Not given.", not: {} } } },
+          },
+          operations: {
+            description: "Not playing change by passes or swaps alone.",
+            not: holding(
+              "Playing change by passes or swaps alone.",
+              "change",
+              holding("By the forms named.", "forms", {
+                description: "Passes or swaps alone.",
+                items: { description: "A form.", enum: ["passes", "swaps"] },
+              }),
+            ),
+          },
+        },
+        required: ["goal", "operations"],
+      },
+    },
+  );
   const names = counters.map((counter) => counter.slice(0, counter.search(/[,:]/)));
   const goals: Record<string, Json> = {};
   for (const goal of registry.goals) {
@@ -168,6 +217,7 @@ export function lineSchema(registry: Registry): Schema {
           story: story.member,
           gears: gears.member,
           lines: linesSchema(),
+          each: eachSchema(),
           ...lookSchema(),
         },
         required: ["places"],

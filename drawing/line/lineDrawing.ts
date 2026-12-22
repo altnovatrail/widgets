@@ -34,7 +34,7 @@ import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../sol
 import { type Bar, bar } from "./bar.js";
 import { cellCentre, nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
 import { chainAnswer, chainLaid } from "./chain.js";
-import { changeMove, chosenName, LEAVES } from "./change.js";
+import { canChange, changeMove, chosenName, LEAVES, plays } from "./change.js";
 import { gearFigures, panelSign, shownGears } from "./gears.js";
 import { enterDoes, itemStep, jumpMove, keyTap, landing, release, type Tapped } from "./gesture.js";
 import {
@@ -63,12 +63,14 @@ import {
   pastOmitted,
   perch,
   roundedBox,
+  shownNumber,
   track,
   whole,
 } from "./layout.js";
 import { lettersLaid } from "./letters.js";
 import {
   counterText,
+  eachText,
   gearName,
   indexOf,
   itemId,
@@ -357,7 +359,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       });
     }
     const leaving = chosenName(shown, this.#picked);
-    if (leaving !== undefined && this.#leave !== undefined) {
+    if (leaving !== undefined && this.#leave !== undefined && plays(shown, "leaves")) {
       parts.push({
         id: LEAVES,
         label: text(this.#lang).leaves(nameOf(shown.line.things.get(leaving)) ?? leaving),
@@ -515,7 +517,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         const gear = gearName(shown.gears, shown.line.first, meant.picked, this.#lang);
         this.#bar?.say(said.gearChosen(gear));
       } else if (name !== undefined) {
-        this.#bar?.say(said.nameChosen(nameOf(shown.line.things.get(name)) ?? name));
+        this.#bar?.say(
+          said.nameChosen(nameOf(shown.line.things.get(name)) ?? name, canChange(shown)),
+        );
       } else if (meant.picked !== null) {
         this.#bar?.say(said.picked(placeLabel(shown, meant.picked, this.#lang)));
       } else {
@@ -608,6 +612,13 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       chip.textContent = `${said.spacing}: ${line.spacing}`;
       chips.push(chip);
     }
+    // What each cut or gap takes stands beside the spacing, so the total's growth reads off it.
+    if (line.each !== null) {
+      const chip = this.#doc.createElement("span");
+      chip.className = "spacing each";
+      chip.textContent = eachText(line.each, this.#lang);
+      chips.push(chip);
+    }
     this.#counters?.replaceChildren(...chips);
 
     // The buttons are made again only where the jumps change, so that one keeps the keys' focus.
@@ -641,7 +652,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
           : [said.gears(line.places, l.shape === "upright", shown.gears.gears.apart.length > 0)]),
         ...(does === undefined ? [] : [said.enter(does)]),
         ...(shown.post && shown.cut ? [said.shiftCut] : []),
-        ...(shown.queue !== null ? [said.changeKeys] : shown.box.length > 0 ? [said.boxKeys] : []),
+        ...(shown.queue !== null
+          ? [said.changeKeys(canChange(shown), plays(shown, "joins"))]
+          : shown.box.length > 0
+            ? [said.boxKeys]
+            : []),
         ...(shown.gears !== null && shown.turn ? [said.gearKeys] : []),
       ].join(" "),
     );
@@ -666,9 +681,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #layLeave(shown: Picture, classes: (base: string, id: string) => string): void {
     const button = this.#leave as HTMLButtonElement;
     const row = button.parentElement as HTMLElement;
-    row.hidden = shown.queue === null;
+    row.hidden = shown.queue === null || !plays(shown, "leaves");
     const name = chosenName(shown, this.#picked);
-    const showing = name !== undefined;
+    const showing = name !== undefined && plays(shown, "leaves");
     if (button.classList.contains("shown") !== showing) this.#owed = true;
     button.className = classes(showing ? "leave shown" : "leave", LEAVES);
     button.disabled = !showing;
@@ -778,7 +793,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
           "text-anchor": "middle",
           "dominant-baseline": "central",
         });
-        label.textContent = String(spot.number);
+        label.textContent = String(shownNumber(line, spot.number));
         out.push(label);
       }
     });
@@ -863,7 +878,13 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     }
     l.spots.forEach((spot, i) => {
       if (l.labelled[i])
-        out.push(this.#text("label", beside(spot, -l.numberOff), String(spot.number)));
+        out.push(
+          this.#text(
+            "label",
+            beside(spot, -l.numberOff),
+            String(shownNumber(shown.line, spot.number)),
+          ),
+        );
     });
     const ways = l.ways;
     if (ways === undefined) return out;

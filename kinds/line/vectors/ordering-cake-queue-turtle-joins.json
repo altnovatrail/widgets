@@ -1,0 +1,107 @@
+{
+  "description": "The task ordering-cake-queue-turtle-joins: the cake at the front, place 0, then the duck, the swan, the frog, the beaver — a mouse, which the set of pictures has for it — and the penguin; the turtle joins the end, then the swan and the turtle swap. The goal asks who is second, and the key is the turtle, the task's. Played by the same changes, the queue meets it.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "things": {
+        "cake": {
+          "picture": "cake"
+        },
+        "duck": {
+          "picture": "duck",
+          "name": "Duck"
+        },
+        "swan": {
+          "picture": "swan",
+          "name": "Swan"
+        },
+        "frog": {
+          "picture": "frog",
+          "name": "Frog"
+        },
+        "mouse": {
+          "picture": "mouse",
+          "name": "Mouse"
+        },
+        "penguin": {
+          "picture": "penguin",
+          "name": "Penguin"
+        },
+        "turtle": {
+          "picture": "turtle",
+          "name": "Turtle"
+        }
+      },
+      "holds": ["cake", "duck", "swan", "frog", "mouse", "penguin", null],
+      "box": ["swan", "duck", "turtle"],
+      "story": [
+        {
+          "joins": "turtle"
+        },
+        {
+          "swaps": ["swan", "turtle"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {},
+      "change": {
+        "forms": ["joins", "swaps"]
+      }
+    },
+    "goal": {
+      "order": {
+        "who": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "queue": ["duck", "swan", "frog", "mouse", "penguin"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "joins": "turtle"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["duck", "swan", "frog", "mouse", "penguin", "turtle"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "swaps": ["swan", "turtle"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["duck", "turtle", "frog", "mouse", "penguin", "swan"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-turtle"],
+    "asks": "parts",
+    "witness": {
+      "story": [
+        ["cake", "duck", "swan", "frog", "mouse", "penguin", "turtle"],
+        ["cake", "duck", "turtle", "frog", "mouse", "penguin", "swan"]
+      ]
+    }
+  }
+}

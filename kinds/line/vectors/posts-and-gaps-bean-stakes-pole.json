@@ -1,0 +1,87 @@
+{
+  "description": "The task posts-and-gaps-bean-stakes-pole: nine stakes sawn from one pole, 4 minutes a cut. The goal asks the minutes where the pole is in nine pieces, and the key is 32, the task's: eight cuts.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "each": {
+        "cut": 4,
+        "unit": "min"
+      }
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "pieces": 9
+        },
+        "max": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 32,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "at": 2
+          }
+        },
+        {
+          "cut": {
+            "at": 3
+          }
+        },
+        {
+          "cut": {
+            "at": 4
+          }
+        },
+        {
+          "cut": {
+            "at": 5
+          }
+        },
+        {
+          "cut": {
+            "at": 6
+          }
+        },
+        {
+          "cut": {
+            "at": 7
+          }
+        },
+        {
+          "cut": {
+            "at": 8
+          }
+        },
+        {
+          "cut": {
+            "at": 9
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "cuts": [2, 3, 4, 5, 6, 7, 8, 9]
+      }
+    ]
+  }
+}

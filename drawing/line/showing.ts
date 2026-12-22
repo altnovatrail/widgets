@@ -95,8 +95,8 @@ export interface Told {
  * The parts a move acts on: the place a post goes on or a cut is made at; for a jump the place it
  * lands on and the button that makes it; for a fill the place and the thing of the box, and for a
  * choice the thing; for a change, from the queue it is played from — the state laid, or the one
- * given —, the name's place and the place just in front of it for a pass, the name's place for a
- * leaving, and the first empty place behind the queue and the name's thing of the box for a
+ * given —, the name's place and the place just in front of it for a pass, the two names' places for
+ * a swap, the name's place for a leaving, and the first empty place behind the queue and the name's thing of the box for a
  * joining; for a mark of a gear's way the gear and the way of the panel — so a move's mark goes
  * where a tap or a key plays it.
  */
@@ -139,7 +139,11 @@ function changeParts(shown: Picture, change: unknown, from: State | undefined): 
   // A queue that changes lays a run, which a state with no queue of its own falls back to.
   const names =
     from === undefined ? queue.names : queueIn(shown.line, runOf(shown.line) as Run, from);
-  const { passes, leaves, joins } = change as { [form: string]: unknown };
+  const { passes, leaves, joins, swaps } = change as { [form: string]: unknown };
+  if (Array.isArray(swaps)) {
+    const two = swaps.map((name) => names.indexOf(String(name)));
+    return two.every((i) => i >= 0) ? two.map((i) => String(queue.front + i)) : [];
+  }
   const at = names.indexOf(String(passes ?? leaves));
   if (typeof passes === "string" && at > 0) {
     return [String(queue.front + at), String(queue.front + at - 1)];
