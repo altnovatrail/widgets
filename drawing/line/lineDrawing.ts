@@ -1,16 +1,16 @@
 // The drawing of line as SVG in the widget's document: the bar, the counters, the stage with the
 // line, its places and numbers, the things on them, the posts and the gaps between them, the cuts,
 // the jumper and the stretch a goal asks, a notebook's letters under a row of things, a queue's
-// names under their pictures and the option "It cannot be told" in the row of options, the part supposed
-// and where it breaks, the queue tried and the clue it breaks, a line of gears with its panel of
-// ways and the ways supposed, the jumps' buttons and the button of leaving a queue; the learner's
-// taps, strokes and keys as moves; and the marks of the tutor, a lesson's step and the solver, with
-// the posts or the gaps counted, the copies and the answer of a row's rule, the answer and a step
-// of a queue, and the answer of gears; a post's picture, the rails supposed and the spacing's
-// unit. What lies where and what a touch means is worked out in layout.ts, picture.ts, thing.ts,
-// gesture.ts, change.ts, turn.ts, gears.ts, showing.ts, rule.ts, letters.ts, suppose.ts, told.ts,
-// chain.ts and posts.ts; this module lays it and listens. The only motion is the
-// jumper's hop, frame by frame while it runs.
+// names under their pictures and the option "It cannot be told" in the row of options, the part
+// supposed and where it breaks, the queue tried and the clue it breaks, a line of gears with its
+// panel of ways and the ways supposed, the jumps' buttons and the button of leaving a queue; the
+// learner's taps, strokes and keys as moves; and the marks of the tutor, a lesson's step and the
+// solver, with the posts or the gaps counted, the copies and the answer of a row's rule, the answer
+// and a step of a queue, and the answer of gears; a post's picture, the rails supposed and the
+// spacing's unit; a line drawn as a log or a pole. What lies where and what a touch means is worked
+// out in layout.ts, picture.ts, thing.ts, gesture.ts, change.ts, turn.ts, gears.ts, showing.ts,
+// rule.ts, letters.ts, suppose.ts, told.ts, chain.ts, posts.ts and log.ts; this module lays it and
+// listens. The only motion is the jumper's hop, frame by frame while it runs.
 
 import type { Way } from "../../kinds/line/gears.js";
 import type { Move, Scene } from "../../kinds/line/kind.js";
@@ -73,6 +73,7 @@ import {
   whole,
 } from "./layout.js";
 import { lettersLaid } from "./letters.js";
+import { logLaid } from "./log.js";
 import {
   counterText,
   eachText,
@@ -501,7 +502,13 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#bar?.say("");
     const taken = this.#surface.play(move);
     if (!taken.ok) {
-      this.#bar?.say(refusal(taken.reason, this.#lang, (this.#shown?.gears ?? null) !== null));
+      this.#bar?.say(
+        refusal(
+          taken.reason,
+          this.#lang,
+          (this.#shown?.gears ?? null) !== null ? "gears" : (this.#shown?.line.body ?? null),
+        ),
+      );
     }
   }
 
@@ -684,7 +691,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       [
         ...(shown.gears === null
           ? [
-              ...(line.unseen === null
+              ...(line.body !== null ? [said.body[line.body].is] : []),
+              ...(line.unseen === null && line.body === null
                 ? [said.line(line.places, line.first, line.first + line.places - 1, l.shape)]
                 : []),
               ...(shown.goesOn ? [said.goesOn] : []),
@@ -707,6 +715,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const framed = this.#framed ?? whole(l);
     svg.setAttribute("viewBox", `${framed.x} ${framed.y} ${framed.width} ${framed.height}`);
     svg.dataset.shape = l.shape;
+    this.#bar?.saysAfter(
+      line.body !== null && shown.cut ? (svg.parentElement ?? undefined) : undefined,
+    );
     svg.replaceChildren(...this.#stage(shown, l, marks));
     squeeze(svg);
     this.#placeJumper();
@@ -793,7 +804,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       );
     }
     const way = l.under > 0 ? "track hair" : l.unseen === undefined ? "track" : "track unseen";
-    out.push(this.#el("path", way, { d: track(l) }));
+    if (l.log === undefined) out.push(this.#el("path", way, { d: track(l) }));
+    else out.push(...this.#log(shown, l));
     const goal = roundGoal(view.scene);
     const round = roundLaid(shown, l, typeof goal === "string" ? undefined : goal);
     for (const [from, to] of round.chords) out.push(this.#line("chord", from, to));
@@ -843,7 +855,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     l.spots.forEach((spot, i) => {
       if (isOmitted(l, i)) return;
       // A thing marks its place itself, a tick only a bare place.
-      if (shown.held === null) out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
+      if (shown.held === null && l.log === undefined)
+        out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
       if (spot.number === this.#picked) {
         out.push(this.#circle("picked", spot.at, l.thing / 2 + 4));
       }
@@ -882,7 +895,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     for (const [from, to] of round.crosses) out.push(this.#line("cross-out", from, to));
     out.push(...this.#letters(shown, l));
     out.push(...this.#supposed(shown, l));
-    for (const place of shown.cuts) {
+    // A log's cuts are the slits between its pieces.
+    for (const place of l.log === undefined ? shown.cuts : []) {
       const spot = l.spots[at(place)];
       if (spot === undefined) continue;
       const along = { x: -spot.normal.y, y: spot.normal.x };
@@ -995,6 +1009,27 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       );
       out.push(g);
     });
+    return out;
+  }
+
+  // A log or a pole: its pieces, the lines still to saw at, and the cuts a fork supposes.
+  #log(shown: Picture, l: Layout): SVGElement[] {
+    const laid = logLaid(shown, l);
+    if (laid === undefined) return [];
+    const out: SVGElement[] = [];
+    for (const { bark, grain, face, heart } of laid.pieces) {
+      out.push(this.#el("path", "bark", { d: bark }));
+      if (grain !== null) out.push(this.#el("path", "grain", { d: grain }));
+      out.push(this.#el("path", "sawn", { d: face }), this.#el("path", "heart", { d: heart }));
+    }
+    for (const [from, to] of laid.lines) out.push(this.#line("saw-line", from, to));
+    for (const [from, to] of laid.supposed) {
+      out.push(this.#line("casing", from, to), this.#line("saw-line supposed", from, to));
+    }
+    if (laid.ring !== null) {
+      const d = roundedBox(laid.ring, laid.ring.width / 2);
+      out.push(this.#el("path", "casing", { d }), this.#el("path", "break", { d }));
+    }
     return out;
   }
 
@@ -1186,9 +1221,12 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       if ("outline" in mark)
         out.push(this.#el("path", `mark-outline ${mark.kind}`, { d: mark.outline }));
       const kind = mark.kind === "cursor" ? "cursor" : `mark ${mark.kind}`;
-      if ("frame" in mark) out.push(this.#el("path", kind, { d: mark.frame }));
-      if (!("ring" in mark)) continue;
-      out.push(this.#circle(kind, mark.ring.at, mark.ring.r));
+      if ("frame" in mark) {
+        if (this.#layout?.log !== undefined)
+          out.push(this.#el("path", "casing", { d: mark.frame }));
+        out.push(this.#el("path", kind, { d: mark.frame }));
+      } else if ("ring" in mark) out.push(this.#circle(kind, mark.ring.at, mark.ring.r));
+      else continue;
       if (mark.label !== undefined) out.push(this.#text("step", mark.label.at, mark.label.text));
     }
     return out;

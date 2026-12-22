@@ -8,7 +8,8 @@
 // one, nor of a line left out; an unseen ring has none of a place it does not show. They follow the
 // scene alone, never the layout. What comes and goes with the state — a gap between posts that
 // stand apart, the counters, the buttons of the jumps and of leaving a queue — is the drawing's
-// alone.
+// alone. A line drawn as a log has its places, the lines to saw at and its two ends, and no gaps; one
+// drawn as a pole its two ends alone, since its other places are not drawn.
 //
 // A lesson's step may hide the end of an open row of things that a learner fills, chooses from or
 // supposes on, so that the row grows on one scene: a place hides with every place after it and
@@ -21,7 +22,7 @@
 import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { type Way, wayPart, ways } from "./gears.js";
 import type { Scene } from "./kind.js";
-import type { Line } from "./line.js";
+import { type Line, lastPlace } from "./line.js";
 import { linePart, linesOf, omitted } from "./lines.js";
 import { afterPart, unseenAt } from "./ring.js";
 
@@ -53,12 +54,21 @@ export const holdsThings = (line: Line): boolean => line.things.size > 0 || line
  * Whether a scene's line of things is drawn as posts — a fence, a row of flags —, not as a row of
  * things: it gives posts and no thing on its places, its things those of the row of options alone,
  * and the scene puts none on a place. Its gaps between neighbouring places are parts all the same,
- * as a line of things has them.
+ * as a line of things has them. A log's things are the row of options alone too, and it is laid as no
+ * row of things either.
  */
 export const drawnAsPosts = (scene: Scene): boolean =>
-  scene.line.holds === null &&
-  scene.line.posts.length > 0 &&
-  !scene.operations.some(({ op }) => op.name === "fill");
+  scene.line.body !== null ||
+  (scene.line.holds === null &&
+    scene.line.posts.length > 0 &&
+    !scene.operations.some(({ op }) => op.name === "fill"));
+
+/** Whether a line's gaps between neighbouring places are parts: a line of things', but on a log. */
+export const gapsAreParts = (line: Line): boolean => holdsThings(line) && line.body === null;
+
+/** Whether a place of a pole is one the drawing leaves out: every one but its two ends. */
+export const poleInner = (line: Line, place: number): boolean =>
+  line.body === "pole" && place > line.first && place < lastPlace(line);
 
 /** Whether a thing of the line has a letter a notebook writes it by. */
 export const lettered = (line: Line): boolean =>
@@ -184,7 +194,7 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const lines = line.lines;
   for (let i = 0; i < shown.places; i++) {
     const place = line.first + i;
-    if (!omitted(lines, place) && !unseenAt(line, place)) {
+    if (!omitted(lines, place) && !unseenAt(line, place) && !poleInner(line, place)) {
       all.push({ id: String(place), of: "place", place });
     }
   }
@@ -194,7 +204,7 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
     all.push({ id: "ways", of: "ways" });
     for (const way of panel) all.push({ id: wayPart(way), of: "way", way });
   }
-  if (holdsThings(line)) {
+  if (gapsAreParts(line)) {
     const pairs = line.closed ? shown.places : shown.places - 1;
     for (let i = 0; i < pairs; i++) {
       const a = line.first + i;

@@ -4,15 +4,17 @@
 // line whose things repeat a part, or `{run}`, which places in a row the question counts, on an
 // open line of things; `{queue}`, which names stand on the "?", on a line whose names make a queue
 // with names hidden; `{ways}`, which way each gear turns, on a line of gears; `{gaps}`, how many
-// rails join the posts, on a line that gives posts and no things on its places.
-// It keeps the supposition under "supposed" and changes nothing else, and the panel lays what it
-// gives: the part along the line from its first place, against each thing the scene gives, up to
-// the first that differs; the part the row itself repeats, faded on each place to fill before the
-// place supposed, and that place ringed; the names on the "?" and the first clue they break; each
-// gear's way and the first gear that breaks the rule, which ways.ts finds; the run ringed whole and
-// each named thing on it, as run.ts reads it; or the rails from the first post forward, the first gap
-// left bare or laid twice, or the last post a rail goes past. A learner makes no supposition by a
-// tap: the lesson's fork plays it by its option, and the tutor by its handle.
+// rails join the posts, on a line that gives posts and no things on its places; or `{cuts}`, how
+// many cuts a log takes, on a line drawn as one. It keeps the supposition under "supposed" and
+// changes nothing else, and the panel lays what it gives: the part along the line from its first
+// place, against each thing the scene gives, up to the first that differs; the part the row itself
+// repeats, faded on each place to fill before the place supposed, and that place ringed; the names
+// on the "?" and the first clue they break; each gear's way and the first gear that breaks the
+// rule, which ways.ts finds; the run ringed whole and each named thing on it, as run.ts reads it;
+// or the rails from the first post forward, the first gap left bare or laid twice, or the last post
+// a rail goes past; or the cuts from the line's first end, the first inner place left whole, or the
+// end a cut falls on, as log.ts reads them. A learner makes no supposition by a tap: the lesson's
+// fork plays it by its option, and the tutor by its handle.
 import { isObject } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { givenAt, thingAt } from "./box.js";
@@ -20,6 +22,7 @@ import { clueHeld, hidingPlaces, namesOf, queueFault } from "./clues.js";
 import { ways } from "./gears.js";
 import { type Line, maxPlaces, moveAt, placesOf, type State } from "./line.js";
 import { omitted } from "./lines.js";
+import { cutsNamed, maxCuts, supposedCutsOf, takesCuts } from "./log.js";
 import { allows, type Operation } from "./operation.js";
 import { maxPart, type Pattern, patternOf, ruleAt } from "./pattern.js";
 import { noOptions, readNone } from "./posts.js";
@@ -28,7 +31,7 @@ import { ASKED, idPattern, maxBox } from "./things.js";
 import { supposedWaysOf, waysOf } from "./ways.js";
 
 /** The forms of a supposition, each by the member its move and its state name it by. */
-export type Form = "part" | "queue" | "ways" | "gaps";
+export type Form = "part" | "queue" | "ways" | "gaps" | "cuts";
 
 function refuse(reason: string): Played<State> {
   return { ok: false, reason };
@@ -37,15 +40,16 @@ function refuse(reason: string): Played<State> {
 /**
  * The form of a supposition the line takes: the ways where it has gears; a queue where clues place
  * its names, which make one with names hidden on its "?"; a part where it gives a thing on a
- * place; else the rails where it gives posts; none where it does none of these. A row of named
- * pictures with no clues is a row whose part repeats.
+ * place; else the rails where it gives posts; the cuts where it is drawn as a log or a pole; none
+ * where it does none of these. A row of named pictures with no clues is a row whose part repeats.
  */
 export function formOf(line: Line): Form | undefined {
   if (line.gears !== null) return "ways";
   if (line.clues.length > 0 && queueFault(line) === undefined) return "queue";
   const given = (line.holds ?? []).some((held) => held !== null && held !== ASKED);
   if (given) return "part";
-  return line.posts.length > 0 ? "gaps" : undefined;
+  if (line.posts.length > 0) return "gaps";
+  return takesCuts(line) ? "cuts" : undefined;
 }
 
 /** The most rails a supposition lays. */
@@ -107,6 +111,13 @@ export function railsSupposition(line: Line, state: State, rails: number): Rails
     past: more && !line.closed ? (on.at(-1) ?? null) : null,
   };
 }
+
+const cutsSchema = (description: string) => ({
+  description,
+  type: "integer",
+  minimum: 1,
+  maximum: maxCuts,
+});
 
 const partSchema = (description: string) => ({
   description,
@@ -323,11 +334,11 @@ export const suppose: Operation<Form> = {
   name: "suppose",
   schema: {
     options: noOptions(
-      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part, which place is the one asked, the part laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.',
+      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part, which place is the one asked, the part laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; no parameters.',
     ),
     move: {
       description:
-        'Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the "?" of a queue, the ways of the gears, or the rails that join the posts.',
+        'Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the "?" of a queue, the ways of the gears, the rails that join the posts, or the cuts of a log.',
       oneOf: [
         {
           description: "A part that repeats, where the line gives things on its places.",
@@ -394,6 +405,16 @@ export const suppose: Operation<Form> = {
           },
           required: ["gaps"],
         },
+        {
+          description: "How many cuts a log takes, where the line is drawn as a log or a pole.",
+          type: "object",
+          properties: {
+            cuts: cutsSchema(
+              `The cuts supposed, 1 to ${maxCuts}, laid on the inner places one after another from the line's first end.`,
+            ),
+          },
+          required: ["cuts"],
+        },
       ],
       unevaluatedProperties: false,
     },
@@ -440,6 +461,12 @@ export const suppose: Operation<Form> = {
             properties: { gaps: railsSchema("The count of rails.") },
             required: ["gaps"],
           },
+          {
+            description: "The cuts supposed.",
+            type: "object",
+            properties: { cuts: cutsSchema("The count of cuts.") },
+            required: ["cuts"],
+          },
           { description: "No supposition.", type: "null" },
         ],
         unevaluatedProperties: false,
@@ -454,7 +481,7 @@ export const suppose: Operation<Form> = {
       errors.push({
         path,
         message:
-          'things the line gives on its places, against which a part is supposed, names hidden on its "?", whose queue is supposed, gears, whose ways are supposed, or posts, whose rails are supposed',
+          'things the line gives on its places, against which a part is supposed, names hidden on its "?", whose queue is supposed, gears, whose ways are supposed, posts, whose rails are supposed, or a log or a pole, whose cuts are supposed',
       });
     }
     return form;
@@ -464,13 +491,13 @@ export const suppose: Operation<Form> = {
   scene: [
     {
       description:
-        'A supposition only where the line gives a thing on a place to hold a part against, a "?" for a name of a queue, a ring of names by clues, gears, or posts for rails.',
+        'A supposition only where the line gives a thing on a place to hold a part against, a "?" for a name of a queue, a ring of names by clues, gears, posts for rails, or is a log or a pole for cuts.',
       not: {
         properties: {
           operations: allows("suppose"),
           line: {
             description:
-              'A line that gives no thing and no "?" on its places, and has no gears and no posts.',
+              'A line that gives no thing and no "?" on its places, has no gears and no posts, and is no log and no pole.',
             not: {
               anyOf: [
                 {
@@ -507,6 +534,11 @@ export const suppose: Operation<Form> = {
                   },
                   required: ["posts"],
                 },
+                {
+                  description: "A line drawn as a log or a pole.",
+                  properties: { body: { description: "Given." } },
+                  required: ["body"],
+                },
               ],
             },
           },
@@ -522,6 +554,12 @@ export const suppose: Operation<Form> = {
       if (typeof rails === "string") return refuse(rails);
       if (supposedRailsOf(line, state) === rails) return { ok: true, state };
       return { ok: true, state: { ...state, supposed: { gaps: rails } } };
+    }
+    if (form === "cuts") {
+      const cuts = cutsNamed(move);
+      if (typeof cuts === "string") return refuse(cuts);
+      if (supposedCutsOf(line, state) === cuts) return { ok: true, state };
+      return { ok: true, state: { ...state, supposed: { cuts } } };
     }
     if (form === "part" && isObject(move) && "run" in move && !("part" in move)) {
       const run = runNamed(line, move);
@@ -559,6 +597,6 @@ export const suppose: Operation<Form> = {
 
   // A supposition brings no goal closer and changes no state a goal reads, so the search tries
   // none: every part of the line's things, every queue of its names, every way of each gear, or
-  // every count of rails, would multiply a scene's graph for nothing.
+  // every count of rails or of cuts, would multiply a scene's graph for nothing.
   moves: () => [],
 };

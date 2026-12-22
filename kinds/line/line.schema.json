@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.26/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.27/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -66,7 +66,7 @@
           "unevaluatedProperties": false
         },
         "suppose": {
-          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part, which place is the one asked, the part laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; no parameters.",
+          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part, which place is the one asked, the part laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -628,7 +628,7 @@
   ],
   "allOf": [
     {
-      "description": "A supposition only where the line gives a thing on a place to hold a part against, a \"?\" for a name of a queue, a ring of names by clues, gears, or posts for rails.",
+      "description": "A supposition only where the line gives a thing on a place to hold a part against, a \"?\" for a name of a queue, a ring of names by clues, gears, posts for rails, or is a log or a pole for cuts.",
       "not": {
         "properties": {
           "operations": {
@@ -643,7 +643,7 @@
             }
           },
           "line": {
-            "description": "A line that gives no thing and no \"?\" on its places, and has no gears and no posts.",
+            "description": "A line that gives no thing and no \"?\" on its places, has no gears and no posts, and is no log and no pole.",
             "not": {
               "anyOf": [
                 {
@@ -700,6 +700,17 @@
                   },
                   "required": [
                     "posts"
+                  ]
+                },
+                {
+                  "description": "A line drawn as a log or a pole.",
+                  "properties": {
+                    "body": {
+                      "description": "Given."
+                    }
+                  },
+                  "required": [
+                    "body"
                   ]
                 }
               ]
@@ -778,7 +789,7 @@
       }
     },
     {
-      "description": "A value of each cut only where the scene allows cut.",
+      "description": "A value of each cut only where the scene allows cut or suppose.",
       "not": {
         "properties": {
           "line": {
@@ -809,16 +820,79 @@
             }
           },
           "operations": {
-            "description": "Not allowing cut.",
+            "description": "Allowing neither cut nor suppose.",
             "not": {
-              "properties": {
-                "cut": {
-                  "description": "Allowed."
+              "anyOf": [
+                {
+                  "description": "Allowing cut.",
+                  "not": {
+                    "not": {
+                      "properties": {
+                        "cut": {
+                          "description": "Allowed."
+                        }
+                      },
+                      "required": [
+                        "cut"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "description": "Allowing suppose.",
+                  "not": {
+                    "not": {
+                      "properties": {
+                        "suppose": {
+                          "description": "Allowed."
+                        }
+                      },
+                      "required": [
+                        "suppose"
+                      ]
+                    }
+                  }
                 }
-              },
-              "required": [
-                "cut"
               ]
+            }
+          }
+        },
+        "required": [
+          "line",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "Cut, choose and suppose alone on a log or a pole.",
+      "not": {
+        "properties": {
+          "line": {
+            "description": "Drawn as a log or a pole.",
+            "not": {
+              "not": {
+                "properties": {
+                  "body": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          },
+          "operations": {
+            "description": "Allowing another operation.",
+            "not": {
+              "propertyNames": {
+                "description": "An operation a log plays.",
+                "enum": [
+                  "cut",
+                  "choose",
+                  "suppose"
+                ]
+              }
             }
           }
         },
@@ -982,7 +1056,7 @@
       ]
     },
     "line": {
-      "description": "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with the row of options of things to put on them; and how it looks — the counters shown, the unit, the posts' picture and their rails —, which no rule reads.",
+      "description": "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with the row of options of things to put on them; and how it looks — the counters shown, the unit, the posts' picture and their rails, or a log —, which no rule reads.",
       "type": "object",
       "properties": {
         "places": {
@@ -1263,7 +1337,7 @@
           "unevaluatedProperties": false
         },
         "each": {
-          "description": "What each cut or each gap takes beside the spacing, in the statement's unit — 4 minutes a cut, 5 minutes a panel between two posts —, which the line's counter total counts over the cuts made or the gaps between the posts: one of cut and gap, a cut only where the scene allows cut. It changes no rule of a move.",
+          "description": "What each cut or each gap takes beside the spacing, in the statement's unit — 4 minutes a cut, 5 minutes a panel between two posts —, which the line's counter total counts over the cuts made or the gaps between the posts: one of cut and gap, a cut only where the scene allows cut or supposes cuts. It changes no rule of a move.",
           "type": "object",
           "properties": {
             "cut": {
@@ -1539,6 +1613,13 @@
         "end_words": {
           "description": "Whether the panel names the ends of an open row of things in its own words, front under the first place — the thing the row stands before, where it stands on place 0 — and back under the last, so that a learner counts a place from either end. Not upright, nor with posts, gears or a story, nor laid in lines by the scene, and neither end's place holds a name or, with nothing given on it, may take one of the line's, whose room the word has. False where left out; it changes no rule.",
           "type": "boolean"
+        },
+        "body": {
+          "description": "What an open line to cut is drawn as: log, a log with its bark and its sawn ends, a dashed line across it at each inner place, where a cut opens a slit and moves nothing; pole, a bare pole whose inner places are neither drawn nor parts nor counted in any label, where the lines would say how many pieces it makes, so that a tap cuts it nowhere. No place has a number. At most 12 places. Not upright, a ring, with posts or a post's picture, holds, room, gears, clues, a story, lines, a notebook, a unit over the first gap or numbers; only cut, choose and suppose play on it. The plain line where left out; it changes no rule, but a count of cuts is supposed on a log or a pole alone.",
+          "enum": [
+            "log",
+            "pole"
+          ]
         },
         "unseen": {
           "description": "An unseen ring, too long to count round: only the places named are drawn, each where it stands on the ring and with its number, and the ring between them is dotted, as a wheel of cabins of which the picture shows two. The other places are no parts of the scene, hold nothing, and only choose is played on it. Every place is drawn where left out; a round ring's alone, with no posts and no clues.",
@@ -2299,6 +2380,249 @@
             "required": [
               "lines",
               "end_words"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "closed",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "vertical": {
+                "description": "Upright.",
+                "const": true
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "vertical",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "posts": {
+                "description": "Posts given.",
+                "type": "array",
+                "minItems": 1
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "posts",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "places": {
+                "description": "Too many.",
+                "minimum": 13
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "places",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "holds": {
+                "description": "Given."
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "holds",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "room": {
+                "description": "Given."
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "room",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "notebook": {
+                "description": "Given."
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "notebook",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "clues": {
+                "description": "Given."
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "clues",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "story": {
+                "description": "Given."
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "story",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "gears": {
+                "description": "Given."
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "gears",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "lines": {
+                "description": "Given."
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "lines",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "unit": {
+                "description": "Given."
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "unit",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "post": {
+                "description": "Given."
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "post",
+              "body"
+            ]
+          }
+        },
+        {
+          "description": "A log or a pole of an open line lying bare.",
+          "not": {
+            "properties": {
+              "numbers": {
+                "description": "Given."
+              },
+              "body": {
+                "description": "A log or a pole."
+              }
+            },
+            "required": [
+              "numbers",
+              "body"
             ]
           }
         },
@@ -3140,7 +3464,7 @@
           "$ref": "#/$defs/thing-id"
         },
         "suppose": {
-          "description": "Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the \"?\" of a queue, the ways of the gears, or the rails that join the posts.",
+          "description": "Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the \"?\" of a queue, the ways of the gears, the rails that join the posts, or the cuts of a log.",
           "oneOf": [
             {
               "description": "A part that repeats, where the line gives things on its places.",
@@ -3250,6 +3574,21 @@
               },
               "required": [
                 "gaps"
+              ]
+            },
+            {
+              "description": "How many cuts a log takes, where the line is drawn as a log or a pole.",
+              "type": "object",
+              "properties": {
+                "cuts": {
+                  "description": "The cuts supposed, 1 to 101, laid on the inner places one after another from the line's first end.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 101
+                }
+              },
+              "required": [
+                "cuts"
               ]
             }
           ],
@@ -3465,6 +3804,21 @@
               },
               "required": [
                 "gaps"
+              ]
+            },
+            {
+              "description": "The cuts supposed.",
+              "type": "object",
+              "properties": {
+                "cuts": {
+                  "description": "The count of cuts.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 101
+                }
+              },
+              "required": [
+                "cuts"
               ]
             },
             {

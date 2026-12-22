@@ -89,7 +89,10 @@ describe("each cut or gap", () => {
 
   test("of a cut is refused where the scene does not allow cut", () => {
     expect(errorsOf(log({ cut: 3 }, { post: {} }))).toEqual([
-      { path: "/line/each/cut", message: "a value of each cut only where the scene allows cut" },
+      {
+        path: "/line/each/cut",
+        message: "a value of each cut only where the scene allows cut or supposes cuts",
+      },
     ]);
   });
 });

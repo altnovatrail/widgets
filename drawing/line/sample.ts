@@ -43,7 +43,8 @@ export const SAMPLE: readonly string[] = [
   "patterns-key-notebook.json",
   "patterns-ninth-cloud-place.json",
   "patterns-shape-snake-sixty-two.json",
-  "posts-and-gaps-firewood-log.json",
+  "posts-and-gaps-2-fork.json",
+  "posts-and-gaps-bean-stakes-pole.json",
   "queue-changes.json",
   "ring-every.json",
   "ring-jump.json",
@@ -96,7 +97,7 @@ const drawn = (name: string, value: unknown): boolean =>
 
 /**
  * What a vector draws and plays, each thing a few words: the line's shape and its members beyond
- * its size; things on its places, and their letters, or posts beside the row of options, by its shape; a
+ * its size, a body by what it is; things on its places, and their letters, or posts beside the row of options, by its shape; a
  * queue's names, or else numbers left out where the places lie close; the option "It cannot be told"; gears by their shape, a gear
  * apart, a driver's way untold and the gears' looks; each operation; the goal and
  * each of its parameters; and each move the vector plays to a state — a jump by its way, a cut
@@ -110,7 +111,8 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (!read.ok) return found;
   const scene = members(vector.scene);
   for (const [name, value] of Object.entries(members(scene.line)))
-    if (drawn(name, value)) found.add(`line ${name}`);
+    if (drawn(name, value))
+      found.add(name === "body" ? `line body ${String(value)}` : `line ${name}`);
   const laid = layout(
     read.scene.line,
     PLAYED_AT,

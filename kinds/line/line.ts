@@ -16,7 +16,7 @@ import { type Clue, type Frame, readClues } from "./clues.js";
 import { type Each, readEach } from "./each.js";
 import { type Gears, readGears } from "./gears.js";
 import { type Lines, readLines } from "./lines.js";
-import { type LineLook, lookMembers, readLineLook } from "./look.js";
+import { type LineLook, lookMembers, maxBodyPlaces, readLineLook } from "./look.js";
 import { noRing, type Ring, readRing, ringMembers } from "./ring.js";
 import { type Change, readStory } from "./story.js";
 import { readThings, type Thing, type Things } from "./things.js";
@@ -276,6 +276,9 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
   if (look.endWords) {
     endsBare({ ...line, posts: posts ?? [] }, o, pointer(path, "end_words"), errors);
   }
+  if (look.body !== null) {
+    bareBody({ ...line, posts: posts ?? [] }, o, pointer(path, "body"), errors);
+  }
   if (lines != null) {
     alone({ ...line, posts: posts ?? [], gears: gears ?? null }, o, pointer(path, "lines"), errors);
   }
@@ -314,6 +317,28 @@ function alone(
         "lines only of a row of things with no posts, gears, clues, story, names, letters, notebook or room past its places",
     });
   }
+}
+
+/** The members of a line that lay something a log or a pole has no room for, or a number on it. */
+export const besideBody = [
+  ...["holds", "room", "notebook", "clues", "story", "gears", "lines"],
+  ...["unit", "post", "numbers"],
+] as const;
+
+/** Adds the error of a line drawn as a log or a pole that is no open line lying bare. */
+function bareBody(
+  line: Line,
+  o: { readonly [member: string]: unknown },
+  path: string,
+  errors: SceneError[],
+): void {
+  const laid = besideBody.some((member) => o[member] !== undefined);
+  const bare = !line.closed && !line.vertical && line.posts.length === 0 && !laid;
+  if (bare && line.places <= maxBodyPlaces) return;
+  errors.push({
+    path,
+    message: `a log or a pole only of an open line of at most ${maxBodyPlaces} places, not upright, with no posts and none of ${besideBody.join(", ")}`,
+  });
 }
 
 /**

@@ -29,6 +29,9 @@ export interface Scene {
 /** The operations a row laid in lines plays: no post, cut, jumper, queue or gear stands on it. */
 const inLines = new Set(["fill", "choose", "suppose"]);
 
+/** The operations a log or a pole plays: it has no room for a post, a jumper or a thing on it. */
+const onBody = new Set(["cut", "choose", "suppose"]);
+
 /**
  * The one operation a ring not drawn whole, or drawn again after its turn, plays: nothing is put on
  * its places, which a state would then hold on a ring the learner does not see change.
@@ -166,6 +169,16 @@ export function lineKind(
         }
       }
 
+      if (line != null && line.body !== null) {
+        for (const named of chosen.keys()) {
+          if (onBody.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation a log or a pole plays: cut, choose or suppose",
+          });
+        }
+      }
+
       if (line != null && (line.unseen !== null || line.after !== null)) {
         for (const named of chosen.keys()) {
           if (named === besideRing) continue;
@@ -201,13 +214,15 @@ export function lineKind(
         });
       }
 
-      // A value of each cut counts the cuts a learner makes, so the scene plays them; one named
-      // whose parameters do not read has its own error alone, as do operations that are no map.
+      // A value of each cut counts the cuts a learner makes, so the scene plays them, or supposes
+      // them, where a finger is not to cut; one named whose parameters do not read has its own error
+      // alone, as do operations that are no map.
       const lacks = (name: string) => allowed !== undefined && !Object.hasOwn(allowed, name);
-      if (line?.each?.of === "cut" && lacks("cut")) {
+      const supposes = chosen.has("suppose") ? chosen.get("suppose") === "cuts" : !lacks("suppose");
+      if (line?.each?.of === "cut" && lacks("cut") && !supposes) {
         errors.push({
           path: "/line/each/cut",
-          message: "a value of each cut only where the scene allows cut",
+          message: "a value of each cut only where the scene allows cut or supposes cuts",
         });
       }
 

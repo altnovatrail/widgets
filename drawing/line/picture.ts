@@ -20,12 +20,14 @@ import type { Jumper } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, lastPlace, placesOf, type State } from "../../kinds/line/line.js";
 import { linePart } from "../../kinds/line/lines.js";
+import { type CutsSupposition, cutsSupposition, supposedCutsOf } from "../../kinds/line/log.js";
 import { countersOf } from "../../kinds/line/operation.js";
 import {
   boxPart,
   boxShown,
   drawnAsPosts,
   gapId,
+  gapsAreParts,
   holdsThings,
   LETTERS,
   lettersHidden,
@@ -157,6 +159,8 @@ export interface Picture {
   readonly tried: QueueSupposition | null;
   /** The rails supposed last, with what they give along the posts, or null where none are. */
   readonly railed: RailsSupposition | null;
+  /** The cuts of a log supposed last, with what they give along it, or null where none are. */
+  readonly sawn: CutsSupposition | null;
   /**
    * The queue the state keeps where the scene lets the learner change it: its front place, its
    * names front first, and how many places it may take; null where the scene plays no change.
@@ -265,6 +269,7 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
   const span = named.has("suppose") ? supposedRunOf(scene.line, state) : null;
   const queue = named.has("suppose") ? supposedQueueOf(line, state) : null;
   const rails = named.has("suppose") ? supposedRailsOf(line, state) : null;
+  const sawn = named.has("suppose") ? supposedCutsOf(line, state) : null;
   // The counters the line shows, where it names them; every one where it does not.
   const shows = (name: string) => line.shown === null || line.shown.includes(name);
   const counters: Counted[] = [];
@@ -316,7 +321,7 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
         : holdsThings(line) && !drawnAsPosts(scene)
           ? Array.from({ length: line.places }, (_, i) => thingAt(line, state, line.first + i))
           : null,
-    gapped: holdsThings(line),
+    gapped: gapsAreParts(line),
     posted: drawnAsPosts(scene),
     fill: named.has("fill"),
     choose: named.has("choose"),
@@ -328,6 +333,7 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
     run: span === null ? null : runSupposition(scene.line, span),
     tried: queue === null ? null : queueSupposition(line, queue),
     railed: rails === null ? null : railsSupposition(line, state, rails),
+    sawn: sawn === null ? null : cutsSupposition(line, state, sawn),
     queue:
       run === undefined || names === undefined || changing === undefined
         ? null
@@ -404,18 +410,26 @@ export function placeLabel(shown: Picture, place: number, lang: Language): strin
       ? []
       : [heldName(held[indexOf(shown.line, place)] ?? null, shown.line.things, lang)]),
     ...(shown.posts.includes(place) ? [postName(shown, lang)] : []),
-    ...(shown.cuts.includes(place) ? [said.cutAt] : []),
+    ...(shown.cuts.includes(place) ? [shown.line.body === null ? said.cutAt : said.sawnAt] : []),
     ...(shown.out.includes(place) ? [said.crossedOut] : []),
     ...(shown.jumper?.from === place ? [said.start] : []),
     ...(shown.railed?.past === place ? [said.railsPast] : []),
     ...endSaid(shown.line, place, lang),
     ...supposedSaid(shown, place, lang),
   ];
-  const called =
-    shown.line.numbers === "back"
-      ? said.placeBack(shownNumber(shown.line, place))
-      : said.place(place);
+  const called = placeName(shown.line, place, lang);
   return what.length === 0 ? called : `${called}: ${what.join(", ")}`;
+}
+
+/** What a place is called: by its number, or on a log or a pole its line from the left, or its end. */
+function placeName(line: Line, place: number, lang: Language): string {
+  const said = text(lang);
+  if (line.body !== null) {
+    const words = said.body[line.body];
+    if (place === line.first) return words.left;
+    return place === lastPlace(line) ? words.right : words.line(place - line.first);
+  }
+  return line.numbers === "back" ? said.placeBack(shownNumber(line, place)) : said.place(place);
 }
 
 /** What a post is called: its picture's name, or a post where it has none. */
@@ -455,7 +469,8 @@ export function gearLabel(shown: GearsShown, first: number, place: number, lang:
 /**
  * What a supposition says of a place: of a queue tried, the name it puts on a "?" and whether the
  * first clue it breaks names the place; of a place, that it is the one tried, or what the part laid
- * before it puts there; of a run, that it takes the place, and a named thing there; of a part, that it agrees with the place's thing, or, where it breaks, what
+ * before it puts there; of the cuts of a log, that one is tried there, the first line they leave
+ * whole or the end one falls on; of a run, that it takes the place, and a named thing there; of a part, that it agrees with the place's thing, or, where it breaks, what
  * it puts there; nothing where it lays nothing.
  */
 function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
@@ -473,6 +488,12 @@ function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
     if (placed.place === place) return [said.placeTried];
     const laid = placed.laid.find((on) => on.place === place);
     return laid === undefined ? [] : [said.laidOn(heldName(laid.thing, shown.line.things, lang))];
+  }
+  const sawn = shown.sawn;
+  if (sawn !== null) {
+    if (sawn.whole === place) return [said.leftWhole];
+    if (sawn.past === place) return [said.cutPast];
+    return sawn.laid.includes(place) ? [said.cutTried] : [];
   }
   const run = shown.run;
   if (run !== null) {
@@ -504,10 +525,16 @@ function placeLook(shown: Picture, place: number): string {
     shown.supposed?.breaks === place ||
     shown.tried?.breaks?.places.includes(place) === true ||
     shown.railed?.past === place ||
+    shown.sawn?.whole === place ||
+    shown.sawn?.past === place ||
     shown.run?.named.includes(place) === true
       ? "break"
       : "",
-    shown.placed?.place === place || inRun(shown, place) ? "supposed" : "",
+    shown.placed?.place === place ||
+    inRun(shown, place) ||
+    shown.sawn?.laid.includes(place) === true
+      ? "supposed"
+      : "",
   ];
   return shows.filter((what) => what !== "").join(" ");
 }

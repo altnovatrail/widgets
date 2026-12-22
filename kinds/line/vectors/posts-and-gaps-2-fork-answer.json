@@ -1,0 +1,171 @@
+{
+  "description": "The minutes of the fork of grade 2's lesson of posts and gaps, on the fork's own log: seven pieces at 4 minutes a cut. The key is 24, six cuts; 28 gives the minutes to each piece, 20 leaves a cut out, 6 is the cuts and 11 adds the two numbers.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "body": "log",
+      "each": {
+        "cut": 4,
+        "unit": "min"
+      },
+      "things": {
+        "n6": {
+          "card": 6
+        },
+        "n11": {
+          "card": 11
+        },
+        "n20": {
+          "card": 20
+        },
+        "n24": {
+          "card": 24
+        },
+        "n28": {
+          "card": 28
+        }
+      },
+      "box": ["n6", "n11", "n20", "n24", "n28"],
+      "shown": []
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "pieces": 7
+        },
+        "max": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5, 6]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "at": 1
+          }
+        },
+        {
+          "cut": {
+            "at": 2
+          }
+        },
+        {
+          "cut": {
+            "at": 3
+          }
+        },
+        {
+          "cut": {
+            "at": 4
+          }
+        },
+        {
+          "cut": {
+            "at": 5
+          }
+        },
+        {
+          "cut": {
+            "at": 6
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "cuts": [1, 2, 3, 4, 5, 6]
+      }
+    ]
+  }
+}

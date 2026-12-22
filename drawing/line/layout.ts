@@ -18,13 +18,22 @@
 // a narrow stage turns ten a line, each place where the row has it. Nothing here names the DOM.
 import type { Line } from "../../kinds/line/line.js";
 import { linesOf, omitted } from "../../kinds/line/lines.js";
-import { boxHidden, boxPart, holdsThings, lettered, waysShown } from "../../kinds/line/parts.js";
+import type { Body } from "../../kinds/line/look.js";
+import {
+  boxHidden,
+  boxPart,
+  holdsThings,
+  lettered,
+  poleInner,
+  waysShown,
+} from "../../kinds/line/parts.js";
 import { unseenAt } from "../../kinds/line/ring.js";
 import { type Thing, UNTOLD } from "../../kinds/line/things.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { eased } from "../panel.js";
 import { type BoxLaid, boxLayout, shownBox } from "./box.js";
 import { type GearSize, gearsLayout, shownWays, type WaysLaid } from "./gears.js";
+import { type LogSize, logSize, logStrip } from "./log.js";
 import { type AfterLaid, thingsRing, unseenPitch } from "./ring.js";
 import { labelOff, thingSize } from "./thing.js";
 import { NAME, NAME_AFTER, NAME_GAP, untoldCell } from "./words.js";
@@ -107,7 +116,9 @@ export interface Layout {
   readonly lines?: LinesLaid;
   /** The middle of the sign that a row of things goes on past its last place, where it does. */
   readonly onward?: Point;
-  /** Which places an unseen ring leaves out of the drawing, by their indices, where it is one. */
+  /** A line drawn as a log or a pole: its size. */
+  readonly log?: LogSize;
+  /** Which places an unseen ring or a pole leaves out of the drawing, by their indices, where it is one. */
   readonly unseen?: readonly boolean[];
   /** The ring again after its turn, where the scene draws it. */
   readonly after?: AfterLaid;
@@ -128,6 +139,12 @@ export interface LinesLaid {
 /** The room beside an open line, and round a ring, for the posts, the jumper's hops and the words. */
 export const MARGIN = 32;
 export const RING_MARGIN = 64;
+/**
+ * How far apart a row's places lie before it gives up its margin for them, down to the least, which
+ * holds the widest ring of a mark round an end: a place then takes a finger on a phone's sheet, where
+ * a fence of eleven stands.
+ */
+export const ROW_LEAST = { pitch: 27, margin: 22 } as const;
 /** A row's line lies this far down a stage this high. */
 export const ROW_Y = 80;
 export const ROW_HEIGHT = 124;
@@ -210,7 +227,7 @@ export const onwardApart = (l: Layout): number => Math.min(ONWARD.apart, l.pitch
 
 /**
  * Where the keys' cursor lands from an item to another, by their indices: past the places a row
- * laid in lines or an unseen ring leaves out, the way it goes, as the eye steps over the mark; else
+ * laid in lines, an unseen ring or a pole leaves out, the way it goes, as the eye steps over the mark; else
  * where it goes.
  */
 export const pastOmitted = (l: Layout, from: number, to: number, key?: string): number => {
@@ -233,7 +250,7 @@ export const pastOmitted = (l: Layout, from: number, to: number, key?: string): 
 /** The item the keys' cursor starts on, by its index: the first place drawn. */
 export const firstItem = (l: Layout): number => Math.max(0, l.unseen?.indexOf(false) ?? 0);
 
-/** Whether a place, by its index, is one a row laid in lines or an unseen ring leaves out, which nothing draws. */
+/** Whether a place, by its index, is one a row laid in lines, an unseen ring or a pole leaves out, which nothing draws. */
 export const isOmitted = (l: Layout, index: number): boolean => {
   if (l.unseen?.[index] === true) return true;
   const off = l.lines?.omitted;
@@ -411,6 +428,7 @@ export function layout(
   goesOn = false,
 ): Layout {
   if (line.gears !== null && !line.closed) return gearLine(line, width, hidden);
+  if (line.body !== null) return logLayout(line, line.body, width, hidden);
   const shape = shapeOf(line);
   const n = line.places;
   const number = (i: number) => line.first + i;
@@ -463,10 +481,11 @@ export function layout(
     height = y + under + 4 + LABEL + PATH_ROOM + letterRoom(letters);
     centre = { x: width / 2, y };
   } else if (shape === "row") {
-    const s = (width - 2 * MARGIN) / (slots - 1);
+    const margin = rowMargin(width, slots);
+    const s = (width - 2 * margin) / (slots - 1);
     spots = Array.from({ length: n }, (_, i) => ({
       number: number(i),
-      at: { x: MARGIN + i * s, y: ROW_Y },
+      at: { x: margin + i * s, y: ROW_Y },
       normal: { x: 0, y: -1 },
     }));
     height = ROW_HEIGHT;
@@ -728,6 +747,51 @@ function gearLine(line: Line, width: number, hidden: readonly string[]): Layout 
   };
 }
 
+/** The room beside a row of a count of places on a stage of a width: less where they stand close. */
+const rowMargin = (width: number, places: number): number =>
+  Math.max(
+    ROW_LEAST.margin,
+    Math.min(MARGIN, (width - ROW_LEAST.pitch * Math.max(1, places - 1)) / 2),
+  );
+
+/**
+ * A log or a pole on a stage of a width, from its first place at its left end to its last at its
+ * right, and the row of options under it. It writes no number of a place: one would count the cuts.
+ * A pole's inner places are left out of the drawing.
+ */
+function logLayout(line: Line, body: Body, width: number, hidden: readonly string[]): Layout {
+  const size = logSize(width, body);
+  const pitch = (width - 2 * size.edge) / (line.places - 1);
+  const y = size.above + size.high / 2;
+  const height = size.above + size.high + size.below;
+  const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, height), hidden) : undefined;
+  const spots = Array.from({ length: line.places }, (_, i) => ({
+    number: line.first + i,
+    at: { x: size.edge + i * pitch, y },
+    normal: { x: 0, y: -1 },
+  }));
+  return {
+    shape: "row",
+    width,
+    height: box?.bottom ?? height,
+    spots,
+    centre: { x: width / 2, y },
+    radius: 0,
+    pitch,
+    thing: 0,
+    // No number of a place stands there: a path's own numbers lie past it.
+    numberOff: size.high / 2,
+    labelled: spots.map(() => false),
+    out: 0,
+    picture: 0,
+    post: POST,
+    under: 0,
+    log: size,
+    ...(body === "pole" ? { unseen: spots.map(({ number }) => poleInner(line, number)) } : {}),
+    ...(box === undefined ? {} : { box }),
+  };
+}
+
 /** The places round a circle from the top, clockwise, each post standing out from the centre. */
 function ringSpots(
   centre: Point,
@@ -960,6 +1024,7 @@ export function midway(l: Layout, from: number, to: number): Pick<Spot, "at" | "
  * moves the number, a row's no higher than its stage's top; on a ring a square on the place.
  */
 export function placeBox(l: Layout, index: number): Box {
+  if (l.log !== undefined) return logStrip(l, index);
   const { at } = l.spots[index] as Spot;
   // A gear takes a touch in a square its pitch on a side, so that neighbours' targets meet.
   if (l.gear !== undefined) {

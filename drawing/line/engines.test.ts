@@ -43,10 +43,10 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 });
 
 const slow = { timeout: 60_000 };
-// Opens every scene vector in Chromium, and their number grows with each mode of line: the test
-// takes about a minute there on a lightly loaded host, so the minute of the file's other slow
-// tests would fail it on a busy one.
-const everyVector = { timeout: 180_000 };
+// Chromium opens every scene vector, and their number grows with each mode of line: each part of
+// them is a test of its own, a minute and less of a busy host.
+const SWEEPS = 6;
+const everyVector = { timeout: 120_000 };
 
 bundleInEngines("line", (on) => {
   let tab: Tab;
@@ -56,11 +56,12 @@ bundleInEngines("line", (on) => {
 
   const { open, parts, stateAt, status, call } = on;
 
-  test(
-    "gives every target a finger's size, on every scene vector the engine plays",
+  test.each(Array.from({ length: SWEEPS }, (_, i) => i + 1))(
+    `gives every target a finger's size, on every scene vector the engine plays, part %i of ${SWEEPS}`,
     everyVector,
-    async () => {
-      for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
+    async (part) => {
+      const played = playedIn(on.engine, vectors, SAMPLE);
+      for (const { file, vector } of played.filter((_, i) => i % SWEEPS === part - 1)) {
         const ready = await open(vector.scene, { seed: vector.seed });
         expect(ready.result, file).toMatchObject({ kind: "line", version: 0 });
         const at = await parts();

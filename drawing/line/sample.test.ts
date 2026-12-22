@@ -24,7 +24,7 @@ describe("what a vector draws", () => {
     expect([
       ...things(
         vector({
-          line: { places: 30, first: 0, spacing: 2, vertical: false, posts: [3] },
+          line: { places: 40, first: 0, spacing: 2, vertical: false, posts: [3] },
           operations: { post: {} },
           goal: { counters: { is: { posts: 4 }, max: "gaps" } },
         }),

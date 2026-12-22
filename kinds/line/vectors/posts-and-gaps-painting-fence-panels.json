@@ -1,5 +1,5 @@
 {
-  "description": "The task posts-and-gaps-painting-fence-panels: a fence of eight posts only to look at, 5 minutes a panel between two posts, the line's each of a gap. The goal asks the minutes, the counter total, and the key is 35, the task's: seven panels.",
+  "description": "The task posts-and-gaps-painting-fence-panels: a fence of eight posts only to look at, 5 minutes a panel between two posts, the line's each of a gap, no counter on the bar. The goal asks the minutes, the counter total, and the key is 35, the task's: seven panels.",
   "scene": {
     "line": {
       "places": 8,
@@ -8,7 +8,8 @@
       "each": {
         "gap": 5,
         "unit": "min"
-      }
+      },
+      "shown": []
     },
     "operations": {},
     "goal": {

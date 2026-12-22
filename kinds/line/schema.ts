@@ -10,9 +10,9 @@ import { searchKeySchema } from "../../cores/search.js";
 import { cluesSchema } from "./clues.js";
 import { eachSchema } from "./each.js";
 import { gearsSchema } from "./gears.js";
-import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
+import { besideBody, maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import { linesSchema } from "./lines.js";
-import { lookSchema } from "./look.js";
+import { lookSchema, maxBodyPlaces } from "./look.js";
 import { allows, type Registry, type Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
 import { ringRules, ringSchema } from "./ring.js";
@@ -77,7 +77,7 @@ export function lineSchema(registry: Registry): Schema {
   }
   scene.push(
     {
-      description: "A value of each cut only where the scene allows cut.",
+      description: "A value of each cut only where the scene allows cut or suppose.",
       not: {
         properties: {
           line: holding(
@@ -86,8 +86,30 @@ export function lineSchema(registry: Registry): Schema {
             holding("Each cut.", "cut", { description: "Given." }),
           ),
           operations: {
-            description: "Not allowing cut.",
-            not: { properties: { cut: { description: "Allowed." } }, required: ["cut"] },
+            description: "Allowing neither cut nor suppose.",
+            not: {
+              anyOf: ["cut", "suppose"].map((name) =>
+                holding(`Allowing ${name}.`, name, { description: "Allowed." }),
+              ),
+            },
+          },
+        },
+        required: ["line", "operations"],
+      },
+    },
+    {
+      description: "Cut, choose and suppose alone on a log or a pole.",
+      not: {
+        properties: {
+          line: holding("Drawn as a log or a pole.", "body", { description: "Given." }),
+          operations: {
+            description: "Allowing another operation.",
+            not: {
+              propertyNames: {
+                description: "An operation a log plays.",
+                enum: ["cut", "choose", "suppose"],
+              },
+            },
           },
         },
         required: ["line", "operations"],
@@ -188,7 +210,7 @@ export function lineSchema(registry: Registry): Schema {
       },
       line: {
         description:
-          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with the row of options of things to put on them; and how it looks — the counters shown, the unit, the posts' picture and their rails —, which no rule reads.",
+          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with the row of options of things to put on them; and how it looks — the counters shown, the unit, the posts' picture and their rails, or a log —, which no rule reads.",
         type: "object",
         properties: {
           places: {
@@ -397,6 +419,21 @@ export function lineSchema(registry: Registry): Schema {
                 end_words: { description: "Words under the ends.", const: true },
               },
               required: [member, "end_words"],
+            },
+          })),
+          ...(
+            [
+              ["closed", { description: "A ring.", const: true }],
+              ["vertical", { description: "Upright.", const: true }],
+              ["posts", { description: "Posts given.", type: "array", minItems: 1 }],
+              ["places", { description: "Too many.", minimum: maxBodyPlaces + 1 }],
+              ...besideBody.map((member) => [member, { description: "Given." }] as const),
+            ] as const
+          ).map(([member, given]) => ({
+            description: "A log or a pole of an open line lying bare.",
+            not: {
+              properties: { [member]: given, body: { description: "A log or a pole." } },
+              required: [member, "body"],
             },
           })),
           {

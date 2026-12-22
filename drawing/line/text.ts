@@ -4,6 +4,7 @@
 // names of the things on places. A language it lacks falls back to English.
 
 import type { Way } from "../../kinds/line/gears.js";
+import type { Body } from "../../kinds/line/look.js";
 import {
   ASKED,
   type Color,
@@ -53,6 +54,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-queue": "Suppose every hidden name once, one on each question mark.",
     "no-ways": "Suppose a way for each gear.",
     "no-rails": "Suppose how many rails, at least one.",
+    "no-cuts": "Suppose how many cuts, at least one.",
     "not-hidden": "That is no name hidden among the options.",
     "not-a-change": "A name leaves, joins or passes the one just in front.",
     "not-in-queue": "That name is not in the line.",
@@ -81,6 +83,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-queue": "Каждое спрятанное имя — один раз, по одному на знак вопроса.",
     "no-ways": "Догадка — направление для каждой шестерни.",
     "no-rails": "Догадка — сколько перекладин, хотя бы одна.",
+    "no-cuts": "Догадка — сколько распилов, хотя бы один.",
     "not-hidden": "Такого спрятанного имени среди вариантов нет.",
     "not-a-change": "Имя уходит, встаёт в конец или обгоняет того, кто прямо перед ним.",
     "not-in-queue": "Этого имени нет в очереди.",
@@ -238,6 +241,24 @@ const words = {
     railsBare: "the rails supposed leave it bare",
     railsTwice: "the rails supposed lay a second rail here",
     railsPast: "the rails supposed go on past it, with no post to go to",
+    body: {
+      log: {
+        is: "A log, with a dashed line across it at each place to saw.",
+        left: "The left end of the log",
+        right: "The right end of the log",
+        line: (n: number) => `Line ${n} of the log`,
+      },
+      pole: {
+        is: "A pole to saw into pieces, with no line drawn on it.",
+        left: "The left end of the pole",
+        right: "The right end of the pole",
+        line: (n: number) => `Place ${n} of the pole`,
+      },
+    },
+    sawnAt: "sawn",
+    cutTried: "a cut tried here",
+    leftWhole: "the cuts tried leave it whole",
+    cutPast: "the cuts tried go on to it, where nothing is left to saw off",
   },
   ru: {
     undo: "Отменить",
@@ -355,6 +376,24 @@ const words = {
     railsBare: "здесь догадка не кладёт перекладины",
     railsTwice: "здесь догадка кладёт вторую перекладину",
     railsPast: "догадка ведёт перекладину дальше, где нет столба",
+    body: {
+      log: {
+        is: "Бревно, на каждом месте распила — пунктирная линия.",
+        left: "Левый конец бревна",
+        right: "Правый конец бревна",
+        line: (n: number) => `Линия ${n} на бревне`,
+      },
+      pole: {
+        is: "Шест, который пилят на куски, линий на нём нет.",
+        left: "Левый конец шеста",
+        right: "Правый конец шеста",
+        line: (n: number) => `Место ${n} на шесте`,
+      },
+    },
+    sawnAt: "распилено",
+    cutTried: "здесь пробный распил",
+    leftWhole: "пробные распилы оставили её целой",
+    cutPast: "сюда попал лишний пробный распил, отпиливать здесь нечего",
   },
 };
 
@@ -379,9 +418,29 @@ const gearReasons: Record<Language, Record<string, string>> = {
   },
 };
 
-/** What the drawing says of a move the rules refused, by its short code, on a line of gears or not. */
-export function refusal(reason: string, lang: Language, gears = false): string {
-  const own = gears ? gearReasons[lang][reason] : undefined;
+// What a cut at an end of a log or a pole is refused for.
+const endReasons: Record<Language, Readonly<Record<Body, string>>> = {
+  en: {
+    log: "This is the log's end: nothing to saw off here.",
+    pole: "This is the pole's end: nothing to saw off here.",
+  },
+  ru: {
+    log: "Это конец бревна: отпиливать здесь нечего.",
+    pole: "Это конец шеста: отпиливать здесь нечего.",
+  },
+};
+
+/**
+ * What the drawing says of a move the rules refused, by its short code, and by what the line is: a
+ * line of gears, a log or a pole, or none of them.
+ */
+export function refusal(reason: string, lang: Language, on: "gears" | Body | null = null): string {
+  const own =
+    on === "gears"
+      ? gearReasons[lang][reason]
+      : on !== null && reason === "end"
+        ? endReasons[lang][on]
+        : undefined;
   return own ?? reasons[lang][reason] ?? words[lang].refused;
 }
 

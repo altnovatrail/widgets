@@ -27,6 +27,7 @@ export type Vector = Played<
     line: {
       vertical?: boolean;
       closed?: boolean;
+      body?: string;
       first?: number;
       holds?: readonly (string | null)[];
       things?: Readonly<Record<string, unknown>>;
@@ -106,6 +107,8 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   const [op] = Object.keys(move) as [string];
   const inner = move[op];
   if (op === "suppose") return byHandle(page, "suppose", inner);
+  // A pole draws no place to cut at, so its cut is the handle's.
+  if (op === "cut" && scene.line.body === "pole") return byHandle(page, "cut", inner);
   if (op === "change")
     return change(page, scene, inner as Record<string, string | readonly string[]>);
   const at = await partsOf(page);

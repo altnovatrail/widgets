@@ -34,6 +34,7 @@ import {
   roundedBox,
   type Spot,
 } from "./layout.js";
+import { logMark, PATH_OFF } from "./log.js";
 import { boxCentre, boxPart, gapId, indexOf, lettersBox, type Picture } from "./picture.js";
 import { afterIndex } from "./round.js";
 import type { Copy } from "./rule.js";
@@ -185,7 +186,8 @@ export function lineMarks(
 
 /**
  * A mark as the stage lays it: a ring on a place, and its label; a band along a gap between posts;
- * or an outline round a group of places, a gap between places or the row of options.
+ * or an outline round a group of places, a gap between places or the row of options; a frame round
+ * the option in words, or round a line of a log, with a path's label.
  */
 export type Laid =
   | {
@@ -195,7 +197,11 @@ export type Laid =
     }
   | { readonly kind: string; readonly band: string }
   | { readonly kind: string; readonly outline: string }
-  | { readonly kind: string; readonly frame: string };
+  | {
+      readonly kind: string;
+      readonly frame: string;
+      readonly label?: { readonly at: Point; readonly text: string };
+    };
 
 /** The kinds of mark that a group of neighbouring places takes as one outline round them all. */
 const GROUPED: readonly string[] = ["highlight", "lesson"];
@@ -237,7 +243,8 @@ const RING: Readonly<Record<string, number>> = {
 };
 
 /** How far a path's number lies from its place, beyond the place's own number. */
-export const pathOff = (l: Layout): number => l.numberOff + 15 + letterRoom(l.letters);
+export const pathOff = (l: Layout): number =>
+  l.numberOff + (l.log === undefined ? 15 : PATH_OFF) + letterRoom(l.letters);
 
 /**
  * Whether a number at a point stands clear of every number kept so far, by its width and theirs
@@ -313,10 +320,11 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
   // rings, which its posts stand clear of. Gears apart are never one group.
   const groups = shown.held === null && shown.gears === null ? [] : GROUPED;
   const apart = new Set((shown.gears?.gears.apart ?? []).map((place) => indexOf(line, place)));
+  // A pole's inner places are not drawn, but a solver's showing on one says where a cut goes.
   const placeOf = (id: string) =>
     /^[0-9]+$/.test(id) &&
     l.spots[indexOf(line, Number(id))] !== undefined &&
-    !isOmitted(l, indexOf(line, Number(id)))
+    (l.log !== undefined || !isOmitted(l, indexOf(line, Number(id))))
       ? indexOf(line, Number(id))
       : undefined;
   // Each run of neighbouring places a kind groups, by the places in it, outlined once.
@@ -353,6 +361,12 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
         mark.label === undefined ? undefined : { at: beside(spot, -pathOff(l)), text: mark.label };
       const shows = label !== undefined && standsClear(labels, label.at, label.text);
       if (shows) labels.push(label);
+      // Round a line across a log the ring is drawn out as the line is; the hint stays a dot.
+      if (l.log !== undefined && index !== undefined && mark.kind !== "hint") {
+        const frame = roundedBox(logMark(l, index, r), 9);
+        laid.push({ kind: mark.kind, frame, ...(shows ? { label } : {}) });
+        continue;
+      }
       laid.push({ kind: mark.kind, ring: { at: spot.at, r }, ...(shows ? { label } : {}) });
       continue;
     }

@@ -48,7 +48,7 @@ export function eachSchema(): Schema {
     maximum: maxSpacing,
   });
   return {
-    description: `What each cut or each gap takes beside the spacing, in the statement's unit — 4 minutes a cut, 5 minutes a panel between two posts —, which the line's counter total counts over the cuts made or the gaps between the posts: one of cut and gap, a cut only where the scene allows cut. It changes no rule of a move.`,
+    description: `What each cut or each gap takes beside the spacing, in the statement's unit — 4 minutes a cut, 5 minutes a panel between two posts —, which the line's counter total counts over the cuts made or the gaps between the posts: one of cut and gap, a cut only where the scene allows cut or supposes cuts. It changes no rule of a move.`,
     type: "object",
     properties: {
       cut: amount("What each cut takes."),
