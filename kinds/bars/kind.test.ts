@@ -865,6 +865,7 @@ describe("heads behind a fence, grow and heads", () => {
     for (const move of [
       grow(0),
       grow(13),
+      grow(-13),
       grow(1.5),
       { grow: { in: "fence" } },
       { grow: { in: 1, count: 1 } },
@@ -876,6 +877,28 @@ describe("heads behind a fence, grow and heads", () => {
     const plain = read({ ...fork, operations: {} });
     expect(bars.start(plain)).toEqual({});
     expect(refusal(plain, {}, grow(1))).toBe("op-not-in-scene");
+  });
+
+  test("takes heads back by a count below 0, down to the fence as the scene gives it", () => {
+    const scene = read({ ...fork, bars: { ...fork.bars, options: opts("1", "2") } });
+    const start = bars.start(scene);
+    const three = play(scene, start, { choose: "1" }, grow(3));
+    expect(play(scene, three, grow(-1))).toEqual({
+      counts: { yard: {}, fence: { cat: 2, hen: 4 } },
+      chosen: "1",
+    });
+    expect(play(scene, three, grow(-3), { choose: "1" })).toEqual(start);
+    expect(refusal(scene, three, grow(-4))).toBe("none-grown");
+    expect(refusal(scene, start, grow(-1))).toBe("none-grown");
+    // The move back is listed only where a head has grown.
+    expect(bars.moves(scene, three).slice(0, 2)).toEqual([grow(1), grow(-1)]);
+    // The graph holds the same states as without the way back.
+    const graph = stateGraph(
+      bars,
+      { ...fork, bars: { ...fork.bars, options: opts("1", "2") } },
+      "0",
+    );
+    expect(graph.ok && graph.graph.nodes.length).toBe(7 * 3);
   });
 
   test("reads the heads of a state from outside by the grown kind, the rest plain", () => {
@@ -1092,6 +1115,10 @@ describe("the tasks of the topic", () => {
     "compare-groups-ines-gives-fruit": "4",
     "compare-groups-lollipop-jars": "4",
     // Grade 2, whose task lays its options beside the sheet.
+    "legs-and-ears-ladybirds-under-a-leaf": "5",
+    "legs-and-ears-ducks-and-sheep-barn": "4",
+    "legs-and-ears-hens-and-rabbits-garden": "3",
+    "legs-and-ears-goats-and-hens-farm": "7",
     "compare-groups-birds-fly-across": "6",
     "compare-groups-stones-for-a-path": "9",
     "compare-groups-lemon-box-given": "15",
@@ -1116,8 +1143,8 @@ describe("the tasks of the topic", () => {
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
       .filter((file) => file.startsWith("legs-and-ears-") || file.startsWith("compare-groups-"))
-      // The lesson of grade 2 names its own vectors by the topic and the grade.
-      .filter((file) => !file.startsWith("compare-groups-2-"))
+      // The lessons of grade 2 name their own vectors by the topic and the grade.
+      .filter((file) => !/^(legs-and-ears|compare-groups)-2-/.test(file))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });
@@ -1641,6 +1668,8 @@ describe("the schema", () => {
       { add: { to: "pond", thing: "teddy-bear", count: 20 } },
       { grow: { in: "fence", count: 1 } },
       { grow: { in: "fence", count: 10 } },
+      { grow: { in: "fence", count: -1 } },
+      { grow: { in: "fence", count: -12 } },
       { move: { from: "a", to: "b", count: 1 } },
       { move: { from: "a", to: "b", count: 100, thing: "duck" } },
       { deal: { count: 1 } },
@@ -1661,6 +1690,7 @@ describe("the schema", () => {
       { add: { to: "fence", thing: "duck", count: 1 }, more: 1 },
       { grow: { in: "fence", count: 0 } },
       { grow: { in: "fence", count: 13 } },
+      { grow: { in: "fence", count: -13 } },
       { grow: { in: "fence" } },
       { grow: { in: "fence", count: 1, more: 1 } },
       { grow: { in: "fence", count: 1 }, choose: "6" },

@@ -149,7 +149,7 @@
     },
     {
       "name": "grow",
-      "description": "Grow plain heads over a fence, as the learner does by the button «+2» under it, one at a tap, or several at once as a fork's option does: each head grown takes the grown kind's parts, more of the same part, the heads grown standing first from the left, and where the bar fills, it fills on by the parts they take. Refused for a group that shows no heads, for more heads than are still plain, and on a scene that does not play grow. The learner can undo it.",
+      "description": "Grow plain heads over a fence, as the learner does by the button «+2» under it, one at a tap, or several at once as a fork's option does: each head grown takes the grown kind's parts, more of the same part, the heads grown standing first from the left, and where the bar fills, it fills on by the parts they take. A count below 0 takes the last heads grown back to the plain kind's parts, as a tap on a head that has grown does with one. Refused for a group that shows no heads, for more heads than are still plain, for more taken back than have grown, on a lesson's step that hides the button, and on a scene that does not play grow. The learner can undo it.",
       "inputSchema": {
         "description": "The group and how many heads.",
         "type": "object",
@@ -165,10 +165,14 @@
             }
           },
           "count": {
-            "description": "How many heads grow.",
+            "description": "How many heads grow, or go back below 0; never 0.",
             "type": "integer",
-            "minimum": 1,
-            "maximum": 12
+            "minimum": -12,
+            "maximum": 12,
+            "not": {
+              "description": "No head.",
+              "const": 0
+            }
           }
         },
         "required": ["in", "count"],

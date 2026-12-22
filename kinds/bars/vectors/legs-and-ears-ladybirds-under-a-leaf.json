@@ -1,0 +1,158 @@
+{
+  "description": "The task legs-and-ears-ladybirds-under-a-leaf: four ducks on the grass, ladybirds of six legs behind a fence for the bush, 38 legs in all. The ducks take 8, and the 30 left are 5 ladybirds.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "ladybird": {
+          "picture": "ladybird",
+          "parts": 6,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "grass",
+          "holder": "yard",
+          "items": {
+            "duck": 4
+          }
+        },
+        {
+          "id": "bush",
+          "holder": "fence",
+          "items": {},
+          "room": 5
+        }
+      ],
+      "whole": 38,
+      "fill": true
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "bush",
+          "thing": "ladybird"
+        }
+      ]
+    },
+    "goal": {
+      "reach": {
+        "thing": "ladybird",
+        "to": "bush"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "grass": {
+          "duck": 4
+        },
+        "bush": {
+          "ladybird": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "bush",
+            "thing": "ladybird",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "grass": {
+              "duck": 4
+            },
+            "bush": {
+              "ladybird": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "bush",
+            "thing": "ladybird",
+            "count": 4
+          }
+        },
+        "state": {
+          "counts": {
+            "grass": {
+              "duck": 4
+            },
+            "bush": {
+              "ladybird": 5
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "add": {
+            "to": "bush",
+            "thing": "ladybird",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "grass": {
+              "duck": 4
+            },
+            "bush": {
+              "ladybird": 6
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "from": "bush",
+            "thing": "ladybird",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "grass": {
+              "duck": 4
+            },
+            "bush": {
+              "ladybird": 5
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "things": ["grass-1", "grass-2", "grass-3", "grass-4"],
+      "each": [2, 2, 2, 2],
+      "left": 30,
+      "steps": [6, 12, 18, 24, 30]
+    }
+  }
+}

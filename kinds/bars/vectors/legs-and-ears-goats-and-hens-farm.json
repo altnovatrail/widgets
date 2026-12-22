@@ -1,0 +1,131 @@
+{
+  "description": "The task legs-and-ears-goats-and-hens-farm: twelve heads of goats and hens, 34 legs. The 10 legs past everybody's 24 make 5 goats, and the goal asks the plain kind: 7 hens.",
+  "scene": {
+    "bars": {
+      "things": {
+        "goat": {
+          "picture": "goat",
+          "parts": 4,
+          "part": "leg"
+        },
+        "hen": {
+          "picture": "hen",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 12,
+            "kinds": ["hen", "goat"]
+          }
+        }
+      ],
+      "whole": 34,
+      "fill": true
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "fence",
+        "of": "hen"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "fence": {
+          "goat": 0,
+          "hen": 12
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 5
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "goat": 5,
+              "hen": 7
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "goat": 6,
+              "hen": 6
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": -1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "goat": 5,
+              "hen": 7
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "things": [
+        "fence-1",
+        "fence-2",
+        "fence-3",
+        "fence-4",
+        "fence-5",
+        "fence-6",
+        "fence-7",
+        "fence-8",
+        "fence-9",
+        "fence-10",
+        "fence-11",
+        "fence-12"
+      ],
+      "each": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+      "left": 10,
+      "steps": [2, 4, 6, 8, 10]
+    }
+  }
+}

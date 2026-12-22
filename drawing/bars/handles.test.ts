@@ -140,6 +140,7 @@ describe("the arguments of the handles of bars", () => {
       for (const group of s.groups) {
         if (group.heads !== null) {
           expect(handles.fits("grow", { in: group.id, count: 10 }), name).toBe(true);
+          expect(handles.fits("grow", { in: group.id, count: -12 }), name).toBe(true);
         }
       }
       for (const option of s.options ?? []) {
@@ -165,6 +166,8 @@ describe("the arguments of the handles of bars", () => {
       ["add", { to: "fence", thing: "Duck", count: 1 }],
       ["add", { to: "fence", thing: "duck", count: 1, more: 1 }],
       ["grow", { in: "fence", count: 13 }],
+      ["grow", { in: "fence", count: -13 }],
+      ["grow", { in: "fence", count: 0 }],
       ["year", { count: 0 }],
       ["year", { count: 51 }],
       ["year", {}],
@@ -328,6 +331,7 @@ describe("the handles of bars through the shell", () => {
       count: 20,
     });
     await refused("bars-lesson-fork", "grow", "no-heads", { in: "fence", count: 7 });
+    await refused("bars-lesson-fork", "grow", "none-grown", { in: "fence", count: -1 });
     await refused("bars-lesson-fork", "grow", "not-in-scene", { in: "yard", count: 1 });
     await refused("bars-lesson-notebook", "grow", "op-not-in-scene", { in: "fence", count: 1 });
     await refused("bars-lesson-fork", "choose", "op-not-in-scene", { option: "2" });
@@ -474,23 +478,28 @@ describe("the handles of bars through the shell", () => {
     });
   });
 
-  test("on a step that hides the button of pack or of deal, refuse its handle too", async () => {
-    for (const [name, handle, state] of [
-      ["equal-groups-2-key", "pack", { packed: 2 }],
-      ["equal-groups-2-fork", "deal", { dealt: 2 }],
+  test("on a step that hides the button of pack, of deal or of heads, refuse its handle too", async () => {
+    const heads = { counts: { fence: { hen: 8, rabbit: 2 } }, chosen: null };
+    for (const [name, handle, state, button, args] of [
+      ["equal-groups-2-key", "pack", { packed: 2 }, "pack", {}],
+      ["equal-groups-2-fork", "deal", { dealt: 2 }, "deal", {}],
+      ["legs-and-ears-2-key", "grow", heads, "grow-fence", { in: "fence" }],
     ] as const) {
       const step = (hidden: object) =>
         opened({
           mode: "child",
           segment: { scenes: { s: scene(name) }, steps: [{ scene: "s", moves: [], ...hidden }] },
         });
-      const bare = await step({ hidden: [handle] });
-      expect(await bare.call(handle, { count: 2 }, 0)).toMatchObject({
+      const bare = await step({ hidden: [button] });
+      expect(await bare.call(handle, { ...args, count: 2 }, 0)).toMatchObject({
         outcome: "refused",
         reason: "bad-arguments",
       });
       const shown = await step({});
-      expect(await shown.call(handle, { count: 2 }, 0)).toMatchObject({ outcome: "done", state });
+      expect(await shown.call(handle, { ...args, count: 2 }, 0)).toMatchObject({
+        outcome: "done",
+        state,
+      });
     }
     // A scene that plays neither says so, as before.
     const none = await opened({

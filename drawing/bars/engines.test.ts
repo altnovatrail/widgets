@@ -62,6 +62,7 @@ const everyVector = { timeout: 180_000 };
 const key = () => named("bars-lesson-key.json").scene;
 const notebook = () => named("bars-lesson-notebook.json").scene;
 const fork = () => named("bars-lesson-fork.json").scene;
+const heads = () => named("legs-and-ears-2-notebook.json").scene;
 const rowsKey = () => named("bars-compare-key.json").scene;
 const rowsNotebook = () => named("bars-compare-notebook.json").scene;
 const rowsFork = () => named("bars-compare-fork.json").scene;
@@ -242,6 +243,31 @@ bundleInEngines("bars", (on) => {
       expect(await stateAt(6)).toMatchObject({ chosen: null });
     },
   );
+
+  test("keeps the keys' cursor on its target as heads grown change in number", slow, async () => {
+    await open(heads());
+    const f = await frame();
+    await f.locator("main.bars > svg").focus();
+    await tab.keyboard.press("Home");
+    const grown = (n: number) => ({ counts: { fence: { hen: 10 - n, rabbit: n } }, chosen: null });
+    await tab.keyboard.press("Enter");
+    await tab.keyboard.press("Enter");
+    expect(await stateAt(2)).toEqual(grown(2));
+    // Both heads' targets go or stay before «+2»: Enter after an undo grows, and chooses nothing.
+    await undoKeys(tab);
+    expect(await stateAt(3)).toEqual(grown(1));
+    await tab.keyboard.press("Enter");
+    expect(await stateAt(4)).toEqual(grown(2));
+    // On the second head, which the undo makes plain, the cursor goes to the one still grown.
+    await tab.keyboard.press("ArrowLeft");
+    await undoKeys(tab);
+    expect(await stateAt(5)).toEqual(grown(1));
+    await tab.keyboard.press("Enter");
+    expect(await stateAt(6)).toEqual(grown(0));
+    // And to «+2» where none is.
+    await tab.keyboard.press("Enter");
+    expect(await stateAt(7)).toEqual(grown(1));
+  });
 
   test("turns its camera to an option, takes a tap through it, and back", slow, async () => {
     await open(key());

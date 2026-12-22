@@ -1,0 +1,344 @@
+{
+  "description": "Steps 2 and 3 of the box of grade 2's lesson legs-and-ears: the riddle's nine heads and 30 socks, the bar filled. The 12 socks left give two more to 6 heads: six cats, and no other count. Of the numbers 6 alone answers.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cat": {
+          "picture": "cat",
+          "parts": 4,
+          "part": "leg"
+        },
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 9,
+            "kinds": ["duck", "cat"]
+          }
+        }
+      ],
+      "whole": 30,
+      "fill": true,
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "15",
+          "label": "15"
+        }
+      ]
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "fence"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "fence": {
+          "cat": 0,
+          "duck": 9
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 1,
+              "duck": 8
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 2,
+              "duck": 7
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 3,
+              "duck": 6
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 4,
+              "duck": 5
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 5,
+              "duck": 4
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 6,
+              "duck": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 7,
+              "duck": 2
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 8,
+              "duck": 1
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 9,
+              "duck": 0
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "refused": "no-heads"
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": -3
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 6,
+              "duck": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 6,
+              "duck": 3
+            }
+          },
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 6,
+              "duck": 3
+            }
+          },
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "15"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 6,
+              "duck": 3
+            }
+          },
+          "chosen": "15"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 6,
+              "duck": 3
+            }
+          },
+          "chosen": "6"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "things": [
+        "fence-1",
+        "fence-2",
+        "fence-3",
+        "fence-4",
+        "fence-5",
+        "fence-6",
+        "fence-7",
+        "fence-8",
+        "fence-9"
+      ],
+      "each": [2, 2, 2, 2, 2, 2, 2, 2, 2],
+      "left": 12,
+      "steps": [2, 4, 6, 8, 10, 12]
+    }
+  }
+}

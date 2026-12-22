@@ -3,8 +3,8 @@
 // choose, the guess of a riddle or the answer of a task; another tap moves the choice, and a tap on
 // the option chosen lets it go. Where the scene lets a kind of thing join a group, add puts more of
 // them there, as many as the scene lets at most, and take takes the last added back; where it shows
-// heads over a fence and lets them grow, grow gives plain heads the grown kind's parts; where it
-// lets things go from a row to another, move takes them from the end of one and puts them at the
+// heads over a fence and lets them grow, grow gives plain heads the grown kind's parts, or takes
+// them back; where it lets things go from a row to another, move takes them from the end of one and puts them at the
 // end of the other; where it lets two rows pair, pair joins a thing of one to a thing of the other;
 // where it deals, deal gives every holder a thing a round; where it packs, pack draws a box round
 // the next line of things, where they stand; on either the options are parts a lesson's step marks,
@@ -116,8 +116,8 @@ export type State = {
 
 /**
  * A tap on an option, by its ID; things of a kind put into a group, or the last added taken back;
- * heads of a group grown; things gone from a group to another, of a kind, or the last of its row
- * where the move names none; two things of two rows joined, or parted, by their parts; rounds
+ * heads of a group grown, or gone back where the count is below 0; things gone from a group to
+ * another, of a kind, or the last of its row where the move names none; two things of two rows joined, or parted, by their parts; rounds
  * dealt; boxes packed; years passed, or gone back where the count is below 0.
  */
 export type Move =
@@ -321,7 +321,11 @@ function year(scene: SceneRead, state: State, value: unknown): Played<State> {
   return { ok: true, state: stateOf(scene, [], chosenOf(scene, state), [], years) };
 }
 
-/** Plain heads of the group given the grown kind's parts, as many as the count. */
+/**
+ * Plain heads of the group given the grown kind's parts, as many as the count, or, below 0, the last
+ * heads grown gone back to the plain kind's: refused past the heads still plain, no-heads, and past
+ * those grown, none-grown.
+ */
 function grow(scene: SceneRead, state: State, value: unknown): Played<State> {
   if (!scene.grow) return refuse("op-not-in-scene");
   if (!isObject(value) || Object.keys(value).length !== 2) return refuse("not-a-move");
@@ -329,9 +333,8 @@ function grow(scene: SceneRead, state: State, value: unknown): Played<State> {
   if (
     typeof group !== "string" ||
     typeof count !== "number" ||
-    !Number.isInteger(count) ||
-    count < 1 ||
-    count > maxHeads
+    !isCount(Math.abs(count)) ||
+    Math.abs(count) > maxHeads
   ) {
     return refuse("not-a-move");
   }
@@ -339,10 +342,19 @@ function grow(scene: SceneRead, state: State, value: unknown): Played<State> {
   if (heads?.heads == null || heads.id !== group) return refuse("not-in-scene");
   const counts = countsOf(scene, state);
   if (countIs(counts, group, heads.heads.plain) < count) return refuse("no-heads");
+  if (countIs(counts, group, heads.heads.grown) < -count) return refuse("none-grown");
   return {
     ok: true,
     state: stateOf(scene, grownBy(counts, heads, count), chosenOf(scene, state)),
   };
+}
+
+/** The moves of one head: one grown, whatever is left plain, and one gone back where one has grown. */
+function growMoves(scene: SceneRead, counts: Counts): Move[] {
+  const group = headsGroup(scene.groups);
+  if (group?.heads == null) return [];
+  const back = countIs(counts, group.id, group.heads.grown) > 0;
+  return (back ? [1, -1] : [1]).map((count) => ({ grow: { in: group.id, count } }));
 }
 
 /**
@@ -1184,7 +1196,7 @@ function asks(scene: Scene): Ask<State> {
  * lacks, not-in-scene; past maxItems things in all, past what a group lays or a holder holds, past
  * the most an add's pair puts, or past the years the scene lets pass or maxYears either way,
  * too-many; a year gone back past the youngest's first, not-born; more heads grown than are plain,
- * no-heads; more things moved than the group holds, a pack of ten opened, or a round past the
+ * no-heads; more gone back than have grown, none-grown; more things moved than the group holds, a pack of ten opened, or a round past the
  * things left, none-left; a box past the full ones, short, or past the things left, empty; more
  * taken back than were added, none-added; two things of one row paired, same-row, a pair whose line
  * would cross another's, crossing, and, by place, one of two places, place. As it reads, it refuses
@@ -1259,17 +1271,15 @@ export function barsKind(limit: number, workLimit: number): Kind<Scene, State, M
     play,
 
     // One thing of each pair the scene lets join, in its order, and, where nothing moves, one
-    // taken back where one was added; one head grown; one thing of each kind along each way, and a
-    // pack of a kind in packs of ten, as a tap on it and on the other row moves it; each pair a
+    // taken back where one was added; one head grown, and one gone back where one has grown; one
+    // thing of each kind along each way, and a pack of a kind in packs of ten, as a tap on it and on the other row moves it; each pair a
     // learner can join or part, as two taps make it; then each option, in its order.
     moves: (scene: Scene, state: State): readonly Move[] => [
       ...scene.adds.map((one): Move => ({ add: { to: one.to, thing: one.thing, count: 1 } })),
       ...(scene.ways.length > 0 ? [] : scene.adds)
         .filter((one) => addedOf(scene, countsOf(scene, state), one.to, one.thing) > 0)
         .map((one): Move => ({ take: { from: one.to, thing: one.thing, count: 1 } })),
-      ...(scene.grow
-        ? [{ grow: { in: headsGroup(scene.groups)?.id ?? "", count: 1 } } satisfies Move]
-        : []),
+      ...(scene.grow ? growMoves(scene, countsOf(scene, state)) : []),
       ...scene.ways.flatMap(({ from, to }) =>
         (countsOf(scene, {}).find(([id]) => id === from)?.[1] ?? []).flatMap(([thing]): Move[] => [
           { move: { from, to, count: 1, thing } },

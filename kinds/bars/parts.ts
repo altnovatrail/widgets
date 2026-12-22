@@ -11,8 +11,8 @@
 // an iPad and on a phone. A place a thing has left keeps the thing's ID, "ann-14", so that a mark
 // put on the thing stands on its place. The cells past the bar's end and the lines of pairs come
 // with the state and are the panel's alone. A lesson's step may hide an option, by its ID, every
-// option once each is named, and the button of deal or of pack, "undo" with it; nothing else of the
-// kind hides.
+// option once each is named, the button of deal or of pack, "undo" with it, and the button that
+// grows a fence's heads; nothing else of the kind hides.
 import { hiddenSection } from "../hidden.js";
 import { kindsOf, mostRounds, yearsRange } from "./counts.js";
 import type { Scene } from "./kind.js";
@@ -68,6 +68,10 @@ export const hidesRounds = (
 ): boolean =>
   (scene.deal !== null && hidden.includes(DEAL_PART)) ||
   (scene.pack !== null && hidden.includes(PACK_PART));
+
+/** Whether a lesson's step hides the button that grows the heads of a group. */
+export const hidesGrow = (group: string, hidden: readonly string[]): boolean =>
+  hidden.includes(growPart(group));
 
 /** How many things a group is given, heads included. */
 const givenIn = (group: Group): number =>
@@ -136,7 +140,7 @@ function thingsOf(scene: Scene, group: Group): Part[] {
 
 /**
  * The buttons the scene plays, group by group: each thing it lets join, and the heads' growing;
- * then deal's, pack's two or the two of year, but those of deal and pack a step hides.
+ * then deal's, pack's two or the two of year, but those of heads, deal and pack a step hides.
  */
 function buttonsOf(scene: Scene, hidden: readonly string[]): Part[] {
   const shown = !hidesRounds(scene, hidden);
@@ -154,7 +158,7 @@ function buttonsOf(scene: Scene, hidden: readonly string[]): Part[] {
       ...scene.adds
         .filter((add) => add.to === group.id)
         .map((add): Part => ({ id: addPart(add.to, add.thing), of: "button" })),
-      ...(scene.grow && group.heads !== null
+      ...(scene.grow && group.heads !== null && !hidesGrow(group.id, hidden)
         ? [{ id: growPart(group.id), of: "button" } as const]
         : []),
     ])

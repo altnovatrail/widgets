@@ -200,6 +200,14 @@ describe("the parts", () => {
     const ru = partsOf(l, fork, null, "ru");
     expect(ru.find((p) => p.id === "fence-1")?.label).toBe("голова, 2 ноги");
     expect(ru.find((p) => p.id === "grow-fence")?.label).toBe("дорастить: +2 ноги");
+    // A head that has grown says what a tap on it takes back; a plain one beside it does not.
+    const grown = laid(fork, { counts: { fence: { cat: 1, hen: 5 } } });
+    const heads = (lang: "en" | "ru") =>
+      ["fence-1", "fence-2"].map(
+        (id) => partsOf(grown, fork, null, lang).find((p) => p.id === id)?.label,
+      );
+    expect(heads("en")).toEqual(["head, 4 legs, take back 2", "head, 2 legs"]);
+    expect(heads("ru")).toEqual(["голова, 4 ноги, забрать 2", "голова, 2 ноги"]);
   });
 
   test("of a bar whose things count parts of two names: a cell by its number", () => {

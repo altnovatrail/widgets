@@ -9,7 +9,7 @@
 import { countsOf, standing } from "../../kinds/bars/counts.ts";
 import { bars } from "../../kinds/bars/index.ts";
 import type { Move } from "../../kinds/bars/kind.ts";
-import { packOf } from "../../kinds/bars/scene.ts";
+import { headsGroup, packOf } from "../../kinds/bars/scene.ts";
 import { parts as partsOf, messages as sentBy, widgetFrame } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
 import {
@@ -34,14 +34,14 @@ export const vectors = playable<Vector>(new URL("../../kinds/bars/vectors/", imp
 export const named = namedIn(vectors);
 
 /**
- * How many states a move is made by: one for each thing added, taken back, head grown, round dealt,
- * box packed, year passed or gone back, or thing moved — a thing moved by two taps, the first no
+ * How many states a move is made by: one for each thing added, taken back, head grown or gone back,
+ * round dealt, box packed, year passed or gone back, or thing moved — a thing moved by two taps, the first no
  * move, ten of a kind in packs by a pack —, a choice or a pair one.
  */
 export const taps = (move: Move, scene?: unknown): number => {
   if ("add" in move) return move.add.count;
   if ("take" in move) return move.take.count;
-  if ("grow" in move) return move.grow.count;
+  if ("grow" in move) return Math.abs(move.grow.count);
   if ("deal" in move) return move.deal.count;
   if ("pack" in move) return move.pack.count;
   if ("year" in move) return Math.abs(move.year.count);
@@ -118,12 +118,17 @@ async function pairBy(page: Tab, move: Extract<Move, { pair: unknown }>) {
 
 /**
  * Things taken back as the learner takes them, one at a time: a tap on the last thing of the kind
- * in the row, read off the state the widget sent last, each after the parts of the tap before.
+ * in the group, or on the last head grown, read off the state the widget sent last, each after the
+ * parts of the tap before.
  */
-async function takeBy(page: Tab, vector: Vector, move: Extract<Move, { take: unknown }>) {
+async function takeBy(
+  page: Tab,
+  vector: Vector,
+  back: { from: string; thing: string; count: number },
+) {
   const read = bars.read(vector.scene);
   if (!read.ok) throw new Error("a scene the kind does not take");
-  const { from, thing, count } = move.take;
+  const { from, thing, count } = back;
   for (let i = 0; i < count; i++) {
     const before = await partsVersion(page);
     const last = standing(read.scene, countsOf(read.scene, await stateNow(page, vector)))
@@ -143,7 +148,14 @@ async function takeBy(page: Tab, vector: Vector, move: Extract<Move, { take: unk
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("move" in move) return moveBy(page, vector, move);
   if ("pair" in move) return pairBy(page, move);
-  if ("take" in move) return takeBy(page, vector, move);
+  if ("take" in move) return takeBy(page, vector, move.take);
+  if ("grow" in move && move.grow.count < 0) {
+    const read = bars.read(vector.scene);
+    const heads = read.ok ? headsGroup(read.scene.groups)?.heads : null;
+    if (heads == null) throw new Error("a scene that shows no heads");
+    const { in: from, count } = move.grow;
+    return takeBy(page, vector, { from, thing: heads.grown, count: -count });
+  }
   const [id] = movedParts({ move });
   if (id === undefined) throw new Error(`no tap makes ${JSON.stringify(move)}`);
   for (let i = 0; i < taps(move); i++) {

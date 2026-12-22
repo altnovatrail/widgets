@@ -42,6 +42,7 @@ const words = {
     empty: "Everything is packed.",
     "no-undo": "There is nothing to undo here.",
     "no-heads": "Every head has grown already.",
+    "none-grown": "Not so many heads have grown.",
     "none-added": "Only a thing added can be taken back.",
     "same-row": "Join a thing to one of the other row.",
     crossing: "Lines may not cross: join them in order from the left.",
@@ -64,13 +65,15 @@ const words = {
     and: "and",
     add: "add",
     grow: "grow",
+    back: "take back {n}",
     deal: "deal out, one each",
     pack: "pack a box of {n}",
     ten: "pack of ten",
     box: "box",
     packed: "Boxes packed: {n}. In them: {sum}.",
     undo: "undo",
-    copies: "{n} like it",
+    copies: "{n} in all",
+    groups: ["group", "groups", "groups"] satisfies Noun,
     chosen: "chosen",
     counted: "counted",
     step: "step",
@@ -98,6 +101,17 @@ const words = {
       tree: "Tree",
       yard: "Yard",
     } satisfies Record<Holder, string>,
+    holderNouns: {
+      basket: ["basket", "baskets", "baskets"],
+      box: ["box", "boxes", "boxes"],
+      fence: ["fence", "fences", "fences"],
+      jar: ["jar", "jars", "jars"],
+      pen: ["pen", "pens", "pens"],
+      plate: ["plate", "plates", "plates"],
+      pond: ["pond", "ponds", "ponds"],
+      tree: ["tree", "trees", "trees"],
+      yard: ["yard", "yards", "yards"],
+    } satisfies Record<Holder, Noun>,
   },
   ru: {
     panel: "Вещи и их части.",
@@ -122,6 +136,7 @@ const words = {
     empty: "Всё уже уложено.",
     "no-undo": "Здесь отменять нечего.",
     "no-heads": "Все головы уже выросли.",
+    "none-grown": "Столько голов не выросло.",
     "none-added": "Убрать можно только добавленную вещь.",
     "same-row": "Соедините вещь с вещью другого ряда.",
     crossing: "Линии не должны пересекаться: соединяйте по порядку слева.",
@@ -144,13 +159,15 @@ const words = {
     and: "и",
     add: "добавить",
     grow: "дорастить",
+    back: "забрать {n}",
     deal: "раздать по одной",
     pack: "уложить в коробку по {n}",
     ten: "десяток",
     box: "коробка",
     packed: "Уложено коробок: {n}. В них: {sum}.",
     undo: "отменить",
-    copies: "таких {n}",
+    copies: "всего {n}",
+    groups: ["группа", "группы", "групп"] satisfies Noun,
     chosen: "выбран",
     counted: "счёт",
     step: "шаг",
@@ -177,6 +194,17 @@ const words = {
       tree: "Дерево",
       yard: "Двор",
     } satisfies Record<Holder, string>,
+    holderNouns: {
+      basket: ["корзина", "корзины", "корзин"],
+      box: ["коробка", "коробки", "коробок"],
+      fence: ["забор", "забора", "заборов"],
+      jar: ["банка", "банки", "банок"],
+      pen: ["загон", "загона", "загонов"],
+      plate: ["тарелка", "тарелки", "тарелок"],
+      pond: ["пруд", "пруда", "прудов"],
+      tree: ["дерево", "дерева", "деревьев"],
+      yard: ["двор", "двора", "дворов"],
+    } satisfies Record<Holder, Noun>,
   },
 } as const;
 
@@ -218,18 +246,22 @@ export function groupName(
   return `${words[lang].group} ${group.id}`;
 }
 
-/** A group as its part is labelled: its name, and the copies it stands for — "Plate, 5 like it". */
+/** How many a group stands for, by its holder's noun: "5 boxes"; «5 коробок»; "5 groups" with none. */
+export const copiesSaid = (count: number, holder: Holder | null, lang: Language): string =>
+  counted(count, holder === null ? words[lang].groups : words[lang].holderNouns[holder], lang);
+
+/** A group as its part is labelled: its name, and how many it stands for, "Plate, 5 plates in all". */
 export const groupLabel = (
   group: Parameters<typeof groupName>[0] & { readonly copies: number },
   lang: Language,
 ): string =>
   group.copies > 1
-    ? `${groupName(group, lang)}, ${words[lang].copies.replace("{n}", String(group.copies))}`
+    ? `${groupName(group, lang)}, ${words[lang].copies.replace("{n}", copiesSaid(group.copies, group.holder, lang))}`
     : groupName(group, lang);
 
 /**
  * A thing as it stands: "dog, 4 legs"; "head, 2 legs" over a fence, its kind told by its parts
- * alone; "behind the fence" where a fence hides it, so its kind is not told; "cupcake, added" or
+ * alone, and "head, 4 legs, take back 2" where a tap takes back what it has grown by; "behind the fence" where a fence hides it, so its kind is not told; "cupcake, added" or
  * "duck, moved" in a row, where it came past what the scene gives its group; "rabbit, paired" where
  * a line joins it to a thing of the other row.
  */
@@ -243,15 +275,16 @@ export function thingLabel(
   lang: Language,
   came: Came | null = null,
   paired = false,
+  back: number | null = null,
 ): string {
   if (as.hidden) return words[lang].hidden;
   const name = as.head ? words[lang].head : pictureName(thing.picture, lang);
   if (as.ten === true) return `${name}, ${words[lang].ten}`;
   if (paired) return `${name}, ${words[lang].paired}`;
   if (came !== null) return `${name}, ${words[lang].came[came]}`;
-  return thing.parts === null || thing.part === null
-    ? name
-    : `${name}, ${partsSaid(thing.parts, thing.part, lang)}`;
+  if (thing.parts === null || thing.part === null) return name;
+  const own = `${name}, ${partsSaid(thing.parts, thing.part, lang)}`;
+  return back === null ? own : `${own}, ${words[lang].back.replace("{n}", String(back))}`;
 }
 
 /** The bar of the whole: "bar, 14". */
@@ -328,7 +361,7 @@ export const mostSaid = (most: number, lang: Language): string =>
 
 /**
  * Why the rules refused a tap, by their short code: past the things a group or the panel holds,
- * fewer things left than the move takes, every head grown, a thing the scene gave taken back, two
+ * fewer things left than the move takes, every head grown, more taken back than have grown, a thing the scene gave taken back, two
  * things of one row paired, a pair's line across another's or of two places, a row no way leads to,
  * a year before someone is born, a box more once everything is packed, an undo where
  * nothing was played since the panel was laid.
@@ -338,6 +371,7 @@ export function refusal(reason: string, lang: Language): string {
     "too-many",
     "none-left",
     "no-heads",
+    "none-grown",
     "none-added",
     "same-row",
     "crossing",

@@ -519,6 +519,12 @@ export abstract class PanelDrawing<
     this.#chosen = chosen;
   }
 
+  /** The target the keys' cursor stands on, whether or not it is shown. */
+  protected get aimed(): Target | undefined {
+    const [view, l] = [this.view, this.layout];
+    return view === undefined || l === undefined ? undefined : this.reach(view, l)[this.#focus];
+  }
+
   /**
    * Stands the keys' cursor on a target by its ID, where the targets now hold it: a kind whose
    * targets change with the part chosen keeps the cursor on the part the learner acted on.

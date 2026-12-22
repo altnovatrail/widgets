@@ -57,7 +57,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.12";
+export const version = "1.13";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -1127,7 +1127,7 @@ export function barsSchema(): Schema {
           },
           {
             description:
-              "Plain heads of a group given the grown kind's parts, as many as the count.",
+              "Plain heads of a group given the grown kind's parts, as many as the count, or, below 0, the last heads grown gone back to the plain kind's.",
             type: "object",
             properties: {
               grow: {
@@ -1136,10 +1136,11 @@ export function barsSchema(): Schema {
                 properties: {
                   in: ref("The group that shows heads.", "group"),
                   count: {
-                    description: "How many.",
+                    description: "How many: to grow, or to go back below 0; never 0.",
                     type: "integer",
-                    minimum: 1,
+                    minimum: -maxHeads,
                     maximum: maxHeads,
+                    not: { description: "No head.", const: 0 },
                   },
                 },
                 required: ["in", "count"],

@@ -4,11 +4,12 @@
 // cell of each thing a group holds past what the scene gives it, the count in steps of their parts
 // — 2, 4, 6, … —, as the child counts on, a finger for each thing added; the option chosen ringed;
 // the time the years reach, "in 4 years", in the words of the interface's language, between their
-// buttons; and every part with its label and what it shows, the thing a tap chose to move among
+// buttons, and "5 boxes" under a group that stands for as many; and every part with its label and what it shows, the thing a tap chose to move among
 // them.
 
 import { boxPart } from "../../kinds/bars/parts.js";
 import type { Scene, Thing } from "../../kinds/bars/scene.js";
+import { reckon } from "../cards/picture.js";
 import { rect, words } from "../line/shapes.js";
 import { chosenRing, type StagePart } from "../panel.js";
 import {
@@ -16,6 +17,7 @@ import {
   cellPart,
   type Figure,
   gapPart,
+  goesBack,
   inParts,
   type LaidThing,
   type Layout,
@@ -27,6 +29,7 @@ import {
   addLabel,
   boxLabel,
   cellLabel,
+  copiesSaid,
   countedLook,
   dealLabel,
   gapLabel,
@@ -133,6 +136,19 @@ export function timeFigures(l: Layout, lang: Language): Figure[] {
 }
 
 /**
+ * How many a group stands for, "5 boxes", written under its things, moved right where the words
+ * would pass the panel's left side; nothing where each group stands for itself.
+ */
+export function copiesFigures(l: Layout, lang: Language): Figure[] {
+  return l.groups.flatMap(({ group, copies }) => {
+    if (copies === null) return [];
+    const text = copiesSaid(copies.count, group.holder, lang);
+    const x = Math.max(copies.x, (reckon(text) * copies.size) / 2 + 2);
+    return [words("copies", x, copies.y, copies.size, text)];
+  });
+}
+
+/**
  * The part the bar's cells count, where every thing of the scene with parts counts one; null where
  * they count two.
  */
@@ -192,6 +208,7 @@ export function partsOf(
       lang,
       ofParts ? null : t.came,
       paired.has(t.standing.part),
+      goesBack(l, t),
     ),
     look: t.standing.part === picked ? said(lang).chosen : "",
     box: t.box,

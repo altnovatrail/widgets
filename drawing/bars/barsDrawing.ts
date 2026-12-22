@@ -22,12 +22,12 @@ import type { Point } from "../frame.js";
 import { hiddenOf, inAimed, markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { noWay, type Target, tapSaid, targets } from "./gesture.js";
-import { addPart, type Figure, inParts, type Layout, layout } from "./layout.js";
+import { addPart, type Figure, growPart, inParts, type Layout, layout } from "./layout.js";
 import { panelMarks } from "./marks.js";
 import { type Fill, fillMs, fillOf, unfilledAt } from "./motion.js";
 import { panelLayout, pickedFigures } from "./rows.js";
 import { joined, type Showing, shownLaid, shownSaid, spareOf } from "./showings.js";
-import { partsOf, shownFigures, stepsOf, timeFigures } from "./shown.js";
+import { copiesFigures, partsOf, shownFigures, stepsOf, timeFigures } from "./shown.js";
 import { said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
@@ -47,6 +47,8 @@ export class BarsDrawing extends ShowingPanelDrawing<
 > {
   /** The cells the running motion fills, one after another. */
   #fill?: Fill;
+  /** The target the keys' cursor stood on before the view now being shown. */
+  #under: Target | undefined;
 
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "bars", joined);
@@ -92,7 +94,7 @@ export class BarsDrawing extends ShowingPanelDrawing<
   }
 
   // A thing added or moved past what a group lays, or moved along no way, or taken back past those
-  // added, a head past those left plain, a pair of one row or across another, a round or a box past
+  // added, a head past those left plain or grown, a pair of one row or across another, a round or a box past
   // the things left, or a box taken back where none is packed, a year past the rows' room or before
   // someone is born.
   protected override refuses(scene: Scene): boolean {
@@ -119,16 +121,25 @@ export class BarsDrawing extends ShowingPanelDrawing<
   }
 
   // A new scene takes the tutor's showings away whatever its version, before it is laid out, so
-  // that no group keeps slots for another scene's faded things.
+  // that no group keeps slots for another scene's faded things. The target under the cursor is
+  // held by its part, not its place: an undo or the tutor's move may change how many stand before it.
   override show(view: Seen, change: Change<Move>): void {
     if (view.scene !== this.view?.scene) this.unshown();
+    this.#under = this.aimed;
     super.show(view, change);
+    this.#under = undefined;
   }
 
   // A new state lays the panel at its counts, the showings of the state before gone; a new scene is
-  // laid out anew already.
+  // laid out anew already, its cursor on its first target. A state or a step leaves the cursor on
+  // the target it stood on, or, where that went, on what it came by.
   protected turned(scene: boolean, state: boolean): void {
-    if (state && !scene) this.relay();
+    if (scene) return;
+    if (state) this.relay();
+    const [under, view, l] = [this.#under, this.view, this.layout];
+    if (under === undefined || view === undefined || l === undefined) return;
+    const stands = this.reach(view, l).some((t) => t.id === under.id);
+    this.refocus(stands ? under.id : this.followed(under));
   }
 
   // The parts' labels are the interface's; the boxes stay where they were.
@@ -193,15 +204,21 @@ export class BarsDrawing extends ShowingPanelDrawing<
 
   // The things added stand before the buttons in the keys' order and change in number with a
   // move, so the cursor follows the part the learner acted on: «+» after an add, so that Enter
-  // adds again; after a take, the thing now last added of its kind, or «+» once none is left, so
-  // that Enter never puts back the thing it took.
+  // adds again; after a take, the thing now last added of its kind, or «+» once none is left, and
+  // after a head gone back the last one still grown, or «+2», so that Enter never puts back what it
+  // took.
   private followed(target: Target): string {
     const move = target.move;
     const view = this.view;
     const l = this.layout;
-    if (move === undefined || !("take" in move) || view === undefined || l === undefined) {
-      return target.id;
+    if (move === undefined || view === undefined || l === undefined) return target.id;
+    if ("grow" in move && move.grow.count < 0) {
+      const grown = this.reach(view, l).filter(
+        (t) => t.move !== undefined && "grow" in t.move && t.move.grow.count < 0,
+      );
+      return grown.at(-1)?.id ?? growPart(move.grow.in);
     }
+    if (!("take" in move)) return target.id;
     const { from, thing } = move.take;
     const left = this.reach(view, l).filter(
       (t) =>
@@ -244,6 +261,7 @@ export class BarsDrawing extends ShowingPanelDrawing<
           ...l.figures,
           ...state,
           ...timeFigures(l, this.lang),
+          ...copiesFigures(l, this.lang),
           ...pickedFigures(l, this.chosen ?? null, view.scene),
           ...(shown?.figures ?? []),
         ]),

@@ -1,16 +1,16 @@
 {
-  "description": "Heads and legs, the key of the lesson of legs and ears of grade 2: ten heads of hens and rabbits over a fence, 28 legs. Every head has 2 legs first, 20, and the 8 left give two more to 4 heads: four rabbits. A fifth passes the bar's end.",
+  "description": "The fork of grade 2's lesson legs-and-ears: eight heads of girls and dogs, 22 socks, 16 for everybody and 6 left. Two more to every head take 16, two more to half of them 8; to one, then the next, until none is left, 3 heads: 3 dogs, and 5 girls, the number asked.",
   "scene": {
     "bars": {
       "things": {
-        "hen": {
-          "picture": "hen",
-          "parts": 2,
+        "dog": {
+          "picture": "dog",
+          "parts": 4,
           "part": "leg"
         },
-        "rabbit": {
-          "picture": "rabbit",
-          "parts": 4,
+        "girl": {
+          "picture": "girl",
+          "parts": 2,
           "part": "leg"
         }
       },
@@ -20,29 +20,29 @@
           "holder": "fence",
           "items": {},
           "heads": {
-            "count": 10,
-            "kinds": ["hen", "rabbit"]
+            "count": 8,
+            "kinds": ["girl", "dog"]
           }
         }
       ],
-      "whole": 28,
+      "whole": 22,
       "fill": true,
       "options": [
         {
-          "id": "4",
-          "label": "4"
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "5",
+          "label": "5"
         },
         {
           "id": "6",
           "label": "6"
         },
         {
-          "id": "8",
-          "label": "8"
-        },
-        {
-          "id": "14",
-          "label": "14"
+          "id": "11",
+          "label": "11"
         }
       ]
     },
@@ -51,7 +51,8 @@
     },
     "goal": {
       "heads": {
-        "in": "fence"
+        "in": "fence",
+        "of": "girl"
       }
     }
   },
@@ -60,8 +61,8 @@
     "state": {
       "counts": {
         "fence": {
-          "hen": 10,
-          "rabbit": 0
+          "dog": 0,
+          "girl": 8
         }
       },
       "chosen": null
@@ -74,20 +75,42 @@
         "move": {
           "grow": {
             "in": "fence",
-            "count": 1
+            "count": 8
           }
         },
         "state": {
           "counts": {
             "fence": {
-              "hen": 9,
-              "rabbit": 1
+              "dog": 8,
+              "girl": 0
             }
           },
           "chosen": null
         },
         "goal": false
-      },
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 4
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "dog": 4,
+              "girl": 4
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
       {
         "move": {
           "grow": {
@@ -98,8 +121,8 @@
         "state": {
           "counts": {
             "fence": {
-              "hen": 6,
-              "rabbit": 4
+              "dog": 3,
+              "girl": 5
             }
           },
           "chosen": null
@@ -108,56 +131,68 @@
       },
       {
         "move": {
-          "grow": {
-            "in": "fence",
-            "count": 1
-          }
+          "choose": "3"
         },
         "state": {
           "counts": {
             "fence": {
-              "hen": 5,
-              "rabbit": 5
+              "dog": 3,
+              "girl": 5
             }
           },
-          "chosen": null
+          "chosen": "3"
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "14"
+          "choose": "6"
         },
         "state": {
           "counts": {
             "fence": {
-              "hen": 5,
-              "rabbit": 5
+              "dog": 3,
+              "girl": 5
             }
           },
-          "chosen": "14"
+          "chosen": "6"
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "4"
+          "choose": "11"
         },
         "state": {
           "counts": {
             "fence": {
-              "hen": 5,
-              "rabbit": 5
+              "dog": 3,
+              "girl": 5
             }
           },
-          "chosen": "4"
+          "chosen": "11"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "dog": 3,
+              "girl": 5
+            }
+          },
+          "chosen": "5"
         },
         "goal": true
       }
     ]
   ],
   "proof": {
-    "key": 4,
+    "key": 5,
     "asks": "value",
     "witness": {
       "things": [
@@ -168,13 +203,11 @@
         "fence-5",
         "fence-6",
         "fence-7",
-        "fence-8",
-        "fence-9",
-        "fence-10"
+        "fence-8"
       ],
-      "each": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-      "left": 8,
-      "steps": [2, 4, 6, 8]
+      "each": [2, 2, 2, 2, 2, 2, 2, 2],
+      "left": 6,
+      "steps": [2, 4, 6]
     }
   }
 }

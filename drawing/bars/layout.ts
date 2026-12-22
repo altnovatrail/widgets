@@ -2,7 +2,7 @@
 // width and the counts of a state: top down, the groups side by side in lines, each in its holder
 // with its label over it and its buttons under it, each thing a picture with the strip of its parts
 // under it, in two lines past four parts — a fence hiding what the scene gives behind it, or
-// showing heads over it —; past a hairline the bar of the whole, a cell for each part with its
+// showing heads over it, in lines as even as they go —; past a hairline the bar of the whole, a cell for each part with its
 // number under it, the gaps between neighbouring cells and the room of one thing's parts past its
 // end; and the options as pills. A group keeps the room the scene gives it and the bar the room
 // past its end, so that a scene whose next step adds things lays every group, cell and option where
@@ -18,6 +18,7 @@ import {
   DEAL_PART,
   growPart,
   hiddenOptions,
+  hidesGrow,
   optionPart,
   PACK_PART,
   UNDO_PART,
@@ -231,6 +232,13 @@ export interface LaidGroup {
   readonly slots: readonly Box[];
   /** In bands, its row's lines past the first, each a box a tap on the row lands in too. */
   readonly lines: readonly Box[];
+  /** In rows, where it stands for copies like it: how many, and the middle of their words. */
+  readonly copies: {
+    readonly count: number;
+    readonly x: number;
+    readonly y: number;
+    readonly size: number;
+  } | null;
 }
 
 /** A place in a row that a thing has left, under the part of the thing that stood there last. */
@@ -352,11 +360,12 @@ function growOf(scene: Scene, group: Group): ButtonMove | null {
 
 /**
  * The buttons whose room a group keeps: one for each thing the scene lets join it, and the heads'
- * one where the scene lets them grow, each played; and, unplayed, the one the goal adds things or
- * grows heads by, so that the steps of a lesson's key drawn with the pen, before the one of taps,
- * lay every cell and option where it lays them.
+ * one where the scene lets them grow, each played but the heads' one a step hides; and, unplayed,
+ * the one the goal adds things by. So the steps of a lesson's key before the one of taps lay every
+ * cell and option where it lays them. Heads that never grow, as a riddle's, keep no room, and the
+ * numbers to choose lie nearer.
  */
-function buttonsOf(scene: Scene, group: Group): Kept[] {
+function buttonsOf(scene: Scene, group: Group, hidden: readonly string[]): Kept[] {
   const kept: Kept[] = scene.adds
     .filter((add) => add.to === group.id)
     .map((add) => ({ move: { add: { to: add.to, thing: add.thing } }, played: true }));
@@ -369,8 +378,9 @@ function buttonsOf(scene: Scene, group: Group): Kept[] {
     kept.push({ move: { add: { to: goal.to, thing: goal.thing } }, played: false });
   }
   const grow = growOf(scene, group);
-  const asked = goal?.asks === "heads" && goal.in === group.id;
-  if (grow !== null && (scene.grow || asked)) kept.push({ move: grow, played: scene.grow });
+  if (grow !== null && scene.grow) {
+    kept.push({ move: grow, played: !hidesGrow(group.id, hidden) });
+  }
   return kept;
 }
 
@@ -384,8 +394,8 @@ export const buttonId = (move: ButtonMove): string => {
 };
 
 /**
- * The parts one thing more brings to the bar, of what the scene lets join or grow or its goal adds
- * or grows by: the room the bar keeps past its end, so that a thing too many, on the step of taps
+ * The parts one thing more brings to the bar, of what the scene lets join or grow or its goal adds:
+ * the room the bar keeps past its end, so that a thing too many, on the step of taps
  * of a lesson's key, runs into it and moves nothing. None where nothing is added or grown.
  */
 export function oneMore(scene: Scene): number {
@@ -396,9 +406,20 @@ export function oneMore(scene: Scene): number {
     ...(goal?.asks === "reach" ? [parts(goal.thing)] : []),
   ];
   const heads = headsGroup(scene.groups)?.heads ?? null;
-  const grows = heads !== null && (scene.grow || goal?.asks === "heads");
-  const grown = grows ? [parts(heads.grown) - parts(heads.plain)] : [];
+  const grown = heads !== null && scene.grow ? [parts(heads.grown) - parts(heads.plain)] : [];
   return Math.max(0, ...added, ...grown);
+}
+
+/**
+ * How many parts a tap on a head takes back: what it has grown by, on a scene that lets heads grow
+ * and a step that shows their button; null of a plain head and of any other thing.
+ */
+export function goesBack(l: Pick<Layout, "groups">, t: LaidThing): number | null {
+  const { group, thing } = t.standing;
+  const laid = l.groups.find((g) => g.group.id === group);
+  if (laid === undefined || laid.group.heads?.grown !== thing) return null;
+  for (const { move } of laid.buttons) if ("grow" in move) return move.grow.more;
+  return null;
 }
 
 /** How a fence lies: over all its group, hiding it; behind things the scene lets join it; or heads. */
@@ -687,8 +708,12 @@ export function layout(
     const things = stood.filter((t) => t.group === group.id);
     const more = spareIn(spares, group.id);
     const slots = Math.max(group.room, things.length + more, 1);
-    const cols = Math.min(slots, perLine);
-    const buttons = buttonsOf(scene, group);
+    // Heads lie in lines as even as they go, so that none stands alone under a line of nine.
+    const cols =
+      group.heads === null
+        ? Math.min(slots, perLine)
+        : Math.ceil(slots / Math.ceil(slots / perLine));
+    const buttons = buttonsOf(scene, group, hidden);
     const buttonsWidth =
       buttons.length * s.button.width + Math.max(0, buttons.length - 1) * s.button.gap;
     return {
@@ -758,7 +783,7 @@ export function layout(
           height: slotHeight,
         }),
       );
-      groups.push({ group: p.group, n: p.n, box, label, buttons, slots, lines: [] });
+      groups.push({ group: p.group, n: p.n, box, label, buttons, slots, lines: [], copies: null });
       const way = fenceWay(scene, p.group);
       const given = new Map(p.group.items);
       const seen = new Map<string, number>();

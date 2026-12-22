@@ -64,6 +64,33 @@ describe("the targets", () => {
     ]);
   });
 
+  test("are each head grown first, a tap on any taking the last one's legs back, and no plain head", () => {
+    const l = laid(fork, { counts: { fence: { cat: 2, hen: 4 } } });
+    const back = { grow: { in: "fence", count: -1 } };
+    expect(targets(l, fork).map((t) => [t.id, t.move])).toEqual([
+      ["fence-1", back],
+      ["fence-2", back],
+      ["grow-fence", { grow: { in: "fence", count: 1 } }],
+    ]);
+    // A head is a finger's target on a phone, its strip with it.
+    const [first] = targets(l, fork);
+    expect(first?.box).toEqual(l.things[0]?.box);
+    expect(Math.min(first?.box.width ?? 0, first?.box.height ?? 0)).toBeGreaterThanOrEqual(24);
+  });
+
+  test("leave out the heads grown where a step hides their button, or the scene grows none", () => {
+    const state = { counts: { fence: { cat: 2, hen: 4 } } };
+    const hidden = panelLayout(fork, PANEL, countsOf(fork, state), [], [], ["grow-fence"]);
+    expect(targets(hidden, fork)).toEqual([]);
+    const riddle = named("legs-and-ears-2-riddle");
+    expect(targets(laid(riddle), riddle).map((t) => t.id)).toEqual([
+      "option-3",
+      "option-6",
+      "option-12",
+      "option-15",
+    ]);
+  });
+
   test("leave out the button whose room the key keeps but does not play", () => {
     expect(
       targets(laid(named("bars-lesson-key")), named("bars-lesson-key")).map((t) => t.id),
@@ -206,6 +233,7 @@ describe("the part a move's taps land on", () => {
       "add-fence-duck",
     ]);
     expect(movedParts({ move: { grow: { in: "fence", count: 2 } } })).toEqual(["grow-fence"]);
+    expect(movedParts({ move: { grow: { in: "fence", count: -2 } } })).toEqual(["fence"]);
     expect(movedParts({ move: { choose: "5" } })).toEqual(["option-5"]);
     expect(movedParts({ move: { move: { from: "a", to: "b", count: 1 } } })).toEqual(["a", "b"]);
     expect(movedParts({ move: { take: { from: "b", thing: "duck", count: 1 } } })).toEqual(["b"]);
@@ -240,6 +268,9 @@ describe("what the panel says after a tap", () => {
     expect(said(fork, twoCats, growHead, undefined, "ru")).toBe(
       "Забор, выросло: 2. Заполнено: 16 из 16.",
     );
+    const back = targets(laid(fork, twoCats), fork)[0] as Target;
+    const one = { counts: { fence: { cat: 1, hen: 5 } } };
+    expect(said(fork, one, back)).toBe("Fence, grown: 1. Filled: 14 of 16.");
   });
 
   test("is what the group holds alone where the bar is kept plain", () => {
@@ -260,6 +291,8 @@ describe("what the panel says after a tap", () => {
     expect(said(fork, {}, growHead, "none-left")).toBe("Too few things are left for that.");
     expect(said(fork, {}, growHead, "none-left", "ru")).toBe("Осталось слишком мало вещей.");
     expect(said(fork, {}, growHead, "no-heads", "ru")).toBe("Все головы уже выросли.");
+    expect(said(fork, {}, growHead, "none-grown")).toBe("Not so many heads have grown.");
+    expect(said(fork, {}, growHead, "none-grown", "ru")).toBe("Столько голов не выросло.");
     // The button that has put the five ducks its scene lets it says that most, not the panel's.
     expect(said(notebook, ducks(5), addDuck, "too-many")).toBe("This button puts no more than 5.");
     expect(said(notebook, ducks(5), addDuck, "too-many", "ru")).toBe(

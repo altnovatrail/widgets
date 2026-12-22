@@ -35,7 +35,6 @@ export const SAMPLE: readonly string[] = [
   "bars-deal-pears.json",
   "bars-even-out-ponds.json",
   "bars-ladybirds-hide.json",
-  "bars-lesson-fork.json",
   "bars-lesson-key.json",
   "bars-pack-eggs.json",
   "bars-rows-kinds.json",
@@ -43,6 +42,7 @@ export const SAMPLE: readonly string[] = [
   "compare-groups-2-fork.json",
   "compare-groups-fewest-toys.json",
   "compare-groups-lollipop-jars.json",
+  "legs-and-ears-2-notebook.json",
   "legs-and-ears-bikes-at-gate.json",
   "legs-and-ears-farm-four-friends.json",
   "legs-and-ears-rabbit-ears.json",
@@ -71,7 +71,10 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
   ] as const) {
     const made = move[name];
     if (isObject(made) && typeof made.count === "number") {
-      // Years alone go back too, below 0.
+      // Heads and years go back too, below 0.
+      if (made.count < 0 && name === "grow") {
+        return made.count === -1 ? "a head gone back" : "heads gone back at once";
+      }
       if (made.count < 0) return made.count === -1 ? "a year back" : "years back at once";
       return made.count === 1 ? one : several;
     }
@@ -125,8 +128,8 @@ function laid(scene: Scene, found: Set<string>): void {
  * What a vector draws and plays, each thing a few words: each holder, a label, a fence closed,
  * open or over heads, each part and a thing with none, packs of ten, copies, the bar plain or
  * filling, the buttons, the options and the goal by what it asks; and each tap it plays to a state
- * — a thing added, taken back or moved, a pack of ten moved, a head grown, a round dealt, a box
- * packed or a year passed or gone back, one or several at once, a pair joined or parted, a choice,
+ * — a thing added, taken back or moved, a pack of ten moved, a head grown or gone back, a round
+ * dealt, a box packed or a year passed or gone back, one or several at once, a pair joined or parted, a choice,
  * one in place of another and one let go — and a thing past the bar's end. A vector the kind does
  * not take, or with no start, draws nothing.
  */

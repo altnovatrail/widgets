@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { PICTURES } from "../../drawing/line/pictures.ts";
 import { countsOf } from "../../kinds/bars/counts.ts";
-import type { Scene } from "../../kinds/bars/kind.ts";
+import type { Scene, State } from "../../kinds/bars/kind.ts";
 import type { Box } from "../frame.ts";
 import { jsonIn } from "../vectors.fixture.ts";
 import {
@@ -266,12 +266,71 @@ describe("heads over a fence", () => {
     ).toBe(true);
   });
 
-  test("keep the room of the button where the goal asks them and the scene plays no grow", () => {
-    const json = jsonIn(folder, "bars-lesson-fork");
-    const still = sceneOf({ ...json, operations: {} });
-    const a = laid(still, PANEL);
-    expect(groupIn(a, "fence").buttons).toEqual([]);
-    expect(a.bar?.cells.map((c) => c.box)).toEqual(laid(fork, PANEL).bar?.cells.map((c) => c.box));
+  test("keep the room of the button a step hides, so the key's cells and gaps stand where the notebook lays them", () => {
+    const [key, notebook] = [named("legs-and-ears-2-key"), named("legs-and-ears-2-notebook")];
+    for (const width of WIDTHS) {
+      const at = (scene: Scene, state: State, hidden: readonly string[] = []) =>
+        layout(scene, width, countsOf(scene, state), [], hidden);
+      const marked = at(key, {}, [
+        "grow-fence",
+        ...["4", "6", "8", "14"].map((n) => `option-${n}`),
+      ]);
+      const counted = at(notebook, { counts: { fence: { rabbit: 4, hen: 6 } } });
+      expect(groupIn(marked, "fence").buttons).toEqual([]);
+      expect(groupIn(counted, "fence").buttons).toHaveLength(1);
+      expect(marked.options).toEqual([]);
+      for (const l of [marked, counted]) {
+        expect(l.bar?.cells.slice(0, 28).map((c) => c.box)).toEqual(
+          at(notebook, {}).bar?.cells.map((c) => c.box),
+        );
+        expect(l.things.map((t) => t.picture)).toEqual(
+          at(notebook, {}).things.map((t) => t.picture),
+        );
+      }
+    }
+  });
+
+  test("keep no room for a button or a line of cells no head of the scene ever takes", () => {
+    const riddle = laid(named("legs-and-ears-2-riddle"), PANEL);
+    const box = laid(named("legs-and-ears-2-box"), PANEL);
+    expect(oneMore(named("legs-and-ears-2-riddle"))).toBe(0);
+    expect(oneMore(named("legs-and-ears-2-box"))).toBe(2);
+    const { button } = SIZES.phone;
+    expect(cellIn(box, 1).box.y - cellIn(riddle, 1).box.y).toBe(button.above + button.height);
+    // The numbers right under the bar's three lines, as near its foot as any bar's.
+    const l = SIZES.phone;
+    const foot = cellIn(riddle, 30).step.y + 0.6 * l.bar.step;
+    expect((riddle.options[0]?.box.y ?? 0) - foot).toBeCloseTo(l.option.above, 5);
+    expect(riddle.height).toBeLessThan(300);
+  });
+
+  test("lie in lines as even as they go: ten in fives on a phone, eleven in six and five", () => {
+    const rows = (count: number, width: number): number[] => {
+      const json = jsonIn(folder, "bars-lesson-fork") as {
+        bars: { groups: [{ heads: object }, ...object[]] };
+      };
+      const [fence, ...rest] = json.bars.groups;
+      const heads = { count, kinds: ["hen", "cat"] };
+      const bars = { ...json.bars, whole: 2 * count + 2, groups: [{ ...fence, heads }, ...rest] };
+      const at = laid(sceneOf({ ...json, bars }), width);
+      const tops = at.things.map((t) => t.picture.y);
+      return [...new Set(tops)].map((y) => tops.filter((top) => top === y).length);
+    };
+    expect(rows(9, PANEL)).toEqual([9]);
+    expect(rows(10, PANEL)).toEqual([5, 5]);
+    expect(rows(11, PANEL)).toEqual([6, 5]);
+    expect(rows(12, PANEL)).toEqual([6, 6]);
+    expect(rows(12, 640)).toEqual([12]);
+  });
+
+  test("take no more lines for the room their group keeps than its places fill", () => {
+    const json = jsonIn(folder, "legs-and-ears-2-key") as { bars: { groups: [object] } };
+    const [fence] = json.bars.groups;
+    const heads = { count: 3, kinds: ["hen", "rabbit"] };
+    const bars = { ...json.bars, whole: 8, groups: [{ ...fence, heads, room: 12 }] };
+    const { slots } = groupIn(laid(sceneOf({ ...json, bars, goal: undefined }), PANEL), "fence");
+    const tops = slots.map((slot) => slot.y);
+    expect([...new Set(tops)].map((y) => tops.filter((top) => top === y).length)).toEqual([6, 6]);
   });
 });
 

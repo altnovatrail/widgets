@@ -9,7 +9,7 @@
 // ones, so that a pack starts a line or its half, or, in bands, two places wide, the packs in the
 // first band and every row's ones in the next; a thing that came past what the scene gives its
 // group in the tint of how it came, added or moved, and the places things have left as faint rings,
-// but for a kind in packs; a group standing for copies with "×5" in its column; in rows by kind a
+// but for a kind in packs; a group standing for copies with room for the words "5 boxes" under it; in rows by kind a
 // stroke under each group's run with its label; a line in the marks' violet between the two things
 // of each pair a state joins, under their pictures; a group with a line of its own in lines of so
 // many on either device, and pack's boxes as frames round its lines, the things packed so far
@@ -79,6 +79,8 @@ export interface RowSizes {
   readonly label: number;
   /** A group's run in a row by kind: the room between the things and its stroke, its label's type. */
   readonly run: { readonly gap: number; readonly size: number };
+  /** The words of a group's copies under its things: their type, and the room they take there. */
+  readonly copies: { readonly size: number; readonly height: number };
 }
 
 /**
@@ -99,6 +101,7 @@ export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
     holder: 18,
     label: 10,
     run: { gap: 3, size: 9 },
+    copies: { size: 13, height: 18 },
   },
   ipad: {
     edge: 2,
@@ -112,6 +115,7 @@ export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
     holder: 20,
     label: 12,
     run: { gap: 3, size: 10 },
+    copies: { size: 16, height: 22 },
   },
 };
 
@@ -396,15 +400,11 @@ function groupRows(
     const things = stood.filter((st) => st.group === group.id);
     const left = leftOf(scene, counts, group.id);
     const { at, used } = startsOf(things, packing, (st) => packed(scene, st.thing));
-    const copies = group.copies > 1 ? `×${group.copies}` : null;
     return {
       group,
       thing: null,
       holder: group.holder,
-      label:
-        copies === null
-          ? group.label
-          : [group.label, copies].filter((one) => one !== null).join(" "),
+      label: group.label,
       things,
       places: Math.max(
         group.room,
@@ -731,27 +731,34 @@ function pairLine(upper: Box, lower: Box): Drawn {
 /**
  * Where each line of each row starts, and the middle of the room between two bands: a row's lines
  * together, one row under another — a group of several lines apart from the next by the gap given
- * —, or, in bands, the first line of every row, then the second of those that have one, and on.
+ * —, or, in bands, the first line of every row, then the second of those that have one, and on;
+ * past a row's last line the room it keeps under it; and where a line after them all would start.
  */
 function linesAt(
   counts: readonly number[],
   g: Grid,
   apart: number | null,
   gap: number,
-): { readonly tops: readonly (readonly number[])[]; readonly between: readonly number[] } {
+  under: readonly number[],
+): {
+  readonly tops: readonly (readonly number[])[];
+  readonly between: readonly number[];
+  readonly end: number;
+} {
   const tops = counts.map((): number[] => []);
   const between: number[] = [];
   let y = g.s.top;
   const lay = (row: number) => {
-    tops[row]?.push(y);
-    y += g.s.row;
+    const own = tops[row] as number[];
+    own.push(y);
+    y += g.s.row + (own.length === counts[row] ? (under[row] as number) : 0);
   };
   if (apart === null) {
     for (const [row, lines] of counts.entries()) {
       if (row > 0 && Math.max(lines, counts[row - 1] as number) > 1) y += gap;
       for (let k = 0; k < lines; k++) lay(row);
     }
-    return { tops, between };
+    return { tops, between, end: y };
   }
   for (let k = 0; k < Math.max(...counts); k++) {
     if (k > 0) {
@@ -760,7 +767,7 @@ function linesAt(
     }
     for (const [row, lines] of counts.entries()) if (lines > k) lay(row);
   }
-  return { tops, between };
+  return { tops, between, end: y };
 }
 
 /** What lies under the rows: the buttons by the group each stands under, the time, the options. */
@@ -871,15 +878,19 @@ export function rowsLayout(
   const things: LaidThing[] = [];
   const left: LaidPlace[] = [];
   const laidRows: LaidRow[] = [];
-  const laidGroups = new Map<string, Pick<LaidGroup, "box" | "label" | "slots" | "lines">>();
-  const { tops, between } = linesAt(
+  const laidGroups = new Map<
+    string,
+    Pick<LaidGroup, "box" | "label" | "slots" | "lines" | "copies">
+  >();
+  const copied = rows.map((row) => ((row.group?.copies ?? 1) > 1 ? s.copies.height : 0));
+  const { tops, between, end } = linesAt(
     rows.map((row) => Math.ceil(row.places / row.perLine)),
     g,
     bands ? BAND_SIZES[on].apart : null,
     inLines(scene) ? LINE_SIZES[on].apart : 0,
+    copied,
   );
-  const last = Math.max(...tops.flat());
-  const bottom = byKind ? last + s.row : last + g.thing + s.pad;
+  const bottom = byKind ? end : end - s.row + g.thing + s.pad;
   for (const y of between) {
     const x = g.left + s.pad;
     const to = g.left + s.column + g.area - s.pad;
@@ -934,18 +945,32 @@ export function rowsLayout(
       back.push(ring(empty.x + empty.width / 2, empty.y + empty.height / 2, empty.width));
     }
     things.push(...laid);
-    // The row's box round so many of its lines, from one of them on.
+    // The row's box round so many of its lines, from one of them on, and round what lies under all.
     const round = (from: number, count: number): Box => ({
       x: g.left,
       y: (own[from] as number) - s.pad,
       width: s.column + g.area,
-      height: (count - 1) * s.row + g.thing + 2 * s.pad,
+      height:
+        (count - 1) * s.row +
+        g.thing +
+        2 * s.pad +
+        (from + count === own.length ? (copied[n] as number) : 0),
     });
     if (row.group !== null) {
       const box = round(0, bands ? 1 : own.length);
       const lines = bands ? own.slice(1).map((_, i) => round(i + 1, 1)) : [];
       const slots = Array.from({ length: row.places }, (_, i) => slot(i));
-      laidGroups.set(row.group.id, { box, label: column.label, slots, lines });
+      // The words of its copies, centred under its things, in the room kept past its last line.
+      const copies =
+        row.group.copies === 1
+          ? null
+          : {
+              count: row.group.copies,
+              x: g.left + s.column + (across * step) / 2,
+              y: (own.at(-1) as number) + g.thing + s.pad / 2 + s.copies.height / 2,
+              size: s.copies.size,
+            };
+      laidGroups.set(row.group.id, { box, label: column.label, slots, lines, copies });
       if (column.label !== null && row.label !== null) {
         front.push(
           words("group-label", column.label.x, column.label.y, column.label.size, row.label),
@@ -982,6 +1007,7 @@ export function rowsLayout(
         label: null,
         slots: own.map((t) => t.box),
         lines: [],
+        copies: null,
       });
     }
   }
@@ -1000,6 +1026,7 @@ export function rowsLayout(
       buttons: buttons.get(group.id) ?? [],
       slots: laid?.slots ?? [],
       lines: laid?.lines ?? [],
+      copies: laid?.copies ?? null,
     };
   });
   const { options, time } = under;

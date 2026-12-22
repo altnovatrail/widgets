@@ -1,6 +1,7 @@
 // What the learner's touch and keys mean on the panel of bars, with no DOM: a touch that starts and
 // ends on the same target is a tap there. A button «+» under a group puts one thing of its kind
-// there, `add`; «+2» under a fence grows one of its heads, `grow`; an option chooses it, and the
+// there, `add`; «+2» under a fence grows one of its heads, and a tap on a head that has grown, any
+// of them, takes the last one's legs back, `grow`; an option chooses it, and the
 // one chosen again lets it go, `choose`. In rows a thing moves by two taps: a tap on a thing of a
 // row things may leave chooses it — no move —, a tap on another thing of its row chooses that one
 // and on itself lets it go; while it is chosen, a tap anywhere on a row a way leads to from its own
@@ -12,7 +13,7 @@
 // kind back, `take`. Where the rows are ages, «+1» passes a year and «−1» goes one back, `year`, a
 // thing more or fewer in every row. Where a box is packed, the button beside takes the last box
 // back, as the learner's undo; where the scene deals or packs, its options take no tap. A group's
-// holder, a head, a cell, a gap and the bar take no tap: they are the pen's, and so are the things
+// holder, a plain head, a cell, a gap and the bar take no tap: they are the pen's, and so are the things
 // none leaves, pairs or takes back. The arrows move a cursor along the targets — the things or the
 // rows top down, the buttons, then the options —, and Enter or Space taps there. What the panel
 // says after a tap is what the groups it changed now hold and how far the bar is filled, the two
@@ -28,6 +29,7 @@ import { cursorSaid, type StagePart } from "../panel.js";
 import {
   addPart,
   type ButtonMove,
+  goesBack,
   growPart,
   type LaidThing,
   type Layout,
@@ -80,7 +82,8 @@ function pairTarget(t: LaidThing, chosen: LaidThing | undefined): Target {
 /**
  * The targets of the rows, or of the groups in the mode of parts, top down: where the rows pair,
  * every thing of both, but those a fence hides; where things are added and none moves, each thing
- * added, a tap taking the last added of its kind back; while a thing is chosen to move, each row a
+ * added, a tap taking the last added of its kind back; where heads grow, each head grown, a tap
+ * taking the last one's legs back; while a thing is chosen to move, each row a
  * other row as a whole, a tap there moving one thing of its kind where a way leads to it, and
  * refused where none does; and the things of its own row, or of every row things may leave while
  * none is chosen, but those a fence hides, a tap choosing one.
@@ -92,6 +95,11 @@ function rowTargets(l: Layout, scene: Scene, picked: string | null): Target[] {
     const id = g.group.id;
     const own = l.things.filter((t) => t.standing.group === id && !t.standing.hidden);
     if (scene.pair) return own.map((t) => pairTarget(t, chosen));
+    if (g.group.heads !== null) {
+      return own
+        .filter((t) => goesBack(l, t) !== null)
+        .map((t) => ({ id: t.standing.part, box: t.box, move: { grow: { in: id, count: -1 } } }));
+    }
     if (scene.ways.length === 0) {
       return own
         .filter(
@@ -159,14 +167,16 @@ export function targets(l: Layout, scene: Scene, picked: string | null = null): 
 /**
  * The parts a move's taps land on, by their IDs, which a lesson's next tap marks: the button that
  * adds the thing, grows the heads, deals, packs, passes a year or goes one back, the option chosen,
- * the two rows a thing moves between, the two things paired, or the row a thing added is taken back
- * from, whose last thing is no part the move names.
+ * the two rows a thing moves between, the two things paired, or the group a thing added is taken
+ * back from or a head goes back in, whose last thing is no part the move names.
  */
 export function movedParts(stage: { readonly move: Move }): readonly string[] {
   const { move } = stage;
   if ("choose" in move) return [optionPart(move.choose)];
   if ("add" in move) return [addPart(move.add.to, move.add.thing)];
-  if ("grow" in move) return [growPart(move.grow.in)];
+  if ("grow" in move) {
+    return [move.grow.count > 0 ? growPart(move.grow.in) : move.grow.in];
+  }
   if ("take" in move) return [move.take.from];
   if ("pair" in move) return [...move.pair.things];
   if ("deal" in move) return [DEAL_PART];

@@ -1,5 +1,5 @@
 {
-  "description": "Two classes at a lake, 14 children and 13, in lines of ten; a boat takes 5. The goal groups asks how many boats take all the children: 6, the last not full.",
+  "description": "Two classes at a lake, 14 children and 13, girls and boys in each, in lines of ten; a boat takes 5. The goal groups asks how many boats take all the children: 6, the last not full.",
   "scene": {
     "bars": {
       "things": {
@@ -15,7 +15,8 @@
           "id": "a",
           "label": "A",
           "items": {
-            "girl": 14
+            "girl": 7,
+            "boy": 7
           },
           "line": 10
         },
@@ -23,7 +24,8 @@
           "id": "b",
           "label": "B",
           "items": {
-            "boy": 13
+            "girl": 6,
+            "boy": 7
           },
           "line": 10
         }

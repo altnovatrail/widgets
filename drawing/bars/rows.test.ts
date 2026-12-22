@@ -12,11 +12,13 @@ import type { Scene } from "../../kinds/bars/kind.ts";
 import { reckon } from "../cards/picture.ts";
 import type { Box } from "../frame.ts";
 import { PICTURES } from "../line/pictures.ts";
+import { jsonIn } from "../vectors.fixture.ts";
 import { type Figure, type Layout, SIZES, type Stamp, TARGET } from "./layout.ts";
 import { cameOf, inRows, pickedFigures, ROW_SIZES, rowsLayout } from "./rows.ts";
-import { partsOf } from "./shown.ts";
-import { timeSaid } from "./text.ts";
+import { copiesFigures, partsOf } from "./shown.ts";
+import { copiesSaid, timeSaid } from "./text.ts";
 import {
+  folder,
   namedRows,
   overlap,
   PANEL,
@@ -796,14 +798,56 @@ describe("packs of ten, boxes and copies", () => {
     );
   });
 
-  test("write a group's copies in its column and say them with its name", () => {
+  test("write how many a group stands for under its things, by its holder's noun", () => {
+    const plates = namedRows("bars-copies-plates");
+    const box = namedRows("equal-groups-pencil-boxes-five");
+    for (const width of WIDTHS) {
+      const l = laid(plates, width);
+      expect(looks(l.figures)).not.toContain("group-label");
+      expect(copiesFigures(l, "en")).toMatchObject([{ text: "5 plates" }]);
+      expect(copiesFigures(l, "ru")).toMatchObject([{ text: "5 тарелок" }]);
+      // The words lie in their row's box, clear of its things and of the next row.
+      const [a, b] = [groupIn(l, "a"), groupIn(l, "b")];
+      const { y = 0, size = 0 } = a.copies ?? {};
+      expect(size).toBeGreaterThanOrEqual(13);
+      const things = l.things.filter((t) => t.standing.group === "a").map((t) => t.picture);
+      expect(y - size / 2).toBeGreaterThanOrEqual(Math.max(...things.map((p) => p.y + p.height)));
+      expect(y + size / 2).toBeLessThanOrEqual(a.box.y + a.box.height);
+      expect(a.box.y + a.box.height).toBeLessThanOrEqual(b.box.y);
+      expect(b.copies).toBeNull();
+      const one = laid(box, width);
+      expect(copiesFigures(one, "ru")).toMatchObject([{ text: "5 коробок" }]);
+      const own = groupIn(one, "box").box;
+      expect(own.y + own.height).toBeLessThanOrEqual(one.height);
+    }
+  });
+
+  test("keep the words of its copies within the panel, and count groups where none is held", () => {
+    const json = jsonIn(folder, "bars-copies-plates") as { bars: { groups: object[] } };
+    const [, plate] = json.bars.groups;
+    const at = (group: object) =>
+      laid(
+        sceneOf({ ...json, bars: { ...json.bars, groups: [group, plate] }, goal: undefined }),
+        PANEL,
+      );
+    const one = at({ id: "a", label: "A", items: { cake: 1 }, copies: 10 });
+    expect(texts(one.figures, "group-label")).toEqual(["A"]);
+    const [words] = copiesFigures(one, "ru") as unknown as [
+      { text: string; x: number; size: number },
+    ];
+    expect(words.text).toBe("10 групп");
+    expect(words.x - (reckon(words.text) * words.size) / 2).toBeGreaterThanOrEqual(0);
+    expect(copiesSaid(3, "tree", "ru")).toBe("3 дерева");
+    expect(copiesSaid(3, "box", "en")).toBe("3 boxes");
+  });
+
+  test("say how many a group stands for with its name", () => {
     const plates = namedRows("bars-copies-plates");
     const l = laid(plates, PANEL);
-    expect(texts(l.figures, "group-label")).toEqual(["×5"]);
     const label = (lang: "en" | "ru") =>
       partsOf(l, plates, null, lang).find((p) => p.id === "a")?.label;
-    expect(label("en")).toBe("Plate, 5 like it");
-    expect(label("ru")).toBe("Тарелка, таких 5");
+    expect(label("en")).toBe("Plate, 5 plates in all");
+    expect(label("ru")).toBe("Тарелка, всего 5 тарелок");
     expect(partsOf(l, plates, null, "en").find((p) => p.id === "b")?.label).toBe("Plate");
   });
 });
