@@ -12,6 +12,8 @@ import type { Goal } from "./operation.js";
 import { nameSchema, type Run, runOf } from "./story.js";
 import { ASKED } from "./things.js";
 
+const byCodeUnits = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 export interface SortedOptions {
   /** The queue the line lays. */
   readonly run: Run;
@@ -55,8 +57,8 @@ export const sorted: Goal<SortedOptions> = {
       });
       return undefined;
     }
-    const names = [...run.items].sort();
-    const asked = [...order].sort();
+    const names = [...run.items].sort(byCodeUnits);
+    const asked = [...order].sort(byCodeUnits);
     if (
       errors.length === before &&
       (asked.length !== names.length || asked.some((name, i) => name !== names[i]))
