@@ -22,6 +22,7 @@ const words = {
   en: {
     brick: (row: number, place: number) => `Row ${row}, brick ${place}`,
     circle: (n: number) => `Circle ${n}`,
+    square: (n: number) => `Box ${n}`,
     row: (n: number) => `Row ${n}`,
     result: "Result",
     places: ["ones", "tens", "hundreds"],
@@ -31,6 +32,13 @@ const words = {
     star: "star",
     letter: (letter: string) => `letter ${letter}`,
     circles: (ns: readonly number[]) => `circles ${ns.join(", ")}`,
+    squares: (ns: readonly number[]) => `boxes ${ns.join(", ")}`,
+    gridLines: {
+      row: (n: number) => `Row ${n}`,
+      column: (n: number) => `Column ${n}`,
+      diagonal: (n: number) =>
+        n === 1 ? "The diagonal from the top left" : "The diagonal from the top right",
+    } as Readonly<Record<string, (n: number) => string>>,
     lines: {
       right: "The right side",
       bottom: "The bottom side",
@@ -53,6 +61,7 @@ const words = {
       wall: "A wall of number bricks.",
       triangle: "A magic triangle.",
       cross: "A magic cross.",
+      grid: "A grid of numbers, each line with its sum.",
       column: "A calculation in columns.",
       target: "Number targets.",
     } as Readonly<Record<string, string>>,
@@ -79,6 +88,7 @@ const words = {
   ru: {
     brick: (row: number, place: number) => `Ряд ${row}, кирпич ${place}`,
     circle: (n: number) => `Круг ${n}`,
+    square: (n: number) => `Клетка ${n}`,
     row: (n: number) => `Строка ${n}`,
     result: "Результат",
     places: ["единицы", "десятки", "сотни"],
@@ -88,6 +98,13 @@ const words = {
     star: "звёздочка",
     letter: (letter: string) => `буква ${letter}`,
     circles: (ns: readonly number[]) => `круги ${ns.join(", ")}`,
+    squares: (ns: readonly number[]) => `клетки ${ns.join(", ")}`,
+    gridLines: {
+      row: (n: number) => `Строка ${n}`,
+      column: (n: number) => `Столбец ${n}`,
+      diagonal: (n: number) =>
+        n === 1 ? "Диагональ от левого верхнего угла" : "Диагональ от правого верхнего угла",
+    } as Readonly<Record<string, (n: number) => string>>,
     lines: {
       right: "Правая сторона",
       bottom: "Нижняя сторона",
@@ -110,6 +127,7 @@ const words = {
       wall: "Стена из числовых кирпичей.",
       triangle: "Магический треугольник.",
       cross: "Магический крест.",
+      grid: "Таблица чисел с суммой каждой линии.",
       column: "Пример в столбик.",
       target: "Числовые мишени.",
     } as Readonly<Record<string, string>>,
@@ -149,9 +167,9 @@ export function heldLabel(holds: Holds, lang: Language): string {
 export const brickLabel = (row: number, place: number, holds: Holds, lang: Language): string =>
   `${words[lang].brick(row, place)}: ${heldLabel(holds, lang)}`;
 
-/** A circle, "Circle 2: ?". */
-export const circleLabel = (n: number, holds: Holds, lang: Language): string =>
-  `${words[lang].circle(n)}: ${heldLabel(holds, lang)}`;
+/** A circle, "Circle 2: ?", or a grid's box, "Box 2: ?". */
+export const circleLabel = (n: number, holds: Holds, lang: Language, box = false): string =>
+  `${(box ? words[lang].square : words[lang].circle)(n)}: ${heldLabel(holds, lang)}`;
 
 /** A column's place value by its column from the right, the ones 1. */
 const placeName = (column: number, lang: Language): string =>
@@ -183,12 +201,24 @@ export const carryLabel = (column: number, sign: Sign, holds: Holds, lang: Langu
 export const columnLabel = (column: number, lang: Language): string =>
   words[lang].column(placeName(column, lang));
 
-/** A line's name, "The right side". */
-export const lineName = (line: string, lang: Language): string => words[lang].lines[line] ?? line;
+/** A line's name, "The right side", or a grid's by its place, "Row 2", "Column 1". */
+export function lineName(line: string, lang: Language): string {
+  const [, of, n] = /^(row|column|diagonal)-(\d)$/.exec(line) ?? [];
+  const named = of === undefined ? undefined : words[lang].gridLines[of];
+  return named === undefined ? (words[lang].lines[line] ?? line) : named(Number(n));
+}
 
-/** A line, by its name and its circles, "The right side: circles 1, 2, 3". */
-export const lineLabel = (line: string, circles: readonly number[], lang: Language): string =>
-  `${lineName(line, lang)}: ${words[lang].circles(circles)}`;
+/**
+ * A line, by its name and its circles, "The right side: circles 1, 2, 3", or a grid's by its
+ * boxes, "Row 1: boxes 1, 2, 3".
+ */
+export const lineLabel = (
+  line: string,
+  circles: readonly number[],
+  lang: Language,
+  boxes = false,
+): string =>
+  `${lineName(line, lang)}: ${(boxes ? words[lang].squares : words[lang].circles)(circles)}`;
 
 /** A sum's tag, by its line and its sum, "The right side: sum 11". */
 export const tagLabel = (line: string, sum: number, lang: Language): string =>

@@ -1,5 +1,5 @@
 // The kind sums: a figure of number places — a wall of bricks, a magic triangle or cross of
-// circles — with the row of options of number cards under it. A tap on a place to fill, then on a card, puts
+// circles or a grid of boxes — with the row of options of number cards under it. A tap on a place to fill, then on a card, puts
 // the card's number there, fill; where the box is a pool of cards each to use once, a card put into
 // a second place leaves the first. A tap on a card with no place chosen chooses it, choose, the
 // guess of a riddle, another card moving the choice and the one chosen letting it go, but on a

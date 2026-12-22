@@ -1,0 +1,22 @@
+{
+  "description": "What the kind refuses of a magic figure's size: a cross of arms of three, past the most of two.",
+  "scene": {
+    "magic": {
+      "shape": "cross",
+      "arm": 3,
+      "slots": [1, 2, 3, 4, 5],
+      "sum": 10
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/magic/arm",
+        "message": "a whole number from 1 to 2"
+      }
+    ]
+  }
+}

@@ -11,6 +11,7 @@ import {
   SIZES,
   TARGET,
 } from "./layout.ts";
+import { markShape } from "./marks.ts";
 import { targetsOf } from "./shown.ts";
 import { targetLayout } from "./targetLayout.ts";
 import { named, overlap, PANEL, sceneOf, vectors, WIDTHS, within } from "./vectors.fixture.ts";
@@ -92,6 +93,95 @@ describe("the brief's sizes", () => {
     expect(at(1).x).toBe(at(3).x);
     expect(at(2).y).toBe(at(3).y);
     for (const p of l.places) expect(p.box.width).toBe(SIZES.phone.circle);
+  });
+});
+
+describe("the larger figures and the grid", () => {
+  test("a triangle of four on a side: its circles even along each side, in the triangle's box", () => {
+    const l = layout(named("sums-triangle-four"), PANEL);
+    expect(l.form).toBe("triangle");
+    const at = (n: number) => place(l, `slot-${n}`).at;
+    const left = Math.min(...l.places.map((p) => p.box.x));
+    expect(Math.max(...l.places.map((p) => right(p.box))) - left).toBe(SIZES.phone.triangle.width);
+    // The bottom from the right corner to the left, in three equal steps.
+    expect(at(4).x - at(5).x).toBeCloseTo(at(5).x - at(6).x, 9);
+    expect(at(6).x - at(7).x).toBeCloseTo(at(5).x - at(6).x, 9);
+    expect([at(5).y, at(6).y]).toEqual([at(4).y, at(7).y]);
+    expect(at(1).y).toBeLessThan(at(2).y);
+    expect(at(8).x).toBeLessThan(at(9).x);
+  });
+
+  test("a cross of arms of two in cells of 44, row by row from the top", () => {
+    const l = layout(named("sums-cross-two"), PANEL);
+    expect(l.form).toBe("cross");
+    const at = (n: number) => place(l, `slot-${n}`).at;
+    for (const n of [1, 2, 5, 8, 9]) expect(at(n).x).toBe(at(5).x);
+    for (const n of [3, 4, 6, 7]) expect(at(n).y).toBe(at(5).y);
+    expect([at(5).y - at(1).y, at(9).y - at(5).y, at(7).x - at(3).x]).toEqual([88, 88, 176]);
+    // The row's tag past its right end, the column's under its foot.
+    const tag = (id: string) => l.tags.find((t) => t.id === id)?.box as Box;
+    expect(tag("sum-row").x).toBeGreaterThan(right(place(l, "slot-7").box));
+    expect(tag("sum-column").y).toBeGreaterThan(bottom(place(l, "slot-9").box));
+  });
+
+  test("a grid's boxes square in cells of 56, 80 on an iPad, its tags at each line's end, a diagonal's at a corner", () => {
+    for (const [width, device] of [
+      [PANEL, "phone"],
+      [640, "ipad"],
+    ] as const) {
+      const l = layout(named("sums-grid-diagonals"), width);
+      const s = SIZES[device];
+      expect(l.form).toBe("grid");
+      for (const p of l.places) expect([p.box.width, p.box.height]).toEqual([s.circle, s.circle]);
+      const at = (n: number) => place(l, `slot-${n}`).at;
+      expect(at(2).x - at(1).x).toBeCloseTo(s.grid, 9);
+      expect(at(4).y - at(1).y).toBeCloseTo(s.grid, 9);
+      const tag = (id: string) => l.tags.find((t) => t.id === `sum-${id}`)?.box as Box;
+      const last = (n: number) => place(l, `slot-${n}`).box;
+      expect(tag("row-2").x).toBeGreaterThan(right(last(6)));
+      expect(tag("row-2").y + tag("row-2").height / 2).toBe(at(6).y);
+      expect(tag("column-1").y).toBeGreaterThan(bottom(last(7)));
+      expect(tag("column-1").x + tag("column-1").width / 2).toBe(at(7).x);
+      // The diagonal from the top left ends past the bottom right box, the other past the bottom left.
+      expect(tag("diagonal-1")).toMatchObject({ x: tag("row-3").x, y: tag("column-3").y });
+      expect(tag("diagonal-2").y).toBe(tag("column-1").y);
+      expect(right(tag("diagonal-2"))).toBeLessThan(last(7).x);
+      // Its hairline runs on to the tag.
+      const end = right(tag("diagonal-2")) - tag("diagonal-2").width / 2;
+      const hairs = l.figures.flatMap((f) => (f.el === "path" ? [f.d] : []));
+      expect(hairs.some((d) => d.includes(`L${end} `))).toBe(true);
+    }
+  });
+
+  test("the farthest mark round a grid's row or column keeps off the next one's numbers", () => {
+    for (const width of [PANEL, 640]) {
+      const l = layout(named("sums-grid"), width);
+      const half = l.type / 2;
+      for (const line of l.lines) {
+        const shape = markShape(
+          { id: line.id, kind: "hint" },
+          { ...line, outline: [line.outline] },
+          l,
+        );
+        if (!("polygon" in shape)) throw new Error(`${line.id} is no band`);
+        const ys = shape.polygon.map((p) => p.y);
+        const xs = shape.polygon.map((p) => p.x);
+        // Every place off the line has its number clear of the mark's band.
+        for (const p of l.places.filter((q) => !inPolygon(q.at, line.outline))) {
+          const clear = line.name.startsWith("row")
+            ? p.at.y - half > Math.max(...ys) || p.at.y + half < Math.min(...ys)
+            : p.at.x - half > Math.max(...xs) || p.at.x + half < Math.min(...xs);
+          expect(clear, `${width} ${line.id} ${p.id}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  test("a wall of four rows on a phone's panel, its bottom row 256 wide", () => {
+    const l = layout(named("sums-wall-four"), PANEL);
+    const row = l.places.filter((p) => p.id.startsWith("brick-1-")).map((p) => p.box);
+    expect(right(row[3] as Box) - (row[0] as Box).x).toBe(256);
+    expect(place(l, "brick-4-1").at.x).toBe(PANEL / 2);
   });
 });
 
@@ -226,13 +316,14 @@ describe("the row of options", () => {
 });
 
 describe("every vector of a wall or a magic figure", () => {
-  test("the vectors hold every figure: walls of two and three rows, triangles, crosses and columns", {
+  test("the vectors hold every figure: walls of two to four rows, triangles, crosses, grids and columns", {
     timeout: 60_000,
   }, () => {
     const forms = new Set(vectors.map((v) => layout(v.scene, PANEL).form));
     expect([...forms].sort((a, b) => Number(a > b) - Number(a < b))).toEqual([
       "column",
       "cross",
+      "grid",
       "triangle",
       "wall",
     ]);

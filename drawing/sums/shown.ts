@@ -13,7 +13,7 @@ import { chosenOf, filledOf, type Scene, type State } from "../../kinds/sums/kin
 import { cardPart, type Part, parts } from "../../kinds/sums/parts.js";
 import { type Supposition, supposition } from "../../kinds/sums/suppose.js";
 import type { Stamp } from "../cells/flatThings.js";
-import type { Box } from "../frame.js";
+import type { Box, Point } from "../frame.js";
 import { cellCentre } from "../line/box.js";
 import { circle, type Drawn, words } from "../line/shapes.js";
 import { thingFigures } from "../line/thing.js";
@@ -129,6 +129,14 @@ export function shownFigures(
   return { figures, stamps };
 }
 
+/** A box's four corners, clockwise from the top left. */
+const corners = ({ x, y, width, height }: Box): Point[] => [
+  { x, y },
+  { x: x + width, y },
+  { x: x + width, y: y + height },
+  { x, y: y + height },
+];
+
 /** A place's label, by its part and what the scene gives it. */
 function placeLabel(
   part: Extract<Part, { of: "brick" | "slot" | "cell" | "carry" }>,
@@ -140,7 +148,7 @@ function placeLabel(
     case "brick":
       return brickLabel(part.row, part.place, holds, lang);
     case "slot":
-      return circleLabel(part.slot, holds, lang);
+      return circleLabel(part.slot, holds, lang, scene.magic?.shape === "grid");
     case "cell":
       return cellLabel(part.row, part.column, part.row === scene.column?.rows.length, holds, lang);
     default:
@@ -186,7 +194,9 @@ export function partsOf(
         let look = put === undefined ? "" : String(put);
         // A given number stands under a supposition, as the panel draws it.
         if (guess !== undefined && typeof holds !== "number") look = words.supposed(guess);
-        return [{ id: part.id, label, look, box: place.box }];
+        // A grid's box is square: its outline, its corners, rings it as a square.
+        const outline = l.form === "grid" ? { outline: [corners(place.box)] } : {};
+        return [{ id: part.id, label, look, box: place.box, ...outline }];
       }
       case "column": {
         const band = lines.get(part.id) as LaidLine;
@@ -199,7 +209,7 @@ export function partsOf(
         return [
           {
             id: part.id,
-            label: lineLabel(part.line, circles, lang),
+            label: lineLabel(part.line, circles, lang, l.form === "grid"),
             look: "",
             box: line.box,
             outline: [line.outline],

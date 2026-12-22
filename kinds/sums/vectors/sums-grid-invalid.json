@@ -1,0 +1,26 @@
+{
+  "description": "What the kind refuses as it reads a grid, each with its path: a row shorter than the first, diagonals that are no boolean.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[1, 2, 3], [4, 5]],
+      "diagonals": "yes",
+      "sum": 10
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/magic/slots/1",
+        "message": "an array of exactly 3 items"
+      },
+      {
+        "path": "/magic/diagonals",
+        "message": "true or false"
+      }
+    ]
+  }
+}

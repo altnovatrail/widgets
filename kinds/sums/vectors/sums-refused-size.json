@@ -1,0 +1,22 @@
+{
+  "description": "What the kind refuses of a magic figure's size: a side, which only a triangle has, beside a cross.",
+  "scene": {
+    "magic": {
+      "shape": "cross",
+      "side": 4,
+      "slots": [1, 2, 3, 4, 5],
+      "sum": 10
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/magic/side",
+        "message": "a member of a triangle alone"
+      }
+    ]
+  }
+}

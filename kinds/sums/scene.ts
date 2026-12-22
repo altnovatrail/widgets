@@ -1,6 +1,7 @@
 // A scene of the kind sums, the number figure: a figure of places that hold a number, nothing or
 // the "?" — a wall of number bricks, every brick above the bottom row the sum of the two under it,
-// a magic triangle or cross of circles, each line's numbers adding up to its sum, or a sum or a
+// a magic triangle or cross of circles or a grid of boxes, each line's numbers adding up to its
+// sum, or a sum or a
 // difference in columns, its digits hidden, a star or a letter among them, and a carry place over
 // each column but the ones —; the row of options of number cards, which a tap puts into a place or chooses, perhaps a pool of cards each to use once;
 // or a target of darts on one to four boards, with the options a task offers; and at most one goal,
@@ -11,7 +12,21 @@ import { type Column, readColumn } from "./column.js";
 import { type ColumnGoal, readColumnGoal } from "./columnGoals.js";
 import type { Rule, Spot } from "./figure.js";
 import { type Figure, type Goal, readGoal } from "./goals.js";
-import { type Line, linePart, type Shape, shapeNames, shapes, slotPart, tagPart } from "./magic.js";
+import {
+  arms,
+  cross,
+  grid,
+  gridSides,
+  type Line,
+  linePart,
+  type Outline,
+  type Shape,
+  shapeNames,
+  sides,
+  slotPart,
+  tagPart,
+  triangle,
+} from "./magic.js";
 import {
   type Board,
   readOptions,
@@ -36,11 +51,18 @@ export const maxBox = 10;
 /** The largest sum of a line: the largest number, as every number of a figure. */
 export const maxSum = maxNumber;
 
-/** A magic figure: its shape and its lines, in the shape's order. */
+/** A magic figure: its shape, its size and its lines, in the shape's order. */
 export interface Magic {
   readonly shape: Shape;
+  /** The circles on a triangle's side, on a cross's arm, or a grid's rows. */
+  readonly size: number;
+  /** A grid's columns; 0 on another shape. */
+  readonly columns: number;
   readonly lines: readonly Line[];
 }
+
+/** The members a magic figure may give beside its shape and its circles. */
+const magicMembers = ["sum", "sums", "side", "arm", "diagonals"];
 
 export interface Scene {
   /**
@@ -103,7 +125,7 @@ function oneAsked(places: readonly Spot[], path: (index: number) => string, erro
 }
 
 /**
- * The wall: 2 or 3 rows from the top, the top one brick, each row one longer than the one above; at
+ * The wall: 2 to 4 rows from the top, the top one brick, each row one longer than the one above; at
  * most one "?"; every brick given above two given ones their sum.
  */
 function readWall(value: unknown, errors: SceneError[]): Place[] | undefined {
@@ -139,7 +161,7 @@ function readWall(value: unknown, errors: SceneError[]): Place[] | undefined {
 /** The sum of every line, or each line's own, by its name; or undefined with its errors added. */
 function readSums(
   magic: Record<string, unknown>,
-  shape: Shape,
+  names: readonly string[],
   errors: SceneError[],
 ): { readonly tagged: boolean; readonly of: ReadonlyMap<string, number> } | undefined {
   const named = ["sum", "sums"].filter((name) => Object.hasOwn(magic, name));
@@ -150,7 +172,6 @@ function readSums(
     });
     return undefined;
   }
-  const names = shapes[shape].lines.map(([name]) => name as string);
   if (named[0] === "sum") {
     const sum = integer(magic.sum, "/magic/sum", errors, 0, maxSum);
     return sum === undefined
@@ -169,32 +190,111 @@ function readSums(
   return errors.length > before ? undefined : { tagged: true, of };
 }
 
+/** The member of a magic figure that only one shape takes, by its name, and that shape. */
+const ownMembers = [
+  ["side", "triangle"],
+  ["arm", "cross"],
+  ["diagonals", "grid"],
+] as const satisfies readonly (readonly [string, Shape])[];
+
+/** A figure's shape at its size, its circles as the scene gives them and each one's path. */
+interface Sized {
+  readonly outline: Outline;
+  readonly size: number;
+  readonly columns: number;
+  /** Its circles as the scene gives them, or undefined where they are not as many as it has. */
+  readonly holds: readonly unknown[] | undefined;
+  readonly path: (index: number) => string;
+}
+
 /**
- * The magic figure: its shape, triangle or cross; its circles, as many as the shape has, clockwise
- * from the top corner, or on a cross top, left, middle, right and bottom, at most one the "?"; and
- * one sum for every line, or each line's own; a line all given adding up to its sum.
+ * A grid's boxes, 2 or 3 rows of 2 or 3, each row as long as the first, and whether it asks its
+ * diagonals, only where it is square; or undefined with its errors added.
+ */
+function readGrid(members: Record<string, unknown>, errors: SceneError[]): Sized | undefined {
+  const { least, most } = gridSides;
+  const rows = array(members.slots, "/magic/slots", errors, least, most);
+  if (rows === undefined) return undefined;
+  const first = array(rows[0], pointer("/magic/slots", 0), errors, least, most);
+  if (first === undefined) return undefined;
+  const columns = first.length;
+  const before = errors.length;
+  const holds = rows.flatMap(
+    (row, r) => array(row, pointer("/magic/slots", r), errors, columns, columns) ?? [],
+  );
+  let diagonals = false;
+  if (members.diagonals !== undefined) {
+    if (typeof members.diagonals !== "boolean") {
+      errors.push({ path: "/magic/diagonals", message: "true or false" });
+    } else if (members.diagonals && rows.length !== columns) {
+      errors.push({ path: "/magic/diagonals", message: "diagonals only of a square grid" });
+    } else diagonals = members.diagonals;
+  }
+  if (errors.length > before) return undefined;
+  const path = (index: number) =>
+    pointer(pointer("/magic/slots", Math.floor(index / columns)), index % columns);
+  const outline = grid(rows.length, columns, diagonals);
+  return { outline, size: rows.length, columns, holds, path };
+}
+
+/**
+ * The shape at its size — a triangle's side, 3 or 4 circles, a cross's arm, 1 or 2, or a grid's
+ * rows and columns — with its circles, as many as it has; a member of another shape refused; or
+ * undefined with its errors added.
+ */
+function readSized(
+  members: Record<string, unknown>,
+  shape: Shape,
+  errors: SceneError[],
+): Sized | undefined {
+  const before = errors.length;
+  for (const [name, of] of ownMembers) {
+    if (of !== shape && members[name] !== undefined) {
+      errors.push({ path: pointer("/magic", name), message: `a member of a ${of} alone` });
+    }
+  }
+  if (errors.length > before) return undefined;
+  if (shape === "grid") return readGrid(members, errors);
+  const [name, least, most] =
+    shape === "triangle"
+      ? (["side", sides.least, sides.most] as const)
+      : (["arm", arms.least, arms.most] as const);
+  const size =
+    members[name] === undefined
+      ? least
+      : integer(members[name], pointer("/magic", name), errors, least, most);
+  if (size === undefined) return undefined;
+  const outline = shape === "triangle" ? triangle(size) : cross(size);
+  const holds = array(members.slots, "/magic/slots", errors, outline.slots, outline.slots);
+  return { outline, size, columns: 0, holds, path: (index) => pointer("/magic/slots", index) };
+}
+
+/**
+ * The magic figure: its shape, triangle, cross or grid, at its size; its circles, as many as the
+ * shape has, at most one the "?"; and one sum for every line, or each line's own; a line all given
+ * adding up to its sum.
  */
 function readMagic(
   value: unknown,
   errors: SceneError[],
 ): { magic: Magic; slots: Spot[] } | undefined {
   const before = errors.length;
-  const members = object(value, "/magic", errors, ["shape", "slots"], ["sum", "sums"]);
+  const members = object(value, "/magic", errors, ["shape", "slots"], magicMembers);
   if (members === undefined || errors.length > before) return undefined;
   const shape = members.shape as Shape;
   if (typeof members.shape !== "string" || !shapeNames.includes(shape)) {
     errors.push({ path: "/magic/shape", message: `one of ${shapeNames.join(", ")}` });
     return undefined;
   }
-  const count = shapes[shape].slots;
-  const items = array(members.slots, "/magic/slots", errors, count, count);
-  const sums = readSums(members, shape, errors);
-  if (items === undefined || sums === undefined) return undefined;
-  const holds = items.map((item, i) => readBrick(item, pointer("/magic/slots", i), errors));
+  const sized = readSized(members, shape, errors);
+  const names = sized?.outline.lines.map(([name]) => name) ?? [];
+  const sums = sized === undefined ? undefined : readSums(members, names, errors);
+  if (sized?.holds === undefined || sums === undefined) return undefined;
+  const holds = sized.holds.map((item, i) => readBrick(item, sized.path(i), errors));
   if (errors.length > before) return undefined;
   const slots = holds.map((brick, i): Spot => ({ id: slotPart(i + 1), holds: brick as Brick }));
-  oneAsked(slots, (index) => pointer("/magic/slots", index), errors);
-  const lines = shapes[shape].lines.map(
+  oneAsked(slots, sized.path, errors);
+  const lines = sized.outline.lines.map(
     ([name, circles]): Line => ({
       name,
       id: linePart(name),
@@ -215,7 +315,9 @@ function readMagic(
       }
     }
   }
-  return errors.length > before ? undefined : { magic: { shape, lines }, slots };
+  if (errors.length > before) return undefined;
+  const magic = { shape, size: sized.size, columns: sized.columns, lines };
+  return { magic, slots };
 }
 
 /** The row of options: 1 to maxBox numbers from 0 to maxNumber. */
@@ -336,7 +438,14 @@ export const figureOf = (
   rules: scene.rules,
   box: scene.box,
   once: scene.once,
-  form: scene.magic !== null ? "magic" : scene.column !== null ? "column" : "wall",
+  form:
+    scene.magic !== null
+      ? scene.magic.shape === "grid"
+        ? "grid"
+        : "magic"
+      : scene.column !== null
+        ? "column"
+        : "wall",
   distinct: scene.distinct,
 });
 

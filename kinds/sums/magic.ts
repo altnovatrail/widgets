@@ -1,39 +1,105 @@
-// A magic figure: circles on lines, each line's numbers adding up to its sum. A triangle has six
-// circles, three on each side, counted clockwise from the top corner, each corner on two sides; a
-// cross has five, top, left, middle, right and bottom, its row and its column sharing the middle.
-// A circle holds a number, nothing, or the "?", as a brick does, and is the part `slot-<n>`.
+// A magic figure: circles on lines, each line's numbers adding up to its sum. A triangle has three
+// or four circles on each side, counted clockwise from the top corner, each corner on two sides; a
+// cross has an arm of one or two circles on each side of its middle, its circles counted row by row
+// from the top, its row and its column sharing the middle; a grid has two or three rows of two or
+// three boxes, counted row by row from the top, each from the left, its lines its rows, its columns
+// and, on a square grid where the scene asks them, its two diagonals. A circle or a box holds a
+// number, nothing, or the "?", as a brick does, and is the part `slot-<n>`.
 
-/** The figures, each with its count of circles and its lines, each line's circles counted from 1. */
-export const shapes = {
-  triangle: {
-    slots: 6,
+/** The shapes of a magic figure. */
+export const shapeNames = ["triangle", "cross", "grid"] as const;
+
+export type Shape = (typeof shapeNames)[number];
+
+/** The circles on a triangle's side and a cross's arm, the rows and columns of a grid: each's least and most. */
+export const sides = { least: 3, most: 4 } as const;
+export const arms = { least: 1, most: 2 } as const;
+export const gridSides = { least: 2, most: 3 } as const;
+
+/** A shape at its size: its count of circles and its lines, each line's circles counted from 1. */
+export interface Outline {
+  readonly slots: number;
+  readonly lines: readonly (readonly [string, readonly number[]])[];
+}
+
+const range = (from: number, count: number, step = 1): number[] =>
+  Array.from({ length: count }, (_, i) => from + i * step);
+
+/**
+ * A triangle of a side of circles: the corners clockwise from the top, the circles between them in
+ * the same turn, so the right side runs from the top corner down, the bottom from the right corner
+ * to the left and the left side up to the top.
+ */
+export function triangle(side: number): Outline {
+  const step = side - 1;
+  const slots = 3 * step;
+  const along = (from: number): number[] => range(from, side).map((n) => ((n - 1) % slots) + 1);
+  return {
+    slots,
     lines: [
-      ["right", [1, 2, 3]],
-      ["bottom", [3, 4, 5]],
-      ["left", [5, 6, 1]],
+      ["right", along(1)],
+      ["bottom", along(1 + step)],
+      ["left", along(1 + 2 * step)],
     ],
-  },
-  cross: {
-    slots: 5,
+  };
+}
+
+/**
+ * A cross of an arm of circles on each side of its middle, its circles row by row from the top:
+ * the column's top arm, then the row from the left, then the column's bottom arm.
+ */
+export function cross(arm: number): Outline {
+  const across = 2 * arm + 1;
+  const middle = 2 * arm + 1;
+  const top = range(1, arm);
+  const row = range(arm + 1, across);
+  const bottom = range(arm + across + 1, arm);
+  return {
+    slots: 2 * arm + across,
     lines: [
-      ["row", [2, 3, 4]],
-      ["column", [1, 3, 5]],
+      ["row", row],
+      ["column", [...top, middle, ...bottom]],
     ],
-  },
-} as const satisfies Record<
-  string,
-  { slots: number; lines: readonly (readonly [string, readonly number[]])[] }
->;
+  };
+}
 
-export type Shape = keyof typeof shapes;
+/** A row's and a column's line of a grid, by its place from the top or from the left. */
+export const rowLine = (row: number): string => `row-${row}`;
+export const columnLine = (column: number): string => `column-${column}`;
 
-export const shapeNames = Object.keys(shapes) as Shape[];
+/** The diagonal from the top left corner, and the one from the top right corner. */
+export const DIAGONALS = ["diagonal-1", "diagonal-2"] as const;
 
-/** The most circles of a figure and on a line. */
-export const maxSlots = 6;
-export const lineSlots = 3;
+/**
+ * A grid of rows and columns of boxes, counted row by row from the top: its rows from the top,
+ * its columns from the left and, where the scene asks them, its diagonal from the top left corner
+ * down to the bottom right one, then the one from the top right corner, a grid with diagonals
+ * being square.
+ */
+export function grid(rows: number, columns: number, diagonals: boolean): Outline {
+  const at = (row: number, column: number): number => (row - 1) * columns + column;
+  const lines: [string, number[]][] = [
+    ...range(1, rows).map((r): [string, number[]] => [rowLine(r), range(at(r, 1), columns)]),
+    ...range(1, columns).map((c): [string, number[]] => [columnLine(c), range(c, rows, columns)]),
+  ];
+  if (diagonals) {
+    lines.push([DIAGONALS[0], range(1, rows).map((r) => at(r, r))]);
+    lines.push([DIAGONALS[1], range(1, rows).map((r) => at(r, columns + 1 - r))]);
+  }
+  return { slots: rows * columns, lines };
+}
 
-/** A circle's part, by its place clockwise from the top corner, or on a cross from the top. */
+/** The most circles of a figure: a triangle of four on a side, a cross of arms of two, a grid of three by three. */
+export const maxSlots = 9;
+
+/** The names of every line any shape at any size has, as a member sums may name them. */
+export const lineNames: readonly string[] = [
+  ...triangle(sides.least).lines.map(([name]) => name),
+  ...cross(arms.least).lines.map(([name]) => name),
+  ...grid(gridSides.most, gridSides.most, true).lines.map(([name]) => name),
+];
+
+/** A circle's part, by its place clockwise from the top corner, or on a cross and a grid row by row. */
 export const slotPart = (slot: number): string => `slot-${slot}`;
 
 /** A line's part, the band along its circles, and its tag's, where the scene gives each its sum. */

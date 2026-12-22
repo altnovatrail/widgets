@@ -26,10 +26,14 @@ export const SAMPLE: readonly string[] = [
   "sums-cases.json",
   "sums-column-number.json",
   "sums-column-stars.json",
+  "sums-cross-two.json",
   "sums-key-fill.json",
+  "sums-magic-square.json",
   "sums-pool-cases.json",
   "sums-riddle.json",
   "sums-targets-look.json",
+  "sums-triangle-four.json",
+  "sums-wall-four.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -83,8 +87,8 @@ function laidTarget(scene: Scene, found: Set<string>): void {
 }
 
 /**
- * What a scene lays, each thing a few words: its figure — a wall by its rows, a triangle, a
- * cross, or a column by its sign, with a star and a letter where it holds one —, a place asked and an empty one, the tags of lines' own sums, the row of options, a pool and a
+ * What a scene lays, each thing a few words: its figure — a wall by its rows, a triangle by its
+ * side, a cross by its arm, a grid and its diagonals, or a column by its sign, with a star and a letter where it holds one —, a place asked and an empty one, the tags of lines' own sums, the row of options, a pool and a
  * number twice in it, and the goal by what it asks, a column's own alike; or a target, as `laidTarget` reads it.
  */
 function laid(scene: Scene, found: Set<string>): void {
@@ -101,7 +105,10 @@ function laid(scene: Scene, found: Set<string>): void {
   } else if (magic === null) {
     const rows = Math.max(0, ...scene.places.map((p) => Number(p.id.split("-")[1])));
     found.add(`a wall of ${rows} rows`);
-  } else found.add(`a magic ${magic.shape}`);
+  } else if (magic.shape === "grid") {
+    found.add("a grid");
+    if (magic.lines.length > magic.size + magic.columns) found.add("a grid's diagonals");
+  } else found.add(`a magic ${magic.shape} of ${magic.size}`);
   if (scene.asked !== null) found.add("a place asked");
   if (scene.places.some((p) => p.holds === null)) found.add("an empty place");
   if (magic?.lines.some((line) => line.tag !== null)) found.add("a sum's tag");

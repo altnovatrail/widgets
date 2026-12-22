@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
+import { sums } from "../../kinds/sums/index.ts";
 import type { State } from "../../kinds/sums/kind.ts";
 import { parts } from "../../kinds/sums/parts.ts";
+import type { Box } from "../frame.ts";
 import type { Drawn } from "../line/shapes.ts";
 import { layout } from "./layout.ts";
 import { partsOf, shownFigures, spentCards, supposedNumbers, targetsOf } from "./shown.ts";
@@ -142,6 +144,39 @@ describe("the parts", () => {
     expect(said.find((p) => p.id === "line-column")?.label).toBe("Вертикаль: круги 1, 3, 5");
     expect(said.find((p) => p.id === "sum-column")?.label).toBe("Вертикаль: сумма 6");
     expect(said.find((p) => p.id === "slot-1")?.label).toBe("Круг 1: 1");
+  });
+
+  test("a grid's boxes are squares by their outlines, its lines rows, columns and diagonals", () => {
+    const grid = named("sums-grid-diagonals");
+    const l = layout(grid, PANEL);
+    const en = partsOf(l, grid, sums.start(grid), "en");
+    const box = en.find((p) => p.id === "slot-8");
+    expect(box?.label).toBe("Box 8: ?");
+    const b = box?.box as Box;
+    expect(box?.outline).toEqual([
+      [
+        { x: b.x, y: b.y },
+        { x: b.x + b.width, y: b.y },
+        { x: b.x + b.width, y: b.y + b.height },
+        { x: b.x, y: b.y + b.height },
+      ],
+    ]);
+    expect(en.find((p) => p.id === "line-row-1")?.label).toBe("Row 1: boxes 1, 2, 3");
+    expect(en.find((p) => p.id === "line-diagonal-2")?.label).toBe(
+      "The diagonal from the top right: boxes 3, 5, 7",
+    );
+    expect(en.find((p) => p.id === "sum-column-2")?.label).toBe("Column 2: sum 38");
+    const ru = partsOf(l, grid, sums.start(grid), "ru");
+    expect(ru.find((p) => p.id === "slot-1")?.label).toBe("Клетка 1: 8");
+    expect(ru.find((p) => p.id === "line-column-3")?.label).toBe("Столбец 3: клетки 3, 6, 9");
+    expect(ru.find((p) => p.id === "line-diagonal-1")?.label).toBe(
+      "Диагональ от левого верхнего угла: клетки 1, 5, 9",
+    );
+    expect(ru.find((p) => p.id === "sum-row-2")?.label).toBe("Строка 2: сумма 37");
+    // A circle has no outline of its own: it is ringed round its box.
+    const fork = named("sums-fork");
+    const circle = partsOf(layout(fork, PANEL), fork, sums.start(fork), "en");
+    expect(circle.find((p) => p.id === "slot-1")?.outline).toBeUndefined();
   });
 
   test("a tap acts on each place to fill, then each card", () => {

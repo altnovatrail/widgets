@@ -1,0 +1,133 @@
+{
+  "description": "A magic triangle of four circles on each side, each side adding up to 17: the corners 1, 2 and 3, 5 beside the top corner on the right side, 4 beside the right corner on the bottom, 6 beside the left corner on the left side, the \"?\" next to it; the cards 7, 8 and 9 a pool. The goal fill true, its key 9, 8 and 7 in the order of the parts.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "side": 4,
+      "slots": [1, 5, null, 2, 4, null, 3, 6, "?"],
+      "sum": 17
+    },
+    "box": [7, 8, 9],
+    "once": true,
+    "goal": {
+      "fill": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-9",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-9": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-9",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-9": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 9,
+            "slot-9": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 9,
+            "slot-6": 8,
+            "slot-9": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [9, 8, 7],
+    "asks": "values",
+    "witness": {
+      "places": ["slot-3", "slot-6", "slot-9"],
+      "steps": [
+        {
+          "place": "slot-3",
+          "lost": [7, 8],
+          "left": [9],
+          "by": ["line-right"]
+        },
+        {
+          "place": "slot-6",
+          "lost": [7, 9],
+          "left": [8],
+          "by": ["line-bottom"]
+        },
+        {
+          "place": "slot-9",
+          "lost": [8, 9],
+          "left": [7],
+          "by": ["line-left"]
+        }
+      ]
+    }
+  }
+}

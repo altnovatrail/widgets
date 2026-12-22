@@ -16,7 +16,18 @@ import {
   signs,
 } from "./column.js";
 import { columnGoalNames, maxFillings } from "./columnGoals.js";
-import { maxSlots, shapeNames, shapes } from "./magic.js";
+import {
+  arms,
+  cross,
+  grid,
+  gridSides,
+  lineNames,
+  maxSlots,
+  type Outline,
+  shapeNames,
+  sides,
+  triangle,
+} from "./magic.js";
 import { maxBox, maxSum } from "./scene.js";
 import {
   boardPattern,
@@ -31,10 +42,10 @@ import {
   minRings,
   targetGoalNames,
 } from "./targets.js";
-import { maxNumber, maxRows } from "./wall.js";
+import { maxNumber, maxRows, minRows } from "./wall.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.4";
+export const version = "1.5";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -99,40 +110,112 @@ const wallOf = (rows: number): Schema => ({
   maxItems: rows,
 });
 
-/** A shape of a magic figure: its count of circles and the lines a member sums names. */
-const shapeOf = (shape: keyof typeof shapes, description: string): Schema => {
-  const { slots, lines } = shapes[shape];
-  const names = lines.map(([name]) => name as string);
+/** The member sums of a shape at its size: each of its lines by its name, every one required. */
+const sumsOf = ({ lines }: Outline): Schema => {
+  const names = lines.map(([name]) => name);
+  return {
+    description: `Each of its lines, ${names.join(", ")}, with its sum.`,
+    properties: Object.fromEntries(
+      names.map((name) => [name, { description: `The line ${name}.` }]),
+    ),
+    required: names,
+    unevaluatedProperties: false,
+  };
+};
+
+/**
+ * A triangle of a side or a cross of an arm: its circles, as many as it has, and the member that
+ * gives its size, which the least size may leave out.
+ */
+const sizedOf = (shape: "triangle" | "cross", size: number, description: string): Schema => {
+  const outline = shape === "triangle" ? triangle(size) : cross(size);
+  const member = shape === "triangle" ? "side" : "arm";
+  const least = shape === "triangle" ? sides.least : arms.least;
   return {
     description,
     properties: {
       shape: { description: "The shape.", const: shape },
-      slots: { description: `Its ${slots} circles.`, minItems: slots, maxItems: slots },
-      sums: {
-        description: `Each of its lines, ${names.join(", ")}, with its sum.`,
-        properties: Object.fromEntries(
-          names.map((name) => [name, { description: `The line ${name}.` }]),
-        ),
-        required: names,
-        unevaluatedProperties: false,
+      [member]: {
+        description:
+          shape === "triangle" ? "The circles on each side." : "The circles of each arm.",
+        const: size,
       },
+      slots: {
+        description: `Its ${outline.slots} circles.`,
+        items: ref("A circle.", "brick"),
+        minItems: outline.slots,
+        maxItems: outline.slots,
+      },
+      sums: sumsOf(outline),
     },
+    ...(size === least ? {} : { required: [member] }),
   };
 };
+
+/**
+ * A grid of rows and columns: its boxes as rows of the columns' count, and, where it is square,
+ * whether it asks its diagonals, the lines of sums following.
+ */
+const gridOf = (rows: number, columns: number, diagonals: boolean): Schema => ({
+  description: `A grid of ${rows} rows of ${columns}${diagonals ? ", its diagonals asked" : ""}.`,
+  properties: {
+    shape: { description: "The shape.", const: "grid" },
+    diagonals: {
+      description: diagonals
+        ? "Its two diagonals are lines."
+        : "Its diagonals are no lines, as where the member is left out.",
+      const: diagonals,
+    },
+    slots: {
+      description: `Its ${rows} rows from the top.`,
+      items: {
+        description: `A row of ${columns} boxes, from the left.`,
+        type: "array",
+        items: ref("A box.", "brick"),
+        minItems: columns,
+        maxItems: columns,
+      },
+      minItems: rows,
+      maxItems: rows,
+    },
+    sums: sumsOf(grid(rows, columns, diagonals)),
+  },
+  ...(diagonals ? { required: ["diagonals"] } : {}),
+});
+
+/** Every shape at every size, each grid with and without diagonals where it is square. */
+function shapesOf(): Schema[] {
+  const span = (least: number, most: number) =>
+    Array.from({ length: most - least + 1 }, (_, i) => least + i);
+  const grids = span(gridSides.least, gridSides.most).flatMap((rows) =>
+    span(gridSides.least, gridSides.most).flatMap((columns) => [
+      gridOf(rows, columns, false),
+      ...(rows === columns ? [gridOf(rows, columns, true)] : []),
+    ]),
+  );
+  return [
+    ...span(sides.least, sides.most).map((side) =>
+      sizedOf("triangle", side, `A triangle of ${side} circles on each side.`),
+    ),
+    ...span(arms.least, arms.most).map((arm) =>
+      sizedOf("cross", arm, `A cross of arms of ${arm}.`),
+    ),
+    ...grids,
+  ];
+}
 
 /** The magic figure. */
 const magic: Schema = {
   description:
-    'A magic figure: a triangle of six circles, three on each side, clockwise from the top corner, each corner on two sides — the lines right, bottom and left —; or a cross of five, top, left, middle, right and bottom — the lines row and column, sharing the middle. A circle is the part "slot-<n>", a line "line-<name>", the band along its circles, and its tag, where sums gives it, "sum-<name>". A line all given adds up to its sum.',
+    'A magic figure: a triangle of 3 or 4 circles on each side, clockwise from the top corner, each corner on two sides — the lines right, bottom and left —; a cross of arms of 1 or 2 circles round its middle, its circles row by row from the top — the lines row and column, sharing the middle —; or a grid of 2 or 3 rows of 2 or 3 boxes, row by row from the top, each from the left — the lines row-<n> from the top, column-<n> from the left, and, on a square grid that asks them, diagonal-1 from the top left corner and diagonal-2 from the top right one. A circle or a box is the part "slot-<n>", a line "line-<name>", the band along its circles, and its tag, where sums gives it, "sum-<name>". A line all given adds up to its sum.',
   type: "object",
   properties: {
     shape: { description: "The figure's shape.", enum: [...shapeNames] },
     slots: {
       description:
-        'Its circles in their order, each a brick\'s form: a number given, null, or the "?", at most one.',
+        "Its circles in their order, each a brick's form: a number given, null, or the \"?\", at most one; a grid's as its rows.",
       type: "array",
-      items: ref("A circle.", "brick"),
-      minItems: shapes.cross.slots,
+      minItems: gridSides.least,
       maxItems: maxSlots,
     },
     sum: lineSum("One sum for every line, as the statement gives it: no line has a tag."),
@@ -140,9 +223,7 @@ const magic: Schema = {
       description: "Each line's own sum, by its name, each drawn as the line's tag.",
       type: "object",
       properties: Object.fromEntries(
-        shapeNames.flatMap((shape) =>
-          shapes[shape].lines.map(([name]) => [name, lineSum(`The sum of the line ${name}.`)]),
-        ),
+        lineNames.map((name) => [name, lineSum(`The sum of the line ${name}.`)]),
       ),
       minProperties: 2,
       unevaluatedProperties: false,
@@ -151,11 +232,9 @@ const magic: Schema = {
   required: ["shape", "slots"],
   allOf: [
     {
-      description: "The shape fixes the count of circles and the lines.",
-      oneOf: [
-        shapeOf("triangle", "A triangle of six circles."),
-        shapeOf("cross", "A cross of five circles."),
-      ],
+      description:
+        "The shape and its size fix the circles and the lines; a side is a triangle's alone, an arm a cross's, diagonals a square grid's.",
+      oneOf: shapesOf(),
     },
     {
       description: "One sum for every line, or each line's own.",
@@ -285,13 +364,13 @@ export function sumsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind sums",
     description:
-      'The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle or cross of circles, each line\'s numbers adding up to its sum; its places some given, some empty and at most one the "?", the place a task asks; the row of options of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the "?" or the figure filled. Or a sum or a difference in columns, its digits hidden — empty, the "?", a star or a letter —, the box its digits 0 to 9, its goals also a letter\'s digit, a row\'s number, what the hidden digits add up to and how many fillings hold. A brick is the part "brick-<row>-<place>", its row from the bottom and its place from the left, the top of a wall of three "brick-3-1"; a circle "slot-<n>"; the row of options "box", a card "box-5", a second card of one number "box-5-2". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part "option-<n>". Under $defs, a brick, a move and a state of the kind, and the form of a scene\'s key.',
+      'The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle, cross or grid of circles or boxes, each line\'s numbers adding up to its sum or each its own; its places some given, some empty and at most one the "?", the place a task asks; the row of options of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the "?" or the figure filled. Or a sum or a difference in columns, its digits hidden — empty, the "?", a star or a letter —, the box its digits 0 to 9, its goals also a letter\'s digit, a row\'s number, what the hidden digits add up to and how many fillings hold. A brick is the part "brick-<row>-<place>", its row from the bottom and its place from the left, the top of a wall of three "brick-3-1"; a circle or a box "slot-<n>"; the row of options "box", a card "box-5", a second card of one number "box-5-2". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part "option-<n>". Under $defs, a brick, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       wall: {
-        description: `The wall, its rows from the top, ${maxRows - 1} or ${maxRows}: the top one brick, each row one brick longer than the one above, each brick half over the two under it. A brick given above two given ones is their sum; at most one brick is the "?".`,
+        description: `The wall, its rows from the top, ${minRows} to ${maxRows}: the top one brick, each row one brick longer than the one above, each brick half over the two under it. A brick given above two given ones is their sum; at most one brick is the "?".`,
         type: "array",
-        oneOf: [wallOf(maxRows - 1), wallOf(maxRows)],
+        oneOf: Array.from({ length: maxRows - minRows + 1 }, (_, i) => wallOf(minRows + i)),
       },
       magic,
       column,
@@ -476,7 +555,7 @@ export function sumsSchema(): Schema {
         ],
       },
       brick: {
-        description: `A brick or a circle: a number from 0 to ${maxNumber}, given; null, empty, a place to fill; or "?", the place a task asks, to fill too.`,
+        description: `A brick, a circle or a box: a number from 0 to ${maxNumber}, given; null, empty, a place to fill; or "?", the place a task asks, to fill too.`,
         anyOf: [
           number("A number given."),
           { description: "An empty place.", type: "null" },

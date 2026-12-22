@@ -21,7 +21,7 @@ import { type Rule, type Spot, toFill } from "./figure.js";
 import { maxNumber } from "./wall.js";
 
 /** The forms of a figure, as its errors name it. */
-export type Form = "wall" | "magic" | "column";
+export type Form = "wall" | "magic" | "grid" | "column";
 
 /** The clue of a place tried, as a step names it. */
 export const TRY = "try";
@@ -171,7 +171,7 @@ export const valueOk = (n: number, box: readonly number[]): boolean => box.inclu
 export const isCarry = (figure: Pick<Figure, "places">, place: number): boolean =>
   (figure.places[place] as Spot).carry === true;
 
-/** The words of a figure's errors, a wall's, a magic figure's or a column's, and its places'. */
+/** The words of a figure's errors, a wall's, a magic figure's, a grid's or a column's, and its places'. */
 export const words = (figure: Figure) =>
   ({
     wall: {
@@ -186,6 +186,12 @@ export const words = (figure: Figure) =>
       rule: "its line's sum",
       numbers: `numbers from 0 to ${maxNumber}`,
     },
+    grid: {
+      figure: "grid",
+      place: "box",
+      rule: "its line's sum",
+      numbers: `numbers from 0 to ${maxNumber}`,
+    },
     column: { figure: "column", place: "cell", rule: "its column's sum", numbers: "digits" },
   })[figure.form];
 
@@ -193,8 +199,9 @@ export const words = (figure: Figure) =>
 export function valueFault(figure: Figure, outcome: "undecided" | "untold" | "none"): string {
   const w = words(figure);
   if (outcome === "undecided") {
-    // Past the core's one limit of work: a figure of the kind stays far within it, but a reading
-    // names what it could not decide rather than a fault the figure does not have.
+    // Past the core's one limit of work: a figure a task gives, its numbers narrowing its rules,
+    // stays far within it, but one of nine places with little given and no pool may not, and a
+    // reading names what it could not decide rather than a fault the figure does not have.
     return `a ${w.figure} the core of constraints decides within its limit of work`;
   }
   return outcome === "untold"

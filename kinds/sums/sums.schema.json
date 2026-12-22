@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/sums/1.4/sums.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/sums/1.5/sums.schema.json",
   "title": "A scene of the widget kind sums",
-  "description": "The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle or cross of circles, each line's numbers adding up to its sum; its places some given, some empty and at most one the \"?\", the place a task asks; the row of options of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the \"?\" or the figure filled. Or a sum or a difference in columns, its digits hidden — empty, the \"?\", a star or a letter —, the box its digits 0 to 9, its goals also a letter's digit, a row's number, what the hidden digits add up to and how many fillings hold. A brick is the part \"brick-<row>-<place>\", its row from the bottom and its place from the left, the top of a wall of three \"brick-3-1\"; a circle \"slot-<n>\"; the row of options \"box\", a card \"box-5\", a second card of one number \"box-5-2\". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part \"option-<n>\". Under $defs, a brick, a move and a state of the kind, and the form of a scene's key.",
+  "description": "The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle, cross or grid of circles or boxes, each line's numbers adding up to its sum or each its own; its places some given, some empty and at most one the \"?\", the place a task asks; the row of options of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the \"?\" or the figure filled. Or a sum or a difference in columns, its digits hidden — empty, the \"?\", a star or a letter —, the box its digits 0 to 9, its goals also a letter's digit, a row's number, what the hidden digits add up to and how many fillings hold. A brick is the part \"brick-<row>-<place>\", its row from the bottom and its place from the left, the top of a wall of three \"brick-3-1\"; a circle or a box \"slot-<n>\"; the row of options \"box\", a card \"box-5\", a second card of one number \"box-5-2\". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part \"option-<n>\". Under $defs, a brick, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "wall": {
-      "description": "The wall, its rows from the top, 2 or 3: the top one brick, each row one brick longer than the one above, each brick half over the two under it. A brick given above two given ones is their sum; at most one brick is the \"?\".",
+      "description": "The wall, its rows from the top, 2 to 4: the top one brick, each row one brick longer than the one above, each brick half over the two under it. A brick given above two given ones is their sum; at most one brick is the \"?\".",
       "type": "array",
       "oneOf": [
         {
@@ -72,29 +72,73 @@
           ],
           "minItems": 3,
           "maxItems": 3
+        },
+        {
+          "description": "A wall of 4 rows.",
+          "prefixItems": [
+            {
+              "description": "The top brick.",
+              "type": "array",
+              "items": {
+                "description": "A brick, from the left.",
+                "$ref": "#/$defs/brick"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "description": "Row 2 from the top, 2 bricks.",
+              "type": "array",
+              "items": {
+                "description": "A brick, from the left.",
+                "$ref": "#/$defs/brick"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "description": "Row 3 from the top, 3 bricks.",
+              "type": "array",
+              "items": {
+                "description": "A brick, from the left.",
+                "$ref": "#/$defs/brick"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "description": "Row 4 from the top, 4 bricks.",
+              "type": "array",
+              "items": {
+                "description": "A brick, from the left.",
+                "$ref": "#/$defs/brick"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ],
+          "minItems": 4,
+          "maxItems": 4
         }
       ]
     },
     "magic": {
-      "description": "A magic figure: a triangle of six circles, three on each side, clockwise from the top corner, each corner on two sides — the lines right, bottom and left —; or a cross of five, top, left, middle, right and bottom — the lines row and column, sharing the middle. A circle is the part \"slot-<n>\", a line \"line-<name>\", the band along its circles, and its tag, where sums gives it, \"sum-<name>\". A line all given adds up to its sum.",
+      "description": "A magic figure: a triangle of 3 or 4 circles on each side, clockwise from the top corner, each corner on two sides — the lines right, bottom and left —; a cross of arms of 1 or 2 circles round its middle, its circles row by row from the top — the lines row and column, sharing the middle —; or a grid of 2 or 3 rows of 2 or 3 boxes, row by row from the top, each from the left — the lines row-<n> from the top, column-<n> from the left, and, on a square grid that asks them, diagonal-1 from the top left corner and diagonal-2 from the top right one. A circle or a box is the part \"slot-<n>\", a line \"line-<name>\", the band along its circles, and its tag, where sums gives it, \"sum-<name>\". A line all given adds up to its sum.",
       "type": "object",
       "properties": {
         "shape": {
           "description": "The figure's shape.",
           "enum": [
             "triangle",
-            "cross"
+            "cross",
+            "grid"
           ]
         },
         "slots": {
-          "description": "Its circles in their order, each a brick's form: a number given, null, or the \"?\", at most one.",
+          "description": "Its circles in their order, each a brick's form: a number given, null, or the \"?\", at most one; a grid's as its rows.",
           "type": "array",
-          "items": {
-            "description": "A circle.",
-            "$ref": "#/$defs/brick"
-          },
-          "minItems": 5,
-          "maxItems": 6
+          "minItems": 2,
+          "maxItems": 9
         },
         "sum": {
           "description": "One sum for every line, as the statement gives it: no line has a tag.",
@@ -135,6 +179,54 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 100
+            },
+            "row-1": {
+              "description": "The sum of the line row-1.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "row-2": {
+              "description": "The sum of the line row-2.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "row-3": {
+              "description": "The sum of the line row-3.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "column-1": {
+              "description": "The sum of the line column-1.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "column-2": {
+              "description": "The sum of the line column-2.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "column-3": {
+              "description": "The sum of the line column-3.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "diagonal-1": {
+              "description": "The sum of the line diagonal-1.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "diagonal-2": {
+              "description": "The sum of the line diagonal-2.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
             }
           },
           "minProperties": 2,
@@ -147,17 +239,25 @@
       ],
       "allOf": [
         {
-          "description": "The shape fixes the count of circles and the lines.",
+          "description": "The shape and its size fix the circles and the lines; a side is a triangle's alone, an arm a cross's, diagonals a square grid's.",
           "oneOf": [
             {
-              "description": "A triangle of six circles.",
+              "description": "A triangle of 3 circles on each side.",
               "properties": {
                 "shape": {
                   "description": "The shape.",
                   "const": "triangle"
                 },
+                "side": {
+                  "description": "The circles on each side.",
+                  "const": 3
+                },
                 "slots": {
                   "description": "Its 6 circles.",
+                  "items": {
+                    "description": "A circle.",
+                    "$ref": "#/$defs/brick"
+                  },
                   "minItems": 6,
                   "maxItems": 6
                 },
@@ -184,14 +284,67 @@
               }
             },
             {
-              "description": "A cross of five circles.",
+              "description": "A triangle of 4 circles on each side.",
+              "properties": {
+                "shape": {
+                  "description": "The shape.",
+                  "const": "triangle"
+                },
+                "side": {
+                  "description": "The circles on each side.",
+                  "const": 4
+                },
+                "slots": {
+                  "description": "Its 9 circles.",
+                  "items": {
+                    "description": "A circle.",
+                    "$ref": "#/$defs/brick"
+                  },
+                  "minItems": 9,
+                  "maxItems": 9
+                },
+                "sums": {
+                  "description": "Each of its lines, right, bottom, left, with its sum.",
+                  "properties": {
+                    "right": {
+                      "description": "The line right."
+                    },
+                    "bottom": {
+                      "description": "The line bottom."
+                    },
+                    "left": {
+                      "description": "The line left."
+                    }
+                  },
+                  "required": [
+                    "right",
+                    "bottom",
+                    "left"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "side"
+              ]
+            },
+            {
+              "description": "A cross of arms of 1.",
               "properties": {
                 "shape": {
                   "description": "The shape.",
                   "const": "cross"
                 },
+                "arm": {
+                  "description": "The circles of each arm.",
+                  "const": 1
+                },
                 "slots": {
                   "description": "Its 5 circles.",
+                  "items": {
+                    "description": "A circle.",
+                    "$ref": "#/$defs/brick"
+                  },
                   "minItems": 5,
                   "maxItems": 5
                 },
@@ -212,6 +365,405 @@
                   "unevaluatedProperties": false
                 }
               }
+            },
+            {
+              "description": "A cross of arms of 2.",
+              "properties": {
+                "shape": {
+                  "description": "The shape.",
+                  "const": "cross"
+                },
+                "arm": {
+                  "description": "The circles of each arm.",
+                  "const": 2
+                },
+                "slots": {
+                  "description": "Its 9 circles.",
+                  "items": {
+                    "description": "A circle.",
+                    "$ref": "#/$defs/brick"
+                  },
+                  "minItems": 9,
+                  "maxItems": 9
+                },
+                "sums": {
+                  "description": "Each of its lines, row, column, with its sum.",
+                  "properties": {
+                    "row": {
+                      "description": "The line row."
+                    },
+                    "column": {
+                      "description": "The line column."
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "column"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "arm"
+              ]
+            },
+            {
+              "description": "A grid of 2 rows of 2.",
+              "properties": {
+                "shape": {
+                  "description": "The shape.",
+                  "const": "grid"
+                },
+                "diagonals": {
+                  "description": "Its diagonals are no lines, as where the member is left out.",
+                  "const": false
+                },
+                "slots": {
+                  "description": "Its 2 rows from the top.",
+                  "items": {
+                    "description": "A row of 2 boxes, from the left.",
+                    "type": "array",
+                    "items": {
+                      "description": "A box.",
+                      "$ref": "#/$defs/brick"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "sums": {
+                  "description": "Each of its lines, row-1, row-2, column-1, column-2, with its sum.",
+                  "properties": {
+                    "row-1": {
+                      "description": "The line row-1."
+                    },
+                    "row-2": {
+                      "description": "The line row-2."
+                    },
+                    "column-1": {
+                      "description": "The line column-1."
+                    },
+                    "column-2": {
+                      "description": "The line column-2."
+                    }
+                  },
+                  "required": [
+                    "row-1",
+                    "row-2",
+                    "column-1",
+                    "column-2"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              }
+            },
+            {
+              "description": "A grid of 2 rows of 2, its diagonals asked.",
+              "properties": {
+                "shape": {
+                  "description": "The shape.",
+                  "const": "grid"
+                },
+                "diagonals": {
+                  "description": "Its two diagonals are lines.",
+                  "const": true
+                },
+                "slots": {
+                  "description": "Its 2 rows from the top.",
+                  "items": {
+                    "description": "A row of 2 boxes, from the left.",
+                    "type": "array",
+                    "items": {
+                      "description": "A box.",
+                      "$ref": "#/$defs/brick"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "sums": {
+                  "description": "Each of its lines, row-1, row-2, column-1, column-2, diagonal-1, diagonal-2, with its sum.",
+                  "properties": {
+                    "row-1": {
+                      "description": "The line row-1."
+                    },
+                    "row-2": {
+                      "description": "The line row-2."
+                    },
+                    "column-1": {
+                      "description": "The line column-1."
+                    },
+                    "column-2": {
+                      "description": "The line column-2."
+                    },
+                    "diagonal-1": {
+                      "description": "The line diagonal-1."
+                    },
+                    "diagonal-2": {
+                      "description": "The line diagonal-2."
+                    }
+                  },
+                  "required": [
+                    "row-1",
+                    "row-2",
+                    "column-1",
+                    "column-2",
+                    "diagonal-1",
+                    "diagonal-2"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "diagonals"
+              ]
+            },
+            {
+              "description": "A grid of 2 rows of 3.",
+              "properties": {
+                "shape": {
+                  "description": "The shape.",
+                  "const": "grid"
+                },
+                "diagonals": {
+                  "description": "Its diagonals are no lines, as where the member is left out.",
+                  "const": false
+                },
+                "slots": {
+                  "description": "Its 2 rows from the top.",
+                  "items": {
+                    "description": "A row of 3 boxes, from the left.",
+                    "type": "array",
+                    "items": {
+                      "description": "A box.",
+                      "$ref": "#/$defs/brick"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "sums": {
+                  "description": "Each of its lines, row-1, row-2, column-1, column-2, column-3, with its sum.",
+                  "properties": {
+                    "row-1": {
+                      "description": "The line row-1."
+                    },
+                    "row-2": {
+                      "description": "The line row-2."
+                    },
+                    "column-1": {
+                      "description": "The line column-1."
+                    },
+                    "column-2": {
+                      "description": "The line column-2."
+                    },
+                    "column-3": {
+                      "description": "The line column-3."
+                    }
+                  },
+                  "required": [
+                    "row-1",
+                    "row-2",
+                    "column-1",
+                    "column-2",
+                    "column-3"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              }
+            },
+            {
+              "description": "A grid of 3 rows of 2.",
+              "properties": {
+                "shape": {
+                  "description": "The shape.",
+                  "const": "grid"
+                },
+                "diagonals": {
+                  "description": "Its diagonals are no lines, as where the member is left out.",
+                  "const": false
+                },
+                "slots": {
+                  "description": "Its 3 rows from the top.",
+                  "items": {
+                    "description": "A row of 2 boxes, from the left.",
+                    "type": "array",
+                    "items": {
+                      "description": "A box.",
+                      "$ref": "#/$defs/brick"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "sums": {
+                  "description": "Each of its lines, row-1, row-2, row-3, column-1, column-2, with its sum.",
+                  "properties": {
+                    "row-1": {
+                      "description": "The line row-1."
+                    },
+                    "row-2": {
+                      "description": "The line row-2."
+                    },
+                    "row-3": {
+                      "description": "The line row-3."
+                    },
+                    "column-1": {
+                      "description": "The line column-1."
+                    },
+                    "column-2": {
+                      "description": "The line column-2."
+                    }
+                  },
+                  "required": [
+                    "row-1",
+                    "row-2",
+                    "row-3",
+                    "column-1",
+                    "column-2"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              }
+            },
+            {
+              "description": "A grid of 3 rows of 3.",
+              "properties": {
+                "shape": {
+                  "description": "The shape.",
+                  "const": "grid"
+                },
+                "diagonals": {
+                  "description": "Its diagonals are no lines, as where the member is left out.",
+                  "const": false
+                },
+                "slots": {
+                  "description": "Its 3 rows from the top.",
+                  "items": {
+                    "description": "A row of 3 boxes, from the left.",
+                    "type": "array",
+                    "items": {
+                      "description": "A box.",
+                      "$ref": "#/$defs/brick"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "sums": {
+                  "description": "Each of its lines, row-1, row-2, row-3, column-1, column-2, column-3, with its sum.",
+                  "properties": {
+                    "row-1": {
+                      "description": "The line row-1."
+                    },
+                    "row-2": {
+                      "description": "The line row-2."
+                    },
+                    "row-3": {
+                      "description": "The line row-3."
+                    },
+                    "column-1": {
+                      "description": "The line column-1."
+                    },
+                    "column-2": {
+                      "description": "The line column-2."
+                    },
+                    "column-3": {
+                      "description": "The line column-3."
+                    }
+                  },
+                  "required": [
+                    "row-1",
+                    "row-2",
+                    "row-3",
+                    "column-1",
+                    "column-2",
+                    "column-3"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              }
+            },
+            {
+              "description": "A grid of 3 rows of 3, its diagonals asked.",
+              "properties": {
+                "shape": {
+                  "description": "The shape.",
+                  "const": "grid"
+                },
+                "diagonals": {
+                  "description": "Its two diagonals are lines.",
+                  "const": true
+                },
+                "slots": {
+                  "description": "Its 3 rows from the top.",
+                  "items": {
+                    "description": "A row of 3 boxes, from the left.",
+                    "type": "array",
+                    "items": {
+                      "description": "A box.",
+                      "$ref": "#/$defs/brick"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "sums": {
+                  "description": "Each of its lines, row-1, row-2, row-3, column-1, column-2, column-3, diagonal-1, diagonal-2, with its sum.",
+                  "properties": {
+                    "row-1": {
+                      "description": "The line row-1."
+                    },
+                    "row-2": {
+                      "description": "The line row-2."
+                    },
+                    "row-3": {
+                      "description": "The line row-3."
+                    },
+                    "column-1": {
+                      "description": "The line column-1."
+                    },
+                    "column-2": {
+                      "description": "The line column-2."
+                    },
+                    "column-3": {
+                      "description": "The line column-3."
+                    },
+                    "diagonal-1": {
+                      "description": "The line diagonal-1."
+                    },
+                    "diagonal-2": {
+                      "description": "The line diagonal-2."
+                    }
+                  },
+                  "required": [
+                    "row-1",
+                    "row-2",
+                    "row-3",
+                    "column-1",
+                    "column-2",
+                    "column-3",
+                    "diagonal-1",
+                    "diagonal-2"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "diagonals"
+              ]
             }
           ]
         },
@@ -400,7 +952,7 @@
         "value": {
           "description": "The \"?\", by its part.",
           "type": "string",
-          "pattern": "^(brick-[1-3]-[1-3]|slot-[1-6]|cell-[1-4]-[1-3]|carry-[2-3])$"
+          "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
         },
         "fill": {
           "description": "true, or the places tried, by their parts, each with its number.",
@@ -415,7 +967,7 @@
               "propertyNames": {
                 "description": "A place to fill, by its part.",
                 "type": "string",
-                "pattern": "^(brick-[1-3]-[1-3]|slot-[1-6]|cell-[1-4]-[1-3]|carry-[2-3])$"
+                "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
               },
               "additionalProperties": {
                 "description": "The number tried in it.",
@@ -724,7 +1276,7 @@
       ]
     },
     "brick": {
-      "description": "A brick or a circle: a number from 0 to 100, given; null, empty, a place to fill; or \"?\", the place a task asks, to fill too.",
+      "description": "A brick, a circle or a box: a number from 0 to 100, given; null, empty, a place to fill; or \"?\", the place a task asks, to fill too.",
       "anyOf": [
         {
           "description": "A number given.",
@@ -756,7 +1308,7 @@
                 "at": {
                   "description": "The place, by its part: empty, or the \"?\".",
                   "type": "string",
-                  "pattern": "^(brick-[1-3]-[1-3]|slot-[1-6]|cell-[1-4]-[1-3]|carry-[2-3])$"
+                  "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
                 },
                 "number": {
                   "description": "A number of the box.",
@@ -833,7 +1385,7 @@
                 "at": {
                   "description": "The place, by its part: empty, or the \"?\".",
                   "type": "string",
-                  "pattern": "^(brick-[1-3]-[1-3]|slot-[1-6]|cell-[1-4]-[1-3]|carry-[2-3])$"
+                  "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
                 },
                 "number": {
                   "description": "A number of the box.",
@@ -865,7 +1417,7 @@
           "propertyNames": {
             "description": "A place, by its part.",
             "type": "string",
-            "pattern": "^(brick-[1-3]-[1-3]|slot-[1-6]|cell-[1-4]-[1-3]|carry-[2-3])$"
+            "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
           },
           "additionalProperties": {
             "description": "Its number.",
@@ -917,7 +1469,7 @@
             "at": {
               "description": "The place, by its part.",
               "type": "string",
-              "pattern": "^(brick-[1-3]-[1-3]|slot-[1-6]|cell-[1-4]-[1-3]|carry-[2-3])$"
+              "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
             },
             "number": {
               "description": "The number.",

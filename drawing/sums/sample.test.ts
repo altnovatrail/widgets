@@ -35,10 +35,20 @@ describe("what a vector draws", () => {
     ]);
     expect([...things(vectorOf("sums-riddle"))]).not.toContain("no choice of a card");
     expect([...things(vectorOf("number-puzzles-triangle-own-sums"))]).toEqual(
-      expect.arrayContaining(["a magic triangle", "a sum's tag"]),
+      expect.arrayContaining(["a magic triangle of 3", "a sum's tag"]),
     );
     expect([...things(vectorOf("number-puzzles-cross-cards"))]).toEqual(
-      expect.arrayContaining(["a magic cross", "a pool"]),
+      expect.arrayContaining(["a magic cross of 1", "a pool"]),
+    );
+    expect([...things(vectorOf("sums-cross-two"))]).toContain("a magic cross of 2");
+    expect([...things(vectorOf("sums-triangle-four"))]).toContain("a magic triangle of 4");
+    expect([...things(vectorOf("sums-wall-four"))]).toContain("a wall of 4 rows");
+    expect([...things(vectorOf("sums-grid"))]).toEqual(
+      expect.arrayContaining(["a grid", "a sum's tag", "no choice of a card"]),
+    );
+    expect([...things(vectorOf("sums-grid"))]).not.toContain("a grid's diagonals");
+    expect([...things(vectorOf("sums-magic-square"))]).toEqual(
+      expect.arrayContaining(["a grid", "a grid's diagonals", "a pool"]),
     );
     expect([...things(vectorOf("sums-key-fill"))]).toContain("goal fill");
     expect([...things(vectorOf("sums-cases"))]).toContain("a number twice");

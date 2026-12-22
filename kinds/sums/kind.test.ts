@@ -136,9 +136,11 @@ describe("the scene", () => {
       { path: "", message: 'one figure, "wall", "magic", "column" or "targets"' },
     ]);
     expect(errorsOf({ wall: [[1]] })).toEqual([
-      { path: "/wall", message: "an array of 2 to 3 items" },
+      { path: "/wall", message: "an array of 2 to 4 items" },
     ]);
-    expect(errorsOf({ wall: [[5], [2, 3], [1, 1, 2], [0, 0, 0, 0]] })).toHaveLength(1);
+    expect(
+      errorsOf({ wall: [[5], [2, 3], [1, 1, 2], [0, 0, 0, 0], [0, 0, 0, 0, 0]] }),
+    ).toHaveLength(1);
     expect(
       errorsOf({
         wall: [
@@ -439,6 +441,133 @@ describe("the magic figures", () => {
     ]);
   });
 
+  test("read a triangle of four on a side, a cross of arms of two and a grid by their lines", () => {
+    const slots = (count: number) => Array.from({ length: count }, () => null);
+    const lines = (magic: object) =>
+      read({ magic }).magic?.lines.map((line) => [line.id, line.slots]);
+    expect(lines({ shape: "triangle", side: 4, slots: slots(9), sum: 17 })).toEqual([
+      ["line-right", [0, 1, 2, 3]],
+      ["line-bottom", [3, 4, 5, 6]],
+      ["line-left", [6, 7, 8, 0]],
+    ]);
+    expect(lines({ shape: "triangle", side: 3, slots: slots(6), sum: 12 })).toEqual(
+      lines(fork.magic),
+    );
+    expect(lines({ shape: "cross", arm: 2, slots: slots(9), sum: 25 })).toEqual([
+      ["line-row", [2, 3, 4, 5, 6]],
+      ["line-column", [0, 1, 4, 7, 8]],
+    ]);
+    const square = { shape: "grid", slots: [slots(3), slots(3), slots(3)], sum: 15 };
+    expect(lines({ ...square, diagonals: true })).toEqual([
+      ["line-row-1", [0, 1, 2]],
+      ["line-row-2", [3, 4, 5]],
+      ["line-row-3", [6, 7, 8]],
+      ["line-column-1", [0, 3, 6]],
+      ["line-column-2", [1, 4, 7]],
+      ["line-column-3", [2, 5, 8]],
+      ["line-diagonal-1", [0, 4, 8]],
+      ["line-diagonal-2", [2, 4, 6]],
+    ]);
+    expect(lines({ ...square, diagonals: false })).toHaveLength(6);
+    const wide = read({ magic: { shape: "grid", slots: [[1, 2, "?"], slots(3)], sum: 9 } });
+    expect(wide.magic).toMatchObject({ shape: "grid", size: 2, columns: 3 });
+    expect(wide.places.map((spot) => [spot.id, spot.holds])).toEqual([
+      ["slot-1", 1],
+      ["slot-2", 2],
+      ["slot-3", "?"],
+      ...[4, 5, 6].map((n) => [`slot-${n}`, null]),
+    ]);
+    expect(wide.magic?.lines.map((line) => line.name)).toEqual([
+      ...["row-1", "row-2", "column-1", "column-2", "column-3"],
+    ]);
+  });
+
+  test("refuse a grid's rows and diagonals, and a size of another shape or past its most", () => {
+    const grid = (members: object) => errorsOf({ magic: { shape: "grid", sum: 10, ...members } });
+    expect(grid({ slots: [[1, 2]] })).toEqual([
+      { path: "/magic/slots", message: "an array of 2 to 3 items" },
+    ]);
+    expect(grid({ slots: [[1], [2]] })).toEqual([
+      { path: "/magic/slots/0", message: "an array of 2 to 3 items" },
+    ]);
+    expect(grid({ slots: [[1, 2, 3], [4, 5], 6], diagonals: "yes" })).toEqual([
+      { path: "/magic/slots/1", message: "an array of exactly 3 items" },
+      { path: "/magic/slots/2", message: "an array of exactly 3 items" },
+      { path: "/magic/diagonals", message: "true or false" },
+    ]);
+    expect(
+      grid({
+        slots: [
+          [1, 2, 3],
+          [4, 5, null],
+        ],
+        diagonals: true,
+      }),
+    ).toEqual([{ path: "/magic/diagonals", message: "diagonals only of a square grid" }]);
+    expect(
+      grid({
+        slots: [
+          [1, "x"],
+          ["?", null],
+        ],
+        sum: 3,
+      }),
+    ).toEqual([{ path: "/magic/slots/0/1", message: 'a whole number from 0 to 100, null or "?"' }]);
+    expect(
+      grid({
+        slots: [
+          [1, "?"],
+          ["?", 2],
+        ],
+        sum: 3,
+      }),
+    ).toEqual([{ path: "/magic/slots/1/0", message: 'one "?" at most' }]);
+    const own = (sums: object) =>
+      errorsOf({
+        magic: {
+          shape: "grid",
+          slots: [
+            [1, 2],
+            [3, null],
+          ],
+          sums,
+        },
+      });
+    expect(own({ "row-1": 3, "row-2": 5 })).toEqual([
+      { path: "/magic/sums", message: 'the member "column-1" is missing' },
+      { path: "/magic/sums", message: 'the member "column-2" is missing' },
+    ]);
+    expect(own({ "row-1": 4, "row-2": 5, "column-1": 4, "column-2": 9 })).toEqual([
+      { path: "/magic/sums/row-1", message: "the sum of the numbers of line-row-1, 3" },
+    ]);
+    // A goal's errors name a grid and its boxes.
+    const square = {
+      shape: "grid",
+      slots: [
+        [1, "?"],
+        [3, null],
+      ],
+      sum: 4,
+    };
+    expect(errorsOf({ magic: square, box: [3], goal: { fill: { "slot-1": 3 } } })).toEqual([
+      { path: "/goal/fill/slot-1", message: 'an empty box or the "?" of the grid' },
+    ]);
+    const shape = (members: object) => errorsOf({ magic: { slots: [], sum: 10, ...members } });
+    expect(shape({ shape: "grid", side: 3, arm: 1 })).toEqual([
+      { path: "/magic/side", message: "a member of a triangle alone" },
+      { path: "/magic/arm", message: "a member of a cross alone" },
+    ]);
+    expect(shape({ shape: "triangle", diagonals: true })).toEqual([
+      { path: "/magic/diagonals", message: "a member of a grid alone" },
+    ]);
+    expect(shape({ shape: "triangle", side: 5 })).toEqual([
+      { path: "/magic/side", message: "a whole number from 3 to 4" },
+    ]);
+    expect(shape({ shape: "triangle", side: 4, slots: [1] })).toEqual([
+      { path: "/magic/slots", message: "an array of exactly 9 items" },
+    ]);
+  });
+
   test("give the parts of the circles, the lines and their tags", () => {
     const tagged = read({
       magic: {
@@ -496,7 +625,7 @@ describe("the magic figures", () => {
       { path: "/magic/sum", message: "the sum of the numbers of line-left, 14" },
     ]);
     expect(errorsOf({ magic: { shape: 3, slots: [], sum: 1 } })).toEqual([
-      { path: "/magic/shape", message: "one of triangle, cross" },
+      { path: "/magic/shape", message: "one of triangle, cross, grid" },
     ]);
     expect(errorsOf({ magic: { slots: [] } })).toEqual([
       { path: "/magic", message: 'the member "shape" is missing' },
@@ -738,7 +867,12 @@ describe("the schema", () => {
     ["no choice of a card with no box", { wall, choose: false }, false, false],
     ["no wall", { box }, false, false],
     ["a wall of one row", { wall: [[5]] }, false, false],
-    ["a wall of four rows", { wall: [[5], [2, 3], [1, 1, 2], [0, 1, 0, 2]] }, false, false],
+    [
+      "a wall of five rows",
+      { wall: [[5], [2, 3], [1, 1, 2], [0, 1, 0, 2], [0, 0, 1, 0, 2]] },
+      false,
+      false,
+    ],
     [
       "a top of two bricks",
       {
@@ -799,6 +933,144 @@ describe("the schema", () => {
       false,
     ],
     ["a cross of six", { magic: { ...fork.magic, shape: "cross" } }, false, false],
+    [
+      "a triangle of four on a side",
+      {
+        magic: { shape: "triangle", side: 4, slots: [1, 5, null, 2, 4, null, 3, 6, "?"], sum: 17 },
+      },
+      true,
+      true,
+    ],
+    ["a triangle of four with six circles", { magic: { ...fork.magic, side: 4 } }, false, false],
+    ["a triangle of a side of three said", { magic: { ...fork.magic, side: 3 } }, true, true],
+    [
+      "a cross of arms of two",
+      { magic: { shape: "cross", arm: 2, slots: [1, 2, 3, 4, "?", 6, 7, 8, 9], sum: 25 } },
+      true,
+      true,
+    ],
+    [
+      "a cross with a side",
+      { magic: { shape: "cross", side: 3, slots: [3, 2, 5, "?", 2], sum: 10 } },
+      false,
+      false,
+    ],
+    ["a triangle with an arm", { magic: { ...fork.magic, arm: 1 } }, false, false],
+    [
+      "a grid with its own sums",
+      {
+        magic: {
+          shape: "grid",
+          slots: [
+            [1, "?"],
+            [3, 4],
+          ],
+          sums: { "row-1": 3, "row-2": 7, "column-1": 4, "column-2": 6 },
+        },
+      },
+      true,
+      true,
+    ],
+    [
+      "a magic square",
+      {
+        magic: {
+          shape: "grid",
+          diagonals: true,
+          slots: [
+            [2, 7, 6],
+            [9, 5, 1],
+            [4, 3, "?"],
+          ],
+          sum: 15,
+        },
+      },
+      true,
+      true,
+    ],
+    [
+      "the sums of diagonals on a grid that asks none",
+      {
+        magic: {
+          shape: "grid",
+          diagonals: false,
+          slots: [
+            [1, "?"],
+            [3, 4],
+          ],
+          sums: {
+            "row-1": 3,
+            "row-2": 7,
+            "column-1": 4,
+            "column-2": 6,
+            "diagonal-1": 5,
+            "diagonal-2": 5,
+          },
+        },
+      },
+      false,
+      false,
+    ],
+    [
+      "diagonals on a grid not square",
+      {
+        magic: {
+          shape: "grid",
+          diagonals: true,
+          slots: [
+            [1, 2, 3],
+            [4, 5, "?"],
+          ],
+          sum: 6,
+        },
+      },
+      false,
+      false,
+    ],
+    [
+      "a grid's rows of two lengths",
+      {
+        magic: {
+          shape: "grid",
+          slots: [
+            [1, 2, 3],
+            [4, "?"],
+          ],
+          sum: 6,
+        },
+      },
+      false,
+      false,
+    ],
+    [
+      "a grid of four rows",
+      {
+        magic: {
+          shape: "grid",
+          slots: [
+            [1, 2],
+            [3, 4],
+            [5, 6],
+            [7, "?"],
+          ],
+          sum: 6,
+        },
+      },
+      false,
+      false,
+    ],
+    [
+      "a grid's boxes in one row",
+      { magic: { shape: "grid", slots: [1, 2, 3, "?"], sum: 6 } },
+      false,
+      false,
+    ],
+    [
+      "a wall of four rows",
+      { wall: [[50], [null, null], [null, null, null], [3, "?", 5, 2]] },
+      true,
+      true,
+    ],
     ["no sum", { magic: { shape: "triangle", slots: fork.magic.slots } }, false, false],
     [
       "a sum and sums",
@@ -841,7 +1113,8 @@ describe("the schema", () => {
     const state = play(scene, sums.start(scene), fill("brick-1-2", 5), { choose: 3 });
     expect(stateValid(state)).toBe(true);
     expect(stateValid({})).toBe(true);
-    expect(stateValid({ filled: { "brick-4-1": 1 } })).toBe(false);
+    expect(stateValid({ filled: { "brick-5-1": 1 } })).toBe(false);
+    expect(stateValid({ filled: { "brick-4-4": 1, "slot-9": 2 } })).toBe(true);
     expect(stateValid({ filled: { "brick-1-1": 101 } })).toBe(false);
     for (const move of sums.moves(scene, state)) expect(moveValid(move)).toBe(true);
     expect(moveValid({ fill: { at: "brick-1-2", number: 3 }, choose: 3 })).toBe(false);
@@ -850,7 +1123,7 @@ describe("the schema", () => {
     const figure = read(fork);
     const supposed = play(figure, sums.start(figure), suppose("slot-2", 4));
     expect(stateValid(supposed)).toBe(true);
-    expect(stateValid({ ...supposed, supposed: { at: "slot-7", number: 4 } })).toBe(false);
+    expect(stateValid({ ...supposed, supposed: { at: "slot-10", number: 4 } })).toBe(false);
     expect(stateValid({ ...supposed, supposed: { at: "slot-2" } })).toBe(false);
     for (const move of sums.moves(figure, sums.start(figure))) expect(moveValid(move)).toBe(true);
     expect(moveValid({ suppose: { at: "slot-2", number: 4, more: 1 } })).toBe(false);

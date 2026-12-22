@@ -214,3 +214,73 @@ describe("the limits of the brief", () => {
     expect(dartTotals(four, constraintsLimit / 10_000)).toHaveLength(9);
   });
 });
+
+describe("the limits of grade 2's figures", () => {
+  // A wall of four rows, a triangle of four on a side, a cross of arms of two and a magic square.
+  const pool = (magic: object) => ({ magic, box: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], once: true });
+  const asked = (slots: number) => ["?", ...Array.from({ length: slots - 1 }, () => null)];
+  const empty = [null, null, null];
+
+  test("hold each figure's largest graph as small as a wall's of three rows", () => {
+    for (const [scene, states] of [
+      [
+        {
+          wall: [[30], [null, null], empty, [0, "?", 0, 0]],
+          box: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+          goal: { value: "brick-1-2" },
+        },
+        131,
+      ],
+      [pool({ shape: "triangle", side: 4, slots: asked(9), sum: 20 }), 121],
+      [pool({ shape: "cross", arm: 2, slots: asked(9), sum: 20 }), 121],
+      [pool({ shape: "grid", diagonals: true, slots: [asked(3), empty, empty], sum: 15 }), 121],
+    ] as const) {
+      const graph = stateGraph(sums, scene, "0");
+      if (!graph.ok) throw new Error(graph.undecided);
+      expect(graph.graph.nodes.length).toBe(states);
+      expect(graph.graph.work).toBeLessThan(workLimit / 20);
+    }
+  });
+
+  test("lay nothing past the core's limit of work where nothing narrows the figure", () => {
+    for (const input of [
+      { wall: [[60], [null, null], empty, [null, null, null, null]] },
+      pool({ shape: "cross", arm: 2, slots: asked(9), sum: 20 }),
+      { magic: { shape: "grid", slots: [asked(3), empty, empty], sum: 60 } },
+    ]) {
+      const scene = read(input);
+      expect(derive(figureProblem(figureOf(scene)).problem, constraintsLimit)).toMatchObject({
+        undecided: "limit",
+      });
+      expect(solvingSteps(scene)).toEqual([]);
+      expect(answer(scene)?.numbers).toEqual({});
+    }
+    // A figure a task gives settles within a small part of it, the key's grid every box.
+    const grid = read({
+      magic: {
+        shape: "grid",
+        slots: [
+          [14, null, 23],
+          [null, "?", 18],
+          [25, 16, null],
+        ],
+        sums: {
+          "row-1": 58,
+          "row-2": 65,
+          "row-3": 68,
+          "column-1": 56,
+          "column-2": 67,
+          "column-3": 68,
+        },
+      },
+    });
+    const steps = solvingSteps(grid, constraintsLimit / 100);
+    expect(steps?.map((step) => [step.at, step.number, step.by])).toEqual([
+      ["slot-2", 21, "line-row-1"],
+      ["slot-9", 27, "line-row-3"],
+      ["slot-4", 17, "line-column-1"],
+      ["slot-5", 30, "line-row-2"],
+    ]);
+    expect(steps?.[0]?.ring).toEqual(["line-row-1"]);
+  });
+});
