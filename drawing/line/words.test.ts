@@ -58,6 +58,14 @@ describe("the option's cell", () => {
     expect(russian.lines).toHaveLength(2);
   });
 
+  test("grows with a panel's larger type, and with it the width past which the words take two lines", () => {
+    const one = untoldCell("It cannot be told", 15);
+    expect(one.lines).toEqual(["It cannot be told"]);
+    expect(one.width).toBe(Math.ceil(wordsWidth("It cannot be told", 15) + 2 * UNTOLD.pad));
+    const two = untoldCell("We cannot tell who it is", 15);
+    expect(two).toEqual({ lines: ["We cannot", "tell who it is"], width: UNTOLD.most * 1.25 });
+  });
+
   test("keeps words with no space on one line in its widest cell", () => {
     expect(untoldCell("Unknowable-by-every-clue-given")).toEqual({
       lines: ["Unknowable-by-every-clue-given"],

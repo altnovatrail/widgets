@@ -1,0 +1,143 @@
+{
+  "description": "The task who-has-what-dress-up-lucia: Pete, Gaby, Lucia and Malik wear a hat, a cap, a crown and a scarf; Pete wears the cap, Gaby ties the scarf of another child, a clue of not, Gaby and Lucia wear no crown. The hat is left for Gaby, and so the scarf for Lucia. The hat and \"It cannot be told\" meet nothing, the scarf the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "pete",
+        "name": "Pete"
+      },
+      {
+        "id": "gaby",
+        "name": "Gaby"
+      },
+      {
+        "id": "lucia",
+        "name": "Lucia"
+      },
+      {
+        "id": "malik",
+        "name": "Malik"
+      }
+    ],
+    "what": [
+      {
+        "id": "hat",
+        "picture": "hat"
+      },
+      {
+        "id": "cap",
+        "picture": "cap"
+      },
+      {
+        "id": "crown",
+        "picture": "crown"
+      },
+      {
+        "id": "scarf",
+        "picture": "scarf"
+      }
+    ],
+    "clues": [
+      {
+        "id": "pete-cap",
+        "who": "pete",
+        "has": "cap"
+      },
+      {
+        "id": "gaby-no-scarf",
+        "who": "gaby",
+        "not": "scarf"
+      },
+      {
+        "id": "gaby-no-crown",
+        "who": "gaby",
+        "not": "crown"
+      },
+      {
+        "id": "lucia-crown",
+        "who": "lucia",
+        "not": "crown"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["cap", "crown", "hat", "scarf", "untold"],
+    "goal": {
+      "match": {
+        "what": "lucia"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "hat"
+        },
+        "state": {
+          "chosen": "hat"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "scarf"
+        },
+        "state": {
+          "chosen": "scarf"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-scarf"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "pete",
+          "lost": ["hat", "crown", "scarf"],
+          "left": ["cap"],
+          "by": ["pete-cap"]
+        },
+        {
+          "name": "gaby",
+          "lost": ["cap", "crown", "scarf"],
+          "left": ["hat"],
+          "by": ["gaby-no-scarf", "gaby-no-crown", "one-each"]
+        },
+        {
+          "name": "lucia",
+          "lost": ["hat", "cap", "crown"],
+          "left": ["scarf"],
+          "by": ["lucia-crown", "one-each"]
+        },
+        {
+          "name": "malik",
+          "lost": ["hat", "cap", "scarf"],
+          "left": ["crown"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

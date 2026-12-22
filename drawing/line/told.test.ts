@@ -127,7 +127,7 @@ describe("a step of a queue's derivation", () => {
     expect(stepLine({ n: 3, by: ["one-each"] }, "ru")).toBe(
       "Шаг 3: по правилу «на месте одно имя».",
     );
-    expect(stepLine({ n: 5, stuck: "Yan" }, "ru")).toBe("Шаг 5: проба — тогда Yan негде встать.");
+    expect(stepLine({ n: 5, stuck: "Yan" }, "ru")).toBe("Шаг 5: проба. Yan: места не остаётся.");
   });
 });
 

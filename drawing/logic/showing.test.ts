@@ -149,7 +149,7 @@ describe("a supposition of the fork", () => {
     const said = laidOf(scene, state).written.find((w) => w.look === "bar-said");
     expect(said).toEqual({ look: "bar-said", ...l.bar, text: "No place is left for Teo." });
     expect(laidOf(scene, state, "ru").written.map((w) => w.text)).toContain(
-      "Не осталось места для Teo.",
+      "Teo: не осталось места.",
     );
     expect(marksOf(scene, state).map((m) => m.id)).toEqual(["1", "3"]);
     expect(looksOf(scene, state)).toMatchObject({
@@ -274,7 +274,7 @@ describe("a supposition on a table", () => {
       ["held supposed", "Remy"],
       ["bar-said", "Nothing is left for Zuri."],
     ]);
-    expect(laidOf(scene, state, "ru").written[1]?.text).toBe("Ничего не осталось для Zuri.");
+    expect(laidOf(scene, state, "ru").written[1]?.text).toBe("Zuri: ничего не осталось.");
     expect(marksOf(scene, state)).toEqual([{ id: "cell:zuri:robot", kind: "break" }]);
     expect(looksOf(scene, state)).toMatchObject({
       "cell:remy:drum": "supposed",

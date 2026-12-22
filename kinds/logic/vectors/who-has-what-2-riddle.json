@@ -1,0 +1,176 @@
+{
+  "description": "The riddle of grade 2's lesson who-has-what and its stage Box: Ellie, Pablo, Jonah and Sofia pick a boat, a bus, a car and a tractor; the tractor is only shown to Ellie and Pablo, two clues of not, Pablo picks the boat or the car, Sofia the car. The goal asks who picks the bus, Ellie: the car leaves Pablo the boat, and the tractor is not hers. A tap on another name meets nothing; the scene plays no fill.",
+  "scene": {
+    "who": [
+      {
+        "id": "ellie",
+        "name": "Ellie"
+      },
+      {
+        "id": "pablo",
+        "name": "Pablo"
+      },
+      {
+        "id": "jonah",
+        "name": "Jonah"
+      },
+      {
+        "id": "sofia",
+        "name": "Sofia"
+      }
+    ],
+    "what": [
+      {
+        "id": "boat",
+        "picture": "boat"
+      },
+      {
+        "id": "bus",
+        "picture": "bus"
+      },
+      {
+        "id": "car",
+        "picture": "car"
+      },
+      {
+        "id": "tractor",
+        "picture": "tractor"
+      }
+    ],
+    "clues": [
+      {
+        "id": "ellie-tractor",
+        "who": "ellie",
+        "not": "tractor"
+      },
+      {
+        "id": "pablo-tractor",
+        "who": "pablo",
+        "not": "tractor"
+      },
+      {
+        "id": "pablo-two",
+        "who": "pablo",
+        "one-of": ["boat", "car"]
+      },
+      {
+        "id": "sofia-car",
+        "who": "sofia",
+        "has": "car"
+      }
+    ],
+    "table": true,
+    "box": ["ellie", "pablo", "jonah", "sofia"],
+    "goal": {
+      "match": {
+        "whose": "bus"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "jonah"
+        },
+        "state": {
+          "chosen": "jonah"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "pablo"
+        },
+        "state": {
+          "chosen": "pablo"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "sofia"
+        },
+        "state": {
+          "chosen": "sofia"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ellie"
+        },
+        "state": {
+          "chosen": "ellie"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "bus",
+            "thing": "ellie"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ellie"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ellie",
+          "lost": ["tractor"],
+          "left": ["boat", "bus", "car"],
+          "by": ["ellie-tractor"]
+        },
+        {
+          "name": "pablo",
+          "lost": ["bus", "tractor"],
+          "left": ["boat", "car"],
+          "by": ["pablo-tractor", "pablo-two"]
+        },
+        {
+          "name": "sofia",
+          "lost": ["boat", "bus", "tractor"],
+          "left": ["car"],
+          "by": ["sofia-car"]
+        },
+        {
+          "name": "ellie",
+          "lost": ["car"],
+          "left": ["boat", "bus"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "pablo",
+          "lost": ["car"],
+          "left": ["boat"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ellie",
+          "lost": ["boat"],
+          "left": ["bus"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "jonah",
+          "lost": ["boat", "bus", "car"],
+          "left": ["tractor"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

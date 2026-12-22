@@ -747,15 +747,23 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     r("dark", 24, 86, 70, 8, 3),
   ],
   scarf: [
-    o("red", 50, 32, 30, 16),
-    d("red", "M32 44 L48 50 L42 86 L24 82 Z"),
-    d("red", "M52 50 L68 44 L76 82 L58 86 Z"),
-    b("white", 30, 60, 45, 64, 5),
-    b("white", 55, 64, 70, 60, 5),
-    b("red", 28, 84, 26, 94, 2),
-    b("red", 36, 86, 36, 96, 2),
-    b("red", 64, 86, 64, 96, 2),
-    b("red", 72, 84, 74, 94, 2),
+    // The turn round a neck, wider than high, so that it reads as no medal's ring; the end that
+    // hangs behind, then the long one before it, each with its stripes and its fringe.
+    d(
+      "red",
+      "M12 28 C12 8 88 8 88 28 C88 50 12 50 12 28 Z M28 25 C28 35 72 35 72 25 C72 16 28 16 28 25 Z",
+    ),
+    d("red", "M56 38 L75 34 L84 70 L65 75 Z"),
+    b("white", 62.5, 60, 81.5, 55, 6),
+    b("red", 67.5, 73, 70, 82, 3),
+    b("red", 74.5, 72, 77, 80, 3),
+    b("red", 81, 70, 83.5, 78, 3),
+    d("red", "M28 34 L53 38 L50 86 L24 84 Z"),
+    b("white", 27, 56, 51.8, 58, 6),
+    b("white", 25.8, 71, 50.8, 73, 6),
+    b("red", 26.5, 83, 26, 95, 3.5),
+    b("red", 37, 84, 36.5, 96, 3.5),
+    b("red", 47.5, 85, 47, 97, 3.5),
   ],
   rocket: [
     d("orange", "M40 80 L50 98 L60 80 Z"),

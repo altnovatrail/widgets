@@ -139,16 +139,18 @@ export const nameRoom = (laid: BoxLaid, index: number): number =>
 
 /**
  * The lines of the option "It cannot be told" in its cell: each line's middle, one under another
- * round the cell's middle, a pixel apart, and the width it may take, the cell less `pad` each side.
+ * round the cell's middle, a pixel apart, and the width it may take, the cell less `pad` each side;
+ * at the size the cell was made for.
  */
 export function untoldLines(
   cell: Box,
   words: string,
+  size: number = UNTOLD.size,
 ): readonly { readonly at: Point; readonly text: string; readonly room: number }[] {
-  const { lines } = untoldCell(words);
+  const { lines } = untoldCell(words, size);
   const at = cellCentre(cell);
   return lines.map((text, k) => ({
-    at: { x: at.x, y: at.y + (k - (lines.length - 1) / 2) * (UNTOLD.size + 1) },
+    at: { x: at.x, y: at.y + (k - (lines.length - 1) / 2) * (size + 1) },
     text,
     room: Math.max(0, cell.width - 2 * UNTOLD.pad),
   }));

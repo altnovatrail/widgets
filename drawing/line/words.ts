@@ -47,21 +47,26 @@ export function nameSize(name: string, room: number, size: number = NAME): numbe
  * The words of the option "It cannot be told" in their cell: on one line where they and `pad` each
  * side fit `most`, the cell as wide as that; else on two lines, split at the space that leaves the
  * longer line shortest, the cell `most` wide. Words with no space stay one line in a cell of
- * `most`, squeezed by the drawing.
+ * `most`, squeezed by the drawing. A panel that writes its names larger gives its own size, and
+ * `most` grows with it.
  */
-export function untoldCell(words: string): {
+export function untoldCell(
+  words: string,
+  size: number = UNTOLD.size,
+): {
   readonly lines: readonly string[];
   readonly width: number;
 } {
-  const one = wordsWidth(words, UNTOLD.size) + 2 * UNTOLD.pad;
-  if (one <= UNTOLD.most) return { lines: [words], width: Math.ceil(one) };
+  const most = (UNTOLD.most * size) / UNTOLD.size;
+  const one = wordsWidth(words, size) + 2 * UNTOLD.pad;
+  if (one <= most) return { lines: [words], width: Math.ceil(one) };
   let best: [string, string] | undefined;
   let longest = Number.POSITIVE_INFINITY;
   for (let i = words.indexOf(" "); i >= 0; i = words.indexOf(" ", i + 1)) {
     const split: [string, string] = [words.slice(0, i).trimEnd(), words.slice(i + 1).trimStart()];
     if (split[0] === "" || split[1] === "") continue;
-    const wider = Math.max(...split.map((line) => wordsWidth(line, UNTOLD.size)));
+    const wider = Math.max(...split.map((line) => wordsWidth(line, size)));
     if (wider < longest) [best, longest] = [split, wider];
   }
-  return { lines: best ?? [words], width: UNTOLD.most };
+  return { lines: best ?? [words], width: most };
 }

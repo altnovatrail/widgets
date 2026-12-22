@@ -94,6 +94,8 @@ export interface Sizes {
   readonly tag: number;
   /** The room of the bar's line. */
   readonly bar: number;
+  /** The room each side of a name among the options: past the frame of the one chosen. */
+  readonly option: number;
 }
 
 /**
@@ -118,6 +120,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     slot: { width: 56, height: 32 },
     tag: 16,
     bar: 20,
+    option: 8,
   },
   ipad: {
     top: 12,
@@ -134,6 +137,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     slot: { width: 84, height: 40 },
     tag: 20,
     bar: 24,
+    option: 12,
   },
 };
 
@@ -639,13 +643,14 @@ function itemOf(scene: Scene, id: string): Item {
 }
 
 /**
- * The cell of its own width an item takes: an option as wide as its words, and a name with no
- * picture whose words pass a plain cell as wide as them, at most an option's widest.
+ * The cell of its own width an item takes, its words in the row's type: an option as
+ * wide as its words, and a name with no picture whose words and the room beside them pass a plain
+ * cell as wide as they, at most an option's widest.
  */
-function wideOf(item: Item, index: number): Wide[] {
-  if (item.option !== undefined) return [{ index, width: untoldCell(item.option).width }];
+function wideOf(item: Item, index: number, type: number, beside: number): Wide[] {
+  if (item.option !== undefined) return [{ index, width: untoldCell(item.option, type).width }];
   if (item.pictured !== undefined || item.name === undefined) return [];
-  const width = wordsWidth(item.name, NAME) + 2 * WORDS_EDGE;
+  const width = wordsWidth(item.name, type) + 2 * beside;
   return width <= CELL ? [] : [{ index, width: Math.min(UNTOLD.most, Math.ceil(width)) }];
 }
 
@@ -658,21 +663,25 @@ function wideOf(item: Item, index: number): Wide[] {
  */
 function layBox(
   scene: Scene,
+  on: Device,
   width: number,
   top: number,
   sheet: Sheet,
   hidden: readonly string[],
 ): { box: BoxLaid | null; items: LaidItem[] } {
+  const s = SIZES[on];
   const veiled = boxHidden(scene, hidden);
   const shows = (i: number) =>
     !veiled.whole && !veiled.members.has(boxPart(scene.box[i] as string));
   const items = scene.box.map((id) => itemOf(scene, id));
   const named = items.some((item) => item.pictured !== undefined && item.name !== undefined);
+  // One type for the row: the table's names', or a name's under a picture where the row has one.
+  const type = named ? NAME : s.type;
   const laid = boxLayout(
     items.length,
     width,
     top,
-    items.flatMap((item, i) => wideOf(item, i)),
+    items.flatMap((item, i) => wideOf(item, i, type, s.option)),
     named,
   );
   const box = shownBox(laid, shows);
@@ -682,8 +691,8 @@ function layBox(
     if (!shows(i)) return;
     const cell = box.cells[i] as Box;
     if (item.option !== undefined) {
-      for (const line of untoldLines(cell, item.option)) {
-        sheet.written.push({ look: "option", size: UNTOLD.size, ...line });
+      for (const line of untoldLines(cell, item.option, type)) {
+        sheet.written.push({ look: "option", size: type, ...line });
       }
       return;
     }
@@ -695,7 +704,7 @@ function layBox(
     sheet.written.push({
       look: "name",
       at: item.pictured === undefined ? cellCentre(cell) : nameCentre(box, i),
-      size: nameSize(item.name, room),
+      size: nameSize(item.name, room, type),
       text: item.name,
       room,
     });
@@ -758,7 +767,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   } else if (above) {
     top += s.gap;
   }
-  const { box, items } = layBox(scene, width, top, sheet, hidden);
+  const { box, items } = layBox(scene, on, width, top, sheet, hidden);
   return {
     device: on,
     width,

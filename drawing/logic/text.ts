@@ -40,8 +40,8 @@ const words = {
     supposed: "supposed",
     follows: "follows from the supposition",
     breaks: "breaks the supposition",
-    noPlace: "No place is left for",
-    nothing: "Nothing is left for",
+    noPlace: (name: string) => `No place is left for ${name}.`,
+    nothing: (name: string) => `Nothing is left for ${name}.`,
     keys: "Arrows move along the row of options; Enter or Space chooses there.",
     fillKeys:
       "Arrows move among the slots and the row of options; Enter or Space taps there, Escape lets a slot go.",
@@ -75,8 +75,8 @@ const words = {
     supposed: "предположено",
     follows: "следует из предположения",
     breaks: "опровергает предположение",
-    noPlace: "Не осталось места для",
-    nothing: "Ничего не осталось для",
+    noPlace: (name: string) => `${name}: не осталось места.`,
+    nothing: (name: string) => `${name}: ничего не осталось.`,
     keys: "Стрелки ведут по вариантам; Enter или пробел выбирает.",
     fillKeys:
       "Стрелки ведут по ячейкам и вариантам; Enter или пробел касается там, Escape снимает выбор ячейки.",
@@ -216,11 +216,12 @@ export const itemLabel = (item: string, lang: Language): string =>
 
 /**
  * What the bar says of a supposition that leaves a name with nothing: no place on a row, nothing
- * of a table. The name ends the line, so no language bends it.
+ * of a table. The name stands as the scene gives it, so the line asks no case of it: in Russian the
+ * name opens the line, before a colon.
  */
 export function strandedSaid(scene: Pick<Scene, "row">, name: string, lang: Language): string {
   const w = words[lang];
-  return `${scene.row === null ? w.nothing : w.noPlace} ${name}.`;
+  return scene.row === null ? w.nothing(name) : w.noPlace(name);
 }
 
 /** A step of the derivation as the panel says it: its number, and why or the name a try strands. */
@@ -236,7 +237,7 @@ const tableSteps: Readonly<Record<Language, StepWords>> = {
   ru: {
     given: "паре, что дана",
     oneEach: "правилу «каждому одно»",
-    stuck: (n, name) => `Шаг ${n}: проба — тогда для ${name} ничего не остаётся.`,
+    stuck: (n, name) => `Шаг ${n}: проба. ${name}: ничего не остаётся.`,
   },
 };
 

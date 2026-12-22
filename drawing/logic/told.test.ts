@@ -331,7 +331,7 @@ describe("a step on the panel", () => {
     ]);
     expect(tried.line).toBe("Step 3: a try, which leaves Ayo nothing.");
     expect(laidOf(pets, step(pets, 3), undefined, "ru").line).toBe(
-      "Шаг 3: проба — тогда для Ayo ничего не остаётся.",
+      "Шаг 3: проба. Ayo: ничего не остаётся.",
     );
   });
 
@@ -358,7 +358,7 @@ describe("a step on the panel", () => {
     expect([...fifth.covered]).toEqual(["2", "1"]);
     expect(fifth.line).toBe("Step 5: a try, which leaves Teo no place.");
     expect(laidOf(row, step(row, 5), undefined, "ru").line).toBe(
-      "Шаг 5: проба — тогда Teo негде встать.",
+      "Шаг 5: проба. Teo: места не остаётся.",
     );
   });
 

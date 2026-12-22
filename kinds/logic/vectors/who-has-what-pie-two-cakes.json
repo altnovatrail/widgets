@@ -58,7 +58,7 @@
     "words": {
       "untold": "It cannot be told"
     },
-    "box": ["hamid", "suri", "liv", "rafi", "untold"],
+    "box": ["hamid", "liv", "rafi", "suri", "untold"],
     "goal": {
       "match": {
         "whose": "pie"

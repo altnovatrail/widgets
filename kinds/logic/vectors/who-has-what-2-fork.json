@@ -1,0 +1,137 @@
+{
+  "description": "The fork of grade 2's lesson who-has-what: Mateo, Felipe, Amara and Ilse have a cat, a dog, a fish and a parrot; Felipe has the cat, Amara only visits the fish, Mateo has no fish and no dog. Its three options are what the clue of the fish is taken to say, each one supposition on the table: the fish Amara's breaks her clue, her cell of the fish ringed; the dog Ilse's leaves Amara nothing, the same cell ringed; the dog Amara's holds every clue, and the parrot, the cat and the fish follow. With no goal; the question is the next scene's.",
+  "scene": {
+    "who": [
+      {
+        "id": "mateo",
+        "name": "Mateo"
+      },
+      {
+        "id": "felipe",
+        "name": "Felipe"
+      },
+      {
+        "id": "amara",
+        "name": "Amara"
+      },
+      {
+        "id": "ilse",
+        "name": "Ilse"
+      }
+    ],
+    "what": [
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "dog",
+        "picture": "dog"
+      },
+      {
+        "id": "fish",
+        "picture": "fish"
+      },
+      {
+        "id": "parrot",
+        "picture": "parrot"
+      }
+    ],
+    "clues": [
+      {
+        "id": "felipe-cat",
+        "who": "felipe",
+        "has": "cat"
+      },
+      {
+        "id": "amara-no-fish",
+        "who": "amara",
+        "not": "fish"
+      },
+      {
+        "id": "mateo-no-fish",
+        "who": "mateo",
+        "not": "fish"
+      },
+      {
+        "id": "mateo-no-dog",
+        "who": "mateo",
+        "not": "dog"
+      }
+    ],
+    "table": true,
+    "box": ["cat", "dog", "fish", "parrot"],
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "amara": "fish"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "amara": "fish"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "ilse": "dog"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "ilse": "dog"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "amara": "dog"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "amara": "dog"
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
