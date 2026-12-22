@@ -26,6 +26,7 @@ import {
   layout,
   linesOf,
   onDial,
+  SHARES,
   SIZED,
   SIZES,
   sizesAt,
@@ -331,9 +332,27 @@ describe("the faces", () => {
     ]);
     const quarters = clockIn(layout(dial("quarters"), PANEL), "A");
     expect(quarters.hours.filter((h) => h.written).map((h) => h.hour)).toEqual([3, 6, 9, 12]);
-    // An hour with no number is boxed round its mark, inside the rim.
+    // An hour with no number is boxed inside the rim, as far as the middle of its mark.
     const one = quarters.hours[0];
-    expect(distance(one?.at ?? quarters.centre, quarters.centre)).toBeCloseTo(0.45 * 185);
+    expect(distance(one?.at ?? quarters.centre, quarters.centre)).toBeCloseTo(0.405 * 185);
+  });
+
+  test("lay every hour's mark clear of its number, a clock to choose on a phone's too", () => {
+    for (const width of WIDTHS) {
+      for (const c of layout(named("cycle-lesson-key"), width).clocks) {
+        const size = Math.max(8, SHARES.number * c.size);
+        for (const hour of [9, 10, 11, 12]) {
+          const angle = (hour * Math.PI) / 6;
+          // How far the number's digits, 0.72 of their size high, reach out toward the mark.
+          const reach =
+            (Math.abs(Math.sin(angle)) * 0.57 * String(hour).length * size) / 2 +
+            (Math.abs(Math.cos(angle)) * 0.72 * size) / 2;
+          expect(SHARES.ring * c.size + reach, `${c.clock.id} ${hour} at ${width}`).toBeLessThan(
+            SHARES.mark.from * c.size,
+          );
+        }
+      }
+    }
   });
 
   test('lay a "?" at the hub of a clock with no hands, which reports none', () => {

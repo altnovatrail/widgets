@@ -126,14 +126,18 @@ export const BUTTON_CLEAR = 3;
 /**
  * The shares of a clock's size, its rim across, that its face is laid by — the brief's on a clock
  * of 200: its numbers 14 px high on a ring of radius 78, each hour's box 26 on a side, the gaps'
- * frames 16 past the rim —; the marks of its hours, inside the rim; and its hands from the hub.
+ * frames 16 past the rim —; the marks of its hours, inside the rim and clear of a "10", the number
+ * that reaches the furthest out toward its own; the box of an hour with no number, from inside its
+ * mark to the middle of it, so that a ring round it leaves the solver's number past the rim clear;
+ * and its hands from the hub.
  */
 export const SHARES = {
   ring: 0.39,
   number: 0.07,
   hour: 0.13,
   past: 0.08,
-  mark: { from: 0.43, to: 0.47, width: 0.012 },
+  mark: { from: 0.455, to: 0.485, width: 0.012 },
+  unwritten: 0.405,
   long: { length: 0.33, width: 0.015 },
   short: { length: 0.22, width: 0.04 },
   hub: 0.025,
@@ -274,10 +278,10 @@ function keepsButtons(scene: DialScene, id: string): boolean {
   return counts && scene.among?.includes(id) !== true;
 }
 
-/** An hour of a clock: its number on the ring, or its mark inside the rim. */
+/** An hour of a clock: its number on the ring, or, with none, the place inside its mark. */
 function hourOf(centre: Point, size: number, face: Face, hour: number): LaidHour {
   const written = writes(face, hour);
-  const distance = written ? SHARES.ring * size : ((SHARES.mark.from + SHARES.mark.to) / 2) * size;
+  const distance = (written ? SHARES.ring : SHARES.unwritten) * size;
   const at = atAngle(centre, hourAngle(hour), distance);
   return { hour, at, box: boxAround([at], (SHARES.hour * size) / 2), written };
 }
@@ -347,8 +351,13 @@ function buttonFigures(boxes: Readonly<Record<Button, Box>>, hop: HopMinutes): D
 /** Whether a scene is a dial's: neither a wheel's nor a page's or a strip's. */
 export const onDial = (scene: Scene): scene is DialScene => !onWheel(scene) && !onPage(scene);
 
-/** The tag over a clock whose hands no time gives: its words' size, its height, margins and room under. */
-const TAG = { size: 11, height: 20, margin: 9, over: 4 } as const;
+/**
+ * The tag over a clock whose hands no time gives: its words' size, its height, margins and room
+ * under, and the most a character of its words takes on the average, in their size. Those words
+ * have no wide letter, and reckoned each by the widest of its class the Russian would be written
+ * too small to read on a phone.
+ */
+const TAG = { size: 11, height: 20, margin: 9, over: 4, advance: 0.65 } as const;
 
 /**
  * The panel of a scene neither the dial nor the wheel lays, a page's or a strip's, until its own
@@ -569,7 +578,7 @@ export function offFigures(c: LaidClock, text: string): Drawn[] {
   const rise = out - TAG.height;
   const right = centre.x - Math.sqrt(Math.max(0, out * out - rise * rise));
   const room = c.tag ?? { x: EDGE, y: centre.y - out, width: right - EDGE };
-  const wide = reckon(text);
+  const wide = Math.min(reckon(text), TAG.advance * text.length);
   const width = Math.min(wide * TAG.size + 2 * TAG.margin, room.width);
   const end = room.x + room.width - width;
   const x = c.tag === null ? end : Math.min(end, Math.max(room.x, centre.x - width / 2));

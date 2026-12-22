@@ -196,6 +196,8 @@ describe("the fork of the lesson on minutes", () => {
         }
         expect(reach).toBeGreaterThan(t.size / 2);
         expect(tag.x0).toBeGreaterThanOrEqual(4);
+        const [words] = looks(drawn, "off-text") as (Drawn & { size: number })[];
+        expect(words?.size, `${lang} at ${width}`).toBeGreaterThanOrEqual(9);
       }
     }
   });

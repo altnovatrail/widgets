@@ -5,8 +5,10 @@
 // in both languages, with no part moved.
 import { describe, expect, test } from "vitest";
 import { hourPart } from "../../kinds/cycle/dial.ts";
+import { cycle } from "../../kinds/cycle/index.ts";
 import { bounds, type Drawn } from "../line/shapes.ts";
 import { layout } from "./layout.ts";
+import { markFigures } from "./marks.ts";
 import { heldOf, shownParts } from "./showing.ts";
 import {
   answerShown,
@@ -185,6 +187,37 @@ describe("what a showing lays", () => {
       { id: "A-1", kind: "way" },
       { id: "y", kind: "answer" },
     ]);
+  });
+
+  test("writes the way's numbers clear of the rings round its hours, on every face", () => {
+    let count = 0;
+    for (const { file, scene } of vectors) {
+      const way = wayShown(scene);
+      if (typeof way === "string") continue;
+      for (const width of WIDTHS) {
+        const l = layout(scene, width);
+        const { figures, marks } = shownLaid(l, way);
+        const parts = shownParts(l, heldOf(scene, cycle.start(scene)), "en");
+        const rings = markFigures(marks, parts, l).map(bounds);
+        for (const drawn of figures) {
+          if (drawn.el !== "text") continue;
+          // A digit is 0.57 of its size wide and 0.72 high; a ring turns its corners round, so
+          // a pixel past the middle of its line clears the digits there too.
+          const [half, high] = [0.285 * drawn.text.length * drawn.size, 0.36 * drawn.size];
+          for (const ring of rings) {
+            const apart = Math.max(
+              ring.x0 - (drawn.x + half),
+              drawn.x - half - ring.x1,
+              ring.y0 - (drawn.y + high),
+              drawn.y - high - ring.y1,
+            );
+            expect(apart, `${file} at ${width}: ${drawn.text}`).toBeGreaterThan(1);
+            count++;
+          }
+        }
+      }
+    }
+    expect(count).toBeGreaterThan(0);
   });
 
   test("lays nothing on a clock the dial lacks", () => {
