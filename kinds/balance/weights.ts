@@ -23,6 +23,7 @@ import {
   maxNumber,
   type Scene,
   signOf,
+  swappedOf,
 } from "./scene.js";
 
 /**
@@ -228,8 +229,8 @@ function follows(problem: Problem, factors: ReadonlyMap<number, number>): boolea
 }
 
 /**
- * How many of the thing counted weigh as much as the things asked, by the balances alone, or why
- * they do not tell: the count one set of weights gives, whole, and every other that fits too.
+ * How many of the thing counted weigh as much as the things asked, less those that stay beside it,
+ * by the balances alone, or why they do not tell: the count one set of weights gives, whole, and every other that fits too.
  */
 export function countedOf(scene: Scene): Counted | Refusal {
   const untold: Refusal = {
@@ -244,14 +245,15 @@ export function countedOf(scene: Scene): Counted | Refusal {
   const weights = "undecided" in found ? undefined : found.solutions[0];
   if (weights === undefined) return untold;
   const at = ids.indexOf(goal.count);
-  const total = goal.as.reduce(
+  const swapped = swappedOf(goal);
+  const total = swapped.reduce(
     (sum, item) => sum + item.count * (weights[ids.indexOf(item.thing)] as number),
     0,
   );
   const count = total / (weights[at] as number);
   if (!Number.isInteger(count)) return untold;
   const factors = new Map([[at, -count]]);
-  for (const item of goal.as) {
+  for (const item of swapped) {
     const thing = ids.indexOf(item.thing);
     factors.set(thing, (factors.get(thing) ?? 0) + item.count);
   }

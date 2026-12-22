@@ -139,14 +139,15 @@ export interface Balance {
  * What the balances are asked: the heaviest or the lightest thing; the row of the chain, every thing
  * in it heaviest first; the one ball, of like balls, that is heavier or lighter than the rest; how
  * many of one thing, count, weigh as much as the things
- * as, on a pan of their own; or which number the things of weight stand for together, with the
+ * as, on a pan of their own, or as what is left of them once those of beside stay there as asked, a
+ * step on the way; or which number the things of weight stand for together, with the
  * numbers beside them, as "a star + 5", on a pan of their own.
  */
 export type Goal =
   | { readonly which: Extreme }
   | { readonly order: Order }
   | { readonly odd: Odd }
-  | { readonly count: string; readonly as: readonly Item[] }
+  | { readonly count: string; readonly as: readonly Item[]; readonly beside?: readonly Item[] }
   | { readonly weight: readonly Item[]; readonly numbers: readonly number[] }
   | { readonly values: readonly Item[]; readonly numbers: readonly number[] };
 
@@ -160,6 +161,19 @@ export function askedOf(goal: Goal | null): readonly Item[] | undefined {
   if (goal !== null && "values" in goal) return goal.values;
   return undefined;
 }
+
+/**
+ * What a goal of a count weighs by the thing counted: the things asked, less those that stay beside
+ * it, where the goal is a step on the way.
+ */
+export const swappedOf = (goal: {
+  readonly as: readonly Item[];
+  readonly beside?: readonly Item[];
+}): readonly Item[] =>
+  goal.as.flatMap((item) => {
+    const stays = goal.beside?.find((other) => other.thing === item.thing)?.count ?? 0;
+    return item.count > stays ? [{ ...item, count: item.count - stays }] : [];
+  });
 
 /** The numbers beside the things asked on the pan of the "?", in the scene's order; none for a count. */
 export const askedNumbersOf = (goal: Goal | null): readonly number[] =>
@@ -411,10 +425,15 @@ function readCount(
   things: ReadonlyMap<string, unknown>,
   rules: PanRules,
 ): Scene["goal"] {
-  const o = object(value, "/goal", errors, ["count", "as"]);
+  const o = object(value, "/goal", errors, ["count", "as"], ["beside"]);
   if (o === undefined) return null;
   const before = errors.length;
-  const as = readPan(o.as, "/goal/as", errors, things, { ...rules, numbersRefused: asked }).items;
+  const alone = { ...rules, numbersRefused: asked };
+  const as = readPan(o.as, "/goal/as", errors, things, alone).items;
+  const beside =
+    o.beside === undefined
+      ? undefined
+      : readPan(o.beside, "/goal/beside", errors, things, alone).items;
   const count = o.count;
   if (typeof count !== "string" || !things.has(count)) {
     errors.push({ path: "/goal/count", message: "the ID of a thing of the scene" });
@@ -425,7 +444,23 @@ function readCount(
     errors.push({ path: "/goal/as", message: "a thing other than the thing counted" });
     return null;
   }
-  return { count, as };
+  if (beside === undefined) return { count, as };
+  const most = (thing: string) => as.find((item) => item.thing === thing)?.count ?? 0;
+  if (beside.some((item) => item.thing === count || item.count > most(item.thing))) {
+    errors.push({
+      path: "/goal/beside",
+      message: "some of the things asked, none of them the thing counted",
+    });
+    return null;
+  }
+  if (swappedOf({ as, beside }).every((item) => item.thing === count)) {
+    errors.push({
+      path: "/goal/beside",
+      message: "fewer than the things asked: one at least is left to weigh by the thing counted",
+    });
+    return null;
+  }
+  return { count, as, beside };
 }
 
 function readGoal(
@@ -648,6 +683,12 @@ function needsOf(o: Readonly<Record<string, unknown>>, errors: SceneError[]): vo
       errors.push({
         path: "",
         message: 'the member "moves" or "box" is missing: they reach a count or a number',
+      });
+    }
+    if (isObject(goal) && goal.beside !== undefined && o.moves === undefined) {
+      errors.push({
+        path: "/goal/beside",
+        message: 'the member "moves": a step on the way is a state that moves reach',
       });
     }
   } else if (o.options === undefined) {

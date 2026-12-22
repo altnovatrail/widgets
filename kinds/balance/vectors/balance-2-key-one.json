@@ -1,0 +1,520 @@
+{
+  "description": "The second step of the lesson's Ключ: one of the two watermelons asked swapped all the way, the other still on the \"?\" beside 9 oranges, a step on the way to the count of both; both swapped is past it.",
+  "scene": {
+    "things": {
+      "watermelon": {
+        "picture": "watermelon"
+      },
+      "pineapple": {
+        "picture": "pineapple"
+      },
+      "orange": {
+        "picture": "orange"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "watermelon"
+          }
+        ],
+        "right": [
+          {
+            "thing": "pineapple"
+          },
+          {
+            "thing": "orange",
+            "count": 3
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "pineapple"
+          }
+        ],
+        "right": [
+          {
+            "thing": "orange",
+            "count": 6
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["swap"],
+    "fixed": true,
+    "box": [3, 6, 9, 18],
+    "goal": {
+      "count": "orange",
+      "as": [
+        {
+          "thing": "watermelon",
+          "count": 2
+        }
+      ],
+      "beside": [
+        {
+          "thing": "watermelon"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "watermelon",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "pineapple",
+              "count": 1
+            },
+            {
+              "thing": "orange",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "pineapple",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "orange",
+              "count": 6
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "watermelon",
+          "count": 2
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "pineapple",
+          "balance": "?",
+          "by": 2
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "swap": "watermelon",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "watermelon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                },
+                {
+                  "thing": "orange",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "orange",
+                  "count": 6
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "watermelon",
+              "count": 1
+            },
+            {
+              "thing": "pineapple",
+              "count": 1
+            },
+            {
+              "thing": "orange",
+              "count": 3
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "pineapple",
+          "balance": "?",
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "watermelon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                },
+                {
+                  "thing": "orange",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "orange",
+                  "count": 6
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "watermelon",
+              "count": 1
+            },
+            {
+              "thing": "orange",
+              "count": 9
+            }
+          ]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": "watermelon",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "watermelon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                },
+                {
+                  "thing": "orange",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "orange",
+                  "count": 6
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "watermelon",
+              "count": 1
+            },
+            {
+              "thing": "pineapple",
+              "count": 1
+            },
+            {
+              "thing": "orange",
+              "count": 3
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "watermelon",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "watermelon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                },
+                {
+                  "thing": "orange",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "orange",
+                  "count": 6
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "pineapple",
+              "count": 2
+            },
+            {
+              "thing": "orange",
+              "count": 6
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "pineapple",
+          "balance": "?",
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "watermelon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                },
+                {
+                  "thing": "orange",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "orange",
+                  "count": 6
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "pineapple",
+              "count": 1
+            },
+            {
+              "thing": "orange",
+              "count": 12
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "pineapple",
+          "balance": "?",
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "watermelon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                },
+                {
+                  "thing": "orange",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "orange",
+                  "count": 6
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "orange",
+              "count": 18
+            }
+          ]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [9],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "swap": "watermelon",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "pineapple",
+          "balance": "?",
+          "by": 2
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "watermelon",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "pineapple",
+                "count": 1
+              },
+              {
+                "thing": "orange",
+                "count": 3
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "pineapple",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "orange",
+                "count": 6
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "watermelon",
+            "count": 1
+          },
+          {
+            "thing": "orange",
+            "count": 9
+          }
+        ]
+      }
+    ]
+  }
+}

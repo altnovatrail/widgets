@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.16/balance.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.17/balance.schema.json",
   "title": "A scene of the widget kind balance",
   "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition, or beside balances asked a count, with moves or none; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -722,6 +722,45 @@
                 "moves"
               ]
             }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Things asked that stay, a step on the way, need moves.",
+      "anyOf": [
+        {
+          "description": "No goal that keeps some of the things asked.",
+          "not": {
+            "properties": {
+              "goal": {
+                "description": "A goal that keeps some of the things asked.",
+                "$ref": "#/$defs/count-goal",
+                "properties": {
+                  "beside": {
+                    "description": "The things that stay."
+                  }
+                },
+                "required": [
+                  "beside"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          }
+        },
+        {
+          "description": "The moves that reach the step.",
+          "properties": {
+            "moves": {
+              "description": "The moves that reach the step."
+            }
+          },
+          "required": [
+            "moves"
           ]
         }
       ]
@@ -1698,7 +1737,7 @@
       ]
     },
     "count-goal": {
-      "description": "How many of one thing weigh as much as some things, which stand on a pan of their own against a \"?\". A state meets it where a level balance holds those things on one pan and only the thing counted on the other, or the pan of the \"?\" holds only the thing counted; the key is how many, the same on every such state. With a box and no moves, the number is read off the balances with no search, and a state meets it where that number of the box is chosen.",
+      "description": "How many of one thing weigh as much as some things, which stand on a pan of their own against a \"?\". A state meets it where a level balance holds those things on one pan and only the thing counted on the other, or the pan of the \"?\" holds only the thing counted; the key is how many, the same on every such state. Where some of the things asked stay beside it, a step on the way, a state meets it where the pan of the \"?\" holds just those and the thing counted, and the key is how many that is. With a box and no moves, the number is read off the balances with no search, and a state meets it where that number of the box is chosen.",
       "type": "object",
       "properties": {
         "count": {
@@ -1707,6 +1746,17 @@
         },
         "as": {
           "description": "The things asked, on the pan against the \"?\", one of them at least another than the thing counted.",
+          "type": "array",
+          "items": {
+            "description": "A thing on the pan.",
+            "$ref": "#/$defs/item",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "beside": {
+          "description": "Those of the things asked that stay on the pan of the \"?\" as the rest of them are weighed by the thing counted: a step on the way, in a scene of moves. None is the thing counted, and one thing asked at least is left.",
           "type": "array",
           "items": {
             "description": "A thing on the pan.",

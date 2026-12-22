@@ -34,7 +34,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.16";
+export const version = "1.17";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -447,6 +447,27 @@ export function balanceSchema(): Schema {
         ],
       },
       {
+        description: "Things asked that stay, a step on the way, need moves.",
+        anyOf: [
+          {
+            description: "No goal that keeps some of the things asked.",
+            not: {
+              properties: {
+                goal: {
+                  description: "A goal that keeps some of the things asked.",
+                  $ref: "#/$defs/count-goal",
+                  properties: { beside: { description: "The things that stay." } },
+                  required: ["beside"],
+                  unevaluatedProperties: false,
+                },
+              },
+              required: ["goal"],
+            },
+          },
+          has("moves", "The moves that reach the step."),
+        ],
+      },
+      {
         description: "A supposition beside options needs the goal of the heaviest or the lightest.",
         anyOf: [
           {
@@ -695,12 +716,15 @@ export function balanceSchema(): Schema {
       },
       "count-goal": {
         description:
-          'How many of one thing weigh as much as some things, which stand on a pan of their own against a "?". A state meets it where a level balance holds those things on one pan and only the thing counted on the other, or the pan of the "?" holds only the thing counted; the key is how many, the same on every such state. With a box and no moves, the number is read off the balances with no search, and a state meets it where that number of the box is chosen.',
+          'How many of one thing weigh as much as some things, which stand on a pan of their own against a "?". A state meets it where a level balance holds those things on one pan and only the thing counted on the other, or the pan of the "?" holds only the thing counted; the key is how many, the same on every such state. Where some of the things asked stay beside it, a step on the way, a state meets it where the pan of the "?" holds just those and the thing counted, and the key is how many that is. With a box and no moves, the number is read off the balances with no search, and a state meets it where that number of the box is chosen.',
         type: "object",
         properties: {
           count: { description: "The thing counted, by its ID.", $ref: "#/$defs/thing-id" },
           as: pan(
             'The things asked, on the pan against the "?", one of them at least another than the thing counted.',
+          ),
+          beside: pan(
+            'Those of the things asked that stay on the pan of the "?" as the rest of them are weighed by the thing counted: a step on the way, in a scene of moves. None is the thing counted, and one thing asked at least is left.',
           ),
         },
         required: ["count", "as"],

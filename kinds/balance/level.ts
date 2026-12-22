@@ -482,7 +482,8 @@ function suppositionsFrom(scene: Scene, state: Weighed): Weigh[] {
  * The measure of the goal where the state shows it: how many of the thing counted weigh as much as
  * the things asked, or the number they stand for — the "?" holding only the thing counted, or only
  * a number, or a level balance with the things asked, and the numbers beside them, on one pan and
- * only that on the other; undefined where it shows none.
+ * only that on the other; where the goal is a step on the way, the "?" holding the things that stay
+ * and only the thing counted beside them; undefined where it shows none.
  */
 export function measureOf(scene: Scene, state: unknown): number | undefined {
   const goal = scene.goal;
@@ -496,6 +497,13 @@ export function measureOf(scene: Scene, state: unknown): number | undefined {
     if (counted === undefined) return isHeld(item) ? undefined : item.number;
     return isHeld(item) && item.thing === counted ? item.count : undefined;
   };
+  if ("count" in goal && goal.beside !== undefined) {
+    // A step on the way: those things still on the "?", and beside them only what is counted.
+    const stay = new Map(goal.beside.map((item) => [item.thing, item.count]));
+    const pan = state.asked ?? [];
+    if (![...stay].every(([thing, count]) => countOn(pan, thing) === count)) return undefined;
+    return only(pan.filter((item) => !(isHeld(item) && stay.has(item.thing))));
+  }
   const onAsked = only(state.asked);
   if (onAsked !== undefined) return onAsked;
   const as = orderOf(scene)(laid(asked, askedNumbersOf(goal)));

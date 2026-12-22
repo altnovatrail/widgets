@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
-import { stateGraph } from "../../cores/search.ts";
+import { prove, stateGraph } from "../../cores/search.ts";
 import { balance, limit } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
 import { isWeighed, lowerOf, type Weighed } from "./level.ts";
@@ -202,6 +202,90 @@ describe("balances that stay as laid", () => {
   });
 });
 
+describe("a step on the way, some of the things asked still there", () => {
+  const asks = (goal: object) => ({ ...key, goal: { ...(key.goal as object), ...goal } });
+  const oneLeft = asks({ beside: [{ thing: "watermelon" }] });
+  const on = (...items: readonly (readonly [string, number])[]) => ({
+    ...(balance.start(read(key)) as Weighed),
+    asked: items.map(([thing, count]) => ({ thing, count })),
+  });
+
+  test('is met where the "?" holds what stays and only the thing counted beside it', () => {
+    const scene = read(oneLeft);
+    expect(balance.start(scene)).toEqual(balance.start(read(key)));
+    const met = on(["watermelon", 1], ["orange", 9]);
+    expect(play(scene, [swap("watermelon", 1), swap("pineapple", 2)])).toEqual(met);
+    expect(balance.meets(scene, met)).toBe(true);
+    for (const state of [
+      on(["watermelon", 2]),
+      on(["watermelon", 1], ["pineapple", 1], ["orange", 3]),
+      on(["watermelon", 1]),
+      on(["pineapple", 1], ["orange", 12]),
+      on(["orange", 18]),
+    ]) {
+      expect(balance.meets(scene, state), JSON.stringify(state.asked)).toBe(false);
+    }
+    expect(balance.meets(scene, null as unknown as State)).toBe(false);
+    expect(scene.value).toBe(9);
+    expect(prove(balance, oneLeft, "0")).toMatchObject({ key: [9], asks: "measures" });
+  });
+
+  test("is met by no level balance of the things asked alone", () => {
+    const [first, second] = key.balances;
+    const told = {
+      left: [{ thing: "watermelon", count: 2 }],
+      right: [{ thing: "orange", count: 18 }],
+      tilt: "level",
+    };
+    const scene = read({ ...oneLeft, balances: [first, second, told] });
+    expect(balance.meets(scene, balance.start(scene))).toBe(false);
+  });
+
+  test("counts the thing counted that the question lays beside them", () => {
+    const more = {
+      as: [
+        { thing: "watermelon", count: 2 },
+        { thing: "orange", count: 9 },
+      ],
+      beside: [{ thing: "watermelon" }],
+    };
+    expect(prove(balance, asks(more), "0")).toMatchObject({ key: [18] });
+  });
+
+  test("keeps some of the things asked, never the thing counted nor all the rest, in a scene of moves", () => {
+    const some = {
+      path: "/goal/beside",
+      message: "some of the things asked, none of them the thing counted",
+    };
+    const fewer = {
+      path: "/goal/beside",
+      message: "fewer than the things asked: one at least is left to weigh by the thing counted",
+    };
+    expect(errorsOf(asks({ beside: [{ thing: "pineapple" }] }))).toEqual([some]);
+    expect(errorsOf(asks({ beside: [{ thing: "watermelon", count: 3 }] }))).toEqual([some]);
+    expect(errorsOf(asks({ beside: [{ thing: "orange" }] }))).toEqual([some]);
+    expect(errorsOf(asks({ beside: [{ thing: "watermelon", count: 2 }] }))).toEqual([fewer]);
+    expect(errorsOf(asks({ beside: [] })).length).toBe(1);
+    const still = {
+      ...riddle,
+      goal: {
+        count: "apple",
+        as: [{ thing: "melon", count: 2 }],
+        beside: [{ thing: "melon" }],
+      },
+    };
+    expect(errorsOf(still)).toEqual([
+      {
+        path: "/goal/beside",
+        message: 'the member "moves": a step on the way is a state that moves reach',
+      },
+    ]);
+    expect(errorsOf({ ...oneLeft, box: [3, 18] })).toEqual([
+      { path: "/box", message: "a box that holds the answer" },
+    ]);
+  });
+});
+
 describe("several of a thing off both pans at once", () => {
   const scene = read(fork);
   const start = balance.start(scene);
@@ -330,12 +414,20 @@ describe("the schema", () => {
     tilt: "level",
   };
 
+  const stay = (scene: Given, item: object) => ({
+    ...scene,
+    goal: { ...(scene.goal as object), beside: [item] },
+  });
+
   // A scene, whether the schema takes it, and whether the kind reads it: never the reverse.
   const samples: readonly (readonly [string, unknown, boolean, boolean])[] = [
     ["the riddle", riddle, true, true],
     ["the key", key, true, true],
     ["the fork", fork, true, true],
     ["the key's balances free", without(key, "fixed"), true, true],
+    ["a step on the way", stay(key, { thing: "watermelon" }), true, true],
+    ["a step on the way with no moves", stay(riddle, { thing: "melon" }), false, false],
+    ["a thing that stays and is not asked", stay(key, { thing: "pineapple" }), true, false],
     ["balances that stay under two moves", { ...key, moves: ["off", "swap"] }, false, false],
     ["balances that stay with no goal", without(key, "goal", "box"), false, false],
     ["a box beside moves and no goal", without(fork, "goal", "suppose"), false, false],
