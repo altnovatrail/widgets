@@ -28,8 +28,10 @@ import {
   aboutPoint,
   cellAt,
   isNode,
+  laidQuarters,
   markOn,
   PICTURE_SIZES,
+  quartersSaid,
   type SheetDrawn,
   SIGN_SHARE,
   sheetFigures,
@@ -170,8 +172,9 @@ export const cardShown = (scene: Scene, state: State, cells: readonly Box[]): Sh
 
 /**
  * The card's parts, in their order: each square by its cell's name, on the square it lies on now,
- * its label its colour; each dot, band or sign by `sign-<n>`, its box a square of 24 about where it
- * lies now; the mirror; ⟳. A square's look says nothing: the card's lie is the panel's to say.
+ * its label its colour or its quarters' as they lie now; each dot, band or sign by `sign-<n>`, its
+ * box a square of 24 about where it lies now; the mirror; ⟳. A square's look says nothing: the
+ * card's lie is the panel's to say.
  */
 export function cardParts(
   scene: Scene,
@@ -187,10 +190,17 @@ export function cardParts(
     const box = cells[cellAt(sheet, lie, cell)];
     if (box === undefined || sheet.holes.has(cell)) return [];
     const color = sheet.marks.get(cell)?.color;
+    // A square cut by its diagonals is said as it lies now, its top the side at the top.
+    const said = color === undefined ? quartersSaid(laidQuarters(sheet, lie, cell), lang) : [];
     return [
       {
         id: cellName(sheet, cell),
-        label: color === undefined ? w.empty : w.square(colorName(color, lang)),
+        label:
+          color !== undefined
+            ? w.square(colorName(color, lang))
+            : said.length === 0
+              ? w.empty
+              : said.join(", "),
         look: "",
         box,
       },

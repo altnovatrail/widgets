@@ -151,9 +151,9 @@ bundleInEngines("cells", (on) => {
       // Each picture shows its holes: one on A and B, two on C, D and E.
       expect(await frame.locator("g.flat-hole").count()).toBe(8);
       await tapOn("v2");
-      expect((await at(1)).paper).toMatchObject({ folded: { A1: "A4" } });
+      expect((await at(1)).paper).toMatchObject({ folded: { A4: "A1" } });
       expect(await frame.locator("rect.flat-paper-off").count()).toBe(6);
-      await tapOn("B4");
+      await tapOn("B1");
       expect((await at(2)).paper).toMatchObject({ punched: ["B1", "B4"] });
       await quiet(tab);
       expect(await frame.locator("rect.flat-paper-off").count()).toBe(0);

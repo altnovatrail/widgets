@@ -38,14 +38,13 @@ export const SAMPLE: readonly string[] = [
   "goal-some-cells.json",
   "knight-par-56-d2-2.json",
   "maze-enum-34-d3-8.json",
+  "mirror-and-turn-cells-quarter-back.json",
   "mirror-and-turn-cells-two-folds.json",
-  "mirror-and-turn-key.json",
   "mirror-grid-56-d3-5.json",
   "mosaic-grid-56-d2-2.json",
   "nodes-gaps-56-d4-2.json",
   "number-div-56-d2-2.json",
   "overlay-flat-key.json",
-  "overlay-flat-turned-over.json",
   "paper-as-alone.json",
   "paper-grid-56-d1-2.json",
   "path-enum-12-d3-5.json",
@@ -288,8 +287,12 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
       ) &&
       // The "?" small in its corner and a count's number take the same corner of a cell.
       !(operations.includes("fill") && operations.includes("count_from")) &&
-      // A quarter's paint of the sheet the panel lays as clear cards show it, and nowhere else.
-      !(named.includes("quarter_colors") && !operations.includes("overlay")) &&
+      // A quarter's paint of the sheet the panel lays as clear cards show it or as the card lies,
+      // and nowhere else.
+      !(
+        named.includes("quarter_colors") &&
+        !operations.some((name) => name === "overlay" || name === "card")
+      ) &&
       // A tap near a side cuts it wherever the scene allows a cut, so beside a cell's own tap the
       // panel lays no cut.
       !(

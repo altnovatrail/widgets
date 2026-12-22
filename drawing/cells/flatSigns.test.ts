@@ -99,6 +99,8 @@ describe("a dot", () => {
   test("is 12 CSS px across on a square of 56, as the brief measures, and never under 3", () => {
     expect(2 * dotRadius(56)).toBe(12);
     expect(dotRadius(4)).toBe(1.5);
+    // More of a small picture's square, up to 8 across, and the share alone on a larger one.
+    expect([21, 28, 40].map(dotRadius)).toEqual([3, 4, 4.5]);
     expect(dotFigure("red", 10, 20, 56)).toEqual(circle("flat-dot red", 10, 20, 6));
   });
 });

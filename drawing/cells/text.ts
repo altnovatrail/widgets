@@ -476,7 +476,7 @@ const flat = {
     untold: "It cannot be told",
     card: (n: number) => `card ${n}`,
     cardLaid: "laid",
-    quarter: (color: string, side: string) => `${color} at the ${side}`,
+    quarters: (color: string, sides: readonly string[]) => `${color} at the ${sides.join(" and ")}`,
     quarterSides: { top: "top", right: "right", bottom: "bottom", left: "left" },
     cellSign: ({ sign, color, turned, mirrored }: CellSignSaid) =>
       [
@@ -593,7 +593,7 @@ const flat = {
     untold: "Нельзя сказать",
     card: (n: number) => `карточка ${n}`,
     cardLaid: "положена",
-    quarter: (color: string, side: string) => `${color} четверть ${side}`,
+    quarters: (color: string, sides: readonly string[]) => `${color} четверть ${sides.join(" и ")}`,
     quarterSides: { top: "сверху", right: "справа", bottom: "снизу", left: "слева" },
     cellSign: ({ sign, color, turned, mirrored }: CellSignSaid) => {
       const [name, gender] = (

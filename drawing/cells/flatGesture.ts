@@ -139,7 +139,7 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
   const paper = state === undefined ? undefined : paperAt(scene, state);
   const folds = (paper === undefined ? [] : linesAt(paper, l.cells)).flatMap(
     ({ line, box }): Target[] => {
-      const plays = paper === undefined ? undefined : foldTapped(paper, line.name);
+      const plays = paper === undefined ? undefined : foldTapped(scene, paper, line.name);
       return plays === undefined ? [] : [{ id: line.name, box, plays }];
     },
   );
@@ -164,7 +164,8 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
               ]),
           { id: TURN_PART, box: l.card.turn, plays: turnMove },
         ];
-  // Options that take no tap are pictures: a finger that follows one chooses nothing.
+  // Rows and cuts that take no tap are followed by the finger, and chosen by nothing; a picture that
+  // takes none is tapped by a learner who answers there, so the rules refuse it and the panel says why.
   const tapped = scene.options?.untapped !== true;
   const rows = [
     ...(tapped ? (l.options?.rows ?? []) : []).map(
@@ -173,7 +174,7 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
     ...(tapped ? (l.copies?.copies ?? []) : []).map(
       ({ cut, box }): Target => ({ id: optionPart(cut.id), box, option: cut.id }),
     ),
-    ...(tapped ? (l.pictures?.copies ?? []) : []).map(
+    ...(l.pictures?.copies ?? []).map(
       ({ of, box }): Target => ({ id: optionPart(of.id), box, option: of.id }),
     ),
     ...(tapped || l.pieces?.lays === true ? (l.pieces?.slots ?? []) : []).flatMap(
@@ -211,12 +212,13 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
  * words under it whose room stays while nothing is said: a board that pieces are laid on, a walker
  * a tap steps, the finger's way, or a strip — one only shown too, which keeps the room of the strip ▶ plays, so that
  * a lesson's step that shows it in place of playing it moves nothing —, a pile a tap lifts off or
- * puts in a row, or clear cards.
+ * puts in a row, clear cards, or pictures of the options that take no tap.
  */
 export const refusesTap = (scene: Scene, l: FlatLayout): boolean =>
   l.pieces?.lays === true ||
   l.strip !== null ||
   l.cards !== null ||
+  (l.pictures !== null && scene.options?.untapped === true) ||
   (l.pile !== null && (pileOf(scene)?.lift === true || pileOf(scene)?.row === true)) ||
   pathOptionsOf(scene) !== undefined ||
   targets(scene, l).some((t) => "step" in t);

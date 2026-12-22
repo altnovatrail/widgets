@@ -712,14 +712,19 @@ body {
 .flat-hole {
   pointer-events: none;
 }
-/* A letter on a card, in the ink that reads on the paper in either theme. */
+/* A letter on a card, in the theme's ink on a halo of the cell's ground, so that it reads on the
+   paper and over a colour it crosses. */
 .flat-letter {
   pointer-events: none;
 }
 .flat-letter .letter {
-  fill: var(--paper-ink);
+  fill: var(--ink);
   font-family: var(--display);
   font-weight: 800;
+  stroke: var(--flat-cell);
+  stroke-width: 12px;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 .flat-sign .sun,
 .flat-sign .sun-ray {

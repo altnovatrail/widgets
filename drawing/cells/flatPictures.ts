@@ -192,6 +192,9 @@ export function quarterFigure(color: string, side: number, b: Box): Drawn {
   return path(`flat-quarter ${color}`, `M${ax} ${ay} L${bx} ${by} L${cx} ${cy} Z`);
 }
 
+/** How far a tile's colour stands in from its square's side, half its edge, in CSS px. */
+const EDGE = 0.5;
+
 /**
  * A square's colours, by its quarters' — top, right, bottom, left —: a tile where all four are one
  * colour, else each quarter in a colour.
@@ -204,9 +207,27 @@ export function colouredSquare(
   if (first !== undefined && quarters.length === 4 && quarters.every((q) => q === first)) {
     return [rect(`flat-tile ${first}`, b.x, b.y, b.width, b.height)];
   }
+  // A tile's edge is the paper's, half a pixel in from the square's: a quarter beside it ends there.
+  const inner = {
+    x: b.x + EDGE,
+    y: b.y + EDGE,
+    width: b.width - 2 * EDGE,
+    height: b.height - 2 * EDGE,
+  };
   return quarters.flatMap((color, side) =>
-    color === undefined ? [] : [quarterFigure(color, side, b)],
+    color === undefined ? [] : [quarterFigure(color, side, inner)],
   );
+}
+
+/** The colours of a cell's quarters by the side each faces — top, right, bottom, left — as the card lies. */
+export function laidQuarters(
+  sheet: Sheet,
+  lie: Lie,
+  cell: number,
+): readonly (string | undefined)[] {
+  const quarters: (string | undefined)[] = [undefined, undefined, undefined, undefined];
+  for (let q = 0; q < 4; q++) quarters[laidSide(lie, q)] = quarterColor(sheet, cell * 4 + q);
+  return quarters;
 }
 
 /** How large a shape in a square is, as a share of the square's side. */
@@ -233,9 +254,8 @@ export function sheetFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upr
     const box = at(cell);
     if (box === undefined || sheet.holes.has(cell)) continue;
     squares.push(rect("flat-cell", box.x, box.y, box.width, box.height));
-    const quarters: (string | undefined)[] = [undefined, undefined, undefined, undefined];
-    for (let q = 0; q < 4; q++) quarters[laidSide(lie, q)] = quarterColor(sheet, cell * 4 + q);
-    tiles.push(...colouredSquare(quarters, { x: box.x, y: box.y, width: side, height: side }));
+    const square = { x: box.x, y: box.y, width: side, height: side };
+    tiles.push(...colouredSquare(laidQuarters(sheet, lie, cell), square));
   }
   const shapes = [...(sheet.signs ?? [])].flatMap(([cell, sign]) => {
     const box = at(cell);
@@ -278,13 +298,15 @@ export function optionPictures(scene: Scene): readonly OptionPicture[] | undefin
 /**
  * The sizes of the pictures in CSS px, on one device, as the lesson of mirrors and
  * turns measures them: a cell of 28 on a phone, so four cards of 2 by 2 lie in one line 260 wide, and 40 on an
- * iPad; the room of a letter under a card; the gaps between cards and lines.
+ * iPad; the least a cell shrinks to so that the pictures lie in fewer lines; the room of a letter
+ * under a card; the gaps between cards and lines.
  */
 export const PICTURE_SIZES: Readonly<
   Record<
     Device,
     {
       readonly cell: number;
+      readonly least: number;
       readonly letter: number;
       readonly pad: number;
       readonly gap: number;
@@ -292,11 +314,34 @@ export const PICTURE_SIZES: Readonly<
     }
   >
 > = {
-  phone: { cell: 28, letter: 22, pad: 0, gap: 12, line: 12 },
-  ipad: { cell: 40, letter: 28, pad: 0, gap: 16, line: 14 },
+  phone: { cell: 28, least: 21, letter: 22, pad: 0, gap: 12, line: 12 },
+  ipad: { cell: 40, least: 26, letter: 28, pad: 0, gap: 16, line: 14 },
 };
 
 export type PicturesLaid = Copies<OptionPicture>;
+
+/** The least side of a target in CSS px, which a picture is no narrower than. */
+const TARGET = 24;
+
+/**
+ * The side of a cell of so many pictures of a sheet within a room: the device's, or a smaller one
+ * where that lays them in fewer lines — the largest that gives the fewest lines a cell no smaller
+ * than the device's least can give, a picture no narrower than a target. So the pictures and the
+ * sheet they are told from stand in sight together: five tall sheets of 6 by 4 on a phone lie in
+ * two lines, not three.
+ */
+export function pictureCell(n: number, cols: number, room: number, on: Device): number {
+  const { cell, least, gap } = PICTURE_SIZES[on];
+  const fits = Math.max(1, Math.floor((room + gap) / (cols * cell + gap)));
+  const lines = Math.ceil(n / fits);
+  const floor = Math.max(least, Math.ceil(TARGET / cols));
+  for (let fewer = 1; fewer < lines; fewer++) {
+    const each = Math.ceil(n / fewer);
+    const side = Math.floor((room - (each - 1) * gap) / (each * cols));
+    if (side >= floor) return side;
+  }
+  return cell;
+}
 
 /** The pictures laid on a panel of a width from a height down, within a room. */
 export const picturesLayout = (
@@ -306,7 +351,11 @@ export const picturesLayout = (
   top: number,
   room: number,
   on: Device,
-): PicturesLaid => copiesOf(pictures, sheet, width, top, room, PICTURE_SIZES[on]);
+): PicturesLaid =>
+  copiesOf(pictures, sheet, width, top, room, {
+    ...PICTURE_SIZES[on],
+    cell: pictureCell(pictures.length, sheet.cols, room, on),
+  });
 
 /** What the pictures draw that no state changes: each sheet as given, and its letter under it. */
 export function picturesDrawn(laid: PicturesLaid): SheetDrawn {
@@ -358,7 +407,8 @@ const cellWhere = (sheet: Sheet, cell: number, lang: Language): string =>
 
 /**
  * A square's colours in words, by its quarters' — top, right, bottom, left —: its colour where all
- * four are one, else each quarter's colour by its side; none where it has no colour.
+ * four are one, else each colour once by the sides its quarters face, so a picture of half squares
+ * keeps within a label's length; none where it has no colour.
  */
 export function quartersSaid(quarters: readonly (string | undefined)[], lang: Language): string[] {
   const w = flatWords(lang);
@@ -366,10 +416,14 @@ export function quartersSaid(quarters: readonly (string | undefined)[], lang: La
   if (first !== undefined && quarters.length === 4 && quarters.every((q) => q === first)) {
     return [colorName(first, lang)];
   }
-  return quarters.flatMap((color, side) =>
-    color === undefined
-      ? []
-      : [w.quarter(colorName(color, lang), w.quarterSides[quarterSides[side] ?? "top"])],
+  const colors = [...new Set(quarters.filter((color) => color !== undefined))];
+  return colors.map((color) =>
+    w.quarters(
+      colorName(color, lang),
+      quarters.flatMap((q, side) =>
+        q === color ? [w.quarterSides[quarterSides[side] ?? "top"]] : [],
+      ),
+    ),
   );
 }
 

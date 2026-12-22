@@ -74,20 +74,15 @@ describe("a sheet with quarters and shapes", () => {
       mirrored: true,
     });
     expect(over.figures.slice(1).map((d) => (d as { d: string }).d)).toEqual([
-      "M0 0 L10 0 L5 5 Z",
-      "M0 10 L0 0 L5 5 Z",
+      "M0.5 0.5 L9.5 0.5 L5 5 Z",
+      "M0.5 9.5 L0.5 0.5 L5 5 Z",
     ]);
   });
 
   test("says each quarter and each shape, where it is", () => {
-    expect(sheetSaid(sheet, "en")).toEqual([
-      "blue at the top A1",
-      "blue at the right A1",
-      "green heart A2",
-    ]);
+    expect(sheetSaid(sheet, "en")).toEqual(["blue at the top and right A1", "green heart A2"]);
     expect(sheetSaid(sheet, "ru")).toEqual([
-      "синяя четверть сверху A1",
-      "синяя четверть справа A1",
+      "синяя четверть сверху и справа A1",
       "зелёное сердце A2",
     ]);
   });
@@ -204,7 +199,7 @@ describe("clear cards on the flat panel", () => {
     if (options === undefined) throw new Error("no cards");
     const over = stateAfter(turned, { overlay: { card: 2 } });
     expect(seenSaid(turned.sheet, options, over, 0, "en")).toBe(
-      "blue at the top, green at the right, green at the bottom, blue at the left",
+      "blue at the top and left, green at the right and bottom",
     );
     expect(
       flatParts(turned, stateAfter(turned), flatLayout(turned, PANEL), "ru").find(

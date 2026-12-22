@@ -152,9 +152,14 @@ export const HOLE_INSET = 0.08;
 
 /**
  * The radius of a dot on a cell of a side: 12 CSS px across on the phone's card of cells of 56, as
- * the lesson measures it, so a fifth of the cell across, and at least 3 across.
+ * the lesson measures it, so a fifth of the cell across, and at least 3 across; on a small
+ * picture's cell more of it, up to 8 across, since a step of a lesson tells the pictures apart by
+ * where the dot is alone.
  */
-export const dotRadius = (side: number): number => Math.max(1.5, Math.round(side * 0.107 * 2) / 2);
+export function dotRadius(side: number): number {
+  const half = (r: number): number => Math.round(r * 2) / 2;
+  return Math.max(1.5, Math.min(4, half(side * 0.15)), half(side * 0.107));
+}
 
 /** A dot of a colour at a point of the stage, its radius by the cell's side. */
 export const dotFigure = (color: string, x: number, y: number, side: number): Drawn =>
