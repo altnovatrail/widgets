@@ -152,6 +152,13 @@ body {
   stroke-linejoin: round;
   paint-order: stroke;
 }
+/* The word beside a row that a shape's number supposed breaks, in the red of its "=", from the
+   point it begins at. */
+.row-note {
+  fill: var(--red);
+  font-weight: 700;
+  text-anchor: start;
+}
 .row-beam,
 .row-pivot {
   fill: var(--beam);

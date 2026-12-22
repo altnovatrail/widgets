@@ -224,6 +224,49 @@ describe("the rows on a phone's sheet", () => {
   });
 });
 
+describe("the word beside a row that does not fit", () => {
+  const guess = read(vector("shape-sums-2-fork").scene);
+
+  test("has its room at the rows' right within the panel, on every width, where a number is supposed", () => {
+    for (const width of [298, SHEET, 630, 640]) {
+      const { rows, sizes } = rowsOf(guess, width);
+      const word = 7 * sizes.note.size;
+      for (const row of rows) {
+        expect(row.note.x).toBe(right(row.items.at(-1)?.box as Box) + sizes.note.gap);
+        expect(row.note.x + word, `${width} ${row.id}`).toBeLessThanOrEqual(width);
+        expect(row.box.x).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  test("moves no rows off the middle where the room is there, nor any where no number is supposed", () => {
+    const middle = (scene: Scene, width: number) => {
+      const boxes = rowsOf(scene, width).rows.map((r) => r.box);
+      const x0 = Math.min(...boxes.map((b) => b.x));
+      return (x0 + Math.max(...boxes.map(right))) / 2;
+    };
+    expect(middle(guess, 640)).toBeCloseTo(320);
+    expect(middle(read(vector("shape-sums-2-key").scene), 298)).toBeCloseTo(149);
+  });
+
+  test("keeps its room beside a row too wide for the panel, which shrinks and wraps", () => {
+    const wide = read({
+      things: { c: { shape: "circle", color: "red" } },
+      balances: [
+        { left: [{ thing: "c", count: 9 }, { number: 3 }], right: [{ number: 30 }], tilt: "level" },
+        { left: [{ thing: "c" }], right: [{ number: 3 }], tilt: "level" },
+      ],
+      box: [3, 4, 5],
+      suppose: "number",
+    });
+    const { rows, sizes } = rowsOf(wide, SHEET);
+    for (const row of rows) {
+      expect(row.note.x + 7 * sizes.note.size).toBeLessThanOrEqual(SHEET + 0.01);
+      expect(row.items.every((it) => right(it.box) < row.note.x)).toBe(true);
+    }
+  });
+});
+
 describe("the rows on an iPad", () => {
   test("grow a shape to 44, a sign to 22, the box's pills to 56 by 48", () => {
     const rows = rowsOf(key, 640);
@@ -388,6 +431,7 @@ describe("the look of rows", () => {
       "row-asked",
       "written",
       "strike",
+      "row-note",
     ]);
     for (const look of looks) expect(css, look).toMatch(new RegExp(`\\.${look}[\\s,{]`));
     expect(css).toMatch(/\.thing\.struck,\s*\.thing\.off \{/);

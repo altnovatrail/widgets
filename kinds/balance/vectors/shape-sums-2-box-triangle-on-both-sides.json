@@ -1,0 +1,99 @@
+{
+  "description": "The task shape-sums-triangle-on-both-sides of Сам with the row of options: row 1, a red triangle + 25 = a blue circle + the triangle; row 2, the circle + the triangle = 61; the \"?\" the triangle; the box 25, 36, 46, 61 and 86, the answer and the task's traps. The key is 36, the module's, its witness the circle 25 by row 1, the triangle on both its sides counting for nothing, then the triangle 36 by row 2. The triangle is taken off both sides of row 1, once; off row 2, where one side alone holds it, it is refused. A trap's number chosen meets nothing, and 36 meets the goal.",
+  "scene": {
+    "things": {
+      "triangle": { "shape": "triangle", "color": "red" },
+      "circle": { "shape": "circle", "color": "blue" }
+    },
+    "balances": [
+      {
+        "left": [{ "thing": "triangle" }, { "number": 25 }],
+        "right": [{ "thing": "circle" }, { "thing": "triangle" }],
+        "tilt": "level"
+      },
+      {
+        "left": [{ "thing": "circle" }, { "thing": "triangle" }],
+        "right": [{ "number": 61 }],
+        "tilt": "level"
+      }
+    ],
+    "box": [25, 36, 46, 61, 86],
+    "goal": { "weight": [{ "thing": "triangle" }] }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null, "values": {}, "taken": {} }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "take": { "thing": "triangle", "row": 1 } },
+        "state": { "chosen": null, "values": {}, "taken": { "1": { "triangle": 1 } } },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "circle", "number": 25 } },
+        "state": {
+          "chosen": null,
+          "values": { "circle": 25 },
+          "taken": { "1": { "triangle": 1 } }
+        },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "triangle", "number": 36 } },
+        "state": {
+          "chosen": null,
+          "values": { "triangle": 36, "circle": 25 },
+          "taken": { "1": { "triangle": 1 } }
+        },
+        "goal": false
+      },
+      {
+        "move": { "choose": 36 },
+        "state": {
+          "chosen": 36,
+          "values": { "triangle": 36, "circle": 25 },
+          "taken": { "1": { "triangle": 1 } }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": { "choose": 25 },
+        "state": { "chosen": 25, "values": {}, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "choose": 86 },
+        "state": { "chosen": 86, "values": {}, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "choose": 61 },
+        "state": { "chosen": 61, "values": {}, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "choose": 46 },
+        "state": { "chosen": 46, "values": {}, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "choose": 36 },
+        "state": { "chosen": 36, "values": {}, "taken": {} },
+        "goal": true
+      }
+    ],
+    [{ "move": { "take": { "thing": "triangle", "row": 2 } }, "refused": "not-level" }]
+  ],
+  "proof": {
+    "key": 36,
+    "asks": "value",
+    "witness": {
+      "values": [
+        { "row": 1, "thing": "circle", "number": 25 },
+        { "row": 2, "thing": "triangle", "number": 36 }
+      ]
+    }
+  }
+}

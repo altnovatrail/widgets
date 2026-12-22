@@ -1,0 +1,113 @@
+{
+  "description": "Ключ of grade 2's lesson shape-sums, \"Which number is the square?\": row 1, a blue circle + the circle = 30; row 2, a green square − the circle = 8; the \"?\" the square; the row of options 7, 8, 15, 16, 23 and 30. The goal asks the shapes' numbers written, met where one shape at least holds a number and each its own: the circle's 15 alone is the state step 2 expects, and the square's 23 beside it the state step 4 expects. The first sequence writes every other number of the box in the circle, step 2's wrong states, then 15, and beside it every number in the square: step 2's six wrong states, step 4's wrong ones and its right one, and the square's 23 taken back. A number with no shape chosen, a shape the rows lack, a number not in the box and a supposition are refused.",
+  "scene": {
+    "things": {
+      "circle": { "shape": "circle", "color": "blue" },
+      "square": { "shape": "square", "color": "green" }
+    },
+    "balances": [
+      { "left": [{ "thing": "circle", "count": 2 }], "right": [{ "number": 30 }], "tilt": "level" },
+      {
+        "left": [{ "thing": "square" }, { "thing": "circle", "minus": true }],
+        "right": [{ "number": 8 }],
+        "tilt": "level"
+      }
+    ],
+    "box": [7, 8, 15, 16, 23, 30],
+    "goal": { "values": [{ "thing": "square" }] }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null, "values": {}, "taken": {} }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "swap": { "shape": "circle", "number": 30 } },
+        "state": { "chosen": null, "values": { "circle": 30 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "circle", "number": 16 } },
+        "state": { "chosen": null, "values": { "circle": 16 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "circle", "number": 7 } },
+        "state": { "chosen": null, "values": { "circle": 7 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "circle", "number": 8 } },
+        "state": { "chosen": null, "values": { "circle": 8 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "circle", "number": 23 } },
+        "state": { "chosen": null, "values": { "circle": 23 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "circle", "number": 15 } },
+        "state": { "chosen": null, "values": { "circle": 15 }, "taken": {} },
+        "goal": true
+      },
+      {
+        "move": { "swap": { "shape": "square", "number": 15 } },
+        "state": { "chosen": null, "values": { "circle": 15, "square": 15 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "square", "number": 7 } },
+        "state": { "chosen": null, "values": { "circle": 15, "square": 7 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "square", "number": 8 } },
+        "state": { "chosen": null, "values": { "circle": 15, "square": 8 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "square", "number": 16 } },
+        "state": { "chosen": null, "values": { "circle": 15, "square": 16 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "square", "number": 30 } },
+        "state": { "chosen": null, "values": { "circle": 15, "square": 30 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "square", "number": 23 } },
+        "state": { "chosen": null, "values": { "circle": 15, "square": 23 }, "taken": {} },
+        "goal": true
+      },
+      {
+        "move": { "swap": { "shape": "square", "number": 23 } },
+        "state": { "chosen": null, "values": { "circle": 15 }, "taken": {} },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": { "swap": { "shape": "square", "number": 23 } },
+        "state": { "chosen": null, "values": { "square": 23 }, "taken": {} },
+        "goal": true
+      },
+      {
+        "move": { "swap": { "shape": "circle", "number": 15 } },
+        "state": { "chosen": null, "values": { "circle": 15, "square": 23 }, "taken": {} },
+        "goal": true
+      }
+    ],
+    [
+      { "move": { "choose": 23 }, "refused": "op-not-in-scene" },
+      { "move": { "swap": { "shape": "heart", "number": 15 } }, "refused": "no-shape" },
+      { "move": { "swap": { "shape": "circle", "number": 14 } }, "refused": "not-in-box" },
+      { "move": { "suppose": { "shape": "circle", "number": 15 } }, "refused": "op-not-in-scene" }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": { "path": [{ "swap": { "shape": "circle", "number": 15 } }] },
+    "ends": [{ "chosen": null, "values": { "circle": 15 }, "taken": {} }]
+  }
+}

@@ -34,7 +34,9 @@ const rowHidden = (hand: Hand<Scene, State, Move, Showings>): boolean =>
 /**
  * Whether a move names an option, a number among the options or the "?" the lesson's step hides,
  * which is none of the widget's parts while it stands: one of the scene the panel laid no part of.
- * Before the panel lays its parts the rules alone judge the call.
+ * Before the panel lays its parts the rules alone judge the call. A shape's number supposed names
+ * its number by value, no part: a fork whose step hides the row of options supposes one all the
+ * same, and the rules hold it to the scene's box.
  */
 function namesHidden(hand: Hand<Scene, State, Move, Showings>, move: Move): boolean {
   if (hand.parts.length === 0) return false;
@@ -55,7 +57,6 @@ function namesHidden(hand: Hand<Scene, State, Move, Showings>, move: Move): bool
       weighsAsked(scene) &&
       hides(ASKED)
     );
-  if ("suppose" in move && "number" in move.suppose) return number(move.suppose.number);
   if ("suppose" in move && "thing" in move.suppose) return option(move.suppose.thing);
   return false;
 }

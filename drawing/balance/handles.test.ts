@@ -360,6 +360,30 @@ describe("the handles of balance through the shell", () => {
     expect(await guess.call("swap", { shape: "circle", number: 3 }, 0)).toMatchObject(refusal);
   });
 
+  test("suppose a shape's number while the step hides the row of options, held to the scene's box", async () => {
+    const name = "shape-sums-2-fork";
+    const widget = await opened({
+      mode: "child",
+      segment: {
+        scenes: { s: scene(name) },
+        steps: [{ scene: "s", moves: [], hidden: sceneNumbers(name) }],
+      },
+    });
+    expect(await widget.call("suppose", { shape: "circle", number: 12 }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "not-in-box",
+    });
+    expect(await widget.call("suppose", { shape: "circle", number: 11 }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { chosen: null, supposed: { shape: "circle", number: 11 } },
+    });
+    expect(await widget.call("choose", { number: 21 }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+  });
+
   test("play, show and take back in a lesson's segment in child mode", async () => {
     const widget = await opened({
       mode: "child",

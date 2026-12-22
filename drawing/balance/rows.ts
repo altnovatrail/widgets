@@ -50,6 +50,11 @@ export interface RowSizes {
   readonly side: number;
   readonly bottom: number;
   readonly section: number;
+  /**
+   * The word beside a row that a shape's number supposed breaks: its gap after the row, past the
+   * tutor's highlight of the row, and its type.
+   */
+  readonly note: { readonly gap: number; readonly size: number };
   /** A number of the row of options: its pill, the gap between two, between two lines, and its type. */
   readonly pill: {
     readonly width: number;
@@ -84,6 +89,7 @@ export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
     side: 0,
     bottom: 8,
     section: 8,
+    note: { gap: 14, size: 12 },
     pill: { width: 40, height: 36, gap: 6, line: 6, size: 16 },
   },
   ipad: {
@@ -103,9 +109,16 @@ export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
     side: 16,
     bottom: 14,
     section: 14,
+    note: { gap: 16, size: 17 },
     pill: { width: 56, height: 48, gap: 10, line: 10, size: 22 },
   },
 };
+
+/**
+ * The room of the word beside a row that does not fit, in its type's size: a little more than the
+ * wider, the Russian, takes in Apple's own face, the widest of the systems'.
+ */
+const NOTE_ROOM = 7;
 
 /** An item where it lies. */
 export interface LaidItem extends RowItem {
@@ -125,6 +138,11 @@ export interface LaidShapeRow {
   ];
   readonly items: readonly LaidItem[];
   readonly eq: { readonly id: string; readonly box: Box };
+  /**
+   * Where the word beside the row begins, half way down its first line, and the room it has, none
+   * where the scene supposes no number.
+   */
+  readonly note: { readonly x: number; readonly y: number; readonly width: number };
   /**
    * The beam from the first item's left edge to the last's right, or across the room under a row in
    * lines; its middle's height and its pivot.
@@ -254,6 +272,8 @@ export function layNumbers(
  * too wide goes on in further lines under its first, each line led by its sign, and its beam runs
  * under its last line across the room, its pivot at the middle. `hidden` is a lesson's step's
  * hidden parts, by their IDs: a number of the box hidden is not laid, and no part shown moves.
+ * Where the scene supposes a shape's number the rows leave room at their right for the word of a
+ * row it breaks, moved left of the middle by no more than that takes.
  */
 export function layRows(
   scene: Scene,
@@ -264,13 +284,15 @@ export function layRows(
   const s = ROW_SIZES[on];
   const written = writtenRows(scene);
   const inner = width - 2 * s.side;
-  const room = inner - s.label;
+  const word = scene.supposeNumber ? NOTE_ROOM * s.note.size : 0;
+  const tail = word > 0 ? s.note.gap + word : 0;
+  const room = inner - s.label - tail;
   const widest = Math.max(...written.map((r) => rowWidth(r, s)));
   const scale = Math.max(Math.min(1, TARGET / s.item), Math.min(1, room / widest));
   const item = s.item * scale;
   const signRoom = s.sign * scale;
   const block = s.label + Math.min(widest * scale, room);
-  const x0 = s.side + Math.max(0, (inner - block) / 2);
+  const x0 = s.side + Math.max(0, Math.min((inner - block) / 2, inner - tail - block));
   const start = x0 + s.label;
   const limit = start + room + 0.01;
   const figures: Drawn[] = [];
@@ -325,6 +347,7 @@ export function layRows(
       ],
       items,
       eq,
+      note: { x: all.x + all.width + s.note.gap, y: rowTop + item / 2, width: word },
       beam,
     };
   });

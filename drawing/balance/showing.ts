@@ -187,11 +187,19 @@ const OUT: Readonly<Record<string, number>> = {
 };
 
 /**
+ * How far out the state's own marks lie on a part of the rows, whose items stand a sign's room
+ * apart: a shape supposed is ringed just within its box, inside the ring of a shape chosen, and the
+ * "=" of a row that breaks keeps to the sign's room, so neither crosses the next item, the row's
+ * number or its beam.
+ */
+const OUT_ON_ROWS: Readonly<Record<string, number>> = { supposed: -1, break: 1 };
+
+/**
  * The rectangle a mark is drawn on, round its part's box, with its corners' radius: an option's
  * and a number's of the box a pill's, round at its ends, every other part's a rounded box.
  */
 export function markBox(id: string, box: Box, kind: string): Box & { readonly r: number } {
-  const out = OUT[kind] ?? 6;
+  const out = (id.startsWith("row-") ? OUT_ON_ROWS[kind] : undefined) ?? OUT[kind] ?? 6;
   const pill = id.startsWith("option-") || id.startsWith("number-");
   const r = (pill ? box.height / 2 : 6) + out;
   return {
@@ -206,6 +214,22 @@ export function markBox(id: string, box: Box, kind: string): Box & { readonly r:
 /** The boxes of every part, by its ID, for the marks and the camera. */
 export function partBoxes(scene: Scene, l: Layout, lang: Language): ReadonlyMap<string, Box> {
   return new Map(panelParts(scene, l, lang).map((p) => [p.id, p.box]));
+}
+
+/**
+ * The boxes of the parts as the camera frames them: a row of shapes with the room of the word that
+ * it does not fit, whatever the state, since a supposition after the camera moves no frame.
+ */
+export function framedBoxes(parts: readonly ShownPart[], l: Layout): ReadonlyMap<string, Box> {
+  const notes = new Map((l.rows?.rows ?? []).map((row) => [row.id, row.note]));
+  return new Map(
+    parts.map(({ id, box }) => {
+      const note = notes.get(id);
+      return note === undefined || note.width === 0
+        ? [id, box]
+        : [id, { ...box, width: note.x + note.width - box.x }];
+    }),
+  );
 }
 
 /** The thing each place of the row holds, with the box it is drawn in, inset within its place. */

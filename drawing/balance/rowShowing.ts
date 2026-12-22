@@ -4,8 +4,9 @@
 // the beam that supposition tips with its "=" ringed; each part's look in words, and the marks on
 // parts — the shape the panel holds chosen, the number chosen, the "=" of a tipped row. A shape's
 // number supposed is written in every copy of the shape, which is marked supposed, in place of one
-// written, and the "=" of each row it breaks is ringed. Every item keeps the box the layout gives
-// it, so a mark of the pen never has to follow one; the beam alone tips.
+// written, and the "=" of each row it breaks is ringed, with the word that it does not fit beside
+// the row. Every item keeps the box the layout gives it, so a mark of the pen never has to follow
+// one; the beam alone tips.
 import {
   breaksOf,
   supposedOf,
@@ -20,7 +21,7 @@ import type { Scene, State } from "../../kinds/balance/kind.js";
 import { numberPart } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import type { Box } from "../frame.js";
-import { bar, type Drawn } from "../line/shapes.js";
+import { bar, type Drawn, words } from "../line/shapes.js";
 import type { Mark } from "../solver.js";
 import type { RowShown } from "./picture.js";
 import { beamFigure, type LaidItem, type LaidRows } from "./rows.js";
@@ -139,15 +140,37 @@ export interface DrawnItem {
   readonly look: "" | "struck" | "off";
 }
 
+/**
+ * The shapes, by their IDs, that only their colour tells from another of the scene: two squares,
+ * one green and one red, whose colours' marks tell them without the hue.
+ */
+function alikeShapes(scene: Scene): ReadonlySet<string> {
+  const shapes = [...scene.things].flatMap(([id, look]) =>
+    "shape" in look ? [{ id, shape: look.shape }] : [],
+  );
+  return new Set(
+    shapes
+      .filter((a) => shapes.some((b) => b.id !== a.id && b.shape === a.shape))
+      .map(({ id }) => id),
+  );
+}
+
 /** Every item of the rows as the state shows it, in the rows' order. */
 export function drawnItems(scene: Scene, laid: LaidRows, held: RowsHeld): readonly DrawnItem[] {
   const by = itemsHeld(laid, held);
+  const alike = alikeShapes(scene);
   return laid.rows.flatMap((row) =>
     row.items.map((it): DrawnItem => {
       const h = by.get(it.id) as ItemHeld;
       const t = it.token;
       const shown: RowShown =
-        "thing" in t ? { look: scene.things.get(t.thing) as Look<Picture>, written: h.written } : t;
+        "thing" in t
+          ? {
+              look: scene.things.get(t.thing) as Look<Picture>,
+              written: h.written,
+              ...(alike.has(t.thing) ? { marked: true as const } : {}),
+            }
+          : t;
       return { id: it.id, box: it.box, shown, look: h.struck ? "struck" : h.off ? "off" : "" };
     }),
   );
@@ -197,9 +220,26 @@ export function rowStrokes(scene: Scene, laid: LaidRows, held: RowsHeld): readon
 }
 
 /**
+ * What a state holds with the solver's numbers written over it: a shape's number supposed goes with
+ * its rings and the rows it breaks where a showing writes that shape's number, since the rows then
+ * read with the solver's.
+ */
+export function heldUnder(held: RowsHeld, shown: Values | undefined): RowsHeld {
+  const covered =
+    held.guess !== null && shown !== undefined && Object.hasOwn(shown, held.guess.shape);
+  return covered ? { ...held, guess: null, breaks: [] } : held;
+}
+
+/** The word beside each row a shape's number supposed breaks, in the text language. */
+export const rowNotes = (laid: LaidRows, held: RowsHeld, lang: Language): readonly Drawn[] =>
+  laid.rows
+    .filter((row) => held.breaks.includes(row.n))
+    .map(({ note }) => words("row-note", note.x, note.y, laid.sizes.note.size, said(lang).misfit));
+
+/**
  * What each part shows of the state, in words, by its ID: a shape the number written in it, an
- * item taken off both sides or supposed taken off, a row that tips and which side is lower, and the
- * number chosen in the box. Every other part shows nothing.
+ * item taken off both sides or supposed taken off, a row that tips and which side is lower or that
+ * a shape's number supposed breaks, and the number chosen in the box. Every other part shows nothing.
  */
 export function rowLooks(
   scene: Scene,
@@ -218,7 +258,7 @@ export function rowLooks(
     if (look.length > 0) looks.set(id, look.join(", "));
   }
   for (const [n, side] of lowerOf(scene, laid, held)) looks.set(`row-${n}`, w.tips[side]);
-  for (const n of held.breaks) looks.set(`row-${n}`, w.breaks);
+  for (const n of held.breaks) looks.set(`row-${n}`, w.misfit);
   if (held.chosen !== null) looks.set(numberPart(held.chosen), w.chosen);
   return looks;
 }

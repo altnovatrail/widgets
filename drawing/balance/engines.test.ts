@@ -43,6 +43,8 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 });
 
 const slow = { timeout: 60_000 };
+// Every scene vector of the kind opened in turn, which grows with each lesson's.
+const everyVector = { timeout: 120_000 };
 
 bundleInEngines("balance", (on) => {
   let tab: Tab;
@@ -70,7 +72,7 @@ bundleInEngines("balance", (on) => {
 
   test(
     "gives every option and place a tap makes a move on 36 by 36, a shape and a number of rows 28 by 28, a thing on balances that move 32 by 32, on every scene vector the engine plays",
-    slow,
+    everyVector,
     async () => {
       for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
         const ready = await open(vector.scene, { seed: vector.seed });

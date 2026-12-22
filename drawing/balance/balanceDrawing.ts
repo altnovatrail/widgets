@@ -31,8 +31,17 @@ import {
 import { type Target, tapOn, targets } from "./gesture.js";
 import { type Layout, layout, placed } from "./layout.js";
 import { rowFigures, type Shown, shownFigures } from "./picture.js";
-import { drawnItems, type RowsHeld, rowMarks, rowStrokes, rowsHeldOf } from "./rowShowing.js";
 import {
+  drawnItems,
+  heldUnder,
+  type RowsHeld,
+  rowMarks,
+  rowNotes,
+  rowStrokes,
+  rowsHeldOf,
+} from "./rowShowing.js";
+import {
+  framedBoxes,
   heldMarks,
   heldOf,
   markBox,
@@ -88,6 +97,10 @@ export class BalanceDrawing
     return shownParts(view.scene, view.state, l, this.lang, this.chosen?.held ?? null);
   }
 
+  protected override boxes(view: Seen, l: Layout): ReadonlyMap<string, Box> {
+    return framedBoxes(this.shown(view, l), l);
+  }
+
   protected reach(view: Seen, l: Layout): readonly Target[] {
     return targets(view.scene, l);
   }
@@ -136,7 +149,8 @@ export class BalanceDrawing
     const scene = view.scene;
     const held = heldOf(scene, view.state);
     const showing = this.showing(view);
-    const rowsHeld = l.rows === null ? undefined : rowsHeldOf(scene, view.state);
+    const rowsHeld =
+      l.rows === null ? undefined : heldUnder(rowsHeldOf(scene, view.state), showing?.values);
     const { place = null, shape = null, held: picked = null } = this.chosen ?? {};
     const marks = [
       ...(showing === undefined ? [] : showingMarks(showing)),
@@ -175,7 +189,12 @@ export class BalanceDrawing
           this.#group(rowFigures(item.shown), item.box, `thing value ${item.look}`.trim()),
         );
       }
-      out.push(...rowStrokes(scene, l.rows, rowsHeld as RowsHeld).map((d) => this.figure(d)));
+      out.push(
+        ...[
+          ...rowStrokes(scene, l.rows, rowsHeld as RowsHeld),
+          ...rowNotes(l.rows, rowsHeld as RowsHeld, this.lang),
+        ].map((d) => this.figure(d)),
+      );
     }
     for (const option of l.options) out.push(...option.lines.map((drawn) => this.figure(drawn)));
     out.push(

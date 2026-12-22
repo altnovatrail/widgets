@@ -1,0 +1,94 @@
+{
+  "description": "The task shape-sums-two-stars-make-a-row of Сам with the row of options, three shapes: row 1, a blue circle + a red triangle = 50; row 2, a yellow star + the star = the circle + the triangle; row 3, three triangles = 36; the \"?\" the star; the box 12, 19, 25, 38 and 50, the answer and the task's traps. The key is 25, the module's, its witness the triangle 12 by row 3, the circle 38 by row 1, then the star 25 by row 2. A trap's number chosen meets nothing, and 25 meets the goal.",
+  "scene": {
+    "things": {
+      "circle": { "shape": "circle", "color": "blue" },
+      "triangle": { "shape": "triangle", "color": "red" },
+      "star": { "shape": "star", "color": "yellow" }
+    },
+    "balances": [
+      {
+        "left": [{ "thing": "circle" }, { "thing": "triangle" }],
+        "right": [{ "number": 50 }],
+        "tilt": "level"
+      },
+      {
+        "left": [{ "thing": "star", "count": 2 }],
+        "right": [{ "thing": "circle" }, { "thing": "triangle" }],
+        "tilt": "level"
+      },
+      {
+        "left": [{ "thing": "triangle", "count": 3 }],
+        "right": [{ "number": 36 }],
+        "tilt": "level"
+      }
+    ],
+    "box": [12, 19, 25, 38, 50],
+    "goal": { "weight": [{ "thing": "star" }] }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null, "values": {}, "taken": {} }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "choose": 50 },
+        "state": { "chosen": 50, "values": {}, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "choose": 12 },
+        "state": { "chosen": 12, "values": {}, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "choose": 38 },
+        "state": { "chosen": 38, "values": {}, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "choose": 19 },
+        "state": { "chosen": 19, "values": {}, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "triangle", "number": 12 } },
+        "state": { "chosen": 19, "values": { "triangle": 12 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "circle", "number": 38 } },
+        "state": { "chosen": 19, "values": { "circle": 38, "triangle": 12 }, "taken": {} },
+        "goal": false
+      },
+      {
+        "move": { "swap": { "shape": "star", "number": 25 } },
+        "state": {
+          "chosen": 19,
+          "values": { "circle": 38, "triangle": 12, "star": 25 },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": { "choose": 25 },
+        "state": {
+          "chosen": 25,
+          "values": { "circle": 38, "triangle": 12, "star": 25 },
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 25,
+    "asks": "value",
+    "witness": {
+      "values": [
+        { "row": 3, "thing": "triangle", "number": 12 },
+        { "row": 1, "thing": "circle", "number": 38 },
+        { "row": 2, "thing": "star", "number": 25 }
+      ]
+    }
+  }
+}

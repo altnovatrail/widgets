@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import { stateGraph } from "../../cores/search.ts";
@@ -12,7 +13,7 @@ import {
   valuesOf,
 } from "./box.ts";
 import { balance, limit, workLimit } from "./index.ts";
-import type { Scene } from "./kind.ts";
+import type { Scene, State } from "./kind.ts";
 import { numberPart } from "./scene.ts";
 import { balanceSchema, schemaId, version } from "./schema.ts";
 
@@ -779,5 +780,55 @@ describe("rows of grade 2", () => {
       ? balance.play(scene, written.state, { swap: { shape: "constructor", number: 4 } }, at)
       : written;
     expect(back).toMatchObject({ ok: true, state: { values: {} } });
+  });
+});
+
+describe("the steps of grade 2's lesson of shape sums", () => {
+  const vector = (name: string): Scene =>
+    read(
+      (
+        JSON.parse(readFileSync(new URL(`./vectors/${name}.json`, import.meta.url), "utf8")) as {
+          scene: unknown;
+        }
+      ).scene,
+    );
+  const scene = vector("shape-sums-2-key");
+  const write = (from: State, thing: string, number: number): State => {
+    const played = balance.play(scene, from, { swap: { shape: thing, number } }, at);
+    if (!played.ok) throw new Error(played.reason);
+    return played.state;
+  };
+  const held = (values: object) => ({ chosen: null, values, taken: {} });
+  const start = balance.start(scene);
+  const step2 = write(start, "circle", 15);
+
+  test("of the key expect states that meet the scene's goal, the circle's number and then the square's", () => {
+    const step4 = write(step2, "square", 23);
+    expect(JSON.stringify(step2)).toBe(JSON.stringify(held({ circle: 15 })));
+    expect(JSON.stringify(step4)).toBe(JSON.stringify(held({ circle: 15, square: 23 })));
+    expect([start, step2, step4].map((s) => balance.meets(scene, s))).toEqual([false, true, true]);
+  });
+
+  test("of the key reach each wrong state by one number, which meets no goal but the square written too soon", () => {
+    // Step 2: any other number in the circle; and beside the circle's own, each in the square.
+    for (const number of scene.box.filter((b) => b !== 15)) {
+      const wrong = write(start, "circle", number);
+      expect(wrong).toEqual(held({ circle: number }));
+      expect(balance.meets(scene, wrong), `circle ${number}`).toBe(false);
+    }
+    for (const number of scene.box) {
+      const soon = write(step2, "square", number);
+      expect(soon).toEqual(held({ circle: 15, square: number }));
+      // Step 4's own wrong states are these but its right one; a number written again goes.
+      expect(balance.meets(scene, soon), `square ${number}`).toBe(number === 23);
+      expect(write(soon, "square", number)).toEqual(step2);
+    }
+  });
+
+  test("of the fork suppose three numbers of the circle, of which two break row 2", () => {
+    const fork = vector("shape-sums-2-fork");
+    const breaks = (number: number) =>
+      breaksOf(fork, { shape: "circle", number }, fork.found ?? []);
+    expect([11, 21, 5].map(breaks)).toEqual([[2], [], [2]]);
   });
 });
