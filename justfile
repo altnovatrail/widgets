@@ -2,14 +2,16 @@
 # container of a stage of .devcontainer/Dockerfile, as the runner's user, with HOME=/tmp and with CI
 # from the step's environment: the five .github's typescript.yml runs — ci-test and ci-engines in
 # toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no browser — and
-# the five of .github/workflows/ci.yml's own job, ci-vectors, ci-vectors-even, ci-webkit-vectors,
-# ci-firefox and ci-firefox-vectors, in toolchain. The tests in the browsers — the test host's and
+# the nine of .github/workflows/ci.yml's own job, ci-lessons, ci-vectors, ci-vectors-even,
+# ci-cells-vectors, ci-webkit-lessons, ci-webkit-vectors, ci-firefox, ci-firefox-lessons and
+# ci-firefox-vectors, in toolchain. The tests in the browsers — the test host's, the lessons' and
 # the drawings' — drive the engines by Playwright, from toolchain's browsers, each recipe in the
 # one engine it sets as ENGINES, which template/harness.ts reads, so that no job plays more than
 # the shared checks' limit of time lets it: in each engine the plays of the scene vectors, the
-# shares, apart from the other tests — Chromium's ci-test, and its shares by their numbers,
-# ci-vectors and ci-vectors-even; WebKit's ci-engines and ci-webkit-vectors; Firefox's ci-firefox
-# and ci-firefox-vectors. Only ci-licenses reads spec/: it runs spec's recipes licenses-check-repo and
+# shares, and the walks of grade 1's lessons apart from the other tests — Chromium's ci-test,
+# ci-lessons and its shares, cells' alone in ci-cells-vectors and the rest by their numbers in
+# ci-vectors and ci-vectors-even; WebKit's ci-engines, ci-webkit-lessons and ci-webkit-vectors;
+# Firefox's ci-firefox, ci-firefox-lessons and ci-firefox-vectors. Only ci-licenses reads spec/: it runs spec's recipes licenses-check-repo and
 # release-verify-npm, and the licenses job alone gets the submodule. The code and its tests read
 # nothing of spec/ — the generator's vectors they read from format/, which random-vectors copies
 # from spec's release —, and the documents are checked by spec's own recipe,
@@ -21,8 +23,8 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # fetched on the fly.
 bin := "node_modules/.bin"
 
-# Run the ten checks CI runs, before a pull request: ci-lint first, which fails the most often
-# and at once, then the seven with the browsers, their outputs interleaved, then the two that read
+# Run the fourteen checks CI runs, before a pull request: ci-lint first, which fails the most often
+# and at once, then the eleven with the browsers, their outputs interleaved, then the two that read
 # the lock file. It refuses to start while the environment names ENGINES: each check with the
 # browsers runs in its own engine whatever that names, and would refuse another only after ci-lint.
 ci: _every-engine ci-lint _browsers ci-vuln ci-licenses
@@ -43,13 +45,13 @@ _engine name:
 [private]
 _browsers: _chromium _beyond
 
-# Each row one check after the other, where CI runs the seven side by side, a runner each: the
+# Each row one check after the other, where CI runs the eleven side by side, a runner each: the
 # tests' waits are bounded, and twice the browsers at once would pass them on a loaded machine.
 [private]
-_chromium: ci-test ci-vectors ci-vectors-even
+_chromium: ci-test ci-lessons ci-vectors ci-vectors-even ci-cells-vectors
 
 [private]
-_beyond: ci-engines ci-webkit-vectors ci-firefox ci-firefox-vectors
+_beyond: ci-engines ci-webkit-lessons ci-webkit-vectors ci-firefox ci-firefox-lessons ci-firefox-vectors
 
 # Fail on code Biome would format or flag — the layer's sources by the rules of the layer too, in
 # biome.json and biome/layer.grit, and the shell's and the drawings' by their own — and on a type
@@ -65,13 +67,13 @@ ci-lint: _install
 
 # Build the package, then run the tests in Node with the coverage of the layer's sources, the
 # shell's, the drawings', the test host's and the scripts — the tests in the browsers in Chromium
-# alone, but for the shares of the scene vectors, which ci-vectors plays —, which .github's
+# alone, but for the shares of the scene vectors and grade 1's lessons —, which .github's
 # TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests import
 # the sources, but for that of scripts/package.ts, which checks the build the way a module's
 # build takes it: from its archive, installed where nothing else is. node scripts/package.ts runs
 # the same check alone.
 ci-test: (_engine "chromium") build
-    ENGINES=chromium {{ bin }}/vitest run --coverage --exclude {{ quote(shares) }}
+    ENGINES=chromium {{ bin }}/vitest run --coverage --exclude {{ quote(shares) }} --exclude {{ quote(lessons) }}
 
 # Each drawing's files of the shares of its scene vectors, which each engine's check of the other
 # tests leaves to a check of its own: a glob for the one, and for the other the part of a file's
@@ -79,32 +81,57 @@ ci-test: (_engine "chromium") build
 shares := "drawing/*/vectors-*.engines.test.ts"
 shares_named := "/vectors-"
 
+# The walks of grade 1's lessons, a file each, whose names end in no digit, as a later grade's do in
+# its number: near half of an engine's time but for the shares, which each engine's check of the
+# other tests leaves to a check of its own. The other grades' stay with the other tests until a
+# check nears three quarters of the shared checks' limit of time. The recipes give Vitest the glob
+# unquoted, so the shell lays out the files.
+lessons := "template/*[!0-9].engines.test.ts"
+
+# The shares of cells, the kind with the most vectors: near a fifth of Chromium's plays, in four
+# files.
+shares_cells := "drawing/cells/vectors-*.engines.test.ts"
+shares_cells_named := "drawing/cells/vectors-"
+
 # The shares by their numbers, odd and even: a drawing deals its vectors among its shares by
-# weight, so each half holds about half of Chromium's plays, whatever the kinds and their shares.
+# weight, so each half holds about half of the plays, whatever the kinds and their shares.
 shares_odd := "drawing/*/vectors-*[13579].engines.test.ts"
 shares_even := "drawing/*/vectors-*[02468].engines.test.ts"
 
 # Play every scene vector of every kind in Chromium — the files of the shares — without coverage:
-# the larger part of Chromium's time, which ci-test leaves out, in two jobs of their own in
-# .github/workflows/ci.yml, since one passes three quarters of the shared checks' limit of time:
-# the shares numbered odd here, the check "TypeScript / vectors". What the shares run of the
+# the larger part of Chromium's time, which ci-test leaves out, in three jobs of their own in
+# .github/workflows/ci.yml, since two pass three quarters of the shared checks' limit of time:
+# the shares numbered odd here but for cells', the check "TypeScript / vectors". What the shares run of the
 # modules the coverage counts, the other tests in the browsers run too, so the report of ci-test
 # loses no line by it.
 ci-vectors: (_engine "chromium") _install
-    ENGINES=chromium {{ bin }}/vitest run {{ quote(shares_named) }} --exclude {{ quote(shares_even) }}
+    ENGINES=chromium {{ bin }}/vitest run {{ quote(shares_named) }} --exclude {{ quote(shares_even) }} --exclude {{ quote(shares_cells) }}
 
-# The shares numbered even in Chromium, the check "TypeScript / vectors-even".
+# The shares numbered even in Chromium but for cells', the check "TypeScript / vectors-even".
 ci-vectors-even: (_engine "chromium") _install
-    ENGINES=chromium {{ bin }}/vitest run {{ quote(shares_named) }} --exclude {{ quote(shares_odd) }}
+    ENGINES=chromium {{ bin }}/vitest run {{ quote(shares_named) }} --exclude {{ quote(shares_odd) }} --exclude {{ quote(shares_cells) }}
+
+# The shares of cells in Chromium, the check "TypeScript / cells-vectors".
+ci-cells-vectors: (_engine "chromium") _install
+    ENGINES=chromium {{ bin }}/vitest run {{ quote(shares_cells_named) }}
+
+# Grade 1's lessons in Chromium, without coverage, the check "TypeScript / lessons": what they run
+# of the modules the coverage counts, grade 2's lessons and the tests in Node run too, in ci-test.
+ci-lessons: (_engine "chromium") _install
+    ENGINES=chromium {{ bin }}/vitest run {{ lessons }}
 
 # Run the tests in the browsers — each file whose name ends in engines.test.ts, the test host's and
 # each drawing's — in WebKit, without coverage, but for the shares of the scene vectors, which
-# ci-webkit-vectors plays: the wrapper runs it as the check "TypeScript / engines", beside ci-test.
+# ci-webkit-vectors plays, and grade 1's lessons, which ci-webkit-lessons walks: the wrapper runs it as the check "TypeScript / engines", beside ci-test.
 # They build each kind's bundle from the sources themselves and play it on the drawing's sample of
 # scene vectors, where Chromium plays every one; Vitest's workers run the files at once, a
 # drawing's vectors split among files of their own.
 ci-engines: (_engine "webkit") _install
-    ENGINES=webkit {{ bin }}/vitest run engines.test --exclude {{ quote(shares) }}
+    ENGINES=webkit {{ bin }}/vitest run engines.test --exclude {{ quote(shares) }} --exclude {{ quote(lessons) }}
+
+# Grade 1's lessons in WebKit: the check "TypeScript / webkit-lessons" of .github/workflows/ci.yml.
+ci-webkit-lessons: (_engine "webkit") _install
+    ENGINES=webkit {{ bin }}/vitest run {{ lessons }}
 
 # The shares in WebKit, each drawing's sample of scene vectors played: a job of its own in
 # .github/workflows/ci.yml, the check "TypeScript / webkit-vectors", since with the other tests
@@ -116,7 +143,11 @@ ci-webkit-vectors: (_engine "webkit") _install
 # "TypeScript / firefox", since two engines in one job pass the limit of time the shared checks
 # give a job.
 ci-firefox: (_engine "firefox") _install
-    ENGINES=firefox {{ bin }}/vitest run engines.test --exclude {{ quote(shares) }}
+    ENGINES=firefox {{ bin }}/vitest run engines.test --exclude {{ quote(shares) }} --exclude {{ quote(lessons) }}
+
+# Grade 1's lessons in Firefox: the check "TypeScript / firefox-lessons" of the same job.
+ci-firefox-lessons: (_engine "firefox") _install
+    ENGINES=firefox {{ bin }}/vitest run {{ lessons }}
 
 # The shares in Firefox, as ci-webkit-vectors plays them in WebKit: the check
 # "TypeScript / firefox-vectors" of the same job.

@@ -573,6 +573,24 @@ As the script prints it — the frames in flight below upright, past upright, at
 - Chromium's shares, 16 and a half minutes in one check, past three quarters of the shared limit, take 8 and a half and 8 by their numbers, odd and even: a drawing deals its vectors among its shares by weight, so the 15 files of each half took 1,455 s and 1,431 s together in the run of all of them. `ci-test`, 13 minutes, nears three quarters.
 - One test of `ci-test` failed in that run, beside two other recipes with the browsers: `drawing/cells/pieces.engines.test.ts` read a piece's box before its turn was laid, 96 by 144 where 144 by 96 was asked; alone it passed three times in a row.
 
+### 5.6. Grade 2's lessons, and the checks past their limit
+
+**The measurement.** On the pull request of epic E54, the run of the workflow CI at `4457981` (run 51044295491), 2026-12-22, the seven checks of measurements 5.5: each job from its `startedAt` to its `completedAt`, and each file's time as Vitest prints it in the job's log, summed by what the file holds. Three jobs were cancelled at their limit, so their sums lack the files not yet played: of 33 walks of grade 1's lessons and 24 of grade 2's.
+
+| Check | The job | Its files' time together |
+|---|---|---|
+| "TypeScript / test", Chromium and Node | cancelled at 20 min | Node 179 s; the drawings' and the test host's 1,190 s; grade 1's lessons 1,305 s, 31 files; grade 2's 652 s, 17 files |
+| "TypeScript / engines", WebKit | cancelled at 20 min | the drawings' and the test host's 811 s; grade 1's 1,502 s; grade 2's 909 s, 22 files |
+| "TypeScript / firefox", Firefox | cancelled at 30 min, 14 of them the image's build | the drawings' and the test host's 773 s; grade 1's 1,177 s, 30 files; grade 2's 703 s, 17 files |
+| "TypeScript / vectors", Chromium | 29 min, 14 of them the image's build | `cells` 499 s of 2,497 s |
+| "TypeScript / vectors-even", Chromium | 29 min, 14 of them the image's build | `cells` 477 s of 2,445 s |
+| "TypeScript / webkit-vectors", WebKit | 22 min, 13 of them the image's build | `cells` 575 s of 1,489 s |
+| "TypeScript / firefox-vectors", Firefox | 22 min, 13 of them the image's build | `cells` 511 s of 1,452 s |
+
+- The image was built, not loaded: the branch changed the Dockerfile, the cache's key is its hash, and only a push to `main` saves an entry. The shared checks build it once and hand it on by an artifact of the run; each job of `browsers` builds its own.
+- The lessons are two thirds of an engine's time but for the shares and Node's tests, grade 1's alone near half. By three files at once, grade 1's apart take about 8 minutes in an engine and what stays 10 to 12, an estimate until the next run.
+- Each half of Chromium's shares ran 15 minutes, three quarters of the shared limit. With `cells` apart a half has about 1,980 s of files, 11 minutes, and `cells`' four files, near four minutes each on three workers, about 8.
+
 ## 6. State graphs of the kind `line`
 
 ### 6.1. The open line and the ring at the limits of `cells`

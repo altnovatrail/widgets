@@ -70,11 +70,17 @@ function runs(lines: readonly string[], set: ReadonlyMap<string, string>): Run[]
   return found;
 }
 
-/** The files a run of Vitest takes: by a filter, a part of the path, and by none every one. */
+/**
+ * The files a run of Vitest takes: by a filter, a part of the path or the files the shell lays out
+ * of a glob, and by none every one.
+ */
 const taken = (run: Run, files: readonly string[]) =>
   files.filter(
     (file) =>
-      (run.filters.length === 0 || run.filters.some((part) => `/${file}`.includes(part))) &&
+      (run.filters.length === 0 ||
+        run.filters.some((part) =>
+          part.includes("*") ? matchesGlob(file, part) : `/${file}`.includes(part),
+        )) &&
       !run.excluded.some((glob) => matchesGlob(file, glob)),
   );
 
@@ -118,6 +124,10 @@ describe("the checks of CI and the justfile's recipes", () => {
       "b/x.test.ts",
     ]);
     expect(taken({ engine: "", filters: [], excluded: [] }, ["a.ts"])).toEqual(["a.ts"]);
+    const lessons = { engine: "", filters: ["a/*[!0-9].test.ts"], excluded: [] };
+    expect(taken(lessons, ["a/x.test.ts", "a/x-2.test.ts", "b/x.test.ts"])).toEqual([
+      "a/x.test.ts",
+    ]);
   });
 
   test("each recipe of a check is one CI runs: the shared checks', or one of the job browsers", () => {
