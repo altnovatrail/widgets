@@ -1,23 +1,17 @@
 // A scene of the kind sums, the number figure: a figure of places that hold a number, nothing or
 // the "?" — a wall of number bricks, every brick above the bottom row the sum of the two under it,
-// or a magic triangle or cross of circles, each line's numbers adding up to its sum —; the row of options of
-// number cards, which a tap puts into a place or chooses, perhaps a pool of cards each to use once;
+// a magic triangle or cross of circles, each line's numbers adding up to its sum, or a sum or a
+// difference in columns, its digits hidden, a star or a letter among them, and a carry place over
+// each column but the ones —; the row of options of number cards, which a tap puts into a place or chooses, perhaps a pool of cards each to use once;
 // or a target of darts on one to four boards, with the options a task offers; and at most one goal,
 // answered on the core of constraints, or read off the boards, as the scene is read.
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
+import { type Column, readColumn } from "./column.js";
+import { type ColumnGoal, readColumnGoal } from "./columnGoals.js";
 import type { Rule, Spot } from "./figure.js";
 import { type Figure, type Goal, readGoal } from "./goals.js";
-import {
-  type Line,
-  linePart,
-  lineSlots,
-  type Shape,
-  shapeNames,
-  shapes,
-  slotPart,
-  tagPart,
-} from "./magic.js";
+import { type Line, linePart, type Shape, shapeNames, shapes, slotPart, tagPart } from "./magic.js";
 import {
   type Board,
   readOptions,
@@ -39,8 +33,8 @@ import {
 /** The most cards of the row of options: two lines of five on a phone. */
 export const maxBox = 10;
 
-/** The largest sum of a line: three circles of the largest number. */
-export const maxSum = lineSlots * maxNumber;
+/** The largest sum of a line: the largest number, as every number of a figure. */
+export const maxSum = maxNumber;
 
 /** A magic figure: its shape and its lines, in the shape's order. */
 export interface Magic {
@@ -56,8 +50,12 @@ export interface Scene {
   readonly places: readonly Spot[];
   /** The figure's rules: each brick above the bottom row, or each line. */
   readonly rules: readonly Rule[];
-  /** The magic figure, or null where the figure is a wall or a target. */
+  /** The magic figure, or null where the figure is another. */
   readonly magic: Magic | null;
+  /** The column, or null where the figure is another. */
+  readonly column: Column | null;
+  /** Places whose numbers differ, a column's letters' first cells, and its clue; null where none. */
+  readonly distinct: Figure["distinct"];
   /** The target's boards, or null where the figure is a wall or a magic figure. */
   readonly targets: readonly Board[] | null;
   /** The options a task offers beside a target, in the order it shows them; null where none. */
@@ -78,7 +76,7 @@ export interface Scene {
    * `"choose": false`, so that a state holds no card chosen, only fills.
    */
   readonly chooses: boolean;
-  readonly goal: Goal | TargetGoal | null;
+  readonly goal: Goal | ColumnGoal | TargetGoal | null;
 }
 
 const brickMessage = `a whole number from 0 to ${maxNumber}, null or "?"`;
@@ -262,27 +260,44 @@ function readChoose(input: Record<string, unknown>, errors: SceneError[]): boole
   return false;
 }
 
+/** What a figure gives a scene. */
+type FigureRead = Pick<Scene, "places" | "rules" | "magic" | "column" | "distinct" | "targets">;
+
+const nothing = { magic: null, column: null, distinct: null, targets: null } as const;
+
+/** The figures a scene gives one of, by their members. */
+const figureNames = ["wall", "magic", "column", "targets"] as const;
+
 /** The figure the scene gives, its places and rules, or undefined with its errors added. */
-function readFigure(
-  input: Record<string, unknown>,
-  errors: SceneError[],
-): Pick<Scene, "places" | "rules" | "magic" | "targets"> | undefined {
-  const named = ["wall", "magic", "targets"].filter((name) => Object.hasOwn(input, name));
+function readFigure(input: Record<string, unknown>, errors: SceneError[]): FigureRead | undefined {
+  const named = figureNames.filter((name) => Object.hasOwn(input, name));
   if (named.length !== 1) {
-    errors.push({ path: "", message: 'one figure, "wall", "magic" or "targets"' });
+    errors.push({ path: "", message: 'one figure, "wall", "magic", "column" or "targets"' });
     return undefined;
   }
   if (named[0] === "wall") {
     const bricks = readWall(input.wall, errors);
     return bricks === undefined
       ? undefined
-      : { places: bricks, rules: wallRules(bricks), magic: null, targets: null };
+      : { ...nothing, places: bricks, rules: wallRules(bricks) };
   }
   if (named[0] === "targets") {
     const boards = readTargets(input.targets, errors);
     return boards === undefined
       ? undefined
-      : { places: [], rules: [], magic: null, targets: boards };
+      : { ...nothing, places: [], rules: [], targets: boards };
+  }
+  if (named[0] === "column") {
+    const read = readColumn(input.column, errors);
+    return read === undefined
+      ? undefined
+      : {
+          ...nothing,
+          places: read.places,
+          rules: read.rules,
+          column: read.column,
+          distinct: read.distinct,
+        };
   }
   const read = readMagic(input.magic, errors);
   if (read === undefined) return undefined;
@@ -294,7 +309,7 @@ function readFigure(
       head: null,
     }),
   );
-  return { places: read.slots, rules, magic: read.magic, targets: null };
+  return { ...nothing, places: read.slots, rules, magic: read.magic };
 }
 
 /**
@@ -307,19 +322,22 @@ function astray(name: "box" | "options", targets: boolean, errors: SceneError[])
     path: `/${name}`,
     message:
       name === "box"
-        ? "the row of options only beside a wall or a magic figure"
+        ? "the row of options only beside a wall, a magic figure or a column"
         : "options only beside a target",
   });
   return true;
 }
 
 /** What the goals and a supposition read of a scene. */
-export const figureOf = (scene: Scene): Figure => ({
+export const figureOf = (
+  scene: Pick<Scene, "places" | "rules" | "box" | "once" | "magic" | "column" | "distinct">,
+): Figure => ({
   places: scene.places,
   rules: scene.rules,
   box: scene.box,
   once: scene.once,
-  magic: scene.magic !== null,
+  form: scene.magic !== null ? "magic" : scene.column !== null ? "column" : "wall",
+  distinct: scene.distinct,
 });
 
 /**
@@ -330,20 +348,16 @@ export const figureOf = (scene: Scene): Figure => ({
  * cannot fill the wall from, and a box that lacks a number a goal's state needs; on a target, two
  * boards of one ID, a score of a board with no darts, darts thrown beside more than one board or
  * with no options, options that leave the darts not exactly one total they cannot make or that
- * lack the answer, and a tie for the most or the fewest; as the schema does, a goal, a pool or no
- * choice of a card with no box beside a wall or a magic figure, a box beside a target and options
- * beside a wall or a magic figure.
+ * lack the answer, and a tie for the most or the fewest; on a column, a second "?", more than six
+ * cells hidden and letters together, a column all given that does not hold, and a goal of its own
+ * that the column does not tell; as the schema does, a goal, a pool or no choice of a card with no
+ * box beside a figure, a box beside a target, options beside a figure, and a pool or a number past
+ * 9 beside a column.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   if (!isObject(input)) return { ok: false, errors: [{ path: "", message: "an object" }] };
-  object(
-    input,
-    "",
-    errors,
-    [],
-    ["wall", "magic", "targets", "box", "once", "choose", "options", "goal"],
-  );
+  object(input, "", errors, [], [...figureNames, "box", "once", "choose", "options", "goal"]);
   const figure = readFigure(input, errors);
   // Beside no one figure, the box and the options are read as they stand, with no figure to refuse.
   const targets = figure === undefined ? null : figure.targets !== null;
@@ -356,6 +370,16 @@ export function readScene(input: unknown): Read<Scene> {
       ? null
       : readOptions(input.options, errors);
   const once = readOnce(input, errors);
+  if (figure?.column != null && box != null) {
+    for (const [i, number] of box.entries()) {
+      if (number > 9)
+        errors.push({ path: pointer("/box", i), message: "a digit from 0 to 9 beside a column" });
+    }
+  }
+  // The schema refuses the member, false too, beside a column.
+  if (figure?.column != null && input.once !== undefined && once !== undefined) {
+    errors.push({ path: "/once", message: "no pool beside a column, whose box is its digits" });
+  }
   const chooses = readChoose(input, errors);
   if (
     figure === undefined ||
@@ -371,9 +395,11 @@ export function readScene(input: unknown): Read<Scene> {
   const goal =
     input.goal === undefined
       ? null
-      : figure.targets === null
-        ? readGoal(input.goal, { ...read, magic: figure.magic !== null }, errors)
-        : readTargetGoal(input.goal, { boards: figure.targets, options }, errors);
+      : figure.targets !== null
+        ? readTargetGoal(input.goal, { boards: figure.targets, options }, errors)
+        : figure.column !== null
+          ? readColumnGoal(input.goal, figureOf(read), errors)
+          : readGoal(input.goal, figureOf(read), errors);
   if (goal === undefined) return { ok: false, errors };
   const asked = figure.places.findIndex((spot) => spot.holds === "?");
   const throws = goal?.asks === "impossible" ? (goal.witness.darts as number) : 0;

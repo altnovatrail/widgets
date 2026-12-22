@@ -226,11 +226,12 @@ describe("the row of options", () => {
 });
 
 describe("every vector of a wall or a magic figure", () => {
-  test("the vectors hold every figure: walls of two and three rows, triangles and crosses", {
+  test("the vectors hold every figure: walls of two and three rows, triangles, crosses and columns", {
     timeout: 60_000,
   }, () => {
     const forms = new Set(vectors.map((v) => layout(v.scene, PANEL).form));
     expect([...forms].sort((a, b) => Number(a > b) - Number(a < b))).toEqual([
+      "column",
       "cross",
       "triangle",
       "wall",

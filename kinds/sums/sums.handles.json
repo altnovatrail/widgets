@@ -79,21 +79,21 @@
     },
     {
       "name": "fill",
-      "description": "Put a number among the options into a place the figure leaves to fill, an empty brick or circle or the \"?\", as the learner would by a tap on the place and then on the card, in place of a number put there before, right or wrong. Where the box is a pool of cards each to use once, a card whose every copy is in a place leaves the first place that holds it. The panel shows the number as filled, never whether the figure holds. Refused on a part of no place, on a place the figure gives a number, on a number the box lacks, and on a scene with no box. The learner can undo it.",
+      "description": "Put a number among the options into a place the figure leaves to fill, an empty brick, circle or cell, a star, a letter, the \"?\" or a carry place, as the learner would by a tap on the place and then on the card, in place of a number put there before, right or wrong. Where the box is a pool of cards each to use once, a card whose every copy is in a place leaves the first place that holds it. The panel shows the number as filled, never whether the figure holds. Refused on a part of no place, on a place the figure gives a number, on a number the box lacks, and on a scene with no box. The learner can undo it.",
       "inputSchema": {
         "description": "The place and the number.",
         "type": "object",
         "properties": {
           "at": {
-            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle of a magic figure by its place, clockwise from the top corner of a triangle or from the top of a cross, \"slot-<n>\".",
+            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle of a magic figure by its place, clockwise from the top corner of a triangle or from the top of a cross, \"slot-<n>\"; a cell of a column by its row from the top, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\".",
             "type": "string",
-            "pattern": "^(brick-[1-3]-[1-3]|slot-[1-6])$"
+            "pattern": "^(brick-[1-3]-[1-3]|slot-[1-6]|cell-[1-4]-[1-3]|carry-[2-3])$"
           },
           "number": {
             "description": "A number of the row of options: its card's part is \"box-<number>\".",
             "type": "integer",
             "minimum": 0,
-            "maximum": 20
+            "maximum": 100
           }
         },
         "required": ["at", "number"],
@@ -112,7 +112,7 @@
             "description": "A number of the row of options, its card's part \"box-<number>\", or of a target's options.",
             "type": "integer",
             "minimum": 0,
-            "maximum": 80
+            "maximum": 100
           }
         },
         "required": ["number"],
@@ -122,21 +122,21 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose a number among the options in a place to fill, as a lesson's fork does by its option: the number is laid faded there, then each number the rules force from it, a line or a brick with one place unknown at a time, faded too, and the first line or brick whose sum breaks, or the first place no card can fill, is ringed in red; a number that fits rings nothing. It fills nothing; the next supposition takes its place, and any other move clears it. Refused as fill is, and, in a pool, on a card whose every copy is in a place. The learner can undo it.",
+      "description": "Suppose a number among the options in a place to fill, as a lesson's fork does by its option: the number is laid faded there, then each number the rules force from it, a line, a brick or a column with one place unknown at a time, faded too, and the first line, brick or column whose sum breaks, or the first place no card can fill, is ringed in red; a number that fits rings nothing. It fills nothing; the next supposition takes its place, and any other move clears it. Refused as fill is, and, in a pool, on a card whose every copy is in a place. The learner can undo it.",
       "inputSchema": {
         "description": "The place and the number supposed.",
         "type": "object",
         "properties": {
           "at": {
-            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle of a magic figure by its place, clockwise from the top corner of a triangle or from the top of a cross, \"slot-<n>\".",
+            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle of a magic figure by its place, clockwise from the top corner of a triangle or from the top of a cross, \"slot-<n>\"; a cell of a column by its row from the top, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\".",
             "type": "string",
-            "pattern": "^(brick-[1-3]-[1-3]|slot-[1-6])$"
+            "pattern": "^(brick-[1-3]-[1-3]|slot-[1-6]|cell-[1-4]-[1-3]|carry-[2-3])$"
           },
           "number": {
             "description": "A number of the row of options: its card's part is \"box-<number>\".",
             "type": "integer",
             "minimum": 0,
-            "maximum": 20
+            "maximum": 100
           }
         },
         "required": ["at", "number"],

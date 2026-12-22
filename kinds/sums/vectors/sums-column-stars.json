@@ -1,0 +1,65 @@
+{
+  "description": "Two stars: 2* + *7 = 61, the goal what the hidden digits add up to, 4 and 3, 7. No state meets it: the task's option answers it.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[2, "*"], ["*", 7]],
+      "result": [6, 1]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "hidden-sum": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 4,
+            "cell-2-2": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-1-1", "cell-2-2"],
+      "fillings": 1
+    }
+  }
+}

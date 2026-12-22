@@ -1,0 +1,27 @@
+{
+  "description": "Beside a column, a box of no digit and a pool refused: its box is the digits from 0 to 9, each as often as asked.",
+  "scene": {
+    "column": {
+      "sign": "-",
+      "operands": [[9, 1], [5, 6]],
+      "result": ["?", 5]
+    },
+    "box": [1, 12],
+    "once": true
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box/1",
+        "message": "a digit from 0 to 9 beside a column"
+      },
+      {
+        "path": "/once",
+        "message": "no pool beside a column, whose box is its digits"
+      }
+    ]
+  }
+}

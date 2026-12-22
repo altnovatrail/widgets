@@ -1,6 +1,8 @@
 // The words of the panel of sums in the text language: the parts' labels for a screen reader
 // and the log of calls — a brick by its row from the bottom and its place, a circle by its place,
-// each with what the scene gives it, its number, the "?" or empty; a line by its name and its
+// a column's cell by its row and its place value, a carry place by the column it stands over, a borrow on a difference,
+// each with what the scene gives it, its number, the "?", empty, a star or a letter; a column by its
+// place value; a line by its name and its
 // circles; a sum's tag by its line and its sum; a card by its number —, what a part shows of a
 // state — a card chosen, spent in a pool, a number supposed — and of a solver's showing — a
 // place's step and number, a number shown, a part ringed, the answer framed, the totals darts can
@@ -10,6 +12,8 @@
 // and its total, an option by its number. The row of options is named as line names it. A language it
 // lacks falls back to English.
 
+import { isLetter, type Sign, STAR } from "../../kinds/sums/column.js";
+import type { Holds } from "../../kinds/sums/figure.js";
 import { type Language, text } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
@@ -18,6 +22,14 @@ const words = {
   en: {
     brick: (row: number, place: number) => `Row ${row}, brick ${place}`,
     circle: (n: number) => `Circle ${n}`,
+    row: (n: number) => `Row ${n}`,
+    result: "Result",
+    places: ["ones", "tens", "hundreds"],
+    carry: (place: string) => `Carry over the ${place}`,
+    borrow: (place: string) => `Borrow from the ${place}`,
+    column: (place: string) => `The ${place} column`,
+    star: "star",
+    letter: (letter: string) => `letter ${letter}`,
     circles: (ns: readonly number[]) => `circles ${ns.join(", ")}`,
     lines: {
       right: "The right side",
@@ -41,6 +53,7 @@ const words = {
       wall: "A wall of number bricks.",
       triangle: "A magic triangle.",
       cross: "A magic cross.",
+      column: "A calculation in columns.",
       target: "Number targets.",
     } as Readonly<Record<string, string>>,
     keys: "Arrows move among the places to fill and the cards; Enter or Space taps there, Escape lets a place go.",
@@ -66,6 +79,14 @@ const words = {
   ru: {
     brick: (row: number, place: number) => `Ряд ${row}, кирпич ${place}`,
     circle: (n: number) => `Круг ${n}`,
+    row: (n: number) => `Строка ${n}`,
+    result: "Результат",
+    places: ["единицы", "десятки", "сотни"],
+    carry: (place: string) => `Перенос над разрядом: ${place}`,
+    borrow: (place: string) => `Заём из разряда: ${place}`,
+    column: (place: string) => `Столбец: ${place}`,
+    star: "звёздочка",
+    letter: (letter: string) => `буква ${letter}`,
     circles: (ns: readonly number[]) => `круги ${ns.join(", ")}`,
     lines: {
       right: "Правая сторона",
@@ -89,6 +110,7 @@ const words = {
       wall: "Стена из числовых кирпичей.",
       triangle: "Магический треугольник.",
       cross: "Магический крест.",
+      column: "Пример в столбик.",
       target: "Числовые мишени.",
     } as Readonly<Record<string, string>>,
     keys: "Стрелки ведут по местам и карточкам; Enter или пробел касается там, Escape снимает выбор места.",
@@ -116,21 +138,50 @@ export const said = (lang: Language) => words[lang];
 /** The row of options, as line names it. */
 export const boxLabel = (lang: Language): string => text(lang).box;
 
-/** What a place holds as the scene gives it: its number, the "?", or empty. */
-export const heldLabel = (holds: number | null | "?", lang: Language): string =>
-  holds === null ? words[lang].empty : String(holds);
+/** What a place holds as the scene gives it: its number, the "?", empty, a star or a letter. */
+export function heldLabel(holds: Holds, lang: Language): string {
+  if (holds === null) return words[lang].empty;
+  if (holds === STAR) return words[lang].star;
+  return isLetter(holds) ? words[lang].letter(holds) : String(holds);
+}
 
 /** A brick, "Row 1, brick 2: 6". */
-export const brickLabel = (
-  row: number,
-  place: number,
-  holds: number | null | "?",
-  lang: Language,
-): string => `${words[lang].brick(row, place)}: ${heldLabel(holds, lang)}`;
+export const brickLabel = (row: number, place: number, holds: Holds, lang: Language): string =>
+  `${words[lang].brick(row, place)}: ${heldLabel(holds, lang)}`;
 
 /** A circle, "Circle 2: ?". */
-export const circleLabel = (n: number, holds: number | null | "?", lang: Language): string =>
+export const circleLabel = (n: number, holds: Holds, lang: Language): string =>
   `${words[lang].circle(n)}: ${heldLabel(holds, lang)}`;
+
+/** A column's place value by its column from the right, the ones 1. */
+const placeName = (column: number, lang: Language): string =>
+  words[lang].places[column - 1] ?? String(column);
+
+/** A cell of a column, by its row from the top, the result's by its name: "Row 1, tens: 7". */
+export const cellLabel = (
+  row: number,
+  column: number,
+  result: boolean,
+  holds: Holds,
+  lang: Language,
+): string => {
+  const w = words[lang];
+  return `${result ? w.result : w.row(row)}, ${placeName(column, lang)}: ${heldLabel(holds, lang)}`;
+};
+
+/**
+ * A carry place, by the column it stands over: on a sum what it carries, "Carry over the tens:
+ * empty"; on a difference what it lends, "Borrow from the tens: 1".
+ */
+export const carryLabel = (column: number, sign: Sign, holds: Holds, lang: Language): string => {
+  const place = placeName(column, lang);
+  const said = sign === "+" ? words[lang].carry(place) : words[lang].borrow(place);
+  return `${said}: ${heldLabel(holds, lang)}`;
+};
+
+/** A column, by its place value: "The ones column". */
+export const columnLabel = (column: number, lang: Language): string =>
+  words[lang].column(placeName(column, lang));
 
 /** A line's name, "The right side". */
 export const lineName = (line: string, lang: Language): string => words[lang].lines[line] ?? line;

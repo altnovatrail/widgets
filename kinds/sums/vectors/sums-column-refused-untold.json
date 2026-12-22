@@ -1,0 +1,25 @@
+{
+  "description": "A \"?\" two fillings tell apart: ?5 + _3 = 68, the \"?\" 1 and the empty cell 5, or 2 and 4, or more.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [["?", 5], [null, 3]],
+      "result": [6, 8]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "value": "cell-1-2"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/value",
+        "message": "a column that tells the number on \"?\": two fillings differ there"
+      }
+    ]
+  }
+}

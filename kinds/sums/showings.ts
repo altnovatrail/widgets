@@ -1,11 +1,12 @@
 // What the solver's showings of sums lay, of the class solve, which a child's interface never
 // offers and the tutor may call in a walkthrough: the order a child fills a figure in, each place
-// with its number and the line or the pair of bricks that gives it, show_steps; every place's
-// number, the asked one framed, show_answer; and every total the darts thrown can score, small
-// ones first, each with one line of darts, show_totals. Each is read off the scene on the core of
+// with its number and the line, the pair of bricks, the column or the cell of its letter that gives
+// it, show_steps; every place's number, the asked one framed, show_answer; and every total the
+// darts thrown can score, small ones first, each with one line of darts, show_totals. Each is read off the scene on the core of
 // constraints, never by a search or an arithmetic of the kind's own, and none reads the state: a
 // learner's fills change no answer. Each call of the core is held to the core's one limit of work.
 import { constraintsLimit, derive, force } from "../../cores/constraints.js";
+import { columnOf } from "./column.js";
 import type { Rule, Spot } from "./figure.js";
 import { figureProblem } from "./goals.js";
 import { figureOf, type Scene } from "./scene.js";
@@ -22,7 +23,10 @@ export interface SolvingStep {
    * pair has one place unknown, its number the derivation's.
    */
   readonly by: string | null;
-  /** What the step rings: the line's part, or the two bricks of the pair that give the number. */
+  /**
+   * What the step rings: the line's or the column's part, the two bricks of the pair that give the
+   * number, or the cell of the same letter it comes from.
+   */
   readonly ring: readonly string[];
 }
 
@@ -57,11 +61,20 @@ function settled(scene: Scene, workLimit: number): ReadonlyMap<number, number> |
 }
 
 /**
- * show_steps: each place to fill in the order a child fills it, a line or a pair of bricks with one
- * place unknown first, as the core's forcing gives it from the numbers given and those laid
- * before; where no rule gives one, the "?" is tried with its number, else the first place in the
- * places' order whose number every filling gives. A place no filling settles is left out, and so
- * is every place past the core's limit of work. Null on a target, which has no place to fill.
+ * Whether a showing writes a place's number: a column's carry place with no ten carried holds
+ * nothing, as the child writes none there.
+ */
+const written = (scene: Scene, place: number, number: number): boolean =>
+  number !== 0 || (scene.places[place] as Spot).carry !== true;
+
+/**
+ * show_steps: each place to fill in the order a child fills it, a line, a pair of bricks or a
+ * column with one place unknown first, as the core's forcing gives it from the numbers given and
+ * those laid before; where no rule gives one, the "?" is tried with its number, else the first
+ * place whose number every filling gives — on a column the first of the column nearest the ones,
+ * as a child starts from the ones, else in the places' order. A place no filling settles is left
+ * out, and so is every place past the core's limit of work; a carry of no ten is laid and not
+ * shown. Null on a target, which has no place to fill.
  */
 export function solvingSteps(
   scene: Scene,
@@ -83,24 +96,35 @@ export function solvingSteps(
       const clue = made.clues[by] as string;
       // Only a rule gives a value: the pool's constraint says which values a place may take.
       const rule = scene.rules.find((r) => r.clue === clue) as Rule;
+      // A line or a column rings itself; a pair of bricks, or a letter's other cell, the place
+      // the number comes from, since a letter's rule is named by a cell of its own.
       const ring =
-        rule.head === null
+        rule.head === null && !scene.places.some((spot) => spot.id === clue)
           ? [clue]
           : rule.terms.filter((term) => term.at !== place).map((term) => id(term.at));
       laid.set(place, value);
-      steps.push({ at: id(place), number: value, by: clue, ring });
+      if (written(scene, place, value))
+        steps.push({ at: id(place), number: value, by: clue, ring });
     }
-    const open = [...numbers.keys()].filter((place) => !laid.has(place));
+    // A column's places by their columns from the ones, the sort keeping the places' order within
+    // one; every other figure's places stand in column 0, in their order.
+    const open = [...numbers.keys()]
+      .filter((place) => !laid.has(place))
+      .sort(
+        (a, b) => columnOf(scene.places[a] as Spot) - columnOf(scene.places[b] as Spot) || a - b,
+      );
     const next = open.includes(scene.asked ?? -1) ? (scene.asked as number) : open[0];
     if (next === undefined) return steps;
-    laid.set(next, numbers.get(next) as number);
-    steps.push({ at: id(next), number: numbers.get(next) as number, by: null, ring: [] });
+    const number = numbers.get(next) as number;
+    laid.set(next, number);
+    if (written(scene, next, number)) steps.push({ at: id(next), number, by: null, ring: [] });
   }
 }
 
 /**
  * show_answer: the number of every place to fill that every filling gives it, the "?" among them,
- * and the "?" to frame; none past the core's limit of work. Null on a target.
+ * a carry of no ten left out, and the "?" to frame; none past the core's limit of work. Null on a
+ * target.
  */
 export function answer(scene: Scene, workLimit = constraintsLimit): Answer | null {
   if (scene.targets !== null) return null;
@@ -108,7 +132,7 @@ export function answer(scene: Scene, workLimit = constraintsLimit): Answer | nul
   const numbers: Record<string, number> = {};
   scene.places.forEach((spot, index) => {
     const number = settledNumbers.get(index);
-    if (number !== undefined) numbers[spot.id] = number;
+    if (number !== undefined && written(scene, index, number)) numbers[spot.id] = number;
   });
   const asked = scene.asked === null ? null : (scene.places[scene.asked] as Spot).id;
   return { numbers, asked };

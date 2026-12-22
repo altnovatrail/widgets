@@ -163,6 +163,8 @@ describe("the measuring", () => {
       ["a wall of three rows, the top alone given", 1],
       ['a triangle of six circles, the "?" beside a pool of ten', 121],
       ['a cross of five circles, the "?" beside a pool of ten', 121],
+      ["a column filled to its hundreds — `sums-column-hundreds`", 11],
+      ['a column of three operands, the "?" beside a box of ten', 131],
       ["four boards of four darts compared", 1],
       ["four darts thrown into three rings, six options", 245],
     ]);

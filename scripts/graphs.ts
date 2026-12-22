@@ -296,7 +296,8 @@ const ten = (first: number): number[] => Array.from({ length: 10 }, (_, n) => fi
  * and four boards compared; then the largest of each form a scene holds: a wall of three rows whose
  * "?" the most tries find, beside a box of ten; a wall of three rows with the top alone given, whose
  * showings derive the most; a triangle of six circles and a cross of five, the "?" beside a pool of
- * ten; four boards of four darts compared; four darts thrown into three rings beside six options.
+ * ten; a column filled to its hundreds, and one of three operands, the "?" beside a box of ten; four
+ * boards of four darts compared; four darts thrown into three rings beside six options.
  * No scene the schema takes passes the kind's limits.
  */
 function sumsScenes(): Measured[] {
@@ -340,6 +341,23 @@ function sumsScenes(): Measured[] {
       scene: magic("triangle", 6),
     },
     { name: 'a cross of five circles, the "?" beside a pool of ten', scene: magic("cross", 5) },
+    vector("a column filled to its hundreds — `sums-column-hundreds`", "sums-column-hundreds.json"),
+    {
+      name: 'a column of three operands, the "?" beside a box of ten',
+      scene: {
+        column: {
+          sign: "+",
+          operands: [
+            [9, 9],
+            [9, 9],
+            [9, "?"],
+          ],
+          result: [2, 9, 6],
+        },
+        box: ten(0),
+        goal: { value: "cell-3-1" },
+      },
+    },
     {
       name: "four boards of four darts compared",
       scene: { targets: ["a", "b", "c", "d"].map((id, i) => board(id, i)), goal: { most: true } },

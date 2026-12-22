@@ -5,7 +5,10 @@
 // guess of a riddle, another card moving the choice and the one chosen letting it go, but on a
 // scene that takes no choice, where a state holds fills alone. A fork's
 // option supposes a number in a place, suppose, which the next move takes away. Undo is the
-// shell's. The goal value asks the number on the "?", the goal fill the figure filled. On a
+// shell's. The goal value asks the number on the "?", the goal fill the figure filled; on a
+// column the goal letter asks a letter's digit, number a row's number, met where the row's cells
+// hidden hold its digits, and hidden-sum and fillings what the hidden digits add up to and how many
+// fillings hold, which no state meets: the task's option answers them, outside the widget. On a
 // target, a dart is thrown into a ring, throw, and an option chosen, choose; its goals ask a
 // board's score, the total the darts cannot make, or the board that scores the most or the fewest.
 import { isObject } from "../../cores/json.js";
@@ -204,13 +207,34 @@ function meets(scene: Scene, state: State): boolean {
   if (goal === null) return false;
   // A board the goal names is mapped to the task's option by its label, outside the widget: no
   // state of a target meets it.
-  if (goal.asks === "most" || goal.asks === "fewest") return false;
+  if (
+    goal.asks === "most" ||
+    goal.asks === "fewest" ||
+    goal.asks === "hidden-sum" ||
+    goal.asks === "fillings"
+  ) {
+    return false;
+  }
   if (goal.asks === "score" || goal.asks === "impossible") {
     return optionOf(scene, state) === goal.answer;
   }
   const filled = filledOf(scene, state);
   if (goal.asks === "fill") {
-    return [...goal.filling].every(([index, number]) => filled.get(index) === number);
+    // A carry place with no ten carried holds nothing, as the child writes none, or 0.
+    return [...goal.filling].every(
+      ([index, number]) =>
+        filled.get(index) === number ||
+        (number === 0 && scene.places[index]?.carry === true && !filled.has(index)),
+    );
+  }
+  if (goal.asks === "number") {
+    return [...goal.digits].every(([index, digit]) => filled.get(index) === digit);
+  }
+  if (goal.asks === "letter") {
+    const put = goal.cells.filter((index) => filled.has(index));
+    return put.length === 0
+      ? chosenOf(scene, state) === goal.answer
+      : put.length === goal.cells.length && put.every((index) => filled.get(index) === goal.answer);
   }
   const put = filled.get(goal.at);
   return put === undefined ? chosenOf(scene, state) === goal.answer : put === goal.answer;

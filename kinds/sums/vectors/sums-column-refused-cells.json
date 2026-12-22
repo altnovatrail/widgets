@@ -1,0 +1,25 @@
+{
+  "description": "A column of two \"?\" and seven cells hidden: the second \"?\" refused, and the count, past six.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [["?", null], [null, null]],
+      "result": ["?", null, null]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/column/result/0",
+        "message": "one \"?\" at most"
+      },
+      {
+        "path": "/column",
+        "message": "at most 6 cells hidden and letters together"
+      }
+    ]
+  }
+}

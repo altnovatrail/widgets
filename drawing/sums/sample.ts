@@ -5,6 +5,8 @@
 // is read from its scene and the moves it plays, so a new member of the scene counts here with no
 // change.
 import { isObject } from "../../cores/json.js";
+import { isLetter, STAR } from "../../kinds/sums/column.js";
+import { columnGoalNames } from "../../kinds/sums/columnGoals.js";
 import { sums } from "../../kinds/sums/index.js";
 import type { Scene } from "../../kinds/sums/kind.js";
 
@@ -22,6 +24,8 @@ export const SAMPLE: readonly string[] = [
   "number-puzzles-nadia-two-darts.json",
   "number-puzzles-triangle-own-sums.json",
   "sums-cases.json",
+  "sums-column-number.json",
+  "sums-column-stars.json",
   "sums-key-fill.json",
   "sums-pool-cases.json",
   "sums-riddle.json",
@@ -79,9 +83,9 @@ function laidTarget(scene: Scene, found: Set<string>): void {
 }
 
 /**
- * What a scene lays, each thing a few words: its figure — a wall by its rows, a triangle or a
- * cross —, a place asked and an empty one, the tags of lines' own sums, the row of options, a pool and a
- * number twice in it, and the goal by what it asks; or a target, as `laidTarget` reads it.
+ * What a scene lays, each thing a few words: its figure — a wall by its rows, a triangle, a
+ * cross, or a column by its sign, with a star and a letter where it holds one —, a place asked and an empty one, the tags of lines' own sums, the row of options, a pool and a
+ * number twice in it, and the goal by what it asks, a column's own alike; or a target, as `laidTarget` reads it.
  */
 function laid(scene: Scene, found: Set<string>): void {
   if (scene.targets !== null) {
@@ -89,7 +93,12 @@ function laid(scene: Scene, found: Set<string>): void {
     return;
   }
   const magic = scene.magic;
-  if (magic === null) {
+  const column = scene.column;
+  if (column !== null) {
+    found.add(`a column ${column.sign}`);
+    if (scene.places.some((p) => p.holds === STAR)) found.add("a star");
+    if (scene.places.some((p) => isLetter(p.holds))) found.add("a letter");
+  } else if (magic === null) {
     const rows = Math.max(0, ...scene.places.map((p) => Number(p.id.split("-")[1])));
     found.add(`a wall of ${rows} rows`);
   } else found.add(`a magic ${magic.shape}`);
@@ -99,7 +108,11 @@ function laid(scene: Scene, found: Set<string>): void {
   if (scene.box !== null) found.add(scene.once ? "a pool" : "Options");
   if (scene.box !== null && !scene.chooses) found.add("no choice of a card");
   if (scene.box !== null && new Set(scene.box).size < scene.box.length) found.add("a number twice");
-  if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);
+  const asks = scene.goal?.asks;
+  // A column's own goals lay nothing on the panel, each alike.
+  if (asks !== undefined && (columnGoalNames as readonly string[]).includes(asks)) {
+    found.add("a goal of a column");
+  } else if (asks !== undefined) found.add(`goal ${asks}`);
 }
 
 /**

@@ -1,7 +1,8 @@
-// Where the panel of sums lays a wall or a magic figure, in CSS pixels, from the scene and the
-// width, top to bottom: the figure, centred — a wall's rows of bricks, each brick half over the two
-// under it, or a triangle's or a cross's circles with a hairline along each line, a sum's tag
-// beside a line where the scene gives each line its own —; then, past a hairline, the row of options, its
+// Where the panel of sums lays a wall, a magic figure or a column, in CSS pixels, from the scene and
+// the width, top to bottom: the figure, centred — a wall's rows of bricks, each brick half over the
+// two under it, or a triangle's or a cross's circles with a hairline along each line, a sum's tag
+// beside a line where the scene gives each line its own, or a column as columnLayout.ts lays it, a
+// box round each place to fill and none round a digit given —; then, past a hairline, the row of options, its
 // cards in cells, in balanced lines where one line cannot hold them: a card a lesson's step hides
 // leaves its cell empty, and the box hidden whole, or its lines hidden whole at the bottom, take no
 // room, as nothing lies under the box. Each line of a figure is a
@@ -9,6 +10,7 @@
 // "?", the card chosen, a spent card faded — is shown.ts's. A target of darts is laid by
 // targetLayout.ts, which the panel's layout holds. Nothing here names the DOM.
 
+import { isLetter } from "../../kinds/sums/column.js";
 import { toFill } from "../../kinds/sums/figure.js";
 import type { Scene } from "../../kinds/sums/kind.js";
 import { boxHidden, parts } from "../../kinds/sums/parts.js";
@@ -16,6 +18,7 @@ import { type Device, device } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { BOX_BOTTOM, BOX_EDGE, BOX_GAP, type BoxLaid, boxHairs, shownBox } from "../line/box.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
+import { type ColumnSizes, columnLaid } from "./columnLayout.js";
 import { type TargetLayout, targetLayout } from "./targetLayout.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
@@ -42,12 +45,16 @@ export interface Sizes {
   /** A cell of the row of options, and the side of the card drawn in it. */
   readonly cell: { readonly width: number; readonly height: number };
   readonly card: number;
+  /** A column: its cells, its carry places, its sign and its rule. */
+  readonly column: ColumnSizes;
 }
 
 /**
  * The sizes of the lesson's brief: on a phone of 390 CSS px, whose panel is 298 wide, bricks of 64
  * by 36, circles of 40 — a triangle 220 wide and 190 high, a cross of cells of 44 —, the row of options in
- * cells of 46 by 40; on an iPad bricks of 96 by 52, circles of 60, cells of 56 by 48.
+ * cells of 46 by 40; on an iPad bricks of 96 by 52, circles of 60, cells of 56 by 48. A column's
+ * cells are 40 by 44 on a phone, 56 by 60 on an iPad, its carry places 34 by 26 and 44 by 32, each
+ * past the least side a tap acts on.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
   phone: {
@@ -60,6 +67,13 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     tag: { width: 32, height: 24, gap: 6, type: 14 },
     cell: { width: 46, height: 40 },
     card: 32,
+    column: {
+      cell: { width: 40, height: 44 },
+      gap: 6,
+      carry: { width: 34, height: 26, type: 14 },
+      sign: 28,
+      rule: 6,
+    },
   },
   ipad: {
     top: 12,
@@ -71,6 +85,13 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     tag: { width: 44, height: 32, gap: 8, type: 18 },
     cell: { width: 56, height: 48 },
     card: 40,
+    column: {
+      cell: { width: 56, height: 60 },
+      gap: 8,
+      carry: { width: 44, height: 32, type: 18 },
+      sign: 40,
+      rule: 8,
+    },
   },
 };
 
@@ -83,16 +104,20 @@ export const BAND = 4;
 /** How far a brick's face keeps within its box, so two bricks side by side read as two. */
 export const BRICK_INSET = 1;
 
-/** A brick or a circle as laid: its part, its index among the scene's places, its box and middle. */
+/**
+ * A brick, a circle or a column's place as laid: its part, its index among the scene's places, its
+ * box and middle, and the type of its number where it is not the layout's, a carry's smaller.
+ */
 export interface LaidPlace {
   readonly id: string;
   readonly index: number;
   readonly box: Box;
   readonly at: Point;
+  readonly type?: number;
 }
 
 /**
- * A line of a magic figure as laid: its part and name, its circles' middles from its first to its
+ * A line of a magic figure, or a column, as laid: its part and name, its circles' middles from its first to its
  * last, its outline — the band along its circles —, and the box round the band.
  */
 export interface LaidLine {
@@ -124,9 +149,9 @@ export interface Layout {
   readonly width: number;
   readonly height: number;
   /** The figure's form, a target where its own layout lays it, and the box round all it lays. */
-  readonly form: "wall" | "triangle" | "cross" | "target";
+  readonly form: "wall" | "triangle" | "cross" | "column" | "target";
   readonly figure: Box;
-  /** The bricks or the circles, in the order of the scene's places. */
+  /** The bricks, the circles or the column's places, in the order of the scene's places. */
   readonly places: readonly LaidPlace[];
   readonly lines: readonly LaidLine[];
   readonly tags: readonly LaidTag[];
@@ -256,10 +281,14 @@ const hundredth = (value: number): number => Math.round(value * 100) / 100;
 const moved = (b: Box, dx: number, dy: number): Box => ({ ...b, x: b.x + dx, y: b.y + dy });
 const shifted = (p: Point, dx: number, dy: number): Point => ({ x: p.x + dx, y: p.y + dy });
 
-/** The look of a place by what the scene gives it: a number, nothing to fill, or the "?". */
+/**
+ * The look of a place by what the scene gives it: a number; nothing to fill, or a star, a digit
+ * hidden; the "?"; or a letter.
+ */
 const placeLook = (base: string, holds: unknown): string => {
   if (typeof holds === "number") return base;
-  return holds === null ? `${base} open` : `${base} asked`;
+  if (holds === "?") return `${base} asked`;
+  return isLetter(holds as string | null) ? `${base} letter` : `${base} open`;
 };
 
 /**
@@ -303,14 +332,66 @@ export function boxLayout(count: number, width: number, top: number, s: Sizes): 
   };
 }
 
+/** What a figure lays, centred on the panel, before the row of options. */
+type FigureLaid = Pick<Layout, "form" | "figure" | "places" | "lines" | "tags"> & {
+  readonly figures: Drawn[];
+};
+
 /**
- * The panel laid for a scene of a wall or a magic figure at a width, without the box or the cards
- * of it that a lesson's step hides by their parts: each part shown lies where it would with nothing
- * hidden.
+ * A column centred on the panel, its top the device's room down: each place in its box, a given
+ * digit with none, each column's band, the sign and the rule.
+ */
+function columnFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
+  const round = columnLaid(scene, s.column, s.type).round;
+  const at = { x: (width - round.width) / 2 - round.x, y: s.top - round.y };
+  const laid = columnLaid(scene, s.column, s.type, at);
+  const figures: Drawn[] = [];
+  const places = laid.places.map(({ index, box, type }): LaidPlace => {
+    const spot = scene.places[index] as { id: string; holds: unknown };
+    if (typeof spot.holds !== "number") {
+      const base = type === undefined ? "cell" : "carry";
+      figures.push(rect(placeLook(base, spot.holds), box.x, box.y, box.width, box.height, 4));
+    }
+    const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    return { id: spot.id, index, box, at: centre, ...(type === undefined ? {} : { type }) };
+  });
+  figures.push(...laid.figures);
+  const lines = laid.bands.map(({ id, outline }): LaidLine => {
+    const [a, , c] = outline as [Point, Point, Point, Point];
+    const x = (a.x + c.x) / 2;
+    return {
+      id,
+      name: id,
+      from: { x, y: a.y },
+      to: { x, y: c.y },
+      outline,
+      box: bounds([], outline),
+    };
+  });
+  return {
+    form: "column",
+    figure: laid.round,
+    places,
+    lines,
+    tags: [],
+    figures,
+  };
+}
+
+/**
+ * The panel laid for a scene of a wall, a magic figure or a column at a width, without the box or
+ * the cards of it that a lesson's step hides by their parts: each part shown lies where it would
+ * with nothing hidden.
  */
 export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const s = SIZES[on];
+  const laid = scene.column === null ? figureLaid(scene, width, s) : columnFigure(scene, width, s);
+  return boxLaid(scene, width, hidden, s, on, laid);
+}
+
+/** A wall or a magic figure centred on the panel, its top the device's room down. */
+function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
   const r = s.circle / 2;
   const magic = scene.magic;
   const form = magic === null ? "wall" : magic.shape;
@@ -369,7 +450,18 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     );
     return { id: line.tag as string, line: line.name, sum: line.sum, box: b };
   });
-  const figure = moved(round, dx, dy);
+  return { form, figure: moved(round, dx, dy), places, lines: laidLines, tags: laidTags, figures };
+}
+
+/** The panel with the row of options under its figure, the cards a lesson's step hides left out. */
+function boxLaid(
+  scene: Scene,
+  width: number,
+  hidden: readonly string[],
+  s: Sizes,
+  on: Device,
+  { form, figure, places, lines, tags, figures }: FigureLaid,
+): Layout {
   const bottom = figure.y + figure.height;
   const laid = scene.box === null ? null : boxLayout(scene.box.length, width, bottom, s);
   const cards = parts(scene).flatMap((p) => (p.of === "card" ? [p] : []));
@@ -384,8 +476,8 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     form,
     figure,
     places,
-    lines: laidLines,
-    tags: laidTags,
+    lines,
+    tags,
     box,
     cards: cards.flatMap((c, i) =>
       shows(i) ? [{ id: c.id, number: c.number, cell: box?.cells[i] as Box }] : [],

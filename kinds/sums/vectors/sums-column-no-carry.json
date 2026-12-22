@@ -1,0 +1,118 @@
+{
+  "description": "A column with no ten carried: 43 + 25, the result's cells empty, the goal the column filled, its key the carry 0, then 6 and 8. The carry place left empty meets the goal, as the child writes no carry; 0 written there meets it too.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[4, 3], [2, 5]],
+      "result": [null, null]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "fill": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-2": 6,
+            "cell-3-1": 8
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 0,
+            "cell-3-2": 6,
+            "cell-3-1": 8
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-3-2": 6,
+            "cell-3-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [0, 6, 8],
+    "asks": "values",
+    "witness": {
+      "places": ["carry-2", "cell-3-2", "cell-3-1"],
+      "steps": [
+        {
+          "place": "carry-2",
+          "lost": [1],
+          "left": [0],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-3-2",
+          "lost": [1, 2, 3, 4, 5, 7, 8, 9],
+          "left": [6],
+          "by": ["column-2"]
+        },
+        {
+          "place": "cell-3-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 9],
+          "left": [8],
+          "by": ["column-1"]
+        }
+      ]
+    }
+  }
+}

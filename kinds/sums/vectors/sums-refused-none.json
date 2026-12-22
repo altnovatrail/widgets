@@ -14,7 +14,7 @@
     "errors": [
       {
         "path": "/goal/value",
-        "message": "a wall some numbers from 0 to 20 fill"
+        "message": "a wall some numbers from 0 to 100 fill"
       }
     ]
   }

@@ -13,7 +13,7 @@ export const ASKED = "?";
 /** The fewest and the most rows of a wall, the largest number a brick holds. */
 export const minRows = 2;
 export const maxRows = 3;
-export const maxNumber = 20;
+export const maxNumber = 100;
 
 /** A brick of the wall: its part, its row from the bottom and place from the left, from 1. */
 export interface Place {

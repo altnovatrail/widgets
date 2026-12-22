@@ -183,18 +183,25 @@ describe("the limits of the brief", () => {
   });
 
   test("lay every showing of the largest within a part of the core's limit of work", () => {
-    // The most a showing derives: a wall that settles nothing, a sixth of the core's limit.
+    // A wall that settles nothing under a top of 20, a sixth of the core's limit; under a top of
+    // 100, the largest number, past it, so its showings lay nothing, within the time the limit holds.
     const derived = derive(figureProblem(figureOf(open)).problem, constraintsLimit);
     expect(derived.work).toBeLessThan(constraintsLimit / 6);
-    // The "?" found by ten tries, and four darts thrown into three rings, each solve of a total a
-    // small part of the core's limit.
+    const widest = read({ wall: [[100], [null, null], [null, null, null]] });
+    expect(derive(figureProblem(figureOf(widest)).problem, constraintsLimit)).toMatchObject({
+      undecided: "limit",
+    });
+    expect(solvingSteps(widest)).toEqual([]);
+    expect(answer(widest)?.numbers).toEqual({});
+    // The "?" found by ten tries, a hundredth of the core's limit, and four darts thrown into three
+    // rings, each solve of a total a small part of it.
     const tries = read({
       wall: [[20], [null, null], [0, "?", 0]],
       box: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
       goal: { value: "brick-1-2" },
     });
-    expect(solvingSteps(tries, constraintsLimit / 500)).toHaveLength(3);
-    expect(answer(tries, constraintsLimit / 500)?.numbers).toEqual({
+    expect(solvingSteps(tries, constraintsLimit / 100)).toHaveLength(3);
+    expect(answer(tries, constraintsLimit / 100)?.numbers).toEqual({
       "brick-1-2": 10,
       "brick-2-1": 10,
       "brick-2-2": 10,
