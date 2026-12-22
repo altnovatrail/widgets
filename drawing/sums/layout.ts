@@ -6,10 +6,11 @@
 // box round each place to fill and none round a digit given —; then, past a hairline, the row of options, its
 // cards in cells, in balanced lines where one line cannot hold them: a card a lesson's step hides
 // leaves its cell empty, and the box hidden whole, or its lines hidden whole at the bottom, take no
-// room, as nothing lies under the box; beside a column on a phone, whose panel under a column of
-// three numbers would run past the sheet's fold, the digits stand at the column's right, two to a
-// line, past a hairline down the panel, and the column keeps its place whatever a step hides. Each
-// line of a figure is a part of its own, its outline the band along its circles. What a state lays — the numbers, the
+// room, as nothing lies under the box; on a phone, whose panel under a column of three numbers or a
+// grid of three rows would run past the sheet's fold, the cards stand at the right of a column or a
+// grid, two to a line, past a hairline down the panel, and the figure keeps its place whatever a
+// step hides. Each line of a figure is a part of its own, its outline the band along its circles,
+// a grid's on over its sum's tag. What a state lays — the numbers, the
 // "?", the card chosen, a spent card faded — is shown.ts's. A target of darts is laid by
 // targetLayout.ts, which the panel's layout holds. Nothing here names the DOM.
 
@@ -40,7 +41,8 @@ export interface Sizes {
   readonly cross: number;
   /**
    * The pitch of a grid's cells, each holding a box as wide as a circle: wider than a cross's, since
-   * a grid's lines lie side by side and the farthest mark round one keeps off its neighbours' numbers.
+   * a grid's lines lie side by side and the farthest mark round one keeps off its neighbours'
+   * numbers; on a phone no wider, so that the cards stand beside a grid of three by three.
    */
   readonly grid: number;
   /** The type of a number in a brick or a circle. */
@@ -61,7 +63,7 @@ export interface Sizes {
 
 /**
  * The sizes of the lesson's brief: on a phone of 390 CSS px, whose panel is 298 wide, bricks of 64
- * by 36, circles of 40 — a triangle 220 wide and 190 high, a cross of cells of 44, a grid of 56 —, the row of options in
+ * by 36, circles of 40 — a triangle 220 wide and 190 high, a cross of cells of 44, a grid of 50 —, the row of options in
  * cells of 46 by 40; on an iPad bricks of 96 by 52, circles of 60, a grid's cells of 80, cells of 56 by 48. A column's
  * cells are 40 by 44 on a phone, 56 by 60 on an iPad, its carry places 34 by 26 and 44 by 32, each
  * past the least side a tap acts on.
@@ -73,7 +75,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     circle: 40,
     triangle: { width: 220, height: 190 },
     cross: 44,
-    grid: 56,
+    grid: 50,
     type: 18,
     tag: { width: 32, height: 24, gap: 6, type: 14 },
     cell: { width: 46, height: 40 },
@@ -108,10 +110,16 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
 };
 
 /**
- * The box of digits beside a column on a phone: its cells two to a line and their cards, and the
- * room either side of the hairline between the column and the box.
+ * The cards beside a column or a grid on a phone: their cells two to a line and the cards in them,
+ * and the room either side of the hairline between the figure and the box, a grid's the narrower,
+ * as three boxes and a tag leave less.
  */
-export const BESIDE = { cell: { width: 42, height: 38 }, card: 30, perLine: 2, gap: 12 } as const;
+export const BESIDE = {
+  cell: { width: 42, height: 38 },
+  card: 30,
+  perLine: 2,
+  gap: { column: 12, grid: 10 },
+} as const;
 
 /** The least side of what a tap acts on. */
 export const TARGET = 24;
@@ -139,7 +147,7 @@ export interface LaidPlace {
 
 /**
  * A line of a magic figure, or a column, as laid: its part and name, its circles' middles from its first to its
- * last, its outline — the band along its circles —, and the box round the band.
+ * last, its outline — the band along its circles, a grid's on over its tag —, and the box round the band.
  */
 export interface LaidLine {
   readonly id: string;
@@ -266,13 +274,22 @@ const unit = (from: Point, to: Point): Point => {
   return { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
 };
 
-/** The band along a line's circles: from its first to its last, past each by a circle's half and as wide as a circle and its band. */
-function bandOf(from: Point, to: Point, r: number): Point[] {
+/**
+ * The band along a line's circles: from its first to its last, past each by a circle's half and as
+ * wide as a circle and its band; on over the line's tag, to its far edge, where one is given.
+ */
+function bandOf(from: Point, to: Point, r: number, tag?: Box): Point[] {
   const d = unit(from, to);
   const n = { x: -d.y, y: d.x };
   const reach = r + BAND;
   const a = { x: from.x - d.x * r, y: from.y - d.y * r };
-  const b = { x: to.x + d.x * r, y: to.y + d.y * r };
+  const past =
+    tag === undefined
+      ? r
+      : (tag.x + tag.width / 2 - to.x) * d.x +
+        (tag.y + tag.height / 2 - to.y) * d.y +
+        (Math.abs(d.x) * tag.width + Math.abs(d.y) * tag.height) / 2;
+  const b = { x: to.x + d.x * past, y: to.y + d.y * past };
   return [
     { x: a.x + n.x * reach, y: a.y + n.y * reach },
     { x: b.x + n.x * reach, y: b.y + n.y * reach },
@@ -373,12 +390,12 @@ export function boxLayout(count: number, width: number, top: number, s: Sizes): 
 }
 
 /**
- * The box of digits of a count of cards at the right of a column, on a phone: its lines of two from
- * the left, half way down the column where the column is the taller, a line's cells touching; and
- * the hairline down the panel between the two, a pixel wide.
+ * The box of a count of cards at the right of a column or a grid, on a phone: its lines of two from
+ * the left, half way down the figure where the figure is the taller, a line's cells touching; and
+ * the hairline down the panel between the two, a pixel wide, the gap either side of it.
  */
-export function besideLayout(count: number, figure: Box): { box: BoxLaid; hair: Box } {
-  const { cell, card, perLine, gap } = BESIDE;
+export function besideLayout(count: number, figure: Box, gap: number): { box: BoxLaid; hair: Box } {
+  const { cell, card, perLine } = BESIDE;
   const height = Math.ceil(count / perLine) * cell.height;
   const x = figure.x + figure.width + 2 * gap;
   const y = figure.y + Math.max(0, (figure.height - height) / 2);
@@ -411,13 +428,12 @@ type FigureLaid = Pick<Layout, "form" | "figure" | "places" | "lines" | "tags"> 
 };
 
 /**
- * A column centred on the panel, its top the device's room down, in the width left of the room its
- * box takes beside it: each place in its box, a given digit with none, each column's band, the sign
- * and the rule.
+ * A column centred in a width, its top the device's room down: each place in its box, a given digit
+ * with none, each column's band, the sign and the rule.
  */
-function columnFigure(scene: Scene, width: number, s: Sizes, beside: number): FigureLaid {
+function columnFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
   const round = columnLaid(scene, s.column, s.type).round;
-  const at = { x: (width - beside - round.width) / 2 - round.x, y: s.top - round.y };
+  const at = { x: (width - round.width) / 2 - round.x, y: s.top - round.y };
   const laid = columnLaid(scene, s.column, s.type, at);
   const figures: Drawn[] = [];
   const places = laid.places.map(({ index, box, type }): LaidPlace => {
@@ -460,18 +476,24 @@ function columnFigure(scene: Scene, width: number, s: Sizes, beside: number): Fi
 export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const s = SIZES[on];
-  if (scene.column === null) {
-    return boxLaid(scene, width, hidden, s, on, false, figureLaid(scene, width, s));
-  }
-  const room = 2 * BESIDE.gap + BESIDE.perLine * BESIDE.cell.width;
-  const round = columnLaid(scene, s.column, s.type).round;
-  // The digits stand beside a column on a phone whose panel holds the two side by side.
-  const beside = on === "phone" && scene.box !== null && round.width + room <= width - 2 * BOX_EDGE;
-  const laid = columnFigure(scene, width, s, beside ? room : 0);
-  return boxLaid(scene, width, hidden, s, on, beside, laid);
+  const laid = (within: number): FigureLaid =>
+    scene.column === null ? figureLaid(scene, within, s) : columnFigure(scene, within, s);
+  const gap = on === "phone" && scene.box !== null ? besideGap(scene) : null;
+  const alone = laid(width);
+  // The cards stand beside a column or a grid on a phone whose panel holds the two side by side.
+  const room = gap === null ? 0 : 2 * gap + BESIDE.perLine * BESIDE.cell.width;
+  return gap !== null && alone.figure.width + room <= width - 2 * BOX_EDGE
+    ? boxLaid(scene, width, hidden, s, on, gap, laid(width - room))
+    : boxLaid(scene, width, hidden, s, on, null, alone);
 }
 
-/** A wall or a magic figure centred on the panel, its top the device's room down. */
+/** The room either side of the hairline where the cards may stand beside the figure; null where never. */
+const besideGap = (scene: Scene): number | null => {
+  if (scene.column !== null) return BESIDE.gap.column;
+  return scene.magic?.shape === "grid" ? BESIDE.gap.grid : null;
+};
+
+/** A wall or a magic figure centred in a width, its top the device's room down. */
 function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
   const r = s.circle / 2;
   const magic = scene.magic;
@@ -479,16 +501,22 @@ function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
   const centres = magic === null ? wallCentres(scene, s) : magicCentres(magic, s);
   const own = (at: Point): Box =>
     magic === null ? boxAt(at, s.brick.width, s.brick.height) : boxAt(at, s.circle, s.circle);
-  const lines = (magic?.lines ?? []).map((line) => {
-    const from = centres[line.slots[0] as number] as Point;
-    const to = centres[line.slots.at(-1) as number] as Point;
-    return { line, from, to, outline: bandOf(from, to, r) };
-  });
   const tags = (magic?.lines ?? []).flatMap((line) =>
     line.tag === null || magic === null
       ? []
       : [{ line, box: tagAt(magic.shape, centres, line.slots, s) }],
   );
+  const lines = (magic?.lines ?? []).map((line) => {
+    const from = centres[line.slots[0] as number] as Point;
+    const to = centres[line.slots.at(-1) as number] as Point;
+    // A grid's rows and columns meet on every box, so a line's own ground is its sum's tag: the
+    // band runs on over it, and a tap there lands on the one line. A diagonal's tag stands off its
+    // slope, where a band would cross the tag beside it, and its hairline ties the two.
+    const tag = /^(row|column)-/.test(line.name)
+      ? tags.find((t) => t.line === line)?.box
+      : undefined;
+    return { line, from, to, outline: bandOf(from, to, r, tag) };
+  });
   const round = bounds(
     [...centres.map(own), ...tags.map((t) => t.box)],
     lines.flatMap((l) => l.outline),
@@ -554,12 +582,12 @@ function boxLaid(
   hidden: readonly string[],
   s: Sizes,
   on: Device,
-  beside: boolean,
+  beside: number | null,
   { form, figure, places, lines, tags, figures }: FigureLaid,
 ): Layout {
   const bottom = figure.y + figure.height;
   const count = scene.box?.length ?? 0;
-  const aside = beside ? besideLayout(count, figure) : null;
+  const aside = beside === null ? null : besideLayout(count, figure, beside);
   const laid = scene.box === null ? null : (aside?.box ?? boxLayout(count, width, bottom, s));
   const cards = parts(scene).flatMap((p) => (p.of === "card" ? [p] : []));
   const veiled = boxHidden(scene, hidden);
@@ -567,7 +595,7 @@ function boxLaid(
   const box = laid === null ? null : shownBox(laid, shows);
   if (box !== null) {
     const [across, ...between] = boxHairs(box, "rule", shows) as [Drawn, ...Drawn[]];
-    // Beside a column the hairline runs down the panel, in place of the one across it.
+    // Beside the figure the hairline runs down the panel, in place of the one across it.
     const hair = aside?.hair;
     figures.push(
       hair === undefined ? across : rect("rule", hair.x, hair.y, hair.width, hair.height),
@@ -577,7 +605,7 @@ function boxLaid(
   return {
     device: on,
     width,
-    height: Math.max(box === null || beside ? bottom + s.top : 0, box?.bottom ?? 0),
+    height: Math.max(box === null || beside !== null ? bottom + s.top : 0, box?.bottom ?? 0),
     form,
     figure,
     places,

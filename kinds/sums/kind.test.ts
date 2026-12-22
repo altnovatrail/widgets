@@ -6,7 +6,7 @@ import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import { figureProblem, POOL, TRY } from "./goals.ts";
 import { limit, sums, workLimit } from "./index.ts";
-import { chosenOf, filledOf, type Move, type Scene, type State } from "./kind.ts";
+import { chosenOf, filledOf, heldAt, type Move, type Scene, type State } from "./kind.ts";
 import { parts } from "./parts.ts";
 import { figureOf } from "./scene.ts";
 import { schemaId, sumsSchema, version } from "./schema.ts";
@@ -40,6 +40,7 @@ const refusal = (scene: Scene, state: State, move: unknown) => {
 };
 
 const fill = (brick: string, number: number): Move => ({ fill: { at: brick, number } });
+const take = (at: string, number: number): Move => ({ take: { at, number } });
 
 // The lesson's key: the top 15, the middle row empty, the bottom 2, "?" and 7, the row of options of nine.
 const wall: Brick[][] = [[15], [null, null], [2, "?", 7]];
@@ -270,6 +271,51 @@ describe("the moves", () => {
     const two = play(scene, start, fill("brick-1-2", 3), fill("brick-2-2", 12));
     expect(one).toEqual(two);
     expect(Object.keys(one.filled ?? {})).toEqual(["brick-1-2", "brick-2-2"]);
+  });
+
+  test("take a number out of the place that holds it, keeping the other fills and the choice", () => {
+    const two = play(
+      scene,
+      start,
+      fill("brick-2-1", 5),
+      fill("brick-1-2", 3),
+      { choose: 4 },
+      take("brick-1-2", 3),
+    );
+    expect(two).toEqual({ filled: { "brick-2-1": 5 }, chosen: 4 });
+    expect(play(scene, two, take("brick-2-1", 5), { choose: 4 })).toEqual(start);
+    // A fill made twice, as a tutor's call may be, keeps the number; a take clears a supposition.
+    const put = play(scene, start, fill("brick-1-2", 3));
+    expect(play(scene, put, fill("brick-1-2", 3))).toEqual(put);
+    const under = play(scene, put, { suppose: { at: "brick-1-2", number: 5 } });
+    expect(play(scene, under, fill("brick-1-2", 3))).toEqual(put);
+    expect(play(scene, under, take("brick-1-2", 3))).toEqual(start);
+    // The goal met by the "?" is met no more once the "?" is empty.
+    expect(sums.meets(scene, put)).toBe(true);
+    expect(sums.meets(scene, play(scene, put, take("brick-1-2", 3)))).toBe(false);
+  });
+
+  test("refuse to take out a number the place does not hold, and what a fill refuses", () => {
+    const put = play(scene, start, fill("brick-1-2", 3));
+    expect(refusal(scene, put, take("brick-1-2", 5))).toBe("not-there");
+    expect(refusal(scene, put, take("brick-2-1", 3))).toBe("not-there");
+    expect(refusal(scene, put, take("brick-1-1", 2))).toBe("given");
+    expect(refusal(scene, put, take("brick-3-2", 3))).toBe("no-place");
+    expect(refusal(scene, put, take("brick-1-2", 8))).toBe("not-in-box");
+    expect(refusal(scene, put, { take: { at: "brick-1-2" } })).toBe("not-a-move");
+    expect(refusal(scene, put, { take: "brick-1-2" })).toBe("not-a-move");
+  });
+
+  test("tell the number a place shows as put there: none where it is empty, given or supposed", () => {
+    const put = play(scene, start, fill("brick-1-2", 3));
+    expect(heldAt(scene, put, "brick-1-2")).toBe(3);
+    expect(heldAt(scene, put, "brick-2-1")).toBeNull();
+    expect(heldAt(scene, put, "brick-1-1")).toBeNull();
+    expect(heldAt(scene, put, "slot-1")).toBeNull();
+    const under = play(scene, put, { suppose: { at: "brick-1-2", number: 5 } });
+    expect(heldAt(scene, under, "brick-1-2")).toBeNull();
+    const beside = play(scene, put, { suppose: { at: "brick-2-1", number: 5 } });
+    expect(heldAt(scene, beside, "brick-1-2")).toBe(3);
   });
 
   test("choose a card, move the choice and let it go, keeping the fills", () => {
@@ -689,6 +735,74 @@ describe("the magic figures", () => {
   });
 });
 
+describe("one line filled", () => {
+  // The grid of grade 2's lesson: row 2 holds one empty box, and the corners take many fillings.
+  const grid = {
+    magic: {
+      shape: "grid",
+      slots: [
+        [null, 24, null],
+        [16, null, 38],
+        [null, "?", null],
+      ],
+      sums: {
+        "row-1": 67,
+        "row-2": 79,
+        "row-3": 76,
+        "column-1": 50,
+        "column-2": 88,
+        "column-3": 84,
+      },
+    },
+    box: [25, 39, 54],
+    choose: false,
+  };
+  const goal = (fill: unknown, members: object = {}) =>
+    errorsOf({ ...grid, ...members, goal: { fill } });
+
+  test("asks the line's own places alone, whatever the others leave open", () => {
+    const scene = read({ ...grid, goal: { fill: "line-row-2" } });
+    expect(sums.asks?.(scene)).toMatchObject({ key: "values", values: [25] });
+    const start = sums.start(scene);
+    const line = play(scene, start, fill("slot-5", 25));
+    expect(sums.meets(scene, start)).toBe(false);
+    expect(sums.meets(scene, line)).toBe(true);
+    expect(sums.meets(scene, play(scene, line, take("slot-5", 25)))).toBe(false);
+    expect(sums.meets(scene, play(scene, start, fill("slot-5", 54)))).toBe(false);
+    const column = read({ ...grid, goal: { fill: "line-column-2" } });
+    expect(sums.asks?.(column)).toMatchObject({ values: [25, 39] });
+    // The whole grid has many fillings.
+    expect(goal(true)).toEqual([
+      { path: "/goal/fill", message: "a grid with one filling: two fillings differ" },
+    ]);
+  });
+
+  test("refuses a line open to two fillings, a part of no line, one with nothing to fill and a box that lacks its number", () => {
+    expect(goal("line-row-3")).toEqual([
+      {
+        path: "/goal/fill",
+        message: "a line with one filling: two fillings differ at slot-7, slot-9",
+      },
+    ]);
+    const none = "a line by its part, line-row-1 the top row, with a box to fill";
+    for (const part of ["line-row-4", "slot-5", "row-2", "sum-row-2", "column-2"]) {
+      expect(goal(part), part).toEqual([{ path: "/goal/fill", message: none }]);
+    }
+    expect(goal("line-row-2", { box: [39, 54] })).toEqual([
+      { path: "/box", message: "a box that holds each number of the filling: it lacks 25" },
+    ]);
+    // A triangle's side all given; a wall has no line.
+    const given = { shape: "triangle", slots: [5, 4, 3, null, 8, null], sum: 12 };
+    const circle = "a line by its part, as line-row, with a circle to fill";
+    expect(errorsOf({ magic: given, box: [1], goal: { fill: "line-right" } })).toEqual([
+      { path: "/goal/fill", message: circle },
+    ]);
+    expect(errorsOf({ ...key, goal: { fill: "line-row-1" } })).toEqual([
+      expect.objectContaining({ path: "/goal/fill" }),
+    ]);
+  });
+});
+
 describe("the pool", () => {
   const scene = read({ ...fork, box: [3, 4, 4, 6], goal: undefined });
   const start = sums.start(scene);
@@ -699,6 +813,10 @@ describe("the pool", () => {
     expect(play(scene, twice, fill("slot-5", 4)).filled).toEqual({ "slot-3": 4, "slot-5": 4 });
     // A place filled again with its own number keeps it.
     expect(play(scene, twice, fill("slot-2", 4)).filled).toEqual(twice.filled);
+    // Taken out, its card is back in the pool.
+    const once = play(scene, twice, take("slot-2", 4));
+    expect(once.filled).toEqual({ "slot-3": 4 });
+    expect(play(scene, once, { choose: 4 }).chosen).toBe(4);
   });
 
   test("refuses a choice or a supposition of a card every copy of which is elsewhere", () => {
@@ -1090,6 +1208,13 @@ describe("the schema", () => {
       false,
       false,
     ],
+    [
+      "one line to fill",
+      { ...fork, once: undefined, box: [1, 2, 3, 4, 6], goal: { fill: "line-right" } },
+      true,
+      true,
+    ],
+    ["a line of no figure to fill", { ...fork, goal: { fill: "line-top" } }, false, false],
     ["a sum past 100", { magic: { ...fork.magic, sum: 101 } }, false, false],
     ["a pool with no box", { magic: fork.magic, once: true }, false, false],
     ["a pool of no boolean", { ...fork, once: 1 }, false, false],

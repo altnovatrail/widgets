@@ -32,6 +32,7 @@ const play = (scene: Scene, state: State, ...moves: Move[]) =>
   }, state);
 
 const fill = (at: string, number: number): Move => ({ fill: { at, number } });
+const take = (at: string, number: number): Move => ({ take: { at, number } });
 
 const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -479,6 +480,30 @@ describe("the column", () => {
     expect(errorsOf({ wall: [[null], [2, 3]], box: [5], goal: { fill: "column-1" } })).toEqual([
       expect.objectContaining({ path: "/goal/fill" }),
     ]);
+  });
+
+  test("a digit too many comes out, back to the state a step compares whole", () => {
+    // Step 2 of the key of grade 2's lesson of digits, 49 + 24: the ones and their carry alone.
+    const scene = read({
+      column: {
+        sign: "+",
+        operands: [
+          [4, 9],
+          [2, 4],
+        ],
+        result: ["?", null],
+      },
+      box: digits,
+      choose: false,
+      goal: { fill: "column-1" },
+    });
+    const ones = play(scene, sums.start(scene), fill("cell-3-1", 3), fill("carry-2", 1));
+    const past = play(scene, ones, fill("cell-3-2", 7));
+    expect(past.filled).toEqual({ "carry-2": 1, "cell-3-2": 7, "cell-3-1": 3 });
+    expect(JSON.stringify(play(scene, past, take("cell-3-2", 7)))).toBe(JSON.stringify(ones));
+    // A carry place empties as a cell does; another digit takes the place.
+    expect(play(scene, past, take("carry-2", 1)).filled).toEqual({ "cell-3-2": 7, "cell-3-1": 3 });
+    expect(play(scene, past, fill("cell-3-2", 6)).filled).toMatchObject({ "cell-3-2": 6 });
   });
 
   test("meets each goal by the state, a carry of no ten left empty or 0", () => {

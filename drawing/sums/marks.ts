@@ -57,13 +57,17 @@ const OUT: Readonly<Record<string, number>> = {
 };
 
 /**
- * A card's cells and a wall's bricks touch their neighbours, and a column and its cells lie a few
- * pixels from theirs: their marks are drawn this much further in.
+ * A card's cells and a wall's bricks touch their neighbours, and a column and its cells, a grid's
+ * lines and its boxes lie a few pixels from theirs: their marks are drawn this much further in.
  */
 const TOUCHING = 4;
 
 /** The parts whose marks are drawn further in. */
-const CLOSE = /^(brick|box|cell|column)-/;
+const CLOSE = /^((brick|box|cell|column)-|line-(row|column|diagonal)-\d)/;
+
+/** Whether a part's marks are drawn further in: a box of a grid is a slot with an outline. */
+const isClose = (part: Pick<StagePart, "id" | "outline">): boolean =>
+  CLOSE.test(part.id) || (part.id.startsWith("slot-") && part.outline !== undefined);
 
 /** The radius of a mark's corners round a brick, a card or the box. */
 const CORNER = 4;
@@ -99,7 +103,7 @@ export function markShape(
   part: Pick<StagePart, "id" | "box" | "outline">,
   panel: { readonly width: number; readonly height: number },
 ): MarkShape {
-  const base = Math.max(0, (OUT[mark.kind] ?? 6) - (CLOSE.test(part.id) ? TOUCHING : 0));
+  const base = Math.max(0, (OUT[mark.kind] ?? 6) - (isClose(part) ? TOUCHING : 0));
   // A ring's outline is its disc or its halves: its mark is the circle round its outer edge.
   const roundOnTarget = ROUND_ON_TARGET.test(part.id);
   const band = roundOnTarget ? undefined : part.outline?.[0];

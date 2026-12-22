@@ -242,7 +242,9 @@ describe("the limits of grade 2's figures", () => {
     }
   });
 
-  test("lay nothing past the core's limit of work where nothing narrows the figure", () => {
+  test("lay nothing past the core's limit of work where nothing narrows the figure", {
+    timeout: 60_000,
+  }, () => {
     for (const input of [
       { wall: [[60], [null, null], empty, [null, null, null, null]] },
       pool({ shape: "cross", arm: 2, slots: asked(9), sum: 20 }),

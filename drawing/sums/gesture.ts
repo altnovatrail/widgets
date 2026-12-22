@@ -2,8 +2,9 @@
 // ends on the same target is a tap there, and what it plays depends on the place chosen. On a wall
 // or a magic figure a tap on a place to fill — an empty brick or circle, or the "?" — chooses it,
 // and on the place chosen lets it go; a tap on a card, with a place chosen, puts the card's number
-// there, the move fill, and with none chooses the card, the move choose, which the rules let go at
-// a second tap on the card chosen — on a scene that takes no choice it plays nothing and says, on
+// there, the move fill, or, where the place holds that very number, takes it out, the move take, and
+// with none chooses the card, the move choose, which the rules let go at a second tap on the card
+// chosen — on a scene that takes no choice it plays nothing and says, on
 // the line under the panel, that a place comes first. In a pool a card spent in a place is a target
 // too: a fill moves it, and a choice of it, its every card spent, the rules refuse. A given brick or circle, a line,
 // a tag and the box take no tap: they are the pen's. A fork's supposition is no tap. On a target a
@@ -104,9 +105,14 @@ export interface Tap {
 
 /**
  * What a tap on a target does, with a place chosen, by its part, or none, on a scene that takes a
- * choice of a card or not.
+ * choice of a card or not; `held` is the number put into the place chosen, or null.
  */
-export function tapOn(target: Target, place: string | null, chooses = true): Tap {
+export function tapOn(
+  target: Target,
+  place: string | null,
+  chooses = true,
+  held: number | null = null,
+): Tap {
   if ("ring" in target) {
     return { move: { throw: { board: target.ring.board, ring: target.ring.ring } }, place: null };
   }
@@ -119,7 +125,8 @@ export function tapOn(target: Target, place: string | null, chooses = true): Tap
       ? { move: { choose: target.card }, place: null }
       : { place: null, placeFirst: true };
   }
-  return { move: { fill: { at: place, number: target.card } }, place: null };
+  const put = { at: place, number: target.card };
+  return { move: held === target.card ? { take: put } : { fill: put }, place: null };
 }
 
 /**
@@ -140,13 +147,14 @@ export const chosenAfter = (tap: Tap, before: string | null, refused: string | u
   refused === undefined ? tap.place : before;
 
 /**
- * The parts a move acts on, as a tap makes it: the place a fill fills and its number's first card,
- * the ring a throw throws into, or the card a choice chooses — on a target, the option —; a
+ * The parts a move acts on, as a tap makes it: the place a fill fills or a take empties and its
+ * number's first card, the ring a throw throws into, or the card a choice chooses — on a target, the option —; a
  * lesson's next tap marks them. A supposition is a fork's option, no tap's: it marks none.
  */
 export function movedParts(stage: { readonly move: Move }, onTarget = false): readonly string[] {
   const move = stage.move;
   if ("fill" in move) return [move.fill.at, cardPart(move.fill.number, 1)];
+  if ("take" in move) return [move.take.at, cardPart(move.take.number, 1)];
   if ("throw" in move) return [ringPart(move.throw.board, move.throw.ring)];
   if ("choose" in move) return [onTarget ? optionPart(move.choose) : cardPart(move.choose, 1)];
   return [];
@@ -157,10 +165,11 @@ export const dartsLeft = (scene: Scene, state: State): number =>
   Math.max(0, scene.throws - dartsOf(scene, state).length);
 
 /**
- * What the panel says after a tap: the place it chose and that a card tapped goes there; that a
+ * What the panel says after a tap: the place it chose and that a card tapped goes there, and, where
+ * a number was put there, that the same card again takes it out; that a
  * place comes first, where the scene takes no choice; why the rules refused its move — a card
  * spent, every dart thrown, or another reason —; or the part it
- * acted on as it stands, the place a fill filled, the card or option a choice chose or let go; after
+ * acted on as it stands, the place a fill filled or a take emptied, the card or option a choice chose or let go; after
  * a throw its ring and the darts left, which no later throw renumbers as it does the darts' parts;
  * nothing where it let a place go. Beside a column the cards are digits, and it says so.
  */
@@ -180,9 +189,17 @@ export function tapSaid(
   }
   if (tap.placeFirst) return digits ? w.placeFirstDigit : w.placeFirst;
   const part = (id: string | null | undefined) => parts.find((p) => p.id === id);
-  if (tap.picked) return `${part(tap.place)?.label ?? ""}: ${digits ? w.pickedDigit : w.picked}`;
+  if (tap.picked) {
+    const at = part(tap.place);
+    // A number put there is what the place shows, a supposition's in words of its own.
+    const put = /^\d+$/.test(at?.look ?? "") ? (at?.look as string) : null;
+    const empties = digits ? w.pickedFilledDigit : w.pickedFilled;
+    const plain = digits ? w.pickedDigit : w.picked;
+    return `${at?.label ?? ""}: ${put === null ? plain : empties(put)}`;
+  }
   if (tap.move === undefined) return "";
   if ("fill" in tap.move) return cursorSaid(part(tap.move.fill.at));
+  if ("take" in tap.move) return cursorSaid(part(tap.move.take.at));
   if ("throw" in tap.move) return `${part(target.id)?.label ?? ""}: ${w.thrown(left)}`;
   if ("option" in target) return cursorSaid(part(target.id));
   // A tap on a spent card of a pool chooses the first card of its number left, which is said.

@@ -45,7 +45,7 @@ describe("the column's layout", () => {
       expect(right(boxOf(l, `cell-${row}-2`))).toBeLessThan(boxOf(l, `cell-${row}-1`).x);
     }
     // The figure centred in the panel left of its box.
-    const room = 2 * BESIDE.gap + BESIDE.perLine * BESIDE.cell.width;
+    const room = 2 * BESIDE.gap.column + BESIDE.perLine * BESIDE.cell.width;
     expect(l.figure.x + l.figure.width / 2).toBeCloseTo((PANEL - room) / 2, 9);
   });
 

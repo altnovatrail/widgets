@@ -1,7 +1,8 @@
 // The kind sums: a figure of number places — a wall of bricks, a magic triangle or cross of
 // circles or a grid of boxes — with the row of options of number cards under it. A tap on a place to fill, then on a card, puts
-// the card's number there, fill; where the box is a pool of cards each to use once, a card put into
-// a second place leaves the first. A tap on a card with no place chosen chooses it, choose, the
+// the card's number there, fill, or, where the place holds that very number, takes it out, take, a
+// move of its own, so that a fill made twice never empties a place; where the box is a pool of
+// cards each to use once, a card put into a second place leaves the first. A tap on a card with no place chosen chooses it, choose, the
 // guess of a riddle, another card moving the choice and the one chosen letting it go, but on a
 // scene that takes no choice, where a state holds fills alone. A fork's
 // option supposes a number in a place, suppose, which the next move takes away. Undo is the
@@ -41,12 +42,14 @@ export type State = {
 };
 
 /**
- * A number of the box put into a place, by the place's part; a card, or an option of a target,
- * chosen by its number; a number supposed in a place, a fork's option; or a dart thrown into a
- * ring of a board, by its ID, the ring from 1, the centre.
+ * A number of the box put into a place, by the place's part; the number a place holds taken out of
+ * it, named so that the move alone tells the two taps that make it; a card, or an option of a
+ * target, chosen by its number; a number supposed in a place, a fork's option; or a dart thrown
+ * into a ring of a board, by its ID, the ring from 1, the centre.
  */
 export type Move =
   | { readonly fill: { readonly at: string; readonly number: number } }
+  | { readonly take: { readonly at: string; readonly number: number } }
   | { readonly choose: number }
   | { readonly suppose: Supposed }
   | { readonly throw: { readonly board: string; readonly ring: number } };
@@ -119,8 +122,8 @@ function stateOf(
 }
 
 /**
- * A place and a number as fill and suppose name them, by the place's index: a place to fill and a
- * number of the box; or why not.
+ * A place and a number as fill, take and suppose name them, by the place's index: a place to fill
+ * and a number of the box; or why not.
  */
 function placed(
   scene: Scene,
@@ -173,6 +176,25 @@ function fill(scene: Scene, state: State, value: unknown): Played<State> {
   return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state)) };
 }
 
+function take(scene: Scene, state: State, value: unknown): Played<State> {
+  const at = placed(scene, value);
+  if (typeof at === "string") return refuse(at);
+  const filled = new Map(filledOf(scene, state));
+  if (filled.get(at.index) !== at.number) return refuse("not-there");
+  filled.delete(at.index);
+  return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state)) };
+}
+
+/**
+ * The number a place shows as put there, by the place's part: what a tap on its card takes out;
+ * null where the place is empty or shows a number supposed.
+ */
+export function heldAt(scene: Scene, state: State, place: string): number | null {
+  const index = scene.places.findIndex((spot) => spot.id === place);
+  if (supposedOf(scene, state)?.index === index) return null;
+  return filledOf(scene, state).get(index) ?? null;
+}
+
 function suppose(scene: Scene, state: State, value: unknown): Played<State> {
   const at = placed(scene, value);
   if (typeof at === "string") return refuse(at);
@@ -182,7 +204,7 @@ function suppose(scene: Scene, state: State, value: unknown): Played<State> {
   return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state), supposed) };
 }
 
-const moveNames = ["fill", "choose", "suppose", "throw"] as const;
+const moveNames = ["fill", "take", "choose", "suppose", "throw"] as const;
 
 function play(scene: Scene, state: State, played: Move): Played<State> {
   const m: unknown = played;
@@ -192,6 +214,7 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
   if (scene.targets !== null) return playTarget(scene, state, named, played);
   if (scene.box === null || named === "throw") return refuse("op-not-in-scene");
   if (named === "fill") return fill(scene, state, m.fill);
+  if (named === "take") return take(scene, state, m.take);
   if (named === "suppose") return suppose(scene, state, m.suppose);
   if (!scene.chooses) return refuse("op-not-in-scene");
   if (typeof m.choose !== "number") return refuse("not-a-move");
@@ -266,8 +289,9 @@ function meets(scene: Scene, state: State): boolean {
 /**
  * The kind sums with its limits of states and of work. It refuses what is no move, not-a-move; a
  * move on a scene with no box, and a choice on a scene that takes none, op-not-in-scene; a place
- * the figure lacks, no-place, or one it gives a number, given; a number the box lacks, not-in-box; and, in a pool, a choice or a supposition of
- * a number whose every card is in another place, used. On a target, what `playTarget` refuses.
+ * the figure lacks, no-place, or one it gives a number, given; a number the box lacks, not-in-box; a
+ * number to take out of a place that does not hold it, not-there; and, in a pool, a choice or a
+ * supposition of a number whose every card is in another place, used. On a target, what `playTarget` refuses.
  */
 export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -284,8 +308,9 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
 
     // The fills of the "?" with each number of the box but the one there, the choice of each
     // number, and, from the start, the supposition on the "?" of each number but the one supposed,
-    // a fork's options: every fill of every place would make the box's numbers and one more to the
-    // power of the places to fill, past the limits on a wall of three rows. A goal's key is read
+    // a fork's options, and no take, which leads to no goal a fill does not: every fill of every
+    // place would make the box's numbers and one more to the power of the places to fill, past the
+    // limits on a wall of three rows. A goal's key is read
     // off the scene by the core of constraints, so the graph serves a hint towards the "?" alone,
     // and finds the learner's state after a fork's option. Where a column asks a row's number or a
     // letter's digit, the next cell of the goal but the "?" with its digit, from the ones, so that

@@ -23,6 +23,7 @@ import {
   grid,
   gridSides,
   lineNames,
+  linePattern,
   maxSlots,
   type Outline,
   shapeNames,
@@ -46,7 +47,7 @@ import {
 import { maxNumber, maxRows, minRows } from "./wall.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.6";
+export const version = "1.7";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -409,13 +410,13 @@ export function sumsSchema(): Schema {
       },
       goal: {
         description:
-          'The goal, one: beside a wall, a magic figure or a column value or fill, only beside the row of options; beside a column letter, number, hidden-sum or fillings too, only beside its box of digits; beside a target score, impossible, most or fewest. value, the number on the "?", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the "?" holds that number, or, with nothing put there, where its card is chosen. A figure that leaves the "?" two numbers or none is refused. fill, every place to fill filled: true, to the figure\'s one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. Beside a column fill also names one of its columns by its part, "column-1" the ones: each place to fill of it — its cells, the carry over it and the carry it sends over the next column —, the same on every filling, whatever the other columns leave open. In a pool a place takes only the box\'s cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target\'s one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task\'s option names it; its key is the board\'s part, no options beside it; a tie is refused. letter, a capital letter the column holds: its key is the digit it stands for, read off the column by the core of constraints, and the box holds it; a state meets it where each of its cells holds that digit, or, with none filled, where its card is chosen. number, "result" or an operand by its row from the top, a row that holds a cell hidden or a letter: its key is the row\'s whole number, the same on every filling, and the box holds each of its digits; a state meets it where each of its cells to fill holds its digit. hidden-sum, true: what the empty cells and the stars add up to, the same on every filling. fillings, true: how many fillings make the column hold, at most 100. No state meets hidden-sum or fillings. A column that tells a goal two answers, or that no digits fill, is refused.',
+          'The goal, one: beside a wall, a magic figure or a column value or fill, only beside the row of options; beside a column letter, number, hidden-sum or fillings too, only beside its box of digits; beside a target score, impossible, most or fewest. value, the number on the "?", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the "?" holds that number, or, with nothing put there, where its card is chosen. A figure that leaves the "?" two numbers or none is refused. fill, every place to fill filled: true, to the figure\'s one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. Beside a magic figure fill also names one of its lines by its part, "line-row-2" a grid\'s second row, and beside a column one of its columns, "column-1" the ones: each place to fill of it — of a column its cells, the carry over it and the carry it sends over the next column —, the same on every filling, whatever the other lines or columns leave open. In a pool a place takes only the box\'s cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target\'s one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task\'s option names it; its key is the board\'s part, no options beside it; a tie is refused. letter, a capital letter the column holds: its key is the digit it stands for, read off the column by the core of constraints, and the box holds it; a state meets it where each of its cells holds that digit, or, with none filled, where its card is chosen. number, "result" or an operand by its row from the top, a row that holds a cell hidden or a letter: its key is the row\'s whole number, the same on every filling, and the box holds each of its digits; a state meets it where each of its cells to fill holds its digit. hidden-sum, true: what the empty cells and the stars add up to, the same on every filling. fillings, true: how many fillings make the column hold, at most 100. No state meets hidden-sum or fillings. A column that tells a goal two answers, or that no digits fill, is refused.',
         type: "object",
         properties: {
           value: placeId('The "?", by its part.'),
           fill: {
             description:
-              "true, or the places tried, by their parts, each with its number; or one column of a column, by its part.",
+              "true, or the places tried, by their parts, each with its number; or one line of a magic figure or one column of a column, by its part.",
             anyOf: [
               { description: "The figure's one filling.", const: true },
               {
@@ -429,6 +430,11 @@ export function sumsSchema(): Schema {
                 description: "One column of a column, by its part, column-1 the ones.",
                 type: "string",
                 pattern: columnPattern.source,
+              },
+              {
+                description: "One line of a magic figure, by its part.",
+                type: "string",
+                pattern: linePattern.source,
               },
             ],
           },
@@ -571,7 +577,7 @@ export function sumsSchema(): Schema {
       },
       move: {
         description:
-          "A number of the box put into a place to fill, a card of the box chosen by its number, or a number supposed in a place.",
+          "A number of the box put into a place to fill or taken out of it, a card of the box chosen by its number, or a number supposed in a place.",
         oneOf: [
           {
             description:
@@ -590,6 +596,24 @@ export function sumsSchema(): Schema {
               },
             },
             required: ["fill"],
+          },
+          {
+            description:
+              "A tap on a filled place, then on the card of the number it holds: the number comes out, and the place is empty.",
+            type: "object",
+            properties: {
+              take: {
+                description: "The place and the number it holds.",
+                type: "object",
+                properties: {
+                  at: placeId('The place, by its part: filled, the "?" too.'),
+                  number: number("The number the place holds."),
+                },
+                required: ["at", "number"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["take"],
           },
           {
             description:

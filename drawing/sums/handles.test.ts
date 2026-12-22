@@ -1,6 +1,6 @@
 // The handles of sums through the shell, in Node with a panel that lays nothing: the file keeps the
-// schema of handles and leads with the shell's own, its arguments the kind's schema's; fill, choose,
-// suppose and throw play every scene vector as the rules do; show_steps, show_answer and
+// schema of handles and leads with the shell's own, its arguments the kind's schema's; fill, take,
+// choose, suppose and throw play every scene vector as the rules do; show_steps, show_answer and
 // show_totals give the panel what they read off the scene, or are refused; the brief's hints are
 // highlights of parts the panel lays; and on a task's scene in child mode the shell's handles pass
 // while the kind's, of the class solve, are refused.
@@ -55,7 +55,9 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const m = move as { readonly [op: string]: Json };
   const [op, more] = Object.keys(m);
   if (more !== undefined) return { name: "", args: {} };
-  if (op === "fill" || op === "suppose" || op === "throw") return { name: op, args: m[op] as Json };
+  if (op === "fill" || op === "take" || op === "suppose" || op === "throw") {
+    return { name: op, args: m[op] as Json };
+  }
   if (op === "choose") return { name: op, args: { number: m.choose as Json } };
   return { name: "", args: {} };
 }
@@ -75,7 +77,7 @@ describe("the arguments of the handles of sums", () => {
   test("name a place and a number as the kind's schema of moves does", () => {
     const place = move("fill").properties?.at as Node;
     const number = move("fill").properties?.number as Node;
-    for (const handle of ["fill", "suppose"]) {
+    for (const handle of ["fill", "take", "suppose"]) {
       expect(props(handle).at).toMatchObject({ type: "string", pattern: place.pattern });
       expect(props(handle).number).toMatchObject({
         type: "integer",
@@ -101,9 +103,10 @@ describe("the arguments of the handles of sums", () => {
     });
   });
 
-  test("are four moves and three showings, all of the class solve", () => {
+  test("are five moves and three showings, all of the class solve", () => {
     expect(sumsHandles.map((h) => [h.name, h.class])).toEqual([
       ["fill", "solve"],
+      ["take", "solve"],
       ["choose", "solve"],
       ["suppose", "solve"],
       ["throw", "solve"],
@@ -129,6 +132,7 @@ describe("the handles of sums through the shell", () => {
     const task = await opened({ scene: scene("number-puzzles-priya-wall"), mode: "child" });
     const args: { [handle: string]: Json } = {
       fill: { at: "brick-2-1", number: 8 },
+      take: { at: "brick-2-1", number: 8 },
       choose: { number: 17 },
       suppose: { at: "brick-3-1", number: 17 },
       throw: { board: "a", ring: 1 },
@@ -198,8 +202,8 @@ describe("the handles of sums through the shell", () => {
       });
       expect(w.stand().shown).toEqual([]);
     };
-    await refused("sums-cases", "show_steps", "no-steps");
-    await refused("sums-cases", "show_answer", "no-answer");
+    await refused("cases", "show_steps", "no-steps");
+    await refused("cases", "show_answer", "no-answer");
     await refused("number-puzzles-darts-score", "show_steps", "no-figure");
     await refused("number-puzzles-darts-score", "show_answer", "no-figure");
     await refused("sums-key", "fill", "given", { at: "brick-1-1", number: 5 });

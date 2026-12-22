@@ -106,6 +106,9 @@ export const slotPart = (slot: number): string => `slot-${slot}`;
 export const linePart = (line: string): string => `line-${line}`;
 export const tagPart = (line: string): string => `sum-${line}`;
 
+/** The form of a line's part. */
+export const linePattern = new RegExp(`^line-(${lineNames.join("|")})$`);
+
 /** A line of a figure as a scene reads it. */
 export interface Line {
   readonly name: string;

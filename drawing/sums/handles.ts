@@ -1,6 +1,6 @@
 // The handles of sums beside the shell's, all of the class solve: the taps of the panel as the
-// learner makes them — on a wall or a magic figure a number among the options put into a place and a
-// card chosen, on a target a dart thrown into a ring and an option chosen —; a number supposed in a
+// learner makes them — on a wall or a magic figure a number among the options put into a
+// place or taken out of it and a card chosen, on a target a dart thrown into a ring and an option chosen —; a number supposed in a
 // place, which a lesson's fork plays by its option and no tap makes; and the solver's showings read
 // off the scene: the steps a child fills the figure in, the answer, and the totals the darts can
 // score. The kind has no handle of the class show of its own: the shell's highlight shows a part.
@@ -55,6 +55,12 @@ export const sumsHandles: readonly SumsHandle[] = [
     "fill",
     (args): Move => ({
       fill: { at: args.at as string, number: args.number as number },
+    }),
+  ),
+  numberHandle(
+    "take",
+    (args): Move => ({
+      take: { at: args.at as string, number: args.number as number },
     }),
   ),
   numberHandle("choose", (args): Move => ({ choose: args.number as number })),

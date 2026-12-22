@@ -1,5 +1,5 @@
 {
-  "description": "A wall of two rows with a box of one number twice and no goal: a fill of an empty brick, in place of another, the \"?\" filled, a fill again of the same number, the card chosen beside the fills; a choice of what is no number, or of a number the box lacks, refused.",
+  "description": "A wall of two rows with a box of one number twice and no goal: a fill of an empty brick, in place of another, the \"?\" filled, its number taken out, the card chosen beside the fills; a choice of what is no number, or of a number the box lacks, refused; so is taking out a number the brick does not hold, one out of an empty brick and one out of a brick given.",
   "scene": {
     "wall": [["?"], [null, 4]],
     "box": [5, 5, 9]
@@ -62,15 +62,14 @@
       },
       {
         "move": {
-          "fill": {
+          "take": {
             "at": "brick-2-1",
             "number": 9
           }
         },
         "state": {
           "filled": {
-            "brick-1-1": 5,
-            "brick-2-1": 9
+            "brick-1-1": 5
           },
           "chosen": null
         },
@@ -82,8 +81,7 @@
         },
         "state": {
           "filled": {
-            "brick-1-1": 5,
-            "brick-2-1": 9
+            "brick-1-1": 5
           },
           "chosen": 5
         },
@@ -109,6 +107,63 @@
           "choose": 11
         },
         "refused": "not-in-box"
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-1": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "brick-1-1",
+            "number": 9
+          }
+        },
+        "refused": "not-there"
+      },
+      {
+        "move": {
+          "take": {
+            "at": "brick-2-1",
+            "number": 5
+          }
+        },
+        "refused": "not-there"
+      },
+      {
+        "move": {
+          "take": {
+            "at": "brick-1-2",
+            "number": 5
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "take": {
+            "at": "brick-1-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
       }
     ]
   ],

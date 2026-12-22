@@ -172,7 +172,7 @@ describe("the parts", () => {
     expect(ru.find((p) => p.id === "line-diagonal-1")?.label).toBe(
       "Диагональ от левого верхнего угла: клетки 1, 5, 9",
     );
-    expect(ru.find((p) => p.id === "sum-row-2")?.label).toBe("Строка 2: сумма 37");
+    expect(ru.find((p) => p.id === "sum-row-2")?.label).toBe("Ряд 2: сумма 37");
     // A circle has no outline of its own: it is ringed round its box.
     const fork = named("sums-fork");
     const circle = partsOf(layout(fork, PANEL), fork, sums.start(fork), "en");

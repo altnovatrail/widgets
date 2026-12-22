@@ -19,11 +19,11 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/sums/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "cases.json",
   "number-puzzles-kai-two-darts.json",
   "number-puzzles-most-points.json",
   "number-puzzles-nadia-two-darts.json",
   "number-puzzles-triangle-own-sums.json",
-  "sums-cases.json",
   "sums-column-number.json",
   "sums-column-stars.json",
   "sums-cross-two.json",
@@ -142,6 +142,7 @@ function played(
     );
     return left ? "a fill that moves a card" : "a fill";
   }
+  if (isObject(move.take)) return "a place emptied";
   if (isObject(move.suppose)) return "a supposition";
   if (isObject(move.throw)) return "a throw";
   if (now.chosen === null) return "a choice let go";
@@ -152,7 +153,7 @@ function played(
 
 /**
  * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each move it
- * plays to a state — a fill, one in place of another, one that moves a card of a pool, a choice,
+ * plays to a state — a fill, one in place of another, one that moves a card of a pool, a place emptied, a choice,
  * one in place of another and one let go, a supposition, a throw, an option chosen. A vector the kind does not take, with no
  * start, or whose scene the panel does not draw draws nothing.
  */

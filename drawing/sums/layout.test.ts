@@ -124,7 +124,7 @@ describe("the larger figures and the grid", () => {
     expect(tag("sum-column").y).toBeGreaterThan(bottom(place(l, "slot-9").box));
   });
 
-  test("a grid's boxes square in cells of 56, 80 on an iPad, its tags at each line's end, a diagonal's at a corner", () => {
+  test("a grid's boxes square in cells of 50, 80 on an iPad, its tags at each line's end, a diagonal's at a corner", () => {
     for (const [width, device] of [
       [PANEL, "phone"],
       [640, "ipad"],
@@ -147,7 +147,8 @@ describe("the larger figures and the grid", () => {
       expect(tag("diagonal-2").y).toBe(tag("column-1").y);
       expect(right(tag("diagonal-2"))).toBeLessThan(last(7).x);
       // Its hairline runs on to the tag.
-      const end = right(tag("diagonal-2")) - tag("diagonal-2").width / 2;
+      const middle = right(tag("diagonal-2")) - tag("diagonal-2").width / 2;
+      const end = Math.round(middle * 100) / 100;
       const hairs = l.figures.flatMap((f) => (f.el === "path" ? [f.d] : []));
       expect(hairs.some((d) => d.includes(`L${end} `))).toBe(true);
     }
@@ -175,6 +176,84 @@ describe("the larger figures and the grid", () => {
         }
       }
     }
+  });
+
+  test("a line of a grid runs on over its own tag, a row and a column over no other's, so a tap on a total is its line's", () => {
+    for (const name of ["number-puzzles-2-key", "sums-grid-diagonals"]) {
+      for (const width of WIDTHS) {
+        const l = layout(named(name), width);
+        for (const tag of l.tags) {
+          const { x, y, width: w, height: h } = tag.box;
+          const corners = [
+            { x, y },
+            { x: x + w, y },
+            { x: x + w, y: y + h },
+            { x, y: y + h },
+          ];
+          for (const line of l.lines) {
+            const held = corners.filter((p) => inPolygon(p, line.outline)).length;
+            const own = line.name === tag.line;
+            // A diagonal's band ends at its last box, its hairline alone running on.
+            if (line.name.startsWith("diagonal")) {
+              expect(held).toBe(0);
+              continue;
+            }
+            expect(held, `${name} ${width} ${tag.id} ${line.id}`).toBe(own ? 4 : 0);
+          }
+        }
+      }
+    }
+    // A cross's row ends at its last circle, its tag past the band.
+    const cross = layout(named("sums-cross-two"), PANEL);
+    const row = cross.lines.find((line) => line.id === "line-row")?.box as Box;
+    expect(cross.tags.find((t) => t.id === "sum-row")?.box.x).toBeGreaterThan(right(row));
+  });
+
+  test("on a phone the cards beside a grid, two to a line, past a hairline down the panel; under it where the two do not fit, and on an iPad", () => {
+    const key = named("number-puzzles-2-key");
+    const l = layout(key, PANEL);
+    const cells = l.cards.map((c) => c.cell);
+    expect(cells).toHaveLength(8);
+    expect(new Set(cells.map((c) => c.x)).size).toBe(2);
+    for (const c of cells) {
+      expect([c.width, c.height]).toEqual([42, 38]);
+      expect(c.x).toBeGreaterThan(right(l.figure));
+    }
+    // The grid and its cards stand in the sheet's room under a statement, 230 px.
+    expect(l.height).toBeLessThan(200);
+    expect(
+      l.figures.filter((f) => f.el === "rect" && f.look === "rule" && f.height > 100),
+    ).toHaveLength(1);
+    // A step that hides the box moves nothing.
+    expect(layout(key, PANEL, ["box"]).places).toEqual(l.places);
+    for (const [name, width] of [
+      ["sums-grid-diagonals", PANEL],
+      ["number-puzzles-2-key", 640],
+      ["number-puzzles-2-key", 270],
+    ] as const) {
+      const under = layout(named(name), width);
+      for (const c of under.cards) expect(c.cell.y).toBeGreaterThan(bottom(under.figure));
+    }
+  });
+
+  test("a mark round a box of a grid on a phone stays off its line's sum, drawn further in than round a circle", () => {
+    const l = layout(named("number-puzzles-2-key"), PANEL);
+    const box = place(l, "slot-8").box;
+    const outline = [
+      { x: box.x, y: box.y },
+      { x: right(box), y: box.y },
+      { x: right(box), y: bottom(box) },
+      { x: box.x, y: bottom(box) },
+    ];
+    const shape = markShape(
+      { id: "slot-8", kind: "highlight" },
+      { id: "slot-8", box, outline: [outline] },
+      l,
+    );
+    if (!("polygon" in shape)) throw new Error("no square");
+    const tag = l.tags.find((t) => t.id === "sum-column-2")?.box as Box;
+    const text = tag.y + tag.height / 2 - SIZES.phone.tag.type / 2;
+    expect(Math.max(...shape.polygon.map((p) => p.y))).toBeLessThan(text);
   });
 
   test("a wall of four rows on a phone's panel, its bottom row 256 wide", () => {
@@ -349,8 +428,12 @@ describe("every vector of a wall or a magic figure", () => {
       for (const line of l.lines) expect(within(line.box, panel), at).toBe(true);
       if (l.box !== null) {
         expect(within(l.box.box, panel), at).toBe(true);
-        // Under the figure, or, on a phone beside a column, at its right.
-        if (l.form === "column" && l.device === "phone") {
+        // Under the figure, or, on a phone beside a column or a grid it fits beside, at its right.
+        const beside = l.box.box.x > right(l.figure);
+        if (l.form === "column" && l.device === "phone") expect(beside, at).toBe(true);
+        if (beside) {
+          expect(["column", "grid"], at).toContain(l.form);
+          expect(l.device, at).toBe("phone");
           expect(l.box.rule.from, at).toBeGreaterThan(right(l.figure));
           expect(l.box.box.x, at).toBeGreaterThan(l.box.rule.to);
         } else expect(l.box.rule.y, at).toBeGreaterThan(l.figure.y + l.figure.height);

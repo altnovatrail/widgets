@@ -395,6 +395,11 @@ describe("the tasks of the topic", () => {
     "number-puzzles-nadia-two-darts": "9",
     "number-puzzles-tariq-three-darts": "10",
     "number-puzzles-two-darts-total": "8",
+    // Grade 2's, the lesson's own four.
+    "number-puzzles-table-two-by-two": "22",
+    "number-puzzles-wall-down-from-top": "28",
+    "number-puzzles-jamal-four-rows": "82",
+    "number-puzzles-table-three-by-three": "7",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -413,7 +418,8 @@ describe("the tasks of the topic", () => {
 
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
-      .filter((file) => file.startsWith("number-puzzles-"))
+      // A lesson's stages name their grade, and no task.
+      .filter((file) => /^number-puzzles-(?!\d-)/.test(file))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });

@@ -148,7 +148,7 @@ export function stepJson(places: readonly Spot[], figure: FigureProblem, step: S
 
 /**
  * The goal of a scene: the number on the "?", or every place to fill filled — to the figure's one
- * filling, or from the places tried by the rule alone —; each with its key, read off the scene by
+ * filling, from the places tried by the rule alone, or those of one line or column —; each with its key, read off the scene by
  * the core, and the witness that shows it.
  */
 export type Goal =
@@ -163,7 +163,7 @@ export type Goal =
       readonly asks: "fill";
       /**
        * The number each place the goal names holds once filled, by the place's index, in its
-       * order: every place to fill, or those of one column.
+       * order: every place to fill, or those of one line or one column.
        */
       readonly filling: ReadonlyMap<number, number>;
       readonly witness: { readonly [member: string]: Json };
@@ -179,24 +179,33 @@ export const isCarry = (figure: Pick<Figure, "places">, place: number): boolean 
 export const words = (figure: Figure) =>
   ({
     wall: {
+      part: "",
       figure: "wall",
       place: "brick",
       rule: "the sum of the two under it",
       numbers: `numbers from 0 to ${maxNumber}`,
     },
     magic: {
+      part: "a line by its part, as line-row, with a circle to fill",
       figure: "figure",
       place: "circle",
       rule: "its line's sum",
       numbers: `numbers from 0 to ${maxNumber}`,
     },
     grid: {
+      part: "a line by its part, line-row-1 the top row, with a box to fill",
       figure: "grid",
       place: "box",
       rule: "its line's sum",
       numbers: `numbers from 0 to ${maxNumber}`,
     },
-    column: { figure: "column", place: "cell", rule: "its column's sum", numbers: "digits" },
+    column: {
+      part: "a column by its part, column-1 the ones, with a cell or a carry to fill",
+      figure: "column",
+      place: "cell",
+      rule: "its column's sum",
+      numbers: "digits",
+    },
   })[figure.form];
 
 /** Why a figure gives the "?" no one number, by what the core's tell answers. */
@@ -306,6 +315,47 @@ function readTried(
   return errors.length > before ? undefined : tried;
 }
 
+/**
+ * One line of a magic figure or one column filled, by its part: each place to fill its rule holds —
+ * of a column its cells, the carry over it and the carry it sends over the next —, each the same
+ * number on every filling, whatever the other lines leave open; or undefined with its error added.
+ */
+function readPartFill(
+  value: string,
+  figure: Figure,
+  box: readonly number[],
+  errors: SceneError[],
+): Goal | undefined {
+  const path = "/goal/fill";
+  // A letter's later cell names a rule too, by a place: no line or column.
+  const rule = figure.places.some((spot) => spot.id === value)
+    ? undefined
+    : figure.rules.find((r) => r.clue === value);
+  const open = (rule?.terms ?? [])
+    .map((term) => term.at)
+    .filter((at) => toFill(figure.places[at] as Spot))
+    .sort((a, b) => a - b);
+  if (open.length === 0) {
+    errors.push({ path, message: words(figure).part });
+    return undefined;
+  }
+  const made = figureProblem(figure);
+  const derived = derive(made.problem, constraintsLimit);
+  if ("undecided" in derived || derived.end === "contradiction") {
+    const outcome = "undecided" in derived ? "undecided" : "none";
+    errors.push({ path, message: valueFault(figure, outcome) });
+    return undefined;
+  }
+  const loose = open.filter((at) => derived.domains[made.places.indexOf(at)]?.length !== 1);
+  if (loose.length > 0) {
+    const ids = loose.map((at) => (figure.places[at] as Spot).id).join(", ");
+    const part = figure.form === "column" ? "column" : "line";
+    errors.push({ path, message: `a ${part} with one filling: two fillings differ at ${ids}` });
+    return undefined;
+  }
+  return fillingGoal(figure, made, derived, open, box, errors);
+}
+
 /** Every place to fill filled, and the derivation, or undefined with its error added. */
 function readFill(
   value: unknown,
@@ -318,6 +368,10 @@ function readFill(
   if (!figure.places.some(toFill)) {
     errors.push({ path, message: `a ${w.figure} with a ${w.place} to fill, empty or the "?"` });
     return undefined;
+  }
+  // A wall has no line: its rules are its bricks'.
+  if (typeof value === "string" && figure.form !== "wall") {
+    return readPartFill(value, figure, box, errors);
   }
   const tried = readTried(value, figure, box, errors);
   if (tried === undefined) return undefined;
@@ -336,7 +390,7 @@ function readFill(
  * derivation as its witness; or undefined with its error added where the box lacks a number or the
  * places hold nothing to write.
  */
-export function fillingGoal(
+function fillingGoal(
   figure: Figure,
   made: FigureProblem,
   derived: Extract<Derived, { end: string }>,

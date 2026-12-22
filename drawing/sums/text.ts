@@ -73,6 +73,10 @@ const words = {
     targetKeys: "Arrows move among the rings and the options; Enter or Space taps there.",
     picked: "tap a card among the options to put it there.",
     pickedDigit: "tap a digit in the box to put it there.",
+    pickedFilled: (n: string) =>
+      `tap a card among the options to put it there, or card ${n} again to empty the place.`,
+    pickedFilledDigit: (n: string) =>
+      `tap a digit in the box to put it there, or digit ${n} again to empty the place.`,
     used: "That card is in a place already: choose a place first to move it there.",
     placeFirst: "Tap a place first, then a card.",
     placeFirstDigit: "Tap a place first, then a digit.",
@@ -106,7 +110,7 @@ const words = {
     circles: (ns: readonly number[]) => `круги ${ns.join(", ")}`,
     squares: (ns: readonly number[]) => `клетки ${ns.join(", ")}`,
     gridLines: {
-      row: (n: number) => `Строка ${n}`,
+      row: (n: number) => `Ряд ${n}`,
       column: (n: number) => `Столбец ${n}`,
       diagonal: (n: number) =>
         n === 1 ? "Диагональ от левого верхнего угла" : "Диагональ от правого верхнего угла",
@@ -145,6 +149,10 @@ const words = {
     targetKeys: "Стрелки ведут по кольцам и вариантам; Enter или пробел касается там.",
     picked: "коснитесь карточки среди вариантов, чтобы поставить её сюда.",
     pickedDigit: "коснитесь цифры в ящике, чтобы поставить её сюда.",
+    pickedFilled: (n: string) =>
+      `коснитесь карточки среди вариантов, чтобы поставить её сюда, или ещё раз карточки ${n}, чтобы освободить место.`,
+    pickedFilledDigit: (n: string) =>
+      `коснитесь цифры в ящике, чтобы поставить её сюда, или ещё раз цифры ${n}, чтобы освободить место.`,
     used: "Эта карточка уже стоит на месте: сначала выберите место, куда её переставить.",
     placeFirst: "Сначала коснитесь места, потом карточки.",
     placeFirstDigit: "Сначала коснитесь места, потом цифры.",
