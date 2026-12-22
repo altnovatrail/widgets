@@ -12,7 +12,14 @@
 // state fills, counts and chooses is shown.ts's. Nothing here names the DOM.
 
 import { type Counts, type Standing, standing } from "../../kinds/bars/counts.js";
-import { addPart, growPart, hiddenOptions, optionPart } from "../../kinds/bars/parts.js";
+import {
+  addPart,
+  DEAL_PART,
+  growPart,
+  hiddenOptions,
+  optionPart,
+  PACK_PART,
+} from "../../kinds/bars/parts.js";
 import {
   type Group,
   headsGroup,
@@ -21,6 +28,7 @@ import {
   type Scene,
   type Thing,
 } from "../../kinds/bars/scene.js";
+import type { Picture } from "../../kinds/line/things.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { holderFigures } from "../holders.js";
@@ -176,13 +184,18 @@ export interface LaidThing {
   readonly came: Came | null;
 }
 
-/** A button under a group: one that puts a thing into it, or one that grows its heads. */
+/**
+ * A button under a group: one that puts a thing into it, one that grows its heads, one that deals a
+ * round out, or one that packs a box of a size.
+ */
 export type ButtonMove =
   | { readonly add: { readonly to: string; readonly thing: string } }
-  | { readonly grow: { readonly in: string; readonly more: number; readonly part: PartName } };
+  | { readonly grow: { readonly in: string; readonly more: number; readonly part: PartName } }
+  | { readonly deal: { readonly thing: string } }
+  | { readonly pack: { readonly thing: string; readonly size: number } };
 
 export interface LaidButton {
-  /** Its part: `add-<group>-<thing>` or `grow-<group>`. */
+  /** Its part: `add-<group>-<thing>`, `grow-<group>`, `deal` or `pack`. */
   readonly id: string;
   readonly box: Box;
   readonly move: ButtonMove;
@@ -237,6 +250,13 @@ export interface LaidBar {
 
 export type LaidOption = LaidPill<Option>;
 
+/** A box pack has filled, by its number from 1, with the things it holds. */
+export interface LaidBox {
+  readonly n: number;
+  readonly count: number;
+  readonly box: Box;
+}
+
 /** A row of a kind, in rows by kind: the kind's ID, its part, and the box round the row. */
 export interface LaidRow {
   readonly id: string;
@@ -255,6 +275,8 @@ export interface Layout {
   readonly things: readonly LaidThing[];
   /** The places in rows that things have left, laid as faint rings and no part; none in parts. */
   readonly left: readonly Box[];
+  /** The boxes pack has filled, in their order, in a row under the groups'; none elsewhere. */
+  readonly boxes: readonly LaidBox[];
   /** The pairs of two rows the state joins, each by its upper thing's part and its lower's. */
   readonly pairs: readonly (readonly [upper: string, lower: string])[];
   readonly bar: LaidBar | null;
@@ -317,8 +339,12 @@ function buttonsOf(scene: Scene, group: Group): Kept[] {
   return kept;
 }
 
-const buttonId = (move: ButtonMove): string =>
-  "add" in move ? addPart(move.add.to, move.add.thing) : growPart(move.grow.in);
+/** A button's part. */
+export const buttonId = (move: ButtonMove): string => {
+  if ("add" in move) return addPart(move.add.to, move.add.thing);
+  if ("grow" in move) return growPart(move.grow.in);
+  return "deal" in move ? DEAL_PART : PACK_PART;
+};
 
 /**
  * The parts one thing more brings to the bar, of what the scene lets join or grow or its goal adds
@@ -380,20 +406,63 @@ function groupLines(planned: readonly Planned[], room: number, between: number):
   return lines;
 }
 
-/** The figures of a button: its box, "+" or "+2", and the thing's picture or the part's figure. */
+/**
+ * A box of things, a pack of ten or one pack fills: its frame, and its things small inside it in
+ * two rows, the first the fuller, as many across as half of them, a lone one in one row.
+ */
+export function packFigures(box: Box, picture: Picture, count: number, look = "pack"): Figure[] {
+  const across = Math.max(1, Math.ceil(count / 2));
+  const lines = count > 1 ? 2 : 1;
+  const side = Math.min((box.height - 2) / lines, (box.width - 4) / across);
+  const left = box.x + (box.width - across * side) / 2;
+  const top = box.y + (box.height - lines * side) / 2;
+  return [
+    rect(look, box.x, box.y, box.width, box.height, 4),
+    ...Array.from({ length: count }, (_, k) =>
+      stamp(
+        {
+          x: left + (k % across) * side,
+          y: top + Math.floor(k / across) * side,
+          width: side,
+          height: side,
+        },
+        PICTURES[picture],
+      ),
+    ),
+  ];
+}
+
+/**
+ * The figures of a button: its box, and its sign beside its icon — "+" and the thing's picture,
+ * "+2" and the part's figure, "÷" and the thing dealt out, or "+" and a box of the size packed.
+ */
 export function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
   const { x, y, width: w, height: h } = b.box;
-  const icon = "add" in b.move ? Math.min(h - 12, w / 2 - 2) : Math.min(h - 20, w / 3);
-  const sign = "add" in b.move ? "+" : `+${b.move.grow.more}`;
-  const figures =
-    "add" in b.move
-      ? PICTURES[(scene.things.get(b.move.add.thing) as Thing).picture]
-      : PART_FIGURES[b.move.grow.part];
-  const iconX = x + w * 0.7 - icon / 2;
+  const { move } = b;
+  const icon = "grow" in move ? Math.min(h - 20, w / 3) : Math.min(h - 12, w / 2 - 2);
+  const picture = (thing: string) => (scene.things.get(thing) as Thing).picture;
+  const sign = "grow" in move ? `+${move.grow.more}` : "deal" in move ? "÷" : "+";
+  const iconBox = { x: x + w * 0.7 - icon / 2, y: y + (h - icon) / 2, width: icon, height: icon };
+  const figures: Figure[] =
+    "pack" in move
+      ? packFigures(
+          { ...iconBox, height: icon * 0.6, y: iconBox.y + icon * 0.2 },
+          picture(move.pack.thing),
+          move.pack.size,
+          "pack-icon",
+        )
+      : [
+          stamp(
+            iconBox,
+            "grow" in move
+              ? PART_FIGURES[move.grow.part]
+              : PICTURES[picture("add" in move ? move.add.thing : move.deal.thing)],
+          ),
+        ];
   return [
     rect("button", x, y, w, h, 8),
     words("button-face", x + w * 0.3, y + h / 2, 16, sign),
-    stamp({ x: iconX, y: y + (h - icon) / 2, width: icon, height: icon }, figures),
+    ...figures,
   ];
 }
 
@@ -698,6 +767,7 @@ export function layout(
     groups,
     things,
     left: [],
+    boxes: [],
     pairs: [],
     bar,
     options: options.laid,

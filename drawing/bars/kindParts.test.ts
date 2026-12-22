@@ -17,7 +17,9 @@ describe("the parts of the kind", () => {
   )("are those the panel reports at every state of %s", (_file, scene, states) => {
     const all = parts(scene);
     const ids = new Set(all.map((p) => p.id));
-    const places = new Set(all.filter((p) => p.of === "thing").map((p) => p.id));
+    const places = new Set(
+      all.filter((p) => ["thing", "pack", "box"].includes(p.of)).map((p) => p.id),
+    );
     const past = (id: string) =>
       scene.whole !== null && /^\d+$/.test(id) && Number(id) > scene.whole;
     for (const width of WIDTHS) {
@@ -47,7 +49,7 @@ describe("the parts of the kind", () => {
       expect.arrayContaining(["whole", "1", "1-2", "add-fence-duck"]),
     );
     // The fence's places are its room of eight, past the five ducks its button puts at most,
-    // and no more, where twenty things in all would give it nineteen.
+    // and no more, where the most a group lays would give it twenty-four.
     const ids = notebook.map((p) => p.id);
     expect(ids).toContain("fence-8");
     expect(ids).not.toContain("fence-9");
@@ -68,8 +70,8 @@ describe("the parts of the kind", () => {
     expect(parts(key, ["guests-1", "guests"])).toEqual(parts(key));
     const notebook = parts(namedRows("bars-compare-notebook")).map((p) => p.id);
     expect(notebook).toContain("add-cupcakes-cupcake");
-    expect(notebook).toContain("cupcakes-13");
-    expect(notebook).not.toContain("cupcakes-14");
+    expect(notebook).toContain("cupcakes-24");
+    expect(notebook).not.toContain("cupcakes-25");
   });
 
   test("name in rows by kind each kind's row before the groups, which are no rows", () => {

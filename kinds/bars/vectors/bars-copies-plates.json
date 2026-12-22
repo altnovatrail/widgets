@@ -1,0 +1,76 @@
+{
+  "description": "Five plates of three cakes, one plate shown for the five, and a plate of two. The goal total asks how many cakes there are: 17. The option 17 meets it.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cake": {
+          "picture": "cake"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "plate",
+          "items": {
+            "cake": 3
+          },
+          "copies": 5
+        },
+        {
+          "id": "b",
+          "holder": "plate",
+          "items": {
+            "cake": 2
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "15",
+          "label": "15"
+        },
+        {
+          "id": "17",
+          "label": "17"
+        }
+      ]
+    },
+    "goal": {
+      "total": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "17"
+        },
+        "state": {
+          "chosen": "17"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "groups": ["a", "b"],
+      "counts": [3, 2],
+      "copies": [5, 1]
+    }
+  }
+}

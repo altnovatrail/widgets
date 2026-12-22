@@ -77,10 +77,17 @@ export class BarsDrawing extends ShowingPanelDrawing<
     return targets(l, view.scene, this.chosen ?? null);
   }
 
-  // A thing added past twenty or taken back past those added, a head past those left plain, a
-  // pair of one row or across another.
+  // A thing added or moved past what a group lays, or taken back past those added, a head past
+  // those left plain, a pair of one row or across another, a round or a box past the things left.
   protected override refuses(scene: Scene): boolean {
-    return scene.adds.length > 0 || scene.grow || scene.pair;
+    return (
+      scene.adds.length > 0 ||
+      scene.grow ||
+      scene.pair ||
+      scene.ways.length > 0 ||
+      scene.deal !== null ||
+      scene.pack !== null
+    );
   }
 
   // The cells a new state fills with a look they did not have, one after another; the layout is

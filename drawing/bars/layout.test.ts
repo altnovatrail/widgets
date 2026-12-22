@@ -4,6 +4,7 @@
 // the wrap; the fence closed, open and over heads; the buttons and their room; a group past its
 // room; and, on every scene vector of the mode at every width and state, every part within the
 // panel, no two groups, things, cells, gaps or targets overlapping, and every target a finger's.
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { PICTURES } from "../../drawing/line/pictures.ts";
 import { countsOf } from "../../kinds/bars/counts.ts";
@@ -24,7 +25,7 @@ import {
   TARGET,
 } from "./layout.ts";
 import { HEAD_FIGURES, PART_FIGURES } from "./parts.ts";
-import { partsOf } from "./shown.ts";
+import { partsOf, shownFigures } from "./shown.ts";
 import {
   folder,
   named,
@@ -413,4 +414,50 @@ describe("every scene vector of the mode of parts", () => {
       }
     },
   );
+});
+
+describe("the limits of the mode of parts", () => {
+  test("lay a bar of 100 in lines of ten on a phone and of twenty on an iPad, within the panel", () => {
+    const scene = sceneOf({
+      bars: {
+        things: { cow: { picture: "cow", parts: 4, part: "leg" } },
+        groups: [{ id: "field", holder: "yard", items: { cow: 24 } }],
+        whole: 100,
+        fill: true,
+      },
+    });
+    expect(barGrid(100, "phone")).toEqual({ perLine: 10, pitch: 28 });
+    expect(barGrid(100, "ipad")).toEqual({ perLine: 20, pitch: 30 });
+    for (const width of WIDTHS) {
+      const l = laid(scene, width);
+      const bar = l.bar;
+      if (bar === null) throw new Error("no bar");
+      const lines = new Set(bar.cells.filter((c) => !c.over).map((c) => c.box.y));
+      expect(lines.size).toBe(l.device === "phone" ? 10 : 5);
+      for (const c of bar.cells) {
+        expect(c.box.x + c.box.width, String(c.n)).toBeLessThanOrEqual(width);
+        expect(c.box.width).toBeGreaterThanOrEqual(TARGET - 6);
+      }
+      for (const p of partsOf(l, scene, null, "en")) {
+        expect(within(p.box, { x: 0, y: 0, width, height: l.height }), p.id).toBe(true);
+      }
+    }
+  });
+
+  test("tint the bar of six groups each in its own tint", () => {
+    const scene = sceneOf({
+      bars: {
+        things: { hen: { picture: "hen", parts: 2, part: "leg" } },
+        groups: ["a", "b", "c", "d", "e", "f"].map((id) => ({ id, items: { hen: 1 } })),
+        whole: 12,
+        fill: true,
+      },
+    });
+    const l = laid(scene, PANEL);
+    expect(l.groups.map((g) => g.n)).toEqual([1, 2, 3, 4, 5, 6]);
+    const tints = shownFigures(l, scene, null).flatMap((f) => (f.el === "stamp" ? [] : [f.look]));
+    expect(new Set(tints)).toEqual(new Set([1, 2, 3, 4, 5, 6].map((n) => `tint tint-${n}`)));
+    const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+    for (const n of [5, 6]) expect(css).toContain(`.tint-${n} {`);
+  });
 });

@@ -5,10 +5,12 @@
 // 4, 6, … —, as the child counts on, a finger for each thing added; the option chosen ringed; and
 // every part with its label and what it shows, the thing a tap chose to move among them.
 
+import { boxPart } from "../../kinds/bars/parts.js";
 import type { Scene, Thing } from "../../kinds/bars/scene.js";
 import { rect, words } from "../line/shapes.js";
 import { chosenRing, type StagePart } from "../panel.js";
 import {
+  type ButtonMove,
   cellPart,
   type Figure,
   gapPart,
@@ -21,12 +23,15 @@ import {
 } from "./layout.js";
 import {
   addLabel,
+  boxLabel,
   cellLabel,
+  dealLabel,
   gapLabel,
-  groupName,
+  groupLabel,
   growLabel,
   type Language,
   overLabel,
+  packLabel,
   pictureName,
   rowLabel,
   said,
@@ -124,10 +129,21 @@ function countedPart(scene: Scene) {
   return parts.size === 1 ? ([...parts][0] ?? null) : null;
 }
 
+/** The picture of a thing of the scene. */
+const picture = (scene: Scene, thing: string) => (scene.things.get(thing) as Thing).picture;
+
+/** A button's label: what it adds, grows, deals out or packs. */
+function buttonLabel(scene: Scene, move: ButtonMove, lang: Language): string {
+  if ("add" in move) return addLabel(picture(scene, move.add.thing), lang);
+  if ("grow" in move) return growLabel(move.grow.more, move.grow.part, lang);
+  if ("deal" in move) return dealLabel(picture(scene, move.deal.thing), lang);
+  return packLabel(move.pack.size, picture(scene, move.pack.thing), lang);
+}
+
 /**
  * Every part the panel reports at a state, in the keys' order: the rows of kinds, the groups, their
- * things — the one a tap chose to move or to pair "chosen", one a line joins "paired" —, the bar
- * and its cells, those past its end, the gaps, the buttons and the options.
+ * things — the one a tap chose to move or to pair "chosen", one a line joins "paired" —, the boxes
+ * pack filled, the bar and its cells, those past its end, the gaps, the buttons and the options.
  */
 export function partsOf(
   l: Layout,
@@ -155,7 +171,7 @@ export function partsOf(
     })),
     ...l.groups.map((g) => ({
       id: g.group.id,
-      label: groupName(g.group, lang),
+      label: groupLabel(g.group, lang),
       look: "",
       box: g.box,
     })),
@@ -171,6 +187,12 @@ export function partsOf(
       ),
       look: t.standing.part === picked ? said(lang).chosen : "",
       box: t.box,
+    })),
+    ...l.boxes.map((b) => ({
+      id: boxPart(b.n),
+      label: boxLabel(b.n, picture(scene, scene.pack?.thing ?? ""), b.count, lang),
+      look: "",
+      box: b.box,
     })),
     ...(bar === null
       ? []
@@ -192,10 +214,7 @@ export function partsOf(
     ...l.groups.flatMap((g) =>
       g.buttons.map((b) => ({
         id: b.id,
-        label:
-          "add" in b.move
-            ? addLabel((scene.things.get(b.move.add.thing) as Thing).picture, lang)
-            : growLabel(b.move.grow.more, b.move.grow.part, lang),
+        label: buttonLabel(scene, b.move, lang),
         look: "",
         box: b.box,
       })),

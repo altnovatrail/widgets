@@ -1,7 +1,8 @@
 // Where the panel of bars lays a scene of the mode of rows: the lesson's key at the brief's sizes on
 // a phone's panel and at the test host's width, the key and its notebook at one place; rows of 11 to
 // 20 in two lines of ten on a phone; spread rows; rows by kind with each group's run; the tints of
-// things added and moved and the places left; the thing chosen to move; and, on every scene vector
+// things added and moved and the places left; the thing chosen to move; packs of ten, the boxes pack
+// fills, the buttons of deal and pack and a group's copies; and, on every scene vector
 // of the mode at every width and state, every part within the panel, none overlapping, each thing
 // within its row and every target a finger's.
 import { describe, expect, test } from "vitest";
@@ -348,6 +349,28 @@ describe("things that came and places left", () => {
     expect(cameIn(l)).toEqual({ "c-2": "added" });
   });
 
+  test("count moved what a chain of ways passed on through a group whose count stays", () => {
+    const chain = sceneOf({
+      bars: {
+        things: { duck: { picture: "duck" } },
+        groups: [
+          { id: "a", items: { duck: 6 } },
+          { id: "b", items: { duck: 3 } },
+          { id: "c", items: {} },
+        ],
+        rows: "aligned",
+      },
+      operations: {
+        move: [
+          { from: "a", to: "b" },
+          { from: "b", to: "c" },
+        ],
+      },
+    });
+    const l = laid(chain, PANEL, { counts: { a: { duck: 3 }, b: { duck: 3 }, c: { duck: 3 } } });
+    expect(cameIn(l)).toEqual({ "c-1": "moved", "c-2": "moved", "c-3": "moved" });
+  });
+
   test("leave the places of things gone there and back, the net of each row", () => {
     const pies = namedRows("compare-groups-pies-there-and-back");
     const l = laid(pies, PANEL, { counts: { a: { pie: 5 }, b: { pie: 7 } } });
@@ -434,7 +457,13 @@ describe("every scene vector of the mode of rows", () => {
           for (const b of boxes.slice(i + 1)) expect(overlap(a, b), what).toBe(false);
         });
       };
-      apart([...l.things.map((t) => t.box), ...l.left], "things and places left");
+      apart(
+        [...l.things.map((t) => t.box), ...l.left, ...l.boxes.map((b) => b.box)],
+        "things, places left and boxes",
+      );
+      for (const b of l.boxes) {
+        for (const g of l.groups) expect(overlap(b.box, g.box), `packed-${b.n}`).toBe(false);
+      }
       apart(
         l.targets.map((t) => t.box),
         "targets",
@@ -513,5 +542,137 @@ describe("the rows by kind as parts", () => {
       ["red-apple", expect.stringMatching(/^Ряд: /)],
     ]);
     expect(laid(namedRows("bars-compare-key"), PANEL).rows).toEqual([]);
+  });
+});
+
+describe("packs of ten, boxes and copies", () => {
+  const lemons = namedRows("bars-packs-lemons");
+  const eggs = namedRows("bars-pack-eggs");
+
+  test("lay a pack five places wide, its ten small in two rows, the packs before the ones", () => {
+    for (const width of WIDTHS) {
+      const l = laid(lemons, width);
+      const g = ROW_SIZES[l.device];
+      const pack = thingIn(l, "a-p1");
+      const one = thingIn(l, "a-1");
+      expect(pack.standing.ten).toBe(true);
+      expect(pack.picture.height).toBe(Math.min(g.thing, pack.picture.height));
+      // Two packs fill a phone's line of ten; on an iPad four lie in its line of twenty.
+      const pitch = thingIn(l, "a-p2").picture.x - pack.picture.x;
+      expect(pitch).toBe(5 * g.pitch);
+      expect(pack.picture.width).toBe(4 * g.pitch + g.thing);
+      const inside = stamps(l.figures).filter((f) => within(f.box, pack.picture));
+      expect(inside).toHaveLength(10);
+      expect(one.picture.y).toBeGreaterThanOrEqual(pack.picture.y);
+    }
+    // Five packs and eight ones lie as thirty-three places: four lines of a phone, two of an iPad.
+    const phone = groupIn(laid(lemons, PANEL), "a");
+    expect(phone.box.height).toBe(3 * ROW_SIZES.phone.row + ROW_SIZES.phone.thing + 8);
+    const ipad = groupIn(laid(lemons, 640), "a");
+    expect(ipad.box.height).toBe(ROW_SIZES.ipad.row + ROW_SIZES.ipad.thing + 8);
+  });
+
+  test("lay a pack chosen to move again under a violet veil of its box", () => {
+    const l = laid(namedRows("bars-packs-move"), PANEL);
+    const box = thingIn(l, "a-p1").picture;
+    const figures = pickedFigures(l, "a-p1");
+    expect(stamps(figures)).toHaveLength(10);
+    expect(figures.at(-1)).toEqual({
+      el: "rect",
+      look: "picked",
+      x: box.x,
+      y: box.y,
+      width: box.width,
+      height: box.height,
+      rx: 4,
+    });
+  });
+
+  test("lay no tint of how a pack came and no ring of a place a pack left", () => {
+    const move = namedRows("bars-packs-move");
+    const l = laid(move, PANEL, { counts: { a: { lemon: 24 }, b: { lemon: 22 } } });
+    expect(cameIn(l)).toEqual({});
+    expect(l.left).toEqual([]);
+    expect(thingIn(l, "b-p2").standing.ten).toBe(true);
+  });
+
+  test("say a pack as a pack of ten, in both languages", () => {
+    const l = laid(lemons, PANEL);
+    const label = (lang: "en" | "ru") =>
+      partsOf(l, lemons, null, lang).find((p) => p.id === "a-p1")?.label;
+    expect(label("en")).toBe("lemon, pack of ten");
+    expect(label("ru")).toMatch(/, десяток$/);
+  });
+
+  test("lay the boxes pack fills under the groups, room kept for the most, the panel's height alike", () => {
+    const heights = new Set<number>();
+    for (const packed of [0, 1, 4]) {
+      const l = laid(eggs, PANEL, { packed });
+      heights.add(l.height);
+      expect(l.boxes.map((b) => b.count)).toEqual([6, 6, 6, 4].slice(0, packed));
+      const lowest = Math.max(...l.groups.map((g) => g.box.y + g.box.height));
+      for (const b of l.boxes) expect(b.box.y).toBeGreaterThan(lowest);
+      const parts = partsOf(l, eggs, null, "en").map((p) => p.id);
+      expect(parts.filter((id) => id.startsWith("packed-"))).toHaveLength(packed);
+    }
+    expect(heights.size).toBe(1);
+    const l = laid(eggs, PANEL, { packed: 4 });
+    expect(partsOf(l, eggs, null, "en").find((p) => p.id === "packed-4")?.label).toBe(
+      "box 4, egg, 4",
+    );
+    expect(partsOf(l, eggs, null, "ru").find((p) => p.id === "pack")?.label).toMatch(
+      /^уложить в коробку по 6: /,
+    );
+  });
+
+  test("lay the buttons of deal and pack under the rows, a finger's target each", () => {
+    const pears = namedRows("bars-deal-pears");
+    for (const [scene, id, sign] of [
+      [pears, "deal", "÷"],
+      [eggs, "pack", "+"],
+    ] as const) {
+      const l = laid(scene, PANEL);
+      const button = l.targets.find((t) => t.id === id);
+      expect(button?.box.width).toBeGreaterThanOrEqual(TARGET);
+      expect(button?.box.height).toBeGreaterThanOrEqual(TARGET);
+      expect(texts(l.figures, "button-face")).toEqual([sign]);
+      const lowest = Math.max(...l.groups.map((g) => g.box.y + g.box.height));
+      expect(button?.box.y).toBeGreaterThan(lowest);
+    }
+    expect(looks(laid(eggs, PANEL).figures)).toContain("pack-icon");
+    expect(partsOf(laid(pears, PANEL), pears, null, "en").find((p) => p.id === "deal")?.label).toBe(
+      "deal out, one each: pear",
+    );
+  });
+
+  test("write a group's copies in its column and say them with its name", () => {
+    const plates = namedRows("bars-copies-plates");
+    const l = laid(plates, PANEL);
+    expect(texts(l.figures, "group-label")).toEqual(["×5"]);
+    const label = (lang: "en" | "ru") =>
+      partsOf(l, plates, null, lang).find((p) => p.id === "a")?.label;
+    expect(label("en")).toBe("Plate, 5 like it");
+    expect(label("ru")).toBe("Тарелка, таких 5");
+    expect(partsOf(l, plates, null, "en").find((p) => p.id === "b")?.label).toBe("Plate");
+  });
+});
+
+describe("rows of the new limits", () => {
+  test("lay six groups of 24 things within the panel, each row in lines", () => {
+    const scene = sceneOf({
+      bars: {
+        things: { duck: { picture: "duck" } },
+        groups: ["a", "b", "c", "d"].map((id) => ({ id, items: { duck: 24 } })),
+        rows: "aligned",
+      },
+    });
+    for (const width of WIDTHS) {
+      const l = laid(scene, width);
+      const lines = l.device === "phone" ? 3 : 2;
+      expect(groupIn(l, "a").box.height).toBe(
+        (lines - 1) * ROW_SIZES[l.device].row + ROW_SIZES[l.device].thing + 8,
+      );
+      for (const t of l.things) expect(t.box.x + t.box.width).toBeLessThanOrEqual(width);
+    }
   });
 });

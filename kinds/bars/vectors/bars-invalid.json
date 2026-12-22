@@ -91,7 +91,7 @@
       },
       {
         "path": "/bars/groups/0/items/b",
-        "message": "a whole number from 1 to 20"
+        "message": "a whole number from 1 to 100"
       },
       {
         "path": "/bars/options",
@@ -99,7 +99,7 @@
       },
       {
         "path": "/goal",
-        "message": "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired"
+        "message": "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired, even-out, to-reach, total, in-each, groups"
       }
     ]
   }

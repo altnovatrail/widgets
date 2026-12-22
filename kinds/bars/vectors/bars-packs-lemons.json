@@ -1,0 +1,107 @@
+{
+  "description": "A basket of 58 lemons and one of 23, each laid in packs of ten and ones: five packs and eight lemons, two packs and three. The goal difference asks how many more lemons the first holds: 35. The option 35 meets it; 81 meets nothing.",
+  "scene": {
+    "bars": {
+      "things": {
+        "lemon": {
+          "picture": "lemon",
+          "packs": true
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "basket",
+          "label": "Ann",
+          "items": {
+            "lemon": 58
+          }
+        },
+        {
+          "id": "b",
+          "holder": "basket",
+          "label": "Ben",
+          "items": {
+            "lemon": 23
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "25",
+          "label": "25"
+        },
+        {
+          "id": "35",
+          "label": "35"
+        },
+        {
+          "id": "81",
+          "label": "81"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "a"
+        },
+        "b": {
+          "in": "b"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "81"
+        },
+        "state": {
+          "chosen": "81"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "35"
+        },
+        "state": {
+          "chosen": "35"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 35,
+    "asks": "value",
+    "witness": {
+      "a": [
+        "a-p1",
+        "a-p2",
+        "a-p3",
+        "a-p4",
+        "a-p5",
+        "a-1",
+        "a-2",
+        "a-3",
+        "a-4",
+        "a-5",
+        "a-6",
+        "a-7",
+        "a-8"
+      ],
+      "b": ["b-p1", "b-p2", "b-1", "b-2", "b-3"]
+    }
+  }
+}

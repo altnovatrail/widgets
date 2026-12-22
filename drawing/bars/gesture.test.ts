@@ -221,11 +221,12 @@ describe("what the panel says after a tap", () => {
   });
 
   test("is why the rules refused it", () => {
-    expect(said(notebook, ducks(0), addDuck, "too-many")).toBe(
-      "Twenty things are as many as the panel holds.",
-    );
+    expect(said(notebook, ducks(0), addDuck, "too-many")).toBe("No more things fit there.");
+    expect(said(notebook, ducks(0), addDuck, "too-many", "ru")).toBe("Больше сюда не поместится.");
+    expect(said(fork, {}, growHead, "none-left")).toBe("Too few things are left for that.");
+    expect(said(fork, {}, growHead, "none-left", "ru")).toBe("Осталось слишком мало вещей.");
     expect(said(fork, {}, growHead, "no-heads", "ru")).toBe("Все головы уже выросли.");
-    // The button that has put the five ducks its scene lets it says that most, not twenty.
+    // The button that has put the five ducks its scene lets it says that most, not the panel's.
     expect(said(notebook, ducks(5), addDuck, "too-many")).toBe("This button puts no more than 5.");
     expect(said(notebook, ducks(5), addDuck, "too-many", "ru")).toBe(
       "Эта кнопка добавляет не больше 5.",
@@ -292,5 +293,48 @@ describe("what the panel says after a tap", () => {
   test("is nothing of a group the scene lacks", () => {
     const stray: Target = { ...addDuck, move: { add: { to: "pond", thing: "duck", count: 1 } } };
     expect(said(notebook, ducks(0), stray)).toBe("");
+  });
+});
+
+describe("packs, deal and pack", () => {
+  const move = namedRows("bars-packs-move");
+  const pears = namedRows("bars-deal-pears");
+  const eggs = namedRows("bars-pack-eggs");
+
+  test("move a pack chosen as ten at a tap on the other row, and a lemon as one", () => {
+    const l = laid(move);
+    const pick = targets(l, move).find((t) => t.id === "a-p1");
+    expect(pick?.pick).toBe("a-p1");
+    const to = targets(l, move, "a-p1").find((t) => t.id === "b");
+    expect(to?.move).toEqual({ move: { from: "a", to: "b", count: 10, thing: "lemon" } });
+    expect(targets(l, move, "a-1").find((t) => t.id === "b")?.move).toEqual({
+      move: { from: "a", to: "b", count: 1, thing: "lemon" },
+    });
+    // What the rows hold after it counts a pack as ten.
+    const after = laid(move, { counts: { a: { lemon: 24 }, b: { lemon: 22 } } });
+    expect(tapSaid(to as Target, move, after, [], undefined, "en")).toBe(
+      "A, things: 24. B, things: 22.",
+    );
+  });
+
+  test("deal a round and pack a box at a tap of their buttons, and say what they made", () => {
+    const deal = targets(laid(pears), pears).find((t) => t.id === "deal") as Target;
+    expect(deal.move).toEqual({ deal: { count: 1 } });
+    expect(movedParts({ move: { deal: { count: 1 } } })).toEqual(["deal"]);
+    expect(tapSaid(deal, pears, laid(pears, { dealt: 2 }), [], undefined, "en")).toBe(
+      "Plate, things: 2. Plate, things: 2. Plate, things: 2.",
+    );
+    expect(tapSaid(deal, pears, laid(pears, { dealt: 7 }), [], "none-left", "ru")).toBe(
+      "Осталось слишком мало вещей.",
+    );
+    const pack = targets(laid(eggs), eggs).find((t) => t.id === "pack") as Target;
+    expect(pack.move).toEqual({ pack: { count: 1 } });
+    expect(movedParts({ move: { pack: { count: 2 } } })).toEqual(["pack"]);
+    expect(tapSaid(pack, eggs, laid(eggs, { packed: 3 }), [], undefined, "en")).toBe(
+      "Boxes packed: 3.",
+    );
+    expect(tapSaid(pack, eggs, laid(eggs, { packed: 1 }), [], undefined, "ru")).toBe(
+      "Уложено коробок: 1.",
+    );
   });
 });

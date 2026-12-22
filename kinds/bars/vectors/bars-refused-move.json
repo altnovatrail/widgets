@@ -1,17 +1,21 @@
 {
-  "description": "Two ways of move that are not a way and its way back: ducks may go from A to B and from A to C. Refused at the operation.",
+  "description": "Two ways of move that are not a way and its way back, of ducks and a swan: ducks may go from A to B and from A to C. Ways past one and its way back carry things of one kind alone. Refused at the operation.",
   "scene": {
     "bars": {
       "things": {
         "duck": {
           "picture": "duck"
+        },
+        "swan": {
+          "picture": "swan"
         }
       },
       "groups": [
         {
           "id": "a",
           "items": {
-            "duck": 3
+            "duck": 3,
+            "swan": 1
           }
         },
         {
@@ -49,7 +53,7 @@
     "errors": [
       {
         "path": "/operations/move",
-        "message": "one way, or one and its way back"
+        "message": "one way, or one and its way back, but for things of one kind and no add"
       }
     ]
   }

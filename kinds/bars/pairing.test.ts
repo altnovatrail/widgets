@@ -396,7 +396,7 @@ describe("take", () => {
     );
     for (const move of [
       back(0),
-      back(21),
+      back(101),
       { take: { from: "cupcakes", thing: "cupcake" } },
       { take: { from: "cupcakes", thing: "cupcake", count: 1, more: 1 } },
       { take: { from: 1, thing: "cupcake", count: 1 } },

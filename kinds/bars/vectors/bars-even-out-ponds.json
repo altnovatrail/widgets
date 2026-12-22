@@ -1,0 +1,148 @@
+{
+  "description": "Three ponds of 21, 5 and 10 ducks, and ducks may swim from the first to each other. The goal even-out asks the fewest ducks that swim to make the ponds hold as many: 9, seven to the second and two to the third, twelve each.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "pond",
+          "label": "A",
+          "items": {
+            "duck": 21
+          }
+        },
+        {
+          "id": "b",
+          "holder": "pond",
+          "label": "B",
+          "items": {
+            "duck": 5
+          }
+        },
+        {
+          "id": "c",
+          "holder": "pond",
+          "label": "C",
+          "items": {
+            "duck": 10
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "from": "a",
+          "to": "c"
+        }
+      ]
+    },
+    "goal": {
+      "even-out": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "a": {
+          "duck": 21
+        },
+        "b": {
+          "duck": 5
+        },
+        "c": {
+          "duck": 10
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 7,
+            "thing": "duck"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "duck": 14
+            },
+            "b": {
+              "duck": 12
+            },
+            "c": {
+              "duck": 10
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "c",
+            "count": 2,
+            "thing": "duck"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "duck": 12
+            },
+            "b": {
+              "duck": 12
+            },
+            "c": {
+              "duck": 12
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "groups": ["a", "b", "c"],
+      "counts": [21, 5, 10],
+      "each": 12,
+      "by": [
+        {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 7
+          }
+        },
+        {
+          "move": {
+            "from": "a",
+            "to": "c",
+            "count": 2
+          }
+        }
+      ]
+    }
+  }
+}

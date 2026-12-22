@@ -110,6 +110,8 @@ describe("the arguments of the handles of bars", () => {
     for (const [name, member] of [
       ["add", "count"],
       ["grow", "count"],
+      ["deal", "count"],
+      ["pack", "count"],
     ] as const) {
       const count = moveOf(name)?.properties?.[member];
       expect(props(name)[member]).toMatchObject({
@@ -154,7 +156,7 @@ describe("the arguments of the handles of bars", () => {
     }
     const past: [string, unknown][] = [
       ["add", { to: "fence", thing: "duck", count: 0 }],
-      ["add", { to: "fence", thing: "duck", count: 21 }],
+      ["add", { to: "fence", thing: "duck", count: 101 }],
       ["add", { to: "fence", thing: "duck" }],
       ["add", { to: "whole", thing: "duck", count: 1 }],
       ["add", { to: "fence", thing: "Duck", count: 1 }],
@@ -168,7 +170,12 @@ describe("the arguments of the handles of bars", () => {
       ["show_steps", { group: "fence" }],
       ["show_answer", { option: "5" }],
       ["move", { from: "a", to: "b" }],
-      ["move", { from: "a", to: "b", count: 21 }],
+      ["move", { from: "a", to: "b", count: 101 }],
+      ["move", { from: "deal", to: "b", count: 1 }],
+      ["deal", { count: 0 }],
+      ["deal", { count: 101 }],
+      ["deal", {}],
+      ["pack", { count: 1, size: 6 }],
       ["move", { from: "add", to: "b", count: 1 }],
       ["move", { from: "a", to: "b", count: 1, thing: "Bird" }],
       ["show_pairs", { rows: ["a"] }],
@@ -182,13 +189,15 @@ describe("the arguments of the handles of bars", () => {
     }
   });
 
-  test("are six moves and three showings of the class solve, and a row numbered of the class show", () => {
+  test("are eight moves and three showings of the class solve, and a row numbered of the class show", () => {
     expect(barsHandles.map((h) => [h.name, h.class])).toEqual([
       ["add", "solve"],
       ["take", "solve"],
       ["grow", "solve"],
       ["move", "solve"],
       ["pair", "solve"],
+      ["deal", "solve"],
+      ["pack", "solve"],
       ["choose", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
@@ -366,6 +375,8 @@ describe("the handles of bars through the shell", () => {
       move: { from: "fence", to: "pond", count: 1 },
       take: { from: "fence", thing: "cow", count: 1 },
       pair: { things: ["fence-1", "pond-1"] },
+      deal: { count: 1 },
+      pack: { count: 1 },
       choose: { option: "3" },
     };
     for (const handle of barsHandles.filter((h) => h.class === "solve")) {

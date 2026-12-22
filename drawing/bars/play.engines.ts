@@ -1,13 +1,15 @@
 // What the engines' tests of bars share: the scene vectors with a start, a move made by touch on
-// the parts the widget reports — things added or heads grown a tap each, a thing moved between rows
-// by a tap on it and one on the row it goes to, two things paired by a tap on each, a thing taken
-// back by a tap on the last added —,
+// the parts the widget reports — things added, heads grown, rounds dealt or boxes packed a tap
+// each, a thing moved between rows by a tap on it and one on the row it goes to, ten of a kind in
+// packs by a tap on a pack, two things paired by a tap on each, a thing taken back by a tap on the
+// last added —,
 // and the plays of the vectors, split into shares, as every kind's are in `drawing/play.engines.ts`:
 // each vector played at once with reduced motion, and the sample again with its motion.
 
 import { countsOf, standing } from "../../kinds/bars/counts.ts";
 import { bars } from "../../kinds/bars/index.ts";
 import type { Move } from "../../kinds/bars/kind.ts";
+import { packOf } from "../../kinds/bars/scene.ts";
 import { parts as partsOf, messages as sentBy, widgetFrame } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
 import {
@@ -32,16 +34,26 @@ export const vectors = playable<Vector>(new URL("../../kinds/bars/vectors/", imp
 export const named = namedIn(vectors);
 
 /**
- * How many states a move is made by: one for each thing added, taken back, head grown or thing
- * moved — a thing moved by two taps, the first no move —, a choice or a pair one.
+ * How many states a move is made by: one for each thing added, taken back, head grown, round dealt,
+ * box packed or thing moved — a thing moved by two taps, the first no move, ten of a kind in packs
+ * by a pack —, a choice or a pair one.
  */
-export const taps = (move: Move): number => {
+export const taps = (move: Move, scene?: unknown): number => {
   if ("add" in move) return move.add.count;
   if ("take" in move) return move.take.count;
   if ("grow" in move) return move.grow.count;
-  if ("move" in move) return move.move.count;
+  if ("deal" in move) return move.deal.count;
+  if ("pack" in move) return move.pack.count;
+  if ("move" in move) return movedBy(move.move.count, move.move.thing, scene);
   return 1;
 };
+
+/** The taps that move as many things: a pack for each ten of a kind in packs, the rest one each. */
+function movedBy(count: number, thing: string | undefined, scene: unknown): number {
+  const read = bars.read(scene);
+  const packs = read.ok && thing !== undefined && read.scene.things.get(thing)?.packs === true;
+  return packs ? Math.floor(count / packOf) + (count % packOf) : count;
+}
 
 /** The version of the widget's last reported parts; -1 before any. */
 const partsVersion = (page: Tab): Promise<number> =>
@@ -62,24 +74,29 @@ const partsPast = (page: Tab, before: number): Promise<unknown> =>
   );
 
 /**
- * Things moved between rows as the learner moves them, one at a time: a tap on the last thing of
- * the row they leave — of the kind the move names, or the row's last, as the kind takes one where
- * it names none —, read off the state the widget sent last, and a tap on the row they join.
+ * Things moved between rows as the learner moves them: a tap on the last thing of the row they
+ * leave — of the kind the move names, or the row's last, as the kind takes one where it names none;
+ * a pack of the kind while ten or more are still to move —, read off the state the widget sent
+ * last, and a tap on the row they join.
  */
 async function moveBy(page: Tab, vector: Vector, move: Extract<Move, { move: unknown }>) {
   const read = bars.read(vector.scene);
   if (!read.ok) throw new Error("a scene the kind does not take");
   const { from, to, count, thing } = move.move;
-  for (let i = 0; i < count; i++) {
+  let left = count;
+  while (left > 0) {
     const before = await partsVersion(page);
-    const last = standing(read.scene, countsOf(read.scene, await stateNow(page, vector)))
-      .filter((st) => st.group === from && (thing === undefined || st.thing === thing))
-      .at(-1);
+    const own = standing(read.scene, countsOf(read.scene, await stateNow(page, vector))).filter(
+      (st) => st.group === from && (thing === undefined || st.thing === thing),
+    );
+    const pack = left >= packOf ? own.filter((st) => st.ten).at(-1) : undefined;
+    const last = pack ?? own.filter((st) => !st.ten).at(-1);
     const parts = await partsOf(page);
     await click(page, parts.get(last?.part ?? ""));
     await (await widgetFrame(page)).locator(".picked").first().waitFor({ timeout: POLL.timeout });
     await click(page, parts.get(to));
-    if (i + 1 < count) await partsPast(page, before);
+    left -= last?.ten === true ? packOf : 1;
+    if (left > 0) await partsPast(page, before);
   }
 }
 

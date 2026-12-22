@@ -1,0 +1,43 @@
+{
+  "description": "A basket of lemons in packs of ten beside pears: a pack of ten would not start a line's place. Refused at the group.",
+  "scene": {
+    "bars": {
+      "things": {
+        "lemon": {
+          "picture": "lemon",
+          "packs": true
+        },
+        "pear": {
+          "picture": "pear"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "items": {
+            "lemon": 12,
+            "pear": 2
+          }
+        },
+        {
+          "id": "b",
+          "items": {
+            "lemon": 3
+          }
+        }
+      ],
+      "rows": "aligned"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bars/groups/0",
+        "message": "a kind in packs of ten alone in its group"
+      }
+    ]
+  }
+}

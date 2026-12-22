@@ -1,0 +1,171 @@
+{
+  "description": "Lemons in packs of ten move from a basket of 34 to one of 12 and back: a pack is a move of ten, a lemon of one. The goal same asks the fewest lemons moved that make the baskets hold as many: 11, a pack and a lemon. Moving a pack back undoes it.",
+  "scene": {
+    "bars": {
+      "things": {
+        "lemon": {
+          "picture": "lemon",
+          "packs": true
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "basket",
+          "label": "A",
+          "items": {
+            "lemon": 34
+          }
+        },
+        {
+          "id": "b",
+          "holder": "basket",
+          "label": "B",
+          "items": {
+            "lemon": 12
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "move": [
+        {
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "from": "b",
+          "to": "a"
+        }
+      ]
+    },
+    "goal": {
+      "same": {
+        "a": "a",
+        "b": "b"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "a": {
+          "lemon": 34
+        },
+        "b": {
+          "lemon": 12
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 10,
+            "thing": "lemon"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "lemon": 24
+            },
+            "b": {
+              "lemon": 22
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 1,
+            "thing": "lemon"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "lemon": 23
+            },
+            "b": {
+              "lemon": 23
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 10,
+            "thing": "lemon"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "lemon": 24
+            },
+            "b": {
+              "lemon": 22
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "b",
+            "to": "a",
+            "count": 10,
+            "thing": "lemon"
+          }
+        },
+        "state": {
+          "counts": {
+            "a": {
+              "lemon": 34
+            },
+            "b": {
+              "lemon": 12
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "a": ["a-p1", "a-p2", "a-p3", "a-1", "a-2", "a-3", "a-4"],
+      "b": ["b-p1", "b-1", "b-2"],
+      "by": [
+        {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 11
+          }
+        }
+      ]
+    }
+  }
+}

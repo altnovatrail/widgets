@@ -1,5 +1,5 @@
 {
-  "description": "The move add on a farm that lets ducks join the pond and hens the yard, 20 things in all at most: one thing or several at a time, the choice kept as things join; and what the kind refuses — a pair the scene does not let join, past 20 things in all, a count of 0 or of no whole number, a member missing or one more. No goal: nothing to prove.",
+  "description": "The move add on a farm that lets ducks join the pond and hens the yard, 24 things a group at most: one thing or several at a time, the choice kept as things join; and what the kind refuses — a pair the scene does not let join, past 24 things in a group, a count of 0 or of no whole number, a member missing or one more. No goal: nothing to prove.",
   "scene": {
     "bars": {
       "things": {
@@ -165,7 +165,7 @@
           "add": {
             "to": "pond",
             "thing": "duck",
-            "count": 14
+            "count": 23
           }
         },
         "refused": "too-many"
@@ -175,7 +175,7 @@
           "add": {
             "to": "pond",
             "thing": "duck",
-            "count": 13
+            "count": 22
           }
         },
         "state": {
@@ -184,7 +184,7 @@
               "hen": 5
             },
             "pond": {
-              "duck": 15
+              "duck": 24
             }
           },
           "chosen": "6"

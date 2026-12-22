@@ -2,9 +2,9 @@
 // and the log of calls — a group by its label or its holder, a row of a kind, a thing with its
 // parts, one behind a fence, a head over it, a thing of a row added or moved there or paired, the
 // bar of the whole and each of its cells by the part it counts, a cell past its end, the gap between
-// two cells, the buttons that add a thing or grow a head —, the panel's name and its keys, what it
-// says after a tap that adds, grows or pairs, why the rules refused one, and what the solver's
-// showings say of a part. A group's
+// two cells, the buttons that add a thing, grow a head, deal or pack —, a pack of ten and a box
+// pack filled, the panel's name and its keys, what it says after a tap that adds, grows, pairs,
+// deals or packs, why the rules refused one, and what the solver's showings say of a part. A group's
 // label and an option's are said as the scene gives them. A language it lacks falls back to English.
 
 import type { Holder, PartName } from "../../kinds/bars/scene.js";
@@ -23,7 +23,8 @@ const words = {
     rows: "Rows of things.",
     keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
     refused: "That tap is not allowed.",
-    "too-many": "Twenty things are as many as the panel holds.",
+    "too-many": "No more things fit there.",
+    "none-left": "Too few things are left for that.",
     most: "This button puts no more than {n}.",
     "no-heads": "Every head has grown already.",
     "none-added": "Only a thing added can be taken back.",
@@ -46,6 +47,12 @@ const words = {
     and: "and",
     add: "add",
     grow: "grow",
+    deal: "deal out, one each",
+    pack: "pack a box of {n}",
+    ten: "pack of ten",
+    box: "box",
+    packed: "Boxes packed",
+    copies: "{n} like it",
     chosen: "chosen",
     counted: "counted",
     step: "step",
@@ -78,7 +85,8 @@ const words = {
     rows: "Ряды вещей.",
     keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
     refused: "Так коснуться нельзя.",
-    "too-many": "Больше двадцати вещей не поместится.",
+    "too-many": "Больше сюда не поместится.",
+    "none-left": "Осталось слишком мало вещей.",
     most: "Эта кнопка добавляет не больше {n}.",
     "no-heads": "Все головы уже выросли.",
     "none-added": "Убрать можно только добавленную вещь.",
@@ -101,6 +109,12 @@ const words = {
     and: "и",
     add: "добавить",
     grow: "дорастить",
+    deal: "раздать по одной",
+    pack: "уложить в коробку по {n}",
+    ten: "десяток",
+    box: "коробка",
+    packed: "Уложено коробок",
+    copies: "таких {n}",
     chosen: "выбран",
     counted: "счёт",
     step: "шаг",
@@ -152,6 +166,15 @@ export function groupName(
   return `${words[lang].group} ${group.id}`;
 }
 
+/** A group as its part is labelled: its name, and the copies it stands for — "Plate, 5 like it". */
+export const groupLabel = (
+  group: Parameters<typeof groupName>[0] & { readonly copies: number },
+  lang: Language,
+): string =>
+  group.copies > 1
+    ? `${groupName(group, lang)}, ${words[lang].copies.replace("{n}", String(group.copies))}`
+    : groupName(group, lang);
+
 /**
  * A thing as it stands: "dog, 4 legs"; "head, 2 legs" over a fence, its kind told by its parts
  * alone; "behind the fence" where a fence hides it, so its kind is not told; "cupcake, added" or
@@ -164,13 +187,14 @@ export function thingLabel(
     readonly parts: number | null;
     readonly part: PartName | null;
   },
-  as: { readonly hidden: boolean; readonly head: boolean },
+  as: { readonly hidden: boolean; readonly head: boolean; readonly ten?: boolean },
   lang: Language,
   came: Came | null = null,
   paired = false,
 ): string {
   if (as.hidden) return words[lang].hidden;
   const name = as.head ? words[lang].head : pictureName(thing.picture, lang);
+  if (as.ten === true) return `${name}, ${words[lang].ten}`;
   if (paired) return `${name}, ${words[lang].paired}`;
   if (came !== null) return `${name}, ${words[lang].came[came]}`;
   return thing.parts === null || thing.part === null
@@ -204,16 +228,41 @@ export const addLabel = (picture: Picture, lang: Language): string =>
 export const growLabel = (more: number, part: PartName, lang: Language): string =>
   `${words[lang].grow}: +${partsSaid(more, part, lang)}`;
 
+/** The button that deals a round out: "deal out, one each: pear". */
+export const dealLabel = (picture: Picture, lang: Language): string =>
+  `${words[lang].deal}: ${pictureName(picture, lang)}`;
+
+/** The button that packs a box: "pack a box of 6: egg". */
+export const packLabel = (size: number, picture: Picture, lang: Language): string =>
+  `${words[lang].pack.replace("{n}", String(size))}: ${pictureName(picture, lang)}`;
+
+/** A box pack filled, by its number, with what it holds: "box 2, egg, 6". */
+export const boxLabel = (n: number, picture: Picture, count: number, lang: Language): string =>
+  `${words[lang].box} ${n}, ${pictureName(picture, lang)}, ${count}`;
+
+/** What a tap that packs says: the boxes packed now, "Boxes packed: 3.". */
+export const packedSaid = (boxes: number, lang: Language): string =>
+  `${words[lang].packed}: ${boxes}.`;
+
 /** Why the rules refused a tap on a button that has put the most its scene lets it: "… than 5." */
 export const mostSaid = (most: number, lang: Language): string =>
   words[lang].most.replace("{n}", String(most));
 
 /**
- * Why the rules refused a tap, by their short code: past twenty things, every head grown, a thing
- * the scene gave taken back, two things of one row paired, a pair's line across another's.
+ * Why the rules refused a tap, by their short code: past the things a group or the panel holds,
+ * fewer things left than the move takes, every head grown, a thing the scene gave taken back, two
+ * things of one row paired, a pair's line across another's.
  */
 export function refusal(reason: string, lang: Language): string {
-  for (const code of ["too-many", "no-heads", "none-added", "same-row", "crossing"] as const) {
+  const codes = [
+    "too-many",
+    "none-left",
+    "no-heads",
+    "none-added",
+    "same-row",
+    "crossing",
+  ] as const;
+  for (const code of codes) {
     if (reason === code) return words[lang][code];
   }
   return words[lang].refused;

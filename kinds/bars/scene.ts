@@ -3,17 +3,22 @@
 // parts under it — legs, wheels or ears —, a fence hiding what the scene gives behind it, or
 // showing only the heads of two kinds of things behind it, and the bar of the whole, a cell for
 // each part the statement tells; in the mode of rows each group, or each kind, is a row of things
-// with no parts, the rows aligned or spread, so that things pair one to one. The options are pills
-// a tap chooses among; add lets things join a group, grow lets heads grow, move lets things go from
-// a row to another, pair lets a thing of one of two rows be joined to one of the other; and at most
-// one goal — parts, the parts of the things a selection takes,
-// most-parts, the group whose things have the most parts, reach, how many of a thing a group takes
-// to make the whole, heads, how many heads are of a kind once the parts make the whole, difference,
-// by how many one selection outnumbers another, most and fewest, the group that holds the most or
-// the fewest things, each of the last three after the moves the statement tells, and same, the
-// fewest moves that make two groups hold as many, and paired, the things of the longer of two rows
-// left over once they pair column by column. The reading finds no answer: what a goal asks is the
-// kind's.
+// with no parts, the rows aligned or spread, so that things pair one to one, a thing of a kind in
+// packs of ten lying as its packs and its ones, and a group standing for copies like it. The options
+// are pills a tap chooses among; add lets things join a group, grow lets heads grow, move lets
+// things go from a row to another, pair lets a thing of one of two rows be joined to one of the
+// other, deal gives the things out into empty holders a thing each round, and pack puts a box's
+// worth of a kind into a new box; and at most one goal — parts, the parts of the things a selection
+// takes, most-parts, the group whose things have the most parts, reach, how many of a thing a group
+// takes to make the whole, heads, how many heads are of a kind once the parts make the whole,
+// difference, by how many one selection outnumbers another, most and fewest, the group that holds
+// the most or the fewest things, each of the last three after the moves the statement tells, and
+// same, the fewest moves that make two groups hold as many, paired, the things of the longer of two
+// rows left over once they pair column by column, even-out, the fewest things passed that make
+// every group hold as many, to-reach, how many more a group takes to hold a number, total, how many
+// things the groups hold with their copies, in-each, how many each holder gets once the things are
+// dealt out, and groups, how many boxes of a size the things fill. The reading finds no answer: what
+// a goal asks is the kind's.
 import { compare, type Fraction, fraction, readFraction } from "../../cores/arith.js";
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
@@ -38,13 +43,44 @@ export const holders = [
 export type Holder = (typeof holders)[number];
 
 /** The most things a scene names: two in each of the most groups. */
-export const maxKinds = 8;
+export const maxKinds = 12;
 
-/** The most groups a scene lays side by side. */
-export const maxGroups = 4;
+/** The most groups a scene lays side by side, or as rows. */
+export const maxGroups = 6;
 
-/** The most things of a kind, or of all kinds together, a scene's groups hold. */
-export const maxItems = 20;
+/** The most things the scene's groups hold in all, and the most a move or a pack's kind counts. */
+export const maxItems = 100;
+
+/**
+ * The most things one group lays, all its kinds together: three lines of ten on a phone, a pack of
+ * ten of a kind in packs laid as one, so that a group holds up to maxItems things in packs.
+ */
+export const maxHeld = 24;
+
+/** How many things of a kind in packs one pack holds. */
+export const packOf = 10;
+
+/** The most copies a group stands for, and the most holders deal gives the things out into. */
+export const maxCopies = 10;
+export const maxHolders = maxGroups - 1;
+
+/** The smallest and the largest box pack fills and the goal groups counts by, and a share. */
+export const minSize = 2;
+export const maxSize = 10;
+
+/**
+ * The most states the counts a scene's ways of move reach between more groups than a way and its
+ * way back may hold, times the options' choices and the one of none: the kind's limit of states.
+ */
+export const maxStates = 5_000;
+
+/**
+ * The most states such ways reach times the moves from each, so that their graph keeps within the
+ * kind's limit of work, 10 million: a move from a state of six groups' counts weighs 166 of it at
+ * most as the search core counts it, its key and the core's own, held here to 200; five groups'
+ * 3060 states and 20 ways took 9.2 million, 3876 and 20 passed it.
+ */
+export const maxWayWork = 50_000;
 
 /** The most kinds of things one group holds. */
 export const maxInGroup = 2;
@@ -61,7 +97,7 @@ export const maxLabel = 24;
  * "yard-1", reads one way; and none of the words the other parts begin with.
  */
 export const groupPattern = /^[a-z][a-z0-9]*$/;
-export const reservedGroups = ["whole", "option", "add", "grow"] as const;
+export const reservedGroups = ["whole", "option", "add", "grow", "deal", "pack", "packed"] as const;
 
 /** An option's ID: kebab-case, from a letter or a digit, as a number in figures, "12", is. */
 export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -70,7 +106,12 @@ export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const goalNames = [
   ...["parts", "most-parts", "reach", "heads"],
   ...["difference", "most", "fewest", "same", "paired"],
+  ...["even-out", "to-reach", "total", "in-each", "groups"],
 ] as const;
+
+/** How the goal groups counts its boxes: the full ones alone, or one more for the rest. */
+export const roundNames = ["down", "up"] as const;
+export type Round = (typeof roundNames)[number];
 
 /**
  * How the rows lie: every row's things in the same columns from the left, aligned, or each
@@ -90,8 +131,8 @@ export const maxSpan = fraction(1);
 /** The most heads a fence shows, so that the counts of those grown, 0 to 10, are 11 states. */
 export const maxHeads = 10;
 
-/** The most parts the bar of the whole has: two lines of ten on a phone. */
-export const maxWhole = 20;
+/** The most parts the bar of the whole has: ten lines of ten on a phone. */
+export const maxWhole = 100;
 
 /**
  * The most pairs of a group and a thing a scene lets join, so that every count they reach is
@@ -107,6 +148,8 @@ export interface Thing {
   /** How many parts it has, 1 to 4, and what they are; null each for a thing with no strip. */
   readonly parts: number | null;
   readonly part: PartName | null;
+  /** Whether its things lie in packs of ten and ones, wherever they stand: a row's thing alone. */
+  readonly packs: boolean;
 }
 
 /**
@@ -137,6 +180,32 @@ export interface Group {
    * gives none; null where the rows are not spread.
    */
   readonly span: Fraction | null;
+  /** How many groups like it the group stands for, itself among them: 1 where the scene says none. */
+  readonly copies: number;
+}
+
+/**
+ * Things given out by deal: a round takes one thing for each holder, in order, from the groups that
+ * hold them, the first first, each from its row's end, and gives each holder one.
+ */
+export interface Deal {
+  /** The holders, empty at the start, in the scene's order. */
+  readonly to: readonly string[];
+  /** The groups the things come from: every other group that holds things, in the scene's order. */
+  readonly from: readonly string[];
+  /** The one kind they hold. */
+  readonly thing: string;
+}
+
+/**
+ * Things of a kind put into new boxes by pack, a box's worth at a tap, from the groups that hold the
+ * kind, the first first, each from its row's end; a last box holds what is left where it is less.
+ */
+export interface Pack {
+  readonly thing: string;
+  readonly size: number;
+  /** The groups that hold the kind, in the scene's order. */
+  readonly from: readonly string[];
 }
 
 /**
@@ -200,7 +269,23 @@ export type Goal =
       readonly of: string | null;
       readonly after: readonly Moved[];
     }
-  | { readonly asks: "same" | "paired"; readonly a: string; readonly b: string };
+  | { readonly asks: "same" | "paired"; readonly a: string; readonly b: string }
+  | { readonly asks: "even-out"; readonly of: string | null }
+  | {
+      readonly asks: "to-reach";
+      readonly in: string;
+      readonly target: number;
+      readonly of: string | null;
+      readonly after: readonly Moved[];
+    }
+  | { readonly asks: "total"; readonly selection: Selection }
+  | { readonly asks: "in-each"; readonly into: number; readonly of: string | null }
+  | {
+      readonly asks: "groups";
+      readonly size: number;
+      readonly round: Round;
+      readonly of: string | null;
+    };
 
 export interface Scene {
   readonly things: ReadonlyMap<string, Thing>;
@@ -221,6 +306,10 @@ export interface Scene {
   readonly ways: readonly Way[];
   /** Whether a thing of one row may be paired with one of the other, by the move pair. */
   readonly pair: boolean;
+  /** The things the scene lets deal give out, or null where it plays no deal. */
+  readonly deal: Deal | null;
+  /** The boxes the scene lets pack fill, or null where it plays no pack. */
+  readonly pack: Pack | null;
   /** The options a tap chooses among, in the scene's order; null where the scene lays none. */
   readonly options: readonly Option[] | null;
   readonly goal: Goal | null;
@@ -228,6 +317,23 @@ export interface Scene {
 
 /** The part of the n-th thing of a group, from 1. */
 export const thingPart = (group: string, n: number): string => `${group}-${n}`;
+
+/** The part of the n-th pack of ten of a group, from 1, its kinds in the order of their IDs. */
+export const packPart = (group: string, n: number): string => `${group}-p${n}`;
+
+/**
+ * How many things a group lays of its kinds and their counts: a kind in packs of ten its packs and
+ * its ones, any other each thing.
+ */
+export function laidCount(
+  things: ReadonlyMap<string, Pick<Thing, "packs">>,
+  kinds: readonly (readonly [thing: string, count: number])[],
+): number {
+  return kinds.reduce((sum, [id, n]) => {
+    const packs = things.get(id)?.packs === true;
+    return sum + (packs ? Math.floor(n / packOf) + (n % packOf) : n);
+  }, 0);
+}
 
 /**
  * Whether a group hides what the scene gives it: a fence, behind which the things the scene gives
@@ -252,9 +358,14 @@ function readLabel(value: unknown, path: string, errors: SceneError[]): string |
 const thingId = (id: string): boolean => id.length <= maxIdLength && idPattern.test(id);
 
 function readThing(value: unknown, path: string, errors: SceneError[]): Thing | undefined {
-  const members = object(value, path, errors, ["picture"], ["parts", "part"]);
+  const members = object(value, path, errors, ["picture"], ["parts", "part", "packs"]);
   if (members === undefined) return undefined;
   const before = errors.length;
+  if (members.packs !== undefined && typeof members.packs !== "boolean") {
+    errors.push({ path: pointer(path, "packs"), message: "true or false" });
+  } else if (members.packs === true && members.parts !== undefined) {
+    errors.push({ path: pointer(path, "packs"), message: "packs of a thing with no parts" });
+  }
   const picture = string(
     members.picture,
     pointer(path, "picture"),
@@ -288,7 +399,12 @@ function readThing(value: unknown, path: string, errors: SceneError[]): Thing | 
   ) {
     return undefined;
   }
-  return { picture: picture as Picture, parts, part: part as PartName | null };
+  return {
+    picture: picture as Picture,
+    parts,
+    part: part as PartName | null,
+    packs: members.packs === true,
+  };
 }
 
 function readThings(value: unknown, errors: SceneError[]): Map<string, Thing> | undefined {
@@ -385,7 +501,7 @@ function readGroup(
     path,
     errors,
     ["id", "items"],
-    ["holder", "label", "room", "heads", "span"],
+    ["holder", "label", "room", "heads", "span", "copies"],
   );
   if (members === undefined) return undefined;
   const before = errors.length;
@@ -422,12 +538,22 @@ function readGroup(
     const message = "heads over a fence that holds nothing else";
     errors.push({ path: pointer(path, "heads"), message });
   }
-  const own = (items?.reduce((n, [, count]) => n + count, 0) ?? 0) + (heads?.count ?? 0);
+  const own =
+    (items !== undefined && things !== undefined ? laidCount(things, items) : 0) +
+    (heads?.count ?? 0);
+  if (own > maxHeld) {
+    const message = `at most ${maxHeld} things a group lays, a pack of ten as one`;
+    errors.push({ path: pointer(path, "items"), message });
+  }
   const room =
     members.room === undefined
       ? own
-      : integer(members.room, pointer(path, "room"), errors, Math.max(own, 1), maxItems);
+      : integer(members.room, pointer(path, "room"), errors, Math.max(own, 1), maxHeld);
   const span = members.span === undefined ? null : readSpan(members.span, path, errors);
+  const copies =
+    members.copies === undefined
+      ? 1
+      : integer(members.copies, pointer(path, "copies"), errors, 2, maxCopies);
   if (
     errors.length > before ||
     holder === undefined ||
@@ -435,11 +561,21 @@ function readGroup(
     items === undefined ||
     room === undefined ||
     heads === undefined ||
-    span === undefined
+    span === undefined ||
+    copies === undefined
   ) {
     return undefined;
   }
-  return { id: id as string, holder: holder as Holder | null, label, items, room, heads, span };
+  return {
+    id: id as string,
+    holder: holder as Holder | null,
+    label,
+    items,
+    room,
+    heads,
+    span,
+    copies,
+  };
 }
 
 /** A spread row's span of the width, from minSpan to maxSpan, as the core of fractions writes it. */
@@ -564,11 +700,19 @@ const heldOrAdded = (group: Group, adds: readonly Add[]): string[] => [
   ...adds.filter((add) => add.to === group.id).map((add) => add.thing),
 ];
 
+/** Whether ways are one way, or one and its way back. */
+export const wayAndBack = (ways: readonly Way[]): boolean => {
+  const [first, back, more] = ways;
+  if (first === undefined || more !== undefined) return false;
+  return back === undefined || (back.from === first.to && back.to === first.from);
+};
+
 /**
- * The ways of the operation move: one, or one and its way back, each from a group of the scene to
- * another, none that would give a group a kind of thing past its most. Beside add the things are of
- * one kind and join only the groups the ways go between, so that every count the moves and the
- * things added reach together is within the kind's limit of states.
+ * The ways of the operation move: one, or one and its way back, or any ways between the scene's
+ * groups where its things are of one kind and nothing is added; each from a group of the scene to
+ * another, none twice, none that would give a group a kind of thing past its most. Beside add the
+ * things are of one kind and join only the groups the ways go between, so that every count the
+ * moves and the things added reach together is within the kind's limit of states.
  */
 function readWays(
   value: unknown,
@@ -578,7 +722,7 @@ function readWays(
   adds: readonly Add[] | undefined,
 ): Way[] | undefined {
   const path = "/operations/move";
-  const items = array(value, path, errors, 1, 2);
+  const items = array(value, path, errors, 1, maxGroups * (maxGroups - 1));
   if (items === undefined) return undefined;
   const before = errors.length;
   const ways: Way[] = [];
@@ -597,12 +741,16 @@ function readWays(
     }
     if (typeof from !== "string" || typeof to !== "string") continue;
     if (from === to) errors.push({ path: at, message: "two groups apart" });
+    if (ways.some((way) => way.from === from && way.to === to)) {
+      errors.push({ path: at, message: "a way of its own" });
+    }
     ways.push({ from, to });
   }
   if (errors.length > before || groups === undefined || adds === undefined) return undefined;
-  const [first, back] = ways as [Way, Way | undefined];
-  if (back !== undefined && (back.from !== first.to || back.to !== first.from)) {
-    errors.push({ path, message: "one way, or one and its way back" });
+  const [first] = ways as [Way];
+  if (!wayAndBack(ways) && (things === undefined || things.size !== 1 || adds.length > 0)) {
+    const message = "one way, or one and its way back, but for things of one kind and no add";
+    errors.push({ path, message });
     return undefined;
   }
   const held = (id: string): string[] => {
@@ -622,11 +770,82 @@ function readWays(
   return errors.length > before ? undefined : ways;
 }
 
+/** How many things of every kind a group is given. */
+const givenCount = (group: Group): number => group.items.reduce((n, [, count]) => n + count, 0);
+
+/**
+ * The holders of deal: 2 to maxHolders groups of the scene apart, each given nothing; the things
+ * come from every other group that holds any, of one kind, which no fence hides.
+ */
+function readDeal(
+  value: unknown,
+  errors: SceneError[],
+  groups: readonly Group[] | undefined,
+): Deal | undefined {
+  const path = "/operations/deal";
+  const members = object(value, path, errors, ["to"]);
+  if (members === undefined) return undefined;
+  const at = pointer(path, "to");
+  const items = array(members.to, at, errors, 2, maxHolders);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const to: string[] = [];
+  for (const [i, id] of items.entries()) {
+    const group = typeof id === "string" ? groups?.find((g) => g.id === id) : undefined;
+    if (typeof id !== "string" || (groups !== undefined && group === undefined)) {
+      errors.push({ path: pointer(at, i), message: "a group of the scene" });
+    } else if (to.includes(id)) {
+      errors.push({ path: pointer(at, i), message: "a holder of its own" });
+    } else if (group !== undefined && (givenCount(group) > 0 || group.heads !== null)) {
+      errors.push({ path: pointer(at, i), message: "a holder given nothing" });
+    } else {
+      to.push(id);
+    }
+  }
+  if (errors.length > before || groups === undefined) return undefined;
+  const from = groups.filter((g) => !to.includes(g.id) && givenCount(g) > 0);
+  const kinds = new Set(from.flatMap((g) => g.items.map(([id]) => id)));
+  if (from.length === 0 || kinds.size !== 1 || from.some(hides)) {
+    errors.push({ path, message: "things of one kind to deal, no fence hiding them" });
+    return undefined;
+  }
+  return { to, from: from.map((g) => g.id), thing: [...kinds][0] as string };
+}
+
+/** The pack: a thing of the scene that a group holds and not in packs of ten, and a box's size. */
+function readPack(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+  groups: readonly Group[] | undefined,
+): Pack | undefined {
+  const path = "/operations/pack";
+  const members = object(value, path, errors, ["thing", "size"]);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  const { thing } = members;
+  const size = integer(members.size, pointer(path, "size"), errors, minSize, maxSize);
+  const from = (groups ?? []).filter((g) => g.items.some(([id]) => id === thing));
+  if (typeof thing !== "string" || (things !== undefined && !things.has(thing))) {
+    errors.push({ path: pointer(path, "thing"), message: "a thing of the scene" });
+  } else if (things?.get(thing)?.packs === true) {
+    errors.push({ path: pointer(path, "thing"), message: "a thing not in packs of ten" });
+  } else if (groups !== undefined && (from.length === 0 || from.some(hides))) {
+    errors.push({
+      path: pointer(path, "thing"),
+      message: "a thing groups hold, no fence hiding it",
+    });
+  }
+  if (errors.length > before || size === undefined) return undefined;
+  return { thing: thing as string, size, from: from.map((g) => g.id) };
+}
+
 /**
  * The operations the scene plays: add, or grow of a scene that shows heads, not both, and move,
- * so that every count they reach is within the kind's limit of states; or pair alone, as a thing's
- * ID is its place in its row, which the others change; a tap on an option needs none. An add's
- * most stands only where nothing moves, as a thing moved in is told from one added by no count.
+ * so that every count they reach is within the kind's limit of states; or pair, deal or pack alone,
+ * as a thing's ID is its place in its row, which the others change, and the rounds dealt and the
+ * boxes packed are what their state holds; a tap on an option needs none. An add's most stands only
+ * where nothing moves, as a thing moved in is told from one added by no count.
  */
 function readOperations(
   value: unknown,
@@ -634,11 +853,21 @@ function readOperations(
   things: ReadonlyMap<string, Thing> | undefined,
   groups: readonly Group[] | undefined,
 ):
-  | { readonly adds: Add[]; readonly grow: boolean; readonly ways: Way[]; readonly pair: boolean }
+  | {
+      readonly adds: Add[];
+      readonly grow: boolean;
+      readonly ways: Way[];
+      readonly pair: boolean;
+      readonly deal: Deal | null;
+      readonly pack: Pack | null;
+    }
   | undefined {
-  if (value === undefined) return { adds: [], grow: false, ways: [], pair: false };
+  if (value === undefined) {
+    return { adds: [], grow: false, ways: [], pair: false, deal: null, pack: null };
+  }
   const path = "/operations";
-  const members = object(value, path, errors, [], ["add", "grow", "move", "pair"]);
+  const names = ["add", "grow", "move", "pair", "deal", "pack"];
+  const members = object(value, path, errors, [], names);
   if (members === undefined) return undefined;
   const before = errors.length;
   const adds = members.add === undefined ? [] : readAdds(members.add, errors, things, groups);
@@ -662,9 +891,23 @@ function readOperations(
       errors.push({ path, message: "pair alone, beside no add, grow or move" });
     }
   }
-  return errors.length > before || adds === undefined || ways === undefined
+  const deal = members.deal === undefined ? null : readDeal(members.deal, errors, groups);
+  const pack = members.pack === undefined ? null : readPack(members.pack, errors, things, groups);
+  for (const name of ["deal", "pack"] as const) {
+    if (
+      members[name] !== undefined &&
+      names.some((one) => one !== name && members[one] !== undefined)
+    ) {
+      errors.push({ path, message: `${name} alone, beside no other operation` });
+    }
+  }
+  return errors.length > before ||
+    adds === undefined ||
+    ways === undefined ||
+    deal === undefined ||
+    pack === undefined
     ? undefined
-    : { adds, grow, ways, pair };
+    : { adds, grow, ways, pair, deal, pack };
 }
 
 /** The bar of the whole and whether it fills: no filling with no bar. */
@@ -752,9 +995,12 @@ function readGoal(
     return most === undefined ? undefined : { asks: "most-parts" };
   }
   const at = pointer(path, name);
-  if (name === "parts") {
-    const selection = readSelection(members.parts, at, errors, things, groups);
-    return selection === undefined ? undefined : { asks: "parts", selection };
+  if (name === "parts" || name === "total") {
+    const selection = readSelection(members[name], at, errors, things, groups);
+    return selection === undefined ? undefined : { asks: name, selection };
+  }
+  if (name === "even-out" || name === "in-each" || name === "groups" || name === "to-reach") {
+    return readShare(name, members[name], at, errors, things, groups);
   }
   if (name === "same" || name === "paired")
     return readSame(name, members[name], at, errors, groups);
@@ -778,6 +1024,77 @@ function readGoal(
   const after = readAfter(most.after, pointer(at, "after"), errors, things, groups);
   if (errors.length > before || after === undefined) return undefined;
   return { asks: name, of: (of as string | undefined) ?? null, after };
+}
+
+/** A kind a goal names, `of`, where it names one: a thing of the scene. */
+function readOf(
+  of: unknown,
+  at: string,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+): string | null {
+  if (of === undefined) return null;
+  if (typeof of !== "string" || (things !== undefined && !things.has(of))) {
+    errors.push({ path: pointer(at, "of"), message: "a thing of the scene" });
+    return null;
+  }
+  return of;
+}
+
+/**
+ * The goals that share things out or count them on, each of the kind it names or of every thing:
+ * even-out; to-reach, of a group of the scene and a target, after the moves a statement tells;
+ * in-each, into how many; groups, by a box's size and how it rounds.
+ */
+function readShare(
+  name: "even-out" | "to-reach" | "in-each" | "groups",
+  value: unknown,
+  at: string,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+  groups: readonly Group[] | undefined,
+): Goal | undefined {
+  const required = {
+    "even-out": [],
+    "to-reach": ["in", "target"],
+    "in-each": ["into"],
+    groups: ["size", "round"],
+  }[name];
+  const members = object(value, at, errors, required, [
+    "of",
+    ...(name === "to-reach" ? ["after"] : []),
+  ]);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  const of = readOf(members.of, at, errors, things);
+  if (name === "even-out") return errors.length > before ? undefined : { asks: name, of };
+  if (name === "in-each") {
+    const into = integer(members.into, pointer(at, "into"), errors, 2, maxSize);
+    return errors.length > before || into === undefined ? undefined : { asks: name, into, of };
+  }
+  if (name === "groups") {
+    const size = integer(members.size, pointer(at, "size"), errors, minSize, maxSize);
+    const round = string(
+      members.round,
+      pointer(at, "round"),
+      errors,
+      roundNames,
+      `one of ${roundNames.join(", ")}`,
+    );
+    if (errors.length > before || size === undefined || round === undefined) return undefined;
+    return { asks: name, size, round: round as Round, of };
+  }
+  const inGroup = members.in;
+  if (
+    typeof inGroup !== "string" ||
+    (groups !== undefined && !groups.some((g) => g.id === inGroup))
+  ) {
+    errors.push({ path: pointer(at, "in"), message: "a group of the scene" });
+  }
+  const target = integer(members.target, pointer(at, "target"), errors, 1, maxItems);
+  const after = readAfter(members.after, pointer(at, "after"), errors, things, groups);
+  if (errors.length > before || target === undefined || after === undefined) return undefined;
+  return { asks: name, in: inGroup as string, target, of, after };
 }
 
 /** The goal same or paired: two groups of the scene apart. */
@@ -1011,18 +1328,167 @@ function readRows(
 }
 
 /**
+ * How many ways a count of things lies in groups of the caps given, each from 0 to its cap: the
+ * counts things of one kind reach as they go between those groups, at most.
+ */
+function layings(total: number, caps: readonly number[]): number {
+  let ways: number[] = Array.from({ length: total + 1 }, (_, n) => (n === 0 ? 1 : 0));
+  for (const cap of caps) {
+    const next = Array.from({ length: total + 1 }, () => 0);
+    for (let n = 0; n <= total; n++) {
+      for (let k = 0; k <= Math.min(cap, n); k++) next[n] = (next[n] ?? 0) + (ways[n - k] ?? 0);
+    }
+    ways = next;
+  }
+  return ways[total] ?? 0;
+}
+
+/**
+ * The counts the ways of move reach where they go between more groups than a way and its way back:
+ * things of one kind, so that each set of groups the ways join keeps its total, and a group holds
+ * up to maxHeld things, or maxItems where they lie in packs of ten; the product over those sets.
+ */
+function wayCounts(scene: Pick<Scene, "things" | "groups" | "ways">): number {
+  const packs = [...scene.things.values()].some((thing) => thing.packs);
+  const cap = packs ? maxItems : maxHeld;
+  const joined = new Map(scene.groups.map((g) => [g.id, g.id]));
+  const root = (id: string): string => {
+    const up = joined.get(id) as string;
+    return up === id ? id : root(up);
+  };
+  for (const way of scene.ways) joined.set(root(way.from), root(way.to));
+  const sets = new Map<string, Group[]>();
+  for (const group of scene.groups) {
+    sets.set(root(group.id), [...(sets.get(root(group.id)) ?? []), group]);
+  }
+  let product = 1;
+  for (const set of sets.values()) {
+    const total = set.reduce((n, g) => n + givenCount(g), 0);
+    product *= layings(
+      total,
+      set.map(() => cap),
+    );
+  }
+  return product;
+}
+
+/**
+ * What the mode of rows alone lays, and the shapes of the operations that ride on it: things in
+ * packs of ten only in rows and never beside pair; copies only in rows of groups that play nothing,
+ * beside the goal total or none; deal and pack only in rows of groups; ways of move between more
+ * groups than a way and its way back only where the counts they reach, times the options' choices
+ * and the one of none, keep within maxStates, and times the moves from each within maxWayWork;
+ * adds of things in packs of ten only with their most, within maxStates.
+ */
+function checkRowsOnly(scene: Omit<Scene, "goal">, goal: Goal | null, errors: SceneError[]): void {
+  const ofGroups = scene.rows !== null && scene.by === "group";
+  for (const [id, thing] of scene.things) {
+    if (thing.packs && !ofGroups) {
+      errors.push({
+        path: pointer(pointer("/bars/things", id), "packs"),
+        message: "packs in rows of groups",
+      });
+    }
+  }
+  const packs = [...scene.things.values()].some((thing) => thing.packs);
+  if (packs && scene.pair) {
+    errors.push({ path: "/operations/pair", message: "rows of things not in packs" });
+  }
+  // A pack of ten lies five places wide from a line's start, which a kind before it would shift.
+  for (const [i, group] of scene.groups.entries()) {
+    const kinds = new Set([
+      ...heldOrAdded(group, scene.adds),
+      ...scene.ways
+        .filter((way) => way.to === group.id)
+        .flatMap((way) => {
+          const from = scene.groups.find((one) => one.id === way.from);
+          return from === undefined ? [] : heldOrAdded(from, scene.adds);
+        }),
+      ...(scene.deal?.to.includes(group.id) === true ? [scene.deal.thing] : []),
+    ]);
+    const packed = [...kinds].some((id) => scene.things.get(id)?.packs === true);
+    if (packed && kinds.size > 1) {
+      errors.push({
+        path: pointer("/bars/groups", i),
+        message: "a kind in packs of ten alone in its group",
+      });
+    }
+  }
+  for (const [i, group] of scene.groups.entries()) {
+    if (group.copies === 1) continue;
+    const at = pointer(pointer("/bars/groups", i), "copies");
+    if (!ofGroups) errors.push({ path: at, message: "copies in rows of groups" });
+  }
+  if (scene.groups.some((group) => group.copies > 1)) {
+    const plays =
+      scene.adds.length > 0 ||
+      scene.grow ||
+      scene.ways.length > 0 ||
+      scene.pair ||
+      scene.deal !== null ||
+      scene.pack !== null;
+    if (plays) errors.push({ path: "/operations", message: "copies beside no operation" });
+    if (goal !== null && goal.asks !== "total") {
+      errors.push({ path: "/goal", message: "total, where a group stands for copies" });
+    }
+  }
+  for (const name of ["deal", "pack"] as const) {
+    if (scene[name] !== null && !ofGroups) {
+      errors.push({ path: `/operations/${name}`, message: `rows of groups to ${name}` });
+    }
+  }
+  const choices = (scene.options?.length ?? 0) + 1;
+  if (scene.ways.length > 0 && !wayAndBack(scene.ways)) {
+    const states = wayCounts(scene) * choices;
+    const moves = scene.ways.length * (packs ? 2 : 1) + choices - 1;
+    if (states > maxStates) {
+      errors.push({
+        path: "/operations/move",
+        message: `ways whose counts, times the options' choices, are ${maxStates} at most`,
+      });
+    } else if (states * moves > maxWayWork) {
+      errors.push({
+        path: "/operations/move",
+        message: `ways whose states, times the moves from each, are ${maxWayWork} at most`,
+      });
+    }
+  }
+  // Things in packs of ten added lie up to maxItems a group, past the counts of two adds within
+  // maxHeld: each such add names its most, which no scene that moves things gives, and the counts
+  // the adds reach, times the options' choices, keep within maxStates.
+  const packing = scene.adds.filter((add) => scene.things.get(add.thing)?.packs === true);
+  if (packing.some((add) => add.most === null)) {
+    errors.push({ path: "/operations/add", message: "a most for each add of things in packs" });
+  } else if (packing.length > 0) {
+    const states = scene.adds.reduce((n, add) => n * ((add.most ?? maxHeld) + 1), choices);
+    if (states > maxStates) {
+      errors.push({
+        path: "/operations/add",
+        message: `adds of things in packs whose counts, times the options' choices, are ${maxStates} at most`,
+      });
+    }
+  }
+}
+
+/**
  * A scene read by the kind's schema, and refused where the schema cannot say it: a group of a
- * thing the scene does not name, two groups of one ID, more than maxItems things in all, a group's
- * room short of its own things, a filling with no bar, two options of one ID, a pair to add of a
- * group or a thing the scene lacks, given twice, past a group's kinds or into a group of heads,
- * heads of a thing the scene lacks, of kinds whose parts differ in name or do not grow, or in two
- * groups, grow with no heads, a goal that reads a thing or a group the scene lacks; and, in the
- * mode of rows, a bar, a thing with parts, rows of kinds spread, more than four or of a kind that
- * is a group's ID, a span of a row not spread, or one past its bounds; move with no rows or rows of
- * kinds, of a group to itself, of two ways that are not a way and its way back, past a group's
- * kinds, or beside add of more than one kind or into a group it does not go between; pair beside
- * add, grow or move, or where the scene lays no two rows of groups; a move a statement tells of a
- * group to itself or of a group that shows heads; same or paired of a group to itself.
+ * thing the scene does not name, two groups of one ID, more than maxItems things in all, a group
+ * that lays more than maxHeld, a pack of ten as one, a group's room short of its own things, a
+ * filling with no bar, two options of one ID, a pair to add of a group or a thing the scene lacks,
+ * given twice, past a group's kinds or into a group of heads, heads of a thing the scene lacks, of
+ * kinds whose parts differ in name or do not grow, or in two groups, grow with no heads, a goal
+ * that reads a thing or a group the scene lacks; and, in the mode of rows, a bar, a thing with
+ * parts, rows of kinds spread, more than maxGroups or of a kind that is a group's ID, a span of a
+ * row not spread, or one past its bounds; packs of ten out of rows of groups, beside pair or beside
+ * another kind in a group, or added with no most or past maxStates counts; copies out of rows of groups, beside an operation or under a goal but
+ * total; move with no rows or rows of kinds, of a group to itself, a way given twice, ways past one
+ * and its way back but for things of one kind and no add, or whose counts, times the options'
+ * choices, pass maxStates or, times the moves from each, maxWayWork, past a group's kinds, or beside add of more than one kind or into a
+ * group it does not go between; pair beside add, grow or move, or where the scene lays no two rows
+ * of groups; deal or pack beside another operation or out of rows of groups, deal into a group the
+ * scene lacks, one named twice or one given things, of more than one kind or behind a fence, pack
+ * of a kind in packs of ten or that no group holds in sight; a move a statement tells of a group
+ * to itself or of a group that shows heads; same or paired of a group to itself.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
@@ -1057,5 +1523,7 @@ export function readScene(input: unknown): Read<Scene> {
   ) {
     return { ok: false, errors };
   }
-  return { ok: true, scene: { things, ...rows, ...bar, ...operations, options, goal } };
+  const read = { things, ...rows, ...bar, ...operations, options };
+  checkRowsOnly(read, goal, errors);
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, scene: { ...read, goal } };
 }

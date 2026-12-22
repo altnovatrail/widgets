@@ -24,11 +24,16 @@ export const SAMPLE: readonly string[] = [
   "bars-compare-key-paired.json",
   "bars-compare-notebook.json",
   "bars-compare-riddle.json",
+  "bars-copies-plates.json",
+  "bars-deal-pears.json",
+  "bars-even-out-ponds.json",
   "bars-lesson-fork.json",
   "bars-lesson-key.json",
   "bars-lesson-notebook.json",
-  "bars-no-goal.json",
+  "bars-pack-eggs.json",
+  "bars-packs-move.json",
   "bars-rows-kinds.json",
+  "bars-to-reach-shells.json",
   "compare-groups-fewest-toys.json",
   "compare-groups-lollipop-jars.json",
   "legs-and-ears-bikes-at-gate.json",
@@ -53,6 +58,8 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
     ["grow", "a head grown", "heads grown at once"],
     ["move", "a thing moved", "things moved at once"],
     ["take", "a thing taken back", "things taken back at once"],
+    ["deal", "a round dealt", "rounds dealt at once"],
+    ["pack", "a box packed", "boxes packed at once"],
   ] as const) {
     const made = move[name];
     if (isObject(made)) return made.count === 1 ? one : several;
@@ -88,20 +95,25 @@ function laid(scene: Scene, found: Set<string>): void {
   }
   for (const thing of scene.things.values()) {
     found.add(thing.part === null ? "a thing with no parts" : `part ${thing.part}`);
+    if (thing.packs) found.add("packs of ten");
   }
+  if (scene.groups.some((group) => group.copies > 1)) found.add("copies");
   if (scene.whole !== null) found.add(scene.fill ? "a bar that fills" : "a plain bar");
   if (scene.adds.length > 0) found.add("a button «+»");
   if (scene.grow) found.add("a button «+2»");
+  if (scene.deal !== null) found.add("a button «÷»");
+  if (scene.pack !== null) found.add("a button that packs, and its boxes");
   if (scene.options !== null) found.add("options");
   if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);
 }
 
 /**
  * What a vector draws and plays, each thing a few words: each holder, a label, a fence closed,
- * open or over heads, each part and a thing with none, the bar plain or filling, the buttons, the
- * options and the goal by what it asks; and each tap it plays to a state — a thing added, taken
- * back, moved or a head grown, one or several at once, a pair joined or parted, a choice, one in place of another and one let go — and a
- * thing past the bar's end. A vector the kind does not take, or with no start, draws nothing.
+ * open or over heads, each part and a thing with none, packs of ten, copies, the bar plain or
+ * filling, the buttons, the options and the goal by what it asks; and each tap it plays to a state
+ * — a thing added, taken back, moved or a head grown, a round dealt or a box packed, one or several
+ * at once, a pair joined or parted, a choice, one in place of another and one let go — and a thing
+ * past the bar's end. A vector the kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
