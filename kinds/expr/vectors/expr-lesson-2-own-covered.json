@@ -1,0 +1,100 @@
+{
+  "description": "Сам of grade 2's lesson of rules, the twin of the task rules-machine-covered-tile-halve, \"One tile is covered. Which number is under it?\", 68, which skips the first box, among its options. Its options rise, as the answer's buttons do: each wrong one chosen meets nothing, the key does, and so does the key put on the place asked.",
+  "scene": {
+    "chain": {
+      "ops": ["-18", "+25", "halve"],
+      "tiles": [43, null, "?", 25]
+    },
+    "box": [25, 50, 60, 68, 86],
+    "goal": {
+      "tile": "tile-3"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 25
+        },
+        "state": {
+          "filled": {},
+          "chosen": 25
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 60
+        },
+        "state": {
+          "filled": {},
+          "chosen": 60
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 68
+        },
+        "state": {
+          "filled": {},
+          "chosen": 68
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 86
+        },
+        "state": {
+          "filled": {},
+          "chosen": 86
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 50
+        },
+        "state": {
+          "filled": {},
+          "chosen": 50
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-3",
+            "card": 50
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-3": 50
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 50,
+    "asks": "value",
+    "witness": {
+      "tiles": [43, 25, 50, 25],
+      "ops": [-18, 25, "halve"]
+    }
+  }
+}

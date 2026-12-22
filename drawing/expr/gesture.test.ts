@@ -9,8 +9,9 @@ import type { Scene } from "../../kinds/expr/kind.ts";
 import cases from "../../kinds/expr/vectors/expr-cases.json" with { type: "json" };
 import fork from "../../kinds/expr/vectors/expr-lesson-fork.json" with { type: "json" };
 import key from "../../kinds/expr/vectors/expr-lesson-key.json" with { type: "json" };
+import rules from "../../kinds/expr/vectors/rules-two-cards-two-steps.json" with { type: "json" };
 import type { Box } from "../frame.ts";
-import { hit, type Target, tap, tapOn, targets } from "./gesture.ts";
+import { hit, refusesTap, type Target, tap, tapOn, targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { tapSaid } from "./text.ts";
 
@@ -131,15 +132,26 @@ describe("a tap", () => {
 });
 
 describe("what the panel says after a tap", () => {
+  test("may be a refusal only where a place takes one card of the box and not another", () => {
+    expect(refusesTap(read(key.scene))).toBe(true);
+    // Numbers alone, or operations alone: whatever a tap puts there, no place refuses it.
+    const { turned: _, ...plain } = key.scene;
+    expect(refusesTap(read({ ...plain, box: [9, 10, 15] }))).toBe(false);
+    const ops = { ...key.scene, box: ["-5", "+3"], goal: { turned: true } };
+    expect(refusesTap(read(ops))).toBe(false);
+    expect(refusesTap(read(fork.scene))).toBe(false);
+    expect(refusesTap(read(rules.scene))).toBe(false);
+  });
+
   test("names the place chosen, what a place takes, a refusal, or nothing", () => {
     expect(tapSaid({ place: "tile-2", said: "picked" }, "Tile 2: empty", true, "en")).toBe(
       "Tile 2: empty: tap a card among the options to put it there.",
     );
     expect(tapSaid({ place: "tile-2", said: "number" }, "", true, "en")).toBe(
-      "A tile takes a number: tap a number card.",
+      "A tile takes a number: tap a number.",
     );
     expect(tapSaid({ place: "op-1", said: "op" }, "", true, "ru")).toBe(
-      "В блок ставят действие: коснитесь карточки с действием.",
+      "В блок ставят действие: нажми на действие.",
     );
     expect(tapSaid({ place: null }, "", false, "en")).toBe("That tap is not allowed.");
     expect(tapSaid({ place: null }, "", true, "en")).toBe("");

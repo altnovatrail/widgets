@@ -19,7 +19,7 @@ import {
   showingMarks,
   shownOn,
 } from "./answer.js";
-import { type Target, tapOn, targets } from "./gesture.js";
+import { refusesTap, type Target, tapOn, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
 import { heldOf, inPanel, markBox, panelMarks, partBoxes, shownParts, written } from "./showing.js";
 import { said, tapSaid } from "./text.js";
@@ -45,6 +45,12 @@ export class ExprDrawing
     return layout(scene, width, hidden, this.lang);
   }
 
+  // A card a place does not take is told on the line under the panel, whose room a scene of such
+  // cards keeps.
+  protected override refuses(scene: Scene): boolean {
+    return refusesTap(scene);
+  }
+
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
     return shownParts(view.scene, view.state, l, this.lang);
   }
@@ -68,19 +74,22 @@ export class ExprDrawing
 
   // The labels are the interface's, and so are the words of a box that doubles or halves, which
   // the layout writes: the panel is laid anew, every box where it was, since a box is as wide as
-  // the longest word of either language.
+  // the longest word of either language. A refusal told in the language before goes.
   protected override spoken(): void {
     this.relay();
     this.owed = true;
+    this.refuse("");
   }
 
-  // A tap on a target: its move played, or the place it chooses and what the panel says of it.
+  // A tap on a target: its move played, or the place it chooses and what the panel says of it — on
+  // the line under the panel too, where the place or the rules refused it.
   protected entered(view: Seen, l: Layout, target: Target): void {
     const next = tapOn(view.scene, target, this.chosen ?? null);
     this.chosen = next.place ?? undefined;
     const taken = next.move === undefined ? undefined : this.surface.play(next.move);
     const label = this.shown(view, l).find((p) => p.id === next.place)?.label ?? "";
-    this.say(tapSaid(next, label, taken?.ok ?? true, this.lang));
+    const refused = taken?.ok === false || next.said === "number" || next.said === "op";
+    this.tell(tapSaid(next, label, taken?.ok ?? true, this.lang), refused);
     this.lay();
   }
 

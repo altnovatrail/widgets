@@ -31,8 +31,8 @@ const words = {
     supposed: "supposed",
     breaks: "breaks the supposition",
     picked: "tap a card among the options to put it there.",
-    number: "A tile takes a number: tap a number card.",
-    op: "A box takes an operation: tap an operation card.",
+    number: "A tile takes a number: tap a number.",
+    op: "A box takes an operation: tap one.",
     refused: "That tap is not allowed.",
   },
   ru: {
@@ -55,8 +55,8 @@ const words = {
     supposed: "предположено",
     breaks: "опровергает предположение",
     picked: "коснитесь карточки среди вариантов, чтобы поставить её сюда.",
-    number: "В окошко ставят число: коснитесь карточки с числом.",
-    op: "В блок ставят действие: коснитесь карточки с действием.",
+    number: "В окошко ставят число: нажми на число.",
+    op: "В блок ставят действие: нажми на действие.",
     refused: "Так коснуться нельзя.",
   },
 } as const;

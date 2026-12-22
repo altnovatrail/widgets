@@ -1,0 +1,100 @@
+{
+  "description": "Сам of grade 2's lesson of rules, the twin of the task rules-shells-found-halved-gift, \"He finds 5 more, gives half away, then Gran gives him 16 more. Now he has 36. How many at first?\", its machine drawn. Its options rise, as the answer's buttons do: each wrong one chosen meets nothing, the key does, and so does the key put on the place asked.",
+  "scene": {
+    "chain": {
+      "ops": ["+5", "halve", "+16"],
+      "tiles": ["?", null, null, 36]
+    },
+    "box": [5, 15, 35, 40, 46],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "filled": {},
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 15
+        },
+        "state": {
+          "filled": {},
+          "chosen": 15
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 40
+        },
+        "state": {
+          "filled": {},
+          "chosen": 40
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 46
+        },
+        "state": {
+          "filled": {},
+          "chosen": 46
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 35
+        },
+        "state": {
+          "filled": {},
+          "chosen": 35
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 35
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 35
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 35,
+    "asks": "value",
+    "witness": {
+      "tiles": [35, 40, 20, 36],
+      "ops": [5, "halve", 16]
+    }
+  }
+}

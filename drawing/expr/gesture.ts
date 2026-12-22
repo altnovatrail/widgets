@@ -4,7 +4,7 @@
 // chooses it, and on the place chosen lets it go; a tap on a card, with a place chosen, puts the card
 // there, the move fill, where the place takes it — the card the place holds already, tapped again,
 // takes it off, the fill's own rule, which a lesson's words teach —, and else plays nothing and
-// says what the place takes; with none, it chooses the card, the move choose. A given tile or box takes no tap: it is the
+// says what the place takes, on the line under the panel; with none, it chooses the card, the move choose. A given tile or box takes no tap: it is the
 // pen's to mark, and so is a place no card of the box fits. A fork's supposition is no tap. The
 // arrows move a cursor along the targets, in order, and Enter or Space taps there. Nothing here
 // names the DOM.
@@ -24,6 +24,19 @@ export type Target = { readonly id: string; readonly box: Box } & (
 /** Whether a place takes a card: a number on a tile, an operation on a box. */
 export const takes = (place: Place, card: Card): boolean =>
   place.takes === "number" ? typeof card === "number" : typeof card === "string";
+
+/**
+ * Whether a tap on a scene may be refused, on the line under the panel that only such a scene keeps:
+ * whether a place that some card of the box fits is one another card of it does not, as a box of
+ * numbers and operations has. By the scene alone, so a step that hides cards keeps the line too and
+ * the panel stays as tall.
+ */
+export const refusesTap = (scene: Scene): boolean =>
+  scene.mode === "chain" &&
+  scene.places.some(
+    (place) =>
+      scene.box.some((card) => takes(place, card)) && scene.box.some((card) => !takes(place, card)),
+  );
 
 /**
  * What a tap may land on, in the keys' order: the places to fill that a card of the box fits, along

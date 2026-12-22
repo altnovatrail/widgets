@@ -1,16 +1,16 @@
 // Where the panel of expr lays each part, in CSS pixels, from the scene, the width and the
 // text language alone: the chain in one line from the left, centred — tiles as rounded
 // squares with their numbers, boxes as wider frames with their operations, an arrow between each
-// two, a chain that writes a box's word, "double" or "halve", with every box as wide as the
-// longest such word of either language takes, so a part lies where it does in both —; under it the room of the machine turned round, a box under each box with arrows pointing
-// left, laid where the scene turns it; under them, past a hairline, the row of options, its cards in cells
-// split by hairlines, laid as line's box is, its numbers on a line and its operations on a line of
-// their own under them. A turned box or a card that a lesson's step hides is not laid, its room
-// kept and no hairline of its own drawn, and a line of cards it leaves empty at the box's bottom
-// goes, and the box whole, its rule with it, where the step hides it or every card of
-// it, so no part shown moves and the panel grows at its bottom alone once the step shows them. The state changes nothing here, so no
-// tap moves a part and a mark keeps its place; what a state writes on the places is showing.ts's.
-// Nothing here names the DOM.
+// two, a box that may hold a word, "double" or "halve", as wide as the longest such word of either
+// language takes, so a part lies where it does in both —; under it the room of the machine turned
+// round, a box under each box with arrows pointing left, laid where the scene turns it; under them,
+// past a hairline, the row of options, its cards in cells split by hairlines, laid as line's box
+// is, its numbers on a line and its operations on a line of their own under them. A turned box or a
+// card that a lesson's step hides is not laid, its room kept and no hairline of its own drawn; the
+// row of options that a step hides whole, or every card of it, keeps its room too, its rule not
+// drawn, so no part shown moves and the panel never grows once a later step shows them. The state
+// changes nothing here, so no tap moves a part and a mark keeps its place; what a state writes on
+// the places is showing.ts's. Nothing here names the DOM.
 
 import {
   ASKED,
@@ -44,6 +44,7 @@ import {
 /** The sizes of a chain: a tile's side, a box's width, an arrow's room, and the numbers' type. */
 export interface ChainSizes {
   readonly tile: number;
+  /** A box of a sign and its number; one that may hold a word is widened to it. */
   readonly op: number;
   readonly arrow: number;
   readonly font: number;
@@ -107,6 +108,19 @@ export const writesWords = (scene: ChainScene): boolean =>
   [...scene.ops, ...(scene.turned ?? []), ...scene.box].some(
     (item) => item !== null && isWordCard(item),
   );
+
+/**
+ * Whether each box of a chain is as wide as the longest box's word takes. A chain of three boxes
+ * that turns no machine widens only the boxes that write a word or may be asked one: with every box
+ * widened, a phone's panel shrinks its arrows to a few pixels, too small to show their way, and the
+ * words below ten. Any other chain that writes a word widens every box, since a turned box may take
+ * a word whatever the box above it does.
+ */
+export function wideBoxes(scene: ChainScene): readonly boolean[] {
+  const every = writesWords(scene) && (scene.ops.length < 3 || scene.turned !== null);
+  const asked = scene.box.some(isWordCard);
+  return scene.ops.map((op) => every || (op === null ? asked : isWordCard(op)));
+}
 
 /** The size a card or an operation is written at in a chain of these sizes: a word smaller. */
 export const writtenSize = (c: ChainSizes, card: Card | Op): number =>
@@ -237,18 +251,26 @@ function emptyLayout(on: Device, width: number, lang: Language): Layout {
 /**
  * The chain's sizes for its count of boxes on a device, shrunk to the room: every chain the brief
  * lays fits a phone's panel whole, so a tile shrinks below a target's 24 only on a panel narrower
- * than a phone's, where a chain cut at the panel's edge would hide a tile. A chain that writes a
- * box's word widens every box to the longest word of either language and its room, and shrinks
- * alike to fit: three such boxes on a phone's panel keep tiles of a target's 24, which the layout's
- * test holds on Uma's machine.
+ * than a phone's, where a chain cut at the panel's edge would hide a tile. A box that may hold a
+ * word is as wide as the longest word of either language and its room, and the chain shrinks alike
+ * to fit. Gives the sizes, each box's width in turn, and the chain's whole width.
  */
-function chainSizes(scene: ChainScene, on: Device, room: number): ChainSizes {
+function chainSizes(scene: ChainScene, on: Device, room: number) {
   const count = scene.ops.length;
   const c = CHAIN_SIZES[on][count === 3 ? "three" : "two"];
-  const op = writesWords(scene) ? Math.max(c.op, wordWidth(c.font * c.word) + c.tile / 2) : c.op;
-  const natural = (count + 1) * c.tile + count * (op + 2 * c.arrow);
-  const k = Math.min(1, room / natural);
-  return { tile: c.tile * k, op: op * k, arrow: c.arrow * k, font: c.font * k, word: c.word };
+  const wide = Math.max(c.op, wordWidth(c.font * c.word) + c.tile / 2);
+  const natural = wideBoxes(scene).map((is) => (is ? wide : c.op));
+  const whole =
+    (count + 1) * c.tile + count * 2 * c.arrow + natural.reduce((sum, width) => sum + width, 0);
+  const k = Math.min(1, room / whole);
+  const sizes: ChainSizes = {
+    tile: c.tile * k,
+    op: c.op * k,
+    arrow: c.arrow * k,
+    font: c.font * k,
+    word: c.word,
+  };
+  return { sizes, widths: natural.map((width) => width * k), total: whole * k };
 }
 
 /**
@@ -281,9 +303,8 @@ export function layout(
   if (scene.mode !== "chain") return emptyLayout(on, width, lang);
   const s = SIZES[on];
   const named = new Set(hidden);
-  const c = chainSizes(scene, on, width - 2 * s.side);
+  const { sizes: c, widths, total } = chainSizes(scene, on, width - 2 * s.side);
   const count = scene.ops.length;
-  const total = (count + 1) * c.tile + count * (c.op + 2 * c.arrow);
   const top = s.top;
   const mid = top + c.tile / 2;
   const figures: Drawn[] = [];
@@ -306,16 +327,17 @@ export function layout(
     figures.push(...arrow(x, x + c.arrow, mid, s, c.tile));
     x += c.arrow;
     const op = scene.ops[i] as Op | null;
-    const opBox = { x, y: top, width: c.op, height: c.tile };
+    const opBox = { x, y: top, width: widths[i] as number, height: c.tile };
     ops.push({ id: opPart(i + 1), n: i + 1, box: opBox });
     frame(op === null ? "op place" : "op", opBox);
     if (op !== null) givenOp(opBox, op);
-    x += c.op;
+    x += opBox.width;
     figures.push(...arrow(x, x + c.arrow, mid, s, c.tile));
     x += c.arrow;
   });
   // The turned row's room is kept under every chain, so a scene that turns the machine lays every
-  // other part where the same scene without it does, as a lesson's steps change scene.
+  // other part where the same scene without it does, as a lesson's steps change scene — but on a
+  // chain of three that writes a word, whose boxes the turned machine widens.
   const turnTop = top + c.tile + s.turnGap;
   const room: LaidPlace[] = ops.map((op) => ({
     id: turnedPart(op.n),

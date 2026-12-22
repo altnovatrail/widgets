@@ -26,6 +26,7 @@ import {
   SIZES,
   turnedBox,
   WORD,
+  wideBoxes,
   writesWords,
 } from "./layout.ts";
 import { boxWords } from "./text.ts";
@@ -141,6 +142,18 @@ describe("the turned row", () => {
       expect(a.room).toEqual(b.turned);
       expect(b.room).toEqual(b.turned);
     }
+  });
+
+  test("lays a chain of three with a word anew, its boxes widened for the words the turned ones may take", () => {
+    const uma = named("expr-lesson-2-own-uma") as ChainScene;
+    const [plain, turning] = [uma, { ...uma, turned: [null, null, null] }].map((s) =>
+      layout(s, PANEL),
+    ) as [Layout, Layout];
+    const widths = (l: Layout) => l.ops.map((op) => op.box.width);
+    expect(widths(plain)[0]).toBeLessThan(widths(plain)[1] as number);
+    expect(new Set(widths(turning)).size).toBe(1);
+    expect(turning.turned.map((t) => t.box.width)).toEqual(widths(turning));
+    expect(turning.chain?.tile).toBeGreaterThanOrEqual(24);
   });
 
   test("frames a turned box with an arrow pointing left in the gap at each side, by the looks given", () => {
@@ -393,7 +406,7 @@ describe("boxes that double and halve", () => {
   const texts = (l: Layout, look: string) =>
     l.figures.flatMap((f) => (f.el === "text" && f.look === look ? [f] : []));
 
-  test("write their words in the text language, every box as wide as the longest word takes", () => {
+  test("write their words in the text language, every box of a machine turned round as wide as the longest word takes", () => {
     const scene = named("expr-double-key") as ChainScene;
     expect(writesWords(scene)).toBe(true);
     for (const width of [PANEL, PAGE_WIDTH]) {
@@ -427,18 +440,51 @@ describe("boxes that double and halve", () => {
     }
     // On a phone the boxes widen past the brief's 52 and the chain shrinks a little to fit.
     const phone = layout(scene, PANEL);
-    expect(phone.chain?.op).toBeGreaterThan(CHAIN_SIZES.phone.two.op);
+    for (const op of phone.ops) expect(op.box.width).toBeGreaterThan(CHAIN_SIZES.phone.two.op);
     expect(span(phone)).toBeLessThanOrEqual(PANEL - 2 * SIZES.phone.side + 0.01);
   });
 
-  test("keep tiles of 24 at least on a phone with three boxes, one of them a word", () => {
-    const scene = named("rules-machine-uma-three-boxes-back");
-    const l = layout(scene, PANEL, [], "ru");
-    expect(l.chain?.tile).toBeGreaterThanOrEqual(24);
-    for (const t of targets(scene, l)) expect(t.box.width).toBeGreaterThanOrEqual(24);
+  test("lay three boxes on a phone with the word's alone widened, tiles of 28, arrows of 7 and a word of 11 at least, where they lie in either language", () => {
+    for (const name of ["uma", "covered", "shells"]) {
+      const scene = named(`expr-lesson-2-own-${name}`) as ChainScene;
+      const l = layout(scene, PANEL, [], "ru");
+      const c = l.chain;
+      if (c === null) throw new Error("no chain");
+      expect(c.tile, name).toBeGreaterThanOrEqual(28);
+      expect(c.arrow, name).toBeGreaterThanOrEqual(7);
+      expect(c.font * c.word, name).toBeGreaterThanOrEqual(11);
+      expect(span(l), name).toBeLessThanOrEqual(PANEL - 2 * SIZES.phone.side + 0.01);
+      scene.ops.forEach((op, i) => {
+        const width = l.ops[i]?.box.width as number;
+        if (op !== "double" && op !== "halve") expect(width, name).toBeCloseTo(c.op);
+        else for (const w of boxWords()) expect(wordsWidth(w, c.font * c.word)).toBeLessThan(width);
+      });
+      for (const t of targets(scene, l)) expect(t.box.width).toBeGreaterThanOrEqual(24);
+      expect(panelParts(scene, layout(scene, PANEL), "en").map((p) => p.box)).toEqual(
+        panelParts(scene, l, "en").map((p) => p.box),
+      );
+    }
     // A chain that writes no word keeps the brief's sizes.
     const plain = layout(named("rules-machine-zeki-middle-tile"), PANEL);
     expect(plain.chain?.op).toBe(CHAIN_SIZES.phone.two.op);
+  });
+
+  test("widen every box of a chain of two or of a machine turned round, and of three else those that write a word or may be asked one", () => {
+    const uma = named("expr-lesson-2-own-uma") as ChainScene;
+    expect(wideBoxes(uma)).toEqual([false, true, false]);
+    expect(wideBoxes({ ...uma, turned: [null, null, null] })).toEqual([true, true, true]);
+    expect(wideBoxes({ ...uma, ops: [null, 5, 14], box: ["+6", "halve"] })).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    expect(wideBoxes({ ...uma, ops: [null, 5, 14], box: ["+6", "+7"] })).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    expect(wideBoxes(named("expr-lesson-2-fork") as ChainScene)).toEqual([true, true]);
+    expect(wideBoxes(named("expr-lesson-key") as ChainScene)).toEqual([false, false]);
   });
 
   test("lay a card's word in a cell as wide as the longest word takes, the numbers' cells as they were", () => {
