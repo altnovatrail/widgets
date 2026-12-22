@@ -1,0 +1,117 @@
+{
+  "description": "Step 1 of the box of grade 2's lesson equal-groups as its own goal reads it: how many boxes of 5 the 21 peaches fill, 4. No box, or one to three, do not meet it.",
+  "scene": {
+    "bars": {
+      "things": {
+        "peach": {
+          "picture": "peach"
+        }
+      },
+      "groups": [
+        {
+          "id": "peaches",
+          "holder": "basket",
+          "items": {
+            "peach": 21
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        },
+        {
+          "id": "26",
+          "label": "26"
+        }
+      ]
+    },
+    "operations": {
+      "pack": {
+        "thing": "peach",
+        "size": 5
+      }
+    },
+    "goal": {
+      "groups": {
+        "size": 5,
+        "round": "down"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "packed": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "things": 21,
+      "size": 5,
+      "full": 4,
+      "left": 1
+    }
+  }
+}

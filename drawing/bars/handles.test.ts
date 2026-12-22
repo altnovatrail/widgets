@@ -474,6 +474,32 @@ describe("the handles of bars through the shell", () => {
     });
   });
 
+  test("on a step that hides the button of pack or of deal, refuse its handle too", async () => {
+    for (const [name, handle, state] of [
+      ["equal-groups-2-key", "pack", { packed: 2 }],
+      ["equal-groups-2-fork", "deal", { dealt: 2 }],
+    ] as const) {
+      const step = (hidden: object) =>
+        opened({
+          mode: "child",
+          segment: { scenes: { s: scene(name) }, steps: [{ scene: "s", moves: [], ...hidden }] },
+        });
+      const bare = await step({ hidden: [handle] });
+      expect(await bare.call(handle, { count: 2 }, 0)).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+      const shown = await step({});
+      expect(await shown.call(handle, { count: 2 }, 0)).toMatchObject({ outcome: "done", state });
+    }
+    // A scene that plays neither says so, as before.
+    const none = await opened({
+      mode: "child",
+      segment: { scenes: { s: scene("bars-compare-key") }, steps: [{ scene: "s", moves: [] }] },
+    });
+    expect(await none.call("pack", { count: 1 }, 0)).toMatchObject({ reason: "op-not-in-scene" });
+  });
+
   test("play, show and take back in a lesson's segment in child mode", async () => {
     const lesson = await opened({
       mode: "child",

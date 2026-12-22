@@ -2,11 +2,12 @@
 // on a phone's panel and at the test host's width, the key and its notebook at one place; rows of
 // 11 to 20 in two lines of ten on a phone; spread rows; rows by kind with each group's run; the
 // tints of things added and moved and the places left; the thing chosen to move; packs of ten, the
-// boxes pack fills, the buttons of deal and pack and a group's copies; the years of rows that are
+// boxes round lines of things, a line of a group's own, the plates dealt onto, the buttons of deal
+// and pack with the options beside them and a group's copies; the years of rows that are
 // ages; and, on every scene vector of the mode at every width and state, every part within the
 // panel, none overlapping, each thing within its row and every target a finger's.
 import { describe, expect, test } from "vitest";
-import { countsOf } from "../../kinds/bars/counts.ts";
+import { countsOf, packedOf } from "../../kinds/bars/counts.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
 import { reckon } from "../cards/picture.ts";
 import type { Box } from "../frame.ts";
@@ -26,7 +27,13 @@ import {
 } from "./vectors.fixture.ts";
 
 const laid = (scene: Scene, width: number, state: unknown = {}): Layout =>
-  rowsLayout(scene, width, countsOf(scene, state));
+  rowsLayout(scene, width, countsOf(scene, state), [], [], [], packedOf(scene, state));
+
+/** The buttons and the options, in the keys' order, whether or not a tap acts on them. */
+const controls = (l: Layout) => [
+  ...l.groups.flatMap((g) => g.buttons.map((b) => ({ id: b.id, box: b.box }))),
+  ...l.options.map((o) => ({ id: `option-${o.option.id}`, box: o.box })),
+];
 
 const groupIn = (l: Layout, id: string) => {
   const g = l.groups.find((one) => one.group.id === id);
@@ -164,7 +171,8 @@ describe("spread rows", () => {
       const right = (boxes: Box[]) => Math.max(...boxes.map((b) => b.x + b.width));
       expect(right(cups)).toBeGreaterThan(right(saucers));
       const gap = (boxes: Box[]) => (boxes[1]?.x ?? 0) - (boxes[0]?.x ?? 0);
-      // The cups' row reaches the panel's right: its last cup centred in the last of six equal parts.
+      // The cups' row reaches the panel's right: its last cup centred in the last of six equal
+      // parts.
       const end = width - ROW_SIZES[on].edge - (gap(cups) - ROW_SIZES[on].thing) / 2;
       expect(right(cups)).toBeCloseTo(end, 6);
       expect(gap(cups)).toBeGreaterThan(40);
@@ -337,7 +345,8 @@ describe("things that came and places left", () => {
     });
     expect(cameIn(swap)).toEqual({ "a-4": "moved", "b-2": "moved" });
     expect(swap.left).toHaveLength(2);
-    // A state from outside with a duck gone from A, where no way leads from: C's duck more is added.
+    // A state from outside with a duck gone from A, where no way leads from: C's duck more is
+    // added.
     const one = sceneOf({
       bars: {
         things: { duck: { picture: "duck" } },
@@ -414,14 +423,15 @@ describe("a fence in a row", () => {
     expect(l.things.map((t) => t.standing.hidden)).toEqual([true, true, false, false, false]);
     expect(stamps(l.figures).filter((s) => s.figures === PICTURES.duck)).toHaveLength(3);
     expect(looks(l.figures).filter((look) => look === "h-fence-ask")).toHaveLength(3);
-    expect(pickedFigures(l, "a-1")).toEqual([]);
+    expect(pickedFigures(l, "a-1", scene)).toEqual([]);
   });
 });
 
 describe("the thing chosen to move", () => {
   test("lies on a violet disc, its picture laid again over it", () => {
-    const l = laid(namedRows("compare-groups-ducks-swim-across"), PANEL);
-    const [disc, picture] = pickedFigures(l, "b-2");
+    const scene = namedRows("compare-groups-ducks-swim-across");
+    const l = laid(scene, PANEL);
+    const [disc, picture] = pickedFigures(l, "b-2", scene);
     const duck = thingIn(l, "b-2").picture;
     expect(disc).toEqual({
       el: "circle",
@@ -431,8 +441,8 @@ describe("the thing chosen to move", () => {
       r: 13,
     });
     expect(picture?.el === "stamp" && picture.box).toEqual(duck);
-    expect(pickedFigures(l, null)).toEqual([]);
-    expect(pickedFigures(l, "c-1")).toEqual([]);
+    expect(pickedFigures(l, null, scene)).toEqual([]);
+    expect(pickedFigures(l, "c-1", scene)).toEqual([]);
   });
 });
 
@@ -449,7 +459,7 @@ describe("every scene vector of the mode of rows", () => {
   test.each(cases)(
     "$file at $width, state $i: every part within the panel, none overlapping",
     ({ scene, width, state }) => {
-      const l = rowsLayout(scene, width, countsOf(scene, state));
+      const l = laid(scene, width, state);
       const panel = { x: 0, y: 0, width, height: l.height };
       const parts = partsOf(l, scene, null, "en");
       expect(new Set(parts.map((p) => p.id)).size).toBe(parts.length);
@@ -462,12 +472,16 @@ describe("every scene vector of the mode of rows", () => {
           for (const b of boxes.slice(i + 1)) expect(overlap(a, b), what).toBe(false);
         });
       };
+      apart([...l.things.map((t) => t.box), ...l.left.map((p) => p.box)], "things and places left");
       apart(
-        [...l.things.map((t) => t.box), ...l.left.map((p) => p.box), ...l.boxes.map((b) => b.box)],
-        "things, places left and boxes",
+        l.boxes.map((b) => b.box),
+        "boxes",
       );
+      // A box is round the things it packs, and round no other.
       for (const b of l.boxes) {
-        for (const g of l.groups) expect(overlap(b.box, g.box), `packed-${b.n}`).toBe(false);
+        const inside = l.things.filter((t) => within(t.box, b.box));
+        expect(inside, `packed-${b.n}`).toHaveLength(b.count);
+        expect(l.things.filter((t) => overlap(t.box, b.box))).toEqual(inside);
       }
       apart(
         l.targets.map((t) => t.box),
@@ -580,9 +594,10 @@ describe("packs of ten, boxes and copies", () => {
   });
 
   test("lay a pack chosen to move again under a violet veil of its box", () => {
-    const l = laid(namedRows("bars-packs-move"), PANEL);
+    const move = namedRows("bars-packs-move");
+    const l = laid(move, PANEL);
     const box = thingIn(l, "a-p1").picture;
-    const figures = pickedFigures(l, "a-p1");
+    const figures = pickedFigures(l, "a-p1", move);
     expect(stamps(figures)).toHaveLength(10);
     expect(figures.at(-1)).toEqual({
       el: "rect",
@@ -611,25 +626,150 @@ describe("packs of ten, boxes and copies", () => {
     expect(label("ru")).toMatch(/, десяток$/);
   });
 
-  test("lay the boxes pack fills under the groups, room kept for the most, the panel's height alike", () => {
-    const heights = new Set<number>();
-    for (const packed of [0, 1, 4]) {
-      const l = laid(eggs, PANEL, { packed });
-      heights.add(l.height);
-      expect(l.boxes.map((b) => b.count)).toEqual([6, 6, 6, 4].slice(0, packed));
-      const lowest = Math.max(...l.groups.map((g) => g.box.y + g.box.height));
-      for (const b of l.boxes) expect(b.box.y).toBeGreaterThan(lowest);
-      const parts = partsOf(l, eggs, null, "en").map((p) => p.id);
-      expect(parts.filter((id) => id.startsWith("packed-"))).toHaveLength(packed);
+  test("draw a box round each line packed, in place, the things so far at its end", () => {
+    for (const width of WIDTHS) {
+      const plain = laid(eggs, width);
+      for (const packed of [0, 1, 4]) {
+        const l = laid(eggs, width, { packed });
+        expect(l.boxes.map((b) => b.count)).toEqual([6, 6, 6, 4].slice(0, packed));
+        expect(texts(l.figures, "tally")).toEqual(["6", "12", "18", "22"].slice(0, packed));
+        // Nothing moves, whatever is packed.
+        expect(l.height).toBe(plain.height);
+        expect(l.things).toEqual(plain.things);
+        expect(l.targets).toEqual(plain.targets);
+        const parts = partsOf(l, eggs, null, "en").map((p) => p.id);
+        expect(parts.filter((id) => id.startsWith("packed-"))).toHaveLength(packed);
+      }
     }
-    expect(heights.size).toBe(1);
+    // The last box keeps the size of the others, its two empty places faint rings within it.
     const l = laid(eggs, PANEL, { packed: 4 });
-    expect(partsOf(l, eggs, null, "en").find((p) => p.id === "packed-4")?.label).toBe(
-      "box 4, egg, 4",
-    );
-    expect(partsOf(l, eggs, null, "ru").find((p) => p.id === "pack")?.label).toMatch(
-      /^уложить в коробку по 6: /,
-    );
+    expect(new Set(l.boxes.map((b) => b.box.width)).size).toBe(1);
+    expect(looks(l.figures).filter((look) => look === "place-left")).toHaveLength(2);
+    const said = (id: string, lang: "en" | "ru") => {
+      const part = partsOf(l, eggs, null, lang).find((p) => p.id === id);
+      return [part?.label, part?.look];
+    };
+    expect(said("packed-4", "en")).toEqual(["box 4, egg, 4", "counted 22"]);
+    expect(said("pack", "ru")[0]).toMatch(/^уложить в коробку по 6: /);
+    expect(said("undo", "en")[0]).toBe("undo");
+    expect(said("undo", "ru")[0]).toBe("отменить");
+  });
+
+  test("lay the options beside the buttons that pack, their places kept by what a step hides", () => {
+    const key = namedRows("equal-groups-2-key");
+    const all = ["option-3", "option-4", "option-5", "option-22"];
+    for (const width of WIDTHS) {
+      const l = laid(key, width);
+      const laidOut = controls(l);
+      const tops = new Set(laidOut.map((t) => t.box.y));
+      expect(laidOut.map((t) => t.id)).toEqual(["pack", "undo", ...all]);
+      expect(tops.size).toBe(1);
+      const [first, last] = [laidOut[0]?.box, laidOut.at(-1)?.box];
+      const right = (last?.x ?? 0) + (last?.width ?? 0);
+      expect((first?.x ?? 0) + right).toBeCloseTo(width, 6);
+      const without = (hidden: readonly string[]) =>
+        rowsLayout(key, width, countsOf(key, {}), [], [], hidden);
+      const buttons = without(all);
+      expect(controls(buttons)).toEqual(laidOut.slice(0, 2));
+      expect(buttons.height).toBe(l.height);
+      const options = without(["pack"]);
+      expect(controls(options)).toEqual(laidOut.slice(2));
+      expect(options.height).toBe(l.height);
+      // With neither shown the line takes no room, and no thing moves.
+      const bare = without(["pack", ...all]);
+      expect(controls(bare)).toEqual([]);
+      expect(bare.height).toBeLessThan(l.height);
+      expect(bare.things).toEqual(l.things);
+    }
+  });
+
+  test("lay the options under the buttons where they take more than one line beside them", () => {
+    const long = ["thirty", "forty", "fifty", "sixty"].map((label) => ({ id: label, label }));
+    const scene = sceneOf({
+      bars: {
+        things: { egg: { picture: "egg" } },
+        groups: [{ id: "a", items: { egg: 12 } }],
+        rows: "aligned",
+        options: long,
+      },
+      operations: { pack: { thing: "egg", size: 6 } },
+    });
+    const l = laid(scene, PANEL);
+    const [pack, undo, first] = controls(l).map((t) => t.box);
+    expect(pack?.y).toBe(undo?.y);
+    expect(first?.y).toBeGreaterThan((pack?.y ?? 0) + (pack?.height ?? 0));
+    const bare = rowsLayout(scene, PANEL, countsOf(scene, {}), [], [], ["pack"]);
+    // The buttons hidden, the options stay where they were.
+    expect(bare.options.map((o) => o.box)).toEqual(l.options.map((o) => o.box));
+    expect(bare.height).toBe(l.height);
+  });
+
+  test("lay a row in lines of its own on a phone and on an iPad alike", () => {
+    const riddle = namedRows("equal-groups-2-riddle");
+    for (const width of WIDTHS) {
+      const l = laid(riddle, width);
+      const line = (k: number) =>
+        l.things.filter((t) => t.box.y === thingIn(l, `peaches-${k}`).box.y).length;
+      expect([1, 6, 11, 16, 21].map(line)).toEqual([5, 5, 5, 5, 1]);
+      expect(looks(l.figures)).not.toContain("tally");
+    }
+    // Two classes in lines of ten: the rows apart by more than their lines are.
+    const l = laid(namedRows("equal-groups-lake-boats"), PANEL);
+    const top = (id: string) => thingIn(l, id).box.y;
+    expect(top("b-1") - top("a-11")).toBeGreaterThan(top("a-11") - top("a-1"));
+  });
+
+  test("lay a plate dealt onto as wide as the row it takes, and moves no thing as it fills", () => {
+    const fork = namedRows("equal-groups-2-fork");
+    for (const width of WIDTHS) {
+      const dealt = laid(fork, width, { dealt: 8 });
+      const plates = dealt.figures.filter((f) => f.el === "rect" && f.look === "h-plate");
+      expect(plates).toHaveLength(3);
+      for (const [i, id] of ["a", "b", "c"].entries()) {
+        const plate = plates[i] as Box;
+        for (const t of dealt.things.filter((one) => one.standing.group === id)) {
+          expect(within(t.box, plate), t.standing.part).toBe(true);
+        }
+      }
+      // Everything on the plates was dealt there: no tint lies over them.
+      expect(looks(dealt.figures)).not.toContain("came added");
+      const empty = laid(fork, width);
+      expect(empty.figures.filter((f) => f.el === "rect" && f.look === "h-plate")).toEqual(plates);
+      expect(empty.targets).toEqual(dealt.targets);
+      expect(empty.height).toBe(dealt.height);
+    }
+  });
+
+  test("lay a plate dealt onto under all its things in spread rows, and by lines in bands", () => {
+    const dealing = (rows: string, to: readonly string[]) =>
+      sceneOf({
+        bars: {
+          things: { cherry: { picture: "cherry" } },
+          groups: [
+            { id: "from", items: { cherry: 24 } },
+            ...to.map((id) => ({ id, holder: "plate", items: {} })),
+          ],
+          rows,
+        },
+        operations: { deal: { to } },
+      });
+    for (const [rows, to, lines] of [
+      ["spread", ["a", "b", "c"], 1],
+      ["bands", ["a", "b"], 2],
+    ] as const) {
+      const scene = dealing(rows, to);
+      const l = laid(scene, PANEL, { dealt: 24 / to.length });
+      const plates = l.figures.filter((f) => f.el === "rect" && f.look === "h-plate") as Box[];
+      expect(plates).toHaveLength(to.length * lines);
+      for (const t of l.things) {
+        const under = plates.filter((plate) => overlap(plate, t.box));
+        expect(under, t.standing.part).toHaveLength(1);
+        expect(within(t.box, under[0] as Box), t.standing.part).toBe(true);
+      }
+      plates.forEach((a, i) => {
+        for (const b of plates.slice(i + 1)) expect(overlap(a, b)).toBe(false);
+      });
+    }
   });
 
   test("lay the buttons of deal and pack under the rows, a finger's target each", () => {
@@ -642,6 +782,10 @@ describe("packs of ten, boxes and copies", () => {
       const button = l.targets.find((t) => t.id === id);
       expect(button?.box.width).toBeGreaterThanOrEqual(TARGET);
       expect(button?.box.height).toBeGreaterThanOrEqual(TARGET);
+      // The button that takes a box back lies beside pack's, an arrow alone.
+      expect(looks(l.figures).filter((look) => look === "button-undo")).toHaveLength(
+        id === "pack" ? 1 : 0,
+      );
       expect(texts(l.figures, "button-face")).toEqual([sign]);
       const lowest = Math.max(...l.groups.map((g) => g.box.y + g.box.height));
       expect(button?.box.y).toBeGreaterThan(lowest);

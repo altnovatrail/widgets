@@ -1,0 +1,106 @@
+{
+  "description": "The riddle of grade 2's lesson equal-groups: a basket of 21 peaches in lines of 5, a box's worth each. The goal groups asks how many boxes of 5 all the peaches need: 5, the last box not full. 4, the full boxes alone, does not meet it.",
+  "scene": {
+    "bars": {
+      "things": {
+        "peach": {
+          "picture": "peach"
+        }
+      },
+      "groups": [
+        {
+          "id": "peaches",
+          "holder": "basket",
+          "items": {
+            "peach": 21
+          },
+          "line": 5
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        },
+        {
+          "id": "26",
+          "label": "26"
+        }
+      ]
+    },
+    "goal": {
+      "groups": {
+        "size": 5,
+        "round": "up"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": "5"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "chosen": "16"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "26"
+        },
+        "state": {
+          "chosen": "26"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "things": 21,
+      "size": 5,
+      "full": 4,
+      "left": 1
+    }
+  }
+}

@@ -3,7 +3,7 @@
 // parts, one behind a fence, a head over it, a thing of a row added or moved there or paired, the
 // bar of the whole and each of its cells by the part it counts, a cell past its end, the gap
 // between two cells, the buttons that add a thing, grow a head, deal, pack or pass a year —, the
-// time the years reach, a pack of ten and a box pack filled, the panel's name and its keys, what it
+// time the years reach, a pack of ten and a box packed, the panel's name and its keys, what it
 // says after a tap that adds, grows, pairs, deals, packs or passes a year, why the rules refused
 // one, and what the solver's showings say of a part. A group's label and an option's are said as
 // the scene gives them. A language it lacks falls back to English.
@@ -35,6 +35,12 @@ const words = {
     years: ["year", "years", "years"] satisfies Noun,
     time: { now: "now", on: "in {n}", back: "{n} ago" },
     year: { on: "a year on for everyone", back: "a year back for everyone" },
+    short: {
+      one: "Only 1 is left: a box holds {size}.",
+      more: "Only {n} are left: a box holds {size}.",
+    },
+    empty: "Everything is packed.",
+    "no-undo": "There is nothing to undo here.",
     "no-heads": "Every head has grown already.",
     "none-added": "Only a thing added can be taken back.",
     "same-row": "Join a thing to one of the other row.",
@@ -62,7 +68,8 @@ const words = {
     pack: "pack a box of {n}",
     ten: "pack of ten",
     box: "box",
-    packed: "Boxes packed",
+    packed: "Boxes packed: {n}. In them: {sum}.",
+    undo: "undo",
     copies: "{n} like it",
     chosen: "chosen",
     counted: "counted",
@@ -108,6 +115,12 @@ const words = {
     years: ["год", "года", "лет"] satisfies Noun,
     time: { now: "сейчас", on: "через {n}", back: "{n} назад" },
     year: { on: "год вперёд для всех", back: "год назад для всех" },
+    short: {
+      one: "Осталось 1, а в коробке — {size}.",
+      more: "Осталось {n}, а в коробке — {size}.",
+    },
+    empty: "Всё уже уложено.",
+    "no-undo": "Здесь отменять нечего.",
     "no-heads": "Все головы уже выросли.",
     "none-added": "Убрать можно только добавленную вещь.",
     "same-row": "Соедините вещь с вещью другого ряда.",
@@ -135,7 +148,8 @@ const words = {
     pack: "уложить в коробку по {n}",
     ten: "десяток",
     box: "коробка",
-    packed: "Уложено коробок",
+    packed: "Уложено коробок: {n}. В них: {sum}.",
+    undo: "отменить",
     copies: "таких {n}",
     chosen: "выбран",
     counted: "счёт",
@@ -274,7 +288,13 @@ export const dealLabel = (picture: Picture, lang: Language): string =>
 export const packLabel = (size: number, picture: Picture, lang: Language): string =>
   `${words[lang].pack.replace("{n}", String(size))}: ${pictureName(picture, lang)}`;
 
-/** A box pack filled, by its number, with what it holds: "box 2, egg, 6". */
+/**
+ * The arrow beside pack's button: what the shell undoes, a box the learner packed, or what the
+ * tutor's last reply did to them.
+ */
+export const undoLabel = (lang: Language): string => words[lang].undo;
+
+/** A box packed, by its number, with what it holds: "box 2, egg, 6". */
 export const boxLabel = (n: number, picture: Picture, count: number, lang: Language): string =>
   `${words[lang].box} ${n}, ${pictureName(picture, lang)}, ${count}`;
 
@@ -289,9 +309,18 @@ export function mostYearsSaid(most: number, lang: Language): string {
   return form.replace("{n}", counted(Math.abs(most), years, lang));
 }
 
-/** What a tap that packs says: the boxes packed now, "Boxes packed: 3.". */
-export const packedSaid = (boxes: number, lang: Language): string =>
-  `${words[lang].packed}: ${boxes}.`;
+/** What a tap that packs says: the boxes now and what they hold, "Boxes packed: 3. In them: 18.". */
+export const packedSaid = (boxes: number, sum: number, lang: Language): string =>
+  words[lang].packed.replace("{n}", String(boxes)).replace("{sum}", String(sum));
+
+/**
+ * Why no more box is packed while things are left: "Only 4 are left: a box holds 6.", in Russian
+ * with no word that agrees with the thing.
+ */
+export const shortSaid = (left: number, size: number, lang: Language): string =>
+  words[lang].short[left === 1 ? "one" : "more"]
+    .replace("{n}", String(left))
+    .replace("{size}", String(size));
 
 /** Why the rules refused a tap on a button that has put the most its scene lets it: "… than 5." */
 export const mostSaid = (most: number, lang: Language): string =>
@@ -301,7 +330,8 @@ export const mostSaid = (most: number, lang: Language): string =>
  * Why the rules refused a tap, by their short code: past the things a group or the panel holds,
  * fewer things left than the move takes, every head grown, a thing the scene gave taken back, two
  * things of one row paired, a pair's line across another's or of two places, a row no way leads to,
- * a year before someone is born.
+ * a year before someone is born, a box more once everything is packed, an undo where
+ * nothing was played since the panel was laid.
  */
 export function refusal(reason: string, lang: Language): string {
   const codes = [
@@ -314,6 +344,8 @@ export function refusal(reason: string, lang: Language): string {
     "place",
     "no-way",
     "not-born",
+    "empty",
+    "no-undo",
   ] as const;
   for (const code of codes) {
     if (reason === code) return words[lang][code];

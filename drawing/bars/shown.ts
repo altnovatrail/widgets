@@ -27,6 +27,7 @@ import {
   addLabel,
   boxLabel,
   cellLabel,
+  countedLook,
   dealLabel,
   gapLabel,
   groupLabel,
@@ -39,6 +40,7 @@ import {
   said,
   thingLabel,
   timeSaid,
+  undoLabel,
   wholeLabel,
   yearLabel,
 } from "./text.js";
@@ -84,8 +86,9 @@ export function stepsOf(l: Layout, scene: Scene): ReadonlyMap<number, number> {
 }
 
 /**
- * What a state lays over the layout: the bar's tints and its counts in steps, the ring chosen. While
- * the bar fills, the cells `unfilled` names are laid as yet empty, and so are their counts in steps.
+ * What a state lays over the layout: the bar's tints and its counts in steps, the ring chosen.
+ * While the bar fills, the cells `unfilled` names are laid as yet empty, and so are their counts in
+ * steps.
  */
 export function shownFigures(
   l: Layout,
@@ -143,11 +146,15 @@ function countedPart(scene: Scene) {
 /** The picture of a thing of the scene. */
 const picture = (scene: Scene, thing: string) => (scene.things.get(thing) as Thing).picture;
 
-/** A button's label: what it adds, grows, deals out or packs, or the year it passes or goes back. */
+/**
+ * A button's label: what it adds, grows, deals out or packs, the box it takes back, or the year it
+ * passes or goes back.
+ */
 function buttonLabel(scene: Scene, move: ButtonMove, lang: Language): string {
   if ("add" in move) return addLabel(picture(scene, move.add.thing), lang);
   if ("grow" in move) return growLabel(move.grow.more, move.grow.part, lang);
   if ("year" in move) return yearLabel(move.year.count, lang);
+  if ("undo" in move) return undoLabel(lang);
   if ("deal" in move) return dealLabel(picture(scene, move.deal.thing), lang);
   return packLabel(move.pack.size, picture(scene, move.pack.thing), lang);
 }
@@ -156,7 +163,8 @@ function buttonLabel(scene: Scene, move: ButtonMove, lang: Language): string {
  * Every part the panel reports at a state, in the keys' order: the rows of kinds, the groups, their
  * things — the one a tap chose to move or to pair "chosen", one a line joins "paired" —, each
  * group's followed by the places things have left there, "empty place", the boxes
- * pack filled, the bar and its cells, those past its end, the gaps, the buttons and the options.
+ * packed, each with the things counted up to it, the bar and its cells, those past its end, the
+ * gaps, the buttons and the options.
  */
 export function partsOf(
   l: Layout,
@@ -212,7 +220,7 @@ export function partsOf(
     ...l.boxes.map((b) => ({
       id: boxPart(b.n),
       label: boxLabel(b.n, picture(scene, scene.pack?.thing ?? ""), b.count, lang),
-      look: "",
+      look: countedLook(b.sum, lang),
       box: b.box,
     })),
     ...(bar === null

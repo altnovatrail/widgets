@@ -6,7 +6,7 @@
 // search, of the class solve too; and a row's things numbered, of the class show, from the module
 // of show handles. The shell's highlight shows a part.
 import type { Move, Scene, State } from "../../kinds/bars/kind.js";
-import { optionPart } from "../../kinds/bars/parts.js";
+import { DEAL_PART, optionPart, PACK_PART } from "../../kinds/bars/parts.js";
 import { moveHandle, sceneHandle } from "../handles.js";
 import { type BarsHandle, showCount, spec } from "./show.js";
 import { answerShown, pairsShown, stepsShown } from "./showings.js";
@@ -29,6 +29,29 @@ const choose: BarsHandle = {
     const taken = hand.play({ choose: option });
     return taken.ok ? { ok: true } : taken;
   },
+};
+
+/**
+ * Deals rounds or packs boxes as the learner's button does; refused as `bad-arguments` where the
+ * scene plays it and the lesson's step hides the button, so that no box is drawn that the learner
+ * has no button to take back.
+ */
+const rounds = (name: "deal" | "pack", button: string): BarsHandle => {
+  const plays = moveHandle(
+    spec(name),
+    (args): Move =>
+      name === "deal"
+        ? { deal: { count: args.count as number } }
+        : { pack: { count: args.count as number } },
+  );
+  return {
+    ...plays,
+    run(args, hand) {
+      const hidden =
+        hand.parts.length > 0 && hand.scene[name] !== null && !hand.parts.includes(button);
+      return hidden ? { ok: false, reason: "bad-arguments" } : plays.run(args, hand);
+    },
+  };
 };
 
 /** The handles of bars beside the shell's, in the order of their file. */
@@ -68,8 +91,8 @@ export const barsHandles: readonly BarsHandle[] = [
     spec("pair"),
     (args): Move => ({ pair: { things: args.things as readonly [string, string] } }),
   ),
-  moveHandle(spec("deal"), (args): Move => ({ deal: { count: args.count as number } })),
-  moveHandle(spec("pack"), (args): Move => ({ pack: { count: args.count as number } })),
+  rounds("deal", DEAL_PART),
+  rounds("pack", PACK_PART),
   moveHandle(spec("year"), (args): Move => ({ year: { count: args.count as number } })),
   choose,
   sceneHandle(spec("show_steps"), (scene: Scene) => stepsShown(scene)),

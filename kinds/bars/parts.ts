@@ -6,12 +6,13 @@
 // "option-5". In the mode of rows: each row, a group's by its ID, or in rows by kind a kind's by
 // its ID beside each group; the things by place, counting what the scene's ways of move, add, deal
 // or year may bring a group — of a kind in packs of ten its packs, "basket-p1", then its ones —;
-// the boxes pack fills, "packed-1"; the buttons, "deal", "pack", "year" and "year-back" among them;
-// the options. They follow the scene alone, never the layout, so a part keeps its ID on an iPad and
-// on a phone. A place a thing has left keeps the thing's ID, "ann-14", so that a mark put on the
-// thing stands on its place. The cells past the bar's end and the lines of pairs come with the
-// state and are the panel's alone. A lesson's step may hide an option, by its ID, and every option
-// once each is named; nothing else of the kind hides.
+// the boxes pack fills, "packed-1"; the buttons, "deal", "pack" and "undo", "year" and "year-back"
+// among them; the options. They follow the scene alone, never the layout, so a part keeps its ID on
+// an iPad and on a phone. A place a thing has left keeps the thing's ID, "ann-14", so that a mark
+// put on the thing stands on its place. The cells past the bar's end and the lines of pairs come
+// with the state and are the panel's alone. A lesson's step may hide an option, by its ID, every
+// option once each is named, and the button of deal or of pack, "undo" with it; nothing else of the
+// kind hides.
 import { hiddenSection } from "../hidden.js";
 import { kindsOf, mostRounds, yearsRange } from "./counts.js";
 import type { Scene } from "./kind.js";
@@ -43,6 +44,8 @@ export const WHOLE_PART = "whole";
 export const DEAL_PART = "deal";
 export const PACK_PART = "pack";
 export const boxPart = (n: number): string => `packed-${n}`;
+/** The part of the button beside pack's that takes the last box back. */
+export const UNDO_PART = "undo";
 /** The parts of the buttons a year passes by, and goes back by. */
 export const YEAR_PART = "year";
 export const YEAR_BACK_PART = "year-back";
@@ -57,6 +60,14 @@ export const hiddenOptions = (
     (scene.options ?? []).map((o) => optionPart(o.id)),
     hidden,
   ).members;
+
+/** Whether a lesson's step hides the button of deal or of pack, the one that undoes with it. */
+export const hidesRounds = (
+  scene: Pick<Scene, "deal" | "pack">,
+  hidden: readonly string[],
+): boolean =>
+  (scene.deal !== null && hidden.includes(DEAL_PART)) ||
+  (scene.pack !== null && hidden.includes(PACK_PART));
 
 /** How many things a group is given, heads included. */
 const givenIn = (group: Group): number =>
@@ -125,12 +136,15 @@ function thingsOf(scene: Scene, group: Group): Part[] {
 
 /**
  * The buttons the scene plays, group by group: each thing it lets join, and the heads' growing;
- * then deal's, pack's or the two of year.
+ * then deal's, pack's two or the two of year, but those of deal and pack a step hides.
  */
-function buttonsOf(scene: Scene): Part[] {
+function buttonsOf(scene: Scene, hidden: readonly string[]): Part[] {
+  const shown = !hidesRounds(scene, hidden);
   const shares: Part[] = [
-    ...(scene.deal === null ? [] : [{ id: DEAL_PART, of: "button" } as const]),
-    ...(scene.pack === null ? [] : [{ id: PACK_PART, of: "button" } as const]),
+    ...(scene.deal === null || !shown ? [] : [{ id: DEAL_PART, of: "button" } as const]),
+    ...(scene.pack === null || !shown
+      ? []
+      : [PACK_PART, UNDO_PART].map((id): Part => ({ id, of: "button" }))),
     ...(scene.year === null
       ? []
       : [YEAR_BACK_PART, YEAR_PART].map((id): Part => ({ id, of: "button" }))),
@@ -187,7 +201,7 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
       out.push({ id: gapPart(n), of: "gap", cells: [n, n + 1] });
     }
   }
-  out.push(...buttonsOf(scene));
+  out.push(...buttonsOf(scene, hidden));
   const gone = hiddenOptions(scene, hidden);
   for (const option of scene.options ?? []) {
     const id = optionPart(option.id);

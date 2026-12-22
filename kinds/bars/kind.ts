@@ -6,9 +6,10 @@
 // heads over a fence and lets them grow, grow gives plain heads the grown kind's parts; where it
 // lets things go from a row to another, move takes them from the end of one and puts them at the
 // end of the other; where it lets two rows pair, pair joins a thing of one to a thing of the other;
-// where it deals, deal gives every holder a thing a round; where it packs, pack puts a box's worth
-// into a new box; where its rows are ages, year puts one more into every row at once, or takes one
-// from each.
+// where it deals, deal gives every holder a thing a round; where it packs, pack draws a box round
+// the next line of things, where they stand; on either the options are parts a lesson's step marks,
+// and no tap chooses one; where its rows are ages, year puts one more into every row at once, or
+// takes one from each.
 // A goal's answer is read off the scene, whatever a move reaches: how many parts the things a
 // selection takes have, the group whose things have the most parts, how many of a thing a group
 // takes to make the whole of the bar, how many heads are of a kind once the parts make it, by how
@@ -39,7 +40,6 @@ import {
   laidIn,
   mostRounds,
   moved,
-  packedBy,
   roundsOf,
   sameCounts,
   standing,
@@ -103,7 +103,7 @@ export type Scene = SceneRead & {
  * Each group's count of each kind it holds, shows heads of or the scene lets join it, where the
  * scene plays add, grow or move; the pairs, each under its lower thing's part, where it plays pair;
  * the rounds dealt, the boxes packed or the years passed, back below 0, where it plays those;
- * the option chosen, by its ID, or null, where the scene lays options.
+ * the option chosen, by its ID, or null, where the scene lays options and a tap chooses one.
  */
 export type State = {
   readonly counts?: { readonly [group: string]: Json };
@@ -140,8 +140,17 @@ export type Move =
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
+/**
+ * Whether a tap on an option chooses it: where the scene lays options, but for one that deals or
+ * packs, whose state is its rounds or its boxes alone, so that a step of a lesson that awaits them
+ * compares no choice, its options the parts another step marks.
+ */
+export const choosing = (scene: Pick<SceneRead, "options" | "deal" | "pack">): boolean =>
+  scene.options !== null && scene.deal === null && scene.pack === null;
+
 /** The option a state holds chosen; one the scene does not lay counts as none. */
 export function chosenOf(scene: SceneRead, state: State): string | null {
+  if (!choosing(scene)) return null;
   const value: unknown = isObject(state) ? state.chosen : undefined;
   return typeof value === "string" && scene.options?.some((option) => option.id === value) === true
     ? value
@@ -167,14 +176,8 @@ const stateOf = (
   ...(scene.deal === null ? {} : { dealt: rounds }),
   ...(scene.pack === null ? {} : { packed: rounds }),
   ...(scene.year === null ? {} : { years: rounds }),
-  ...(scene.options === null ? {} : { chosen }),
+  ...(choosing(scene) ? { chosen } : {}),
 });
-
-/** The rounds dealt, boxes packed or years passed a state holds, to keep where another move plays. */
-function roundsIn(scene: SceneRead, state: State): number {
-  if (scene.year !== null) return yearsOf(scene, state);
-  return scene.deal === null && scene.pack === null ? 0 : roundsOf(scene, state);
-}
 
 /** Whether a group lays more things at the counts than it may: maxHeld, a pack of ten as one. */
 const overfull = (scene: SceneRead, counts: Counts, group: string): boolean =>
@@ -281,13 +284,21 @@ function deal(scene: SceneRead, state: State, value: unknown): Played<State> {
   return { ok: true, state: stateOf(scene, [], chosenOf(scene, state), [], rounds) };
 }
 
-/** Boxes packed, each a box's worth, the last what is left; refused with none left, none-left. */
+/**
+ * Boxes drawn round the next lines of things, each a box's worth, the last what is left where the
+ * scene lets it: refused past the full boxes where it does not, short, and with nothing left to
+ * pack, empty.
+ */
 function pack(scene: SceneRead, state: State, value: unknown): Played<State> {
   if (scene.pack === null) return refuse("op-not-in-scene");
   const count = countIn(value);
   if (count === null) return refuse("not-a-move");
   const boxes = roundsOf(scene, state) + count;
-  if (boxes > mostRounds(scene)) return refuse("none-left");
+  const most = mostRounds(scene);
+  if (boxes > most) {
+    const { group, thing, size } = scene.pack;
+    return refuse(countIs(countsOf(scene, {}), group, thing) > most * size ? "short" : "empty");
+  }
   return { ok: true, state: stateOf(scene, [], chosenOf(scene, state), [], boxes) };
 }
 
@@ -390,7 +401,7 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
   if (Object.hasOwn(m, "pack")) return pack(scene, state, m.pack);
   if (Object.hasOwn(m, "year")) return year(scene, state, m.year);
   if (!Object.hasOwn(m, "choose")) return refuse("not-a-move");
-  if (scene.options === null) return refuse("op-not-in-scene");
+  if (scene.options === null || !choosing(scene)) return refuse("op-not-in-scene");
   if (typeof m.choose !== "string") return refuse("not-a-move");
   if (!scene.options.some((option) => option.id === m.choose)) return refuse("no-option");
   const chosen = chosenOf(scene, state) === m.choose ? null : m.choose;
@@ -401,7 +412,7 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
       countsOf(scene, state),
       chosen,
       pairsOf(scene, state),
-      roundsIn(scene, state),
+      yearsOf(scene, state),
     ),
   };
 }
@@ -828,8 +839,7 @@ function inEachAnswer(scene: SceneRead, into: number, of: string | null): Answer
 
 /**
  * How many boxes of a size the things of the kind fill: the full ones alone, rounding down, or one
- * more for the rest, rounding up; where the scene packs the kind in boxes of that size, the counts
- * those boxes leave.
+ * more for the rest, rounding up.
  */
 function groupsAnswer(
   scene: SceneRead,
@@ -844,21 +854,18 @@ function groupsAnswer(
   const full = Math.floor(things / size);
   const answer = round === "down" ? full : Math.ceil(things / size);
   if (answer === 0) return refused(path, "things that fill a box, at least");
-  const { pack: packing } = scene;
-  const given = countsOf(scene, {});
-  const packs =
-    packing !== null &&
-    packing.size === size &&
-    (of === null || of === packing.thing) &&
-    packing.from.reduce((n, id) => n + countIs(given, id, packing.thing), 0) === things;
-  const made = packs ? packedBy(scene, given, answer) : undefined;
-  return {
-    ok: true,
-    answer,
-    witness: { things, size, full, left: things % size },
-    ...(made === undefined ? {} : { made }),
-  };
+  return { ok: true, answer, witness: { things, size, full, left: things % size } };
 }
+
+/** Whether the boxes a scene packs are those a goal counts: of its size, round all its things. */
+const packsAsked = (scene: SceneRead, goal: Extract<Goal, { readonly asks: "groups" }>): boolean =>
+  scene.pack !== null &&
+  scene.pack.size === goal.size &&
+  scene.groups.every(
+    ({ id, items }) =>
+      id === scene.pack?.group || items.every(([thing]) => goal.of !== null && thing !== goal.of),
+  ) &&
+  (goal.of === null || goal.of === scene.pack.thing);
 
 /**
  * How many things each giver passes to each taker so that every giver gives what it holds past the
@@ -1170,17 +1177,18 @@ function asks(scene: Scene): Ask<State> {
 
 /**
  * The kind bars with its limits of states and of work. It refuses what is no move, not-a-move; a
- * move of an operation the scene does not play, op-not-in-scene, take where it plays move too; a
- * tap on an option it does not lay, no-option; things put into a group or taken back of a kind the
- * scene does not let join, heads grown in a group that shows none, things moved along no way it
- * gives or of a thing it lacks, or a thing paired that it lacks, not-in-scene; past maxItems things
- * in all, past what a group lays or a holder holds, past the most an add's pair puts, or past the
- * years the scene lets pass or maxYears either way, too-many; a year gone back past the youngest's
- * first, not-born; more heads grown than are plain, no-heads; more things moved than the group
- * holds, a pack of ten opened, or a round or a box past the things left, none-left; more taken back
- * than were added, none-added; two things of one row paired, same-row, a pair whose line would
- * cross another's, crossing, and, by place, one of two places, place. As it reads, it refuses a
- * goal whose selection takes no thing or a thing with no parts; most-parts over fewer than two
+ * move of an operation the scene does not play, op-not-in-scene, take where it plays move too and
+ * a tap on an option where it deals or packs; a tap on an option it does not lay, no-option; things
+ * put into a group or taken back of a kind the scene does not let join, heads grown in a group that
+ * shows none, things moved along no way it gives or of a thing it lacks, or a thing paired that it
+ * lacks, not-in-scene; past maxItems things in all, past what a group lays or a holder holds, past
+ * the most an add's pair puts, or past the years the scene lets pass or maxYears either way,
+ * too-many; a year gone back past the youngest's first, not-born; more heads grown than are plain,
+ * no-heads; more things moved than the group holds, a pack of ten opened, or a round past the
+ * things left, none-left; a box past the full ones, short, or past the things left, empty; more
+ * taken back than were added, none-added; two things of one row paired, same-row, a pair whose line
+ * would cross another's, crossing, and, by place, one of two places, place. As it reads, it refuses
+ * a goal whose selection takes no thing or a thing with no parts; most-parts over fewer than two
  * groups, over a thing with no parts, or with a tie; reach of a thing with no parts, with no bar,
  * of a whole that no count of the thing makes, one or more, within maxItems things in all and the
  * most the scene's add puts, on a scene that shows heads, or into a group that would hold a kind
@@ -1274,7 +1282,9 @@ export function barsKind(limit: number, workLimit: number): Kind<Scene, State, M
       ...(scene.deal === null ? [] : [{ deal: { count: 1 } } satisfies Move]),
       ...(scene.pack === null ? [] : [{ pack: { count: 1 } } satisfies Move]),
       ...(scene.year === null ? [] : [1, -1].map((count): Move => ({ year: { count } }))),
-      ...(scene.options ?? []).map((option): Move => ({ choose: option.id })),
+      ...(choosing(scene) ? (scene.options ?? []) : []).map(
+        (option): Move => ({ choose: option.id }),
+      ),
     ],
 
     hasGoal: (scene: Scene) => scene.goal !== null,
@@ -1286,6 +1296,10 @@ export function barsKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (scene.goal?.asks === "paired")
         return chosen === null && inColumns(scene, pairsOf(scene, state));
       if (scene.answering !== null && chosen !== null) return chosen === scene.answering;
+      // The boxes drawn, which no count of the things tells.
+      if (scene.goal?.asks === "groups" && packsAsked(scene, scene.goal)) {
+        return roundsOf(scene, state) === scene.answer;
+      }
       if (scene.made === null) return false;
       const counts = countsOf(scene, state);
       const { goal } = scene;

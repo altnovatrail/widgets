@@ -8,22 +8,22 @@
 // like it. The options are pills a tap chooses among; add lets things join a group, grow lets heads
 // grow, move lets things go from a row to another, pair lets a thing of one of two rows be joined
 // to one of the other, any or only the one in its place, deal gives the things out into empty
-// holders a thing each round, pack puts a box's worth of a kind into a new box, and year puts one
-// thing more into every row at once, as every person's age grows by one a year, or takes one from
-// each; and at most one goal — parts, the parts of the things a selection takes, most-parts, the
-// group whose things have the most parts, reach, how many of a thing a group takes to make the
-// whole, heads, how many heads are of a kind once the parts make the whole, difference, by how many
-// one selection outnumbers another, most and fewest, the group that holds the most or the fewest
-// things, each of the last three after the moves the statement tells, and same, the fewest moves
-// that make two groups hold as many, paired, the things of the longer of two rows left over once
-// they pair column by column, even-out, the fewest things passed that make every group hold as
-// many, to-reach, how many more a group takes to hold a number, total, how many things the groups
-// hold with their copies, in-each, how many each holder gets once the things are dealt out, groups,
-// how many boxes of a size the things fill, and of rows that are ages, a thing for each year a
-// person has lived: age, how old a person is, age-gap, by how many years one is older than another,
-// sum-of-ages, what some ages make together, each now, in some years or some years ago, and
-// years-until and years-ago, in how many years, or how many ago, an age or a sum of ages is a
-// number. The reading finds no answer: what a goal asks is the kind's.
+// holders a thing each round, pack puts a box round the next line of a group's things, a box's
+// worth each, where they stand, and year puts one thing more into every row at once, as every
+// person's age grows by one a year, or takes one from each; and at most one goal — parts, the parts
+// of the things a selection takes, most-parts, the group whose things have the most parts, reach,
+// how many of a thing a group takes to make the whole, heads, how many heads are of a kind once the
+// parts make the whole, difference, by how many one selection outnumbers another, most and fewest,
+// the group that holds the most or the fewest things, each of the last three after the moves the
+// statement tells, and same, the fewest moves that make two groups hold as many, paired, the things
+// of the longer of two rows left over once they pair column by column, even-out, the fewest things
+// passed that make every group hold as many, to-reach, how many more a group takes to hold a
+// number, total, how many things the groups hold with their copies, in-each, how many each holder
+// gets once the things are dealt out, groups, how many boxes of a size the things fill, and of rows
+// that are ages, a thing for each year a person has lived: age, how old a person is, age-gap, by
+// how many years one is older than another, sum-of-ages, what some ages make together, each now, in
+// some years or some years ago, and years-until and years-ago, in how many years, or how many ago,
+// an age or a sum of ages is a number. The reading finds no answer: what a goal asks is the kind's.
 import { compare, type Fraction, fraction, readFraction } from "../../cores/arith.js";
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
@@ -73,6 +73,10 @@ export const maxHolders = maxGroups - 1;
 export const minSize = 2;
 export const maxSize = 10;
 
+/** The fewest and the most things a group's own line holds: a box's worth, or a phone's line. */
+export const minLine = minSize;
+export const maxLine = maxSize;
+
 /**
  * The most states the counts a scene's ways of move reach between more groups than a way and its
  * way back may hold, times the options' choices and the one of none: the kind's limit of states.
@@ -105,6 +109,7 @@ export const groupPattern = /^[a-z][a-z0-9]*$/;
 export const reservedGroups = [
   ...["whole", "option", "add", "grow", "deal", "pack", "packed"],
   "year",
+  "undo",
 ] as const;
 
 /** An option's ID: kebab-case, from a letter or a digit, as a number in figures, "12", is. */
@@ -198,6 +203,11 @@ export interface Group {
   readonly span: Fraction | null;
   /** How many groups like it the group stands for, itself among them: 1 where the scene says none. */
   readonly copies: number;
+  /**
+   * How many of its things a line of the panel holds, on a phone and on an iPad alike, as a box's
+   * worth; null where the panel's own line does. The group pack packs lies in lines of a box.
+   */
+  readonly line: number | null;
 }
 
 /**
@@ -214,14 +224,16 @@ export interface Deal {
 }
 
 /**
- * Things of a kind put into new boxes by pack, a box's worth at a tap, from the groups that hold the
- * kind, the first first, each from its row's end; a last box holds what is left where it is less.
+ * The things of a group boxed by pack where they stand: the group lies in lines of a box's worth,
+ * and a tap draws a box round the next line; no thing moves.
  */
 export interface Pack {
   readonly thing: string;
   readonly size: number;
-  /** The groups that hold the kind, in the scene's order. */
-  readonly from: readonly string[];
+  /** The one group that holds the kind, and nothing else. */
+  readonly group: string;
+  /** Whether a line short of a box is boxed too, the last box with empty places. */
+  readonly rest: boolean;
 }
 
 /**
@@ -391,7 +403,8 @@ export function laidCount(
 
 /**
  * Whether a group hides what the scene gives it: a fence, behind which the things the scene gives
- * stand unseen, counted by every goal and filling the bar all the same; what add puts there is seen.
+ * stand unseen, counted by every goal and filling the bar all the same; what add puts there is
+ * seen.
  */
 export const hides = (group: Group): boolean => group.holder === "fence";
 
@@ -555,7 +568,7 @@ function readGroup(
     path,
     errors,
     ["id", "items"],
-    ["holder", "label", "room", "heads", "span", "copies"],
+    ["holder", "label", "room", "heads", "span", "copies", "line"],
   );
   if (members === undefined) return undefined;
   const before = errors.length;
@@ -608,6 +621,10 @@ function readGroup(
     members.copies === undefined
       ? 1
       : integer(members.copies, pointer(path, "copies"), errors, 2, maxCopies);
+  const line =
+    members.line === undefined
+      ? null
+      : integer(members.line, pointer(path, "line"), errors, minLine, maxLine);
   if (
     errors.length > before ||
     holder === undefined ||
@@ -616,7 +633,8 @@ function readGroup(
     room === undefined ||
     heads === undefined ||
     span === undefined ||
-    copies === undefined
+    copies === undefined ||
+    line === undefined
   ) {
     return undefined;
   }
@@ -629,6 +647,7 @@ function readGroup(
     heads,
     span,
     copies,
+    line,
   };
 }
 
@@ -866,7 +885,10 @@ function readDeal(
   return { to, from: from.map((g) => g.id), thing: [...kinds][0] as string };
 }
 
-/** The pack: a thing of the scene that a group holds and not in packs of ten, and a box's size. */
+/**
+ * The pack: a thing of the scene, not in packs of ten, that one group holds alone, no fence hiding
+ * it, a box's size, and whether the last box may be short; one box at least can be made.
+ */
 function readPack(
   value: unknown,
   errors: SceneError[],
@@ -874,24 +896,38 @@ function readPack(
   groups: readonly Group[] | undefined,
 ): Pack | undefined {
   const path = "/operations/pack";
-  const members = object(value, path, errors, ["thing", "size"]);
+  const members = object(value, path, errors, ["thing", "size"], ["rest"]);
   if (members === undefined) return undefined;
   const before = errors.length;
-  const { thing } = members;
+  const { thing, rest } = members;
+  if (rest !== undefined && typeof rest !== "boolean") {
+    errors.push({ path: pointer(path, "rest"), message: "true or false" });
+  }
   const size = integer(members.size, pointer(path, "size"), errors, minSize, maxSize);
   const from = (groups ?? []).filter((g) => g.items.some(([id]) => id === thing));
+  const [group, more] = from;
   if (typeof thing !== "string" || (things !== undefined && !things.has(thing))) {
     errors.push({ path: pointer(path, "thing"), message: "a thing of the scene" });
   } else if (things?.get(thing)?.packs === true) {
     errors.push({ path: pointer(path, "thing"), message: "a thing not in packs of ten" });
-  } else if (groups !== undefined && (from.length === 0 || from.some(hides))) {
+  } else if (
+    groups !== undefined &&
+    (group === undefined || more !== undefined || group.items.length > 1 || hides(group))
+  ) {
     errors.push({
       path: pointer(path, "thing"),
-      message: "a thing groups hold, no fence hiding it",
+      message: "a thing one group holds, and nothing else, no fence hiding it",
     });
+  } else if (group !== undefined && size !== undefined) {
+    if (group.line !== null && group.line !== size) {
+      errors.push({ path, message: "a box's size that is the group's line" });
+    }
+    if (rest !== true && givenCount(group) < size) {
+      errors.push({ path: pointer(path, "size"), message: "things that fill a box, at least" });
+    }
   }
-  if (errors.length > before || size === undefined) return undefined;
-  return { thing: thing as string, size, from: from.map((g) => g.id) };
+  if (errors.length > before || size === undefined || group === undefined) return undefined;
+  return { thing: thing as string, size, group: group.id, rest: rest === true };
 }
 
 /** The years a scene lets pass: the most on from now, where it gives one. */
@@ -1604,7 +1640,8 @@ function checkAges(
 /**
  * What the mode of rows alone lays, and the shapes of the operations that ride on it: things in
  * packs of ten only in rows and never beside pair; copies only in rows of groups that play nothing,
- * beside the goal total or none; deal and pack only in rows of groups; ways of move between more
+ * beside the goal total or none; a group's own line only in aligned rows of groups, of things not
+ * in packs; deal only in rows of groups and pack in aligned ones; ways of move between more
  * groups than a way and its way back only where the counts they reach, times the options' choices
  * and the one of none, keep within maxStates, and times the moves from each within maxWayWork;
  * adds of things in packs of ten only with their most, within maxStates.
@@ -1644,6 +1681,16 @@ function checkRowsOnly(scene: Omit<Scene, "goal">, goal: Goal | null, errors: Sc
     }
   }
   for (const [i, group] of scene.groups.entries()) {
+    if (group.line === null) continue;
+    const tens = group.items.some(([id]) => scene.things.get(id)?.packs === true);
+    if (!ofGroups || scene.rows !== "aligned" || tens) {
+      errors.push({
+        path: pointer(pointer("/bars/groups", i), "line"),
+        message: "a line of an aligned row of a group, of things not in packs",
+      });
+    }
+  }
+  for (const [i, group] of scene.groups.entries()) {
     if (group.copies === 1) continue;
     const at = pointer(pointer("/bars/groups", i), "copies");
     if (!ofGroups) errors.push({ path: at, message: "copies in rows of groups" });
@@ -1662,10 +1709,11 @@ function checkRowsOnly(scene: Omit<Scene, "goal">, goal: Goal | null, errors: Sc
       errors.push({ path: "/goal", message: "total, where a group stands for copies" });
     }
   }
-  for (const name of ["deal", "pack"] as const) {
-    if (scene[name] !== null && !ofGroups) {
-      errors.push({ path: `/operations/${name}`, message: `rows of groups to ${name}` });
-    }
+  if (scene.deal !== null && !ofGroups) {
+    errors.push({ path: "/operations/deal", message: "rows of groups to deal" });
+  }
+  if (scene.pack !== null && !(ofGroups && scene.rows === "aligned")) {
+    errors.push({ path: "/operations/pack", message: "aligned rows of groups to pack" });
   }
   checkAges(scene, goal, ofGroups, errors);
   const choices = (scene.options?.length ?? 0) + 1;
@@ -1719,7 +1767,9 @@ function checkRowsOnly(scene: Omit<Scene, "goal">, goal: Goal | null, errors: Sc
  * group it does not go between; pair beside add, grow or move, or where the scene lays no two rows
  * of groups; deal or pack beside another operation or out of rows of groups, deal into a group the
  * scene lacks, one named twice or one given things, of more than one kind or behind a fence, pack
- * of a kind in packs of ten or that no group holds in sight; year beside another operation; year or
+ * out of aligned rows, of a kind in packs of ten or that no one group holds alone in sight, of a
+ * box's size that is not the group's line or that its things do not fill; a group's line out of
+ * aligned rows of groups or of things in packs of ten; year beside another operation; year or
  * a goal of ages out of rows of groups, or over a group that is no age — nothing in it, two kinds
  * or a fence over it —; a goal of ages that names one person twice, or in and ago both; a move a
  * statement tells of a group to itself or of a group that shows heads; same or paired of a group to
@@ -1760,5 +1810,12 @@ export function readScene(input: unknown): Read<Scene> {
   }
   const read = { things, ...rows, ...bar, ...operations, options };
   checkRowsOnly(read, goal, errors);
-  return errors.length > 0 ? { ok: false, errors } : { ok: true, scene: { ...read, goal } };
+  // The group packed lies in lines of a box's worth, whether or not the scene says so.
+  const { pack } = operations;
+  const lined = rows.groups.map((group) =>
+    group.id === pack?.group ? { ...group, line: pack.size } : group,
+  );
+  return errors.length > 0
+    ? { ok: false, errors }
+    : { ok: true, scene: { ...read, groups: lined, goal } };
 }

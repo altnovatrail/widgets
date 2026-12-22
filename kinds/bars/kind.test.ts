@@ -84,6 +84,7 @@ describe("the reading", () => {
         copies: 1,
         heads: null,
         span: null,
+        line: null,
       },
       {
         id: "pen",
@@ -94,6 +95,7 @@ describe("the reading", () => {
         copies: 1,
         heads: null,
         span: null,
+        line: null,
       },
     ]);
     expect(scene.whole).toBeNull();
@@ -1400,6 +1402,10 @@ describe("the schema", () => {
     ["an empty label", group({ label: "" }), false, false],
     ["a group of three kinds", group({ items: { dog: 1, hen: 1, cat: 1 } }), false, false],
     ["a count of 0", group({ items: { dog: 0 } }), false, false],
+    ["a line of 5 with no rows", group({ line: 5 }), true, false],
+    ["a line of 1", group({ line: 1 }), false, false],
+    ["a line of 11", group({ line: 11 }), false, false],
+    ["a group named undo", group({ id: "undo" }), false, false],
     ["a count of 101", group({ items: { dog: 101 } }), false, false],
     ["a count of 25, not in packs", group({ items: { dog: 25 } }), true, false],
     ["a group's member more", group({ size: 2 }), false, false],

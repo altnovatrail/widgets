@@ -14,7 +14,7 @@
 // marks.ts and motion.ts; the document, its touch, keys, camera, frames, the part chosen and the
 // showings kept by their version are the panel's every kind shares, panelDrawing.ts; this module
 // lays what is the kind's own.
-import { countsOf } from "../../kinds/bars/counts.js";
+import { countsOf, packedOf } from "../../kinds/bars/counts.js";
 import { chosenOf, type Move, type Scene, type State } from "../../kinds/bars/kind.js";
 import { pairsJson, pairsOf } from "../../kinds/bars/pairing.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
@@ -63,7 +63,15 @@ export class BarsDrawing extends ShowingPanelDrawing<
     const pairs = Object.entries(pairsJson(scene, pairsOf(scene, state))).map(
       ([lower, upper]) => [upper, lower] as const,
     );
-    return panelLayout(scene, width, countsOf(scene, state), spares, pairs, hidden);
+    return panelLayout(
+      scene,
+      width,
+      countsOf(scene, state),
+      spares,
+      pairs,
+      hidden,
+      packedOf(scene, state),
+    );
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -85,7 +93,8 @@ export class BarsDrawing extends ShowingPanelDrawing<
 
   // A thing added or moved past what a group lays, or moved along no way, or taken back past those
   // added, a head past those left plain, a pair of one row or across another, a round or a box past
-  // the things left, a year past the rows' room or before someone is born.
+  // the things left, or a box taken back where none is packed, a year past the rows' room or before
+  // someone is born.
   protected override refuses(scene: Scene): boolean {
     return (
       scene.adds.length > 0 ||
@@ -152,7 +161,10 @@ export class BarsDrawing extends ShowingPanelDrawing<
   // rules refused it.
   protected entered(_view: Seen, _l: Layout, target: Target): void {
     let refused: string | undefined;
-    if (target.move === undefined) {
+    if (target.undo === true) {
+      refused = this.surface.undo() ? undefined : "no-undo";
+      if (refused === undefined) this.refocus(target.id);
+    } else if (target.move === undefined) {
       this.chosen = this.chosen === target.pick ? undefined : target.pick;
       this.owed = true;
       // The rows a thing may go to stand as one target each while it is chosen, so the targets
@@ -232,7 +244,7 @@ export class BarsDrawing extends ShowingPanelDrawing<
           ...l.figures,
           ...state,
           ...timeFigures(l, this.lang),
-          ...pickedFigures(l, this.chosen ?? null, view.scene.rows === "bands"),
+          ...pickedFigures(l, this.chosen ?? null, view.scene),
           ...(shown?.figures ?? []),
         ]),
         ...this.marked(marks, boxes, (mark, box) => markBox(mark, box, l)),

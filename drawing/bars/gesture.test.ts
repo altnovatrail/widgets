@@ -4,7 +4,7 @@
 // the panel says after a tap — what the groups hold and how far the bar is filled, a thing or an
 // option as it stands, or why the rules refused it —, in English and in Russian.
 import { describe, expect, test } from "vitest";
-import { countsOf } from "../../kinds/bars/counts.ts";
+import { countsOf, packedOf } from "../../kinds/bars/counts.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
 import { movedParts, noWay, type Target, tapSaid, targets } from "./gesture.ts";
 import { type Layout, TARGET } from "./layout.ts";
@@ -22,7 +22,7 @@ import {
 } from "./vectors.fixture.ts";
 
 const laid = (scene: Scene, state: unknown = {}): Layout =>
-  panelLayout(scene, PANEL, countsOf(scene, state));
+  panelLayout(scene, PANEL, countsOf(scene, state), [], [], [], packedOf(scene, state));
 
 const ducks = (count: number) => ({ counts: { yard: { dog: 1 }, fence: { duck: count } } });
 
@@ -422,10 +422,57 @@ describe("packs, deal and pack", () => {
     expect(pack.move).toEqual({ pack: { count: 1 } });
     expect(movedParts({ move: { pack: { count: 2 } } })).toEqual(["pack"]);
     expect(tapSaid(pack, eggs, laid(eggs, { packed: 3 }), [], undefined, "en")).toBe(
-      "Boxes packed: 3.",
+      "Boxes packed: 3. In them: 18.",
     );
     expect(tapSaid(pack, eggs, laid(eggs, { packed: 1 }), [], undefined, "ru")).toBe(
-      "Уложено коробок: 1.",
+      "Уложено коробок: 1. В них: 6.",
     );
+  });
+
+  test("say why no box is packed: too few things left, or none", () => {
+    const said = (scene: Scene, packed: number, reason: string, lang: "en" | "ru") => {
+      const l = laid(scene, { packed });
+      const pack = targets(l, scene).find((t) => t.id === "pack") as Target;
+      return tapSaid(pack, scene, l, [], reason, lang);
+    };
+    const key = namedRows("equal-groups-2-key");
+    expect(said(key, 3, "short", "en")).toBe("Only 4 are left: a box holds 6.");
+    expect(said(key, 3, "short", "ru")).toBe("Осталось 4, а в коробке — 6.");
+    const box = namedRows("equal-groups-2-box");
+    expect(said(box, 4, "short", "en")).toBe("Only 1 is left: a box holds 5.");
+    expect(said(box, 4, "short", "ru")).toBe("Осталось 1, а в коробке — 5.");
+    expect(said(eggs, 4, "empty", "en")).toBe("Everything is packed.");
+    expect(said(eggs, 4, "empty", "ru")).toBe("Всё уже уложено.");
+    // Refused before any box, the whole group is left.
+    expect(said(key, 0, "short", "en")).toBe("Only 22 are left: a box holds 6.");
+  });
+
+  test("take the last box back by the arrow beside pack's button, which is no move", () => {
+    const l = laid(eggs, { packed: 2 });
+    const undo = targets(l, eggs).find((t) => t.id === "undo") as Target;
+    expect(undo).toEqual({ id: "undo", box: l.targets[1]?.box, undo: true });
+    expect(tapSaid(undo, eggs, l, [], undefined, "en")).toBe("Boxes packed: 2. In them: 12.");
+    expect(tapSaid(undo, eggs, laid(eggs), [], undefined, "en")).toBe(
+      "Boxes packed: 0. In them: 0.",
+    );
+    expect(tapSaid(undo, eggs, laid(eggs), [], "no-undo", "en")).toBe(
+      "There is nothing to undo here.",
+    );
+    expect(tapSaid(undo, eggs, laid(eggs), [], "no-undo", "ru")).toBe("Здесь отменять нечего.");
+  });
+
+  test("leave the options of a scene that deals or packs to the lesson's marks", () => {
+    for (const [name, ids] of [
+      ["equal-groups-2-key", ["pack", "undo"]],
+      ["equal-groups-2-fork", ["deal"]],
+    ] as const) {
+      const scene = namedRows(name);
+      const l = laid(scene);
+      expect(l.options).toHaveLength(4);
+      expect(targets(l, scene).map((t) => t.id)).toEqual(ids);
+      expect(l.targets.map((t) => t.id)).toEqual(ids);
+    }
+    const riddle = namedRows("equal-groups-2-riddle");
+    expect(targets(laid(riddle), riddle)).toHaveLength(4);
   });
 });

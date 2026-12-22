@@ -91,7 +91,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year", "undo"]
             }
           },
           "thing": {
@@ -126,7 +126,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year", "undo"]
             }
           },
           "thing": {
@@ -161,7 +161,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year", "undo"]
             }
           },
           "count": {
@@ -190,7 +190,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year", "undo"]
             }
           },
           "to": {
@@ -200,7 +200,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year", "undo"]
             }
           },
           "count": {
@@ -249,7 +249,7 @@
     },
     {
       "name": "deal",
-      "description": "Deal things out into the empty holders the scene names, as the learner does by the button «÷»: each round takes a thing for each holder, in their order, from the groups that hold them, the first first, each from the end of its row, and gives each holder one. Rounds as many as the count, one at a tap or several at once as a fork's option does. Refused for more rounds than the things left make, past 24 things a holder lays, and on a scene that does not play deal. The learner can undo it.",
+      "description": "Deal things out into the empty holders the scene names, as the learner does by the button «÷»: each round takes a thing for each holder, in their order, from the groups that hold them, the first first, each from the end of its row, and gives each holder one. Rounds as many as the count, one at a tap or several at once as a fork's option does. Refused for more rounds than the things left make, past 24 things a holder lays, on a lesson's step that hides the button, and on a scene that does not play deal. The learner can undo it.",
       "inputSchema": {
         "description": "How many rounds.",
         "type": "object",
@@ -268,7 +268,7 @@
     },
     {
       "name": "pack",
-      "description": "Pack things of the scene's kind into new boxes of its size, as the learner does by the button «+» with a box: each box takes a box's worth from the groups that hold the kind, the first first, each from the end of its row, and the last box what is left where it is less; the boxes lie in a row under the groups. Boxes as many as the count, one at a tap or several at once as a fork's option does. Refused past the things left, and on a scene that does not play pack. The learner can undo it.",
+      "description": "Pack the things of the scene's group into boxes of its size where they stand, as the learner does by the button «+» with a box: the things stand in lines of a box's worth, and each box is a frame round the next line, the things packed so far written at the line's end; no thing moves. Boxes as many as the count, one at a tap or several at once. Refused as short where fewer things than a box are left and the scene lets no last box be short, as empty once everything is packed, on a lesson's step that hides the button, and on a scene that does not play pack. The learner can undo it, by the button ↶ beside the box too.",
       "inputSchema": {
         "description": "How many boxes.",
         "type": "object",

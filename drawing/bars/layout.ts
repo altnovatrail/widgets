@@ -20,6 +20,7 @@ import {
   hiddenOptions,
   optionPart,
   PACK_PART,
+  UNDO_PART,
   YEAR_BACK_PART,
   YEAR_PART,
 } from "../../kinds/bars/parts.js";
@@ -37,7 +38,7 @@ import type { Box } from "../frame.js";
 import { holderFigures } from "../holders.js";
 import { GAP_LEAST } from "../line/layout.js";
 import { PICTURES } from "../line/pictures.js";
-import { type Drawn, rect, words } from "../line/shapes.js";
+import { type Drawn, path, rect, words } from "../line/shapes.js";
 import { type Aimed, type LaidPill, pillsUnder } from "../panel.js";
 import { HEAD_FIGURES, PART_FIGURES } from "./parts.js";
 
@@ -160,7 +161,8 @@ export const HEADS_FENCE = 0.6;
 
 /**
  * The least room between the strips of two things side by side: a strip of four parts at the
- * phone's pitch of 32 takes cells narrower than the brief's 8, so that two strips never read as one.
+ * phone's pitch of 32 takes cells narrower than the brief's 8, so that two strips never read as
+ * one.
  */
 export const STRIP_APART = 4;
 
@@ -199,18 +201,19 @@ export interface LaidThing {
 
 /**
  * A button under a group: one that puts a thing into it, one that grows its heads, one that deals a
- * round out, one that packs a box of a size, or one that passes a year or goes back one, by its
- * sign.
+ * round out, one that packs a box of a size, one that takes the last box back, or one that passes
+ * a year or goes back one, by its sign.
  */
 export type ButtonMove =
   | { readonly add: { readonly to: string; readonly thing: string } }
   | { readonly grow: { readonly in: string; readonly more: number; readonly part: PartName } }
   | { readonly deal: { readonly thing: string } }
   | { readonly pack: { readonly thing: string; readonly size: number } }
-  | { readonly year: { readonly count: 1 | -1 } };
+  | { readonly year: { readonly count: 1 | -1 } }
+  | { readonly undo: true };
 
 export interface LaidButton {
-  /** Its part: `add-<group>-<thing>`, `grow-<group>`, `deal`, `pack`, `year` or `year-back`. */
+  /** Its part: `add-<group>-<thing>`, `grow-<group>`, `deal`, `pack`, `undo`, `year` or `year-back`. */
   readonly id: string;
   readonly box: Box;
   readonly move: ButtonMove;
@@ -274,10 +277,11 @@ export interface LaidBar {
 
 export type LaidOption = LaidPill<Option>;
 
-/** A box pack has filled, by its number from 1, with the things it holds. */
+/** A box packed, by its number from 1, with the things it holds and those packed up to it. */
 export interface LaidBox {
   readonly n: number;
   readonly count: number;
+  readonly sum: number;
   readonly box: Box;
 }
 
@@ -299,7 +303,7 @@ export interface Layout {
   readonly things: readonly LaidThing[];
   /** The places in rows that things have left, laid as faint rings; none in parts. */
   readonly left: readonly LaidPlace[];
-  /** The boxes pack has filled, in their order, in a row under the groups'; none elsewhere. */
+  /** The boxes packed, in their order, each round its line of things; none elsewhere. */
   readonly boxes: readonly LaidBox[];
   /** The years passed, back below 0, and where they are written, between the buttons of year. */
   readonly time: {
@@ -312,7 +316,7 @@ export interface Layout {
   readonly pairs: readonly (readonly [upper: string, lower: string])[];
   readonly bar: LaidBar | null;
   readonly options: readonly LaidOption[];
-  /** What a tap acts on, in the keys' order: the buttons, then the options. */
+  /** What a tap acts on, in the keys' order: the buttons, then the options where one chooses. */
   readonly targets: readonly Aimed[];
   /** What the panel lays at these counts, back to front. */
   readonly figures: readonly Figure[];
@@ -375,6 +379,7 @@ export const buttonId = (move: ButtonMove): string => {
   if ("add" in move) return addPart(move.add.to, move.add.thing);
   if ("grow" in move) return growPart(move.grow.in);
   if ("year" in move) return move.year.count > 0 ? YEAR_PART : YEAR_BACK_PART;
+  if ("undo" in move) return UNDO_PART;
   return "deal" in move ? DEAL_PART : PACK_PART;
 };
 
@@ -439,8 +444,9 @@ function groupLines(planned: readonly Planned[], room: number, between: number):
 }
 
 /**
- * A box of things, a pack of ten or one pack fills: its frame, and its things small inside it in
- * two rows, the first the fuller, as many across as half of them, a lone one in one row.
+ * A box of things, a pack of ten or the box on pack's button: its frame, and its things small
+ * inside it in two rows, the first the fuller, as many across as half of them, a lone one in one
+ * row.
  */
 export function packFigures(box: Box, picture: Picture, count: number, look = "pack"): Figure[] {
   const across = Math.max(1, Math.ceil(count / 2));
@@ -465,20 +471,29 @@ export function packFigures(box: Box, picture: Picture, count: number, look = "p
 }
 
 /** A button's sign: what its tap does to the things, or to every row's count. */
-function signOf(move: ButtonMove): string {
+function signOf(move: Exclude<ButtonMove, { readonly undo: true }>): string {
   if ("grow" in move) return `+${move.grow.more}`;
   if ("year" in move) return move.year.count > 0 ? "+1" : "−1";
   return "deal" in move ? "÷" : "+";
 }
 
+/** An arrow that turns back to the left, its middle given: its head, then its bend. */
+const backArrow = (x: number, y: number): Drawn =>
+  path(
+    "button-undo",
+    `M${x - 3} ${y - 8} L${x - 8} ${y - 3} L${x - 3} ${y + 2} M${x - 8} ${y - 3} L${x + 3} ${y - 3} A5 5 0 0 1 ${x + 3} ${y + 7} L${x - 3} ${y + 7}`,
+  );
+
 /**
  * The figures of a button: its box, and its sign beside its icon — "+" and the thing's picture,
  * "+2" and the part's figure, "÷" and the thing dealt out, "+" and a box of the size packed, or
- * "+1" and "−1" beside a birthday's cake, as everyone is a year older on it.
+ * "+1" and "−1" beside a birthday's cake, as everyone is a year older on it; or an arrow back
+ * alone, where it takes a box back.
  */
 export function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
   const { x, y, width: w, height: h } = b.box;
   const { move } = b;
+  if ("undo" in move) return [rect("button", x, y, w, h, 8), backArrow(x + w / 2, y + h / 2)];
   const small = "grow" in move || "year" in move;
   const icon = small ? Math.min(h - 20, w / 3) : Math.min(h - 12, w / 2 - 2);
   const picture = (thing: string) => (scene.things.get(thing) as Thing).picture;
@@ -830,7 +845,8 @@ export function layout(
  * The scene's options as pills under a top, their figures, and the foot of what they take; none,
  * the top itself, where the scene lays none. An option `hidden` names, by its part, is not laid,
  * and its room stays empty: every option shown lies where it lies with none hidden, and the foot
- * is that of the last line with an option shown — the top itself where every one is hidden.
+ * is that of the last line with an option shown — the top itself where every one is hidden. `lead`
+ * is room kept at the left of them for what stands in one line with them, the two centred as one.
  */
 export function optionsUnder(
   scene: Scene,
@@ -838,19 +854,20 @@ export function optionsUnder(
   top: number,
   s: Sizes,
   hidden: readonly string[] = [],
+  lead = 0,
 ): { laid: LaidOption[]; figures: Figure[]; bottom: number } {
   const gone = hiddenOptions(scene, hidden);
   return pillsUnder(
     scene.options,
-    width,
-    s.edge,
+    width + lead,
+    s.edge + lead,
     top,
     s.option,
     (o) => !gone.has(optionPart(o.id)),
   );
 }
 
-/** What a tap acts on, in the keys' order: the groups' buttons, then the options. */
+/** What a tap acts on, in the keys' order: the groups' buttons, then the options it chooses. */
 export const targetsOf = (
   groups: readonly LaidGroup[],
   options: readonly LaidOption[],

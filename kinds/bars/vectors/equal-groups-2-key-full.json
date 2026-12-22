@@ -1,0 +1,115 @@
+{
+  "description": "Step 2 of the key of grade 2's lesson equal-groups as its own goal reads it: how many boxes of 6 the 22 eggs fill, 3. No box, one or two do not meet it, three do.",
+  "scene": {
+    "bars": {
+      "things": {
+        "egg": {
+          "picture": "egg"
+        }
+      },
+      "groups": [
+        {
+          "id": "eggs",
+          "holder": "basket",
+          "items": {
+            "egg": 22
+          },
+          "line": 6
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "22",
+          "label": "22"
+        }
+      ]
+    },
+    "operations": {
+      "pack": {
+        "thing": "egg",
+        "size": 6
+      }
+    },
+    "goal": {
+      "groups": {
+        "size": 6,
+        "round": "down"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "packed": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "refused": "short"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "things": 22,
+      "size": 6,
+      "full": 3,
+      "left": 4
+    }
+  }
+}

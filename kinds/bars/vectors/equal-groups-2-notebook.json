@@ -1,0 +1,105 @@
+{
+  "description": "Step 4 of the key of grade 2's lesson equal-groups, on the three boxes of step 2: the last box may be short, so a fourth takes the 4 eggs left, its two empty places dashed, and a fifth finds nothing to pack. The goal is met at 4.",
+  "scene": {
+    "bars": {
+      "things": {
+        "egg": {
+          "picture": "egg"
+        }
+      },
+      "groups": [
+        {
+          "id": "eggs",
+          "holder": "basket",
+          "items": {
+            "egg": 22
+          },
+          "line": 6
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "22",
+          "label": "22"
+        }
+      ]
+    },
+    "operations": {
+      "pack": {
+        "thing": "egg",
+        "size": 6,
+        "rest": true
+      }
+    },
+    "goal": {
+      "groups": {
+        "size": 6,
+        "round": "up"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "packed": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pack": {
+            "count": 3
+          }
+        },
+        "state": {
+          "packed": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 4
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "refused": "empty"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "things": 22,
+      "size": 6,
+      "full": 3,
+      "left": 4
+    }
+  }
+}

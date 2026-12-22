@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
-import { countsJson, countsOf, mostRounds, standing } from "./counts.ts";
+import { boxesOf, countsJson, countsOf, mostRounds, packedOf, standing } from "./counts.ts";
 import { bars, limit, workLimit } from "./index.ts";
-import type { Move, Scene, State } from "./kind.ts";
+import { chosenOf, type Move, type Scene, type State } from "./kind.ts";
 import { parts } from "./parts.ts";
 
 const read = (input: unknown): Scene => {
@@ -231,58 +231,111 @@ describe("the operation deal", () => {
   });
 });
 
-// Twenty-two eggs in two baskets, packed in boxes of six.
+// Twenty-two eggs in a basket, packed in boxes of six.
 const eggs = {
   bars: {
     things: { egg: { picture: "egg" } },
-    groups: [
-      { id: "a", holder: "basket", items: { egg: 12 } },
-      { id: "b", holder: "basket", items: { egg: 10 } },
-    ],
+    groups: [{ id: "a", holder: "basket", items: { egg: 22 } }],
     rows: "aligned",
   },
   operations: { pack: { thing: "egg", size: 6 } },
 };
 
+/** The eggs with the last box let be short. */
+const rest = { ...eggs, operations: { pack: { thing: "egg", size: 6, rest: true } } };
+
+const three = [
+  { id: "3", label: "3" },
+  { id: "4", label: "4" },
+];
+
+const boxes = (scene: Scene, hidden?: readonly string[]) =>
+  parts(scene, hidden)
+    .filter((p) => p.of === "box" || p.of === "button")
+    .map((p) => p.id);
+
 describe("the operation pack", () => {
-  test("fills a box of its size a tap, the first group's first, the last box with what is left", () => {
+  test("draws a box round a line a tap, no thing moved, the full boxes alone", () => {
     const scene = read(eggs);
-    expect(scene.pack).toEqual({ thing: "egg", size: 6, from: ["a", "b"] });
-    expect(mostRounds(scene)).toBe(4);
+    expect(scene.pack).toEqual({ thing: "egg", size: 6, group: "a", rest: false });
+    // The group lies in lines of a box's worth, whether or not the scene says so.
+    expect(scene.groups[0]?.line).toBe(6);
+    expect(mostRounds(scene)).toBe(3);
     expect(bars.start(scene)).toEqual({ packed: 0 });
     const state = played(scene, [{ pack: { count: 3 } }]);
-    expect(countsJson(countsOf(scene, state))).toEqual({ a: { egg: 0 }, b: { egg: 4 } });
-    expect(played(scene, [{ pack: { count: 4 } }])).toEqual({ packed: 4 });
-    expect(played(scene, [{ pack: { count: 5 } }])).toBe("none-left");
+    expect(state).toEqual({ packed: 3 });
+    expect(countsJson(countsOf(scene, state))).toEqual({ a: { egg: 22 } });
+    expect(packedOf(scene, state)).toBe(3);
+    expect(boxesOf(scene, 3)).toEqual([6, 6, 6]);
+    expect(played(scene, [{ pack: { count: 4 } }])).toBe("short");
     expect(played(scene, [{ pack: { size: 6 } }] as unknown as Move[])).toBe("not-a-move");
     expect(played(scene, [{ deal: { count: 1 } }])).toBe("op-not-in-scene");
-    expect(
-      parts(scene)
-        .filter((p) => p.of === "box")
-        .map((p) => p.id),
-    ).toEqual(["packed-1", "packed-2", "packed-3", "packed-4"]);
-    expect(parts(scene).map((p) => p.id)).toContain("pack");
+    expect(boxes(scene)).toEqual(["packed-1", "packed-2", "packed-3", "pack", "undo"]);
     const graph = stateGraph(bars, eggs, "0");
-    expect(graph.ok && graph.graph.nodes.length).toBe(5);
+    expect(graph.ok && graph.graph.nodes.length).toBe(4);
   });
 
-  test("answers groups rounding down or up, the counts packed where the size is the scene's", () => {
-    const down = read({ ...eggs, goal: { groups: { size: 6, round: "down" } } });
-    expect(down.answer).toBe(3);
-    expect(down.witness).toEqual({ things: 22, size: 6, full: 3, left: 4 });
-    expect(down.made && countsJson(down.made)).toEqual({ a: { egg: 0 }, b: { egg: 4 } });
-    expect(keyOf({ ...eggs, goal: { groups: { size: 6, round: "up" } } })).toMatchObject({
-      key: 4,
+  test("lets the last box be short where the scene does, and then finds nothing to pack", () => {
+    const scene = read(rest);
+    expect(mostRounds(scene)).toBe(4);
+    expect(boxesOf(scene, 4)).toEqual([6, 6, 6, 4]);
+    expect(played(scene, [{ pack: { count: 4 } }])).toEqual({ packed: 4 });
+    expect(played(scene, [{ pack: { count: 5 } }])).toBe("empty");
+    // Things that fill every box leave nothing either, though no box may be short.
+    const full = read({
+      ...eggs,
+      bars: { ...eggs.bars, groups: [{ id: "a", items: { egg: 12 } }] },
     });
-    const five = read({ ...eggs, goal: { groups: { size: 5, round: "up" } } });
-    expect(five.answer).toBe(5);
-    expect(five.made).toBeNull();
-    expect(
-      errorsOf({
-        bars: eggs.bars,
-        goal: { groups: { size: 10, round: "down" } },
-      }),
-    ).toEqual([]);
+    expect(played(full, [{ pack: { count: 3 } }])).toBe("empty");
+  });
+
+  test("packs no box on a scene that plays none", () => {
+    const scene = read({ bars: eggs.bars });
+    expect(packedOf(scene, { packed: 2 })).toBe(0);
+    expect(boxesOf(scene, 2)).toEqual([]);
+    expect(mostRounds(scene)).toBe(0);
+  });
+
+  test("lays its options as parts that no tap chooses, as deal does", () => {
+    const packing = read({ ...eggs, bars: { ...eggs.bars, options: three } });
+    const dealing = read({ ...pears, bars: { ...pears.bars, options: three } });
+    for (const [scene, start] of [
+      [packing, { packed: 0 }],
+      [dealing, { dealt: 0 }],
+    ] as const) {
+      expect(bars.start(scene)).toEqual(start);
+      expect(chosenOf(scene, { ...start, chosen: "3" })).toBeNull();
+      expect(played(scene, [{ choose: "3" }])).toBe("op-not-in-scene");
+      expect(bars.moves(scene, bars.start(scene)).some((move) => "choose" in move)).toBe(false);
+      expect(parts(scene).map((p) => p.id)).toContain("option-3");
+    }
+  });
+
+  test("hides its buttons, and deal's, on a step that names them", () => {
+    expect(boxes(read(eggs), ["pack"])).toEqual(["packed-1", "packed-2", "packed-3"]);
+    expect(boxes(read(pears), ["deal"])).toEqual([]);
+    expect(boxes(read(pears), ["pack"])).toEqual(["deal"]);
+  });
+
+  test("answers groups rounding down or up, and meets it by the boxes of its size", () => {
+    const met = (input: unknown) => {
+      const scene = read(input);
+      return Array.from({ length: mostRounds(scene) + 1 }, (_, packed) => packed).filter((packed) =>
+        bars.meets(scene, { packed }),
+      );
+    };
+    const down = { ...eggs, goal: { groups: { size: 6, round: "down" } } };
+    expect(read(down).answer).toBe(3);
+    expect(read(down).witness).toEqual({ things: 22, size: 6, full: 3, left: 4 });
+    expect(met(down)).toEqual([3]);
+    const up = { ...rest, goal: { groups: { size: 6, round: "up", of: "egg" } } };
+    expect(keyOf(up)).toMatchObject({ key: 4 });
+    expect(met(up)).toEqual([4]);
+    // The full boxes alone are none of the count for every egg.
+    expect(met({ ...eggs, goal: { groups: { size: 6, round: "up" } } })).toEqual([]);
+    const five = { ...rest, goal: { groups: { size: 5, round: "down" } } };
+    expect(read(five).answer).toBe(4);
+    expect(met(five)).toEqual([]);
     expect(
       errorsOf({
         bars: { ...eggs.bars, groups: [{ id: "a", items: { egg: 3 } }] },
@@ -291,25 +344,73 @@ describe("the operation pack", () => {
     ).toEqual([{ path: "/goal/groups", message: "things that fill a box, at least" }]);
   });
 
-  test("refuses a kind in packs of ten, a kind no group holds, or a size out of bounds", () => {
+  test("refuses what it cannot draw a box round", () => {
     const pack = (value: unknown, bars: object = eggs.bars) =>
       errorsOf({ bars, operations: { pack: value } });
-    expect(pack({ thing: "egg", size: 11 })[0]).toMatchObject({ path: "/operations/pack/size" });
-    expect(pack({ thing: "egg", size: 1 })[0]).toMatchObject({ path: "/operations/pack/size" });
-    expect(
-      pack(
-        { thing: "egg", size: 6 },
-        { ...eggs.bars, things: { egg: { picture: "egg", packs: true } } },
-      ),
-    ).toEqual([{ path: "/operations/pack/thing", message: "a thing not in packs of ten" }]);
-    expect(
-      pack(
-        { thing: "hen", size: 6 },
-        { ...eggs.bars, things: { ...eggs.bars.things, hen: { picture: "hen" } } },
-      ),
-    ).toEqual([
-      { path: "/operations/pack/thing", message: "a thing groups hold, no fence hiding it" },
+    const six = { thing: "egg", size: 6 };
+    const path = "/operations/pack";
+    expect(pack({ thing: "egg", size: 11 })[0]).toMatchObject({ path: `${path}/size` });
+    expect(pack({ thing: "egg", size: 1 })[0]).toMatchObject({ path: `${path}/size` });
+    expect(pack({ ...six, rest: 1 })).toEqual([{ path: `${path}/rest`, message: "true or false" }]);
+    expect(pack(six, { ...eggs.bars, things: { egg: { picture: "egg", packs: true } } })).toEqual([
+      { path: `${path}/thing`, message: "a thing not in packs of ten" },
     ]);
+    const things = { ...eggs.bars.things, hen: { picture: "hen" } };
+    const alone = [
+      {
+        path: `${path}/thing`,
+        message: "a thing one group holds, and nothing else, no fence hiding it",
+      },
+    ];
+    expect(pack({ thing: "hen", size: 6 }, { ...eggs.bars, things })).toEqual(alone);
+    for (const groups of [
+      [
+        { id: "a", items: { egg: 12 } },
+        { id: "b", items: { egg: 10 } },
+      ],
+      [{ id: "a", items: { egg: 12, hen: 1 } }],
+      [{ id: "a", holder: "fence", items: { egg: 12 } }],
+    ]) {
+      expect(pack(six, { ...eggs.bars, things, groups })).toEqual(alone);
+    }
+    const four = { ...eggs.bars, groups: [{ id: "a", items: { egg: 4 } }] };
+    expect(pack(six, four)).toEqual([
+      { path: `${path}/size`, message: "things that fill a box, at least" },
+    ]);
+    expect(pack({ ...six, rest: true }, four)).toEqual([]);
+    const lined = { ...eggs.bars, groups: [{ id: "a", items: { egg: 22 }, line: 5 }] };
+    expect(pack(six, lined)).toEqual([{ path, message: "a box's size that is the group's line" }]);
+    expect(pack(six, { ...eggs.bars, rows: "bands" })).toEqual([
+      { path, message: "aligned rows of groups to pack" },
+    ]);
+  });
+});
+
+describe("a group's own line", () => {
+  const lined = (bars: object, line: unknown = 5) =>
+    errorsOf({
+      bars: { ...eggs.bars, groups: [{ id: "a", items: { egg: 12 }, line }], ...bars },
+    });
+
+  test("holds 2 to 10 things of an aligned row", () => {
+    expect(read({ bars: eggs.bars }).groups[0]?.line).toBeNull();
+    expect(lined({})).toEqual([]);
+    for (const line of [1, 11, 2.5]) {
+      expect(lined({}, line)[0]).toMatchObject({ path: "/bars/groups/0/line" });
+    }
+  });
+
+  test("is refused out of aligned rows of groups, and of things in packs of ten", () => {
+    const wrong = [
+      {
+        path: "/bars/groups/0/line",
+        message: "a line of an aligned row of a group, of things not in packs",
+      },
+    ];
+    expect(lined({ rows: "bands" })).toEqual(wrong);
+    expect(lined({ rows: undefined })).toEqual(wrong);
+    expect(lined({ by: "kind" })).toEqual(wrong);
+    expect(lined({ things: { egg: { picture: "egg", packs: true } } })).toEqual(wrong);
   });
 });
 
@@ -731,20 +832,28 @@ describe("what touch makes, the kind makes", () => {
     expect(scene.made && countsJson(scene.made)).toEqual({ a: { egg: 2, pear: 5 } });
   });
 
-  test("groups counts the packing only where it packs the kind the goal names", () => {
-    const scene = read({
-      bars: {
-        things: { egg: { picture: "egg" }, pear: { picture: "pear" } },
-        groups: [
-          { id: "a", items: { egg: 12 } },
-          { id: "b", items: { pear: 12 } },
-        ],
-        rows: "aligned",
-      },
-      operations: { pack: { thing: "egg", size: 6 } },
-      goal: { groups: { size: 6, round: "down", of: "pear" } },
-    });
-    expect(scene.answer).toBe(2);
-    expect(scene.made).toBeNull();
+  test("groups counts the packing only where it packs all the goal counts", () => {
+    const scene = (goal: object) =>
+      read({
+        bars: {
+          things: { egg: { picture: "egg" }, pear: { picture: "pear" } },
+          groups: [
+            { id: "a", items: { egg: 12 } },
+            { id: "b", items: { pear: 12 } },
+          ],
+          rows: "aligned",
+        },
+        operations: { pack: { thing: "egg", size: 6 } },
+        goal: { groups: { size: 6, round: "down", ...goal } },
+      });
+    const ways = [
+      [{ of: "egg" }, 2, true],
+      [{ of: "pear" }, 2, false],
+      [{}, 4, false],
+    ] as const;
+    for (const [goal, answer, met] of ways) {
+      expect(scene(goal).answer).toBe(answer);
+      expect(bars.meets(scene(goal), { packed: 2 })).toBe(met);
+    }
   });
 });

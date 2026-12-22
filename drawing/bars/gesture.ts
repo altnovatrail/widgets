@@ -10,15 +10,17 @@
 // they are a pair, `pair`. Where nothing moves, a tap on a thing added — of a row, in the added
 // tint, or past what the scene gives its group in the mode of parts — takes the last added of its
 // kind back, `take`. Where the rows are ages, «+1» passes a year and «−1» goes one back, `year`, a
-// thing more or fewer in every row. A group's holder, a head, a cell, a gap and the bar take no
-// tap: they are the pen's, and so are the things none leaves, pairs or takes back. The arrows move
-// a cursor along the targets — the things or the rows top down, the buttons, then the options —,
-// and Enter or Space taps there. What the panel says after a tap is what the groups it changed now
-// hold and how far the bar is filled, the two things it joined or parted, or the thing or the
-// option as it stands, or, where the rules refuse the move, why.
+// thing more or fewer in every row. Where a box is packed, the button beside takes the last box
+// back, as the learner's undo; where the scene deals or packs, its options take no tap. A group's
+// holder, a head, a cell, a gap and the bar take no tap: they are the pen's, and so are the things
+// none leaves, pairs or takes back. The arrows move a cursor along the targets — the things or the
+// rows top down, the buttons, then the options —, and Enter or Space taps there. What the panel
+// says after a tap is what the groups it changed now hold and how far the bar is filled, the two
+// things it joined or parted, or the thing or the option as it stands, or, where the rules refuse
+// the move, why.
 
 import { yearsRange } from "../../kinds/bars/counts.js";
-import type { Move } from "../../kinds/bars/kind.js";
+import { choosing, type Move } from "../../kinds/bars/kind.js";
 import { DEAL_PART, PACK_PART, YEAR_BACK_PART, YEAR_PART } from "../../kinds/bars/parts.js";
 import { maxYears, packOf, type Scene } from "../../kinds/bars/scene.js";
 import type { Box } from "../frame.js";
@@ -40,6 +42,7 @@ import {
   packedSaid,
   pairSaid,
   refusal,
+  shortSaid,
   timeSaid,
 } from "./text.js";
 
@@ -52,6 +55,8 @@ export interface Target {
   readonly box: Box;
   readonly move?: Move;
   readonly pick?: string;
+  /** Whether it takes the learner's last box back, which is an undo and no move. */
+  readonly undo?: true;
   /** More boxes a tap on it lands in: a row's lines past its first, in bands. */
   readonly more?: readonly Box[];
 }
@@ -117,7 +122,7 @@ export const noWay = (target: Target, refused: string | undefined): boolean =>
   refused === "not-in-scene" && target.move !== undefined && "move" in target.move;
 
 /** The move a tap on a button plays: one thing, one head, one round, one box or one year. */
-function buttonMove(move: ButtonMove): Move {
+function buttonMove(move: Exclude<ButtonMove, { readonly undo: true }>): Move {
   if ("add" in move) return { add: { to: move.add.to, thing: move.add.thing, count: 1 } };
   if ("grow" in move) return { grow: { in: move.grow.in, count: 1 } };
   if ("year" in move) return move;
@@ -127,7 +132,7 @@ function buttonMove(move: ButtonMove): Move {
 /**
  * What a tap may land on, in the keys' order: in rows by group where the scene moves things, the
  * things and the rows the thing chosen may go to, top down; each button the scene plays, group by
- * group; then the options. One thing or one head at a tap.
+ * group; then the options, where a tap chooses one. One thing or one head at a tap.
  */
 export function targets(l: Layout, scene: Scene, picked: string | null = null): readonly Target[] {
   return [
@@ -137,11 +142,11 @@ export function targets(l: Layout, scene: Scene, picked: string | null = null): 
         (b): Target => ({
           id: b.id,
           box: b.box,
-          move: buttonMove(b.move),
+          ...("undo" in b.move ? { undo: true } : { move: buttonMove(b.move) }),
         }),
       ),
     ),
-    ...l.options.map(
+    ...(choosing(scene) ? l.options : []).map(
       (o): Target => ({
         id: optionPart(o.option.id),
         box: o.box,
@@ -187,6 +192,16 @@ function heldIn(
 }
 
 /**
+ * Why no box is packed: the things left are fewer than a box holds, in their number, or none is.
+ */
+function unpackedSaid(scene: Scene, l: Layout, refused: string, lang: Language): string | null {
+  const { pack } = scene;
+  if (pack === null || refused !== "short") return null;
+  const things = l.things.filter((t) => t.standing.group === pack.group).length;
+  return shortSaid(things - (l.boxes.at(-1)?.sum ?? 0), pack.size, lang);
+}
+
+/**
  * The most things an add's pair puts where the group already holds as many added past what the
  * scene gives it, so that its refusal is that most and not the panel's limit; else null.
  */
@@ -210,8 +225,8 @@ function mostOf(
  * back or a head grown, what the group holds — its things, or its heads grown — and how far the bar
  * is filled where the scene fills it; after a thing moved, what the row it left and the row it
  * joined hold; after a round dealt, what each holder holds; after a year, the time it is and what
- * every row holds; after a box packed, the boxes packed; after a pair, the two things it joined or
- * parted.
+ * every row holds; after a box packed or taken back, the boxes packed and the things in them; after
+ * a pair, the two things it joined or parted.
  */
 export function tapSaid(
   target: Target,
@@ -234,7 +249,11 @@ export function tapSaid(
       const years = scene.year?.most ?? maxYears;
       if (yearsRange(scene).on === years) return mostYearsSaid(years, lang);
     }
-    return most === null ? refusal(refused, lang) : mostSaid(most, lang);
+    if (most !== null) return mostSaid(most, lang);
+    return unpackedSaid(scene, l, refused, lang) ?? refusal(refused, lang);
+  }
+  if (target.undo === true || (move !== undefined && "pack" in move)) {
+    return packedSaid(l.boxes.length, l.boxes.at(-1)?.sum ?? 0, lang);
   }
   if (move === undefined || "choose" in move) {
     return cursorSaid(parts.find((part) => part.id === target.id));
@@ -245,7 +264,6 @@ export function tapSaid(
     const joined = l.pairs.some((p) => p.includes(x) && p.includes(y));
     return a === undefined || b === undefined ? "" : pairSaid(a, b, joined, lang);
   }
-  if ("pack" in move) return packedSaid(l.boxes.length, lang);
   if ("year" in move) {
     const time = timeSaid(l.time?.years ?? 0, lang);
     const held = scene.groups.map((g) => heldIn(l, g, false, lang, null));

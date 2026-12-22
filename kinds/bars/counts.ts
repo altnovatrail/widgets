@@ -1,8 +1,8 @@
 // The counts of a state of bars: how many of each kind of thing each group holds now, heads by
 // their kinds, which the state carries where the scene plays add, grow or move, or reads off the
-// rounds it has dealt, the boxes it has packed or the years it has passed; and the things as they
-// then stand, each seen, behind a fence or a head over it, with the cells of the bar of the whole
-// it fills.
+// rounds it has dealt or the years it has passed; the boxes pack has drawn, in which the things
+// stand where they stood; and the things as they then stand, each seen, behind a fence or a head
+// over it, with the cells of the bar of the whole it fills.
 import { isObject } from "../../cores/json.js";
 import type { Json } from "../../cores/kind.js";
 import {
@@ -83,7 +83,7 @@ function countIn(kinds: unknown, id: string, most: number): number | undefined {
 export const capOf = (scene: Scene, thing: string): number =>
   scene.things.get(thing)?.packs === true ? maxItems : maxHeld;
 
-/** The counts the scene gives, before a round is dealt or a box packed. */
+/** The counts the scene gives, before a round is dealt or a year passed. */
 const givenCounts = (scene: Scene): Counts => heldCounts(scene, {});
 
 /** How many things of a kind the groups named hold at the counts. */
@@ -92,8 +92,8 @@ const heldBy = (counts: Counts, groups: readonly string[], thing: string): numbe
 
 /**
  * The most rounds deal makes, each a thing for every holder, within the things the groups it deals
- * from hold and the most a holder may hold; and the most boxes pack fills, the last with what is
- * left. 0 on a scene that plays neither.
+ * from hold and the most a holder may hold; and the most boxes pack draws, the full ones, and one
+ * more round what is left where the scene lets it. 0 on a scene that plays neither.
  */
 export function mostRounds(scene: Scene): number {
   const given = givenCounts(scene);
@@ -102,8 +102,9 @@ export function mostRounds(scene: Scene): number {
     return Math.min(Math.floor(heldBy(given, from, thing) / to.length), capOf(scene, thing));
   }
   if (scene.pack !== null) {
-    const { from, thing, size } = scene.pack;
-    return Math.ceil(heldBy(given, from, thing) / size);
+    const { group, thing, size, rest } = scene.pack;
+    const boxes = countIs(given, group, thing) / size;
+    return rest ? Math.ceil(boxes) : Math.floor(boxes);
   }
   return 0;
 }
@@ -150,14 +151,6 @@ export function dealtBy(scene: Scene, counts: Counts, rounds: number): Counts {
   return deal.to.reduce((next, holder) => added(next, holder, deal.thing, rounds), taken);
 }
 
-/** The counts once as many boxes are packed, each a box's worth, the last what is left. */
-export function packedBy(scene: Scene, counts: Counts, boxes: number): Counts {
-  const pack = scene.pack;
-  if (pack === null) return counts;
-  const held = heldBy(counts, pack.from, pack.thing);
-  return takenFrom(counts, pack.from, pack.thing, Math.min(held, boxes * pack.size)) ?? counts;
-}
-
 /**
  * The years a scene that plays year may pass, back, 0 or less, and on: back to the first year of
  * the youngest, on to its most, and within what a row and the rows in all hold, maxYears either
@@ -194,13 +187,17 @@ export function yearsOf(scene: Scene, state: unknown): number {
 export const agedBy = (counts: Counts, years: number): Counts =>
   counts.map(([group, kinds]) => [group, kinds.map(([id, n]) => [id, n + years] as const)]);
 
-/** The things in each box packed, in turn: a box's worth each, the last what is left. */
+/** The things in each of so many boxes, in turn: a box's worth each, the last what is left. */
 export function boxesOf(scene: Scene, boxes: number): number[] {
   const pack = scene.pack;
   if (pack === null) return [];
-  const held = heldBy(givenCounts(scene), pack.from, pack.thing);
+  const held = countIs(givenCounts(scene), pack.group, pack.thing);
   return Array.from({ length: boxes }, (_, i) => Math.min(pack.size, held - i * pack.size));
 }
+
+/** The boxes a state has packed: none on a scene that plays no pack. */
+export const packedOf = (scene: Scene, state: unknown): number =>
+  scene.pack === null ? 0 : roundsOf(scene, state);
 
 /** How many things the groups lay at the counts, each group's, a pack of ten as one. */
 export const laidIn = (scene: Scene, counts: Counts, group: string): number =>
@@ -208,7 +205,8 @@ export const laidIn = (scene: Scene, counts: Counts, group: string): number =>
 
 /**
  * The counts a state holds. A scene that plays none of add, grow and move holds the counts it
- * gives, or those its rounds dealt, its boxes packed or its years passed leave; from outside, a
+ * gives, a box round things packed taking none away, or those its rounds dealt or its years passed
+ * leave; from outside, a
  * count that is no whole number from 0 to the most of its kind a group holds, or past what the
  * scene gives and the most of a pair of add that names one, counts as the scene gives it. A group's
  * heads are read by the grown kind's count, from 0 to the heads, the rest plain, on a scene that
@@ -216,13 +214,11 @@ export const laidIn = (scene: Scene, counts: Counts, group: string): number =>
  */
 export function countsOf(scene: Scene, state: unknown): Counts {
   if (scene.year !== null) return agedBy(givenCounts(scene), yearsOf(scene, state));
-  if (scene.deal === null && scene.pack === null) return heldCounts(scene, state);
-  const given = givenCounts(scene);
-  const rounds = roundsOf(scene, state);
-  return scene.deal !== null ? dealtBy(scene, given, rounds) : packedBy(scene, given, rounds);
+  if (scene.deal === null) return heldCounts(scene, state);
+  return dealtBy(scene, givenCounts(scene), roundsOf(scene, state));
 }
 
-/** The counts a state holds of a scene that plays none of deal, pack and year, or the scene gives. */
+/** The counts a state holds of a scene that plays neither deal nor year, or the scene gives. */
 function heldCounts(scene: Scene, state: unknown): Counts {
   const played = scene.adds.length > 0 || scene.grow || scene.ways.length > 0;
   const held: unknown = played && isObject(state) ? state.counts : undefined;
