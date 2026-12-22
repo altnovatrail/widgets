@@ -5,8 +5,15 @@
 import { expect } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import { OPTION, optionPart } from "../../kinds/cells/options.ts";
-import { MIRROR_PART, TURN_PART } from "../../kinds/cells/parts.ts";
+import {
+  cardPart,
+  leafPart,
+  MIRROR_PART,
+  TURN_PART,
+  UNTOLD_PART,
+} from "../../kinds/cells/parts.ts";
 import type { Direction } from "../../kinds/cells/path.ts";
+import { UNTOLD } from "../../kinds/cells/pile.ts";
 import {
   type Box,
   parts as partsOf,
@@ -174,9 +181,11 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * put it there, and a figure laid by taps on its piece and on a cell, and
  * lifted by a tap on one of its cells, a side tapped to cut it, a line of paper tapped to fold its
  * narrower part over, ⟳ tapped once for each quarter the card turns and its mirror tapped to show it
- * as the mirror does. A count from an end, a piece laid over another and a cell's candidates no
+ * as the mirror does, a leaf of a pile tapped where it is in sight to choose it, lift it off or put
+ * it in the row, "It cannot be told" tapped, and a clear card tapped to lay it. A count from an end, a piece laid over another and a cell's candidates no
  * gesture makes — a lesson's fork plays them by its option, the tutor by their handles —, so each
- * is its handle's call.
+ * is its handle's call; so is a leaf chosen where a tap lifts it or rows it, and a move on a leaf
+ * none of which is in sight.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
@@ -187,6 +196,15 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   const at = await partsOf(page);
   // A tap on an option names it by its ID alone.
   if (op === OPTION) return click(page, at.get(optionPart(String(move[op]))));
+  if (op === "overlay") return click(page, at.get(cardPart(inner.card as number)));
+  if (op === "pile") {
+    if (inner.leaf === UNTOLD && at.has(UNTOLD_PART)) return click(page, at.get(UNTOLD_PART));
+    const pile = scene.operations.pile as { lift?: true; row?: true };
+    const [tap] = Object.keys(inner) as [string];
+    const part = at.get(leafPart(String(inner[tap])));
+    const taps = tap === (pile.row === true ? "row" : pile.lift === true ? "lift" : "leaf");
+    return taps && part?.outline !== undefined ? click(page, part) : byHandle(page, op, inner);
+  }
   if (op === "card") {
     if (inner.mirror !== undefined) return click(page, at.get(MIRROR_PART));
     for (let i = 0; i < cardTaps(move); i++) await click(page, at.get(TURN_PART));

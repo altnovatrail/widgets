@@ -1,33 +1,42 @@
 // A pile of leaves of paper put down on the table one at a time, each covering what lies under
-// it: a rectangle, a circle or a diamond over a box of the sheet's cells, with which leaf lies on
-// which as the statement's picture shows. The order they were put down in is a problem of the core
-// of constraints — a variable for each leaf, its place in the order its value, a leaf on another
-// put down after it —, so the goal asks which leaf was put down n-th, first at the bottom, and
-// its answer comes with the derivation by steps a hint and a walkthrough show. The learner answers
-// by a tap on a leaf.
-import {
-  type Constraint,
-  constraintsLimit,
-  type Problem,
-  type Step,
-  tell,
-} from "../../cores/constraints.js";
-import { array, integer, object, pointer, string } from "../../cores/json.js";
+// it: a rectangle, a circle, a triangle or a diamond over a box of the sheet's cells, with which
+// leaf lies on which as the statement's picture shows. The order they were put down in is a problem
+// of the core of constraints — a variable for each leaf, its place in the order its value, a leaf on
+// another put down after it —, so the goal asks which leaf was put down n-th, first at the bottom,
+// and its answer comes with the derivation by steps a hint and a walkthrough show, or is "It cannot
+// be told" where two orders that fit put two leaves there. The learner answers by a tap on a leaf;
+// where the scene asks, a tap lifts the top leaves off one by one instead, or puts each leaf in a row
+// of the order from the bottom up.
+import { array, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
-import { ONE_EACH } from "../line/clues.js";
 import { idPattern, colors as lookColors, maxIdLength } from "../line/things.js";
-import type { Goal, Operation, Schema } from "./operation.js";
+import type { Operation, Schema } from "./operation.js";
 import { readCell, type Sheet, type State } from "./sheet.js";
 
 /** The member of the state the operation keeps, and its name. */
 export const PILE = "pile";
 
+/** The members of the state that keep the leaves lifted off and the row of the order. */
+export const LIFTED = "pile_lifted";
+export const ROW = "pile_row";
+
+/** The choice "It cannot be told", where the scene lays it beside the leaves. */
+export const UNTOLD = "untold";
+
 /** The fewest and the most leaves of a pile. */
 export const minLeaves = 2;
 export const maxLeaves = 10;
 
+/**
+ * The most leaves of a pile whose order a row holds: every order of six leaves and every row begun
+ * of them are 1,957 states, within the kind's limit, where seven would be 13,700.
+ */
+export const maxRowLeaves = 6;
+
 /** The shapes a leaf of paper is cut in. */
-export const leafShapes = ["rectangle", "square", "circle", "diamond", "hexagon"] as const;
+export const leafShapes = [
+  ...["rectangle", "square", "circle", "diamond", "hexagon", "triangle"],
+] as const;
 
 /** The colours of a leaf: a bead's and a shape's of a line, and brown paper. */
 export const leafColors = [...lookColors, "brown"] as const;
@@ -46,41 +55,16 @@ export interface PileOptions {
   readonly leaves: readonly Leaf[];
   /** Each pair by the leaves' indexes: the first lies on the second. */
   readonly on: readonly (readonly [number, number])[];
+  /** Whether a tap lifts the leaf off, where nothing lies on it. */
+  readonly lift?: true;
+  /** Whether a tap puts the leaf in the row of the order, the bottom one first. */
+  readonly row?: true;
+  /** Whether "It cannot be told" lies beside the leaves for a tap to choose. */
+  readonly untold?: true;
 }
-
-/** The part of a leaf on the widget, which the key names. */
-export const leafPart = (id: string): string => `leaf-${id}`;
 
 /** The word of a clue's ID, which no leaf's ID holds. */
 const onWord = /(^|-)on(-|$)/;
-
-/** The ID of the clue that one leaf lies on another. */
-const onId = (pile: PileOptions, [upper, lower]: readonly [number, number]): string =>
-  `${pile.leaves[upper]?.id}-on-${pile.leaves[lower]?.id}`;
-
-/**
- * The order the leaves were put down in as a problem of the core: a variable for each leaf, in the
- * scene's order, whose values are the places 1 to n, 1 the first put down; a leaf on another put
- * down after it, `less`; two leaves never on one place, a `distinct` of each pair, as a step then
- * reads as a child's.
- */
-export function pileProblem(pile: PileOptions): { problem: Problem; clues: string[] } {
-  const n = pile.leaves.length;
-  const places = Array.from({ length: n }, (_, i) => i + 1);
-  const constraints: Constraint[] = [];
-  const clues: string[] = [];
-  for (const pair of pile.on) {
-    constraints.push({ kind: "less", a: pair[1], b: pair[0] });
-    clues.push(onId(pile, pair));
-  }
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 1; j < n; j++) {
-      constraints.push({ kind: "distinct", variables: [i, j] });
-      clues.push(ONE_EACH);
-    }
-  }
-  return { problem: { domains: pile.leaves.map(() => places), constraints }, clues };
-}
 
 const leafId = (description: string): Schema => ({
   description,
@@ -160,22 +144,53 @@ function readOn(
   return errors.length > before ? undefined : pairs;
 }
 
-/** The leaf a state holds chosen, by its index; -1 where none is. */
-function chosenOf(pile: PileOptions, state: State): number {
+/** The leaf a state holds chosen, by its index; -1 where none is, or "It cannot be told". */
+export function chosenOf(pile: PileOptions, state: State): number {
   const chosen = state[PILE];
   return typeof chosen === "string" ? pile.leaves.findIndex((leaf) => leaf.id === chosen) : -1;
 }
+
+/** The leaves a member of the state lists, by their indexes, in its order; none where it is none. */
+function listed(pile: PileOptions, state: State, member: string): number[] {
+  const list = state[member];
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((id) => {
+    const at = pile.leaves.findIndex((leaf) => leaf.id === id);
+    return at === -1 ? [] : [at];
+  });
+}
+
+/** The leaves lifted off, by their indexes, in the scene's order. */
+export const liftedOf = (pile: PileOptions, state: State): ReadonlySet<number> =>
+  new Set(listed(pile, state, LIFTED));
+
+/** The leaves in the row of the order, by their indexes, the bottom one first. */
+export const rowOf = (pile: PileOptions, state: State): readonly number[] =>
+  listed(pile, state, ROW);
+
+/** Whether a leaf still lying has a leaf still lying on it. */
+export const covered = (pile: PileOptions, lifted: ReadonlySet<number>, at: number): boolean =>
+  pile.on.some(([upper, lower]) => lower === at && !lifted.has(upper));
+
+/** What a tap on a leaf plays on the scene: a lift, a place in the row, or a choice. */
+export const tapOf = (pile: PileOptions): "lift" | "row" | "leaf" =>
+  pile.row === true ? "row" : pile.lift === true ? "lift" : "leaf";
+
+const ids = (pile: PileOptions, at: Iterable<number>): Json[] =>
+  [...at].map((i) => pile.leaves[i]?.id as string);
+
+const flags = ["lift", "row", "untold"] as const;
 
 export const pile: Operation<PileOptions> = {
   name: PILE,
   schema: {
     options: {
       description:
-        "A pile of leaves of paper put down on the table one at a time, each over a box of the sheet's cells, covering what lies under it, with which lies on which as the statement's picture shows; a tap chooses a leaf.",
+        "A pile of leaves of paper put down on the table one at a time, each over a box of the sheet's cells, covering what lies under it, with which lies on which as the statement's picture shows; a tap chooses a leaf, or, where the scene asks, lifts it off or puts it in the row of the order.",
       type: "object",
       properties: {
         leaves: {
-          description: `The leaves, ${minLeaves} to ${maxLeaves}, in no order of the pile.`,
+          description: `The leaves, ${minLeaves} to ${maxLeaves}, in no order of the pile; at most ${maxRowLeaves} beside a row.`,
           type: "array",
           items: {
             description: 'A leaf, its part "leaf-<id>".',
@@ -183,7 +198,7 @@ export const pile: Operation<PileOptions> = {
             properties: {
               id: {
                 ...leafId(
-                  'The leaf\'s ID, kebab-case, at most 12 characters, each once in the pile, with no word "on" of its own, which names a clue.',
+                  'The leaf\'s ID, kebab-case, at most 12 characters, each once in the pile, with no word "on" of its own, which names a clue, and not "untold" beside "It cannot be told".',
                 ),
                 not: { type: "string", pattern: onWord.source },
               },
@@ -211,149 +226,188 @@ export const pile: Operation<PileOptions> = {
           },
           minItems: 1,
         },
+        lift: {
+          description:
+            "Whether a tap on a leaf lifts it off the pile, refused while a leaf lies on it; not beside a row.",
+          const: true,
+        },
+        row: {
+          description: `Whether a tap on a leaf puts it in the next place of the row of the order, the bottom first, and a tap on the last one put takes it back; on a pile of at most ${maxRowLeaves} leaves.`,
+          const: true,
+        },
+        untold: {
+          description:
+            'Whether "It cannot be told" lies beside the leaves, its part "pile-untold", for a tap to choose as a leaf is chosen.',
+          const: true,
+        },
       },
       required: ["leaves", "on"],
+      not: {
+        description: "Not a lift and a row together: a tap on a leaf is one move.",
+        properties: {
+          lift: { description: "The lift." },
+          row: { description: "The row." },
+        },
+        required: ["lift", "row"],
+      },
       unevaluatedProperties: false,
     },
     move: {
-      description: "A tap on a leaf: it is chosen, and the leaf chosen tapped again is let go.",
+      description:
+        'One of three: a leaf chosen, the one chosen let go, "untold" for "It cannot be told"; a leaf lifted off; a leaf put in the row, the last one put taken back.',
       type: "object",
-      properties: { leaf: leafId("The leaf, by its ID.") },
-      required: ["leaf"],
+      properties: {
+        leaf: leafId('The leaf chosen, by its ID, or "untold".'),
+        lift: leafId("The leaf lifted off, by its ID."),
+        row: leafId("The leaf put in the row or taken back, by its ID."),
+      },
+      minProperties: 1,
+      maxProperties: 1,
       unevaluatedProperties: false,
     },
     state: {
       member: PILE,
       schema: {
-        description: "The leaf chosen, by its ID, or null where none is.",
+        description: 'The leaf chosen, by its ID, "untold" for "It cannot be told", or null.',
         oneOf: [leafId("The leaf chosen."), { description: "No leaf chosen.", type: "null" }],
       },
+      more: [
+        {
+          member: LIFTED,
+          schema: {
+            description:
+              "The leaves lifted off, by their IDs in the scene's order; only where the scene's pile lifts.",
+            type: "array",
+            items: leafId("A leaf lifted off."),
+            uniqueItems: true,
+          },
+        },
+        {
+          member: ROW,
+          schema: {
+            description:
+              "The leaves in the row of the order, by their IDs, the bottom one first; only where the scene's pile has a row.",
+            type: "array",
+            items: leafId("A leaf of the row."),
+            uniqueItems: true,
+          },
+        },
+      ],
     },
   },
 
+  flat: true,
+  // The leaves lie over the sheet's cells and take every tap on them, and the row and "It cannot
+  // be told" lie under the sheet: the flat panel lays the pile alone.
+  flatApart: [
+    ...["overlay", "choose", "step", "path", "cut", "paper", "polyomino", "strip", "card"],
+    ...["fill", "candidates", "count_from", "lay_on"],
+  ].map((name) => ({
+    name,
+    why: "the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone",
+  })),
+
   read(value, sheet, path, errors) {
     const before = errors.length;
-    const o = object(value, path, errors, ["leaves", "on"]);
+    const o = object(value, path, errors, ["leaves", "on"], [...flags]);
     if (o === undefined) return undefined;
+    for (const flag of flags) {
+      if (o[flag] !== undefined && o[flag] !== true) {
+        errors.push({ path: pointer(path, flag), message: "true, or left out" });
+      }
+    }
+    if (o.lift === true && o.row === true) {
+      errors.push({ path, message: "a lift beside a row: a tap on a leaf is one move" });
+    }
     const leavesPath = pointer(path, "leaves");
     const leaves: Leaf[] = [];
-    array(o.leaves, leavesPath, errors, minLeaves, maxLeaves)?.forEach((item, i) => {
+    const most = o.row === true ? maxRowLeaves : maxLeaves;
+    array(o.leaves, leavesPath, errors, minLeaves, most)?.forEach((item, i) => {
       const at = pointer(leavesPath, i);
       const leaf = readLeaf(sheet, item, at, errors);
       if (leaf !== undefined && leaves.some((other) => other.id === leaf.id)) {
         errors.push({ path: pointer(at, "id"), message: "an ID named twice" });
+      } else if (leaf !== undefined && o.untold === true && leaf.id === UNTOLD) {
+        errors.push({
+          path: pointer(at, "id"),
+          message: `an ID other than "${UNTOLD}", the choice "It cannot be told" beside the leaves`,
+        });
       } else if (leaf !== undefined) leaves.push(leaf);
     });
     if (errors.length > before) return undefined;
     const on = readOn(leaves, o.on, pointer(path, "on"), errors);
-    return on === undefined ? undefined : { leaves, on };
+    if (on === undefined) return undefined;
+    return {
+      leaves,
+      on,
+      ...(o.lift === true ? { lift: true as const } : {}),
+      ...(o.row === true ? { row: true as const } : {}),
+      ...(o.untold === true ? { untold: true as const } : {}),
+    };
   },
 
   start: (): Json => null,
 
+  startMore: (_sheet, options) => ({
+    ...(options.lift === true ? { [LIFTED]: [] } : {}),
+    ...(options.row === true ? { [ROW]: [] } : {}),
+  }),
+
   play(_sheet, options, state, move): Played<State> {
     const errors: SceneError[] = [];
-    const o = object(move, "", errors, ["leaf"]);
-    if (o === undefined || typeof o.leaf !== "string" || errors.length > 0) {
+    const o = object(move, "", errors, [], ["leaf", "lift", "row"]);
+    const names = o === undefined ? [] : Object.keys(o);
+    const name = names[0] as "leaf" | "lift" | "row";
+    const id = o?.[name];
+    if (errors.length > 0 || names.length !== 1 || typeof id !== "string") {
       return { ok: false, reason: "not-a-move" };
     }
-    const at = options.leaves.findIndex((leaf) => leaf.id === o.leaf);
+    const at = options.leaves.findIndex((leaf) => leaf.id === id);
+    const lifted = liftedOf(options, state);
+    if (name === "leaf") {
+      const untold = options.untold === true && id === UNTOLD;
+      if (at === -1 && !untold) return { ok: false, reason: "no-leaf" };
+      if (lifted.has(at)) return { ok: false, reason: "lifted" };
+      const chosen = state[PILE] === id ? null : id;
+      return { ok: true, state: { ...state, [PILE]: chosen } };
+    }
+    if (options[name] !== true) return { ok: false, reason: `no-${name}` };
     if (at === -1) return { ok: false, reason: "no-leaf" };
-    const chosen = chosenOf(options, state) === at ? null : o.leaf;
-    return { ok: true, state: { ...state, [PILE]: chosen } };
-  },
-
-  moves: (_sheet, options) => options.leaves.map((leaf) => ({ leaf: leaf.id })),
-};
-
-export interface PileAt {
-  readonly pile: PileOptions;
-  readonly clues: readonly string[];
-  /** The leaf put down on the place, by its index, and the derivation that tells it. */
-  readonly leaf: number;
-  readonly steps: readonly Step[];
-}
-
-/** A step of the derivation as the witness writes it, leaves by their IDs and clues by theirs. */
-function stepJson(goal: Pick<PileAt, "pile" | "clues">, step: Step): Json {
-  const json: Record<string, Json> = {
-    leaf: goal.pile.leaves[step.variable]?.id as string,
-    lost: [...step.lost],
-    left: [...step.left],
-  };
-  if ("by" in step) json.by = [...new Set(step.by.map((index) => goal.clues[index] as string))];
-  else json.tried = step.tried.map((inner) => stepJson(goal, inner));
-  return json;
-}
-
-export const pileAt: Goal<PileAt> = {
-  name: "pile_at",
-  schema: {
-    description:
-      "The leaf put down n-th, 1 the first, at the bottom of the pile: its part is the key, read off the scene by the core of constraints with the derivation that tells it, and a state meets the goal where the leaf chosen is it. The clues tell it: a pile whose clues fit no order, or two orders that put two leaves there, is refused. The scene allows the operation pile.",
-    type: "object",
-    properties: {
-      place: {
-        description:
-          "The place in the order the leaves were put down, 1 the first, the pile's count the last.",
-        type: "integer",
-        minimum: 1,
-        maximum: maxLeaves,
-      },
-    },
-    required: ["place"],
-    unevaluatedProperties: false,
-  },
-  key: {
-    description: 'The part of the leaf asked, "leaf-<id>", the one ID of the key.',
-    type: "array",
-    items: {
-      description: 'A part of a leaf, "leaf-<id>".',
-      type: "string",
-      pattern: `^leaf-${idPattern.source.slice(1)}`,
-    },
-    minItems: 1,
-    maxItems: 1,
-  },
-
-  read(value, _sheet, path, errors, operations) {
-    const before = errors.length;
-    const o = object(value, path, errors, ["place"]);
-    const pileOptions = operations.get(PILE) as PileOptions | undefined;
-    if (!operations.has(PILE)) {
-      errors.push({ path, message: "the scene allows no operation pile, so no leaf is chosen" });
+    if (name === "lift") {
+      if (lifted.has(at)) return { ok: false, reason: "lifted" };
+      if (covered(options, lifted, at)) return { ok: false, reason: "covered" };
+      const off = options.leaves.flatMap((_, i) => (i === at || lifted.has(i) ? [i] : []));
+      // The leaf chosen goes with the leaf lifted.
+      const chosen = chosenOf(options, state) === at ? null : (state[PILE] ?? null);
+      return { ok: true, state: { ...state, [PILE]: chosen, [LIFTED]: ids(options, off) } };
     }
-    if (o === undefined || pileOptions === undefined || errors.length > before) return undefined;
-    const at = pointer(path, "place");
-    const place = integer(o.place, at, errors, 1, pileOptions.leaves.length);
-    if (place === undefined) return undefined;
-    const { problem, clues } = pileProblem(pileOptions);
-    const told = tell(problem, { holder: place }, constraintsLimit);
-    if ("undecided" in told) {
-      errors.push({
-        path,
-        message: "clues the core of constraints decides within its limit of work",
-      });
-      return undefined;
+    const row = rowOf(options, state);
+    if (row[row.length - 1] === at) {
+      return { ok: true, state: { ...state, [ROW]: ids(options, row.slice(0, -1)) } };
     }
-    if (told.outcome !== "told") {
-      errors.push({
-        path,
-        message:
-          told.outcome === "none"
-            ? "clues some order of the pile fits: a leaf lies, through others, on itself"
-            : "clues that tell the leaf on the place: two orders that fit put two leaves there",
-      });
-      return undefined;
-    }
-    return { pile: pileOptions, clues, leaf: told.value, steps: told.steps };
+    if (row.includes(at)) return { ok: false, reason: "in-row" };
+    return { ok: true, state: { ...state, [ROW]: ids(options, [...row, at]) } };
   },
 
-  meets: (_sheet, goal, state) => chosenOf(goal.pile, state) === goal.leaf,
-
-  asks: (_sheet, goal) => ({
-    key: "parts",
-    parts: [leafPart(goal.pile.leaves[goal.leaf]?.id as string)],
-    witness: { steps: goal.steps.map((step) => stepJson(goal, step)) },
-  }),
+  // Beside a lift or a row the search tries only the tap's own move: the leaf chosen there is the
+  // tutor's alone, and with it the states of six leaves in a row would pass the kind's limit.
+  moves(_sheet, options, state) {
+    const tap = tapOf(options);
+    if (tap === "lift") {
+      const lifted = liftedOf(options, state);
+      return options.leaves.flatMap((leaf, i) =>
+        lifted.has(i) || covered(options, lifted, i) ? [] : [{ lift: leaf.id }],
+      );
+    }
+    if (tap === "row") {
+      const row = rowOf(options, state);
+      return options.leaves.flatMap((leaf, i) =>
+        row.includes(i) && row[row.length - 1] !== i ? [] : [{ row: leaf.id }],
+      );
+    }
+    return [
+      ...options.leaves.map((leaf) => ({ leaf: leaf.id })),
+      ...(options.untold === true ? [{ leaf: UNTOLD }] : []),
+    ];
+  },
 };

@@ -1,0 +1,82 @@
+{
+  "description": "A row on a pile of seven leaves, past the six whose orders the kind's limit holds, and \"It cannot be told\" asked by a flag that is not true.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 7
+    },
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "a",
+            "shape": "square",
+            "color": "red",
+            "from": "A1",
+            "to": "B1"
+          },
+          {
+            "id": "b",
+            "shape": "square",
+            "color": "red",
+            "from": "A2",
+            "to": "B2"
+          },
+          {
+            "id": "c",
+            "shape": "square",
+            "color": "red",
+            "from": "A3",
+            "to": "B3"
+          },
+          {
+            "id": "d",
+            "shape": "square",
+            "color": "red",
+            "from": "A4",
+            "to": "B4"
+          },
+          {
+            "id": "e",
+            "shape": "square",
+            "color": "red",
+            "from": "A5",
+            "to": "B5"
+          },
+          {
+            "id": "f",
+            "shape": "square",
+            "color": "red",
+            "from": "A6",
+            "to": "B6"
+          },
+          {
+            "id": "g",
+            "shape": "square",
+            "color": "red",
+            "from": "A7",
+            "to": "B7"
+          }
+        ],
+        "on": [["b", "a"]],
+        "row": true,
+        "untold": false
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/pile/untold",
+        "message": "true, or left out"
+      },
+      {
+        "path": "/operations/pile/leaves",
+        "message": "an array of 2 to 6 items"
+      }
+    ]
+  }
+}

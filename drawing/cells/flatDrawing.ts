@@ -18,6 +18,7 @@
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Answers, Change, Surface, View } from "../../shell/widget.js";
+import type { Point } from "../frame.js";
 import { cursorSaid, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.js";
@@ -35,6 +36,7 @@ import {
   fills,
   flatMarks,
   markBox,
+  onTarget,
   piecesAt,
   refusesTap,
   type Target,
@@ -43,6 +45,7 @@ import {
   writes,
 } from "./flatGesture.js";
 import { HELD_NONE, type Held, refusalOn } from "./flatPieces.js";
+import { untoldWords } from "./flatPile.js";
 import { type FlatShowing, joined, shownFigures, shownLines } from "./flatShowing.js";
 import { arrowPart } from "./flatStrip.js";
 import { layerKeeper, type Showings, type Shown } from "./showing.js";
@@ -133,6 +136,11 @@ export class FlatDrawing
 
   protected reach(view: Seen, l: FlatLayout): readonly Target[] {
     return targets(view.scene, l, view.state);
+  }
+
+  // A leaf of a pile takes a touch within its shape, not its box.
+  protected override holds(target: Target, p: Point): boolean {
+    return onTarget(target, p);
   }
 
   // A new scene lays its pieces again as it draws them.
@@ -242,8 +250,12 @@ export class FlatDrawing
         ...l.figures.slice(0, l.ground).map((drawn) => this.figure(drawn)),
         ...shown.tints.map((drawn) => this.figure(drawn)),
         ...l.figures.slice(l.ground).map((drawn) => this.figure(drawn)),
+        ...untoldWords(l.pile, this.lang).map((drawn) => this.figure(drawn)),
         // the finger's way lies on the cells and the walls, under the things it passes.
         ...over.way.map((drawn) => this.figure(drawn)),
+        // A pile's leaves, and what clear cards show, lie on the cells under the marks.
+        ...over.laid.figures.map((drawn) => this.figure(drawn)),
+        ...over.laid.stamps.map((stamp) => this.stamp(stamp)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         // A mark on the sheet lies under what the state lays, so no ring hides the finger or a
         // count's number; one on the strip, ▶ or the row of options over it, where ▶ would hide it.

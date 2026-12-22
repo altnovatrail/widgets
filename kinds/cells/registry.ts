@@ -25,7 +25,8 @@ import { allPainted, cellsPainted } from "./painted.js";
 import { paper } from "./paper.js";
 import { largestPart, partsBeside } from "./part.js";
 import { path, pathClosed, pathCount, pathTo } from "./path.js";
-import { pile, pileAt } from "./pile.js";
+import { pile } from "./pile.js";
+import { pileAt } from "./pileAt.js";
 import {
   polyomino,
   polyominoCover,

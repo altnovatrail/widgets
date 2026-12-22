@@ -1,0 +1,31 @@
+{
+  "description": "A shape in a square on a sheet whose scene lays no clear cards: the kind refuses it, as no other operation reads it.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "signs": {
+        "A1": {
+          "sign": "star",
+          "color": "blue"
+        }
+      }
+    },
+    "operations": {
+      "paint": {
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/signs",
+        "message": "shapes in squares, which only clear cards and their pictures show"
+      }
+    ]
+  }
+}

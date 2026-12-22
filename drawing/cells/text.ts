@@ -9,6 +9,14 @@ import type { Picture, Place } from "./picture.js";
 
 export type Language = "en" | "ru";
 
+/** A shape in a square to say: its shape, its colour, and how it is turned, as a sheet gives it. */
+interface CellSignSaid {
+  readonly sign: string;
+  readonly color: string;
+  readonly turned?: number;
+  readonly mirrored?: true;
+}
+
 /** The drawing's language for a language's tag, by its primary subtag. */
 export function language(tag: string): Language {
   return tag.toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
@@ -17,6 +25,27 @@ export function language(tag: string): Language {
 const colors: Record<Language, Record<string, string>> = {
   en: { red: "red", blue: "blue", green: "green", yellow: "yellow" },
   ru: { red: "красная", blue: "синяя", green: "зелёная", yellow: "жёлтая" },
+};
+
+/** A leaf's colour in Russian, of the masculine «лист». */
+const leafColors: Record<string, string> = {
+  red: "красный",
+  orange: "оранжевый",
+  yellow: "жёлтый",
+  green: "зелёный",
+  blue: "синий",
+  purple: "фиолетовый",
+  pink: "розовый",
+  white: "белый",
+  brown: "коричневый",
+};
+
+/** A shape's colour in Russian by the shape's gender: masculine, neuter, feminine. */
+const signColors: Record<string, readonly [string, string, string]> = {
+  red: ["красный", "красное", "красная"],
+  blue: ["синий", "синее", "синяя"],
+  green: ["зелёный", "зелёное", "зелёная"],
+  yellow: ["жёлтый", "жёлтое", "жёлтая"],
 };
 
 const pieces: Record<Language, Record<string, string>> = {
@@ -67,6 +96,13 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-figures": "The figures are not on the sheet.",
     "no-rectangle": "The rectangle is not on the sheet.",
     "rectangle hole": "A rectangle cannot go over a hole.",
+    "pile covered": "Another leaf lies on it: lift that one first.",
+    "pile lifted": "That leaf is lifted off already.",
+    "pile in-row": "That leaf is in the row already.",
+    "pile no-lift": "No leaf is lifted off here.",
+    "pile no-row": "There is no row of the order here.",
+    "overlay laid": "That card is laid already.",
+    "overlay not-next": "Lay the cards in their order.",
   },
   ru: {
     hole: "На дырку ничего не ложится.",
@@ -110,6 +146,13 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-figures": "Фигур нет на листе.",
     "no-rectangle": "Прямоугольника нет на листе.",
     "rectangle hole": "Прямоугольник не может проходить через дырку.",
+    "pile covered": "На нём лежит другой лист: сначала сними тот.",
+    "pile lifted": "Этот лист уже снят.",
+    "pile in-row": "Этот лист уже в ряду.",
+    "pile no-lift": "Здесь листы не снимают.",
+    "pile no-row": "Здесь нет ряда порядка.",
+    "overlay laid": "Эта карточка уже положена.",
+    "overlay not-next": "Клади карточки по порядку.",
   },
 };
 
@@ -407,6 +450,24 @@ const flat = {
       `${letter === "" ? "piece" : letter}, ${squares} ${squares === 1 ? "square" : "squares"}`,
     turned: ["", "turned a quarter", "turned half round", "turned three quarters"],
     over: "turned over",
+    leaf: (color: string, shape: string) =>
+      `${color} ${({ rectangle: "rectangle", square: "square", circle: "circle", diamond: "diamond", hexagon: "hexagon", triangle: "triangle" } as Record<string, string>)[shape] ?? shape}`,
+    lifted: "lifted off",
+    inRow: (n: number) => `in the row, place ${n}`,
+    place: (n: number) => `place ${n} from the bottom`,
+    untold: "It cannot be told",
+    card: (n: number) => `card ${n}`,
+    cardLaid: "laid",
+    quarter: (color: string, side: string) => `${color} at the ${side}`,
+    quarterSides: { top: "top", right: "right", bottom: "bottom", left: "left" },
+    cellSign: ({ sign, color, turned, mirrored }: CellSignSaid) =>
+      [
+        `${color} ${({ sun: "sun", star: "star", heart: "heart", diamond: "diamond" } as Record<string, string>)[sign] ?? sign}`,
+        ...(mirrored === true ? ["mirrored"] : []),
+        ...(turned === undefined || turned === 0
+          ? []
+          : [["", "a quarter turn", "half a turn", "three quarter turns"][turned] ?? ""]),
+      ].join(", "),
     laid: "on the board",
     laidOn: (letter: string) => (letter === "" ? "laid over the hole" : `laid over ${letter}`),
     answer: "the answer",
@@ -498,6 +559,37 @@ const flat = {
       `${letter === "" ? "фигура" : letter}, ${squares} ${counted(squares, "клетка", "клетки", "клеток")}`,
     turned: ["", "повёрнута на четверть", "повёрнута на пол-оборота", "повёрнута на три четверти"],
     over: "перевёрнута",
+    leaf: (color: string, shape: string) =>
+      `${leafColors[color] ?? color} ${({ rectangle: "прямоугольник", square: "квадрат", circle: "круг", diamond: "ромб", hexagon: "шестиугольник", triangle: "треугольник" } as Record<string, string>)[shape] ?? shape}`,
+    lifted: "снят",
+    inRow: (n: number) => `в ряду, место ${n}`,
+    place: (n: number) => `место ${n} снизу`,
+    untold: "Нельзя сказать",
+    card: (n: number) => `карточка ${n}`,
+    cardLaid: "положена",
+    quarter: (color: string, side: string) => `${color} четверть ${side}`,
+    quarterSides: { top: "сверху", right: "справа", bottom: "снизу", left: "слева" },
+    cellSign: ({ sign, color, turned, mirrored }: CellSignSaid) => {
+      const [name, gender] = (
+        {
+          sun: ["солнце", 1],
+          star: ["звезда", 2],
+          heart: ["сердце", 1],
+          diamond: ["ромб", 0],
+        } as Record<string, [string, number]>
+      )[sign] ?? [sign, 2];
+      return [
+        `${signColors[color]?.[gender] ?? color} ${name}`,
+        ...(mirrored === true ? ["зеркально"] : []),
+        ...(turned === undefined || turned === 0
+          ? []
+          : [
+              ["", "поворот на четверть", "поворот на пол-оборота", "поворот на три четверти"][
+                turned
+              ] ?? "",
+            ]),
+      ].join(", ");
+    },
     laid: "на доске",
     laidOn: (letter: string) => (letter === "" ? "наложена на дыру" : `наложена на ${letter}`),
     answer: "ответ",

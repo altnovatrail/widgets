@@ -42,6 +42,8 @@ export const SAMPLE: readonly string[] = [
   "mosaic-grid-56-d2-2.json",
   "nodes-gaps-56-d4-2.json",
   "number-div-56-d2-2.json",
+  "overlay-flat-key.json",
+  "overlay-flat-turned-over.json",
   "paper-as-alone.json",
   "paper-flat-star.json",
   "paper-grid-56-d1-2.json",
@@ -54,6 +56,7 @@ export const SAMPLE: readonly string[] = [
   "paths-key.json",
   "paths-robot-frame-three-times.json",
   "perimeter-grid-56-d2-1.json",
+  "pile-flat-choose.json",
   "pieces-corner-tiles-rug.json",
   "pieces-fork.json",
   "pieces-hole.json",
@@ -92,8 +95,8 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  * them. The lists are empty once every operation of the registry and every member of the sheet is
  * drawn.
  */
-export const UNDRAWN: readonly string[] = ["tangram", "overlay", "pile"];
-export const UNDRAWN_MEMBERS: readonly string[] = ["quarter_colors", "quarter_holes"];
+export const UNDRAWN: readonly string[] = ["tangram"];
+export const UNDRAWN_MEMBERS: readonly string[] = ["quarter_holes"];
 /** What a drawing lays: operations by their names, and members of the sheet. */
 interface Laid {
   readonly operations: readonly string[];
@@ -103,14 +106,18 @@ interface Laid {
 /**
  * What the flat panel lays and the table does not: the operations it plays — by a tap, or, a count
  * from an end, a piece or a part of the sheet laid over another and a cell's candidates, which no
- * tap makes, by its handle alone, as a lesson's fork plays them —, the card and a square's fill
- * among them, and the members of the sheet beyond those both lay, a square's "?" and frames among
- * them. A scene seen flat is drawn where it allows and names nothing but these and what both lay; a
- * scene on the table, where it has none of them.
+ * tap makes, by its handle alone, as a lesson's fork plays them —, the card, a square's fill, a
+ * pile and clear cards among them, and the members of the sheet beyond those both lay, a square's
+ * "?" and frames, the shapes in squares and a quarter's paint among them. A scene seen flat is
+ * drawn where it allows and names nothing but these and what both lay; a scene on the table, where
+ * it has none of them.
  */
 export const FLAT_ALONE: Laid = {
-  operations: [...["choose", "strip", "count_from", "lay_on", "card"], ...["fill", "candidates"]],
-  members: ["things", "holds", "asked", "frames"],
+  operations: [
+    ...["choose", "strip", "count_from", "lay_on", "card"],
+    ...["fill", "candidates", "pile", "overlay"],
+  ],
+  members: ["things", "holds", "asked", "frames", "signs", "quarter_colors"],
 };
 
 /**
@@ -126,10 +133,12 @@ const BOTH: Laid = {
 
 /**
  * What an option's sheet may show for the flat panel to lay its picture: its size, its holes, its
- * cells' paint, the marks of its nodes and sides, and the holes punched — no wall and no door.
+ * cells' paint, a quarter's paint, the shapes in squares, the marks of its nodes and sides, and the
+ * holes punched — no wall and no door.
  */
 const PICTURED: readonly string[] = [
-  ...["rows", "cols", "holes", "marks", "node_marks", "side_marks", "punches"],
+  ...["rows", "cols", "holes", "marks", "quarter_colors", "signs"],
+  ...["node_marks", "side_marks", "punches"],
 ];
 
 /**
@@ -277,6 +286,8 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
       ) &&
       // The "?" small in its corner and a count's number take the same corner of a cell.
       !(operations.includes("fill") && operations.includes("count_from")) &&
+      // A quarter's paint of the sheet the panel lays as clear cards show it, and nowhere else.
+      !(named.includes("quarter_colors") && !operations.includes("overlay")) &&
       // A tap near a side cuts it wherever the scene allows a cut, so beside a cell's own tap the
       // panel lays no cut.
       !(

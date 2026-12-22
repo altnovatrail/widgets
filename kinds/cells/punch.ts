@@ -68,7 +68,9 @@ function besidesPunches(sheet: Sheet, shown: Sheet): string | undefined {
                 ? "marks of nodes or sides"
                 : shown.quarterColors !== undefined || shown.quarterHoles !== undefined
                   ? "quarters"
-                  : undefined;
+                  : shown.signs !== undefined
+                    ? "shapes in squares"
+                    : undefined;
   return other === undefined
     ? undefined
     : `${other}: a picture of the paper opened shows its holes punched alone`;

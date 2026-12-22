@@ -1,0 +1,74 @@
+{
+  "description": "The goal pile_at on the pile of pile-flat-choose whose tap lifts a leaf off: no tap chooses a leaf, so the kind refuses the goal, a lesson's step judging such a state.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 5
+    },
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "yellow",
+            "shape": "rectangle",
+            "color": "yellow",
+            "from": "A1",
+            "to": "B3"
+          },
+          {
+            "id": "blue",
+            "shape": "hexagon",
+            "color": "blue",
+            "from": "B2",
+            "to": "C4"
+          },
+          {
+            "id": "red",
+            "shape": "triangle",
+            "color": "red",
+            "from": "A4",
+            "to": "C5"
+          },
+          {
+            "id": "green",
+            "shape": "circle",
+            "color": "green",
+            "from": "C1",
+            "to": "D2"
+          },
+          {
+            "id": "purple",
+            "shape": "diamond",
+            "color": "purple",
+            "from": "C3",
+            "to": "D5"
+          }
+        ],
+        "on": [
+          ["blue", "yellow"],
+          ["red", "blue"],
+          ["green", "blue"],
+          ["purple", "red"],
+          ["purple", "blue"]
+        ],
+        "lift": true
+      }
+    },
+    "goal": {
+      "pile_at": {
+        "place": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pile_at",
+        "message": "a pile whose tap chooses a leaf: one that lifts it off or puts it in the row chooses none, and a lesson's step judges its state"
+      }
+    ]
+  }
+}

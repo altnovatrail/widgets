@@ -387,6 +387,13 @@ export function cellsKind(
       }
       const allows = new Map([...own.allows, ...(ops?.allows ?? [])]);
       const shown = o.sheet === undefined ? undefined : readShown(o.sheet, at, sheet, errors);
+      // A picture's shapes in squares are what clear cards show: no other goal reads them.
+      if (shown?.signs !== undefined && !allows.has("overlay")) {
+        errors.push({
+          path: pointer(pointer(at, "sheet"), "signs"),
+          message: "shapes in squares, which only clear cards and their pictures show",
+        });
+      }
       read.push({
         id: id ?? "",
         at,
@@ -603,6 +610,16 @@ export function cellsKind(
         });
       }
       const own = readOperations(o.operations, "/operations", sheet, errors, flat);
+      // A shape in a square is a clear card's: no other operation reads it.
+      if (
+        sheet?.signs !== undefined &&
+        !(isObject(o.operations) && Object.hasOwn(o.operations, "overlay"))
+      ) {
+        errors.push({
+          path: "/sheet/signs",
+          message: "shapes in squares, which only clear cards and their pictures show",
+        });
+      }
       const readGoalWith = (
         allows: ReadonlyMap<string, unknown>,
         errs: SceneError[],

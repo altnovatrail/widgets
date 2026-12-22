@@ -5,7 +5,9 @@
 // "row-A", and its columns from the left, "column-1", as the goal's derivation names its lines,
 // and the row of options of things, "box" and "box-<id>"; the strip's items, "arrow-3", the arrows of a
 // frame, "arrow-3-2", ▶, "strip-play", and the row of options of arrows, "box" and "box-<arrow>"; a
-// card's dots, bands and signs, "sign-<n>", the scene's mirror, "mirror", and ⟳, "turn"; a task's
+// card's dots, bands and signs, "sign-<n>", the scene's mirror, "mirror", and ⟳, "turn"; the
+// leaves of a pile, "leaf-<id>", the places of its row from the bottom, "place-1", and "It cannot
+// be told", "pile-untold"; the clear cards laid on the sheet, "card-2" the first; a task's
 // options, "option-<id>"; the walkers, "figure", and "step" for the piece that steps beside a
 // strip's figure; and the pieces of a polyomino, "figure-<id>" of a set and "shape-<n>" of the shapes. They follow the scene
 // alone, never the layout: a card's parts lie where the card lies now, but which they are the
@@ -22,8 +24,10 @@ import { linesOf } from "./fill.js";
 import type { Scene } from "./kind.js";
 import { LAY_ON } from "./lay.js";
 import { optionPart } from "./options.js";
+import { OVERLAY, type OverlayOptions } from "./overlay.js";
 import type { PathOptions } from "./path.js";
 import type { Start } from "./piece.js";
+import { PILE, type PileOptions } from "./pile.js";
 import { bareCells, formKey, forms, type PolyominoOptions, type Square } from "./polyomino.js";
 import { figurePart } from "./set.js";
 import { cellName, wallKey } from "./sheet.js";
@@ -36,7 +40,8 @@ export type Part =
   | { readonly id: string; readonly of: "cell" | "thing" | "side" | "frame" | "option" }
   | { readonly id: string; readonly of: "row" | "column" }
   | { readonly id: string; readonly of: "arrow" | "play" | "box" | "walker" | "piece" }
-  | { readonly id: string; readonly of: "sign" | "mirror" | "turn" };
+  | { readonly id: string; readonly of: "sign" | "mirror" | "turn" }
+  | { readonly id: string; readonly of: "leaf" | "place" | "untold" | "card" };
 
 /**
  * The part of a dot, a band or a sign of the card, by its place from 1 among every mark of the
@@ -74,6 +79,35 @@ export const BOX_PART = "box";
 
 /** The part of a thing among the options, an arrow's or a thing's, by its name or ID. */
 export const boxPart = (item: string): string => `box-${item}`;
+
+/** The part of a leaf on the widget, which the key names. */
+export const leafPart = (id: string): string => `leaf-${id}`;
+
+/** The part of a place of the row, by its number from 1, the bottom. */
+export const placePart = (at: number): string => `place-${at}`;
+
+/** The part of "It cannot be told". */
+export const UNTOLD_PART = "pile-untold";
+
+/** The part of a clear card laid on the sheet, by its number: 2 the first, the sheet card 1. */
+export const cardPart = (n: number): string => `card-${n}`;
+
+/**
+ * The parts of a pile, its leaves in the scene's order, the places of its row and "It cannot be
+ * told", and of the clear cards laid on the sheet, each card.
+ */
+function layerParts(scene: Scene): Part[] {
+  const pile = optionsOf(scene, PILE) as PileOptions | undefined;
+  const cards = optionsOf(scene, OVERLAY) as OverlayOptions | undefined;
+  return [
+    ...(pile?.leaves ?? []).map((leaf): Part => ({ id: leafPart(leaf.id), of: "leaf" })),
+    ...(pile?.row === true
+      ? pile.leaves.map((_, i): Part => ({ id: placePart(i + 1), of: "place" }))
+      : []),
+    ...(pile?.untold === true ? [{ id: UNTOLD_PART, of: "untold" } as const] : []),
+    ...(cards?.cards ?? []).map((_, i): Part => ({ id: cardPart(i + 2), of: "card" })),
+  ];
+}
 
 /** The part of the scene's one walker, and of the piece that steps beside a strip's figure. */
 export const FIGURE_PART = "figure";
@@ -240,7 +274,8 @@ function walkers(scene: Scene): readonly string[] {
  * Every part of a scene seen flat, in the order the panel reports them: the cells, but a hole's on a
  * card; the card's dots, bands and signs, its mirror and ⟳; the things; the sides a cut may part;
  * the frames of a square to fill, its rows and its columns, and the row of options of things; the strip's
- * items, each item's arrow before its frame's arrows, ▶ and the row of options of arrows; the options; the
+ * items, each item's arrow before its frame's arrows, ▶ and the row of options of arrows; a pile's
+ * leaves, the places of its row and "It cannot be told", and the clear cards; the options; the
  * walkers; the pieces. The row of options, a thing of it, an option or a piece the step's hidden parts name
  * is left out, as `hiddenParts` says; any other name hides nothing.
  */
@@ -337,6 +372,7 @@ function allParts(scene: Scene): Part[] {
       for (const arrow of strip.box) all.push({ id: boxPart(arrow), of: "box" });
     }
   }
+  all.push(...layerParts(scene));
   const options = scene.options;
   if (
     options !== undefined &&

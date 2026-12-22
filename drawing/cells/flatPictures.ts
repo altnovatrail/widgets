@@ -1,23 +1,38 @@
 // Pictures of a sheet on the flat panel of cells, worked out with no DOM: "which picture shows the
-// card turned". A sheet drawn as a picture is its squares, each in its colour, the dots and the bands
-// of its nodes and sides, its signs and the holes punched in it; the card lays its own sheet so as it
+// card turned". A sheet drawn as a picture is its squares, each in its colour or a quarter of it in
+// a colour, a triangle from the square's side to its middle, the shapes in squares in their colours,
+// the dots and the bands of its nodes and sides, its signs and the holes punched in it; the card lays its own sheet so as it
 // lies, and a task's options that each show a sheet lie under it as small cards, each with its
 // letter under it, the picture and its letter its option's part and a tap's target. A picture's
 // label says what it shows, square by square and mark by mark, so a screen reader tells the cards
 // apart as the eye does.
-import { type Lie, laidCell, laidMark, laidPlace, upright } from "../../kinds/cells/card.js";
+import {
+  type Lie,
+  laidCell,
+  laidMark,
+  laidPlace,
+  laidSide,
+  upright,
+} from "../../kinds/cells/card.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { chosenOption, optionPart } from "../../kinds/cells/options.js";
-import { cellName, type PlaceMark, type Sheet, type State } from "../../kinds/cells/sheet.js";
+import { quarterColor, quarterSides } from "../../kinds/cells/quarter.js";
+import {
+  type CellSign,
+  cellName,
+  type PlaceMark,
+  type Sheet,
+  type State,
+} from "../../kinds/cells/sheet.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
-import { type Drawn, rect, words } from "../line/shapes.js";
+import { type Drawn, path, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { type Copies, copiesOf } from "./flatCuts.js";
 import { optionLetters } from "./flatOptions.js";
 import { LETTER_TYPE } from "./flatPieces.js";
 import { dotFigure, holeStamp, signStamp } from "./flatSigns.js";
-import type { Stamp } from "./flatThings.js";
+import { inMiddle, type Stamp } from "./flatThings.js";
 import { colorName, flatWords, type Language } from "./text.js";
 
 /** A sheet drawn: its squares, tiles, bands and dots, and its signs and holes, scaled to boxes. */
@@ -113,10 +128,71 @@ export function marksFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upr
   return { figures: [...bands, ...dots], stamps: signs };
 }
 
+/** The corners of a square's side, clockwise, by the side: top, right, bottom, left. */
+function sideCorners(
+  side: number,
+  b: Box,
+): readonly [readonly [number, number], readonly [number, number]] {
+  const [x0, y0, x1, y1] = [b.x, b.y, b.x + b.width, b.y + b.height];
+  if (side === 0)
+    return [
+      [x0, y0],
+      [x1, y0],
+    ];
+  if (side === 1)
+    return [
+      [x1, y0],
+      [x1, y1],
+    ];
+  if (side === 2)
+    return [
+      [x1, y1],
+      [x0, y1],
+    ];
+  return [
+    [x0, y1],
+    [x0, y0],
+  ];
+}
+
+/** A quarter of a square in a colour, by its side: the triangle from that side to the middle. */
+export function quarterFigure(color: string, side: number, b: Box): Drawn {
+  const [[ax, ay], [bx, by]] = sideCorners(side, b);
+  const [cx, cy] = [b.x + b.width / 2, b.y + b.height / 2];
+  return path(`flat-quarter ${color}`, `M${ax} ${ay} L${bx} ${by} L${cx} ${cy} Z`);
+}
+
+/**
+ * A square's colours, by its quarters' — top, right, bottom, left —: a tile where all four are one
+ * colour, else each quarter in a colour.
+ */
+export function colouredSquare(
+  quarters: readonly (string | undefined)[],
+  b: Box,
+): readonly Drawn[] {
+  const [first] = quarters;
+  if (first !== undefined && quarters.length === 4 && quarters.every((q) => q === first)) {
+    return [rect(`flat-tile ${first}`, b.x, b.y, b.width, b.height)];
+  }
+  return quarters.flatMap((color, side) =>
+    color === undefined ? [] : [quarterFigure(color, side, b)],
+  );
+}
+
+/** How large a shape in a square is, as a share of the square's side. */
+export const CELL_SIGN_SHARE = 0.72;
+
+/** A shape in a square, of its colour, in the square's middle. */
+export const cellSignStamp = (sign: CellSign, square: Box): Stamp => ({
+  ...signStamp(sign, inMiddle(square, square.width * CELL_SIGN_SHARE)),
+  look: `flat-sign ${sign.sign} ${sign.color}`,
+});
+
 /**
  * A sheet drawn on the squares of its cells as given, laid as the card lies: each cell's square but
- * a hole's, on the square of the cell it lies on now, its colour a tile over it; what its nodes and
- * sides carry; and each hole a punch made, of its shape.
+ * a hole's, on the square of the cell it lies on now, its colour a tile over it, or each quarter's
+ * a triangle, each turned with the card; what its nodes and sides carry; each shape in a square,
+ * turned with the card; and each hole a punch made, of its shape.
  */
 export function sheetFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upright): SheetDrawn {
   const side = cells[0]?.width ?? 0;
@@ -127,9 +203,14 @@ export function sheetFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upr
     const box = at(cell);
     if (box === undefined || sheet.holes.has(cell)) continue;
     squares.push(rect("flat-cell", box.x, box.y, box.width, box.height));
-    const color = sheet.marks.get(cell)?.color;
-    if (color !== undefined) tiles.push(rect(`flat-tile ${color}`, box.x, box.y, side, side));
+    const quarters: (string | undefined)[] = [undefined, undefined, undefined, undefined];
+    for (let q = 0; q < 4; q++) quarters[laidSide(lie, q)] = quarterColor(sheet, cell * 4 + q);
+    tiles.push(...colouredSquare(quarters, { x: box.x, y: box.y, width: side, height: side }));
   }
+  const shapes = [...(sheet.signs ?? [])].flatMap(([cell, sign]) => {
+    const box = at(cell);
+    return box === undefined ? [] : [cellSignStamp(laidMark(lie, sign), box)];
+  });
   const marks = marksFigures(sheet, cells, lie);
   const holes = [...(sheet.punches ?? [])].flatMap(([cell, mark]) => {
     const box = at(cell);
@@ -137,7 +218,7 @@ export function sheetFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upr
   });
   return {
     figures: [...squares, ...tiles, ...marks.figures],
-    stamps: [...marks.stamps, ...holes],
+    stamps: [...marks.stamps, ...shapes, ...holes],
   };
 }
 
@@ -236,19 +317,56 @@ function whereSaid(sheet: Sheet, [x, y]: readonly [number, number], name: string
   return row === col ? row : w.both(row, col);
 }
 
+/** Where a cell of a sheet lies, in words, or its name where none say it. */
+const cellWhere = (sheet: Sheet, cell: number, lang: Language): string =>
+  whereSaid(
+    sheet,
+    [2 * (cell % sheet.cols) + 1, 2 * Math.floor(cell / sheet.cols) + 1],
+    cellName(sheet, cell),
+    lang,
+  );
+
+/**
+ * A square's colours in words, by its quarters' — top, right, bottom, left —: its colour where all
+ * four are one, else each quarter's colour by its side; none where it has no colour.
+ */
+export function quartersSaid(quarters: readonly (string | undefined)[], lang: Language): string[] {
+  const w = flatWords(lang);
+  const [first] = quarters;
+  if (first !== undefined && quarters.length === 4 && quarters.every((q) => q === first)) {
+    return [colorName(first, lang)];
+  }
+  return quarters.flatMap((color, side) =>
+    color === undefined
+      ? []
+      : [w.quarter(colorName(color, lang), w.quarterSides[quarterSides[side] ?? "top"])],
+  );
+}
+
 /**
  * What a sheet shows, in words, mark by mark in the order it gives them: each square's colour and
- * where it is, each dot's or band's colour and each sign, where it is, and each hole of a shape.
+ * where it is, or each coloured quarter of it, each shape in a square with its colour, where it
+ * is, each dot's or band's colour and each sign, where it is, and each hole of a shape.
  */
 export function sheetSaid(sheet: Sheet, lang: Language): readonly string[] {
   const w = flatWords(lang);
   const squares = [...sheet.marks].flatMap(([cell, mark]) => {
     if (mark.color === undefined) return [];
-    const [x, y] = [2 * (cell % sheet.cols) + 1, 2 * Math.floor(cell / sheet.cols) + 1];
-    return [
-      `${colorName(mark.color, lang)} ${whereSaid(sheet, [x, y], cellName(sheet, cell), lang)}`,
-    ];
+    return [`${colorName(mark.color, lang)} ${cellWhere(sheet, cell, lang)}`];
   });
+  const quartered = [
+    ...new Set([...(sheet.quarterColors?.keys() ?? [])].map((q) => Math.floor(q / 4))),
+  ]
+    .sort((a, b) => a - b)
+    .flatMap((cell) =>
+      quartersSaid(
+        [0, 1, 2, 3].map((side) => quarterColor(sheet, cell * 4 + side)),
+        lang,
+      ).map((said) => `${said} ${cellWhere(sheet, cell, lang)}`),
+    );
+  const shapes = [...(sheet.signs ?? [])].map(
+    ([cell, sign]) => `${w.cellSign(sign)} ${cellWhere(sheet, cell, lang)}`,
+  );
   const marks = placeMarks(sheet).flatMap(([name, mark]) => {
     const where = whereSaid(sheet, laidPlace(sheet.cols, upright, name), name, lang);
     return [
@@ -261,7 +379,7 @@ export function sheetSaid(sheet: Sheet, lang: Language): readonly string[] {
   const holes = [...(sheet.punches ?? [])].map(([cell, mark]) =>
     w.hole(mark.sign === undefined ? undefined : w.signs[mark.sign], cellName(sheet, cell)),
   );
-  return [...squares, ...marks, ...holes];
+  return [...squares, ...quartered, ...shapes, ...marks, ...holes];
 }
 
 /**

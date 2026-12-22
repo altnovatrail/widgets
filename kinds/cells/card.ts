@@ -43,7 +43,7 @@ function laidPoint(n: number, lie: Lie, [x, y]: Point): Point {
 }
 
 /** Where a side of a cell faces, clockwise from the top, as the card lies. */
-function laidSide(lie: Lie, side: number): number {
+export function laidSide(lie: Lie, side: number): number {
   const mirrored = lie.mirrored && side % 2 === 1 ? (side + 2) % 4 : side;
   return (mirrored + lie.turn) % 4;
 }
@@ -190,6 +190,8 @@ const notOnCard = (sheet: Sheet): string | undefined => {
     return "a table of numbers: a turn would lay its numbers out of order";
   if (sheet.punches !== undefined)
     return "holes punched in the sheet: a card shows colours, numbers, signs and holes";
+  if (sheet.signs !== undefined)
+    return "shapes in squares, a clear card's: a card shows colours, numbers, signs and holes";
   if (sheet.asked !== undefined)
     return "a cell asked on the sheet: a card shows colours, numbers, signs and holes";
   return undefined;

@@ -130,6 +130,8 @@ export const cellsHandles: readonly CellsHandle[] = [
   move("path", as("path")),
   move("cut", as("cut")),
   move("choose", as("choose")),
+  move("overlay", as("overlay")),
+  move("pile", as("pile")),
   shownOnly("fill", as("fill"), (args) => [boxPart(String(args.thing))]),
   move("candidates", as("candidates")),
   move("count_from", as("count_from")),

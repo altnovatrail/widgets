@@ -344,6 +344,21 @@ The limit of work of 6 000 000:
 - A reading past its tries stops in 0.36 s on the stand-in on 5 × 6 and in 0.54 s on 26 × 26, where each try grows a part across more cells: below the slowest scene past the limits of the same run, paper of 6 × 6, 0.60 s.
 - The other scenes of the same run took what 2.7 gives within its times on the stand-in, the slowest past the limits paper of 6 × 6, 0.60 s, and fold of 8 × 8, 0.47 s.
 
+### 2.9. The pile's row and lift of `cells`
+
+**The measurement.** The whole state graph of each scene below by `prove` of `cores/search.ts` over `cells`, built from the layer by `tsc`, at the limits of `kinds/cells/index.ts`, 3 000 states and work of 6 000 000, in Node v24.21.0 in the devcontainer, on an AMD Ryzen AI 9 365 laptop, 2026-12-22, five runs in a row, by a script written for the measurement and not kept. The scenes: six square leaves of a pile on 2 × 7, each lying on the one before, the goal `pile_at` of place 2, with its row, `"row": true`, with its lift, `"lift": true`, and with neither, a tap that chooses; and ten leaves of one cell on 1 × 10, a lift and one clue, the second leaf on the first, the goal of place 10. The counts of states are the same in every run. The load average was 84 as the runs began, other agents' tests on the machine, so the times are not recorded.
+
+| Scene | States | Key |
+|---|---|---|
+| six leaves, a row | 1,957 | the second leaf |
+| six leaves, a lift | 7 | the second leaf |
+| six leaves, a choice | 7 | the second leaf |
+| ten leaves, a lift, one clue | 768 | untold |
+
+- A row's states are every row begun of the leaves, in any order, whatever the clues: 1 + 6 + 30 + 120 + 360 + 720 + 720 = 1,957 for six, within the limit of states; seven leaves would be 13,700, past it, so a row holds six at most, `maxRowLeaves` of `kinds/cells/pile.ts`.
+- A lift's states are the sets of leaves lifted that no leaf still lying covers: a chain of leaves lifts one way, 7 states for six, and ten leaves with one clue are the most, 2^10 less the 2^8 sets with the lower leaf lifted and the upper not, 768.
+- A choice beside a lift or a row is the tutor's alone, by the handle, and the search tries none: with it, each state of a row of six leaves would be seven, past the limit.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame

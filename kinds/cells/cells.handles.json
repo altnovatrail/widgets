@@ -259,6 +259,56 @@
       "class": "solve"
     },
     {
+      "name": "overlay",
+      "description": "Lay the next clear card on the top one, edges matching, as the learner's tap on it does, as the statement lays it: as drawn, turned over or turned by quarters; then what is seen through every card laid lies on the sheet. Only where the scene has clear cards; refused on a card laid already and on one that is not the next. The learner can undo it.",
+      "inputSchema": {
+        "description": "The card to lay.",
+        "type": "object",
+        "properties": {
+          "card": {
+            "description": "The card's number, as its part card-<n> names it: 2 the first laid on the sheet, which is card 1.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 5
+          }
+        },
+        "required": ["card"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "pile",
+      "description": "Choose a leaf of the pile, lift it off or put it in the row of the order, as the learner's tap on it does where the scene asks so. leaf chooses it, the answer to which leaf was put down at the place the statement asks: the leaf chosen is ringed, another takes its place, and the leaf chosen again is let go; \"untold\" chooses \"It cannot be told\", the part pile-untold, where the scene lays it. lift lifts the leaf off, refused while another leaf lies on it. row puts the leaf in the next place of the row from the bottom, or takes the last one put back. Where the scene lifts or rows, a leaf is chosen by this handle alone. Only where the scene has a pile; refused on an ID no leaf has, on a leaf lifted off, on a leaf in the row but the last, and on a lift or a row the scene does not ask. The learner can undo it.",
+      "inputSchema": {
+        "description": "What is done with which leaf: one of leaf, lift and row, the rules refusing two.",
+        "type": "object",
+        "properties": {
+          "leaf": {
+            "description": "The leaf chosen, by its ID, as its part leaf-<id> names it, or \"untold\" for \"It cannot be told\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "lift": {
+            "description": "The leaf lifted off, by its ID.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "row": {
+            "description": "The leaf put in the row, or the last one put taken back, by its ID.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "minProperties": 1,
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "fill",
       "description": "Put a thing among the options on a cell the sheet leaves empty, the \"?\" among them, as the learner's two taps do, on the cell and then on the thing, in place of the thing put there before. It gives no verdict: a thing twice in a row or a column is put all the same. Only where the scene allows filling, with the row of options under the sheet, parts box-<id>; refused off the sheet, on a hole and on a cell the sheet gives a thing, and for a thing the row of options lacks. The learner can undo it.",
       "inputSchema": {

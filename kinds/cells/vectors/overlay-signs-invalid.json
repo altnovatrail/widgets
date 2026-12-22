@@ -1,0 +1,71 @@
+{
+  "description": "Shapes on clear cards as the kind refuses: card 2 colours A1, where the sheet's star lies, and would hide it; card 3 lays a heart on B2, where card 2's green is; card 4 a sun on C3, where the sheet's red lies.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "C3": {
+          "color": "red"
+        }
+      },
+      "signs": {
+        "A1": {
+          "sign": "star",
+          "color": "blue"
+        }
+      }
+    },
+    "operations": {
+      "overlay": {
+        "cards": [
+          {
+            "marks": {
+              "A1": {
+                "color": "yellow"
+              },
+              "B2": {
+                "color": "green"
+              }
+            }
+          },
+          {
+            "signs": {
+              "B2": {
+                "sign": "heart",
+                "color": "red"
+              }
+            }
+          },
+          {
+            "signs": {
+              "C3": {
+                "sign": "sun",
+                "color": "yellow"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/overlay/cards/0",
+        "message": "a colour laid on a shape, which it would hide"
+      },
+      {
+        "path": "/operations/overlay/cards/1",
+        "message": "a shape laid on a colour or on another shape"
+      },
+      {
+        "path": "/operations/overlay/cards/2",
+        "message": "a shape laid on a colour or on another shape"
+      }
+    ]
+  }
+}

@@ -86,6 +86,12 @@ export function signShown(mark: SignMark): string {
  */
 export interface PlaceMark extends Mark, SignMark {}
 
+/** A shape in the middle of a square, of a colour, as a clear card shows one beside its colours. */
+export interface CellSign extends SignMark {
+  readonly sign: Sign;
+  readonly color: Color;
+}
+
 export interface Sheet {
   readonly rows: number;
   readonly cols: number;
@@ -125,6 +131,11 @@ export interface Sheet {
    * has none: what a picture of paper punched and opened shows; none where none is punched.
    */
   readonly punches?: ReadonlyMap<number, SignMark>;
+  /**
+   * The shapes in the middle of squares, by the cell's index, each a sign of a colour in a square
+   * that has no colour of its own: what a clear card and its picture show; none where none is.
+   */
+  readonly signs?: ReadonlyMap<number, CellSign>;
   /** The cell asked, the "?", by index: an empty cell; none where the scene asks none. */
   readonly asked?: number;
   /** The frames of a sum, on a sheet whose things are cards of numbers; none where it has none. */
@@ -355,6 +366,42 @@ function readPunches(
 }
 
 /**
+ * The shapes in squares, by the cell's name: each a sign of a colour, turned and mirrored as a sign
+ * is, on a cell that is no hole and has no colour of its own, whole or of a quarter.
+ */
+function readCellSigns(
+  placed: Sheet,
+  quarters: ReadonlyMap<number, Color>,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): ReadonlyMap<number, CellSign> {
+  const found = new Map<number, CellSign>();
+  const members = value === undefined ? {} : (map(value, path, errors) ?? {});
+  for (const [name, item] of Object.entries(members)) {
+    const before = errors.length;
+    const at = pointer(path, name);
+    const cell = readCell(placed, name, at, errors);
+    const o = object(item, at, errors, ["sign", "color"], ["turned", "mirrored"]);
+    const sign = o === undefined ? undefined : readSign(o, at, errors);
+    const color =
+      o === undefined
+        ? undefined
+        : string(o.color, pointer(at, "color"), errors, colors, `one of ${colors.join(", ")}`);
+    if (cell === undefined || sign?.sign === undefined || errors.length > before) continue;
+    const painted =
+      placed.marks.get(cell)?.color !== undefined ||
+      [0, 1, 2, 3].some((side) => quarters.has(cell * 4 + side));
+    if (placed.holes.has(cell)) {
+      errors.push({ path: at, message: "a shape on a hole: no card is there" });
+    } else if (painted) {
+      errors.push({ path: at, message: "a shape in a square with a colour of its own" });
+    } else found.set(cell, { ...sign, sign: sign.sign, color: color as Color });
+  }
+  return found;
+}
+
+/**
  * The sheet of a scene: its size, its holes — never every cell —, its walls between cells side by
  * side and off the holes, and the marks of its cells, none on a hole, and of its nodes and sides,
  * none beside holes alone; no cell named twice; and the first number, where it is a table of numbers.
@@ -368,7 +415,7 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ["rows", "cols"],
     [
       ...["holes", "walls", "doors", "marks", "node_marks", "side_marks", "numbers", "things"],
-      ...["holds", "quarter_colors", "quarter_holes", "punches", "asked", "frames"],
+      ...["holds", "quarter_colors", "quarter_holes", "punches", "signs", "asked", "frames"],
     ],
   );
   if (o === undefined) {
@@ -467,6 +514,13 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
   }
 
   const punches = readPunches(placed, o.punches, pointer(path, "punches"), errors);
+  const cellSigns = readCellSigns(
+    { ...placed, marks },
+    quarters.colors,
+    o.signs,
+    pointer(path, "signs"),
+    errors,
+  );
 
   const things = readCellThings(
     o.things,
@@ -507,6 +561,7 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ...(quarters.colors.size > 0 ? { quarterColors: quarters.colors } : {}),
     ...(quarters.holes.size > 0 ? { quarterHoles: quarters.holes } : {}),
     ...(punches.size > 0 ? { punches } : {}),
+    ...(cellSigns.size > 0 ? { signs: cellSigns } : {}),
     ...square,
   };
 }

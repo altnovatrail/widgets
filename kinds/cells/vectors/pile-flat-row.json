@@ -1,0 +1,190 @@
+{
+  "description": "The pile of pile-flat-choose, whose taps put the leaves in the row of the order from the bottom: purple, the top one, put first and taken back by a tap on it again, then yellow and blue; yellow again is refused, being in the row and not its last; then red, green and purple, an order that fits. A lift is refused where the scene lifts nothing. The scene has no goal: a lesson's step judges the row.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 5
+    },
+    "view": "flat",
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "yellow",
+            "shape": "rectangle",
+            "color": "yellow",
+            "from": "A1",
+            "to": "B3"
+          },
+          {
+            "id": "blue",
+            "shape": "hexagon",
+            "color": "blue",
+            "from": "B2",
+            "to": "C4"
+          },
+          {
+            "id": "red",
+            "shape": "triangle",
+            "color": "red",
+            "from": "A4",
+            "to": "C5"
+          },
+          {
+            "id": "green",
+            "shape": "circle",
+            "color": "green",
+            "from": "C1",
+            "to": "D2"
+          },
+          {
+            "id": "purple",
+            "shape": "diamond",
+            "color": "purple",
+            "from": "C3",
+            "to": "D5"
+          }
+        ],
+        "on": [
+          ["blue", "yellow"],
+          ["red", "blue"],
+          ["green", "blue"],
+          ["purple", "red"],
+          ["purple", "blue"]
+        ],
+        "row": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pile": null,
+      "pile_row": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pile": {
+            "row": "purple"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_row": ["purple"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "row": "purple"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_row": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "row": "yellow"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_row": ["yellow"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "row": "blue"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_row": ["yellow", "blue"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "row": "yellow"
+          }
+        },
+        "refused": "in-row"
+      },
+      {
+        "move": {
+          "pile": {
+            "row": "red"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_row": ["yellow", "blue", "red"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "row": "green"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_row": ["yellow", "blue", "red", "green"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "row": "purple"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_row": ["yellow", "blue", "red", "green", "purple"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "lift": "purple"
+          }
+        },
+        "refused": "no-lift"
+      },
+      {
+        "move": {
+          "pile": {
+            "row": "pink"
+          }
+        },
+        "refused": "no-leaf"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "description": "Two clear cards of 2 by 3 seen flat: card 1 green at A1; card 2 as drawn, the top and right quarters of A3 blue, a half of a square, and yellow at B1, laid turned over, its left and right changed, so the blue half falls on A1's top and left and the green of its other half shows, and the yellow falls on B3. A shows that; B lays card 2 as drawn, and C takes the blue half for a whole square.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "green"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "overlay": {
+        "cards": [
+          {
+            "quarter_colors": {
+              "A3:top": "blue",
+              "A3:right": "blue"
+            },
+            "marks": {
+              "B1": {
+                "color": "yellow"
+              }
+            },
+            "mirrored": true
+          }
+        ]
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 2,
+          "cols": 3,
+          "marks": {
+            "B3": {
+              "color": "yellow"
+            }
+          },
+          "quarter_colors": {
+            "A1:top": "blue",
+            "A1:left": "blue",
+            "A1:right": "green",
+            "A1:bottom": "green"
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 2,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "green"
+            },
+            "B1": {
+              "color": "yellow"
+            }
+          },
+          "quarter_colors": {
+            "A3:top": "blue",
+            "A3:right": "blue"
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 2,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "B3": {
+              "color": "yellow"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "overlay_seen": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "green"
+        }
+      },
+      "overlay": 1,
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "overlay": {
+            "card": 2
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "green"
+            }
+          },
+          "overlay": 2,
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["A1:top", "A1:left", "A3:top", "A3:right", "B1", "B3"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A1:right", "A1:bottom"]
+        }
+      ]
+    }
+  }
+}

@@ -59,7 +59,7 @@
       },
       {
         "path": "/operations/pile/leaves/2/shape",
-        "message": "one of rectangle, square, circle, diamond, hexagon"
+        "message": "one of rectangle, square, circle, diamond, hexagon, triangle"
       },
       {
         "path": "/operations/pile/leaves/2/color",

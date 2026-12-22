@@ -969,7 +969,7 @@
           "unevaluatedProperties": false
         },
         "pile_at": {
-          "description": "The leaf put down n-th, 1 the first, at the bottom of the pile: its part is the key, read off the scene by the core of constraints with the derivation that tells it, and a state meets the goal where the leaf chosen is it. The clues tell it: a pile whose clues fit no order, or two orders that put two leaves there, is refused. The scene allows the operation pile.",
+          "description": "The leaf put down n-th, 1 the first, at the bottom of the pile: its part is the key, read off the scene by the core of constraints with the derivation that tells it, and a state meets the goal where the leaf chosen is it; or, where two orders that fit the clues put two leaves there, the key is untold, which \"It cannot be told\" chosen alone meets. A pile whose clues fit no order is refused. The scene allows the operation pile.",
           "type": "object",
           "properties": {
             "place": {
@@ -1118,6 +1118,8 @@
             "choose",
             "strip",
             "card",
+            "overlay",
+            "pile",
             "fill",
             "candidates",
             "count_from",
@@ -1192,6 +1194,431 @@
                 "fill"
               ]
             }
+          },
+          {
+            "description": "Not overlay and choose together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "choose": {
+                  "description": "The operation choose."
+                }
+              },
+              "required": [
+                "overlay",
+                "choose"
+              ]
+            }
+          },
+          {
+            "description": "Not overlay and step together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "step": {
+                  "description": "The operation step."
+                }
+              },
+              "required": [
+                "overlay",
+                "step"
+              ]
+            }
+          },
+          {
+            "description": "Not overlay and path together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "path": {
+                  "description": "The operation path."
+                }
+              },
+              "required": [
+                "overlay",
+                "path"
+              ]
+            }
+          },
+          {
+            "description": "Not overlay and cut together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "cut": {
+                  "description": "The operation cut."
+                }
+              },
+              "required": [
+                "overlay",
+                "cut"
+              ]
+            }
+          },
+          {
+            "description": "Not overlay and paper together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "paper": {
+                  "description": "The operation paper."
+                }
+              },
+              "required": [
+                "overlay",
+                "paper"
+              ]
+            }
+          },
+          {
+            "description": "Not overlay and polyomino together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "polyomino": {
+                  "description": "The operation polyomino."
+                }
+              },
+              "required": [
+                "overlay",
+                "polyomino"
+              ]
+            }
+          },
+          {
+            "description": "Not overlay and strip together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "strip": {
+                  "description": "The operation strip."
+                }
+              },
+              "required": [
+                "overlay",
+                "strip"
+              ]
+            }
+          },
+          {
+            "description": "Not overlay and card together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "card": {
+                  "description": "The operation card."
+                }
+              },
+              "required": [
+                "overlay",
+                "card"
+              ]
+            }
+          },
+          {
+            "description": "Not overlay and fill together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "fill": {
+                  "description": "The operation fill."
+                }
+              },
+              "required": [
+                "overlay",
+                "fill"
+              ]
+            }
+          },
+          {
+            "description": "Not overlay and candidates together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "candidates": {
+                  "description": "The operation candidates."
+                }
+              },
+              "required": [
+                "overlay",
+                "candidates"
+              ]
+            }
+          },
+          {
+            "description": "Not overlay and count_from together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "count_from": {
+                  "description": "The operation count_from."
+                }
+              },
+              "required": [
+                "overlay",
+                "count_from"
+              ]
+            }
+          },
+          {
+            "description": "Not overlay and lay_on together on a scene seen flat: what is seen through the cards lies on the cells and the cards under the sheet, and the flat panel lays them alone.",
+            "not": {
+              "properties": {
+                "overlay": {
+                  "description": "The operation overlay."
+                },
+                "lay_on": {
+                  "description": "The operation lay_on."
+                }
+              },
+              "required": [
+                "overlay",
+                "lay_on"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and overlay together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "overlay": {
+                  "description": "The operation overlay."
+                }
+              },
+              "required": [
+                "pile",
+                "overlay"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and choose together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "choose": {
+                  "description": "The operation choose."
+                }
+              },
+              "required": [
+                "pile",
+                "choose"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and step together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "step": {
+                  "description": "The operation step."
+                }
+              },
+              "required": [
+                "pile",
+                "step"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and path together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "path": {
+                  "description": "The operation path."
+                }
+              },
+              "required": [
+                "pile",
+                "path"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and cut together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "cut": {
+                  "description": "The operation cut."
+                }
+              },
+              "required": [
+                "pile",
+                "cut"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and paper together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "paper": {
+                  "description": "The operation paper."
+                }
+              },
+              "required": [
+                "pile",
+                "paper"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and polyomino together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "polyomino": {
+                  "description": "The operation polyomino."
+                }
+              },
+              "required": [
+                "pile",
+                "polyomino"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and strip together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "strip": {
+                  "description": "The operation strip."
+                }
+              },
+              "required": [
+                "pile",
+                "strip"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and card together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "card": {
+                  "description": "The operation card."
+                }
+              },
+              "required": [
+                "pile",
+                "card"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and fill together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "fill": {
+                  "description": "The operation fill."
+                }
+              },
+              "required": [
+                "pile",
+                "fill"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and candidates together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "candidates": {
+                  "description": "The operation candidates."
+                }
+              },
+              "required": [
+                "pile",
+                "candidates"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and count_from together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "count_from": {
+                  "description": "The operation count_from."
+                }
+              },
+              "required": [
+                "pile",
+                "count_from"
+              ]
+            }
+          },
+          {
+            "description": "Not pile and lay_on together on a scene seen flat: the pile's leaves lie over the cells and take a tap on them, and the flat panel lays the pile alone.",
+            "not": {
+              "properties": {
+                "pile": {
+                  "description": "The operation pile."
+                },
+                "lay_on": {
+                  "description": "The operation lay_on."
+                }
+              },
+              "required": [
+                "pile",
+                "lay_on"
+              ]
+            }
           }
         ]
       },
@@ -1215,6 +1642,8 @@
                       "choose",
                       "strip",
                       "card",
+                      "overlay",
+                      "pile",
                       "fill",
                       "candidates",
                       "count_from",
@@ -1809,14 +2238,14 @@
           "unevaluatedProperties": false
         },
         "overlay": {
-          "description": "Clear cards laid one on another, edges matching: the scene's sheet is card 1, at the bottom, and the cards here are laid on it in their order, card 2 first; where two colour one place, the upper is seen. The sheet and each card show colours alone.",
+          "description": "Clear cards laid one on another, edges matching: the scene's sheet is card 1, at the bottom, and the cards here are laid on it in their order, card 2 first, each as the statement lays it; where two colour one place, the upper is seen, and a shape in a square shares it with nothing but the same shape. The sheet and each card show colours and shapes alone.",
           "type": "object",
           "properties": {
             "cards": {
               "description": "The cards laid on the sheet, 1 to 4, the lowest first.",
               "type": "array",
               "items": {
-                "description": "A clear card of the scene's sheet's size, by the colours it shows: of whole cells, and of quarters, a half of a square two of them.",
+                "description": "A clear card of the scene's sheet's size, by the colours and the shapes it shows as drawn: of whole cells, of quarters, a half of a square two of them, and shapes in squares; laid as drawn, or turned over, or turned, or both.",
                 "type": "object",
                 "properties": {
                   "marks": {
@@ -1860,6 +2289,62 @@
                         "yellow"
                       ]
                     }
+                  },
+                  "signs": {
+                    "description": "The shapes in the middle of squares, each by the cell's name, none on a hole nor in a square with a colour of its own: what a clear card and its picture show.",
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "#/$defs/cell"
+                    },
+                    "additionalProperties": {
+                      "description": "A shape of a colour, upright where it is neither turned nor mirrored.",
+                      "type": "object",
+                      "properties": {
+                        "sign": {
+                          "description": "The shape, a sign.",
+                          "enum": [
+                            "sun",
+                            "star",
+                            "heart",
+                            "diamond"
+                          ]
+                        },
+                        "color": {
+                          "description": "Its colour, by its name.",
+                          "enum": [
+                            "red",
+                            "blue",
+                            "green",
+                            "yellow"
+                          ]
+                        },
+                        "turned": {
+                          "description": "Quarter turns clockwise of the shape, after its mirror.",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        },
+                        "mirrored": {
+                          "description": "Whether the shape is mirrored, its left and right changed, before its turn.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "sign",
+                        "color"
+                      ],
+                      "unevaluatedProperties": false
+                    }
+                  },
+                  "mirrored": {
+                    "description": "Whether the card is turned over before it is laid, its left and right changed, before its turn.",
+                    "type": "boolean"
+                  },
+                  "turned": {
+                    "description": "Quarter turns clockwise of the card before it is laid, after it is turned over: one or three on a square card alone, whose edges then match the sheet's.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
                   }
                 },
                 "minProperties": 1,
@@ -1875,18 +2360,18 @@
           "unevaluatedProperties": false
         },
         "pile": {
-          "description": "A pile of leaves of paper put down on the table one at a time, each over a box of the sheet's cells, covering what lies under it, with which lies on which as the statement's picture shows; a tap chooses a leaf.",
+          "description": "A pile of leaves of paper put down on the table one at a time, each over a box of the sheet's cells, covering what lies under it, with which lies on which as the statement's picture shows; a tap chooses a leaf, or, where the scene asks, lifts it off or puts it in the row of the order.",
           "type": "object",
           "properties": {
             "leaves": {
-              "description": "The leaves, 2 to 10, in no order of the pile.",
+              "description": "The leaves, 2 to 10, in no order of the pile; at most 6 beside a row.",
               "type": "array",
               "items": {
                 "description": "A leaf, its part \"leaf-<id>\".",
                 "type": "object",
                 "properties": {
                   "id": {
-                    "description": "The leaf's ID, kebab-case, at most 12 characters, each once in the pile, with no word \"on\" of its own, which names a clue.",
+                    "description": "The leaf's ID, kebab-case, at most 12 characters, each once in the pile, with no word \"on\" of its own, which names a clue, and not \"untold\" beside \"It cannot be told\".",
                     "type": "string",
                     "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
                     "maxLength": 12,
@@ -1902,7 +2387,8 @@
                       "square",
                       "circle",
                       "diamond",
-                      "hexagon"
+                      "hexagon",
+                      "triangle"
                     ]
                   },
                   "color": {
@@ -1964,12 +2450,39 @@
                 "maxItems": 2
               },
               "minItems": 1
+            },
+            "lift": {
+              "description": "Whether a tap on a leaf lifts it off the pile, refused while a leaf lies on it; not beside a row.",
+              "const": true
+            },
+            "row": {
+              "description": "Whether a tap on a leaf puts it in the next place of the row of the order, the bottom first, and a tap on the last one put takes it back; on a pile of at most 6 leaves.",
+              "const": true
+            },
+            "untold": {
+              "description": "Whether \"It cannot be told\" lies beside the leaves, its part \"pile-untold\", for a tap to choose as a leaf is chosen.",
+              "const": true
             }
           },
           "required": [
             "leaves",
             "on"
           ],
+          "not": {
+            "description": "Not a lift and a row together: a tap on a leaf is one move.",
+            "properties": {
+              "lift": {
+                "description": "The lift."
+              },
+              "row": {
+                "description": "The row."
+              }
+            },
+            "required": [
+              "lift",
+              "row"
+            ]
+          },
           "unevaluatedProperties": false
         },
         "fill": {
@@ -2890,6 +3403,52 @@
             "$ref": "#/$defs/punch",
             "unevaluatedProperties": false
           }
+        },
+        "signs": {
+          "description": "The shapes in the middle of squares, each by the cell's name, none on a hole nor in a square with a colour of its own: what a clear card and its picture show, the scene's own sheet only where it allows overlay, as card 1.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/cell"
+          },
+          "additionalProperties": {
+            "description": "A shape of a colour, upright where it is neither turned nor mirrored.",
+            "type": "object",
+            "properties": {
+              "sign": {
+                "description": "The shape, a sign.",
+                "enum": [
+                  "sun",
+                  "star",
+                  "heart",
+                  "diamond"
+                ]
+              },
+              "color": {
+                "description": "Its colour, by its name.",
+                "enum": [
+                  "red",
+                  "blue",
+                  "green",
+                  "yellow"
+                ]
+              },
+              "turned": {
+                "description": "Quarter turns clockwise of the shape, after its mirror.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "mirrored": {
+                "description": "Whether the shape is mirrored, its left and right changed, before its turn.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "sign",
+              "color"
+            ],
+            "unevaluatedProperties": false
+          }
         }
       },
       "required": [
@@ -3665,19 +4224,30 @@
           "unevaluatedProperties": false
         },
         "pile": {
-          "description": "A tap on a leaf: it is chosen, and the leaf chosen tapped again is let go.",
+          "description": "One of three: a leaf chosen, the one chosen let go, \"untold\" for \"It cannot be told\"; a leaf lifted off; a leaf put in the row, the last one put taken back.",
           "type": "object",
           "properties": {
             "leaf": {
-              "description": "The leaf, by its ID.",
+              "description": "The leaf chosen, by its ID, or \"untold\".",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            "lift": {
+              "description": "The leaf lifted off, by its ID.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            "row": {
+              "description": "The leaf put in the row or taken back, by its ID.",
               "type": "string",
               "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
               "maxLength": 12
             }
           },
-          "required": [
-            "leaf"
-          ],
+          "minProperties": 1,
+          "maxProperties": 1,
           "unevaluatedProperties": false
         },
         "fill": {
@@ -4027,7 +4597,7 @@
           "maximum": 5
         },
         "pile": {
-          "description": "The leaf chosen, by its ID, or null where none is.",
+          "description": "The leaf chosen, by its ID, \"untold\" for \"It cannot be told\", or null.",
           "oneOf": [
             {
               "description": "The leaf chosen.",
@@ -4040,6 +4610,28 @@
               "type": "null"
             }
           ]
+        },
+        "pile_lifted": {
+          "description": "The leaves lifted off, by their IDs in the scene's order; only where the scene's pile lifts.",
+          "type": "array",
+          "items": {
+            "description": "A leaf lifted off.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "uniqueItems": true
+        },
+        "pile_row": {
+          "description": "The leaves in the row of the order, by their IDs, the bottom one first; only where the scene's pile has a row.",
+          "type": "array",
+          "items": {
+            "description": "A leaf of the row.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "uniqueItems": true
         },
         "filled": {
           "description": "The things put on cells, each by the cell's name with the thing's ID, the cells in reading order.",
@@ -4224,15 +4816,24 @@
               "maxItems": 1
             },
             {
-              "description": "The part of the leaf asked, \"leaf-<id>\", the one ID of the key.",
-              "type": "array",
-              "items": {
-                "description": "A part of a leaf, \"leaf-<id>\".",
-                "type": "string",
-                "pattern": "^leaf-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-              },
-              "minItems": 1,
-              "maxItems": 1
+              "description": "The part of the leaf asked, \"leaf-<id>\", the one ID of the key; or untold, where the clues leave the place open.",
+              "anyOf": [
+                {
+                  "description": "The part of the leaf asked.",
+                  "type": "array",
+                  "items": {
+                    "description": "A part of a leaf, \"leaf-<id>\".",
+                    "type": "string",
+                    "pattern": "^leaf-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+                  },
+                  "minItems": 1,
+                  "maxItems": 1
+                },
+                {
+                  "description": "The scene's clues leave the answer open: two of their solutions answer apart.",
+                  "const": "untold"
+                }
+              ]
             },
             {
               "description": "The part of the option that leads to the goal, \"option-<id>\", the one ID of the key.",

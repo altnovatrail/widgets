@@ -1,0 +1,304 @@
+{
+  "description": "Three clear cards seen flat, with shapes beside colours: card 1, the sheet, red at A1, B2 and C3 and a blue star at A3; card 2 blue at A1 and B3 and a green heart at B1; card 3 yellow at A2 and C1 as drawn, laid turned a quarter the way clock hands go, so its yellow falls on B3 and A1. Card 3 cannot be laid before card 2; laid in order, the view is A, yellow at A1 and B3 over blue, red at B2 and C3, the star and the heart. B lays card 3 as drawn, C lays card 2 on top, and D loses the heart.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "B2": {
+          "color": "red"
+        },
+        "C3": {
+          "color": "red"
+        }
+      },
+      "signs": {
+        "A3": {
+          "sign": "star",
+          "color": "blue"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "overlay": {
+        "cards": [
+          {
+            "marks": {
+              "A1": {
+                "color": "blue"
+              },
+              "B3": {
+                "color": "blue"
+              }
+            },
+            "signs": {
+              "B1": {
+                "sign": "heart",
+                "color": "green"
+              }
+            }
+          },
+          {
+            "marks": {
+              "A2": {
+                "color": "yellow"
+              },
+              "C1": {
+                "color": "yellow"
+              }
+            },
+            "turned": 1
+          }
+        ]
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "C3": {
+              "color": "red"
+            }
+          },
+          "signs": {
+            "A3": {
+              "sign": "star",
+              "color": "blue"
+            },
+            "B1": {
+              "sign": "heart",
+              "color": "green"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "yellow"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "B3": {
+              "color": "blue"
+            },
+            "C1": {
+              "color": "yellow"
+            },
+            "C3": {
+              "color": "red"
+            }
+          },
+          "signs": {
+            "A3": {
+              "sign": "star",
+              "color": "blue"
+            },
+            "B1": {
+              "sign": "heart",
+              "color": "green"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "B3": {
+              "color": "blue"
+            },
+            "C3": {
+              "color": "red"
+            }
+          },
+          "signs": {
+            "A3": {
+              "sign": "star",
+              "color": "blue"
+            },
+            "B1": {
+              "sign": "heart",
+              "color": "green"
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "C3": {
+              "color": "red"
+            }
+          },
+          "signs": {
+            "A3": {
+              "sign": "star",
+              "color": "blue"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "overlay_seen": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "B2": {
+          "color": "red"
+        },
+        "C3": {
+          "color": "red"
+        }
+      },
+      "overlay": 1,
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "overlay": {
+            "card": 3
+          }
+        },
+        "refused": "not-next"
+      },
+      {
+        "move": {
+          "overlay": {
+            "card": 2
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "C3": {
+              "color": "red"
+            }
+          },
+          "overlay": 2,
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "overlay": {
+            "card": 3
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "C3": {
+              "color": "red"
+            }
+          },
+          "overlay": 3,
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "overlay": {
+            "card": 2
+          }
+        },
+        "refused": "laid"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["A1", "A2", "B3", "C1"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A1", "B3"]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["B1"]
+        }
+      ]
+    }
+  }
+}

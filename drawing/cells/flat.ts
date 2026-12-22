@@ -3,8 +3,9 @@
 // cells square on a hairline grid with no names of rows or columns, a thing in each cell that holds
 // one, a band on each side a wall stands on; under it the strip of arrows with ▶ and the row of options,
 // where the scene plays a strip, and the strips of a task's options, one under another, or the
-// small copies of the sheet with an option's cut each, or the pictures of a task's options; a cell
-// the scene paints is a tile, and under a board of pieces the pieces lie apart, each in its slot. A
+// small copies of the sheet with an option's cut each, or the pictures of a task's options; a
+// pile's row of places and "It cannot be told", or the clear cards to lay, under the sheet and
+// over the options; a cell the scene paints is a tile, and under a board of pieces the pieces lie apart, each in its slot. A
 // card lies in larger cells, its mirror along its edge and ⟳ beside it. A cell's side follows the
 // sheet and the width; no state moves a part but a walker and the card's squares and marks, so a
 // mark keeps its place and the panel its height. A lesson's step may hide the row of options or a thing of
@@ -13,11 +14,11 @@
 // pieces, takes none, nor its last lines hidden whole, where nothing shown lies under it.
 // What a state lays over it — the arrows put, the walkers, the figures laid, the slits of the sides
 // cut, a part laid over another, the card as it lies, the paper as it is folded or opened, a
-// count's numbers, the ring of the cell or of the option chosen — and every part with its box and
-// label are worked out here too; the strip's own in flatStrip.ts, the options' in flatOptions.ts,
+// count's numbers, the ring of the cell or of the option chosen, a pile's leaves, what is seen
+// through clear cards — and every part with its box and label are worked out here too; the strip's own in flatStrip.ts, the options' in flatOptions.ts,
 // the cuts' in flatCuts.ts, the card's in flatCard.ts, the pictures' in flatPictures.ts, the
 // paper's in flatPaper.ts, a walker's in flatFigure.ts, a wall's in flatWalls.ts, a count's in
-// flatCount.ts, a thing's in flatThings.ts, a piece's in flatPieces.ts, a square to fill's — the row of options
+// flatCount.ts, a pile's in flatPile.ts, the clear cards' in flatOverlay.ts, a thing's in flatThings.ts, a piece's in flatPieces.ts, a square to fill's — the row of options
 // of things, the frames, the "?", the things put and a cell's candidates — in flatSquare.ts.
 import type { Lie } from "../../kinds/cells/card.js";
 import { chosenOf } from "../../kinds/cells/choose.js";
@@ -70,6 +71,15 @@ import {
   optionsShown,
   optionsStamps,
 } from "./flatOptions.js";
+import {
+  type CardsLaid,
+  cardsFigures,
+  cardsLayout,
+  overlayOf,
+  overlayParts,
+  overlayShown,
+  seenSaid,
+} from "./flatOverlay.js";
 import { linesParts, paperAt, paperLook, paperShown } from "./flatPaper.js";
 import {
   marksFigures,
@@ -97,6 +107,15 @@ import {
   shownOver,
   span,
 } from "./flatPieces.js";
+import {
+  type PileLaid,
+  pileFigures,
+  pileLayout,
+  pileOf,
+  pileParts,
+  pileRing,
+  pileShown,
+} from "./flatPile.js";
 import {
   boxStamps,
   candidatesLook,
@@ -230,6 +249,10 @@ export interface FlatLayout {
   readonly pictures: PicturesLaid | null;
   /** The card's mirror and ⟳ about the sheet, where the scene allows the card. */
   readonly card: CardLaid | null;
+  /** The pile's leaves on the sheet, its row of places and "It cannot be told", where it has one. */
+  readonly pile: PileLaid | null;
+  /** The clear cards to lay under the sheet, where the scene allows them. */
+  readonly cards: CardsLaid | null;
   /**
    * The pieces under them all, where the scene has pieces, each in its slot by its place, those a
    * lesson's step hides too, which the panel draws and reports none of.
@@ -326,7 +349,9 @@ export function flatLayout(
       height: side,
     }),
   );
-  // The card's squares lie as the state says, so the layout lays none of them.
+  // The card's squares lie as the state says, so the layout lays none of them; nor the colours
+  // seen through clear cards, which the state says too.
+  const cleared = overlayOf(scene);
   const ground =
     card === undefined
       ? cells.flatMap((c, i) => (holes.has(i) ? [] : [rect("flat-cell", c.x, c.y, side, side)]))
@@ -340,7 +365,20 @@ export function flatLayout(
   const fillBox = strip === null ? fillBoxLayout(scene, width, under) : null;
   // The options' rows lie under the strip and its box, or under the sheet where there is none.
   const offered = optionStrips(scene);
-  const above = strip === null ? (fillBox?.bottom ?? under) : (strip.box?.bottom ?? strip.bottom);
+  const atop = strip === null ? (fillBox?.bottom ?? under) : (strip.box?.bottom ?? strip.bottom);
+  // A pile's row and "It cannot be told", or the clear cards, lie under the sheet, the options
+  // under them.
+  const heaped = pileOf(scene);
+  const pile =
+    heaped === undefined ? null : pileLayout(heaped, cells, cols, width, atop + s.gap, on);
+  const cards =
+    cleared === undefined
+      ? null
+      : cardsLayout(cleared, scene.sheet, width, atop + s.gap, width - 2 * s.edge, on);
+  // The kind lays a pile and clear cards each alone, so at most one of the two takes room.
+  const layered =
+    pile !== null && (pile.places.length > 0 || pile.untold !== null) ? pile.bottom : cards?.bottom;
+  const above = layered ?? atop;
   const told =
     offered === undefined
       ? undefined
@@ -362,7 +400,8 @@ export function flatLayout(
     card === undefined ? marksFigures(scene.sheet, cells) : { figures: [], stamps: [] };
   // The row of options keeps its own room under it; the sheet, a strip with no box, the options' rows, the
   // copies and the pictures take the panel's.
-  const plain = strip?.box?.bottom ?? fillBox?.bottom ?? (strip?.bottom ?? under) + s.bottom;
+  const plain =
+    strip?.box?.bottom ?? fillBox?.bottom ?? (layered ?? strip?.bottom ?? under) + s.bottom;
   const below = told?.laid.bottom ?? copies?.bottom ?? pictures?.bottom;
   const rowed = below === undefined ? plain : below + s.bottom;
   const laid =
@@ -438,12 +477,14 @@ export function flatLayout(
     copies: copiesShown,
     pictures: picturesShown,
     card: laidCard,
+    pile,
+    cards,
     pieces: laid,
     veiled: veiled.ids,
     ground: ground.length,
     figures: [
       ...ground,
-      ...(card === undefined ? tileFigures(scene, cells) : []),
+      ...(card === undefined && cleared === undefined ? tileFigures(scene, cells) : []),
       ...wallFigures(scene.sheet, cells, sheet),
       ...marked.figures,
       ...squareFigures(scene.sheet, cells, fillShown, s.number, boxShows),
@@ -454,6 +495,8 @@ export function flatLayout(
       ...(copiesShown === null ? [] : copiesFigures(scene.sheet, copiesShown)),
       ...pictureDrawn.figures,
       ...(laidCard === null ? [] : cardFigures(laidCard)),
+      ...(pile === null ? [] : pileFigures(pile)),
+      ...(cards === null ? [] : cardsFigures(cards)),
       ...(laid === null ? [] : piecesFigures(laid, shows)),
     ],
     stamps: [
@@ -493,6 +536,12 @@ export interface FlatShown {
   /** The finger's way, which lies on the cells under the things. */
   readonly way: readonly Drawn[];
   /**
+   * What lies on the sheet over its cells, as the state has it, under the things and the marks: a
+   * pile's leaves lying, from the bottom up, and each leaf of its row; what is seen through the
+   * clear cards laid, and each card still to lay. Empty where the scene has neither.
+   */
+  readonly laid: SheetDrawn;
+  /**
    * The paper as it is folded, the slits of the sides cut, the ring of the option chosen, the
    * pieces in their slots and on the board, a part of the sheet laid over another, the ring of a
    * cell's candidates, a count's numbers and the ring of the cell chosen.
@@ -517,9 +566,19 @@ export function flatShown(
   const paper = paperShown(scene, state, l.cells);
   const pictures = (l.pictures?.copies ?? []).map(({ of, box }) => ({ id: of.id, box }));
   const square = squareShown(scene, squareAt(scene, state), l.cells, l.thing, l.device, told);
+  const heaped = pileOf(scene);
+  const cleared = overlayOf(scene);
+  const pile = heaped === undefined || l.pile === null ? undefined : { heaped, laid: l.pile };
+  const laid: SheetDrawn =
+    pile !== undefined
+      ? { figures: pileShown(pile.heaped, pile.laid, state), stamps: [] }
+      : cleared !== undefined && l.cards !== null
+        ? overlayShown(sheet, cleared, state, l.cells, l.cards)
+        : { figures: [], stamps: [] };
   return {
     card: l.card === null ? { figures: [], stamps: [] } : cardShown(scene, state, l.cells),
     way: wayFigures(scene, state, l.cells),
+    laid,
     stamps: [
       ...(strip === undefined ? [] : stripShown(strip.at, strip.laid)),
       ...square.stamps,
@@ -537,6 +596,7 @@ export function flatShown(
         : piecesShown(scene, state, l.pieces, l.cells, held, (part) => !l.veiled.has(part))),
       ...partOverFigures(scene, state, l.cells),
       ...square.figures,
+      ...(pile === undefined ? [] : pileRing(pile.heaped, pile.laid, state)),
       ...countFigures(countedAt(sheet, state), l.cells, FLAT_SIZES[l.device].number),
       ...(chosen === undefined
         ? []
@@ -596,7 +656,9 @@ export function flatParts(
     laidIn.left.has(cell) || laidIn.filling.has(cell)
       ? undefined
       : candidatesLook(sheet, square, cell, lang);
+  const cleared = overlayOf(scene);
   const holds = (cell: number): string => {
+    if (cleared !== undefined) return seenSaid(sheet, cleared, state, cell, lang);
     if (sheet.holes.has(cell)) return text(lang).hole;
     const thing = sheet.things?.get(sheet.holds?.get(cell) ?? "");
     if (thing !== undefined) return flatThingName(thing, lang);
@@ -655,6 +717,7 @@ export function flatParts(
     ...sidesParts(scene, state, l.cells, lang),
     ...unveiled(squareParts(scene, l.cells, l.fillBox, lang, told?.boxed, square)),
     ...(strip === undefined ? [] : unveiled(stripParts(strip.options, strip.at, strip.laid, lang))),
+    ...layerParts(scene, state, l, lang, told?.key),
     ...(offered === undefined || l.options === null
       ? []
       : optionsParts(
@@ -668,6 +731,29 @@ export function flatParts(
     ...(result === undefined || lie === undefined ? [] : [resultPart(result, lie, lang)]),
     ...walkerParts(sheet, walkersOf(scene, state), l.cells, l.thing, lang),
     ...(l.pieces === null ? [] : unveiled(piecesParts(scene, state, l.pieces, lang, held, told))),
+  ];
+}
+
+/**
+ * The parts of a pile, its leaves, the places of its row and "It cannot be told", or of the clear
+ * cards, each card to lay, with the part the tutor shows the answer.
+ */
+function layerParts(
+  scene: Scene,
+  state: State,
+  l: FlatLayout,
+  lang: Language,
+  answer: string | undefined,
+): readonly StagePart[] {
+  const heaped = pileOf(scene);
+  const cleared = overlayOf(scene);
+  return [
+    ...(heaped === undefined || l.pile === null
+      ? []
+      : pileParts(heaped, l.pile, state, lang, answer)),
+    ...(cleared === undefined || l.cards === null
+      ? []
+      : overlayParts(cleared, l.cards, state, lang)),
   ];
 }
 

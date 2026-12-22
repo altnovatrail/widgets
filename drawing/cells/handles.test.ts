@@ -232,6 +232,8 @@ describe("the handles of cells through the shell", () => {
       paper_fold: { line: "v2", lay: "left" },
       paper_punch: { cell: "A1" },
       choose: { cell: "A1" },
+      overlay: { card: 2 },
+      pile: { leaf: "a" },
       fill: { at: "A1", thing: "owl" },
       candidates: { cell: "A1" },
       count_from: { end: "left" },

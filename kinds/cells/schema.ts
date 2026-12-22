@@ -8,6 +8,7 @@ import { searchKeySchema } from "../../cores/search.js";
 import { views } from "./kind.js";
 import type { Registry, Schema } from "./operation.js";
 import { having, OPTION, optionsSchema } from "./options.js";
+import { cellSignsSchema } from "./overlay.js";
 import { punchSchema } from "./punch.js";
 import { quartersSchema } from "./quarter.js";
 import { cellPattern, colors, maxFirst, maxSide, signs } from "./sheet.js";
@@ -397,6 +398,11 @@ export function cellsSchema(registry: Registry): Schema {
               $ref: "#/$defs/punch",
               unevaluatedProperties: false,
             },
+          },
+          signs: {
+            ...cellSignsSchema(),
+            description:
+              "The shapes in the middle of squares, each by the cell's name, none on a hole nor in a square with a colour of its own: what a clear card and its picture show, the scene's own sheet only where it allows overlay, as card 1.",
           },
         },
         required: ["rows", "cols"],

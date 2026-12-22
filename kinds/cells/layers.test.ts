@@ -8,7 +8,8 @@ import { describe, expect, test } from "vitest";
 import { cardAs, upright } from "./card.ts";
 import { cells } from "./index.ts";
 import { overlay } from "./overlay.ts";
-import { pile, pileAt, pileProblem } from "./pile.ts";
+import { pile } from "./pile.ts";
+import { pileAt, pileProblem } from "./pileAt.ts";
 import { paperAs } from "./punch.ts";
 import { readSheet, type Sheet, signShown } from "./sheet.ts";
 
@@ -53,7 +54,7 @@ describe("clear cards", () => {
   const card = sheetOf({ rows: 1, cols: 2, marks: { A2: { color: "blue" } } });
 
   test("refuse a state whose top card is none of the scene's, and list no move from it", () => {
-    const options = { cards: [card] };
+    const options = { cards: [card], lies: [upright] };
     for (const top of [0, 3, "2", null]) {
       expect(overlay.play(sheet, options, { marks: {}, overlay: top }, { card: 2 })).toEqual({
         ok: false,
@@ -61,6 +62,20 @@ describe("clear cards", () => {
       });
       expect(overlay.moves(sheet, options, { marks: {}, overlay: top })).toEqual([]);
     }
+  });
+
+  test("alone show shapes in squares: an option's picture with one is refused beside no cards", () => {
+    const { scene } = JSON.parse(
+      readFileSync(
+        new URL("./vectors/mirror-and-turn-diagonal-card-half-turn.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    scene.options[0].sheet = { rows: 1, cols: 1, signs: { A1: { sign: "star", color: "blue" } } };
+    expect(errors(scene)).toContainEqual({
+      path: "/options/0/sheet/signs",
+      message: "shapes in squares, which only clear cards and their pictures show",
+    });
   });
 });
 
@@ -89,7 +104,7 @@ describe("a pile", () => {
 
   test("meets the goal where the leaf chosen is the one on the place, and an ID it lacks is none", () => {
     const goal = pileAt.read({ place: 2 }, sheet, "/goal", errs, new Map([["pile", options]]));
-    expect(goal?.leaf).toBe(1);
+    expect(goal?.answer).toMatchObject({ leaf: 1 });
     const meets = (chosen: unknown) =>
       pileAt.meets(sheet, goal as never, { marks: {}, pile: chosen as never });
     expect(meets("b")).toBe(true);

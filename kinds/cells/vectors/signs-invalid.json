@@ -1,0 +1,67 @@
+{
+  "description": "Shapes in squares the sheet refuses: one on a hole; two in squares with a colour of their own, whole and of a quarter; one of no sign the kind has; one with no colour.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "holes": ["A1"],
+      "marks": {
+        "A2": {
+          "color": "red"
+        }
+      },
+      "quarter_colors": {
+        "B1:top": "blue"
+      },
+      "signs": {
+        "A1": {
+          "sign": "star",
+          "color": "blue"
+        },
+        "A2": {
+          "sign": "heart",
+          "color": "green"
+        },
+        "B1": {
+          "sign": "diamond",
+          "color": "red"
+        },
+        "B2": {
+          "sign": "moon",
+          "color": "red"
+        },
+        "B3": {
+          "sign": "star"
+        }
+      }
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/signs/A1",
+        "message": "a shape on a hole: no card is there"
+      },
+      {
+        "path": "/sheet/signs/A2",
+        "message": "a shape in a square with a colour of its own"
+      },
+      {
+        "path": "/sheet/signs/B1",
+        "message": "a shape in a square with a colour of its own"
+      },
+      {
+        "path": "/sheet/signs/B2/sign",
+        "message": "one of sun, star, heart, diamond"
+      },
+      {
+        "path": "/sheet/signs/B3",
+        "message": "the member \"color\" is missing"
+      }
+    ]
+  }
+}
